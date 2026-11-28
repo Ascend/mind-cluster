@@ -6,7 +6,7 @@
 
 # 编译
 
-1.  通过git拉取源码，获得ClusterD。
+1. 通过git拉取源码，获得ClusterD。
 
     示例：源码放在/home/mind-cluster/component/clusterd目录下
 
