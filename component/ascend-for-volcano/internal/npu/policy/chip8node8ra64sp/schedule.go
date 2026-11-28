@@ -551,7 +551,6 @@ func (tp *mulSuperPodsStrategy) IterateEverySuperPodWithoutFilter(superPods []su
 	for i := 0; i < len(superPods); i++ {
 		selectedOneSp := 0
 		rackGroup := transferSuperPodToRackIdMap(superPods[i])
-		rackIdGroup := sortRackIdByLengthInOneSuperPod(rackGroup)
 
 		// Filter nodes with network unhealthy cards for soft strategy as well
 		for rackId := range rackGroup {
@@ -564,7 +563,7 @@ func (tp *mulSuperPodsStrategy) IterateEverySuperPodWithoutFilter(superPods []su
 			rackGroup[rackId] = filteredNodes
 		}
 
-		superPods[i], selectedOneSp = tp.doNoFilterSelect(superPods[i], rackIdGroup, remainingNodesSelecting, recorder)
+		superPods[i], selectedOneSp = tp.doNoFilterSelect(superPods[i], rackGroup, remainingNodesSelecting, recorder)
 		remainingNodesSelecting -= selectedOneSp
 	}
 	return superPods, remainingNodesSelecting
@@ -592,20 +591,20 @@ func (r *vPodIdRecorder) getVPodID() string {
 
 // doNoFilterSelect soft ver of doSelect
 func (tp *mulSuperPodsStrategy) doNoFilterSelect(superPod map[string]nodeBaseInfo,
-	rackIdGroup []int32, nodeNeed int, recorder *vPodIdRecorder) (map[string]nodeBaseInfo, int) {
+	rackGroup map[int32][]nodeBaseInfo, nodeNeed int, recorder *vPodIdRecorder) (map[string]nodeBaseInfo, int) {
 	count := 0
 	reserveNode := make(map[string]nodeBaseInfo, len(superPod)-tp.spBlock)
 	if tp.selectedNodes == nil {
 		klog.V(util.LogErrorLev).Infof("inner error with selected nodes")
 		return superPod, count
 	}
-	superPodWithRackId := transferSuperPodToRackIdMap(superPod)
+	rackIdGroup := sortRackIdByLengthInOneSuperPod(rackGroup)
 	for _, rackId := range rackIdGroup {
-		if len(superPodWithRackId[rackId]) == 0 {
+		if len(rackGroup[rackId]) == 0 {
 			continue
 		}
 		spIndex := recorder.getVPodID()
-		for _, nNode := range superPodWithRackId[rackId] {
+		for _, nNode := range rackGroup[rackId] {
 			if count >= nodeNeed {
 				reserveNode[nNode.name] = nNode
 				continue
