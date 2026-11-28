@@ -28,6 +28,7 @@ import json
 import logging
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
+from uuid import uuid4
 
 from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
@@ -142,7 +143,8 @@ class RegistryTool(_AgentTool):  # pylint: disable=abstract-method
 
     async def _arun(self, **kwargs: Any) -> str:  # pylint: disable=arguments-differ
         args = dict(kwargs)
-        await self._announce(EVENT_TOOL_CALL, {"name": self.name, "args": args})
+        call_id = uuid4().hex
+        await self._announce(EVENT_TOOL_CALL, {"call_id": call_id, "name": self.name, "args": args})
         started = time.monotonic()
         outcome: ToolOutcome = await self.control.call(self.adapter, self.name, args)
         output = clip_tool_output(envelope_text(self.name, outcome))
@@ -153,7 +155,7 @@ class RegistryTool(_AgentTool):  # pylint: disable=abstract-method
             int((time.monotonic() - started) * 1000),
             len(output),
         )
-        await self._announce(EVENT_TOOL_RESULT, {"name": self.name, "output": output})
+        await self._announce(EVENT_TOOL_RESULT, {"call_id": call_id, "name": self.name, "output": output})
         return output
 
 
@@ -169,7 +171,8 @@ class LoadSkillTool(_AgentTool):  # pylint: disable=abstract-method
     async def _arun(self, **kwargs: Any) -> str:  # pylint: disable=arguments-differ
         args = dict(kwargs)
         skill_name = str(args.get("name") or "")
-        await self._announce(EVENT_TOOL_CALL, {"name": SKILL_TOOL_NAME, "args": args})
+        call_id = uuid4().hex
+        await self._announce(EVENT_TOOL_CALL, {"call_id": call_id, "name": SKILL_TOOL_NAME, "args": args})
         try:
             output = str(await asyncio.wait_for(asyncio.to_thread(self.skills.read, skill_name), SKILL_READ_TIMEOUT))
         except asyncio.TimeoutError:
@@ -178,7 +181,9 @@ class LoadSkillTool(_AgentTool):  # pylint: disable=abstract-method
         except OSError:
             logger.warning("skill read failed: name=%s", skill_name, exc_info=True)
             output = "读取技能正文失败，请基于已有信息回答。"
-        await self._announce(EVENT_TOOL_RESULT, {"name": SKILL_TOOL_NAME, "output": clip_tool_output(output)})
+        await self._announce(
+            EVENT_TOOL_RESULT, {"call_id": call_id, "name": SKILL_TOOL_NAME, "output": clip_tool_output(output)}
+        )
         return output
 
 

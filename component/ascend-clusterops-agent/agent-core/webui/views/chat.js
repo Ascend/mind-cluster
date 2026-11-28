@@ -76,12 +76,13 @@ export function createAssistantTurn(flow) {
     addToolCall(payload) {
       calls += 1;
       const card = createToolCard(ensureTools(), payload, { index: calls });
-      pending.push({ name: String((payload && payload.name) || ""), card: card });
+      pending.push({ callId: payload && payload.call_id, name: String((payload && payload.name) || ""), card: card });
       flow.scrollTop = flow.scrollHeight;
     },
     setToolResult(payload) {
       const name = String((payload && payload.name) || "");
-      const index = pending.findIndex((item) => item.name === name);
+      const callId = payload && payload.call_id;
+      const index = pending.findIndex((item) => item.callId === callId && item.name === name);
       // 名字对不上就不回填：按顺序兜底会把结果写到无关工具卡上，误导用户
       const entry = index >= 0 ? pending.splice(index, 1)[0] : null;
       if (entry) {

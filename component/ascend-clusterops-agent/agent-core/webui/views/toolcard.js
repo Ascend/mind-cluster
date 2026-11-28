@@ -14,7 +14,7 @@
 */
 // 工具调用折叠卡：只有一种卡，前端不认识任何具体工具。
 //
-// tool_result 只带 name + output：能力调用是工具层信封 JSON，技能正文是 Markdown。
+// output：能力调用是工具层信封 JSON，技能正文是 Markdown。
 // 能解析成 JSON 的按缩进美化展示，其余原样展示；两者都能整段复制。
 //
 // 纯函数写在文件上半部，import 时不接触 document：可在 node 里直接跑解析断言。

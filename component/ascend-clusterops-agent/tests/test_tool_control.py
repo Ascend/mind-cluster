@@ -96,8 +96,43 @@ def test_registry_tool_hands_the_model_the_raw_envelope():
     assert json.loads(output)["data"] == adapter.invoke("faulty_device", {"node": ["node-1"]}).result["data"]
     assert not output.startswith("[faulty_device]"), "简报头已废弃"
     assert [name for name, _payload in sink.frames] == [events.EVENT_TOOL_CALL, events.EVENT_TOOL_RESULT]
-    assert sink.frames[0][1] == {"name": "faulty_device", "args": {"node": ["node-1"]}}
-    assert sink.frames[1][1] == {"name": "faulty_device", "output": output}
+    call_id = sink.frames[0][1]["call_id"]
+    assert call_id
+    assert sink.frames[0][1] == {"call_id": call_id, "name": "faulty_device", "args": {"node": ["node-1"]}}
+    assert sink.frames[1][1] == {"call_id": call_id, "name": "faulty_device", "output": output}
+
+
+def test_overlapping_calls_of_the_same_tool_keep_their_own_id():
+    sink = Collector()
+
+    async def scenario():
+        started = asyncio.Event()
+        finish = asyncio.Event()
+
+        class ControlledCalls:
+            async def call(self, _adapter, name, args):
+                if args["job"] == "a":
+                    started.set()
+                    await finish.wait()
+                    return tc.ToolOutcome(True, {"tool": name, "status": "ok"}, None)
+                return tc.ToolOutcome.failure(INTERNAL_ERROR, "failed b")
+
+        tool = tc.RegistryTool(name="task_status", control=ControlledCalls(), emitter=sink)
+        first = asyncio.create_task(tool._arun(job="a"))
+        await asyncio.wait_for(started.wait(), 2)
+        try:
+            await tool._arun(job="b")
+        finally:
+            finish.set()
+            await first
+
+    asyncio.run(scenario())
+    assert [name for name, _ in sink.frames] == ["tool_call", "tool_call", "tool_result", "tool_result"]
+    call_a, call_b, result_b, result_a = [payload for _, payload in sink.frames]
+    assert call_a["call_id"] and call_b["call_id"] and call_a["call_id"] != call_b["call_id"]
+    assert (result_b["call_id"], result_a["call_id"]) == (call_b["call_id"], call_a["call_id"])
+    assert json.loads(result_b["output"])["status"] == "error"
+    assert json.loads(result_a["output"])["status"] == "ok"
 
 
 def test_with_emitter_is_what_wires_the_frames():
@@ -115,10 +150,16 @@ def test_load_skill_returns_the_body_and_announces_frames():
     sink = Collector()
     tool = _tool(_tools(skills=FakeSkills(body="先看日志"), emitter=sink), tc.SKILL_TOOL_NAME)
     assert asyncio.run(tool._arun(name="ok-skill")) == "先看日志"
+    call_id = sink.frames[0][1]["call_id"]
+    assert call_id
     assert sink.frames == [
-        (events.EVENT_TOOL_CALL, {"name": tc.SKILL_TOOL_NAME, "args": {"name": "ok-skill"}}),
-        (events.EVENT_TOOL_RESULT, {"name": tc.SKILL_TOOL_NAME, "output": "先看日志"}),
+        (events.EVENT_TOOL_CALL, {"call_id": call_id, "name": tc.SKILL_TOOL_NAME, "args": {"name": "ok-skill"}}),
+        (events.EVENT_TOOL_RESULT, {"call_id": call_id, "name": tc.SKILL_TOOL_NAME, "output": "先看日志"}),
     ]
+    asyncio.run(tool._arun(name="ok-skill"))
+    second_id = sink.frames[2][1]["call_id"]
+    assert second_id and second_id != call_id
+    assert sink.frames[3][1]["call_id"] == second_id
 
 
 def test_load_skill_read_failure_degrades_instead_of_escaping():
@@ -129,6 +170,7 @@ def test_load_skill_read_failure_degrades_instead_of_escaping():
     sink = Collector()
     tool = _tool(_tools(skills=BrokenSkills(), emitter=sink), tc.SKILL_TOOL_NAME)
     assert asyncio.run(tool._arun(name="ok-skill")) == "读取技能正文失败，请基于已有信息回答。"
+    assert sink.frames[0][1]["call_id"] == sink.frames[1][1]["call_id"]
     assert sink.frames[1][0] == events.EVENT_TOOL_RESULT  # 帧不缺席，卡片不会停在「调用中」
 
 
