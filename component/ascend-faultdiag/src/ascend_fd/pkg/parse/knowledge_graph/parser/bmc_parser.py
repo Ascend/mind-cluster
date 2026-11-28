@@ -43,44 +43,6 @@ kg_logger = logging.getLogger("KNOWLEDGE_GRAPH")
 class BMCParser(FileParser):
     TARGET_FILE_PATTERNS = "bmc_log_path"
     SOURCE_FILE = "BMCLog"
-    # 日志文件类型按后缀分发：fdm_log 走 FDM 组解析，sel.txt 走 SEL 告警分发
-    FDM_LOG_FILE = "fdm_log"
-    SEL_TXT_FILE = "sel.txt"
-    # ---------- SEL ----------
-    SEL_CONNECTION_LOST_KEYWORD = "NPU connection has been lost"
-    SEL_TIME_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
-    SEL_NPU_PATTERN = re.compile(r"NPU(\d+)")
-    # 多bit ECC 家族：0x56000003 按 Event Code 列匹配，AIC 按 description 关键字 0x80c98008
-    CODE_56000003 = "0x56000003"  # 告警编码：NPU 健康状态紧急错误
-    MULTI_BIT_ECC_CODE = "0x80e01801"
-    SEL_AIC_MULTIBIT_ECC_KEYWORD = "0x80c98008"
-    # ---------- FDM ----------
-    FDM_GROUP_START_PATTERN = re.compile(r"Error Log Number\]")
-    FDM_TIME_PATTERN = re.compile(r"Time:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})")
-    FDM_SOCKET_PATTERN = re.compile(r"Socket:\s*(NPU\d+)")
-    # HAM 行两种格式兼容：`HAM: 2` / `HAM: NpuBoard2`，均提取编号
-    FDM_HAM_PATTERN = re.compile(r"HAM:\s*(?:NpuBoard)?(\d+)")
-    FDM_MODULE_PATTERN = re.compile(r"Module:\s*(\S+)")
-    # Error Type 三种不可纠正错误：UER/UEO/UEU，冒号后及括号前的空格数不确定，用正则兼容
-    FDM_MATA_ERROR_TYPE_PATTERN = re.compile(r"Error Type:Uncorrected Error.*\((UER|UEO|UEU)\)", re.IGNORECASE)
-    FDM_MATA_MODULE_PREFIX = "MATA"
-    DMC_RDATA_MAIN_ERROR = "dmc_rdata_main_error"
-    DMC_RDATA_MIRROR_ERROR = "dmc_rdata_mirror_error"
-    # MATA 模块 DDRC 多比特：IERRCODE 描述含 DDRC（如 "Response Error From DDRC"）
-    FDM_IERR_DDRC_PATTERN = re.compile(r"IERRCODE:.* DDRC")
-    # CPU_CORE CE：三个关键句子（括号为字面括号，.* 为通配数字部分）
-    FDM_CPU_CORE_MODULE_PREFIX = "CPU_CORE"
-    FDM_CE_ERROR_TYPE_KEYWORD = r"Error Type:At least one error was corrected\.\(CE\)"
-    FDM_SERR_ASSC_MEM_ERROR_KEYWORD = r"SERRCODE:.*\(Data error from associative memory\)"
-    FDM_IERR_UNDEFINED_KEYWORD = r"IERRCODE:.*\(Undefined\)"
-    FDM_FAULT_KEYWORDS = {
-        DMC_RDATA_MAIN_ERROR: PRECHECK_FDM_DMC_MAIN_ERROR,
-        DMC_RDATA_MIRROR_ERROR: PRECHECK_FDM_DMC_MIRROR_ERROR,
-    }
-
-    def __init__(self, params: dict):
-        super().__init__(params)
-        self._fdm_group_lines = []
 
     def parse(self, parse_ctx: KGParseCtx, task_id: str):
         """
@@ -118,13 +80,7 @@ class BMCParser(FileParser):
         :return: a list of event dict
         """
         event_storage = EventStorage()
-        # 存储掉卡（connection lost）各 NPU 的状态表；多bit ECC / AIC 无状态判定，不入容器
-        sel_events = {self.SEL_CONNECTION_LOST_KEYWORD: {}}
         for log_line in self._yield_log(file_source):
-            file_path = self._get_file_path(file_source)
-            if file_path.endswith(self.SEL_TXT_FILE) or file_path.endswith(self.FDM_LOG_FILE):
-                self._match_precheck_line(log_line, file_source, event_storage, sel_events)
-                continue
             occur_time = self._filter_log_time(log_line)
             if not occur_time:
                 continue
@@ -132,42 +88,96 @@ class BMCParser(FileParser):
                 continue
             if self.end_time and occur_time > self.end_time:
                 continue
-            # 其余文件逐行走通用解析
             event_dict = self.parse_single_line(log_line)
             if not event_dict:
                 continue
-            occur_time = occur_time or KG_MAX_TIME
-            if not event_dict.get("precheck_event"):
-                # temporarily assign a max time to the event as the log time format is unknown
-                self.supplement_common_info(event_dict, file_source, occur_time)
+            # temporarily assign a max time to the event as the log time format is unknown
+            self.supplement_common_info(event_dict, file_source, occur_time)
             event_storage.record_event(event_dict)
-        # 文件尾部 flush 最后一组 fdm 数据
-        if file_path.endswith(self.FDM_LOG_FILE):
-            for final_event in self._build_fdm_event(file_source):
-                event_storage.record_event(final_event)
         return event_storage.generate_event_list()
 
     def _filter_log_time(self, log_line) -> str:
         """
-        Filter log time
+        Filter log time, currently no log parsing, return empty string, will parse according to actual log format later
         :param log_line: log line
         :return: filtered log time
         """
         return ""
 
-    def _match_precheck_line(
-        self, log_line: str, file_source: str, event_storage: EventStorage, sel_events: dict = None
-    ) -> None:
+
+class BMCAppDumpParser(BMCParser):
+    TARGET_FILE_PATTERNS = "bmc_app_dump_log_path"
+    SOURCE_FILE = "BMCAppDumpLog"
+
+    # 日志文件类型按后缀分发：fdm_log 走 FDM 组解析，sel.txt 走 SEL 告警分发
+    FDM_LOG_FILE = "fdm_log"
+    SEL_TXT_FILE = "sel.txt"
+    # ---------- SEL ----------
+    SEL_CONNECTION_LOST_KEYWORD = "NPU connection has been lost"
+    SEL_TIME_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
+    SEL_NPU_PATTERN = re.compile(r"NPU(\d+)")
+    # 多bit ECC 家族：0x56000003 按 Event Code 列匹配，AIC 按 description 关键字 0x80c98008
+    CODE_56000003 = "0x56000003"  # 告警编码：NPU 健康状态紧急错误
+    MULTI_BIT_ECC_CODE = "0x80e01801"
+    SEL_AIC_MULTIBIT_ECC_KEYWORD = "0x80c98008"
+    # ---------- FDM ----------
+    FDM_GROUP_START_PATTERN = re.compile(r"Error Log Number\]")
+    FDM_TIME_PATTERN = re.compile(r"Time:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})")
+    FDM_SOCKET_PATTERN = re.compile(r"Socket:\s*(NPU\d+)")
+    # HAM 行两种格式兼容：`HAM: 2` / `HAM: NpuBoard2`，均提取编号
+    FDM_HAM_PATTERN = re.compile(r"HAM:\s*(?:NpuBoard)?(\d+)")
+    FDM_MODULE_PATTERN = re.compile(r"Module:\s*(\S+)")
+    # Error Type 三种不可纠正错误：UER/UEO/UEU，冒号后及括号前的空格数不确定，用正则兼容
+    FDM_MATA_ERROR_TYPE_PATTERN = re.compile(r"Error Type:Uncorrected Error.*\((UER|UEO|UEU)\)", re.IGNORECASE)
+    FDM_MATA_MODULE_PREFIX = "MATA"
+    DMC_RDATA_MAIN_ERROR = "dmc_rdata_main_error"
+    DMC_RDATA_MIRROR_ERROR = "dmc_rdata_mirror_error"
+    # MATA 模块 DDRC 多比特：IERRCODE 描述含 DDRC（如 "Response Error From DDRC"）
+    FDM_IERR_DDRC_PATTERN = re.compile(r"IERRCODE:.* DDRC")
+    # CPU_CORE CE：三个关键句子（括号为字面括号，.* 为通配数字部分）
+    FDM_CPU_CORE_MODULE_PREFIX = "CPU_CORE"
+    FDM_CE_ERROR_TYPE_KEYWORD = r"Error Type:At least one error was corrected\.\(CE\)"
+    FDM_SERR_ASSC_MEM_ERROR_KEYWORD = r"SERRCODE:.*\(Data error from associative memory\)"
+    FDM_IERR_UNDEFINED_KEYWORD = r"IERRCODE:.*\(Undefined\)"
+    FDM_FAULT_KEYWORDS = {
+        DMC_RDATA_MAIN_ERROR: PRECHECK_FDM_DMC_MAIN_ERROR,
+        DMC_RDATA_MIRROR_ERROR: PRECHECK_FDM_DMC_MIRROR_ERROR,
+    }
+    TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+    def __init__(self, params: dict):
+        super().__init__(params)
+        self._fdm_group_lines = []
+
+    def _parse_file(self, file_source: Union[str, LogInfoSaver]):
         """
-        Match precheck event in line, matched events are recorded into
-        event_storage directly. No return value.
-        :param log_line: log line
-        :param file_source: log file source
-        :param event_storage: event storage to record matched events
-        :param sel_events: sel npu state table keyed by event keyword, only used
-                           by the sel.txt branch (fdm log branch does not consume it)
+        Parse single bmc log line by line
+        :param file_source: log file path
+        :return: a list of event dict
         """
-        pass
+        event_storage = EventStorage()
+        # 存储掉卡（connection lost）各 NPU 的状态表；多bit ECC / AIC 无状态判定，不入容器
+        sel_events = {self.SEL_CONNECTION_LOST_KEYWORD: {}}
+        file_path = self._get_file_path(file_source)
+        events_list = []
+        for log_line in self._yield_log(file_source):
+            if file_path.endswith(self.FDM_LOG_FILE):
+                # fdm 一组数据（Error Log Number] 开头的一组）可能同时命中多个故障
+                # 关键字，每类命中各自产出一个 precheck 事件，逐个记录后直接跳过通用解析
+                events_list = self.parse_fdm_log_line(log_line, file_source)
+
+            # sel.txt 仅走 sel 专用分发：掉卡 / 多bit ECC / AIC，一行可能同时命中多个
+            # 告警，每类命中各自产出一个 precheck 事件；未命中的行不回落通用解析
+            if file_path.endswith(self.SEL_TXT_FILE):
+                events_list = self.parse_sel_txt_line(log_line, file_source, sel_events)
+
+            for event_dict in events_list:
+                event_storage.record_event(event_dict)
+        # 文件尾部 flush 最后一组 fdm 数据
+        if file_path.endswith(self.FDM_LOG_FILE):
+            for final_event in self._build_fdm_event(file_source):
+                event_storage.record_event(final_event)
+        return event_storage.generate_event_list()
 
     def _build_fdm_event(self, file_source: Union[str, LogInfoSaver]) -> list:
         """
@@ -361,41 +371,6 @@ class BMCParser(FileParser):
             "type": self.SOURCE_FILE,
             "precheck_event": True,  # 已自带完整字段，跳过通用 supplement
         }
-
-
-class BMCAppDumpParser(BMCParser):
-    TARGET_FILE_PATTERNS = "bmc_app_dump_log_path"
-    SOURCE_FILE = "BMCAppDumpLog"
-    TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
-
-    def _match_precheck_line(
-        self, log_line: str, file_source: str, event_storage: EventStorage, sel_events: dict = None
-    ) -> None:
-        """
-        Match precheck event in line, matched events are recorded into
-        event_storage directly. No return value.
-        :param log_line: log line
-        :param file_source: log file source
-        :param event_storage: event storage to record matched events
-        :param sel_events: sel npu state table keyed by event keyword, only used
-                            by the sel.txt branch (fdm log branch does not consume it)
-        """
-        file_path = self._get_file_path(file_source)
-        if file_path.endswith(self.FDM_LOG_FILE):
-            # fdm 一组数据（Error Log Number] 开头的一组）可能同时命中多个故障
-            # 关键字，每类命中各自产出一个 precheck 事件，逐个记录后直接跳过通用解析
-            fdm_events = self.parse_fdm_log_line(log_line, file_source)
-            for event_dict in fdm_events:
-                event_storage.record_event(event_dict)
-            return
-
-        # sel.txt 仅走 sel 专用分发：掉卡 / 多bit ECC / AIC，一行可能同时命中多个
-        # 告警，每类命中各自产出一个 precheck 事件；未命中的行不回落通用解析
-        if file_path.endswith(self.SEL_TXT_FILE):
-            sel_event_list = self.parse_sel_txt_line(log_line, file_source, sel_events)
-            for event_dict in sel_event_list:
-                event_storage.record_event(event_dict)
-            return
 
     def parse_fdm_log_line(self, log_line: str, file_source: Union[str, LogInfoSaver]) -> list:
         """
