@@ -407,6 +407,56 @@ func TestAllocateRequestPhysicalDevice(t *testing.T) {
 	})
 }
 
+func TestAllocateFullNodeDeviceMapping(t *testing.T) {
+	originalOptions := common.ParamOption
+	t.Cleanup(func() { common.ParamOption = originalOptions })
+	common.ParamOption = common.Option{PresetVDevice: true}
+
+	patch := mockGetNPUs()
+	defer patch.Reset()
+	deviceIDs := make([]string, 0, len(devices))
+	for _, dev := range devices {
+		deviceIDs = append(deviceIDs, dev.DeviceName)
+	}
+	requests := &v1beta1.AllocateRequest{
+		ContainerRequests: []*v1beta1.ContainerAllocateRequest{{DevicesIDs: deviceIDs}},
+	}
+
+	for _, tc := range []struct {
+		name       string
+		useVolcano bool
+		staleMap   bool
+	}{
+		{name: "Volcano replaces stale entries", useVolcano: true, staleMap: true},
+		{name: "Volcano creates missing entries", useVolcano: true},
+		{name: "without Volcano the map stays empty"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			common.ParamOption.UseVolcanoType = tc.useVolcano
+			ps := NewPluginServer(api.Ascend910, devices, nil, device.NewHwAscend910Manager())
+			if tc.staleMap {
+				for _, id := range deviceIDs {
+					ps.klt2RealDevMap[id] = deviceIDs[0]
+				}
+			}
+
+			if _, err := ps.Allocate(context.Background(), requests); err != nil {
+				t.Fatalf("full-node allocation failed: %v", err)
+			}
+			if !tc.useVolcano {
+				if len(ps.klt2RealDevMap) != 0 {
+					t.Fatalf("non-Volcano allocation wrote the map: %v", ps.klt2RealDevMap)
+				}
+				return
+			}
+			realDevices, err := ps.GetRealAllocateDevices(v1.Pod{}, deviceIDs)
+			if err != nil || !reflect.DeepEqual(realDevices, deviceIDs) {
+				t.Fatalf("real devices = %v, error = %v, want %v", realDevices, err, deviceIDs)
+			}
+		})
+	}
+}
+
 // TestAllocateRequestVirtualDevice for test the Allocate request virtual device
 func TestAllocateRequestVirtualDevice(t *testing.T) {
 	common.ParamOption.UseVolcanoType = false
