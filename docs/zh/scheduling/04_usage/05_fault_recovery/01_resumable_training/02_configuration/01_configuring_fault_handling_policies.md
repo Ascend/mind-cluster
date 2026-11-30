@@ -111,7 +111,7 @@ metadata:
 
 ```shell
 # MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，请根据实际情况填写
-# 可选，PyTorch框架下，使用优雅容错、Pod级别重调度或进程级别重调度时必须配置以下命令
+# 可选，PyTorch框架下，使用Pod级别重调度或进程级别重调度时必须配置以下命令
 RUN pip install $TASKD_WHL
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 
@@ -205,7 +205,7 @@ metadata:
 
 ```shell
 # MindCluster无损失断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，请根据实际情况填写
-# 可选，PyTorch框架下，使用优雅容错、Pod级别重调度或进程级别重调度时必须配置以下命令
+# 可选，PyTorch框架下，使用Pod级别重调度或进程级别重调度时必须配置以下命令
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
@@ -432,7 +432,7 @@ export HCCL_OP_RETRY_PARAMS="MaxCnt:3, HoldTime:5000, IntervalTime:1000"    # �
 
 ```shell
 # MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，请根据实际情况填写
-# 可选，PyTorch框架下，使用优雅容错、Pod级别重调度、进程级别重调度或进程级在线恢复时必须配置以下命令
+# 可选，PyTorch框架下，使用Pod级别重调度、进程级别重调度或进程级在线恢复时必须配置以下命令
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
@@ -1024,72 +1024,6 @@ context:
     ```
 <!-- end id6 -->
 
-<!-- npu="A3,910b,910" id7 -->
-## 配置优雅容错机制
-
-### 配置优雅容错<a name="ZH-CN_TOPIC_0000002511346501"></a>
-
->[!NOTE]
->该功能已经日落。PyTorch框架在7.2.RC1之后的版本不再支持；MindSpore框架在7.1.RC1之后的版本不再支持。
-
-本章节将指导用户了解配置优雅容错的关键步骤。优雅容错的特性介绍、使用约束、支持的产品型号及原理请参见[（可选）优雅容错](../01_solutions_principles/01_fault_handling.md#可选优雅容错)。
-
-**构建镜像<a name="zh-cn_topic_0000002134174097_section178178450348-duplicate-3"></a>**
-
-使用Dockerfile构建容器镜像，新增启动命令。
-
-```shell
-# MindCluster断点续训适配脚本，MINDIO_TTP_PKG为MindIO的whl安装包的路径，请根据实际情况填写
-RUN pip3 install $MINDIO_TTP_PKG
-```
-
-**适配训练脚本<a name="section731511818483"></a>**
-
-在启动脚本（例如train\_start.sh）中，新增以下字段，示例如下。
-
-```shell
-...
-export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优雅容错
-...
-```
-
-**配置启动YAML<a name="zh-cn_topic_0000002138594553_section18371651403"></a>**
-
-修改Ascend Device Plugin组件的启动YAML，设置-hotReset=1开启热复位，使用优雅容错模式（本功能已日落）。**注意：优雅容错和进程级别重调度、进程级在线恢复不可同时开启。**
-
-```yaml
-...
-      containers:
-      - image: ascend-k8sdeviceplugin:v{version}
-        name: device-plugin-01
-        resources:
-          requests:
-            memory: 500Mi
-            cpu: 500m
-          limits:
-            memory: 500Mi
-            cpu: 500m
-        command: [ "/bin/bash", "-c", "--"]
-        args: [ "device-plugin
-                 -volcanoType=true                    # 重调度场景下必须使用Volcano
-                 -autoStowing=true                    # 该字段已日落。是否开启自动纳管开关，默认为true；设置为false代表关闭自动纳管，当芯片健康状态由unhealthy变为healthy后，不会自动加入到可调度资源池中；关闭自动纳管，当芯片参数面网络故障恢复后，不会自动加入到可调度资源池中。该特性仅适用于Atlas训练系列产品
-                 -listWatchPeriod=5                   # 设置健康状态检查周期，范围[3,1800]；单位为秒
-                 -hotReset=1      # 使用断点续训时，可以在Job级别或Pod级别重调度的基础上，开启热复位功能，使用优雅容错模式（本功能已日落）
-                 -logFile=/var/log/mindx-dl/devicePlugin/devicePlugin.log
-                 -logLevel=0" ]
-        securityContext:
-          privileged: true
-          readOnlyRootFilesystem: true
-        env:
-              ...
-              - name: POD_IP                        # 配置MindIO的通信地址。
-                valueFrom:
-                  fieldRef:
-                    fieldPath: status.podIP         # 用于MindIO通信，如果不配置此参数会影响训练任务的正常拉起。
-...
-```
-<!-- end id7 -->
-
 ## 参数说明<a name="ZH-CN_TOPIC_0000002511346491"></a>
 
 不同的故障处理模式需要配置的参数各不相同，如[表1](#table1247342123814)所示，每个参数所表示的含义及填写说明详见[表2](#zh-cn_topic_0000002163392281_table1474820818115)。Ascend Operator在进程级别重调度、进程级在线恢复、进程级原地恢复和弹性训练场景下，会根据用户配置的`recover-strategy`和`pod-rescheduling`注入不同的环境变量，自动给任务打上`process-recover-enable=on`标签开启进程级恢复开关，无需用户手动指定。具体注入的环境变量如[表3](#table10283161512105)所示。
@@ -1110,26 +1044,7 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p37521612448"><a name="p37521612448"></a>进程级在线恢复</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p14247442143812"><a name="p14247442143812"></a>优雅容错</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p84114121442"><a name="p84114121442"></a>弹性训练</p>
-</td>
-</tr>
-<tr id="row7247154215383"><td class="cellrowborder" valign="top" width="15.24%"><p id="p22316366391"><a name="p22316366391"></a>hotReset</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p32233618390"><a name="p32233618390"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p1422133683919"><a name="p1422133683919"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p12221636143918"><a name="p12221636143918"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p52116364390"><a name="p52116364390"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p221173643911"><a name="p221173643911"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p0211836143914"><a name="p0211836143914"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p1321203633918"><a name="p1321203633918"></a>-</p>
 </td>
 </tr>
 <tr id="row1024894243810"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1218113612390"><a name="p1218113612390"></a>fault-scheduling</p>
@@ -1143,8 +1058,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p1171736143916"><a name="p1171736143916"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p9171236113916"><a name="p9171236113916"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p12171236163917"><a name="p12171236163917"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p10161836143914"><a name="p10161836143914"></a>√</p>
 </td>
@@ -1161,8 +1074,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p713136113913"><a name="p713136113913"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p6134364397"><a name="p6134364397"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1813203617390"><a name="p1813203617390"></a>-</p>
 </td>
 </tr>
@@ -1177,8 +1088,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p310103643919"><a name="p310103643919"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p91015365399"><a name="p91015365399"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p6105364395"><a name="p6105364395"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p191836133916"><a name="p191836133916"></a>√</p>
 </td>
@@ -1195,8 +1104,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p86173683915"><a name="p86173683915"></a>√</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p9673673919"><a name="p9673673919"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p66123611391"><a name="p66123611391"></a>√</p>
 </td>
 </tr>
@@ -1211,8 +1118,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p83113663920"><a name="p83113663920"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p4323643914"><a name="p4323643914"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p736362397"><a name="p736362397"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p42163683917"><a name="p42163683917"></a>√</p>
 </td>
@@ -1229,8 +1134,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p1199873573913"><a name="p1199873573913"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p49985358399"><a name="p49985358399"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1799893511398"><a name="p1799893511398"></a>-</p>
 </td>
 </tr>
@@ -1245,8 +1148,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p448016564402"><a name="p448016564402"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p9480145674013"><a name="p9480145674013"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p1848055694012"><a name="p1848055694012"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p124809565404"><a name="p124809565404"></a>√</p>
 </td>
@@ -1263,8 +1164,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p1424720924114"><a name="p1424720924114"></a>√</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p152478914111"><a name="p152478914111"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p32471934114"><a name="p32471934114"></a>-</p>
 </td>
 </tr>
@@ -1279,8 +1178,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p115118211413"><a name="p115118211413"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p10151142164119"><a name="p10151142164119"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p161517211417"><a name="p161517211417"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p10151221164119"><a name="p10151221164119"></a>-</p>
 </td>
@@ -1297,8 +1194,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p11800143320417"><a name="p11800143320417"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p9800153364112"><a name="p9800153364112"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1780063324111"><a name="p1780063324111"></a>√</p>
 </td>
 </tr>
@@ -1313,8 +1208,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p1751215515414"><a name="p1751215515414"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p10512125104113"><a name="p10512125104113"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p751285111417"><a name="p751285111417"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p051245113418"><a name="p051245113418"></a>-</p>
 </td>
@@ -1331,8 +1224,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p9104335421"><a name="p9104335421"></a>√</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p1104163194212"><a name="p1104163194212"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p4104183114212"><a name="p4104183114212"></a>-</p>
 </td>
 </tr>
@@ -1348,8 +1239,6 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p960913211138"><a name="p960913211138"></a><span id="ph8478143111413"><a name="ph8478143111413"></a>-</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p12609102110312"><a name="p12609102110312"></a><span id="ph1129711326411"><a name="ph1129711326411"></a>-</span></p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1609421731"><a name="p1609421731"></a><span id="ph1301142311415"><a name="ph1301142311415"></a>√</span></p>
 </td>
 </tr>
@@ -1362,10 +1251,10 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 
 |参数名称|参数位置| 参数说明                                                                                                                                                                                                                                                                                 |
 |--|--|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|hotReset|Ascend Device Plugin组件的启动YAML| 优雅容错功能开关。<ul><li>取值为1：（本功能已日落）使用断点续训时，可以在Job级或Pod级重调度的基础上，开启热复位功能，使用优雅容错模式；</li><li>取值为2：使用进程级恢复时，请将hotReset参数值设置为2，开启离线恢复模式。</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>取值为1对应的功能已经日落，请配置其他取值。</p></div></div>                            |
+|hotReset|Ascend Device Plugin组件的启动YAML| <ul><li>取值为2：使用进程级恢复时，请将hotReset参数值设置为2，开启离线恢复模式。</li></ul>                            |
 |pod-rescheduling|训练任务YAML的metadata.labels| <ul><li>on：开启Pod级别重调度。</li><li>其他值或不使用该字段：关闭Pod级别重调度。</li></ul>                                                                                                                                                                                                                      |
 |fault-scheduling|训练任务YAML的metadata.labels| 重调度开关。                                                                                                                                                                                                                                                                               |
-|process-recover-enable|训练任务YAML的metadata.labels| <ul><li>on：开启进程级别重调度及进程级在线恢复。进程级别重调度和优雅容错不能同时开启，若同时开启，断点续训将通过job级重调度恢复训练。</li><li>pause：暂时关闭进程级别重调度及进程级在线恢复。</li><li>off或不使用该字段：关闭进程级别重调度及进程级在线恢复。</li></ul>                                                                                                                         |
+|process-recover-enable|训练任务YAML的metadata.labels| <ul><li>on：开启进程级别重调度及进程级在线恢复。</li><li>pause：暂时关闭进程级别重调度及进程级在线恢复。</li><li>off或不使用该字段：关闭进程级别重调度及进程级在线恢复。</li></ul>                                                                                                                         |
 |recover-strategy|训练任务YAML的metadata.annotations| 任务可用恢复策略。<ul><li>retry：进程级在线恢复。</li><li>recover：进程级别重调度。</li><li>recover-in-place：进程级原地恢复。</li><li>elastic-training：弹性训练。</li><li>dump：保存临终遗言。</li><li>exit：退出训练。</li></ul>                                                                                                          |
 |PROCESS_RECOVER|训练任务YAML的spec.replicaSpecs.{ Master \|Scheduler\| Worker}.template.spec.containers.env| 进程级别重调度及进程级在线恢复TaskD侧总开关。<ul><li>on：开启。</li><li>off：关闭。</li></ul>                                                                                                                                                                                                      |
 |ENABLE_RESTART_FAULT_PROCESS|启动训练YAML的spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args| TaskD组件开启故障进程原地恢复功能的开关。<ul><li>on：开启本功能；</li><li>其他值：关闭本功能</li></ul> |

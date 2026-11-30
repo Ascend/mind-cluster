@@ -758,7 +758,7 @@
 
 >[!NOTE]
 >
->- 为保证优雅容错与进程级在线恢复功能的正常使用，请将K8s集群master节点与worker节点的时钟保持一致。
+>- 为保证进程级在线恢复功能的正常使用，请将K8s集群master节点与worker节点的时钟保持一致。
 >- 断点续训展示的组件代码为开源代码，其中涉及到相关安全说明请参见[安全说明](../../../../07_references/05_appendix.md#安全说明)。
 >- 下文中模型示例代码可能与实际版本存在差异，请以实际版本代码为准。
 >- 模型的参数配置，根据模型仓的模型配置以实际情况来写。若修改不当，可能会引发不可预知的问题。
@@ -863,7 +863,7 @@
 
     脚本默认使用2机16卡（`NNODES=2`、`NPROC_PER_NODE=8`），以 `pretrain_deepseek4.py` 为训练入口，并保留 DeepSeek-V4-Flash 的模型结构、权重转换及训练参数。YAML 通过 `bash scripts/train_start.sh` 启动训练。
 
-6. 使用配套 [mindcluster-deploy](https://gitcode.com/Ascend/mindcluster-deploy) 仓库中的 [DeepSeek-V4-Flash 示例 YAML](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml)。该 YAML 默认使用Ascend 950PR&950DT系列产品双机16卡和进程级恢复配置。示例中的四处 `nfs.server` 默认值为 `nfs.example.com`，使用前必须将四处全部替换为所有训练节点和备机均可访问的 NFS 服务地址，并确认四处挂载指向相同的共享代码和数据导出目录。NFS 卷由 kubelet 在节点侧挂载，与 Pod 的 `hostNetwork` 配置无关。若示例 README 的 NFS 描述与当前 YAML 不一致，以 YAML 中的四处 `nfs.server` 为准。Atlas A3系列产品镜像、调度策略及其他恢复策略的调整说明见该目录中的 [README](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/README.md)，恢复策略也可参考[准备任务YAML](#ZH-CN_TOPIC_0000002511426415)。优雅容错为已日落的历史功能，新配置使用本章介绍的恢复策略。
+6. 使用配套 [mindcluster-deploy](https://gitcode.com/Ascend/mindcluster-deploy) 仓库中的 [DeepSeek-V4-Flash 示例 YAML](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml)。该 YAML 默认使用Ascend 950PR&950DT系列产品双机16卡和进程级恢复配置。示例中的四处 `nfs.server` 默认值为 `nfs.example.com`，使用前必须将四处全部替换为所有训练节点和备机均可访问的 NFS 服务地址，并确认四处挂载指向相同的共享代码和数据导出目录。NFS 卷由 kubelet 在节点侧挂载，与 Pod 的 `hostNetwork` 配置无关。若示例 README 的 NFS 描述与当前 YAML 不一致，以 YAML 中的四处 `nfs.server` 为准。Atlas A3系列产品镜像、调度策略及其他恢复策略的调整说明见该目录中的 [README](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/README.md)，恢复策略也可参考[准备任务YAML](#ZH-CN_TOPIC_0000002511426415)。
 
 7. 配置训练启动脚本train\_start.sh和训练任务YAML，请根据实际情况进行修改。
     1. `train_start.sh` 已包含日志目录、网卡、checkpoint 和加载逻辑。根据实际环境覆盖以下变量；未覆盖时使用括号中的默认值。
@@ -1337,48 +1337,6 @@ recent-reschedule-records:
 {"default/default-test-pytorch-141274b7-ce93-4d31-adde-6c24456a8a3b":{"JobID":"default/default-test-pytorch-141274b7-ce93-4d31-adde-6c24456a8a3b","TotalRescheduleTimes":1,"RescheduleRecords":[{"LogFileFormatTime":"I0908 11:36:10","RescheduleTimeStamp":1759683370,"ReasonOfTask":[{"RescheduleReason":"pod-failed","PodName":"default-test-pytorch-worker-0","NodeName":"node2","NodeRankIndex":"1"}]}]}}
 Events:  <none>
 ```
-
-### 优雅容错模式（本功能已日落）<a name="ZH-CN_TOPIC_0000002511346479"></a>
-
-本章节指导用户查看使用故障处理的优雅容错模式的训练信息。当芯片发生故障时，进程退出后进行优雅容错处理，恢复后重新拉起进程。
-
-**日志说明<a name="section83075820188"></a>**
-
-重新拉起的训练进程的训练日志在“_训练脚本路径_/newlog”中，具体说明如下。
-
-- DeepSeek-V4-Flash（PyTorch）训练日志：“/data/atlas\_dls/public/code/DeepSeek\_V4\_Flash\_for\_PyTorch\_2.10\_code/alllogs”。
-
-**操作步骤<a name="section25042117188"></a>**
-
-1. 登录管理节点，执行以下命令查看芯片情况。
-
-    ```shell
-    npu-smi info
-    ```
-
-    回显示例如下，此时表示训练进程占用片上内存，正常训练中。
-
-    ![npu-smi info回显示例：训练进程正常占用片上内存、训练状态正常](../../../../../figures/scheduling/1-13.png)
-
-2. 故障发生后，执行以下命令查看芯片信息。
-
-    ```shell
-    npu-smi info
-    ```
-
-    回显示例如下，此时表示训练进程已退出，释放片上内存。
-
-    ![npu-smi info回显示例：故障发生后训练进程退出、片上内存已释放](../../../../../figures/scheduling/2.png)
-
-3. 故障恢复后，执行以下命令查看芯片信息。
-
-    ```shell
-    npu-smi info
-    ```
-
-    回显示例如下，此时表示训练进程已重新拉起占用片上内存，正常训练中。
-
-    ![npu-smi info回显示例：故障恢复后训练进程重新拉起并占用片上内存](../../../../../figures/scheduling/3.png)
 
 ## 构造故障并验证故障处理
 

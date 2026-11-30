@@ -23,13 +23,7 @@ Ascend Device Plugin获取到芯片故障信息后，通过ConfigMap的形式上
 
 ![Ascend Device Plugin获取芯片故障后，通过ConfigMap将故障信息上报给K8s的流程图](../../../../figures/scheduling/上报故障到K8s.png "上报故障到K8s")
 
-对于不同故障处理模式，上报的路径会有一定差别。
-
-- 重调度模式：Ascend Device Plugin获取到芯片故障后，将芯片故障信息写入该节点所属的device-info-cm中，其中字段说明见[DeviceInfoCfg](../../../06_api/02_ascend_device_plugin.md#芯片资源)表。ClusterD读取每个节点的device-info-cm感知芯片故障并上报给调度器。
-- 优雅容错模式（本功能已日落）：Ascend Device Plugin获取到可恢复的芯片故障后，将芯片故障信息写入该任务所属的reset-info-cm中，业务容器通过将reset-info-cm挂载为文件的形式，读取文件感知芯片故障。
-
-    >[!NOTE]
-    >若优雅容错模式处理故障失败，回退至重调度模式后，故障上报的路径则按照重调度模式进行上报。
+Ascend Device Plugin获取到芯片故障后，将芯片故障信息写入该节点所属的device-info-cm中，其中字段说明见[DeviceInfoCfg](../../../06_api/02_ascend_device_plugin.md#芯片资源)表。ClusterD读取每个节点的device-info-cm感知芯片故障并上报给调度器。
 
 ## 所需组件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>
 
@@ -41,7 +35,7 @@ Ascend Device Plugin获取到芯片故障信息后，通过ConfigMap的形式上
 
 ## 支持的故障处理类型<a name="section099935818571"></a>
 
-Job级别重调度、Pod级别重调度、进程级别重调度、进程级在线恢复、优雅容错（本功能已日落）
+Job级别重调度、Pod级别重调度、进程级别重调度、进程级在线恢复
 
 >[!NOTE]
 >仅片上内存出现的不可纠正错误支持进程级在线恢复，其他类型的芯片故障不支持进程级在线恢复。

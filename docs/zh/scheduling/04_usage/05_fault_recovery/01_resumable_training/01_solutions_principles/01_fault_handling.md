@@ -60,7 +60,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 ### 故障级别与训练行为
 
-故障级别及其对应的重调度处理、优雅容错处理说明，请参见[故障级别及处理说明](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#table103716651410)。
+故障级别及其对应的重调度处理说明，请参见[故障级别及处理说明](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#table103716651410)。
 
 ### 亚健康故障处理策略
 
@@ -168,7 +168,6 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 - 对于PyTorch训练框架，需配套MindSpeed版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 对于MindSpore训练框架，需配套MindFormers版本使用，版本配套请参见[MindSpore MindFormers](https://gitcode.com/mindspore/mindformers/tree/master)。
 - 当训练任务的annotation中hccl/rankIndex字段为0的Pod发生故障，且需迁移容器时，不触发Pod级别重调度和进程级别重调度，直接触发Job级别重调度。
-- 不能和优雅容错功能同时开启。若同时开启，断点续训将通过Job级别重调度恢复训练。
 - MindSpore场景下，为保证本功能的正常使用，请将MindSpore和MindIO安装在同一路径下。
 - MindSpore场景下，受框架机制限制，进程级别重调度存在极小概率失败风险。
 - 请勿使用ConfigMap挂载RankTable文件，否则可能会导致任务重调度失败。
@@ -533,7 +532,6 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 - 依赖于PyTorch的内存管理机制，仅在PYTORCH\_NO\_NPU\_MEMORY\_CACHING未配置时才能使用此功能。
 - 本功能针对部分片上内存故障场景无法生效，例如HCCL集合通信使用的内存地址故障，仍需通过进程级重调度或更上层的容错方案恢复。
 - 针对MindSpeed-LLM、MindSpeed等模型或训练脚本中定义的全局变量发生故障的场景，详细处理策略请参见[FAQ](https://gitcode.com/Ascend/mind-cluster/issues/368)。
-- 与优雅容错不能同时开启。若同时开启，断点续训将通过Job级别重调度恢复训练。
 - MindSpore场景下，为保证本功能的正常使用，请将MindSpore和MindIO安装在同一路径下。
 - MindSpore场景下，需要在启动TaskD Manager前设置export TASKD\_PROCESS\_ENABLE="on"。
 - 请勿使用ConfigMap挂载RankTable文件，否则可能会导致任务重调度失败。
@@ -857,7 +855,6 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 - 仅支持PyTorch配合MindSpeed-LLM 2.3.0版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 仅支持acjob类型训练任务。
 - 依赖于MindIO的优化器副本，需要存在全量优化器副本，故需要安装MindIO和TaskD配合使用。
-- 不能和优雅容错功能同时开启。
 - 当训练任务的annotation中hccl/rankIndex字段为0的Pod发生故障时，不支持触发弹性训练。
 - 不支持多模态模型。
 - 不支持开启watchdog功能。
@@ -1146,55 +1143,3 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
     - forward\_step\_wrapper将入参num\_microbatches修改为1，目的是loss计算时不再除以num\_microbatches，因为在start\_grad\_sync\_wrapper中已经除以了num\_microbatches。
     - elastic\_training\_get\_forward\_backward\_func\_wrapper因为loss\_func没有执行DP组内all\_reduce，原生forward\_backward\_func执行完成后，在最后一个PP时将losses\_reduced每个key的和（即所有micro\_batch的lm loss相加）在DP组内执行all\_reduce操作求和。
 <!-- end id6 -->
-
-<!-- npu="A3,910b,910" id7 -->
-## 优雅容错机制
-
-### （可选）优雅容错<a name="ZH-CN_TOPIC_0000002479226564"></a>
-
->[!NOTE]
->该功能已经日落。PyTorch框架在7.2.RC1之后的版本不再支持；MindSpore框架在7.1.RC1之后的版本不再支持。
-
-当用户运行没有备用资源的训练任务，或者期望设备自动恢复时，可以选择使用**优雅容错**功能。即当训练时的芯片设备出现故障后，系统将尝试对故障芯片进行自动恢复，如果可以恢复，则在保持Pod运行状态下，将任务原地拉起继续训练，不能恢复则回退至**重调度模式**。
-
-优雅容错功能无需进行资源调度，即可自动将故障设备恢复。但是它无法降低训练初始化中的恢复时间，通常情况下，优雅容错所需恢复时间大于进程级重调度和进程级在线恢复功能。
-
-了解优雅容错的关键配置步骤，请参见[配置优雅容错](../02_configuration/01_configuring_fault_handling_policies.md#配置优雅容错)。
-
-**使用约束<a name="zh-cn_topic_0000002098609234_section1137610139461"></a>**
-
-- 当前只支持芯片故障使用优雅容错功能。
-- 优雅容错功能与进程级别重调度、进程级在线恢复功能不能同时开启。若同时开启，断点续训将通过Job级别重调度恢复训练。
-
-**支持的产品型号和AI框架<a name="zh-cn_topic_0000002098609234_section4771115416256-duplicate-2"></a>**
-
-**表 18** 优雅容错支持的产品和框架
-
-<a name="zh-cn_topic_0000002098609234_table1526819106465-duplicate-2"></a>
-
-|产品类型|硬件形态|训练框架|
-|--|--|--|
-|Atlas训练系列产品|<ul><li>Atlas 800训练服务器（型号：9000）</li><li>Atlas 800训练服务器（型号：9010）</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Atlas A2训练系列产品|<ul><li>Atlas 800T A2训练服务器</li><li>Atlas 900 A2 PoD集群基础单元</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Atlas A3训练系列产品|<ul><li>Atlas 800T A3超节点服务器</li><li>Atlas 900 A3 SuperPoD超节点</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-
-**优雅容错原理<a name="zh-cn_topic_0000002098609234_section882584011262"></a>**
-
-在节点或芯片故障处理过程中，若使用重调度模式，需要运维人员手动恢复设备。若任务恢复不及时可能导致训练集群中出现大量散点故障，降低集群算力利用率。因此，断点续训在**重调度模式**上增加了**优雅容错**功能，用于优化NPU芯片的部分故障容错能力。
-
-NPU芯片故障中的部分故障可以通过退出芯片上的训练进程以及热复位芯片来恢复，优雅容错功能即针对这部分故障进行恢复处理，不需要重调度任务。
-
-Ascend Device Plugin负责故障的上报以及设备的恢复，管理进程（TaskD组件）根据Ascend Device Plugin上报的信息进行训练进程的停止与重新拉起，完成故障恢复（不能恢复则回退至**重调度模式**）。集成优雅容错模式需要在业务容器中添加管理进程，管理进程需要具备故障感知、停止训练任务和重启训练任务等能力。
-
-优雅容错模式直接将故障上报到业务容器内的管理进程中（通常通过挂载文件的方式），容器内的管理进程读取故障文件信息获取到故障信息，获取故障信息的流程如[图12](#zh-cn_topic_0000002098609234_fig135111361314)所示。
-
-**图 12** 获取故障信息<a name="zh-cn_topic_0000002098609234_fig135111361314"></a>
-
-![优雅容错获取故障信息流程图：Ascend Device Plugin上报故障后，容器内管理进程通过挂载文件读取故障信息](../../../../../figures/scheduling/获取故障信息.png "获取故障信息")
-
-优雅容错模式将故障区分为以下四类，**无需处理**、**重新执行业务**、**需要复位芯片**和**需要重调度**，对于每类故障的处理如[图13](#zh-cn_topic_0000002098609234_fig12620181591012)所示。
-
-**图 13** 优雅容错故障处理流程<a name="zh-cn_topic_0000002098609234_fig12620181591012"></a>
-
-![优雅容错故障处理流程图：按无需处理、重新执行业务、需要复位芯片、需要重调度四类故障分别给出处理动作](../../../../../figures/scheduling/优雅容错故障处理流程.png "优雅容错故障处理流程")
-<!-- end id7 -->
