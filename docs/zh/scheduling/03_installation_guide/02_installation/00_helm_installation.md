@@ -41,7 +41,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       version.BuildInfo{Version:"v3.17.0", GitCommit:"065003584b62a79f329070a946936374936021d6", GitTreeState:"clean",    GoVersion:"go1.19.5"}
       ```
 
@@ -77,7 +77,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
       回显如下：
 
-      ```ColdFusion
+      ```output
       -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-crds-deploy-tool-{chart_version}.tgz
       -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-deploy-tool-{chart_version}.tgz
       -rw-r--r-- 1 root root  2026 Mar 24 15:25 helm_tool.sh
@@ -112,7 +112,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
       回显示例如下，表示安装成功：
 
-      ```ColdFusion
+      ```output
       Release "mindcluster-crds" does not exist. Installing it now.
       NAME: mindcluster-crds
       LAST DEPLOYED: ...
@@ -166,7 +166,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
       回显示例如下，表示安装成功：
 
-      ```ColdFusion
+      ```output
       Release "mindcluster" does not exist. Installing it now.
       NAME: mindcluster
       LAST DEPLOYED: ...

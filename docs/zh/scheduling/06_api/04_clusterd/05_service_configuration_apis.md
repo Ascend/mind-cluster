@@ -46,7 +46,7 @@ rpc SubscribeRankTable(ClientInfo) returns (stream RankTableStream) {}
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
-|stream|grpc stream|<ul><li>该接口返回gRPC stream（返回值的具体数据结构基于客户端选择的编程语言）。</li><li>客户端可以调用stream的Receive方法（具体方法名基于客户端选择的编程语言）接收服务端推送的数据。</li></ul>|
+|stream|gRPC stream|<ul><li>该接口返回gRPC stream（返回值的具体数据结构基于客户端选择的编程语言）。</li><li>客户端可以调用stream的Receive方法（具体方法名基于客户端选择的编程语言）接收服务端推送的数据。</li></ul>|
 
 **发送数据说明<a name="section8539121202217"></a>**
 
@@ -56,7 +56,7 @@ rpc SubscribeRankTable(ClientInfo) returns (stream RankTableStream) {}
 
 **global-ranktable文件说明<a name="section268935611912"></a>**
 
-ClusterD会生成global-ranktable，在RankTable字段中作为返回消息。global-ranktable中部分字段来自于hccl.json文件，关于hccl.json文件的详细说明请参见[hccl.json文件说明](../14_hccl.json_file_description.md)。
+ClusterD会生成global-ranktable，在RankTable字段中作为返回消息。global-ranktable中部分字段来自hccl.json文件，关于hccl.json文件的详细说明请参见[hccl.json文件说明](../14_hccl.json_file_description.md)。
 
 - 示例如下。
 

@@ -92,25 +92,25 @@ kubectl describe cm -n cluster-system pingmesh-fault-<nodename>
 
 1. 通过**kubectl get pods -n mindx-dl**命令，查询启动的ClusterD和NodeD节点。
 
-    ![](../../../figures/scheduling/zh-cn_image_0000002477523808.png)
+    ![kubectl get pods命令回显，列出mindx-dl命名空间下ClusterD与NodeD的Pod及状态](../../../figures/scheduling/zh-cn_image_0000002477523808.png)
 
 2. 再使用<b>kubectl logs -n mindx-dl clusterd-7d5db546d8-kdslz | grep "got degradation, slow rank"</b>查询日志数据。
 3. 若日志中出现如下图所示数据，则表明出现节点劣化。
 
-    ![](../../../figures/scheduling/zh-cn_image_0000002457147010.png)
+    ![ClusterD在线日志过滤got degradation, slow rank的回显，出现该记录表示节点劣化](../../../figures/scheduling/zh-cn_image_0000002457147010.png)
 
 ### 方式二：通过落盘日志查询集群侧慢节点诊断日志
 
 1. 使用<b>cat /var/log/mindx-dl.clusterd.clusterd.log | grep "got degradation, slow rank"</b>命令查询日志数据。
 2. 若日志中出现如下图所示数据，则表明出现节点劣化。
 
-    ![](../../../figures/scheduling/zh-cn_image_0000002490267057.png)
+    ![落盘clusterd日志过滤got degradation, slow rank的回显，出现该记录表示节点劣化](../../../figures/scheduling/zh-cn_image_0000002490267057.png)
 
 ### 方式三：查询节点侧的慢节点诊断日志
 
 使用<b>kubectl logs -n mindx-dl node-9ld8k | grep "is degradation"</b>命令进行查询，若日志中出现如下图所示数据，则表明出现节点劣化。
 
-![](../../../figures/scheduling/zh-cn_image_0000002457149146.png)
+![NodeD节点侧日志过滤is degradation的回显，出现该记录表示节点劣化](../../../figures/scheduling/zh-cn_image_0000002457149146.png)
 
 ### 已支持的慢节点网络故障<a name="zh-cn_topic_0000002278667326_section10496211245"></a>
 
@@ -153,7 +153,7 @@ kubectl describe cm -n cluster-system pingmesh-fault-<nodename>
 
 ConfigMap文件会显示相关信息，5秒之后自动清除。
 
-![](../../../figures/scheduling/zh-cn_image_0000002300581874.png)
+![ConfigMap中的慢网络故障gRPC上报信息，含公共故障字段，5秒后自动清除](../../../figures/scheduling/zh-cn_image_0000002300581874.png)
 
 ### 已支持的慢网络故障<a name="zh-cn_topic_0000002313236861_section19919834124518"></a>
 

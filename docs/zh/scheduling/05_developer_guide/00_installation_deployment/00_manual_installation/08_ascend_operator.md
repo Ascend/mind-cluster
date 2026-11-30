@@ -1,5 +1,7 @@
 # Ascend Operator<a name="ZH-CN_TOPIC_0000002479386415"></a>
 
+本章节介绍Ascend Operator组件的安装部署方法。
+
 - 使用整卡调度（训练）、静态vNPU调度（训练）、断点续训或弹性训练的用户，必须安装Ascend Operator组件。如果使用Volcano组件作为调度器，需要先安装Volcano组件，否则Ascend Operator会启动失败。
 - 使用整卡调度（推理）和重调度特性，下发acjob类型的分布式推理任务，必须安装Ascend Operator。
 - 仅使用容器化支持和资源监测、芯片故障恢复或重调度（单机任务）的用户，可以不安装Ascend Operator，请直接跳过本章节。
@@ -16,7 +18,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     ascend-operator                      v26.2.0              c532e9d0889c        About an hour ago         137MB
     ```
 
@@ -64,7 +66,7 @@
 
     启动示例如下：
 
-    ```ColdFusion
+    ```output
     deployment.apps/ascend-operator-manager created
     serviceaccount/ascend-operator-manager created
     clusterrole.rbac.authorization.k8s.io/ascend-operator-manager-role created
@@ -81,7 +83,7 @@
 
     回显示例如下，出现**Running**表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                                         READY   STATUS    RESTARTS   AGE
     ...
     ascend-operator-7667495b6b-hwmjw      1/1    Running  0         11s
@@ -219,7 +221,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz001c-ascend-operator"><a name="phz001c-ascend-operator"></a><a name="phz001c-ascend-operator"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-ascend-operator"><a name="phz001d-ascend-operator"></a><a name="phz001d-ascend-operator"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-ascend-operator"><a name="phz001d-ascend-operator"></a><a name="phz001d-ascend-operator"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）。</p>
 <a name="ulhz001-ascend-operator"></a><a name="ulhz001-ascend-operator"></a><ul id="ulhz001-ascend-operator"><li>true：启用。</li><li>false：禁用。</li></ul>
 </td>
 </tr>

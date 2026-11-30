@@ -1,5 +1,7 @@
 # Node Collector<a name="ZH-CN_TOPIC_0000002524428762"></a>
 
+本章节介绍Node Collector的手动安装部署流程。
+
 - 使用[集群运维Agent](../../../01_introduction/02_feature_description.md#ZH-CN_TOPIC_0000002524312690)特性的用户，必须安装Node Collector。
 - Node Collector以DaemonSet方式部署在每个计算节点，负责从宿主机采集任务日志并在本地完成日志清洗。
 - Node Collector的部署通过节点标签选择计算节点，仅会调度到带有 `workerselector=dls-worker-node` 标签的节点上。节点标签的创建请参见[创建节点标签](./01_preparing_for_installation.md#创建节点标签)。
@@ -16,7 +18,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     ascend-clusterops-agent       v26.2.0              c532e9d0889c        About an hour ago         112MB
     ```
 
@@ -41,7 +43,7 @@
 
     启动示例如下：
 
-    ```ColdFusion
+    ```output
     serviceaccount/node-collector created
     ...
     daemonset.apps/node-collector created
@@ -56,7 +58,7 @@
 
     回显示例如下，每个计算节点均出现 **Running** 状态的Pod表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                    READY   STATUS    RESTARTS   AGE
     node-collector-8j4kq    1/1     Running   0          45s
     node-collector-m4j4r    1/1     Running   0          45s

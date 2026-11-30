@@ -30,7 +30,7 @@ kubectl ascend_diag --job job-x -n training
 
 **诊断输出样例**
 
-```text
+```output
 $ kubectl ascend_diag --job job-x -n training
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
 +--------------------------------------------------------------------------------------------------------------------------------------------+
@@ -72,7 +72,7 @@ kubectl ascend_diag --job job-x -n training --json
 
 同一任务在**10秒内**重复执行诊断时，会直接返回最近一次诊断结果（缓存数据），并提示使用`--refresh`获取实时数据：
 
-```text
+```output
 $ kubectl ascend_diag --job job-x -n training
 Result from cache; run --refresh for the latest diagnosis
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
@@ -108,7 +108,7 @@ Tip: to output the full diagnosis JSON, add --json after the command
 > [!NOTE]
 >
 > - 同一任务正在诊断中再次执行时，会提示`job=job-x is being diagnosed (started at HH:MM:SS), please do not run it again`，不会重复采集。
-> - 若任务不存在（任务CR已删除且relcache中无该任务pod记录），会直接返回`Training/inference task not found: job=job-x in ns=training`并终止诊断；任务CR已删除但relcache中仍有该任务pod记录（删除TTL内，日志仍保留在节点/共享盘上），仍会继续诊断。
+> - 若任务不存在（任务CR已删除且relcache中无该任务Pod记录），会直接返回`Training/inference task not found: job=job-x in ns=training`并终止诊断；任务CR已删除但relcache中仍有该任务Pod记录（删除TTL内，日志仍保留在节点/共享盘上），仍会继续诊断。
 > - 诊断结果缓存的详细说明请参见[诊断结果缓存](../../06_api/20_clusterops_agent.md#诊断结果缓存)章节。
 
 ## 数据落盘与空间回收<a name="sectionfaultdiagnosisstorage"></a>

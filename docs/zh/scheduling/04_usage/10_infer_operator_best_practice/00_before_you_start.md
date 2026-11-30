@@ -2,7 +2,7 @@
 
 MindCluster集群调度组件支持用户通过Infer Operator部署推理任务进行调度和故障实例重调度。
 
-本章节仅说明相关特性原理及对应配置示例。用户可以参考配置示例部署Infer Operator推理任务。
+本章节仅说明Infer Operator推理任务的特性原理及对应配置示例。用户可以参考配置示例部署Infer Operator推理任务。
 
 ## 前提条件
 
@@ -37,15 +37,15 @@ MindCluster集群调度组件支持通过以下方式部署Infer Operator推理�
 
 >[!NOTE]
 >
-> 如果用户未配置RoCE网络或者Roce网络不健康：
+> 如果用户未配置RoCE网络或者RoCE网络不健康：
 >
 > - 在非超节点调度场景下，单机推理实例可以正常调度，但是推理实例间的KV传输可能异常，导致推理任务无法正常运行。
 > - 在超节点调度场景下，如果推理实例的逻辑超节点数量为1，推理实例可以正常调度，但是推理实例间的KV传输可能异常，导致推理任务无法正常运行。
 >
 > Infer Operator支持在同一个InferServiceSet中下发如下角色：
 >
-> - 请求NPU资源的推理角色（如Prefill、Decode）
-> - 不请求NPU资源的通算角色（如路由Router、管理中心MetaService等）
+> - 请求NPU资源的推理角色（如Prefill、Decode）。
+> - 不请求NPU资源的通算角色（如路由Router、管理中心MetaService等）。
 >
 > 通算角色的下发、优先级与重调度配置与推理角色一致，复用现有YAML参数，区别在于：
 >

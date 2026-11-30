@@ -10,7 +10,7 @@
 entities:
   - name: process_log            # CANN plog, 容器挂载文件日志
     env: ASCEND_PROCESS_LOG_PATH  # pod spec 显式配置时 agent-core 记录并随采集指令下发; node-collector 读取反查宿主路径
-    mount_keywords: [plog]        # 兜底: 优先扫描共享盘静态挂载, 再匹配挂载对/宿主子目录, 用 MINDX_TASK_ID+pod IP 过滤
+    mount_keywords: [plog]        # 兜底: 优先扫描共享盘静态挂载, 再匹配挂载对/宿主子目录, 用 MINDX_TASK_ID+Pod IP 过滤
                                   # 宿主机与共享盘操作一致: 命中第一个 plog 目录后, 取该目录下的
                                   # run/debug/security 三个子目录(递归)复制到 process_log
 
@@ -54,9 +54,9 @@ entities:
 
 | 优先级 | 字段 | 处理逻辑 |
 |---|---|---|
-| 1 | `env` | 环境变量。Agent Core在Pod存活时将该env值和全部hostPath挂载对记入中心挂载关系表，并在采集指令（TriggerCollect）中随Pod列表下发，Node Collector读取env值（容器内路径）后，经挂载对反查宿主机路径进行采集。env采集成功时，不再执行`paths`、`commands`、`mount_keywords`；env未记录或反查失败时，继续按低优先级字段处理 |
-| 2 | `paths` / `commands` | 同级字段，env未配置或采集失败时均会执行。`paths`优先按容器内路径匹配任务Pod的挂载对，反查宿主机路径后复制（保留目录结构）；若任务Pod无匹配挂载对，则直接将配置的路径作为宿主机路径读取。`dl_log`、`host_log`实体是特例，其`paths`始终作为宿主机路径直接读取，不经过任务Pod挂载对匹配。`commands`在临时目录执行命令生成文件，并复制到采集目录；整个命令串必须精确匹配白名单，否则拒绝执行 |
-| 3 | `mount_keywords` | 关键词兜底。仅当未配置`paths`时执行。**优先扫描静态挂载的共享盘**（`/mnt/shared-storage`，协议不限：NFS/CephFS/云盘等，由部署方挂载），并用Pod IP与任务标识（`MINDX_TASK_ID`）过滤出属于该Pod的日志子目录，首次命中即结束扫描；共享盘未命中时，按关键词匹配任务Pod的全部挂载对（宿主机/容器路径含关键词即命中），无直接命中时扫描挂载宿主路径的子目录 |
+| 1 | `env` | 环境变量。Agent Core在Pod存活时将该env值和全部hostPath挂载对记入中心挂载关系表，并在采集指令（TriggerCollect）中随Pod列表下发，Node Collector读取env值（容器内路径）后，经挂载对反查宿主机路径进行采集。env采集成功时，不再执行`paths`、`commands`、`mount_keywords`；env未记录或反查失败时，继续按低优先级字段处理。 |
+| 2 | `paths` / `commands` | 同级字段，env未配置或采集失败时均会执行。`paths`优先按容器内路径匹配任务Pod的挂载对，反查宿主机路径后复制（保留目录结构）；若任务Pod无匹配挂载对，则直接将配置的路径作为宿主机路径读取。`dl_log`、`host_log`实体是特例，其`paths`始终作为宿主机路径直接读取，不经过任务Pod挂载对匹配。`commands`在临时目录执行命令生成文件，并复制到采集目录；整个命令串必须精确匹配白名单，否则拒绝执行。 |
+| 3 | `mount_keywords` | 关键词兜底。仅当未配置`paths`时执行。**优先扫描静态挂载的共享盘**（`/mnt/shared-storage`，协议不限：NFS/CephFS/云盘等，由部署方挂载），并用Pod IP与任务标识（`MINDX_TASK_ID`）过滤出属于该Pod的日志子目录，首次命中即结束扫描；共享盘未命中时，按关键词匹配任务Pod的全部挂载对（宿主机/容器路径含关键词即命中），无直接命中时扫描挂载宿主路径的子目录。 |
 
 > [!NOTE]
 >
@@ -73,7 +73,7 @@ CANN plog是训练或推理进程的运行日志，包含昇腾算子、通信�
 entities:
   - name: process_log            # CANN plog, 容器挂载文件日志
     env: ASCEND_PROCESS_LOG_PATH  # pod spec 显式配置时 agent-core 记录并随采集指令下发; node-collector 读取反查宿主路径
-    mount_keywords: [plog]        # 兜底: 优先扫描共享盘静态挂载, 再匹配挂载对/宿主子目录, 用 MINDX_TASK_ID+pod IP 过滤
+    mount_keywords: [plog]        # 兜底: 优先扫描共享盘静态挂载, 再匹配挂载对/宿主子目录, 用 MINDX_TASK_ID+Pod IP 过滤
                                   # 宿主机与共享盘操作一致: 命中第一个 plog 目录后, 取该目录下的
                                   # run/debug/security 三个子目录(递归)复制到 process_log
 ```
@@ -157,12 +157,12 @@ spec:
             path: /export/code            # NFS 导出路径 (path)
 ```
 
-共享盘上的plog目录路径可含两级动态 id（顺序不固定，两种布局均能命中），也可不含动态 id（裸关键词目录同样命中）。plog 目录名不限于`plogs`，凡含关键词`plog`的目录均可（如`plog`/`plog_xxx`）：
+共享盘上的plog目录路径可含两级动态 id（顺序不固定，两种布局均能命中），也可不含动态 id（裸关键词目录同样命中）。plog目录名不限于`plogs`，凡含关键词`plog`的目录均可（如`plog`/`plog_xxx`）：
 
 | 动态 id | 来源 | 用途 |
 |---|---|---|
 | `MINDX_TASK_ID`（如`task-42`） | 任务Pod环境变量 | 过滤同盘上其他任务的日志目录 |
-| pod IP（如`10.0.0.5`） | 任务Pod状态 | 过滤同任务其他Pod的日志子目录 |
+| Pod IP（如`10.0.0.5`） | 任务Pod状态 | 过滤同任务其他Pod的日志子目录 |
 
 ```text
 # 布局一: 先 task_id 后 pod_ip
@@ -173,16 +173,16 @@ spec:
 /job/code/alllogs/10.0.0.5/plogs/task-42/   # 命中: 路径含 pod_ip, 直接取整个plogs目录
 /job/code/alllogs/9.9.9.9/plogs/task-99/    # 跳过: 其他Pod(9.9.9.9)的plog
 
-# 布局三：包含关键字同时仅包含 pod_ip
+# 布局三: 包含关键词同时仅包含 pod_ip
 /job/code/alllogs/task-42/plog/10.0.0.5/    # 命中
 
-# 布局四: 裸关键词目录 (无 task_id/pod IP 层级)
+# 布局四: 裸关键词目录 (无 task_id/Pod IP 层级)
 /job/code/plog/                             # 命中: 视为该Pod独占的plog目录 (如host挂载/单任务场景)
 ```
 
 该任务YAML与采集契约的对应关系如下：
 
-1. Agent Core记录该Pod的字面env值（含`MINDX_TASK_ID`）与pod IP，随采集指令下发给Node Collector；pathmap不记录共享盘卷的挂载信息（server/path/mount_path）。
+1. Agent Core记录该Pod的字面env值（含`MINDX_TASK_ID`）与Pod IP，随采集指令下发给Node Collector；pathmap不记录共享盘卷的挂载信息（server/path/mount_path）。
 2. `ASCEND_PROCESS_LOG_PATH`由启动脚本注入（不在Pod spec中），env反查失败后走`mount_keywords`兜底。
 3. Node Collector在静态挂载的共享盘（`/mnt/shared-storage`）下按关键词`plog`匹配plog目录，再用`MINDX_TASK_ID`（`task-42`）与Pod IP（如`10.0.0.5`）过滤出本Pod的plog目录后采集。
 
@@ -200,7 +200,7 @@ Node Collector是独立于任务Pod的DaemonSet，运行在每个NPU节点上，
 > [!NOTE]
 >
 > - **共享盘必须静态挂载到Node Collector的`/mnt/shared-storage`。** 若任务plog等共享日志落在共享盘上（NFS/CephFS/云盘等，协议不限），必须把该共享盘挂载到Node Collector的`/mnt/shared-storage`，否则共享盘上的plog无法采集。共享盘由kubelet/CSI挂载（见node-collector.yaml中`shared-storage`注释示例，按集群实际协议填 nfs 或 csi 参数并取消注释启用），Node Collector直接读取挂载点（任务Pod删除后仍可采集）。
-> - **plog的宿主机地址必须挂载到node-collector.yaml中。** 若任务Pod的plog宿主机目录不在Node Collector已有挂载范围内（例如上例中的`/data/plog`），Node Collector将无法从宿主机读取该plog目录，导致plog采集失败。此时必须在node-collector.yaml中为该宿主机目录增补hostPath挂载。
+> - **plog的宿主机路径必须挂载到node-collector.yaml中。** 若任务Pod的plog宿主机目录不在Node Collector已有挂载范围内（例如上例中的`/data/plog`），Node Collector将无法从宿主机读取该plog目录，导致plog采集失败。此时必须在node-collector.yaml中为该宿主机目录增补hostPath挂载。
 
 以挂载`/data/plog`为例，在`node-collector.yaml`的`volumeMounts`和`volumes`中分别增补以下配置：
 
@@ -278,7 +278,7 @@ kubectl ascend_diag --collect-manifest ./collect_manifest.yaml
 
 命令执行成功后输出如下：
 
-```text
+```output
 collect manifest written to ConfigMap collect-manifest/cluster-system: ./collect_manifest.yaml
 subsequent diagnostics will use the updated collect manifest (node-collector re-reads this CM on every collection, no restart needed)
 ```

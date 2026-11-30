@@ -13,7 +13,7 @@
 
 **图 1** 基于vCANN-RT的虚拟化实例方案<a name="fig987114711574vcann"></a>
 
-![](../../../../figures/scheduling/virtual_instance_vcann.PNG "virtual_instance_vcann")
+![基于vCANN-RT的虚拟化实例方案架构图：物理机生成软切分配置文件后将NPU按比例分配给多个容器](../../../../figures/scheduling/virtual_instance_vcann.PNG "virtual_instance_vcann")
 
 ## 产品支持说明<a name="section17326115542216vcann"></a>
 

@@ -72,7 +72,7 @@ kubectl get pod rdma-app -o wide
 
 回显示例如下，出现**Running**表示Pod创建成功：
 
-```ColdFusion
+```output
 NAME       READY   STATUS    RESTARTS   AGE   IP            NODE
 rdma-app   1/1     Running   0          10s   10.244.1.*   compute-node-1
 ```

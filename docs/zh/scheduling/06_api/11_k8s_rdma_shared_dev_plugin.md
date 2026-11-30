@@ -11,7 +11,7 @@ K8s RDMA Shared Dev Plugin启动组件内的HTTP健康探针服务，用于K8s l
 | 路径 | `/` |
 | 方法 | GET |
 | 默认端口 | 11257 |
-| 协议 | HTTP（正确配置--tls-cert-file和--tls-private-key-file参数时为HTTPS） |
+| 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
 **表 2**  响应说明
 
@@ -19,7 +19,7 @@ K8s RDMA Shared Dev Plugin启动组件内的HTTP健康探针服务，用于K8s l
 |--------|---------|------|
 | 200 OK | 组件正常运行 | 响应体为 `ok` |
 | 404 Not Found | 请求路径非 `/` | 探针只响应根路径 |
-| 405 Method Not Allowed | 请求方法非 GET | K8s livenessProbe默认使用GET，正常不会触发 |
+| 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET，正常不会触发 |
 | 503 Service Unavailable | 注册了自定义健康检查回调且检查失败 | 响应体包含具体错误信息 |
 
 **K8s livenessProbe配置示例：**
@@ -69,7 +69,7 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 |------|---------|------|--------|--------------------------------------------------------------|
 | periodicUpdateInterval | 否 | int | 60 | 周期性更新设备资源的时间间隔，单位为秒。取值为0时禁用周期性更新设备资源功能；未设置时使用默认值60秒；取值不能小于0。 |
 | faultDetectPeriod | 否 | int | 0 | 故障检测周期，单位为秒，仅对UB类型设备生效。未设置或取值小于1时禁用故障检测功能。                   |
-| configList | 是 | object列表 | - | 资源配置列表，每个元素描述一组RDMA设备的上报规则，列表至少包含1个元素。<p>configList中每个配置对象的字段说明详见[表4](#table_config_list_k8s_rdma_shared_dev_plugin)。 </p>                     |
+| configList | 是 | object列表 | - | 资源配置列表，每个元素描述一组RDMA设备的上报规则，列表至少包含1个元素。<p>configList中每个配置对象的字段说明详见[表4](#table_config_list_k8s_rdma_shared_dev_plugin)。</p>                     |
 
 **表 4**  configList配置字段<a name="table_config_list_k8s_rdma_shared_dev_plugin"></a>
 

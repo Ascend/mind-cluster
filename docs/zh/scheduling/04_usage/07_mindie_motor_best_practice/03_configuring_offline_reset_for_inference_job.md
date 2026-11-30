@@ -12,7 +12,7 @@
 
 若Ascend Device Plugin未启动，则可以直接修改Ascend Device Plugin的YAML启动参数开启离线复位功能。若已经启动了Ascend Device Plugin，则可以使用如下的方式开启离线复位功能。
 
-1. 查看Ascend Device Plugin Daemonset的信息。
+1. 查看Ascend Device Plugin组件的DaemonSet信息。
 
     ```shell
     kubectl get daemonsets -A
@@ -20,14 +20,14 @@
 
     回显示例如下。
 
-    ```CodeFusion
+    ```output
     NAMESPACE      NAME                             DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR                    AGE
     ...
     kube-system    ascend-device-plugin-daemonset   2         2         2       2            2           workerselector=dls-worker-node   7h21m
     ...
     ```
 
-2. 编辑Ascend Device Plugin组件的daemonset。
+2. 编辑Ascend Device Plugin组件的DaemonSet信息。
 
     ```shell
     kubectl edit daemonset ascend-device-plugin-daemonset -n kube-system
@@ -45,13 +45,13 @@
     ...
     ...</pre>
 
-**表 1**  参数说明
+**表 1** 参数说明
 
 <a name="table173461839165111"></a>
 
 |参数|类型|默认值|说明|
 |--|--|--|--|
-|-hotReset|int|-1|设备热复位功能参数。开启此功能，芯片发生故障后，Ascend Device Plugin会进行热复位操作，使芯片恢复健康。<ul><li>-1：关闭芯片复位功能</li><li>0：开启推理设备复位功能</li><li>1：开启训练设备在线复位功能</li><li>2：开启训练/推理设备离线复位功能</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>取值为1对应的功能已经日落，请配置其他取值。</p></div></div>该参数支持的设备：<ul><li>Atlas 800训练服务器（型号：9000）（NPU满配）</li><li>Atlas 800训练服务器（型号：9010）（NPU满配）</li><li>Atlas 900T PoD Lite</li><li>Atlas 900 PoD（型号：9000）</li><li>Atlas 800T A2训练服务器</li><li>Atlas 900 A2 PoD集群基础单元</li><li>Atlas 900 A3 SuperPoD超节点</li><li>Atlas 800T A3超节点服务器</li><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 950 SuperPoD液冷超节点</li><li>Atlas 350加速卡</li><li>Atlas 300I Pro推理卡</li><li>Atlas 300V视频解析卡</li><li>Atlas 300V Pro视频解析卡</li><li>Atlas 300I Duo推理卡</li><li>Atlas 300I推理卡（型号：3000）（整卡）</li><li>Atlas 300I推理卡（型号：3010）</li><li>Atlas 800I A2推理服务器</li><li>A200I A2 Box异构组件</li><li>Atlas 800I A3超节点服务器</li></ul>|
+|-hotReset|int|-1|设备热复位功能参数。开启此功能，芯片发生故障后，Ascend Device Plugin会进行热复位操作，使芯片恢复健康。<ul><li>-1：关闭芯片复位功能</li><li>0：开启训练/推理设备离线复位功能</li><li>1：开启训练设备在线复位功能</li><li>2：开启训练/推理设备离线复位功能</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>取值为1对应的功能已经日落，请配置其他取值。</p></div></div>该参数支持的设备：<ul><li>Atlas 800训练服务器（型号：9000）（NPU满配）</li><li>Atlas 800训练服务器（型号：9010）（NPU满配）</li><li>Atlas 900T PoD Lite</li><li>Atlas 900 PoD（型号：9000）</li><li>Atlas 800T A2训练服务器</li><li>Atlas 900 A2 PoD集群基础单元</li><li>Atlas 900 A3 SuperPoD超节点</li><li>Atlas 800T A3超节点服务器</li><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 950 SuperPoD液冷超节点</li><li>Atlas 350加速卡</li><li>Atlas 300I Pro推理卡</li><li>Atlas 300V视频解析卡</li><li>Atlas 300V Pro视频解析卡</li><li>Atlas 300I Duo推理卡</li><li>Atlas 300I推理卡（型号：3000）（整卡）</li><li>Atlas 300I推理卡（型号：3010）</li><li>Atlas 800I A2推理服务器</li><li>A200I A2 Box异构组件</li><li>Atlas 800I A3超节点服务器</li></ul>|
 
 >[!NOTE]
 >Atlas 800I A2推理服务器存在以下两种故障恢复方式，一台Atlas 800I A2推理服务器只能使用一种故障恢复方式，由集群调度组件自动识别使用哪种故障恢复方式。
@@ -69,7 +69,7 @@
 
 NPU设备存在故障，回显如下：
 
-```ColdFusion
+```output
 +------------------------------------------------------------------------------------------------+
 | npu-smi 23.0.5                   Version: 23.0.5                                               |
 +---------------------------+---------------+----------------------------------------------------+
@@ -97,7 +97,7 @@ NPU设备存在故障，回显如下：
 
 离线复位功能执行成功后，NPU设备状态会从“Warning”变为“OK”。
 
-```ColdFusion
+```output
 +------------------------------------------------------------------------------------------------+
 | npu-smi 23.0.5                   Version: 23.0.5                                               |
 +---------------------------+---------------+----------------------------------------------------+

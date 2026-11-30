@@ -1,8 +1,8 @@
 # 配置在线压测<a name="ZH-CN_TOPIC_0000002511426487"></a>
 
-## PyTorch场景（基于MindSpeed-LLM）<a name="ZH-CN_TOPIC_0000002479386572"></a>
-
 本章节将指导用户了解配置在线压测的关键步骤。在线压测的特性介绍、使用约束、支持的产品型号等请参见[在线压测](../01_working_principle.md#在线压测)。
+
+## PyTorch场景（基于MindSpeed-LLM）<a name="ZH-CN_TOPIC_0000002479386572"></a>
 
 **前提条件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>**
 
@@ -29,7 +29,7 @@
             ```
 
             >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
         2. 在训练脚本中增加以下代码，拉起TaskD Manager。
 
@@ -170,7 +170,7 @@
             ```
 
             >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
         2. 在训练脚本中增加以下代码拉起TaskD Manager。
 

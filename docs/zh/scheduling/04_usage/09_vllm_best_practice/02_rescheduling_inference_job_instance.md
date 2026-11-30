@@ -1,5 +1,7 @@
 # 配置推理任务实例重调度<a name="ZH-CN_TOPIC_0000002484224852"></a>
 
+本章节介绍配置推理任务实例重调度，说明AIBrix支持的芯片与软件故障类型、实例级重调度配置方法及重调度功能验证步骤。
+
 ## 前提条件<a name="section12668751507"></a>
 
 已完成AIBrix服务部署，详细请参见[AIBrix文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。
@@ -113,7 +115,7 @@ spec:
 
     可以看到类似如下的Prefill和Decode实例信息：
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                                  READY   STATUS    RESTARTS   AGE
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-0      1/1     Running   0          <time>
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1      1/1     Running   0          <time>
@@ -135,9 +137,9 @@ spec:
     kubectl get pods -A
     ```
 
-    可以看到vllm-1p1d-roleset-\<id>-prefill-\<prefill-ins>-0-1的状态变为Error：
+    可以看到`vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1`的状态变为Error：
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                                  READY   STATUS    RESTARTS   AGE
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-0      1/1     Running   0          <time>
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1      1/1     Error     0          <time>
@@ -145,4 +147,4 @@ spec:
     default     vllm-1p1d-roleset-<id>-decode-<decode-ins>-0-1        1/1     Running   0          <time>
     ```
 
-若实例级重调度配置正确，vllm-1p1d-roleset-\<id>-prefill-\<prefill-ins>-0-1与vllm-1p1d-roleset-\<id>-prefill-\<prefill-ins>-0-0会自动被重调度为Running状态，对应的`<time>`值会更新。待vLLM推理服务拉起后，可正常处理推理请求。
+若实例级重调度配置正确，`vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1`与`vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-0`会自动被重调度为Running状态，对应的`<time>`值会更新。待vLLM推理服务拉起后，可正常处理推理请求。

@@ -1,5 +1,7 @@
 # 配置推理任务重调度<a name="ZH-CN_TOPIC_0000002479386400"></a>
 
+本章节介绍推理任务重调度的配置方法，涵盖Job级别与Pod级别重调度的原理、示例YAML配置，以及任务下发、进程查看、重调度结果确认和任务删除的操作步骤。
+
 当推理任务中出现节点、芯片或其他故障时，MindCluster集群调度组件可以对故障资源进行隔离并自动进行重调度。如需了解故障的检测原理，请参见[故障检测](../04_fault_detection_and_diagnosis/01_working_principle.md#故障检测整体架构)章节。
 
 ## 前提条件<a name="zh-cn_topic_0000002356060805_section19119249163119"></a>
@@ -34,7 +36,7 @@ metadata:
   namespace: mindie
   labels:
     framework: pytorch
-    app: mindie-ms-server        # 表示MindIE CMotor在Ascend Job任务中的角色,不可修改
+    app: mindie-ms-server        # 表示MindIE CMotor在Ascend Job任务中的角色，不可修改
     jobID: mindie-ms-test        # 当前MindIE CMotor推理任务在集群中的唯一识别ID，用户可根据实际情况进行配置
     <strong>fault-scheduling: force      # 开启重调度功能</strong>
     fault-retry-times: "10000"     # 开启业务面故障重调度，值为业务面故障时的重调度次数
@@ -66,7 +68,7 @@ kubectl apply -f infer-job.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com/mindie-server-0 created
 ```
 
@@ -83,10 +85,10 @@ kubectl get pod --all-namespaces
 
 回显示例如下：
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-server-0                     1/1     Running   0          20m
+mindie           mindie-server-0                     1/1     Running   0          20m
 ...
 ```
 
@@ -102,10 +104,10 @@ kubectl get pod --all-namespaces
 
 查看任务Pod，可以看到任务被删除之后重新创建，原Pod状态Error后被删除，新的任务Pod被创建，Pod状态从Pending到ContainerCreating再到Running， AGE从0秒开始，表示故障重调度特性运行成功。
 
-```ColdFusion
+```output
 NAMESPACE        NAME                             READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-server-0                  1/1     Running   0          1s
+mindie           mindie-server-0                  1/1     Running   0          1s
 ...
 ```
 
@@ -125,7 +127,7 @@ kubectl delete -f infer-job.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com "mindie-server-0" deleted
 ```
 
@@ -141,7 +143,7 @@ metadata:
   namespace: mindie
   labels:
     framework: pytorch
-    app: mindie-ms-coordinator        # 表示MindIE CMotor在Ascend Job任务中的角色,不可修改
+    app: mindie-ms-coordinator        # 表示MindIE CMotor在Ascend Job任务中的角色，不可修改
     jobID: mindie-ms-test             # 当前MindIE CMotor推理任务在集群中的唯一识别ID，用户可根据实际情况进行配置
     <strong>fault-scheduling: force          # 开启重调度功能</strong>
     <strong>pod-rescheduling: "on"           # 开启Pod级别重调度</strong>
@@ -159,7 +161,7 @@ spec:
 
 ### 下发任务<a name="ZH-CN_TOPIC_0000002511427027"></a>
 
-在管理节点示例YAML所在路径下，执行以下命令，使用YAML下发多Pod的推理任务（只有在多Pod任务的场景下才能在k8s中看到与Job级重调度的区别）。
+在管理节点示例YAML所在路径下，执行以下命令，使用YAML下发多Pod的推理任务（只有在多Pod任务的场景下才能在K8s中看到与Job级别重调度的区别）。
 
 ```shell
 kubectl apply -f XXX.yaml
@@ -173,7 +175,7 @@ kubectl apply -f infer-job.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com/mindie-coordinator created
 ```
 
@@ -190,17 +192,17 @@ kubectl get pod --all-namespaces
 
 回显示例如下：
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-coordinator-master-0                1/1     Running   0          20m
-default          mindie-coordinator-worker-1                1/1     Running   0          20m
+mindie           mindie-coordinator-master-0                1/1     Running   0          20m
+mindie           mindie-coordinator-worker-1                1/1     Running   0          20m
 ...
 ```
 
 ### 查看推理卡故障重调度结果<a name="ZH-CN_TOPIC_0000002511347069"></a>
 
-当推理任务运行中某个Pod出现故障时(可以通过业务代码主动触发报错)，Volcano会将该Pod调度到其他NPU上。
+当推理任务运行中某个Pod出现故障时（可以通过业务代码主动触发报错），Volcano会将该Pod调度到其他NPU上。
 
 执行以下命令，查看任务运行状况。
 
@@ -208,13 +210,13 @@ default          mindie-coordinator-worker-1                1/1     Running   0 
 watch -n 1 kubectl get pod --all-namespaces
 ```
 
-查看任务pod，可以看到报错Pod被删除之后重新创建，报错Pod状态Error后被删除，新的Pod被创建，Pod状态从Pending到ContainerCreating再到Running， AGE从0秒开始，表示故障重调度特性运行成功。
+查看任务Pod，可以看到报错Pod被删除之后重新创建，报错Pod状态Error后被删除，新的Pod被创建，Pod状态从Pending到ContainerCreating再到Running，AGE从0秒开始，表示故障重调度特性运行成功。
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-coordinator-master-0                1/1     Running   0          20m
-default          mindie-coordinator-worker-1                1/1     Running   0          1s
+mindie           mindie-coordinator-master-0                1/1     Running   0          20m
+mindie           mindie-coordinator-worker-1                1/1     Running   0          1s
 ...
 ```
 
@@ -234,6 +236,6 @@ kubectl delete -f infer-job.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com "mindie-coordinator" deleted
 ```

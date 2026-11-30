@@ -1,5 +1,7 @@
 # NPU Exporter<a name="ZH-CN_TOPIC_0000002511426331"></a>
 
+本章节介绍NPU Exporter组件的安装部署方法。
+
 - 使用**资源监测**时，必须安装NPU Exporter，该组件支持对接Prometheus或Telegraf。
     - 对接Prometheus时，支持通过镜像和二进制两种方式部署NPU Exporter，部署差异可参考[镜像和二进制部署差异](../../../07_references/05_appendix.md#镜像和二进制部署差异)。
     - 对接Telegraf时，参考[通过Telegraf使用](../../../04_usage/01_resource_monitoring/00_npu_resource_monitoring/03_working_with_telegraf.md)章节，安装NPU Exporter和Telegraf。
@@ -201,7 +203,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
 3. （可选）配置文件挂载说明。
 
-    配置文件挂载情况有如下三种，具体的配置方法请参考[动态配置加载说明](#动态配置加载说明)章节。
+    配置文件挂载情况有如下三种，具体的配置方法请参考[动态加载配置说明](#动态加载配置说明)章节。
 
     - **默认情况**：默认不挂载配置文件到宿主机，使用镜像内置的默认配置，**无法实现动态配置修改**。
     - **HostPath挂载**：将宿主机上的配置文件挂载到容器中，路径为`/user/mind-cluster/npu-exporter-config/metricConfiguration.json`和`/user/mind-cluster/npu-exporter-config/pluginConfiguration.json`。此方式支持每个节点独立配置，也可通过共享目录实现全局统一配置。
@@ -223,7 +225,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
         回显示例如下。
 
-        ```ColdFusion
+        ```output
         npu-exporter                         v26.2.0              20185c45f1bc        About an hour ago         90.1MB
         ```
 
@@ -235,7 +237,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
         回显示例如下。
 
-        ```ColdFusion
+        ```output
         docker.io/library/npu-exporter:v26.2.0                                                         application/vnd.docker.distribution.manifest.v2+json      sha256:38fd69ee9f5753e73a55a216d039f6ed4ea8a5de15c0e6b3bb503022db470c7b 91.5 MiB  linux/arm64
         ```
 
@@ -407,7 +409,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
     启动示例如下：
 
-    ```ColdFusion
+    ```output
     namespace/npu-exporter created
     networkpolicy.networking.k8s.io/exporter-network-policy created
     daemonset.apps/npu-exporter created
@@ -428,7 +430,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
     回显示例如下，出现**Running**表示组件启动成功。若状态为**CrashLoopBackOff**，可能是因为目录权限不正确导致，可以参见[NPU Exporter检查动态路径失败，日志出现check uid or mode failed](https://gitcode.com/Ascend/mind-cluster/issues/350)章节进行处理。
 
-    ```ColdFusion
+    ```output
     NAME                            READY   STATUS    RESTARTS   AGE
     ...
     npu-exporter-hqpxl        1/1    Running   0        11s
@@ -550,7 +552,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
         [Install]
         WantedBy=multi-user.target</pre>
 
-        NPU Exporter默认情况只侦听127.0.0.1，可通过修改的启动参数“-ip”和“npu-exporter.service”文件的“ExecStart”字段修改需要侦听的IP地址。
+        NPU Exporter默认情况下只侦听127.0.0.1，可通过修改启动参数“-ip”和“npu-exporter.service”文件的“ExecStart”字段修改需要侦听的IP地址。
 
         **CRI-O场景**：二进制部署不需要YAML或容器卷挂载。确认本机CRI-O服务已启动，并在上述ExecStart的输出重定向之前添加`-containerMode=crio`，例如：
 
@@ -653,9 +655,9 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 |-hccsBWProfilingTime|int|200| HCCS链路带宽采样时长，取值范围1~1000，单位：毫秒。                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 |-deviceResetTimeout|int|600| 组件启动时，若芯片数量不足，等待驱动上报完整芯片的最大时长，单位为秒，取值范围为10~600。<ul><li><term>Atlas A2训练系列产品</term>、Atlas 800I A2推理服务器、A200I A2 Box异构组件：建议配置为150秒。</li><li><term>Atlas A3训练系列产品</term>、Atlas 800I A3超节点服务器：建议配置为360秒。</li><li><term>Ascend 950PR&950DT系列产品</term>：建议配置为600秒。</li></ul>                                                                                                                                                                       |
 |-textMetricsFilePath|string|无| 指定自定义指标文件的路径，其约束说明详细请参见[约束说明](../../../06_api/00_npu_exporter/03_custom_metrics_file.md#约束说明)。                                                                                                                                                                                                                                                                                                                                                                                                       |
-|-enableLegacyMetrics|bool|false| 指定是否开启Atlas 350加速卡旧版本Prometheus网络类指标格式,默认false不开启。                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|-enableLegacyMetrics|bool|false| 指定是否开启Atlas 350加速卡旧版本Prometheus网络类指标格式，默认为false不开启。                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-## 动态加载配置说明<a name="动态配置加载说明"></a>
+## 动态加载配置说明<a name="动态加载配置说明"></a>
 
 NPU Exporter支持动态加载配置文件，无需重启组件即可使配置变更生效。
 
@@ -761,7 +763,7 @@ tail -100f /var/log/mindx-dl/npu-exporter/npu-plugin.log
 
 成功加载配置会打印类似如下日志：
 
-```text
+```output
 detected config change: ...
 reloading configuration...
 ```

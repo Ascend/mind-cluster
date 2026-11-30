@@ -149,7 +149,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-fault-config created
     ```
 
@@ -239,7 +239,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         kube-system      ascend-device-plugin-daemonset-910-jmlf5   1/1     Running   0              6h34m
         ```
 
@@ -291,7 +291,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-fault-config created
     ```
 
@@ -442,7 +442,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         kube-system      ascend-device-plugin-daemonset-910-jmlf5   1/1     Running   0              6h34m
         ```
 
@@ -561,7 +561,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
     回显示例如下，说明创建成功。
 
-    ```ColdFusion
+    ```output
     configmap/clusterd-config-cm created
     ```
 
@@ -613,7 +613,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         mindx-dl      clusterd-559bf4bd6-z9hv4   1/1     Running   0             4m23s
         ```
 

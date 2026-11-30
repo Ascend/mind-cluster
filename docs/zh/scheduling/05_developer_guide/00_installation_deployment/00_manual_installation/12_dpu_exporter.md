@@ -1,5 +1,7 @@
 # DPU Exporter<a name="ZH-CN_TOPIC_0000002511426332"></a>
 
+本章节介绍DPU Exporter组件的安装部署方法。
+
 - 使用**DPU资源监测**时，必须安装DPU Exporter，该组件支持对接Prometheus，通过镜像和二进制两种方式部署。
 - 不使用**DPU资源监测**的用户，可以不安装DPU Exporter，请直接跳过本章节。
 
@@ -25,7 +27,7 @@
 </tr>
 <tr id="row_dpu_rdma"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p_dpu_rdma_cat">RDMA工具与网络命名空间</p>
 </td>
-<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_rdma_desc">DPU Exporter通过<code>rdma resource show</code>获取RDMA设备级指标。镜像部署时，Ubuntu镜像已安装iproute2、openEuler镜像已安装iproute，无需从宿主机挂载<code>rdma</code>；二进制部署时，宿主机需安装iproute2（Ubuntu/Debian）或iproute（openEuler/RHEL），且<code>rdma</code>分别位于<code>/usr/bin/</code>和<code>/usr/sbin/</code>目录下。</p>
+<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_rdma_desc">DPU Exporter通过<code>rdma resource show</code>获取RDMA设备级指标。镜像部署时，Ubuntu镜像已安装iproute2，openEuler镜像已安装iproute，无需从宿主机挂载<code>rdma</code>；二进制部署时，宿主机需安装iproute2（Ubuntu/Debian）或iproute（openEuler/RHEL），且<code>rdma</code>分别位于<code>/usr/bin/</code>和<code>/usr/sbin/</code>目录下。</p>
 <p id="p_dpu_rdma_netns">RDMA指标仅包含当前网络命名空间（netns）内可见的RDMA设备；RDMA子系统<code>exclusive</code>模式下，分配到其他netns的设备不会出现在指标中。</p>
 </td>
 </tr>
@@ -41,7 +43,7 @@
 </tr>
 <tr id="row_dpu_sysfs"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p_dpu_sysfs_cat">sysfs文件接口</p>
 </td>
-<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_sysfs_desc">DPU Exporter通过读取<code>/sys/class/net/&lt;interface_name&gt;/</code>目录下的文件获取Interface级指标（carrier、carrier_changes、operstate及statistics目录下所有统计项），需保证DPU-Exporter运行用户对该目录有读取权限。镜像部署时，容器以<code>hostNetwork: true</code>方式运行，容器内的<code>/sys/class/net/</code>即为宿主机网卡信息。</p>
+<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_sysfs_desc">DPU Exporter通过读取<code>/sys/class/net/&lt;interface_name&gt;/</code>目录下的文件获取Interface级指标（carrier、carrier_changes、operstate及statistics目录下所有统计项），需保证DPU Exporter运行用户对该目录有读取权限。镜像部署时，容器以<code>hostNetwork: true</code>方式运行，容器内的<code>/sys/class/net/</code>即为宿主机网卡信息。</p>
 </td>
 </tr>
 </tbody>
@@ -82,12 +84,12 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
     |rdmaCollectorInterval|RDMA设备级指标（`rdma resource show`）采集周期，单位为秒。取值范围为-1、20~3600，默认值60。<ul><li>-1：只采集一次，不再重复采集。</li><li>20~3600：按指定周期采集。配置为其他值时使用默认值。</li></ul>|
     |metricWhiteList|自定义指标白名单，支持前缀匹配（以`*`结尾）。为空时使用[默认白名单](../../../06_api/16_dpu_exporter.md#默认白名单)。该白名单仅作用于hinicadm5采集的DPU卡级全局指标。|
 
-    配置文件挂载方式有如下两种，修改配置的方法取决于所选择的挂载方式，具体的配置方法请参考[动态配置加载说明](#动态配置加载说明)章节。
+    配置文件挂载方式有如下两种，修改配置的方法取决于所选择的挂载方式，具体的配置方法请参考[动态加载配置说明](#动态加载配置说明)章节。
 
     - **默认情况（ConfigMap挂载）**：配置文件通过ConfigMap挂载到容器中，使用YAML中定义的默认配置。如需修改配置，请直接修改YAML中ConfigMap定义的`config.json`内容，或部署后通过**kubectl edit cm -n dpu-exporter dpu-exporter-config**更新ConfigMap，修改后动态生效。
     - **HostPath挂载**：将宿主机上的配置文件挂载到容器中，容器内路径为`/etc/dpu-exporter/config.json`。此方式下请修改宿主机上的config.json文件，支持每个节点独立配置，也可通过共享目录实现全局统一配置。若挂载至容器中的其他路径，则需要修改YAML中DPU Exporter的-config启动参数（详见[参数说明](#参数说明)）。
 
-3. 请根据实际使用的容器运行时，查看DPU Exporter镜像是否存在、名称和版本号是否正确。
+3. 请根据实际使用的容器运行时，查看DPU Exporter镜像是否存在，名称和版本号是否正确。
 
     - **Docker场景**：执行如下命令。
 
@@ -97,7 +99,7 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
         回显示例如下。
 
-        ```ColdFusion
+        ```output
         dpu-exporter                         v26.2.0              20185c45f1bc        About an hour ago         90.1MB
         ```
 
@@ -119,9 +121,9 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
     kubectl apply -f dpu-exporter-v26.2.0.yaml
     ```
 
-    启动示例如下：
+    回显示例如下：
 
-    ```ColdFusion
+    ```output
     namespace/dpu-exporter created
     configmap/dpu-exporter-config created
     daemonset.apps/dpu-exporter created
@@ -143,7 +145,7 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 
     回显示例如下，出现**Running**表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                      READY   STATUS    RESTARTS   AGE
     dpu-exporter-xxxxx        1/1     Running   0          11s
     ```
@@ -214,9 +216,9 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
         |参数|说明|
         |---|---|
-        |hinicadm5CollectorInterval|DPU卡级全局指标（hinicadm5 counter）采集周期，单位为秒。取值范围为-1、20~3600。默认值40。<ul><li>-1：只采集一次，不再重复采集。</li><li>20~3600：按指定周期采集。配置为其他值时使用默认值。</li></ul>|
-        |sysfsCollectorInterval|Interface级指标（sysfs文件接口）采集周期，单位为秒。取值范围为-1、20~3600。默认值20。<ul><li>-1：只采集一次，不再重复采集。</li><li>20~3600：按指定周期采集。配置为其他值时使用默认值。</li></ul>|
-        |dpuListRefreshInterval|DPU设备列表刷新周期，单位为秒。取值范围为-1、20~3600。默认值60。<ul><li>-1：启动时刷新一次，不再重复刷新。</li><li>20~3600：按指定周期刷新。配置为其他值时使用默认值。</li></ul>|
+        |hinicadm5CollectorInterval|DPU卡级全局指标（hinicadm5 counter）采集周期，单位为秒。取值范围为-1、20~3600，默认值40。<ul><li>-1：只采集一次，不再重复采集。</li><li>20~3600：按指定周期采集。配置为其他值时使用默认值。</li></ul>|
+        |sysfsCollectorInterval|Interface级指标（sysfs文件接口）采集周期，单位为秒。取值范围为-1、20~3600，默认值20。<ul><li>-1：只采集一次，不再重复采集。</li><li>20~3600：按指定周期采集。配置为其他值时使用默认值。</li></ul>|
+        |dpuListRefreshInterval|DPU设备列表刷新周期，单位为秒。取值范围为-1、20~3600，默认值60。<ul><li>-1：启动时刷新一次，不再重复刷新。</li><li>20~3600：按指定周期刷新。配置为其他值时使用默认值。</li></ul>|
         |rdmaCollectorInterval|RDMA设备级指标（`rdma resource show`）采集周期，单位为秒。取值范围为-1、20~3600，默认值60。<ul><li>-1：只采集一次，不再重复采集。</li><li>20~3600：按指定周期采集。配置为其他值时使用默认值。</li></ul>|
         |metricWhiteList|自定义指标白名单，支持前缀匹配（以`*`结尾）。为空时使用[默认白名单](../../../06_api/16_dpu_exporter.md#默认白名单)。该白名单仅作用于hinicadm5采集的DPU卡级全局指标。|
 
@@ -325,7 +327,7 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 |-logFile|string|/var/log/mindx-dl/dpu-exporter/dpu-exporter.log|日志文件路径，该参数当前不支持通过命令行修改，日志路径固定为默认值。<p>单个日志文件超过20MB时会触发自动转储功能，文件大小上限不支持修改。转储后文件的命名格式为：dpu-exporter-触发转储的时间.log，如：dpu-exporter-2023-10-07T03-38-24.402.log。</p>|
 |-h或者-help|无|无|显示帮助信息。|
 
-## 动态加载配置说明<a name="动态配置加载说明"></a>
+## 动态加载配置说明<a name="动态加载配置说明"></a>
 
 DPU Exporter支持动态加载配置文件，无需重启组件即可使配置变更生效。
 
@@ -415,7 +417,7 @@ kubectl logs -n dpu-exporter <pod-name> --tail=100
 
 成功加载配置会打印类似如下日志：
 
-```text
+```output
 reloading config...
 config loaded from /etc/dpu-exporter/config.json
 collector chains rebuilt after config reload

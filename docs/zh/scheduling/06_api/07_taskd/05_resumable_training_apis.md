@@ -1,6 +1,6 @@
 # 断点续训相关接口<a name="ZH-CN_TOPIC_0000002479226856"></a>
 
-## taskd.python.toolkit.recover\_module.recover\_manager. DLRecoverManager（内部接口，严禁调用）<a name="ZH-CN_TOPIC_0000002479386778"></a>
+## taskd.python.toolkit.recover\_module.recover\_manager.DLRecoverManager（内部接口，严禁调用）<a name="ZH-CN_TOPIC_0000002479386778"></a>
 
 **功能说明<a name="section95016253292"></a>**
 
@@ -109,10 +109,10 @@ DLRecoverManager类提供进程级恢复和进程级在线恢复相关接口。�
 
 |参数|类型|说明|
 |--|--|--|
-|code|int类型|状态码|
+|code|int|状态码|
 |msg|str|返回信息|
 |fault_ranks|dict|故障进程Rank|
-|strategy|str|修复策略|
+|strategy|str|恢复策略|
 
 **返回值说明<a name="section1365711594319"></a>**
 
@@ -144,7 +144,7 @@ DLRecoverManager类提供进程级恢复和进程级在线恢复相关接口。�
 |--|--|
 |int|0表示成功，其他返回值表示失败。关于返回码的详细说明请参见[返回码说明](./07_return_codes.md)。|
 
-## taskd.python.framework.agent.ms\_mgr.msrun\_plugin. MSRunPlugin<a name="ZH-CN_TOPIC_0000002511426749"></a>
+## taskd.python.framework.agent.ms\_mgr.msrun\_plugin.MSRunPlugin<a name="ZH-CN_TOPIC_0000002511426749"></a>
 
 MSRunPlugin类提供MindSpore进程管理功能，由MindSpore调用，集成到MindSpore包内部。
 
@@ -160,8 +160,8 @@ MSRunPlugin类提供MindSpore进程管理功能，由MindSpore调用，集成到
 
 |参数|类型|说明|
 |--|--|--|
-|operator|string|当前注入的回调类型。<ul><li>KILL_WORKER：注册MindSpore进程的停止方法，停止特定训练进程。</li><li>START_ALL_WORKER：注册MindSpore进程的启动方法，启动当前节点所有的进程。</li><li>MONITOR：注册MindSpore进程的监测方法，返回当前本节点各rank进程信息。</li><li>START_WORKER_LIST：注册MindSpore进程的启动方法，启动当前节点的部分进程。</li></ul>|
-|func|函数|当前注册的功能的函数回调|
+|operator|string|当前注入的回调类型。<ul><li>KILL_WORKER：注册MindSpore进程的停止方法，停止特定训练进程。</li><li>START_ALL_WORKER：注册MindSpore进程的启动方法，启动当前节点所有的进程。</li><li>MONITOR：注册MindSpore进程的监测方法，返回当前节点各rank进程信息。</li><li>START_WORKER_LIST：注册MindSpore进程的启动方法，启动当前节点的部分进程。</li></ul>|
+|func|函数|当前注册的功能的回调函数|
 
 ## start\(self\)<a name="ZH-CN_TOPIC_0000002479226816"></a>
 

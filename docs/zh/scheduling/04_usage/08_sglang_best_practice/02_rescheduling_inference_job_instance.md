@@ -17,13 +17,13 @@ OME子工作负载为Deployment时（一个P/D实例由一个Pod组成）：
 
 OME子工作负载为LeaderWorkerSet时（一个P/D实例由多个Pod组成）：
 
-- 业务面故障：对于任意实例所属Pod的容器发生非零退出之后，LWS Controller自动删除实例所属整个PodGroup。
+- 业务面故障：任意实例所属Pod的容器发生非零退出之后，LWS Controller自动删除实例所属整个PodGroup。
 - 硬件故障：Ascend Device Plugin或者NodeD上报硬件故障到ClusterD之后，Volcano获取到故障节点，删除节点上的Pod，并隔离故障节点。LWS
   Controller自动删除实例所属整个PodGroup。
 
 **故障实例Pod的重新创建和调度**
 
-Deployment或者LeaderWorkerSet所属的Pod被Volcano删除之后，由各自对应的Controller重新创建被删除的Pod，并由Volcano执行对恢复Pod的重新调度。
+Deployment或者LeaderWorkerSet所属的Pod被Volcano删除之后，由各自对应的Controller重新创建被删除的Pod，并由Volcano执行对恢复的Pod的重新调度。
 
 > [!NOTE]
 > OME任务进行故障恢复时只会重调度故障的P/D实例。
@@ -49,7 +49,7 @@ spec:
 
 ## 验证重调度功能<a name="section10786547021"></a>
 
-以[通过脚本一键式部署使用](./01_deploying_ome_sglang_inference_job.md#通过脚本一键式部署使用)方式下发PD分离推理任务（1P1D，PD实例不跨机）为例，成功下发任务后，执行如下操作：
+以[通过脚本一键式部署使用](./01_deploying_ome_sglang_inference_job.md#通过脚本一键式部署使用)方式下发P/D分离推理任务（1P1D，P/D实例不跨机）为例，成功下发任务后，执行如下操作：
 
 1. 查看对应Pod的运行状态。
 
@@ -59,7 +59,7 @@ spec:
 
     可以看到类似如下的Pod信息：
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                READY   STATUS    RESTARTS   AGE
     default     my-test-decoder-xxx-xxx             1/1     Running   0          <time>
     default     my-test-engine-xxx-xxx              1/1     Running   0          <time>
@@ -84,7 +84,7 @@ spec:
 
    可以看到my-test-engine-xxx-xxx的状态变为Error：
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                READY   STATUS    RESTARTS   AGE
     default     my-test-decoder-xxx-xxx             1/1     Running   0          <time>
     default     my-test-engine-xxx-xxx              1/1     Error     0          <time>

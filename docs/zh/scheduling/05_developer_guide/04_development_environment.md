@@ -6,7 +6,7 @@
 
 ### 方式一：使用官方开发容器
 
-项目根目录的`.devcontainer`目录下已提供`Dockerfile`与`devcontainer.json`，预装了Go、Python、gcc、cmake、musl、swig及volcano源码等，并配置好了`GOPROXY`、`GOTOOLCHAIN`、`TZ`等环境变量，开箱即用。
+项目根目录的`.devcontainer`目录下已提供`Dockerfile`与`devcontainer.json`，预装了Go、Python、GCC、CMake、musl、swig及volcano源码等，并配置好了`GOPROXY`、`GOTOOLCHAIN`、`TZ`等环境变量，开箱即用。
 
 1. 本地安装Docker，并在VS Code中安装`Dev Containers`插件。
 2. 打开项目根目录，选择打开方式为“在容器中重新打开（Reopen in Container）”。

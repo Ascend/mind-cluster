@@ -1,5 +1,7 @@
 # 基于Preempt的推理/训练任务的潮汐调度<a name="ZH-CN_TOPIC_000000_preempt_alternation"></a>
 
+本章节介绍基于Preempt的推理/训练任务潮汐调度方案，讲解通过PriorityClass与Volcano调度器实现推理高峰期抢占训练NPU资源、低峰期归还NPU资源。
+
 ## 概述<a name="section_overview_preempt"></a>
 
 Preempt（抢占）是Volcano调度器的核心机制：当高优先级任务找不到足够资源时，调度器会从低优先级任务中选择受害者，驱逐其占用的Pod以释放资源。
@@ -227,8 +229,12 @@ sequenceDiagram
 
       ```bash
       kubectl logs -n volcano-system <volcano-scheduler-pod> | grep "addPreferPreviousNodeScore"
-      # 输出示例:
-      # addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
       ```
 
-   训练Pod重建后所在节点应与驱逐前相同或高度一致。还可以继续对推理任务重新进行扩容，查看扩容的pod是否回到原节点执行。
+      回显示例如下：
+
+      ```output
+      addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
+      ```
+
+   训练Pod重建后所在节点应与驱逐前相同或高度一致。还可以继续对推理任务重新进行扩容，查看扩容的Pod是否回到原节点执行。

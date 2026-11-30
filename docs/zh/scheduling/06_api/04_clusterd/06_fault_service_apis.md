@@ -22,7 +22,7 @@ rpc Register(ClientInfo) returns (Status) {}
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
-|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info =2;</p>}|**Status.code**：返回码。<ul><li>取值为0：表示注册成功。</li><li>其他值：表示注册失败。</li></ul>**Status.info**：返回信息描述。|
+|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。</p><ul><li>取值为0：表示注册成功。</li><li>其他值：表示注册失败。</li></ul><p>**Status.info**：返回信息描述。</p>|
 
 ## SubscribeFaultMsgSignal<a name="ZH-CN_TOPIC_0000002511426699"></a>
 
@@ -51,7 +51,7 @@ rpc SubscribeFaultMsgSignal(ClientInfo) returns (stream FaultMsgSignal){}
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
-|stream|grpc stream|<ul><li>该接口返回gRPC stream（返回值的具体数据结构基于客户端选择的编程语言）。</li><li>客户端可以调用stream的Receive方法（具体方法名基于客户端选择的编程语言）接收服务端推送的数据。</li></ul>|
+|stream|gRPC stream|<ul><li>该接口返回gRPC stream（返回值的具体数据结构基于客户端选择的编程语言）。</li><li>客户端可以调用stream的Receive方法（具体方法名基于客户端选择的编程语言）接收服务端推送的数据。</li></ul>|
 
 **发送数据说明<a name="section112224012419"></a>**
 

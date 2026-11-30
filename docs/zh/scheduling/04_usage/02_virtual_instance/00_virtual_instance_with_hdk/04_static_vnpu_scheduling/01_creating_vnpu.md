@@ -1,5 +1,7 @@
 # 创建vNPU<a name="ZH-CN_TOPIC_0000002479226382"></a>
 
+本章节介绍创建vNPU的方法。
+
 - 在物理机和虚拟机使用npu-smi工具创建vNPU的命令基本相同，所以本节命令可以适用于物理机和虚拟机，其中只有<term>Atlas推理系列产品</term>支持在虚拟机创建vNPU。
 - 当使用**静态虚拟化**创建vNPU并挂载到容器时，需要使用**npu-smi**命令创建vNPU，再参考[挂载vNPU（静态虚拟化）](./02_mounting_vnpu_static.md)章节挂载到容器。
 - 当使用**动态虚拟化**时，无需提前创建vNPU，请跳过本节，直接在容器拉起时按以下要求进行参数配置。
@@ -27,7 +29,7 @@
 
     打印示例如下：
 
-    ```ColdFusion
+    ```output
     vnpu-mode              : docker
     ```
 
@@ -59,7 +61,7 @@
 
         **npu-smi set -t create-vnpu -i 0 -c 0 -f vir02**
 
-        ```ColdFusion
+        ```output
                 Status : OK         Message : Create vnpu success
         ```
 
@@ -67,7 +69,7 @@
 
         **npu-smi set -t create-vnpu -i 0 -c 0 -f vir02 -v 100**
 
-        ```ColdFusion
+        ```output
                 Status : OK         Message : Create vnpu success
         ```
 
@@ -75,7 +77,7 @@
 
         **npu-smi set -t create-vnpu -i 0 -c 0 -f vir02 -v 100 -g 1**
 
-        ```ColdFusion
+        ```output
                 Status : OK         Message : Create vnpu success
         ```
 
@@ -89,7 +91,7 @@
 
     **npu-smi set -t vnpu-cfg-recover -d** _1_
 
-    ```ColdFusion
+    ```output
            Status : OK
            Message : The VNPU config recover mode Enable is set successfully.
     ```
@@ -100,7 +102,7 @@
 
     **npu-smi info -t vnpu-cfg-recover**
 
-    ```ColdFusion
+    ```output
     VNPU config recover mode : Enable
     ```
 
@@ -121,7 +123,7 @@
 
     **npu-smi info -t info-vnpu -i** _0_ **-c** _0_
 
-    ![](../../../../../figures/scheduling/1.png)
+    ![查询vNPU信息命令执行后的回显，展示vNPU的ID、模板名称及AICPU与vGroup资源信息](../../../../../figures/scheduling/1.png)
 
     <!-- npu="910,310p" id1 -->
     >[!NOTE]

@@ -6,7 +6,7 @@ Container Manager组件提供容器生命周期管理、故障检测与恢复功
 
 Container Manager启动时解析容器label，根据label信息将容器划分为普通容器和分布式任务容器。分布式协调仅对配置了`huawei.com/job.id`的分布式任务容器生效，支持的任务label如下。
 
-**表 1**  任务label
+**表 1** 任务label
 
 | label | 说明 |
 |-------|------|
@@ -25,7 +25,7 @@ Container Manager启动时解析容器label，根据label信息将容器划分�
 
 启用分布式协调时，普通节点与Leader节点之间通过gRPC接口通信。Leader节点gRPC服务默认监听端口为8890，可通过启动参数`-leaderPort`修改，详细请参见[Container Manager启动参数](../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#参数说明)。gRPC服务接口说明请参见[表2](#zh-cn_topic_0000002525600001_table2)。
 
-**表 2**  gRPC服务接口
+**表 2** gRPC服务接口
 
 <a name="zh-cn_topic_0000002525600001_table2"></a>
 

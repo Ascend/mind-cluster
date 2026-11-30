@@ -9,7 +9,7 @@
 |功能名称|说明|原理介绍及配置步骤|
 |--|--|--|
 |故障检测|该特性具有故障检测功能，支持实时检测350+硬件类故障。|[故障检测](#故障检测)|
-|故障处理|该特性具有故障处理功能，针对故障级别配置为RestartRequestCodes、RestartBusinessCodes、FreeRestartNPUCodes和RestartNPUCodes的故障，故障发生后不需要人工介入就可自动恢复故障设备。|[故障处理](#故障处理)|
+|故障处理|该特性具有故障处理功能，以下故障发生后不需要人工介入就可自动恢复故障设备。<ul><li>故障级别为RestartRequest；配置项为RestartRequestCodes</li><li>故障级别为RestartBusiness；配置项为RestartBusinessCodes</li><li>故障级别为FreeRestartNPU；配置项为FreeRestartNPUCodes</li><li>故障级别为RestartNPU；配置项为RestartNPUCodes</li></ul>|[故障处理](#故障处理)|
 |容器恢复|该特性具有容器恢复功能，用户可配置容器启停的策略，针对故障级别配置为RestartRequestCodes、RestartBusinessCodes、FreeRestartNPUCodes和RestartNPUCodes的故障，故障发生时将容器停止，故障恢复后重新将容器拉起。对于分布式任务容器，可通过`-leaderIp`和`-leaderAddrs`等启动参数配置Leader节点和普通节点，实现跨节点一致性恢复。|[容器恢复](#容器恢复)|
 
 >[!NOTE]
@@ -21,11 +21,11 @@
 
 Container Manager启动时会先注册DCMI故障订阅接口，故障发生时驱动通过该接口将故障事件上报给Container Manager，故障恢复时通过该接口将恢复事件上报给Container Manager。
 
-NPU发生故障时，故障管理框架获取到故障信息后，将该信息上报给NPU驱动的故障管理框架。故障管理框架收到故障信息后，通过DCMI接口上报给Container Manager，如[图1](#fig610813710515)所示。
+NPU发生故障时，将该信息上报给NPU驱动的故障管理框架。故障管理框架收到故障信息后，通过DCMI接口上报给Container Manager，如[图1](#fig610813710515)所示。
 
-**图 1**  故障检测原理图<a name="fig610813710515"></a>
+**图 1** 故障检测原理图<a name="fig610813710515"></a>
 
-![](../../../figures/scheduling/故障检测原理图.png "故障检测原理图")
+![故障检测原理图：NPU故障管理框架经DCMI接口向Container Manager上报故障与恢复事件的处理链路](../../../figures/scheduling/故障检测原理图.png "故障检测原理图")
 
 ### 故障级别配置<a name="ZH-CN_TOPIC_0000002518737701"></a>
 
@@ -100,7 +100,7 @@ Container Manager启动后，会默认按照如下配置作为当前故障处理
 
 Container Manager从驱动获取到芯片故障码后，根据故障码对设备及业务的影响将故障划分为以下六种级别，详细说明请参见[表1](#zh-cn_topic_0000002171521445_table7618951152212)。若用户需要修改故障码的故障级别，请参见[（可选）配置芯片故障级别](#可选配置芯片故障级别)。
 
-**表 1**  故障级别及处理说明
+**表 1** 故障级别及处理说明
 
 <a name="zh-cn_topic_0000002171521445_table7618951152212"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000002171521445_row461812518228"><th class="cellrowborder" valign="top" width="23.830000000000002%" id="mcps1.2.4.1.1"><p id="zh-cn_topic_0000002171521445_p12618851162220"><a name="zh-cn_topic_0000002171521445_p12618851162220"></a><a name="zh-cn_topic_0000002171521445_p12618851162220"></a>故障级别</p>
@@ -122,7 +122,7 @@ Container Manager从驱动获取到芯片故障码后，根据故障码对设备
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="44.73%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000002171521445_p05771854113911"><a name="zh-cn_topic_0000002171521445_p05771854113911"></a><a name="zh-cn_topic_0000002171521445_p05771854113911"></a><span id="ph6926121810160"><a name="ph6926121810160"></a><a name="ph6926121810160"></a>Container Manager</span>在故障持续60秒后，将故障芯片和关联芯片加入到待复位芯片缓存中。芯片复位逻辑详细请参见<a href="#故障处理">故障处理</a>。</p>
 </td>
-<td class="cellrowborder" rowspan="4" valign="top" width="31.44%" headers="mcps1.2.4.1.3 "><p id="p11041540152412"><a name="p11041540152412"></a><a name="p11041540152412"></a>当命令run的启动参数<span class="parmname" id="parmname127339182715"><a name="parmname127339182715"></a><a name="parmname127339182715"></a>“-ctrStrategy”</span>配置为<span class="parmvalue" id="parmvalue058714462711"><a name="parmvalue058714462711"></a><a name="parmvalue058714462711"></a>“singleRecover”</span>或者<span class="parmvalue" id="parmvalue1923725032719"><a name="parmvalue1923725032719"></a><a name="parmvalue1923725032719"></a>“ringRecover”</span>时，开启容器启停功能。两个配置参数的差异请参见<a href="../../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#参数说明">表2 Container Manager启动参数</a>。</p>
+<td class="cellrowborder" rowspan="4" valign="top" width="31.44%" headers="mcps1.2.4.1.3 "><p id="p11041540152412"><a name="p11041540152412"></a><a name="p11041540152412"></a>当命令run的启动参数<span class="parmname" id="parmname127339182715"><a name="parmname127339182715"></a><a name="parmname127339182715"></a>“-ctrStrategy”</span>配置为<span class="parmvalue" id="parmvalue058714462711"><a name="parmvalue058714462711"></a><a name="parmvalue058714462711"></a>“singleRecover”</span>或者<span class="parmvalue" id="parmvalue1923725032719"><a name="parmvalue1923725032719"></a><a name="parmvalue1923725032719"></a>“ringRecover”</span>时，开启容器启停功能。两个配置参数的差异请参见<a href="../../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#参数说明">Container Manager启动参数</a>。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000002171521445_row14618105116225"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="zh-cn_topic_0000002171521445_p15618851132212"><a name="zh-cn_topic_0000002171521445_p15618851132212"></a><a name="zh-cn_topic_0000002171521445_p15618851132212"></a>RestartBusiness</p>
@@ -200,7 +200,7 @@ Container Manager从驱动获取到芯片故障码后，根据故障码对设备
 
 ## 故障处理<a name="ZH-CN_TOPIC_0000002486738174"></a>
 
-Container Manager在RestartRequest和RestartBusiness故障持续60秒，或者获取到FreeRestartNPU和RestartNPU类型故障时，将故障芯片和关联芯片放入待复位缓存中。Container Manager会周期性尝试复位待复位缓存中的芯片，当芯片满足以下条件时，Container Manager调用DCMI接口执行芯片复位操作。
+Container Manager在RestartRequest和RestartBusiness故障持续60秒，或者获取到FreeRestartNPU和RestartNPU类型故障时，将故障芯片和关联芯片放入待复位芯片缓存中。Container Manager会周期性尝试复位待复位芯片缓存中的芯片，当芯片满足以下条件时，Container Manager调用DCMI接口执行芯片复位操作。
 
 - 当前故障芯片和关联芯片上不存在任务进程。
 - 当前故障芯片和关联芯片没有被正在运行的容器占用。
@@ -213,7 +213,7 @@ Container Manager在RestartRequest和RestartBusiness故障持续60秒，或者�
 
 ## 容器恢复<a name="ZH-CN_TOPIC_0000002486578214"></a>
 
-Container Manager在感知到芯片处于RestartRequest、RestartBusiness、FreeRestartNPU和RestartNPU类型故障时，会按照命令run的启动参数“-ctrStrategy”配置的重启策略，进行容器停止与恢复。具体的容器停止与恢复的范围请参见[表2 Container Manager启动参数](../../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#参数说明)。
+Container Manager在感知到芯片处于RestartRequest、RestartBusiness、FreeRestartNPU和RestartNPU类型故障时，会按照命令run的启动参数“-ctrStrategy”配置的容器启停策略，进行容器停止与恢复。具体的容器停止与恢复的范围请参见[Container Manager启动参数](../../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#参数说明)。
 
 按容器是否属于分布式任务，容器恢复分为普通容器恢复和分布式任务容器恢复：
 
@@ -222,9 +222,9 @@ Container Manager在感知到芯片处于RestartRequest、RestartBusiness、Free
 
 容器启停过程中，会发生状态变化：
 
-- 当容器正在停止时，容器状态为pausing。当容器状态为pausing，且状态持续时间超过30s时，通过status命令查询到的容器描述信息为"Container pause may fail. Please manually delete the container"。
-- 容器停止后，容器状态会变更为paused。当容器状态为paused，且状态持续时间超过400s时，通过status命令查询到的容器描述信息为"Device hot reset may fail. Please check of device status and recovery are required"。
-- 当容器正在恢复时，容器状态为resuming。当容器状态为resuming，且状态持续时间超过30s时，通过status命令查询到的容器描述信息为"The device has been recovered, but the container failed to be resumed. Please manually pull up the container"。
+- 当容器正在停止时，容器状态为pausing。当容器状态为pausing，且状态持续时间超过30秒时，通过status命令查询到的容器描述信息为"Container pause may fail. Please manually delete the container"。
+- 容器停止后，容器状态会变更为paused。当容器状态为paused，且状态持续时间超过400秒时，通过status命令查询到的容器描述信息为"Device hot reset may fail. Please check of device status and recovery are required"。
+- 当容器正在恢复时，容器状态为resuming。当容器状态为resuming，且状态持续时间超过30秒时，通过status命令查询到的容器描述信息为"The device has been recovered, but the container failed to be resumed. Please manually pull up the container"。
 - 其余时间，容器状态均为running，描述信息提示为“normal”，通过status命令查询到的容器状态开始时间为Container Manager感知到容器启动的时间或者容器恢复后的时间。
 
 >[!NOTE]
@@ -236,7 +236,7 @@ Container Manager在感知到芯片处于RestartRequest、RestartBusiness、Free
 
 ### 普通容器恢复<a name="普通容器恢复"></a>
 
-未配置任务标识`huawei.com/job.id`，或`huawei.com/job.replica`配置为1的容器为普通容器。芯片故障后，本节点的Container Manager按照启动参数`-ctrStrategy`配置的策略以及普通容器label`huawei.com/job.enableRecover`配置的恢复开关，直接停止并恢复本节点上挂载故障芯片的普通容器。普通容器启停过程中的状态变化参见本文档[容器恢复](#ZH-CN_TOPIC_0000002486578214)。容器label的详细说明请参见[Container Manager任务信息](../../06_api/18_container-manager.md#section_cm_task_info)。
+未配置任务标识`huawei.com/job.id`，或`huawei.com/job.replica`配置为1的容器为普通容器。芯片故障后，本节点的Container Manager按照启动参数`-ctrStrategy`配置的容器启停策略以及普通容器label`huawei.com/job.enableRecover`配置的恢复开关，直接停止并恢复本节点上挂载故障芯片的普通容器。普通容器启停过程中的状态变化参见本文档[容器恢复](#ZH-CN_TOPIC_0000002486578214)。容器label的详细说明请参见[Container Manager任务信息](../../06_api/18_container-manager.md#section_cm_task_info)。
 
 ### 分布式任务容器恢复<a name="分布式任务恢复"></a>
 

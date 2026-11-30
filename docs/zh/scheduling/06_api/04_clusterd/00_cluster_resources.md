@@ -9,7 +9,7 @@ ClusterD启动后，会创建如下ConfigMap：
 - cluster-info-switch-$\{x\}，详细说明请参见[表3](#table9246232250)。x为从0开始递增的整数。随着集群规模增加，cluster-info-switch会按照不超过800KB大小划分成多个configmap。
 - cluster-info-dpu-$\{n\}，详细说明请参见[表4](#table2511346791)。n为从0开始递增的整数。随着集群规模增加，cluster-info-dpu会按照不超过800KB大小划分成多个configmap。
 
-**表 1**  cluster-info-node-cm
+**表 1** cluster-info-node-cm
 
 <a name="table25031946405"></a>
 
@@ -33,8 +33,8 @@ ClusterD启动后，会创建如下ConfigMap：
 |mindx-dl-deviceinfo-*\<kwok-node-0\>*|前缀为固定的mindx-dl-deviceinfo，kwok-node-0是节点名称，用于定位故障的具体节点。|
 |huawei.com/Ascend910|<ul><li>当前节点可用的芯片名称信息，存在多个时用英文逗号拼接。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu作为参数名称。</li></ul>|
 |huawei.com/Ascend910-NetworkUnhealthy|<ul><li>当前节点网络不健康的芯片名称信息，存在多个时用英文逗号拼接。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-NetworkUnhealthy作为参数名称。</li></ul>|
-|huawei.com/Ascend910-Unhealthy|<ul><li>当前芯片不健康的芯片名称信息，存在多个时用英文逗号拼接。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Unhealthy作为参数名称。</li></ul>|
-|huawei.com/Ascend910-Fault|<ul><li>数组对象，对象包含fault_type、npu_name、large_model_fault_level、 fault_level、fault_handling、fault_code和fault_time_and_level_map字段。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Fault作为参数名称。</li></ul>|
+|huawei.com/Ascend910-Unhealthy|<ul><li>当前节点不健康的芯片名称信息，存在多个时用英文逗号拼接。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Unhealthy作为参数名称。</li></ul>|
+|huawei.com/Ascend910-Fault|<ul><li>数组对象，对象包含fault_type、npu_name、large_model_fault_level、fault_level、fault_handling、fault_code和fault_time_and_level_map字段。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Fault作为参数名称。</li></ul>|
 |- fault_type|故障类型。<ul><li>CardUnhealthy：芯片故障</li><li>CardNetworkUnhealthy：参数面网络故障（芯片网络相关故障）</li><li>NodeUnhealthy：节点故障</li><li>PublicFault：公共故障</li></ul>|
 |- npu_name|故障的芯片名称，节点故障时为空。|
 |<p>- large_model_fault_level</p><p>- fault_level</p><p>- fault_handling</p>|故障处理类型，节点故障时取值为空。<ul><li>NotHandleFault：不做处理</li><li>SubHealthFault：亚健康故障，不隔离芯片，调度器根据<a href="../01_volcano.md#table143562050699">亚健康策略</a>处理该类型故障。</li><li>RestartRequest：推理场景需要重新执行推理请求，训练场景重新执行训练业务</li><li>RestartBusiness：需要重新执行业务</li><li>FreeRestartNPU：影响业务执行，待芯片空闲时需复位芯片</li><li>RestartNPU：直接复位芯片并重新执行业务</li><li>SeparateNPU：隔离芯片</li><li>PreSeparateNPU：预隔离芯片，会根据训练任务实际运行情况判断是否重调度</li><li>ManuallySeparateNPU：人工隔离芯片。当达到Ascend Device Plugin和ClusterD各自的故障频率，Ascend Device Plugin和ClusterD会将故障芯片进行人工隔离。</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><ul><li>large_model_fault_level、fault_handling和fault_level参数功能一致，推荐使用fault_handling。</li><li>若推理任务订阅了故障信息，任务使用的推理卡上发生RestartRequest故障且故障持续时间未超过60秒，则不执行任务重调度；若故障持续时间超过60秒仍未恢复，则隔离芯片，进行任务重调度。</li></ul></div></div>|
@@ -46,7 +46,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |RackID|框ID。|
 |ServerIndex|当前节点在超节点中的相对位置。<ul><li>驱动上报的SuperPodID或ServerIndex的值为0xffffffff时，SuperPodID或ServerIndex的取值为-1。</li><li>存在以下情况，SuperPodID或ServerIndex的取值为-2。</li><ul><li>当前设备不支持查询超节点信息。</li><li>因驱动问题导致获取超节点信息失败。</li></ul></ul>|
 
-**表 3**  cluster-info-switch-$\{x\}
+**表 3** cluster-info-switch-$\{x\}
 
 <a name="table9246232250"></a>
 
@@ -69,7 +69,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |-fault_time|故障发生时间。|
 |-fault_level|故障处理等级。|
 
-**表 4**  cluster-info-dpu-$\{n\}
+**表 4** cluster-info-dpu-$\{n\}
 
 <a name="table2511346791"></a>
 
@@ -81,7 +81,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |- NodeEvent|节点级故障事件，例如DPU卡脱落等。详细说明请参见[表6](#table2511346793)。|
 |UpdateTime|当前DPU信息的更新时间，格式为Unix毫秒时间戳，用于标识故障信息的最新上报时间。|
 
-**表 5**  DPUList元素字段说明
+**表 5** DPUList元素字段说明
 
 <a name="table2511346792"></a>
 
@@ -95,7 +95,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |FaultList|该DPU设备上的故障明细列表。数组中的每个元素描述一条故障信息，详细说明请参见[表7](#table2511346794)。|
 |AffectedNPU|受该设备故障影响的NPU设备ID列表，仅包含以当前UB网卡作为主网卡的NPU设备ID。|
 
-**表 6**  NodeEvent字段说明
+**表 6** NodeEvent字段说明
 
 <a name="table2511346793"></a>
 
@@ -104,7 +104,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |NodeName|节点名称。|
 |FaultList|节点级故障明细列表，详细说明请参见[表7](#table2511346794)。|
 
-**表 7**  FaultList字段说明
+**表 7** FaultList字段说明
 
 <a name="table2511346794"></a>
 
@@ -113,13 +113,13 @@ ClusterD启动后，会创建如下ConfigMap：
 |FaultCode|故障码，用于标识故障类型。|
 |Time|故障首次检测时间，格式为Unix毫秒时间戳。|
 |Description|故障描述信息。|
-|FaultLevel|故障等级。|
+|FaultLevel|故障处理等级。|
 
 ## statistic-fault-info<a name="section1153232554520"></a>
 
 该ConfigMap位于用户创建的cluster-system命名空间下，Label为mc-statistic-fault=true。用于展示集群中的故障信息（当前仅展示公共故障信息）。
 
-**表 8**  Data数据信息说明
+**表 8** Data数据信息说明
 
 |参数|说明|
 |--|--|
@@ -143,7 +143,7 @@ ClusterD启动后，会创建如下ConfigMap：
 
 该ConfigMap位于用户创建的cluster-system命名空间下，Label为app=pingmesh。
 
-**表 9**  super-pod-<super-pod-id\>
+**表 9** super-pod-<super-pod-id\>
 
 |参数|说明|
 |--|--|
@@ -158,7 +158,7 @@ ClusterD启动后，会创建如下ConfigMap：
 
 该ConfigMap位于用户创建的cluster-system命名空间下。用于展示集群中需要强制释放通信资源的故障任务信息。仅在Atlas 900 A3 SuperPoD超节点进行进程级别重调度时生效。
 
-**表 10**  fault-job-info
+**表 10** fault-job-info
 
 |参数|说明|取值|
 |--|--|--|
@@ -173,7 +173,7 @@ ClusterD启动后，会创建如下ConfigMap：
 
 示例如下：
 
-```json
+```output
 Name:         clusterd-manual-info-cm
 Namespace:    cluster-system
 Labels:       <none>
@@ -191,7 +191,7 @@ silent-node.example:
 Events:  <none>
 ```
 
-**表 11**  clusterd-manual-info-cm
+**表 11** clusterd-manual-info-cm
 
 |参数|说明|
 |--|--|

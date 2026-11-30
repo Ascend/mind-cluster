@@ -1,5 +1,7 @@
 # 基于Reclaim的推理/训练任务的潮汐调度<a name="ZH-CN_TOPIC_000000_reclaim_alternation"></a>
 
+本章节介绍基于Reclaim的推理/训练任务的潮汐调度，通过队列reclaimable配置在推理高峰期回收训练队列资源、推理低峰期将资源归还训练任务。
+
 ## 概述<a name="section_overview_reclaim"></a>
 
 Reclaim（回收）是Volcano调度器的资源归还机制：队列资源不足时，从`reclaimable: true`的队列中回收资源。与Preempt基于任务优先级不同，Reclaim基于队列的`reclaimable`配置决定资源是否可被回收，适合按业务线管理资源优先级。
@@ -47,7 +49,7 @@ sequenceDiagram
      reclaimable: false              # 推理队列资源不可被回收
 
    ---
-   # 训练队列：可被回收(集群默认存在，不需要额外部署)
+   # 训练队列：可被回收（集群默认存在，不需要额外部署）
    apiVersion: scheduling.volcano.sh/v1beta1
    kind: Queue
    metadata:
@@ -181,7 +183,7 @@ sequenceDiagram
    ```bash
    kubectl apply -f inference-deploy.yaml
    kubectl get pods -l app=inference -o wide
-   kubectl describe pod -l volcano.sh/job-name=train-job | grep hccl/rankIndex
+   kubectl describe pod -l app=inference | grep hccl/rankIndex
    ```
 
 5. 触发任务交替。
@@ -223,8 +225,12 @@ sequenceDiagram
 
       ```bash
       kubectl logs -n volcano-system <volcano-scheduler-pod> | grep "addPreferPreviousNodeScore"
-      # 输出示例:
-      # addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
+      ```
+
+      回显示例如下：
+
+      ```output
+      addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
       ```
 
    训练Pod重建后所在节点应与驱逐前相同或高度一致。

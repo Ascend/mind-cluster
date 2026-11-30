@@ -77,7 +77,7 @@
 
     回显示例如下，说明创建成功。
 
-    ```ColdFusion
+    ```output
     configmap/clusterd-config-cm created
     ```
 
@@ -128,7 +128,7 @@
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         mindx-dl      clusterd-559bf4bd6-z9hv4   1/1     Running   0             4m23s
         ```
 

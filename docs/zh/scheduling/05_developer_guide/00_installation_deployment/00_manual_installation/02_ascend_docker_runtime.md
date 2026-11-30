@@ -1,12 +1,14 @@
 # Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002479226434"></a>
 
+本章节介绍Ascend Docker Runtime组件的安装部署方法，包括Docker、Containerd、CRI-O等安装场景。
+
 - 使用容器化支持、整卡调度、静态vNPU调度、动态vNPU调度、断点续训、弹性训练、芯片故障恢复或重调度的用户，必须安装Ascend Docker Runtime。
 - 仅使用资源监测的用户，可以不安装Ascend Docker Runtime，请直接跳过本章节。
 
 ## 前提条件<a name="section137058405153"></a>
 
 - 安装前，请确保runc文件的用户ID为0。
-- 安装前，Containerd场景下请确保“/etc/containerd/config.toml”文件的用户及用户组为root；Docker场景或Isula场景下请确保“/etc/docker/daemon.json”文件的用户及用户组为root；CRI-O场景下请确保“/etc/crio/crio.config.d”目录的用户及用户组为root。
+- 安装前，Containerd场景下请确保“/etc/containerd/config.toml”文件的用户及用户组为root；Docker场景或iSula场景下请确保“/etc/docker/daemon.json”文件的用户及用户组为root；CRI-O场景下请确保“/etc/crio/crio.config.d”目录的用户及用户组为root。
 - 安装前，请确保“/etc/ld.so.preload”中配置的so文件的RPATH和RUNPATH不要包含带有相对路径的HDK驱动目录（可以通过“readelf -d xxx.so”命令查看）。
 
 ## 确认安装场景<a name="zh-cn_topic_0000001930317932_section1235447163310"></a>
@@ -21,12 +23,12 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     NAME       STATUS   ROLES           AGE   VERSION
     ubuntu     Ready    worker          23h   v1.17.3
     ```
 
-2. 查看当前节点的容器运行时。其中node-name为节点名称。
+2. 查看当前节点的容器运行时，其中node-name为节点名称。
     - 不使用K8s场景：在任意节点执行以下命令。
 
         ```shell
@@ -86,7 +88,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
     回显示例如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -135,7 +137,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
     回显示例如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -283,7 +285,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
     回显示例如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -329,7 +331,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
     回显示例如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -385,7 +387,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
     回显示例如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -404,7 +406,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
 参数说明如[表1](#zh-cn_topic_0000001930317932_table35676204212)所示。
 
-**表 1**  安装包支持的参数说明
+**表 1** 安装包支持的参数说明
 
 <a name="zh-cn_topic_0000001930317932_table35676204212"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001930317932_row1856732017219"><th class="cellrowborder" valign="top" width="32.43%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001930317932_p155677203214"><a name="zh-cn_topic_0000001930317932_p155677203214"></a><a name="zh-cn_topic_0000001930317932_p155677203214"></a>参数</p>
@@ -416,6 +418,11 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 <tbody><tr id="zh-cn_topic_0000001930317932_row2568112072119"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p05681620192117"><a name="zh-cn_topic_0000001930317932_p05681620192117"></a><a name="zh-cn_topic_0000001930317932_p05681620192117"></a>--help | -h</p>
 </td>
 <td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p1356892011218"><a name="zh-cn_topic_0000001930317932_p1356892011218"></a><a name="zh-cn_topic_0000001930317932_p1356892011218"></a>查询帮助信息。</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p><a name="zh-cn_topic_0000001930317932_p75697203214"></a><a name="zh-cn_topic_0000001930317932_p75697203214"></a>--check</p>
+</td>
+<td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p><a name="zh-cn_topic_0000001930317932_p1357015208213"></a><a name="zh-cn_topic_0000001930317932_p1357015208213"></a>校验软件包安装文件的一致性和完整性。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001930317932_row156942092116"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p75697203214"><a name="zh-cn_topic_0000001930317932_p75697203214"></a><a name="zh-cn_topic_0000001930317932_p75697203214"></a>--install</p>

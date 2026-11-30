@@ -29,7 +29,7 @@ NodeD组件的配置文件NodeDConfiguration.json为系统配置文件，若用�
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-node-fault-config created
     ```
 
@@ -107,7 +107,7 @@ NodeD组件的配置文件NodeDConfiguration.json为系统配置文件，若用�
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         mindx-dl      noded-c5f52   1/1     Running   0               2m16s
         ```
 

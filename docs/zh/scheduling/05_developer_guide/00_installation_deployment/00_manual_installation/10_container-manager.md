@@ -47,7 +47,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 
 5. 进入解压后的目录，执行deploy.sh脚本安装Container Manager服务。
 
-    若服务已安装，脚本会提示重新安装将覆盖现有配置并要求确认，输入 **y** 继续安装，输入 **N** 取消安装。首次安装无需确认。自动化场景下可使用 **-y** 参数跳过确认。
+    若服务已安装，脚本会提示重新安装将覆盖现有配置并要求确认，输入 **y** 继续安装，输入 **n** 取消安装。首次安装无需确认。自动化场景下可使用 **-y** 参数跳过确认。
 
     - 使用默认参数安装（Docker运行时，不自动恢复容器）：
 
@@ -68,7 +68,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 
         安装成功后，回显示例如下，安装完成会自动输出验证结果，Service为 **active (running)** 表示服务启动成功。
 
-        ```shell
+        ```output
         [INFO] Installing container-manager...
         [INFO]   Runtime type : containerd
         [INFO]   Socket path  : /run/containerd/containerd.sock
@@ -425,7 +425,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p9414134153113"><a name="p9414134153113"></a><a name="p9414134153113"></a>故障容器启停策略：</p>
 <a name="ul17352545173818"></a><a name="ul17352545173818"></a><ul id="ul17352545173818"><li>never：不进行容器启停。</li><li>singleRecover：仅启停单个挂载故障芯片的容器。故障产生时，停止容器；故障恢复后，将容器重新拉起。</li><li>ringRecover：启停挂载故障芯片所关联的所有芯片的容器。故障产生时，停止容器；故障恢复后，将容器重新拉起。</li></ul>
-<div class="note" id="note16897891164"><a name="note16897891164"></a><a name="note16897891164"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul370062752110"></a><a name="ul370062752110"></a><ul id="ul370062752110"><li><span id="ph646865823518"><a name="ph646865823518"></a><a name="ph646865823518"></a>Container Manager</span>在感知到芯片处于RestartRequest、RestartBusiness、FreeRestartNPU和RestartNPU类型故障时，才会进行容器启停操作。故障类型说明请参见<a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#ZH-CN_TOPIC_0000002486577908">故障配置说明</a>中"故障码级别说明"。</li><li>当故障容器启停策略配置为singleRecover或者ringRecover时，不支持用户启动容器时指定容器重启策略，使容器自动重启，二者选其一即可。</li><li>若用户手动干预导致容器停止，可能会造成<span id="ph93985387580"><a name="ph93985387580"></a><a name="ph93985387580"></a>Container Manager</span>内存数据混乱，导致容器状态异常。</li></ul>
+<div class="note" id="note16897891164"><a name="note16897891164"></a><a name="note16897891164"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul370062752110"></a><a name="ul370062752110"></a><ul id="ul370062752110"><li><span id="ph646865823518"><a name="ph646865823518"></a><a name="ph646865823518"></a>Container Manager</span>在感知到芯片处于RestartRequest、RestartBusiness、FreeRestartNPU和RestartNPU类型故障时，才会进行容器启停操作。故障类型说明请参见<a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#ZH-CN_TOPIC_0000002486577908">故障配置说明</a>中“故障码级别说明”。</li><li>当故障容器启停策略配置为singleRecover或者ringRecover时，不支持用户启动容器时指定容器重启策略，使容器自动重启，二者选其一即可。</li><li>若用户手动干预导致容器停止，可能会造成<span id="ph93985387580"><a name="ph93985387580"></a><a name="ph93985387580"></a>Container Manager</span>内存数据混乱，导致容器状态异常。</li></ul>
 </div></div>
 </td>
 </tr>
@@ -445,7 +445,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p140711477312"><a name="p140711477312"></a><a name="p140711477312"></a>docker</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p6407647193117"><a name="p6407647193117"></a><a name="p6407647193117"></a>容器运行时类型：</p>
-<a name="ul8283112164115"></a><a name="ul8283112164115"></a><ul id="ul8283112164115"><li>docker：容器运行时为docker。</li><li>containerd：容器运行时为containerd。
+<a name="ul8283112164115"></a><a name="ul8283112164115"></a><ul id="ul8283112164115"><li>docker：容器运行时为Docker。</li><li>containerd：容器运行时为Containerd。
 </li></ul><div class="note" id="note1244216377415"><a name="note1244216377415"></a><a name="note1244216377415"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul7130194664718"></a><a name="ul7130194664718"></a><ul id="ul7130194664718"><li><span id="ph14779959144911"><a name="ph14779959144911"></a><a name="ph14779959144911"></a>Container Manager</span>仅支持管理一种容器运行时启动的容器。</li><li>当容器运行时为containerd时，仅支持管理命名空间不为moby的容器。当多个命名空间下有相同名称的容器，容器管理功能可能会出现异常。</li></ul>
 </div></div>
 </td>
@@ -468,7 +468,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p_deploy_run_leader_ip_default"><a name="p_deploy_run_leader_ip_default"></a><a name="p_deploy_run_leader_ip_default"></a>""</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p_deploy_run_leader_ip_desc">Leader节点gRPC服务绑定IP，非空表示本机作为Leader节点并启动gRPC服务，需为合法的IP地址。</p><div class="note" id="note116910214414"><a name="note116910214414"></a><a name="note116910214414"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul1246612216017"></a><a name="ul1246612216017"></a><ul id="ul1246612216017"><li><em>-leaderIp</em>和<em>-leaderAddrs</em>均不为空时，本机即作为Leader节点，又可以连接其他Leader节点。</li><li><em>-leaderIp</em>为空时，本机为普通节点。</li></ul></div></div>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p_deploy_run_leader_ip_desc">Leader节点gRPC服务绑定IP，非空表示本机作为Leader节点并启动gRPC服务，需为合法的IP地址。</p><div class="note" id="note116910214414"><a name="note116910214414"></a><a name="note116910214414"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul1246612216017"></a><a name="ul1246612216017"></a><ul id="ul1246612216017"><li><em>-leaderIp</em>和<em>-leaderAddrs</em>均不为空时，本机既可以作为Leader节点，又可以连接其他Leader节点。</li><li><em>-leaderIp</em>为空时，本机为普通节点。</li></ul></div></div>
 </td>
 </tr>
 <tr id="row_deploy_run_leader_port"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p_deploy_run_leader_port_param"><a name="p_deploy_run_leader_port_param"></a><a name="p_deploy_run_leader_port_param"></a>-leaderPort</p>

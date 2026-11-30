@@ -61,7 +61,7 @@ ls /dev | grep davinci* && ls /dev | grep devmm_svm && ls /dev | grep hisi_hdc &
 
 可能的输出结果如下：
 
-```ColdFusion
+```output
 davinci0
 davinci_manager
 devmm_svm

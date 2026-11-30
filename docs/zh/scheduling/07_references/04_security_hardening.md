@@ -1,5 +1,7 @@
 # 安全加固<a name="ZH-CN_TOPIC_0000002493263486"></a>
 
+本章节介绍安全加固，包括加固须知、操作系统安全加固、Docker与容器安全加固、Kubernetes安全加固，以及ClusterD、TaskD和健康探针配置等。
+
 ## 加固须知<a name="ZH-CN_TOPIC_0000002511346367"></a>
 
 本文中列出的安全加固措施为基本的加固建议项。用户应根据自身业务，重新审视整个系统的网络安全加固措施，必要时可参考业界优秀加固方案和安全专家的建议。
@@ -45,7 +47,7 @@
 
 ### 合理配置sudo选项<a name="ZH-CN_TOPIC_0000002511346403"></a>
 
-- 将**sudo命令**中targetpw选项设置为默认要求输入目标用户的密码；防止增加sudo规则后，所有用户不需要输入root密码，就可以提权root账号执行系统命令，导致普通用户越权执行命令。该选项默认不添加，建议添加该选项。
+- 将**sudo命令**中targetpw选项设置为默认要求输入目标用户的密码，防止增加sudo规则后，所有用户不需要输入root密码，就可以提权root账号执行系统命令，导致普通用户越权执行命令。该选项默认不添加，建议添加该选项。
 
     执行<b>cat /etc/sudoers | grep -E "^\[^\#\]\*Defaults\[\[:space:\]\]+targetpw"</b>命令检查是否存在“Defaults targetpw”或“Defaults rootpw”配置项。如果不存在，请在“/etc/sudoers”文件的“\#Defaults specification”下添加“Defaults targetpw”或者“Defaults rootpw”配置项。
 
@@ -142,7 +144,7 @@
 
 - “daemon.json”文件属主和属组设为root:root，文件权限设为600。
 
-    “daemon.json”文件包含更改Docker守护进程的敏感参数，是重要的全局配置文件，其属主和属组必须是root，且只对root可写，以保证文件的完整性，该文件并不是默认存在的。
+    “daemon.json”文件包含更改Docker守护进程的敏感参数，是重要的全局配置文件，其属主和属组必须是root，且只对root可写，以保证文件的完整性。该文件并不是默认存在的。
 
     - 如果“daemon.json”文件默认不存在，说明产品没有使用该文件进行配置，那么可以执行以下命令，在启动参数中将配置文件设置为空，不使用该文件作为默认配置文件，避免被攻击者恶意创建并修改配置。
 
@@ -185,7 +187,7 @@
 
 ### 关闭容器中不安全的协议<a name="ZH-CN_TOPIC_0000002511426313"></a>
 
-为避免安全风险，建议用户使用安全协议，如SSHv2、TLS1.2、TLS1.3、IPsec、SFTP和SNMPv3等。若容器中使用了不安全协议，如Telnet、FTP、SSH v1.x、TFTP、SNMPv1、SNMPv2c、SSL2.0、SSL3.0和TLS1.0等，在不影响业务正常运行的情况下建议关闭或使用安全协议替代。
+为避免安全风险，建议用户使用安全协议，如SSHv2、TLS1.2、TLS1.3、IPsec、SFTP和SNMPv3等。若容器中使用了不安全协议，如Telnet、FTP、SSHv1.x、TFTP、SNMPv1、SNMPv2c、SSL2.0、SSL3.0和TLS1.0等，在不影响业务正常运行的情况下建议关闭或使用安全协议替代。
 
 ### 为Docker创建单独分区<a name="ZH-CN_TOPIC_0000002511426363"></a>
 
@@ -199,12 +201,12 @@ Docker安装后默认目录是“/var/lib/docker”，用于存放Docker相关�
 为避免攻击者在容器内使用命令启动fork炸弹，造成拒绝服务，建议用户设置全局默认的ulimit，对创建的文件句柄、进程数进行限制。
 
 1. 打开配置文件。
-    - CentOS  7.6默认为“/usr/lib/systemd/system/docker.service”文件。
-    - Ubuntu  22.04默认为“/lib/systemd/system/docker.service”文件。
+    - CentOS 7.6默认为“/usr/lib/systemd/system/docker.service”文件。
+    - Ubuntu 22.04默认为“/lib/systemd/system/docker.service”文件。
 
 2. 修改配置文件。
 
-    在配置文件中找到“/usr/bin/dockerd”所在行，并在该行后面增加nofile（创建的文件句柄）参数和nproc（进程）参数的限制。
+    在配置文件中找到“/usr/bin/dockerd”所在行，并在该行后面增加nofile（创建的文件句柄）参数和nproc（进程数）参数的限制。
 
     修改示例如下，请根据实际情况设置对应的值。
 
@@ -291,13 +293,13 @@ seccomp配置可约束容器的系统调用，减少容器对系统的影响面�
 
 在Kubernetes的1.19以下的版本中，seccomp使用的是annotations\[seccomp.security.alpha.kubernetes.io/pod\]注解方式。在1.19及以上的版本，seccomp特性已经GA。1.19及以上版本推荐使用securityContext.seccompProfile进行配置，并且1.27版本开始注解方式不再生效，具体参见：[Kubernetes Removals and Major Changes In v1.27](https://kubernetes.io/blog/2023/03/17/upcoming-changes-in-kubernetes-v1-27/#support-for-deprecated-seccomp-annotations)。所以用户需要根据不同的Kubernetes版本与容器安全需求，自行修改seccomp配置。
 
-需要修改启动配置文件的MindCluster组件中已经提供了两种不同的配置方式。以下是clusterD的seccomp配置，其他组件都预留了相关的配置。
+需要修改启动配置文件的MindCluster组件中已经提供了两种不同的配置方式。以下是ClusterD的seccomp配置，其他组件都预留了相关的配置。
 
 >[!NOTE]
 >
 >除TaskD组件外，所有MindCluster组件都需修改启动配置文件。
 
-```Yaml
+```yaml
     metadata:
       labels:
         app: clusterd
@@ -317,7 +319,7 @@ seccomp配置可约束容器的系统调用，减少容器对系统的影响面�
 Kubernetes需要进行如下加固：
 
 - kube-apiserver加强：
-    - 修改启动参数“--profiling”的值设置为“false”，防止用户动态修改kube-apiserver日志级别。
+    - 修改启动参数“--profiling”的值为“false”，防止用户动态修改kube-apiserver日志级别。
     - 修改或增加启动参数“--tls-cipher-suites”，设置它的值如下，避免使用不安全的TLS加密套件带来风险。
 
         ```shell
@@ -335,15 +337,15 @@ Kubernetes需要进行如下加固：
         ```
 
         >[!NOTE]
-        >K8s v1.19及以上版本支持TLS v1.3的加密套件，建议使用高版本的K8s时，加上TLS v1.3的加密套件。
+        >K8s v1.19及以上版本支持TLS1.3的加密套件，建议使用高版本的K8s时，加上TLS1.3的加密套件。
 
-- 若K8s集群使用的OS kernel内核版本大于或等于4.6，安装完K8s后手动开启AppArmor或者SELinux。
+- 若K8s集群使用的OS内核版本大于或等于4.6，安装完K8s后手动开启AppArmor或者SELinux。
 - 其余安全加固内容可参考Kubernetes官方文档[Security](https://kubernetes.io/zh-cn/docs/concepts/security/)相关内容，也可以参考业界其他优秀加固方案。
 - 请在K8s中为上层业务平台配置合适的权限，如限制账号可访问的API组等，避免上层业务操作不必要的K8s资源，详细可参考[官方文档](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/)。
 
 ## ClusterD安全加固<a name="ZH-CN_TOPIC_0000002479226456"></a>
 
-ClusterD运行后，会启动gRPC服务端侦听训练容器内gRPC客户端的消息，完成断点续训特性。ClusterD默认情况下会使用非安全的gRPC通信方式，用户可采用TLS/SSL加密方式通信，防止通信过程被攻击。
+ClusterD运行后，会启动gRPC服务端侦听训练容器内gRPC客户端的消息，实现断点续训特性。ClusterD默认情况下会使用非安全的gRPC通信方式，用户可采用TLS/SSL加密方式通信，防止通信过程被攻击。
 
 下面将以ClusterD和NodeD的双向认证为例，介绍ClusterD安全加固的详细步骤。在本示例中，ClusterD为服务端，NodeD为客户端。
 
@@ -713,7 +715,7 @@ TaskD运行后，会启动gRPC客户端与ClusterD进行gRPC通信，同时TaskD
 
 6. 在任务Pod中新增如下字段。
 
-    ```Yaml
+    ```yaml
         # Deployment中的containers项增加
                - name: nginx
                  image: nginx:latest
@@ -864,7 +866,7 @@ history -a
 
 添加完成之后需要执行**source /etc/profile**命令使环境变量生效。添加时间戳之后，history命令结果如下所示：
 
-```shell
+```output
 2025-12-02 20:44:34 xxx.xxx.xxx.xxx:root systemctl start container-manager.service
 2025-12-02 20:44:34 xxx.xxx.xxx.xxx:root systemctl restart container-manager.timer
 2025-12-02 20:44:34 xxx.xxx.xxx.xxx:root systemctl restart container-manager.service

@@ -2,7 +2,7 @@
 
 运行Telegraf后，会显示监测的昇腾AI处理器的数据信息，回显示例如下，仅供参考，以实际回显为准。数据信息的详细说明参见下文或[数据信息说明.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e6517cddb8cca5da83fbf64e0f2e009210c1f704/%E6%95%B0%E6%8D%AE%E4%BF%A1%E6%81%AF%E8%AF%B4%E6%98%8E.xlsx)。
 
-```ColdFusion
+```output
 ...
 Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt_num=0i,npu_chip_roce_unexpected_ack_num=0i,npu_chip_optical_vcc=3245.1,npu_chip_optical_rx_power_1=0.8585,npu_chip_info_hbm_used_memory=0i,npu_chip_mac_rx_pause_num=0i,npu_chip_roce_tx_all_pkt_num=0i,npu_chip_roce_tx_cnp_pkt_num=0i,npu_chip_info_temperature=46,npu_chip_mac_rx_bad_pkt_num=0i,npu_chip_roce_tx_err_pkt_num=0i,npu_chip_optical_rx_power_3=0.8466,npu_chip_optical_rx_power_0=0.7933,npu_chip_info_network_status=0i,npu_chip_mac_rx_pfc_pkt_num=0i,npu_chip_mac_tx_bad_pkt_num=0i,npu_chip_roce_rx_all_pkt_num=0i,npu_chip_mac_rx_bad_oct_num=0i,npu_chip_optical_tx_power_1=0.9162,npu_chip_info_utilization=0,npu_chip_info_power=73.9000015258789,npu_chip_info_link_status=1i,npu_chip_info_bandwidth_rx=0,npu_chip_mac_tx_pfc_pkt_num=0i,npu_chip_roce_rx_err_pkt_num=0i,npu_chip_roce_verification_err_num=0i,npu_chip_optical_state=1i,npu_chip_info_bandwidth_tx=0,npu_chip_mac_tx_bad_oct_num=0i,npu_chip_roce_out_of_order_num=0i,npu_chip_roce_qp_status_err_num=0i,npu_chip_optical_rx_power_2=0.855,npu_chip_optical_tx_power_0=0.9095,npu_chip_info_hbm_utilization=0,npu_chip_link_up_num=2i,npu_chip_mac_tx_pause_num=0i,npu_chip_roce_new_pkt_rty_num=0i,npu_chip_optical_temp=53,npu_chip_optical_tx_power_2=1.0342,npu_chip_optical_tx_power_3=0.9715 1694772754612200641,npu_chip_info_process_info_num=0i
 Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612200641
@@ -55,7 +55,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 >[!NOTE]
 >
 >- NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据信息调用的HDK接口请参考[调用的HDK接口](#section345820153363)。
->- 若查询某个数据信息时，NPU Exporter组件不支持该设备形态或调用HDK接口失败，则不会上报该数据信息。
+>- 若查询某项数据信息时，NPU Exporter组件不支持该设备形态或调用HDK接口失败，则不会上报该数据信息。
 
 ## 版本数据信息<a name="section170316521436141"></a>
 
@@ -244,7 +244,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p8471161912564"><a name="p8471161912564"></a><a name="p8471161912564"></a>npu_chip_info_process_info</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p847161945616"><a name="p847161945616"></a><a name="p847161945616"></a>占用昇腾AI处理器进程的信息，</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p847161945616"><a name="p847161945616"></a><a name="p847161945616"></a>占用昇腾AI处理器进程的信息。</p>
 <p id="p647171965610"><a name="p647171965610"></a><a name="p647171965610"></a>仅当没有进程占用昇腾AI处理器时上报，值为0</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16471519205612"><a name="p16471519205612"></a><a name="p16471519205612"></a>单位：MB</p>
@@ -447,7 +447,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p1187142891114"><a name="p1187142891114"></a><a name="p1187142891114"></a><span id="ph91871728141110"><a name="ph91871728141110"></a><a name="ph91871728141110"></a><span id="ph7187132813117"><a name="ph7187132813117"></a><a name="ph7187132813117"></a>昇腾AI处理器</span></span>的网口Link状态。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p1118714283116"><a name="p1118714283116"></a><a name="p1118714283116"></a>取值为0、1或-1</p>
-<a name="ul5187128201110"></a><a name="ul5187128201110"></a><ul id="ul5187128201110"><li>1：UP</li><li>0：DOWN</li><li>-1：未知(hccn_tool工具调用失败)</li></ul>
+<a name="ul5187128201110"></a><a name="ul5187128201110"></a><ul id="ul5187128201110"><li>1：UP</li><li>0：DOWN</li><li>-1：未知（hccn_tool工具调用失败）</li></ul>
 </td>
 <td class="cellrowborder" rowspan="3" valign="top" width="20%" headers="mcps1.2.6.1.5 "><a name="ul19245194241111"></a><a name="ul19245194241111"></a><ul id="ul19245194241111"><li><term>Atlas训练系列产品</term></li><li><term>Atlas A2训练系列产品</term></li><li><term>Atlas A3训练系列产品</term></li><li><span id="ph206765471804"><a name="ph206765471804"></a><a name="ph206765471804"></a>Atlas 800I A2推理服务器</span></li><li><span id="ph6245242151119"><a name="ph6245242151119"></a><a name="ph6245242151119"></a>A200I A2 Box异构组件</span></li></ul>
 </td></tr><tr id="row7330418111118"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p10187122819116"><a name="p10187122819116"></a><a name="p10187122819116"></a>network_link</p>
@@ -472,7 +472,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 </td>
 <td class="cellrowborder" valign="top" width="21.61%" headers="mcps1.1.7.1.3 "><p>昇腾AI处理器端口Link状态。</p><p>其中，X为Udie ID，Y为Port ID。</p>
 </td>
-<td class="cellrowborder" valign="top" width="10%" headers="mcps1.1.7.1.5 "><p>取值为0、1或-1</p><ul><li>1：UP</li><li>0：DOWN</li><li>-1：未知(hccn_tool工具调用失败)</li></ul>
+<td class="cellrowborder" valign="top" width="10%" headers="mcps1.1.7.1.5 "><p>取值为0、1或-1</p><ul><li>1：UP</li><li>0：DOWN</li><li>-1：未知（hccn_tool工具调用失败）</li></ul>
 </td>
 
 <td class="cellrowborder" rowspan="2" valign="top" width="19.91%" headers="mcps1.1.7.1.6 "><p><term>Ascend 950PR&950DT系列产品</term></p><p>其中，Atlas 350加速卡仅支持4Pmesh互联</p>
@@ -644,7 +644,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <tbody><tr id="row2040184552518"><td class="cellrowborder" valign="top" width="8.950000000000001%" headers="mcps1.2.6.1.1 "><p id="p14401145172516"><a name="p14401145172516"></a><a name="p14401145172516"></a>HCCS</p>
 </td>
 <td class="cellrowborder" valign="top" width="28.190000000000005%" headers="mcps1.2.6.1.2 "><p id="p338114141712"><a name="p338114141712"></a><a name="p338114141712"></a>npu_chip_info_hccs_statistic_info_tx_cnt_X</p>
-<p id="p1024171512455"><a name="p1024171512455"></a><a name="p1024171512455"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>或Atlas 900 A3 SuperPoD超节点），2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
+<p id="p1024171512455"><a name="p1024171512455"></a><a name="p1024171512455"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>或Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
 </td>
 <td class="cellrowborder" valign="top" width="21.990000000000006%" headers="mcps1.2.6.1.3 "><a name="ul1424913612438"></a><a name="ul1424913612438"></a><ul id="ul1424913612438"><li>第X个HDLC链路发送报文数，单位是flit。</li><li>采集失败时上报-1。</li></ul>
 </td>
@@ -656,7 +656,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <tr id="row1140184517258"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p1240115459259"><a name="p1240115459259"></a><a name="p1240115459259"></a>HCCS</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p186021875020"><a name="p186021875020"></a><a name="p186021875020"></a>npu_chip_info_hccs_statistic_info_rx_cnt_X</p>
-<p id="p11562871013"><a name="p11562871013"></a><a name="p11562871013"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>或Atlas 900 A3 SuperPoD超节点），2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
+<p id="p11562871013"><a name="p11562871013"></a><a name="p11562871013"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>或Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><a name="ul1234520167435"></a><a name="ul1234520167435"></a><ul id="ul1234520167435"><li>第X个HDLC链路接收报文数，单位是flit。</li><li>采集失败时上报-1。</li></ul>
 </td>
@@ -666,9 +666,9 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <tr id="row1240254522514"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p5402245122513"><a name="p5402245122513"></a><a name="p5402245122513"></a>HCCS</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p1139102394715"><a name="p1139102394715"></a><a name="p1139102394715"></a>npu_chip_info_hccs_statistic_info_crc_err_cnt_X</p>
-<p id="p1429534131018"><a name="p1429534131018"></a><a name="p1429534131018"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>或Atlas 900 A3 SuperPoD超节点），2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
+<p id="p1429534131018"><a name="p1429534131018"></a><a name="p1429534131018"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>或Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><a name="ul112792234316"></a><a name="ul112792234316"></a><ul id="ul112792234316"><li>第X个HDLC链路接收报文crc错误，单位是flit。</li><li>采集失败时上报-1。</li></ul>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><a name="ul112792234316"></a><a name="ul112792234316"></a><ul id="ul112792234316"><li>第X个HDLC链路接收报文CRC错误，单位是flit。</li><li>采集失败时上报-1。</li></ul>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p712111832818"><a name="p712111832818"></a><a name="p712111832818"></a>-</p>
 </td>
@@ -703,7 +703,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <tr id="row1853162231416"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p153161253161412"><a name="p153161253161412"></a><a name="p153161253161412"></a>HCCS</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p549352091516"><a name="p549352091516"></a><a name="p549352091516"></a>npu_chip_info_hccs_bandwidth_info_tx_X</p>
-<p id="p2493172021511"><a name="p2493172021511"></a><a name="p2493172021511"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、Atlas 900 A3 SuperPoD超节点），2~7（Atlas 9000 A3 SuperPoD集群算力系统）。</p>
+<p id="p2493172021511"><a name="p2493172021511"></a><a name="p2493172021511"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p3493152051511"><a name="p3493152051511"></a><a name="p3493152051511"></a>HCCS单链路发送数据带宽，采集失败时上报-1。</p>
 </td>
@@ -713,7 +713,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <tr id="row18299930131419"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p1031665361416"><a name="p1031665361416"></a><a name="p1031665361416"></a>HCCS</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p7494122091513"><a name="p7494122091513"></a><a name="p7494122091513"></a>npu_chip_info_hccs_bandwidth_info_rx_X</p>
-<p id="p10494720131520"><a name="p10494720131520"></a><a name="p10494720131520"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、Atlas 900 A3 SuperPoD超节点），2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
+<p id="p10494720131520"><a name="p10494720131520"></a><a name="p10494720131520"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p449492011517"><a name="p449492011517"></a><a name="p449492011517"></a>HCCS单链路接收数据带宽，采集失败时上报-1。</p>
 </td>

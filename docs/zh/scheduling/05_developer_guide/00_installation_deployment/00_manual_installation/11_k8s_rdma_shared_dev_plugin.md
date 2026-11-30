@@ -1,5 +1,7 @@
 # K8s RDMA Shared Dev Plugin<a name="ZH-CN_TOPIC_0000002524312661"></a>
 
+本章节介绍K8s RDMA Shared Dev Plugin组件的安装部署方法。
+
 - 使用UB RDMA网络功能时，建议安装K8s RDMA Shared Dev Plugin。
 - 仅使用基础容器化支持和资源监测的用户，可以不安装该组件，请直接跳过本章节。
 
@@ -18,7 +20,7 @@
 
    回显示例如下：
 
-    ```ColdFusion
+    ```output
     k8s-rdma-shared-dp         v26.2.0              ef801847acd2        29 minutes ago      133MB
     ```
 
@@ -35,7 +37,7 @@
 
    启动示例如下：
 
-    ```ColdFusion
+    ```output
     serviceaccount/k8s-rdma-shared-dp created
     clusterrole.rbac.authorization.k8s.io/pods-rdma-role created
     clusterrolebinding.rbac.authorization.k8s.io/pods-rdma-rolebinding created
@@ -50,7 +52,7 @@
 
    回显示例如下，出现 **Running** 表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                                             READY   STATUS    RESTARTS    AGE
     ...
     rdma-shared-dp-ds-fd6t8                           1/1    Running      0        74s
@@ -71,10 +73,8 @@
 
 > [!NOTE]
 >
->- 安装组件后，组件的Pod状态不为
-   Running，可参考[组件Pod状态不为Running](https://gitcode.com/Ascend/mind-cluster/issues/342)章节进行处理。
->- 安装组件后，组件的Pod状态为
-   ContainerCreating，可参考[集群调度组件Pod处于ContainerCreating状态](https://gitcode.com/Ascend/mind-cluster/issues/343)章节进行处理。
+>- 安装组件后，组件的Pod状态不为Running，可参考[组件Pod状态不为Running](https://gitcode.com/Ascend/mind-cluster/issues/342)章节进行处理。
+>- 安装组件后，组件的Pod状态为ContainerCreating，可参考[集群调度组件Pod处于ContainerCreating状态](https://gitcode.com/Ascend/mind-cluster/issues/343)章节进行处理。
 
 ## NPU-DPU亲和关系获取<a name="section_npu_dpu_affinity"></a>
 

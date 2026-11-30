@@ -20,7 +20,7 @@ If Ascend Device Plugin has not been started, you can directly modify the YAML s
 
     Command output:
 
-    ```CodeFusion
+    ```output
     NAMESPACE      NAME                             DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR                    AGE
     ...
     kube-system    ascend-device-plugin-daemonset   2         2         2       2            2           workerselector=dls-worker-node   7h21m

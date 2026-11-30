@@ -21,7 +21,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     …
     swr.cn-south-1.myhuaweicloud.com/ascendhub/mindie   2.1.RC2-800I-A2-py311-openeuler24.03-lts   a4708118cd12        6 weeks ago         16GB
     …
@@ -87,7 +87,7 @@
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         …
         -rw-r----- 1 root root 3920 11月  8 11:53 config.json
         …
@@ -176,9 +176,9 @@
         chmod +x infer_start.sh
         ```
 
-    “/data/atlas\_dls/public/infer/“的目录结构如下：
+    “/data/atlas\_dls/public/infer/”的目录结构如下：
 
-    ```shell
+    ```text
     ├── model_weight
     │   └── Qwen3-1.7B
     └── script
@@ -189,7 +189,7 @@
 
 7. 启动容器，拉起MindIE任务。
 
-    - 使用Ascend Docker Runtime挂载芯片和设备
+    - 使用Ascend Docker Runtime挂载芯片和设备。
 
         ```shell
         docker run -it -d --net=host --shm-size=1g \
@@ -202,7 +202,7 @@
         --entrypoint /job/script/infer_start.sh  <mindie image:tag>  <restart_times>
         ```
 
-    - 不使用Ascend Docker Runtime挂载芯片和设备
+    - 不使用Ascend Docker Runtime挂载芯片和设备。
 
         ```shell
         docker run -it -d --net=host --shm-size=1g \
@@ -240,7 +240,7 @@
        |-v|将宿主机目录或文件挂载到容器中，ro表示只读挂载。|
        |--entrypoint|指定容器启动时的入口程序，此处为推理服务启动脚本。|
 
-    - 启动容器后，若报错"OpenBLAS blas_thread_int: pthread_create failed for thread 1 of 128: Operation not permitted"，即OpenBLAS尝试创建多线程失败，可能原因是seccomp阻止了pthread相关系统的调用，此时可以在Docker启动命令中增加"--security-opt seccomp=unconfined --security-opt no-new-privileges"参数解决。
+    - 启动容器后，若报错“OpenBLAS blas_thread_init: pthread_create failed for thread 1 of 128: Operation not permitted”，即OpenBLAS尝试创建多线程失败，可能原因是seccomp阻止了pthread相关系统调用，此时可以在Docker启动命令中增加“--security-opt seccomp=unconfined --security-opt no-new-privileges”参数解决。
 
 8. 查看容器日志。
 
@@ -250,7 +250,7 @@
 
     若显示如下信息，说明容器启动成功。
 
-    ```ColdFusion
+    ```output
     …
     Daemon start success!
     …
@@ -301,7 +301,7 @@
 
         若显示如下信息，说明重启成功。
 
-        ```ColdFusion
+        ```output
         Daemon is killing...
         …
         [EntryPoint Script Log]running job failed. exit code: 137

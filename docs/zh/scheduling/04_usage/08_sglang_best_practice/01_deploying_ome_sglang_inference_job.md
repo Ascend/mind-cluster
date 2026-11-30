@@ -1,5 +1,7 @@
 # 部署基于OME的SGLang推理任务<a name="ZH-CN_TOPIC_0000002480571816"></a>
 
+本章节介绍基于OME的SGLang推理任务的部署方法，说明实现原理、通过命令行部署与通过脚本一键式部署的操作步骤。
+
 ## 实现原理<a name="ZH-CN_TOPIC_0000002512818803"></a>
 
 1. 集群调度组件定期上报节点和芯片信息。
@@ -32,9 +34,9 @@
 
 通过命令行使用MindCluster集群调度组件部署基于OME的SGLang推理任务时，使用流程如[图 1](#fig38991911205815)所示。
 
-**图 1**  使用流程<a name="fig38991911205815"></a>
+**图 1** 使用流程<a name="fig38991911205815"></a>
 
-![使用流程](../../../figures/scheduling/使用流程-15.png "使用流程-15")
+![命令行部署基于OME的SGLang推理任务的使用流程图，依次展示准备任务YAML、下发任务、查看调度结果与删除任务](../../../figures/scheduling/使用流程-15.png "使用流程-15")
 
 ### 准备任务YAML<a name="ZH-CN_TOPIC_0000002480835892"></a>
 
@@ -42,7 +44,7 @@
 
 **前提条件<a name="section3759720141513"></a>**
 
-已完成镜像的准备工作。SGLang推理镜像可通过[SGLang文档](https://docs.sglang.ai/get_started/install.html)获取，镜像中依赖的MemFabric Hybrid可通过[MemFabric Hybrid](https://gitcode.com/Ascend/memfabric_hybrid)获取。
+已完成镜像的准备工作。SGLang推理镜像可通过[SGLang文档](https://docs.sglang.io/docs/get-started/install)获取，镜像中依赖的MemFabric Hybrid可通过[MemFabric Hybrid](https://gitcode.com/Ascend/memfabric_hybrid)获取。
 
 **选择YAML示例<a name="section1419519264165"></a>**
 
@@ -60,7 +62,7 @@
 >[!NOTE]
 >以上YAML示例仅供测试使用，用户可根据模型实际情况进行修改。
 
-用户根据OME框架的部署方式依次完成Base Model、Serving Runtime和Inference Service三个YAML修改之后，由OME及其依赖组件负责拉起子工作负载（Deployment或LeaderWorkerSet）和对应的Pod，并由OME及其依赖组件管理推理服务Pod的生命周期，在推理服务对应的Pod创建完成之后，MindCluster负责对Pod进行调度。
+用户根据OME框架的部署方式依次完成Base Model、Serving Runtime和Inference Service三个YAML文件的修改之后，由OME及其依赖组件负责拉起子工作负载（Deployment或LeaderWorkerSet）和对应的Pod，并由OME及其依赖组件管理推理服务Pod的生命周期，在推理服务对应的Pod创建完成之后，MindCluster负责对Pod进行调度。
 
 任务P/D实例的副本数量由OME定义的Inference Service资源配置，具体配置方法请参见[OME文档](https://ome-projects.github.io/ome/docs/concepts/inference_service/)。
 
@@ -73,11 +75,13 @@ metadata:
   name: srt-llama-3-2-1b-instruct-distributed
 spec:
   decoderConfig:
+    labels:
+      <strong>pod-rescheduling: "on"         # 开启Pod级重调度</strong>
     annotations:
       <strong>huawei.com/schedule_policy: "chip2-node16-sp"</strong>
       <strong>sp-block: "16"  #仅Atlas 800I A3超节点服务器场景配置，大小为一个P/D实例对应的Pod请求的NPU总数</strong>
       <strong>huawei.com/schedule_minAvailable: "2" #仅在实例不跨机，即Deployment场景下配置，大小为D实例（在engineConfig字段中为P实例）的副本数量</strong>
-      <strong>huawei.com/recover_policy_path: "pod" #pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。对于OME任务，Deployment场景下PodGroup中的每一个Pod都是一个独立的实例，因此其故障处理不能扩散到其他实例；LeaderWorkerSet场景下单个PodGroup下任意Pod重启均会由LeaderWorkerSet Controller重启整个PodGroup触发实例重调度</strong>
+      <strong>huawei.com/recover_policy_path: "pod" #pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级别重调度失败时，不升级到Job级重调度。对于OME任务，Deployment场景下PodGroup中的每一个Pod都是一个独立的实例，因此其故障处理不能扩散到其他实例；LeaderWorkerSet场景下单个PodGroup下任意Pod重启均会由LeaderWorkerSet Controller重启整个PodGroup触发实例重调度</strong>
     leader:
       nodeSelector:
         <strong>schedulerName: volcano  #设置调度器为Volcano</strong>
@@ -106,14 +110,14 @@ spec:
       ...
       <strong>- name: driver</strong>
         <strong>hostPath:</strong>
-        <strong>path: /usr/local/Ascend/driver</strong>
+          <strong>path: /usr/local/Ascend/driver</strong>
     ...</pre>
 
 ### YAML参数说明<a name="ZH-CN_TOPIC_0000002513115345"></a>
 
 下表仅说明OME的Serving Runtime YAML中与MindCluster有关的字段。
 
-**表 1**  YAML参数说明
+**表 1** YAML参数说明
 
 <a name="zh-cn_topic_0000002329010086_table7602101418317"></a>
 
@@ -122,9 +126,9 @@ spec:
 |schedulerName|取值为“volcano”。|配置调度器为Volcano。|
 |sp-block|指定逻辑超节点芯片数量。<p>需要是节点芯片数量的整数倍，且P/D实例的总芯片数量是其整数倍。</p>|指定sp-block字段，集群调度组件会在物理超节点上根据切分策略划分出逻辑超节点，用于任务的亲和性调度。若用户未指定该字段，Volcano调度时会将此任务的逻辑超节点大小指定为任务配置的NPU总数。<br/>详细说明请参见[灵衢总线设备节点网络说明](../03_basic_scheduling/01_affinity_scheduling/03_ascend_ai_processor_based_affinity.md#atlas-900-a3-superpod超节点)。<ul><li>仅支持在Atlas 800I A3超节点服务器中使用该字段。</li></ul>|
 |huawei.com/schedule\_minAvailable|整数|任务能够调度的最小副本数。在实例不跨机，即Deployment场景下必须指定该字段，根据该字段所属的P实例或者D实例，配置为engine或者decoder的生效副本数量。其他场景下不需要指定该字段。|
-|huawei.com/recover\_policy\_path|"pod"|pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。对于OME任务，Deployment场景下PodGroup中的每一个Pod都是一个独立的实例，因此其故障处理不能扩散到其他实例；LeaderWorkerSet场景下单个PodGroup下任意Pod重启均会由LeaderWorkerSet Controller重启整个PodGroup触发实例重调度。|
-|pod-rescheduling|<ul><li>on：开启Pod级别重调度。</li><li>其他值或不使用该字段：关闭Pod级别重调度。</li></ul>|Pod级重调度，表示任务发生故障后，不会删除PodGroup内的所有任务Pod，而是将发生故障的Pod进行删除，由控制器重新创建新Pod后进行重调度。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">OME推理任务需要将此字段配置为"on"，MindCluster对发生故障的P/D实例进行重调度。</div></div>|
-|huawei.com/Ascend910|<ul><li>Atlas 800I A2推理服务器：8</li><li>Atlas 900 A3 SuperPoD超节点、Atlas 800I A3超节点服务器: 16</li></ul>|请求的NPU数量。当前仅支持整机调度，请根据实际硬件卡数进行修改。|
+|huawei.com/recover\_policy\_path|"pod"|pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级别重调度失败时，不升级到Job级重调度。对于OME任务，Deployment场景下PodGroup中的每一个Pod都是一个独立的实例，因此其故障处理不能扩散到其他实例；LeaderWorkerSet场景下单个PodGroup下任意Pod重启均会由LeaderWorkerSet Controller重启整个PodGroup触发实例重调度。|
+|pod-rescheduling|<ul><li>on：开启Pod级别重调度。</li><li>其他值或不使用该字段：关闭Pod级别重调度。</li></ul>|Pod级别重调度，表示任务发生故障后，不会删除PodGroup内的所有任务Pod，而是将发生故障的Pod进行删除，由控制器重新创建新Pod后进行重调度。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">OME推理任务需要将此字段配置为"on"，MindCluster对发生故障的P/D实例进行重调度。</div></div>|
+|huawei.com/Ascend910|<ul><li>Atlas 800I A2推理服务器：8</li><li>Atlas 900 A3 SuperPoD超节点、Atlas 800I A3超节点服务器：16</li></ul>|请求的NPU数量。当前仅支持整机调度，请根据实际硬件卡数进行修改。|
 |env\[name==ASCEND\_VISIBLE\_DEVICES\].valueFrom.fieldRef.fieldPath|取值为metadata.annotations\['huawei.com/Ascend910'\]，和环境上实际的芯片类型保持一致。| Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</div></div>|
 |fault-scheduling|<ul><li>grace：配置任务采用优雅删除模式，并在过程中先优雅删除原Pod，15分钟后若还未成功，使用强制删除原Pod。</li><li>force：配置任务采用强制删除模式，在过程中强制删除原Pod。</li><li>off、无（无fault-scheduling字段）或其他值：该推理任务不使用故障重调度特性。</li></ul>|-|
 |fault-retry-times|<ul><li>0 \< fault-retry-times：处理业务面故障，必须配置业务面无条件重试的次数。</li><li>无（无fault-retry-times）或0：该任务不使用无条件重试功能，发生业务面故障之后Volcano不会主动删除故障的Pod。</li></ul>|-|
@@ -175,7 +179,7 @@ spec:
     pip install -r requirements.txt
     ```
 
-4. （可选）部署示例Serving Runtime。该示例用作测试使用，用户可以根据任务实际情况部署对应的Serving Runtime。
+4. （可选）部署示例Serving Runtime。该示例用作测试，用户可以根据任务实际情况部署对应的Serving Runtime。
 
     ```shell
     kubectl apply -f example/ome-runtimes/xxx.yaml #请将xxx.yaml替换为实际选择的Serving Runtime文件名
@@ -224,7 +228,7 @@ spec:
     参数说明如下：
 
     - -n, --app-name：应用名称，必填。my-test为“config/isvc-config.yaml”中设置的“app\_name”。
-    - -ns, --namespace：应用命名空间，选填。默认值为"default"。
+    - -ns, --namespace：应用命名空间，选填。默认值为“default”。
     - -k, --kubeconfig：KubeConfig文件路径，选填。默认值为\~/.kube/config。
 
     >[!NOTE]
@@ -260,5 +264,5 @@ spec:
     根据环境实际情况使用Python或Python3。参数说明如下：
 
     - -n, --app-name：应用名称，必填。
-    - -ns, --namespace：应用命名空间，选填。默认值为"default"。
+    - -ns, --namespace：应用命名空间，选填。默认值为“default”。
     - -k, --kubeconfig：KubeConfig文件路径，选填。默认值为\~/.kube/config。

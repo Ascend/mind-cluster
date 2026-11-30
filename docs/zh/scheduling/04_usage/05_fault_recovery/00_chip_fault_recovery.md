@@ -5,7 +5,7 @@
 ## 使用前必读<a name="section_precondition"></a>
 
 - 离线热复位特性一般搭配**整卡调度**和**重调度**特性一起使用，具体使用方式请参见[整卡调度](../03_basic_scheduling/03_full_npu_scheduling.md)和[重调度](../03_basic_scheduling/05_rescheduling.md)。
-- 开启离线热复位特性必须安装Ascend Device Plugin，并且将启动参数“-hotReset”取值设置为“0”或“2”（默认为“-1”，不支持离线热复位功能）详细请参见[手动安装Ascend Device Plugin](../../05_developer_guide/00_installation_deployment/00_manual_installation/04_ascend_device_plugin.md)。
+- 开启离线热复位特性必须安装Ascend Device Plugin，并且将启动参数“-hotReset”取值设置为“0”或“2”（默认为“-1”，不支持离线热复位功能），详细请参见[手动安装Ascend Device Plugin](../../05_developer_guide/00_installation_deployment/00_manual_installation/04_ascend_device_plugin.md)。
 - 仅芯片故障支持热复位恢复。
 
 ## 支持的产品形态
@@ -65,9 +65,9 @@
 >
 >- Atlas 800I A2推理服务器存在以下两种故障恢复方式，一台Atlas 800I A2推理服务器只能使用一种故障恢复方式，由集群调度组件自动识别使用哪种故障恢复方式。
 >
->    - 方式一：若设备上不存在HCCS环，执行推理任务中，当NPU出现故障，Ascend Device Plugin等待该NPU空闲后，对该NPU进行复位操作。
+>   - 方式一：若设备上不存在HCCS环，执行推理任务中，当NPU出现故障，Ascend Device Plugin等待该NPU空闲后，对该NPU进行复位操作。
 >
->    - 方式二：若设备上存在HCCS环，执行推理任务中，当服务器出现一个或多个故障NPU，Ascend Device Plugin等待环上的NPU全部空闲后，一次性复位环上所有的NPU。
+>   - 方式二：若设备上存在HCCS环，执行推理任务中，当服务器出现一个或多个故障NPU，Ascend Device Plugin等待环上的NPU全部空闲后，一次性复位环上所有的NPU。
 >
 >- Atlas 900 A3 SuperPoD超节点、Atlas 800T A3超节点服务器、Atlas 800I A3超节点服务器上执行热复位时会复位指定芯片所在的NPU模组及与其具备网口互助关系的NPU模组。
 >

@@ -4,7 +4,7 @@
 
 **功能说明<a name="section143314311911"></a>**
 
-接收运维平台的借轨请求，向训练任务的指定节点的Device下发借轨/回切操作，该接口需要等待训练任务已经成功运行，出迭代以后再调用，保证任务已经注册到ClusterD。借轨/回切接口属于人工运维操作，对于反复切换场景，若每次切换都失败，会导致频繁保存CKPT，存在磁盘爆盘的风险。
+接收运维平台的借轨请求，向训练任务的指定节点的Device下发借轨/回切操作，该接口需要等待训练任务已经成功运行，出迭代以后再调用，保证任务已经注册到ClusterD。借轨/回切接口属于人工运维操作，对于反复切换场景，若每次切换都失败，会导致频繁保存CKPT，存在磁盘爆满的风险。
 
 >[!NOTE]
 >请在训练正常迭代后，再进行借轨或回切指令的下发。
@@ -43,13 +43,13 @@ rpc SubscribeSwitchNicSignal(SwitchNicRequest) returns (stream SwitchNicResponse
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|SwitchNicRequest|<p>message SwitchNicRequest{</p><p>string jobID;</p>}|**SwitchNicRequest.jobID**：任务ID|
+|SwitchNicRequest|<p>message SwitchNicRequest{</p><p>string jobID;</p>}|**SwitchNicRequest.jobID**：任务ID。|
 
 **返回值说明<a name="section146221236193515"></a>**
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|SwitchNicResponse|message SwitchNicResponse{<p>string jobID;</p><p>string msg;</p>}|<p>**SwitchNicResponse.jobID**：任务ID</p><p>**SwitchNicResponse.msg**：借轨/回切指令的执行结果</p>|
+|SwitchNicResponse|message SwitchNicResponse{<p>string jobID;</p><p>string msg;</p>}|<p>**SwitchNicResponse.jobID**：任务ID。</p><p>**SwitchNicResponse.msg**：借轨/回切指令的执行结果。</p>|
 
 ## SubscribeNotifySwitch<a name="ZH-CN_TOPIC_0000002511346769"></a>
 
@@ -73,7 +73,7 @@ rpc SubscribeNotifySwitch(ClientInfo) returns (stream SwitchRankList) {}
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|SwitchRankList|<p>message SwitchRankList{</p><p>repeated string rankID = 1;</p><p>repeated bool op = 2;</p><p>string jobId = 3;</p>}|<p>**SwitchRankList.rankID**：该节点上的DeviceID列表，与DeviceList.op数量保持一致。</p><p>**SwitchRankList.op**：该节点的DeviceID对应设备要执行的借轨操作列表。true表示切换到备用链路，false表示使用主链路。</p><p>**SwitchRankList.jobId**：任务ID</p>|
+|SwitchRankList|<p>message SwitchRankList{</p><p>repeated string rankID = 1;</p><p>repeated bool op = 2;</p><p>string jobId = 3;</p>}|<p>**SwitchRankList.rankID**：该节点上的DeviceID列表，与DeviceList.op数量保持一致。</p><p>**SwitchRankList.op**：该节点的DeviceID对应设备要执行的借轨操作列表。true表示切换到备用链路，false表示使用主链路。</p><p>**SwitchRankList.jobId**：任务ID。</p>|
 
 **返回值说明<a name="section69806312314"></a>**
 
@@ -103,4 +103,4 @@ rpc ReplySwitchNicResult(SwitchResult) returns (Status) {}
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info = 2;</p>}|**Status.code**：返回码。<ul><li>取值为0：表示流程正常</li><li>其他值：表示流程异常</li></ul>**Status.info**：返回信息描述。|
+|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info = 2;</p>}|**Status.code**：返回码。<ul><li>取值为0：表示流程正常。</li><li>其他值：表示流程异常。</li></ul>**Status.info**：返回信息描述。|

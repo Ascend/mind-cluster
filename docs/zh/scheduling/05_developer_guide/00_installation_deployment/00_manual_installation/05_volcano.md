@@ -1,5 +1,7 @@
 # Volcano<a name="ZH-CN_TOPIC_0000002479226394"></a>
 
+本章节介绍Volcano组件的安装部署方法。
+
 ## 安装Volcano<a name="ZH-CN_TOPIC_0000002511426351"></a>
 
 - 使用整卡调度、静态vNPU调度、动态vNPU调度、断点续训、弹性训练、芯片故障恢复或重调度的用户，必须在管理节点安装**调度器**，该调度器可以是Volcano或其他调度器。
@@ -24,7 +26,7 @@
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     volcanosh/vc-controller-manager      v1.9.0              84c73128cc55        3 days ago          44.5MB
     volcanosh/vc-scheduler               v1.9.0              e90c114c75b1        3 days ago          188MB
     ```
@@ -117,7 +119,7 @@
     </td>
     <td class="cellrowborder" valign="top" width="45.82458245824582%" headers="mcps1.2.4.1.3 "><p id="p131273112314"><a name="p131273112314"></a><a name="p131273112314"></a>size单位可以指定：</p>
     <a name="ul1012771118311"></a><a name="ul1012771118311"></a><ul id="ul1012771118311"><li>byte（缺省）</li><li>K</li><li>M</li></ul>
-    <p id="p1112761173115"><a name="p1112761173115"></a><a name="p1112761173115"></a>例如size 50M指日志文件达到50 MB时转储。</p>
+    <p id="p1112761173115"><a name="p1112761173115"></a><a name="p1112761173115"></a>例如，“size 50M”表示日志文件达到50MB时触发转储。</p>
     <div class="note" id="note191277111311"><a name="note191277111311"></a><a name="note191277111311"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p17127191193120"><a name="p17127191193120"></a><a name="p17127191193120"></a>logrotate会根据配置的转储频率，定期检查日志文件大小，检查时大小超过size的文件才会触发转储。</p>
     <p id="p112771153111"><a name="p112771153111"></a><a name="p112771153111"></a>这意味着，logrotate并不会在日志文件达到大小限制时立刻将其转储。</p>
     </div></div>
@@ -140,7 +142,7 @@
     </tbody>
     </table>
 
-5. （可选）在“volcano-v<i>\{version\}</i>.yaml“中，配置Volcano所需的CPU和内存。CPU和内存推荐值可以参见[开源Volcano官方文档](https://support.huaweicloud.com/usermanual-cce/cce_10_0193.html)中volcano-controller和volcano-scheduler表格的建议值。
+5. （可选）在“volcano-v<i>\{version\}</i>.yaml”中，配置Volcano所需的CPU和内存。CPU和内存推荐值可以参见[开源Volcano官方文档](https://support.huaweicloud.com/usermanual-cce/cce_10_0193.html)中volcano-controller和volcano-scheduler表格的建议值。
 
     <pre codetype="yaml">
     ...
@@ -179,9 +181,9 @@
                   <strong>cpu: 2000m</strong>
     ...</pre>
 
-6. （可选）调度时间性能调优。支持在“volcano-v<i>\{version\}</i>.yaml“中，配置Volcano所使用的插件。请参见[开源Volcano官方文档](https://support.huaweicloud.com/usermanual-cce/cce_10_0193.html)中Volcano高级配置参数说明和支持的Plugins列表的表格说明进行操作。
+6. （可选）调度时间性能调优。支持在“volcano-v<i>\{version\}</i>.yaml”中，配置Volcano所使用的插件。请参见[开源Volcano官方文档](https://support.huaweicloud.com/usermanual-cce/cce_10_0193.html)中Volcano高级配置参数说明和支持的Plugins列表的表格说明进行操作。
 
-    ```Yaml
+    ```yaml
     ...
     data:
       volcano-scheduler.conf: |
@@ -211,7 +213,7 @@
     ....
     ```
 
-7. （可选）在“volcano-_v\{version\}_.yaml”中，配置开启Volcano健康检查接口和Prometheus信息收集接口。
+7. （可选）在“volcano-v<i>\{version\}</i>.yaml”中，配置开启Volcano健康检查接口和Prometheus信息收集接口。
 
     <pre codetype="yaml">
     ...
@@ -285,7 +287,7 @@
     </tbody>
     </table>
 
-8. （可选）在“volcano-v<i>\{version\}</i>.yaml“中，配置Volcano使用的集群调度组件为用户提供的重调度时删除Pod的模式、虚拟化方式、交换机亲和性调度、是否自维护可用芯片状态等。
+8. （可选）在“volcano-v<i>\{version\}</i>.yaml”中，配置Volcano使用的集群调度组件为用户提供的重调度时删除Pod的模式、虚拟化方式、交换机亲和性调度、是否自维护可用芯片状态等。
 
     <pre codetype="yaml">
     ...
@@ -297,7 +299,7 @@
             arguments: {<strong>"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","self-maintain-available-card":"true","super-pod-size": "128","reserve-nodes": "2","forceEnqueue":"true","prefer-previous-node":"true"</strong>}
     ...</pre>
 
-    **表 3**  参数说明
+    **表 3** 参数说明
 
     <a name="table208981646194315"></a>
     <table><thead align="left"><tr id="row08991746174316"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.4.1.1"><p id="p132621494445"><a name="p132621494445"></a><a name="p132621494445"></a>参数名称</p>
@@ -346,7 +348,7 @@
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p1797510751015"><a name="p1797510751015"></a><a name="p1797510751015"></a><span id="ph18393155819297"><a name="ph18393155819297"></a><a name="ph18393155819297"></a>Volcano</span>获取集群信息的方式。取值说明如下：</p>
     <a name="ul675021361014"></a><a name="ul675021361014"></a><ul id="ul675021361014"><li>true：读取<span id="ph16899408574"><a name="ph16899408574"></a><a name="ph16899408574"></a>ClusterD</span>上报的<span id="ph1921415457302"><a name="ph1921415457302"></a><a name="ph1921415457302"></a>ConfigMap</span>。</li><li>false：分别读取<span id="ph19274234236"><a name="ph19274234236"></a><a name="ph19274234236"></a>Ascend Device Plugin</span>和<span id="ph144095321390"><a name="ph144095321390"></a><a name="ph144095321390"></a>NodeD</span>上报的<span id="ph039324431114"><a name="ph039324431114"></a><a name="ph039324431114"></a>ConfigMap</span>。</li></ul>
-    <div class="note" id="note1466414341216"><a name="note1466414341216"></a><a name="note1466414341216"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p1166463181214"><a name="p1166463181214"></a><a name="p1166463181214"></a>默认使用读取<span id="ph19101421151220"><a name="ph19101421151220"></a><a name="ph19101421151220"></a>ClusterD</span>组件上报的<span id="ph139579361121"><a name="ph139579361121"></a><a name="ph139579361121"></a>ConfigMap</span>。后续版本将不支持读取<span id="ph3588183951516"><a name="ph3588183951516"></a><a name="ph3588183951516"></a>Ascend Device Plugin</span>和<span id="ph1758893981514"><a name="ph1758893981514"></a><a name="ph1758893981514"></a>NodeD</span>上报的<span id="ph75887392157"><a name="ph75887392157"></a><a name="ph75887392157"></a>ConfigMap</span>。</p>
+    <div class="note" id="note1466414341216"><a name="note1466414341216"></a><a name="note1466414341216"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p1166463181214"><a name="p1166463181214"></a><a name="p1166463181214"></a>默认使用<span id="ph19101421151220"><a name="ph19101421151220"></a><a name="ph19101421151220"></a>ClusterD</span>组件上报的<span id="ph139579361121"><a name="ph139579361121"></a><a name="ph139579361121"></a>ConfigMap</span>。后续版本将不支持读取<span id="ph3588183951516"><a name="ph3588183951516"></a><a name="ph3588183951516"></a>Ascend Device Plugin</span>和<span id="ph1758893981514"><a name="ph1758893981514"></a><a name="ph1758893981514"></a>NodeD</span>上报的<span id="ph75887392157"><a name="ph75887392157"></a><a name="ph75887392157"></a>ConfigMap</span>。</p>
     </div></div>
     </td>
     </tr>
@@ -476,7 +478,7 @@
 
     启动示例如下：
 
-    ```ColdFusion
+    ```output
     namespace/volcano-system created
     namespace/volcano-monitoring created
     configmap/volcano-scheduler-configmap created
@@ -504,7 +506,7 @@
 
     回显示例如下，出现**Running**表示组件启动成功：
 
-    ```ColdFusion
+    ```output
     NAME                                          READY    STATUS     RESTARTS     AGE
     volcano-controllers-5cf8d788d5-qdpzq   1/1     Running   0          1m
     volcano-scheduler-6cffd555c9-45k7c     1/1     Running   0          1m
@@ -520,7 +522,7 @@
 
 **参数说明<a name="section1317934882010"></a>**
 
-**表 4**  volcano-scheduler启动参数
+**表 4** volcano-scheduler启动参数
 
 <a name="table5305150122116"></a>
 <table><thead align="left"><tr id="row63052016218"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p133052042113"><a name="p133052042113"></a><a name="p133052042113"></a>参数</p>
@@ -618,7 +620,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="29.69%" headers="mcps1.2.5.1.3 "><p id="p19866311462"><a name="p19866311462"></a><a name="p19866311462"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p4986143184611"><a name="p4986143184611"></a><a name="p4986143184611"></a>多副本启动时启动选主模式。</p>
+<td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p4986143184611"><a name="p4986143184611"></a><a name="p4986143184611"></a>多副本启动时启用选主模式。</p>
 </td>
 </tr>
 <tr id="row1253065634617"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1453015644610"><a name="p1453015644610"></a><a name="p1453015644610"></a>--percentage-nodes-to-find</p>
@@ -633,7 +635,7 @@
 </tbody>
 </table>
 
-**表 5**  volcano-controller启动参数
+**表 5** volcano-controller启动参数
 
 <a name="table203077022111"></a>
 <table><thead align="left"><tr id="row18307705217"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p193071001218"><a name="p193071001218"></a><a name="p193071001218"></a>参数</p>
@@ -751,7 +753,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
     回显示例如下，表示创建成功。
 
-    ```ColdFusion
+    ```output
     NAME                DATA   AGE
     basic-tor-node-cm   1      8s
     ```
@@ -760,7 +762,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
 配置交换机的亲和性调度需要在任务YAML中配置tor-affinity参数，tor-affinity的位置和配置说明如下表所示。
 
-**表 1**  YAML参数说明
+**表 6** YAML参数说明
 
 <a name="table325141716575"></a>
 
@@ -797,9 +799,9 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
     >[!NOTE]
     >编译出的二进制文件和动态链接库文件在“$GOPATH/src/volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/output”目录下。
 
-    编译后的文件列表见[表1](#table5623201371819)。
+    编译后的文件列表见[表7](#table5623201371819)。
 
-    **表 1**  output路径下的文件
+    **表 7**  output路径下的文件
 
     <a name="table5623201371819"></a>
 
@@ -829,7 +831,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
             启动示例如下。
 
-            ```ColdFusion
+            ```output
             namespace/volcano-system created
             namespace/volcano-monitoring created
             configmap/volcano-scheduler-configmap created
@@ -850,7 +852,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
             ```
 
     - 使用开源Volcano的启动YAML，启动volcano-scheduler组件。
-        1. 将[步骤3](#li627818212613)中编译出的volcano-npu-_\{version\}_.so文件拷贝到开源Volcano的“\$GOPATH/src/volcano.sh/volcano”目录下；在开源Volcano的Dockerfile（路径为“\$GOPATH/src/volcano.sh/volcano/installer/dockerfile/scheduler/Dockerfile”）中添加如下命令。
+        1. 将[步骤3](#li627818212613)中编译出的volcano-npu-<i>\{version\}</i>.so文件拷贝到开源Volcano的“\$GOPATH/src/volcano.sh/volcano”目录下；在开源Volcano的Dockerfile（路径为“\$GOPATH/src/volcano.sh/volcano/installer/dockerfile/scheduler/Dockerfile”）中添加如下命令。
 
             ```shell
             FROM golang:1.19.1 AS builder
@@ -952,7 +954,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
             回显示例如下。
 
-            ```ColdFusion
+            ```output
             namespace/volcano-system created
             namespace/volcano-monitoring created
             serviceaccount/volcano-admission created

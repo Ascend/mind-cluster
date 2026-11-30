@@ -1,6 +1,6 @@
 # 使用前必读<a name="ZH-CN_TOPIC_0000002516292409"></a>
 
-MindCluster集群调度组件支持用户通过[AIBrix](https://github.com/vllm-project/aibrix)服务框架定义的[StormService](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)工作负载部署vLLM推理任务进行调度和故障实例重调度。当前适配的AIBrix版本为[v0.5.0](https://github.com/vllm-project/aibrix/tree/v0.5.0)；适配的[vLLM-Ascend](https://github.com/vllm-project/vllm-ascend)版本为main分支commit ID为[41fbc5e](https://github.com/vllm-project/vllm-ascend/commit/41fbc5ebc9b35bb81f3f14dbe55a76539f6675f5)及之后的版本。
+MindCluster集群调度组件支持用户通过[AIBrix](https://github.com/vllm-project/aibrix)服务框架定义的[StormService](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)工作负载部署vLLM推理任务进行调度和故障实例重调度。当前适配的AIBrix版本为[v0.5.0](https://github.com/vllm-project/aibrix/tree/v0.5.0)；适配的[vLLM-Ascend](https://github.com/vllm-project/vllm-ascend)版本为main分支，commit ID为[41fbc5e](https://github.com/vllm-project/vllm-ascend/commit/41fbc5ebc9b35bb81f3f14dbe55a76539f6675f5)及之后的版本。
 
 本章节说明相关特性原理及对应配置示例，用户可以参考配置示例部署基于AIBrix的vLLM推理任务。
 

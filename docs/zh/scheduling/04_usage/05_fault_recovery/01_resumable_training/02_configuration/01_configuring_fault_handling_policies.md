@@ -54,7 +54,7 @@ spec:
 
 | 策略 | 当前任务行为 | CKPT要求 | 后续动作 | 详细配置入口 |
 | ---- | ---- | ---- | ---- | ---- |
-| `ignore` | 继续训练 | 无 | 调度新任务时默认10s的退避窗口内不使用该亚健康节点，退避窗口外不优先选择该节点，可通过[huawei.com/subhealthy.tolerance.after-time配置说明](../../../../06_api/15_yaml_configuration.md#p_subhealthy_tolerance_vcjob)调整退避窗口 | 无额外恢复配置 |
+| `ignore` | 继续训练 | 无 | 调度新任务时默认10秒的退避窗口内不使用该亚健康节点，退避窗口外不优先选择该节点，可通过[huawei.com/subhealthy.tolerance.after-time配置说明](../../../../06_api/15_yaml_configuration.md#p_subhealthy_tolerance_vcjob)调整退避窗口 | 无额外恢复配置 |
 | `graceExit` | 停止使用亚健康节点并优雅退出 | 必须开启临终CKPT保存 | 避开亚健康节点并重调度 | [配置临终CKPT保存](./02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544)、[配置重调度恢复](#配置重调度恢复) |
 | `forceExit` | 停止使用亚健康节点并直接退出 | 不保存临终CKPT | 避开亚健康节点并重调度 | [配置重调度恢复](#配置重调度恢复) |
 | `hotSwitch` | 拉起备份Pod后暂停训练，并在新节点恢复训练 | 按热切机制恢复训练状态 | 将训练切换到备份节点 | [配置亚健康热切](#配置亚健康热切) |
@@ -93,7 +93,7 @@ Job级别重调度默认开启，用户只需完成制作镜像的步骤及准�
 
 在任务YAML中，新增以下字段，开启Job级别重调度。
 
-```Yaml
+```yaml
 ...
 metadata:
    labels:
@@ -172,7 +172,7 @@ metadata:
         ```
 
         >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
     2. 在训练脚本（例如train\_start.sh）中增加以下代码，拉起TaskD Manager。在以下代码中：
 
@@ -279,7 +279,7 @@ metadata:
         ```
 
         >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
     2. 在训练脚本（例如train\_start.sh）中增加以下代码，拉起TaskD Manager。在以下代码中，TASKD\_SO\_PATH和export LD\_PRELOAD两条语句的作用是将安装TaskD后libtaskd.so的路径配置到环境变量LD\_PRELOAD中。如果这两条语句配置不成功，可通过手动执行pip show taskd命令获取Location的值拼接上/taskd/python/cython\_api/libs/libtaskd.so，然后通过export设置。
 
@@ -366,7 +366,7 @@ metadata:
     ```
 
     >[!NOTE]
-    >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+    >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
 2. 在训练脚本中增加以下代码拉起TaskD Manager。
 
@@ -444,7 +444,7 @@ RUN pip3 install $MINDIO_TTP_PKG
 
 **准备任务YAML<a name="zh-cn_topic_0000002134174097_section98717593512"></a>**
 
-在任务YAML中，新增以下加粗字段，开启进程级别恢复，并修改其他必要的配置。
+在任务YAML中，新增以下加粗字段，开启进程级在线恢复，并修改其他必要的配置。
 
 <pre codetype="yaml">
 ...
@@ -539,7 +539,7 @@ context:
         ```
 
         >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
     2. 在训练脚本（例如train\_start.sh）中增加以下代码，拉起TaskD Manager。在以下代码中，TASKD\_SO\_PATH和export LD\_PRELOAD两条语句的作用是将安装TaskD后libtaskd.so的路径配置到环境变量LD\_PRELOAD中。如果这两条语句配置不成功，可通过手动执行pip show taskd命令获取Location的值拼接上/taskd/python/cython\_api/libs/libtaskd.so，然后通过export设置。
 
@@ -583,7 +583,7 @@ context:
         ```
 
 >[!NOTE]
->用户若要测试进程级在线恢复功能，可参考[验证进程级别在线恢复](../03_examples_and_verification/01_pytorch_examples_and_verification.md#验证进程级别在线恢复)进行配置。
+>用户若要测试进程级在线恢复功能，可参考[验证进程级别在线恢复](../03_examples_and_verification/01_pytorch_examples_and_verification.md#验证进程级在线恢复)进行配置。
 <!-- end id3 -->
 
 <!-- npu="A3" id5 -->
@@ -620,7 +620,7 @@ context:
             ```
 
             >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
         2. 在训练脚本中增加以下代码，拉起TaskD Manager。
 
@@ -777,7 +777,7 @@ context:
             ```
 
             >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
         2. 在训练脚本中增加以下代码拉起TaskD Manager。
 
@@ -936,7 +936,7 @@ context:
         ```
 
         >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
     2. 在训练脚本中增加以下代码，拉起TaskD Manager。
 
@@ -976,7 +976,7 @@ context:
                   containers:
                   - name: ascend # do not modify
                     env:
-                      <strong>- name: MINDIO_WAIT_MINDX_TIME         # 未开启进程级重调度，开启弹性训练场景下建议配置60以上</strong>
+                      <strong>- name: MINDIO_WAIT_MINDX_TIME         # 未开启进程级别重调度，开启弹性训练场景下建议配置60以上</strong>
                         <strong>value: "60"</strong>
                       <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
                         <strong>valueFrom:</strong>
@@ -1057,7 +1057,7 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 
 修改Ascend Device Plugin组件的启动YAML，设置-hotReset=1开启热复位，使用优雅容错模式（本功能已日落）。**注意：优雅容错和进程级别重调度、进程级在线恢复不可同时开启。**
 
-```Yaml
+```yaml
 ...
       containers:
       - image: ascend-k8sdeviceplugin:v{version}
@@ -1074,7 +1074,7 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
                  -volcanoType=true                    # 重调度场景下必须使用Volcano
                  -autoStowing=true                    # 该字段已日落。是否开启自动纳管开关，默认为true；设置为false代表关闭自动纳管，当芯片健康状态由unhealthy变为healthy后，不会自动加入到可调度资源池中；关闭自动纳管，当芯片参数面网络故障恢复后，不会自动加入到可调度资源池中。该特性仅适用于Atlas训练系列产品
                  -listWatchPeriod=5                   # 设置健康状态检查周期，范围[3,1800]；单位为秒
-                 -hotReset=1      # 使用断点续训时，可以在Job级或Pod级重调度的基础上，开启热复位功能，使用优雅容错模式（本功能已日落）
+                 -hotReset=1      # 使用断点续训时，可以在Job级别或Pod级别重调度的基础上，开启热复位功能，使用优雅容错模式（本功能已日落）
                  -logFile=/var/log/mindx-dl/devicePlugin/devicePlugin.log
                  -logLevel=0" ]
         securityContext:
@@ -1094,7 +1094,7 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 
 不同的故障处理模式需要配置的参数各不相同，如[表1](#table1247342123814)所示，每个参数所表示的含义及填写说明详见[表2](#zh-cn_topic_0000002163392281_table1474820818115)。Ascend Operator在进程级别重调度、进程级在线恢复、进程级原地恢复和弹性训练场景下，会根据用户配置的`recover-strategy`和`pod-rescheduling`注入不同的环境变量，自动给任务打上`process-recover-enable=on`标签开启进程级恢复开关，无需用户手动指定。具体注入的环境变量如[表3](#table10283161512105)所示。
 
-**表 1**  故障处理所需参数
+**表 1** 故障处理所需参数
 
 <a name="table1247342123814"></a>
 <table><tbody><tr id="row624717420389"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1724711429388"><a name="p1724711429388"></a>-</p>
@@ -1105,7 +1105,7 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </td>
 <td class="cellrowborder" valign="top" width="13.07%"><p id="p182471842183813"><a name="p182471842183813"></a>进程级别重调度（recover策略）</p>
 </td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p35155320438"><a name="p35155320438"></a>进程级别原地恢复</p>
+<td class="cellrowborder" valign="top" width="13.87%"><p id="p35155320438"><a name="p35155320438"></a>进程级原地恢复</p>
 <p id="p1259532434"><a name="p1259532434"></a>（recover-in-place策略）</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p37521612448"><a name="p37521612448"></a>进程级在线恢复</p>
@@ -1356,7 +1356,7 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 </tbody>
 </table>
 
-**表 2**  参数填写说明
+**表 2** 参数说明
 
 <a name="zh-cn_topic_0000002163392281_table1474820818115"></a>
 
@@ -1370,8 +1370,8 @@ export MS_ENABLE_TFT="{RSC:1}"      # MindSpore场景下配置此字段开启优
 |PROCESS_RECOVER|训练任务YAML的spec.replicaSpecs.{ Master \|Scheduler\| Worker}.template.spec.containers.env| 进程级别重调度及进程级在线恢复TaskD侧总开关。<ul><li>on：开启。</li><li>off：关闭。</li></ul>                                                                                                                                                                                                      |
 |ENABLE_RESTART_FAULT_PROCESS|启动训练YAML的spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args| TaskD组件开启故障进程原地恢复功能的开关。<ul><li>on：开启本功能；</li><li>其他值：关闭本功能</li></ul> |
 |--enable-high-availability|训练脚本pretrain_gpt.py的启动参数| 故障快速恢复特性开关，默认关闭，配置后即开启临终遗言功能。                                                                                                                                                                                                                                                        |
-|--enable-hbmfault-repair|训练脚本pretrain_gpt.py的启动参数| 进程级在线恢复功能开关，默认关闭，配置后对片上内存进行故障检测，并完成在线修复。需同时开启enable-high-availability。                                                                                                                                                                                                               |
-|--enable-worker-reboot|训练脚本pretrain_gpt.py的启动参数| 进程级别重调度功能开关，默认关闭。配置后在发生一般性故障时，进行进程级别调度。需同时开启enable-high-availability。                                                                                                                                                                                                                |
+|--enable-hbmfault-repair|训练脚本pretrain_gpt.py的启动参数| 进程级在线恢复功能开关，默认关闭，配置后对片上内存进行故障检测，并完成在线修复。需同时开启--enable-high-availability。                                                                                                                                                                                                               |
+|--enable-worker-reboot|训练脚本pretrain_gpt.py的启动参数| 进程级别重调度功能开关，默认关闭。配置后在发生一般性故障时，进行进程级别重调度。需同时开启--enable-high-availability。                                                                                                                                                                                                                |
 |--enable-elastic-training|训练脚本pretrain_gpt.py的启动参数| 弹性训练功能开关，默认关闭。                                                                                                                                                                                                                                                                       |
 |max_restarts|启动训练的shell脚本（例如train_start.sh）中| 配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。                                                                                                                                                                                                                     |
 |monitor_interval|启动训练的shell脚本（例如train_start.sh）中| 配置监测训练进程状态的时间间隔，单位为秒，取值为整数。不配置该参数时默认为5秒。                                                                                                                                                                                                                                             |

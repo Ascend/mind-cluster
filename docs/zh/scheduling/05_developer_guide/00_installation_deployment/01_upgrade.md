@@ -1,8 +1,10 @@
 # 手动升级<a name="ZH-CN_TOPIC_0000002479226452"></a>
 
+本章节旨在指导用户将MindCluster集群调度组件升级到新版本。
+
 ## 升级说明<a name="ZH-CN_TOPIC_0000002511346381"></a>
 
-本章节旨在指导用户将MindCluster集群调度组件升级到新版本。MindCluster集群调度组件的升级支持以下2种方式。
+MindCluster集群调度组件的升级支持以下2种方式。
 
 - 全量升级：此种升级方式不仅会升级各组件的二进制镜像文件，而且升级后可对组件的配置文件进行修改。此种升级方式支持跨版本升级，例如，用户可从5.0.x版本升级到7.0.x版本。
 - 升级镜像：此种升级方式仅升级各组件的二进制文件，不支持修改权限、启动参数等，无需进行升级前环境检查。此种升级方式仅支持在同一个版本内进行升级。
@@ -32,7 +34,7 @@
 
         回显示例如下。
 
-        ```ColdFusion
+        ```output
         NAMESPACE        NAME                                       READY   STATUS    RESTARTS         AGE
         default          ubuntu-pod                                 1/1     Running   32 (118m ago)    3d18h ...
         ```
@@ -50,9 +52,9 @@
         kubectl edit cm -n cluster-system   pingmesh-config
         ```
 
-        如果回显如下所示，表示pingmesh灵衢网络检测开关已关闭。无需执行[步骤2](#li1427143773119)。
+        如果回显如下所示，表示pingmesh灵衢网络检测开关已关闭，无需执行[步骤2](#li1427143773119)。
 
-        ```ColdFusion
+        ```output
         Error from server (NotFound): configmaps "pingmesh-config" not found
         ```
 
@@ -72,7 +74,7 @@
 
         回显如下，表示镜像中已安装TaskD组件。
 
-        ```ColdFusion
+        ```output
         Name: taskd
         Version: x.x.x
         Summary: Ascend MindCluster taskd is a new library for training management
@@ -91,13 +93,11 @@
 
 ## 升级Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002479226420"></a>
 
-仅Ascend Docker Runtime支持通过命令行进行升级，其他集群调度组件可通过卸载后重新安装进行升级。
-
 目前只支持root用户升级Ascend Docker Runtime。
 
 **前提条件<a name="section176591058124515"></a>**
 
-已完成[升级环境检查](#升级说明)。
+已完成[升级环境检查](#section19242859587)。
 
 **升级步骤<a name="section520182224617"></a>**
 
@@ -124,7 +124,7 @@
 
         回显示例如下，表示升级成功。
 
-        ```ColdFusion
+        ```output
         Uncompressing ascend-docker-runtime  100%
         ...
         [INFO] ascend-docker-runtime upgrade success
@@ -159,7 +159,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
 **前提条件<a name="section18616132394915"></a>**
 
-已完成[升级环境检查](#升级说明)。
+已完成[升级环境检查](#section19242859587)。
 
 **升级步骤<a name="section1720814439492"></a>**
 
@@ -167,7 +167,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 2. 下载完成后，进入安装包所在路径并解压安装包。
 3. 执行**ls -l**命令，回显示例如下。
 
-    ```ColdFusion
+    ```output
     -rw-r--r-- 1 root root 1493228 Mar 14 02:09 Ascend-mindxdl-taskd_{version}_linux-aarch64.zip
     -r-------- 1 root root 1506842 Mar 12 18:07 taskd-{version}-py3-none-linux_aarch64.whl
     ```
@@ -187,7 +187,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
         回显示例如下，表示卸载成功。
 
-        ```ColdFusion
+        ```output
         Successfully uninstalled taskd-{version}
         ```
 
@@ -199,7 +199,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
         回显如下。
 
-        ```ColdFusion
+        ```output
         Successfully installed taskd-{version}
         ```
 
@@ -211,7 +211,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
         回显示例如下。
 
-        ```ColdFusion
+        ```output
         CONTAINER ID   IMAGE                  COMMAND                  CREATED        STATUS        PORTS     NAMES
         8b70390775f2   fd6acb527bad           "/bin/bash -c 'sleep…"   2 hours ago    Up 2 hours              k8s_ascend_default-last-test-deepseek2-60b
         ```
@@ -222,8 +222,8 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
         docker commit 8b70390775f2 newimage:latest
         ```
 
-5. 检查新版TaskD是否升级完成，参考[检查TaskD组件](#升级说明)章节，检查组件状态是否正常。
-6. （可选）回退老版本。若旧版镜像仍然存在，无需回退操作；若不存在则按上述步骤，重新安装旧版本TaskD软件包即可。
+5. 检查新版TaskD是否升级完成，参考[检查TaskD组件](#section19242859587)章节，检查组件状态是否正常。
+6. （可选）回退旧版本。若旧版镜像仍然存在，无需回退操作；若不存在则按上述步骤，重新安装旧版本TaskD软件包即可。
 <!-- end id1 -->
 
 <!-- npu="950,A3,910b,910,310p" id2 -->
@@ -264,7 +264,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     升级成功后，回显示例如下：
 
-    ```shell
+    ```output
     [INFO] Upgrading container-manager...
     [INFO] Current version : container-manager version: v26.1.0_linux-x86-64
     [INFO] Target version  : container-manager version: v26.2.0_linux-x86-64
@@ -276,7 +276,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
     ```
 
 5. 验证Container Manager组件的升级状态。
-    1. 查看组件服务的状态，需要满足组件状态为active \(running\)。
+    1. 查看组件服务的状态，需要确保组件状态为active \(running\)。
 
         ```shell
         systemctl status container-manager.service
@@ -284,7 +284,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
         回显示例：
 
-        ```ColdFusion
+        ```output
         ● container-manager.service - Ascend container manager
              Loaded: loaded (/etc/systemd/system/container-manager.service; disabled; vendor preset: enabled)
              Active: active (running) since Wed 2025-11-26 20:56:50 UTC; 16s ago
@@ -305,7 +305,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
         回显以Atlas 800I A3超节点服务器为例：
 
-        ```ColdFusion
+        ```output
         [INFO]     2025/11/25 22:46:59.007163 1       hwlog/api.go:108    container-manager.log's logger init success
         [INFO]     2025/11/25 22:46:59.007288 1       command/run.go:150    init log success
         [INFO]     2025/11/25 22:46:59.007506 1       devmanager/devmanager.go:134    get card list from dcmi reset timeout is 60
@@ -317,7 +317,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
         如果出现如下打印信息，表示组件运行正常。
 
-        ```ColdFusion
+        ```output
         ...
         [INFO]     2025/11/25 22:46:59.289352 1       devmgr/workflow.go:57    init module <hwDev manager> success
         [INFO]     2025/11/25 22:46:59.293773 1       app/config.go:40    load fault config from /home/faultCode.json success
@@ -334,7 +334,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
 **前提条件**
 
-已完成[升级环境检查](#升级说明)。
+已完成[升级环境检查](#section19242859587)。
 
 **注意事项**
 
@@ -372,7 +372,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 **升级步骤**
 
 1. 以root用户登录管理节点。
-2. 进入Ascend Device Plugin YAML配置文件所在目录（如：" /home/ascend-device-plugin"）。
+2. 进入Ascend Device Plugin YAML配置文件所在目录（如：“/home/ascend-device-plugin”）。
 
     ```shell
     cd /home/ascend-device-plugin
@@ -408,7 +408,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
 **前提条件<a name="section176591058124516"></a>**
 
-已完成[升级环境检查](#升级说明)。
+已完成[升级环境检查](#section19242859587)。
 
 **注意事项**
 
@@ -428,7 +428,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     回显示例如下，表示升级成功。
 
-    ```ColdFusion
+    ```output
     installed. 验证:
     OK: kubectl ascend-diag / kubectl clusterops 可用
     ```
@@ -442,7 +442,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     回显示例如下，表示插件升级成功。
 
-    ```ColdFusion
+    ```output
     $ kubectl ascend-diag --help
     usage: kubectl-ascend_diag [-h] [--job JOB] [-n NAMESPACE] [--agent-core-service AGENT_CORE_SERVICE] [--refresh] [--json] [--collect-manifest PATH]
 
@@ -479,7 +479,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
 **前提条件<a name="section176591058124515"></a>**
 
-- 已完成[升级环境检查](#升级说明)。
+- 已完成[升级环境检查](#section19242859587)。
 - 如需升级NPU Exporter、DPU Exporter、Volcano、K8s RDMA Shared Dev Plugin、ClusterD、Ascend Operator、Infer Operator、NodeD、Ascend Dynamic Resource Allocation、Agent Core和Node Collector组件，需卸载旧版本后，再执行新版本的安装步骤。
 
 **注意事项**
@@ -495,7 +495,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
     参考[准备镜像](00_manual_installation/01_preparing_for_installation.md#准备镜像)章节，从昇腾镜像仓库拉取新版本镜像或者制作新版本镜像。注意新版本组件镜像tag要与旧版本组件镜像tag不一致，避免覆盖旧版本组件镜像。
 
 4. <a name="li147194506333"></a>请根据要升级的组件，重新执行手动安装步骤。详细步骤请参见[安装MindCluster新版本组件](00_manual_installation/00_obtaining_software_packages.md)。
-5. （可选）如需回退老版本，依次执行[卸载其他组件](02_uninstallation.md#卸载其他组件)中的步骤2和[步骤4](#li147194506333)，卸载新版本组件后安装旧版本组件即可。
+5. （可选）如需回退旧版本，依次执行[卸载其他组件](02_uninstallation.md#卸载其他组件)中的步骤2和[步骤4](#li147194506333)，卸载新版本组件后安装旧版本组件即可。
 6. 升级26.0.0及之前版本的Infer Operator组件到最新版本时，需删除日志目录重建为root权限或修改日志目录及日志文件权限为root。
 
 ## 升级镜像<a name="ZH-CN_TOPIC_0000002511346311"></a>
@@ -521,7 +521,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     以ClusterD组件为例，回显示例如下。
 
-    ```ColdFusion
+    ```output
     mindx-dl         clusterd        1/1     1      1       45h
     ```
 
@@ -533,7 +533,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     以ClusterD组件为例，回显示例如下。
 
-    ```ColdFusion
+    ```output
     deployment.apps/clusterd restarted
     ```
 
@@ -545,7 +545,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     以ClusterD为例，回显示例如下，表示Pod成功拉起。
 
-    ```ColdFusion
+    ```output
     mindx-dl   clusterd-99f8795c8-drqb4  1/1  Running 0       1m
     ```
 
@@ -564,7 +564,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     以NodeD组件为例，回显示例如下。
 
-    ```ColdFusion
+    ```output
     mindx-dl         noded        1/1     1      1       45h
     ```
 
@@ -576,7 +576,7 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     以NodeD组件为例，回显示例如下。
 
-    ```ColdFusion
+    ```output
     daemonsets.apps/noded restarted
     ```
 
@@ -588,6 +588,6 @@ TaskD组件安装在训练镜像内部，在训练镜像内部重新安装该whl
 
     以NodeD为例，回显示例如下，表示Pod已拉起。
 
-    ```ColdFusion
+    ```output
     mindx-dl   noded-m4j4r  1/1  Running 0     1m
     ```

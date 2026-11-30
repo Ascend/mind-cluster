@@ -4,7 +4,7 @@
 
 MindCluster组件使用的环境变量说明如[表1](#table1132513610543)所示。
 
-**表 1**  环境变量说明
+**表 1** 环境变量说明
 
 <a name="table1132513610543"></a>
 
@@ -133,7 +133,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </tr>
 <tr id="row11721153544311"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p99031145174312"><a name="p99031145174312"></a><a name="p99031145174312"></a><span>MINDX_SERVER_IP</span></p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p49794118443"><a name="p49794118443"></a><a name="p49794118443"></a>表示<span>任务与</span><span id="ph767616278495"><a name="ph767616278495"></a><a name="ph767616278495"></a>ClusterD</span><span>通信的IP地址，同时也是</span>clusterd-grpc-svc的svc ip。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p49794118443"><a name="p49794118443"></a><a name="p49794118443"></a>表示<span>任务与</span><span id="ph767616278495"><a name="ph767616278495"></a><a name="ph767616278495"></a>ClusterD</span><span>通信的IP地址，同时也是</span>clusterd-grpc-svc的svc IP。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p2021818824510"><a name="p2021818824510"></a><a name="p2021818824510"></a>合法的IP地址，格式为字符串，要求为常规IPv4或IPv6格式。</p>
 </td>
@@ -146,7 +146,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" width="19.79%" headers="mcps1.2.6.1.4 "><p id="p19891532930"><a name="p19891532930"></a><a name="p19891532930"></a>大于或等于0的整数</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.189999999999998%" headers="mcps1.2.6.1.5 "><p id="p1189232739"><a name="p1189232739"></a><a name="p1189232739"></a>HCCL使用此环境变量用于动态组网，限制芯片间网络通信方式。</p>
+<td class="cellrowborder" valign="top" width="23.189999999999998%" headers="mcps1.2.6.1.5 "><p id="p1189232739"><a name="p1189232739"></a><a name="p1189232739"></a>HCCL使用此环境变量进行动态组网，限制芯片间网络通信方式。</p>
 <div class="note" id="note4836193915520"><a name="note4836193915520"></a><div class="notebody"><p id="p143153051215"><a name="p143153051215"></a><a name="p143153051215"></a>当前环境变量仅支持在以下条件下使用：</p>
 <a name="ul29353417120"></a><a name="ul29353417120"></a><ul id="ul29353417120"><li>硬件：<span id="ph077885871817"><a name="ph077885871817"></a><a name="ph077885871817"></a>Atlas 900 A3 SuperPoD超节点</span>。</li><li>软件：MindCluster 7.0.RC1及以上版本、CANN 8.0.0及以上版本。</li></ul>
 </div></div>
@@ -249,7 +249,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p1457320184519"><a name="p1457320184519"></a><a name="p1457320184519"></a>指定本进程角色</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><a name="ul9226735436"></a><a name="ul9226735436"></a><ul id="ul9226735436"><li>MS_SCHED：表示Scheduler进程，一个训练任务只启动一个Scheduler，负责组网，容器恢复等，<strong id="b18226143174315"><a name="b18226143174315"></a><a name="b18226143174315"></a>不会执行训练代码</strong>。</li><li>MS_WORKER：表示Worker进程，一般设置分布式训练进程为此角色。</li></ul>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><a name="ul9226735436"></a><a name="ul9226735436"></a><ul id="ul9226735436"><li>MS_SCHED：表示Scheduler进程，一个训练任务只启动一个Scheduler，负责组网、容器恢复等，<strong id="b18226143174315"><a name="b18226143174315"></a><a name="b18226143174315"></a>不会执行训练代码</strong>。</li><li>MS_WORKER：表示Worker进程，一般设置分布式训练进程为此角色。</li></ul>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p1457316017453"><a name="p1457316017453"></a><a name="p1457316017453"></a>Worker进程会向Scheduler进程注册从而完成组网。</p>
 </td>
@@ -281,7 +281,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p1911315414598"><a name="p1911315414598"></a><a name="p1911315414598"></a>MindSpeed-LLM进程级恢复功能开关。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p61131485917"><a name="p61131485917"></a><a name="p61131485917"></a>任务可用恢复策略。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p61131485917"><a name="p61131485917"></a><a name="p61131485917"></a>任务可用的恢复策略。</p>
 <a name="ul2113204145911"></a><a name="ul2113204145911"></a><ul id="ul2113204145911"><li>retry：进程级在线恢复。</li><li>recover：进程级别重调度。</li><li>dump：保存临终遗言。</li><li>elastic-training：弹性训练。</li></ul>
 </td>
 </tr>
@@ -331,7 +331,7 @@ Ascend Docker Runtime为容器注入相应的环境变量。
 
 Ascend Device Plugin为容器注入相应的环境变量，该环境变量的相关说明请参见下表。
 
-**表 3**  Ascend Device Plugin向容器中注入的环境变量
+**表 3** Ascend Device Plugin向容器中注入的环境变量
 
 <a name="table4446195872218"></a>
 
@@ -396,12 +396,12 @@ Ascend Device Plugin为容器注入相应的环境变量，该环境变量的相
 
 |环境变量名称|说明|取值范围|缺省值|
 |--|--|--|--|
-|TTP_LOG_PATH|MindIO TFT日志路径。禁止配置软链接，日志文件名补充为ttp_log.log，建议日志路径中包含日期时间，避免多次训练记录在同一个日志中，造成循环覆写。推荐在训练启动脚本中按如下方式配置日志路径： <br> `date_time=$(date +%Y-%m-%d-%H_%M_%S)` <br> `export TTP_LOG_PATH=logs/${date_time}` <br>当使用共享存储时，建议按照节点配置日志路径：<br>`export TTP_LOG_PATH=logs/${nodeId}`|文件夹路径。|logs|
+|TTP_LOG_PATH|MindIO TFT日志路径。禁止配置软链接，日志文件名补充为ttp_log.log，建议日志路径中包含日期时间，避免多次训练记录在同一个日志中，造成循环覆写。推荐在训练启动脚本中按如下方式配置日志路径：<br> `date_time=$(date +%Y-%m-%d-%H_%M_%S)` <br> `export TTP_LOG_PATH=logs/${date_time}` <br>当使用共享存储时，建议按照节点配置日志路径：<br>`export TTP_LOG_PATH=logs/${nodeId}`|文件夹路径。|logs|
 |TTP_LOG_LEVEL|MindIO TFT日志等级。<ul><li>DEBUG：细节信息，仅当诊断问题时适用。</li><li>INFO：确认程序按预期运行。</li><li>WARNING：表明有已经或即将发生的意外，程序仍按预期进行。</li><li>ERROR：由于严重的问题，程序的某些功能已经不能正常执行。</li></ul>|<ul><li>DEBUG</li><li>INFO</li><li>WARNING</li><li>ERROR</li></ul>|INFO|
 |TTP_LOG_MODE|MindIO TFT日志模式。<ul><li>ONLY_ONE：所有MindIO TFT进程写一个日志。</li><li>PER_PROC：每个MindIO TFT进程写独立日志，日志文件路径为 {TTP_LOG_PATH}/ttp_log.log.{pid}。</li></ul>|<ul><li>ONLY_ONE</li><li>PER_PROC（若非指定ONLY_ONE，则默认为PER_PROC）</li></ul>|PER_PROC|
 |TTP_LOG_STDOUT|MindIO TFT日志记录方式。<ul><li>0：将MindIO TFT运行日志记录到对应的日志文件中。</li><li>1：直接打印MindIO TFT运行日志，不在本地存储。</li></ul>|<ul><li>0</li><li>1</li></ul>|0|
 |MASTER_ADDR|训练主节点IP地址或域名。|合法的IPv4、IPv6地址或域名。|-|
-|MASTER_PORT|训练主节点通信端口，端口可配，若为非法值，使用默认值6000。|[1024, 65535]|-|
+|MASTER_PORT|训练主节点通信端口，端口可配，若为非法值，使用默认值6000。|[1024, 65535]|6000|
 |TTP_RETRY_TIMES|Processor TCP（Transmission Control Protocol）建链尝试次数。|[1, 300]|10|
 |MINDIO_WAIT_MINDX_TIME|Controller等待MindCluster响应的最大时间，单位：s。|[1, 3600]|30|
 |TTP_ACCLINK_CHECK_PERIOD_HOURS|开启TLS认证后，MindIO TFT检查证书有效性的周期，单位：h。|[24, 720]|168|

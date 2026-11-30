@@ -1,6 +1,6 @@
 # TaskD内部接口<a name="ZH-CN_TOPIC_0000002479386822"></a>
 
-## Register接口（内部接口，严禁调用）<a name="ZH-CN_TOPIC_0000002479226852"></a>
+## Register（内部接口，严禁调用）<a name="ZH-CN_TOPIC_0000002479226852"></a>
 
 **功能说明<a name="section3468140175411"></a>**
 
@@ -8,20 +8,17 @@
 
 **函数原型<a name="section1818889191813"></a>**
 
-<pre>
-rpc Register(RegisterReq) returns (Ack)</pre>
+```protobuf
+rpc Register(RegisterReq) returns (Ack)
+```
 
 **输入参数说明<a name="section1177311115553"></a>**
-
-**表 1**  参数说明
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
 |RegisterReq|message RegisterReq {<p>string uuid = 1;</p><p>Position pos = 2;</p>}<p>message Position {<p>string role = 1;</p><p>string serverRank = 2;</p><p>string processRank = 3;</p>}</p>|<p>**uuid**：注册消息UUID</p><p>**pos**：注册消息来源</p><p>**role**：注册的角色：如Proxy、Worker、Agent、Mgr</p><p>**serverRank**：角色所在server Rank信息</p><p>**processRank**：角色所在进程Rank信息。Worker角色需要填写；Proxy、Agent、Mgr角色不涉及此信息，统一填写-1</p>|
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 2**  返回值说明
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
@@ -35,20 +32,17 @@ rpc Register(RegisterReq) returns (Ack)</pre>
 
 **函数原型<a name="section1818889191813"></a>**
 
-<pre>
-rpc PathDiscovery(PathDiscoveryReq) returns (Ack)</pre>
+```protobuf
+rpc PathDiscovery(PathDiscoveryReq) returns (Ack)
+```
 
 **输入参数说明<a name="section1177311115553"></a>**
-
-**表 1**  参数说明
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
 |PathDiscoveryReq|message PathDiscoveryReq {<p>string uuid = 1;</p><p>Position proxyPos = 2;</p><p>repeated Position path = 3;</p>}|<p>**uuid**：消息UUID</p><p>**proxyPos**：PathDiscovery请求发起角色的位置信息</p><p>**path**：PathDiscovery请求经过的角色位置信息列表</p>|
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 2**  返回值说明
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
@@ -62,20 +56,17 @@ rpc PathDiscovery(PathDiscoveryReq) returns (Ack)</pre>
 
 **函数原型<a name="section1818889191813"></a>**
 
-<pre>
-rpc TransferMessage(Message) returns (Ack)</pre>
+```protobuf
+rpc TransferMessage(Message) returns (Ack)
+```
 
 **输入参数说明<a name="section1177311115553"></a>**
-
-**表 1**  参数说明
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
 |Message|<p>message MessageHeader {<p>string uuid = 1;</p><p>string mtype = 2;</p><p>bool sync = 3;</p><p>Position src = 4;</p><p>Position dst = 5;</p><p>int64 createTime = 6;</p>}</p><p>message Message {<p>MessageHeader header = 1;</p><p>string body = 2;</p>}</p>|<p>**uuid**：消息UUID</p><p>**mtype**：消息类型</p><p>**sync**：是否同步发送</p><p>**src**：消息来源信息</p><p>**dst**：消息目的信息</p><p>**createTime**：消息创建时间戳</p><p>**header**：消息头</p><p>**body**：消息体</p>|
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 2**  返回值说明
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
@@ -89,20 +80,17 @@ rpc TransferMessage(Message) returns (Ack)</pre>
 
 **函数原型<a name="section1818889191813"></a>**
 
-<pre>
-rpc InitServerDownStream(stream Ack) returns (stream Message)</pre>
+```protobuf
+rpc InitServerDownStream(stream Ack) returns (stream Message)
+```
 
 **输入参数说明<a name="section1177311115553"></a>**
-
-**表 1**  参数说明
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
 |stream Ack|<p>message MessageHeader {<p>string uuid = 1;</p><p>string mtype = 2;</p><p>bool sync = 3;</p><p>Position src = 4;</p><p>Position dst = 5;</p><p>int64 createTime = 6;</p>}</p><p>message Message {<p>MessageHeader header = 1;</p><p>string body = 2;</p>}</p>|<p>**uuid**：消息UUID</p><p>**mtype**：消息类型</p><p>**sync**：是否同步发送</p><p>**src**：消息来源信息</p><p>**dst**：消息目的信息</p><p>**createTime**：消息创建时间戳</p><p>**header**：消息头</p><p>**body**：消息体</p>|
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 2**  返回值说明
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|

@@ -22,7 +22,7 @@
 
 若用户已在角色metadata的labels中手动配置`inferserviceid`，则以用户配置为准，Infer Operator不会覆盖。
 
-## 配置推理服务亲和性调度
+## 配置步骤
 
 Infer Operator任务配置推理服务亲和性调度示例如下，需修改以下加粗部分配置。相关配置项说明请参见[YAML参数说明](./01_deploying_infer_operator_inference_job_with_vllm_proxy.md#yaml参数说明)。
 

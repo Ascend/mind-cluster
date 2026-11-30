@@ -2,7 +2,7 @@
 
 ## rings-config-<任务名称\><a name="section1377115581385"></a>
 
-**表 1**  rings-config-任务名称
+**表 1** rings-config-任务名称
 
 <a name="table1328211233126"></a>
 <table><thead align="left"><tr id="row2028442312122"><th class="cellrowborder" valign="top" width="9.99%" id="mcps1.2.6.1.1"><p id="p0566161515246"><a name="p0566161515246"></a><a name="p0566161515246"></a>字段名称</p>
@@ -118,22 +118,22 @@
 
 Ascend Operator启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。
 
-**表 2**  健康探针接口
+**表 2** 健康探针接口
 
 | 项目 | 说明 |
 |------|------|
 | 路径 | `/` |
 | 方法 | GET |
 | 默认端口 | 11252 |
-| 协议 | HTTP（正确配置--tls-cert-file和--tls-private-key-file参数时为HTTPS） |
+| 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
-**表 3**  响应说明
+**表 3** 响应说明
 
 | 状态码 | 触发条件 | 说明 |
 |--------|---------|------|
 | 200 OK | 组件正常运行 | 响应体为 `ok` |
 | 404 Not Found | 请求路径非 `/` | 探针只响应根路径 |
-| 405 Method Not Allowed | 请求方法非 GET | K8s livenessProbe默认使用GET |
+| 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET |
 | 503 Service Unavailable | 自定义健康检查失败 | 响应体包含具体错误信息 |
 
 **K8s livenessProbe 配置示例：**

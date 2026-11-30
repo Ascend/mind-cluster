@@ -1,5 +1,7 @@
 # 多级调度<a name="ZH-CN_TOPIC_000000987564duoji"></a>
 
+本章节介绍多级调度特性的实现原理与集群侧、任务侧配置流程。
+
 ## 使用前必读<a name="ZH-CN_TOPIC_0000002511987564duoji"></a>
 
 **前提条件<a name="section52051339787duoji"></a>**
@@ -34,7 +36,7 @@
 
 **图 1** 使用流程<a name="fig2425249866601duoji"></a>
 
-![多级调度使用流程](../../../figures/scheduling/多级调度使用流程.png "多级调度使用流程")
+![多级调度使用流程：安装集群调度组件、配置节点网络拓扑标签与Volcano启动参数后准备任务YAML并下发任务](../../../figures/scheduling/多级调度使用流程.png "多级调度使用流程")
 
 ## 实现原理<a name="ZH-CN_TOPIC_0000002479387150duoji"></a>
 
@@ -52,7 +54,7 @@
 
   **图 2** 资源树样例<a name="fig69396965487duoji"></a>
 
-  ![资源树样例](../../../figures/scheduling/资源树.PNG "资源树")
+  ![三层交换机S0~S6级联的资源树样例：node0与node1同属交换机S0通信效率最高，node0与node4跨三层交换机通信效率最低](../../../figures/scheduling/资源树.PNG "资源树")
 
   - 第一层交换机S0-S3直接连接到工作节点。
   - 第二层交换机S4连接到S0和S1交换机，S5连接到S2和S3交换机。
@@ -132,7 +134,7 @@ data:
 ...
 ```
 
-上述样例表示当前配置了网络树default，网络level1层级对应的节点标签为“huawei.com/topotree.superpodid”，每个level1节点组中预留的节点数量为1，网络level2层级对应的节点标签为“huawei.com/topotree.groupid”。Volcano通过节点标签获取集群中节点的网络拓扑信息。
+上述样例表示当前配置了拓扑树default，网络level1层级对应的节点标签为“huawei.com/topotree.superpodid”，每个level1节点组中预留的节点数量为1，网络level2层级对应的节点标签为“huawei.com/topotree.groupid”。Volcano通过节点标签获取集群中节点的网络拓扑信息。
 
 >[!NOTE]
 >
@@ -211,7 +213,7 @@ Ascend Device Plugin组件会通过昇腾硬件驱动自动获取有效的节点
 
     若显示如下信息，说明配置文件生成成功。
 
-    ```ColdFusion
+    ```output
     ...
     CSV file successfully generated: {生成的csv配置文件名称}
     ...
@@ -225,7 +227,7 @@ Ascend Device Plugin组件会通过昇腾硬件驱动自动获取有效的节点
 
     若显示如下信息，说明节点标签添加成功。
 
-    ```ColdFusion
+    ```output
     Adding labels completed successfully!
     ```
 

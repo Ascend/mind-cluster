@@ -4,7 +4,7 @@
 
 **接口功能**
 
-初始化MindIO ACP  Client。
+初始化MindIO ACP Client。
 
 **接口格式**
 
@@ -18,18 +18,18 @@ mindio_acp.initialize(server_info: Dict[str, str] = None) -> int
 |--|--|--|--|
 |server_info|可选|自启动的Server进程需要配置参数信息。若不传入该参数，则全部使用默认值。|有效参数集合或None。|
 
-**表 1**  server\_info参数说明
+**表 1** server\_info参数说明
 
 |参数key|默认参数value|是否必选|说明|取值范围|
 |--|--|--|--|--|
 |'memfs.data_block_pool_capacity_in_gb'|'128'|可选|MindIO ACP文件系统内存分配大小，单位：GB，根据服务器内存大小来配置，建议不超过系统总内存的25%。|[1, 1024]|
-|'memfs.data_block_size_in_mb'|'128'|可选|文件数据块分配最小粒度，单位：MB，根据使用场景中大多数文件的size决定配置，建议平均每个文件的数据块大小不超过128MB。|[1, 1024]|
+|'memfs.data_block_size_in_mb'|'128'|可选|文件数据块分配最小粒度，单位：MB，根据使用场景中大多数文件的大小决定配置，建议平均每个文件的数据块大小不超过128MB。|[1, 1024]|
 |'memfs.write.parallel.enabled'|'true'|可选|MindIO ACP并发读写性能优化开关配置，用户需结合业务数据模型特征决定是否打开本配置。|<ul><li>false：关闭</li><li>true：开启</li></ul>|
 |'memfs.write.parallel.thread_num'|'16'|可选|MindIO ACP并发读写性能优化并发数。|[2, 96]|
 |'memfs.write.parallel.slice_in_mb'|'16'|可选|MindIO ACP并发写性能优化数据切分粒度，单位：MB。|[1, 1024]|
 |'background.backup.thread_num'|'32'|可选|备份线程数量。|[1, 256]|
 
-> [!NOTE]说明
+> [!NOTE]
 > mindio\_acp.initialize如果不传入server\_info参数，则按照表中默认参数启动Server。
 
 **使用样例1**
@@ -335,7 +335,7 @@ mindio_acp.open_file(path: str)
 
 \_ReadableFileWrapper实例。
 
-> [!NOTE]说明
+> [!NOTE]
 > 接口详情请参见[MindSpore文档](https://www.mindspore.cn/docs/zh-CN/master/api_python/mindspore/mindspore.load_checkpoint.html#mindspore.load_checkpoint)。
 
 ## create\_file接口
@@ -395,5 +395,5 @@ mindio_acp.create_file(path: str, mode: int = 0o600)
 
 \_WriteableFileWrapper实例。
 
-> [!NOTE]说明
+> [!NOTE]
 > 接口详情请参见[MindSpore文档](https://www.mindspore.cn/docs/zh-CN/master/api_python/mindspore/mindspore.save_checkpoint.html#mindspore.save_checkpoint)。

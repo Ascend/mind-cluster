@@ -6,7 +6,7 @@ Ascend Dynamic Resource Allocation（简称Ascend DRA）组件基于K8s动态资
 
 Ascend DRA启动内置的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。探针服务与业务逻辑解耦，使用独立端口，支持HTTP与HTTPS两种协议。
 
-**表 1**  健康探针接口
+**表1** 健康探针接口
 
 <a name="table_dra_healthz_interface"></a>
 
@@ -15,10 +15,10 @@ Ascend DRA启动内置的HTTP健康探针服务，用于K8s livenessProbe机制�
 | 路径 | `/` |
 | 方法 | GET |
 | 默认端口 | 11258 |
-| 协议 | HTTP（正确配置--tls-cert-file和--tls-private-key-file参数时为HTTPS） |
+| 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 | 请求限流 | 1 QPS，突发上限5；超限返回429 |
 
-**表 2**  响应说明
+**表2** 响应说明
 
 <a name="table_dra_healthz_response"></a>
 
@@ -26,13 +26,13 @@ Ascend DRA启动内置的HTTP健康探针服务，用于K8s livenessProbe机制�
 |--------|---------|------|
 | 200 OK | 组件正常运行 | 响应体为 `ok` |
 | 404 Not Found | 请求路径非 `/` | 探针只响应根路径 |
-| 405 Method Not Allowed | 请求方法非 GET | K8s livenessProbe默认使用GET，正常不会触发 |
+| 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET，正常不会触发 |
 | 429 Too Many Requests | 请求频率超出限流阈值 | 限流配置见[表1](#table_dra_healthz_interface) |
 | 503 Service Unavailable | 注册了自定义健康检查回调且检查失败 | 响应体包含具体错误信息，格式为 `unhealthy: <error>` |
 
 Ascend DRA内置一个健康检查回调`draHealthChecker`，只要插件进程可达即返回健康，因此正常情况下探针恒为200。
 
-**表 3**  健康探针启动参数
+**表3** 健康探针启动参数
 
 <a name="table_dra_healthz_flags"></a>
 
@@ -62,7 +62,7 @@ livenessProbe:
 
 Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k8s.io/v1）要求组装`DriverResources`，经kubelet插件Helper发布为集群中的ResourceSlice对象。每个节点对应一个Pool，Pool名称为本节点NodeName；每个Pool内包含一个Slice，Slice中包含本节点全部NPU设备。
 
-**表 4**  ResourceSlice对象字段说明
+**表4** ResourceSlice对象字段说明
 
 <a name="table_dra_resourceslice"></a>
 
@@ -76,7 +76,7 @@ Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k
 | spec.slices[].devices[].name | 设备名称 | 格式为 `npu-<phyID>`，全小写。例如 `npu-0`、`npu-12`。 |
 | spec.slices[].devices[].attributes | 设备属性 | 设备属性集合，详细说明见[表5](#table_dra_device_attributes)。 |
 
-**表 5**  设备属性（Device.attributes）说明
+**表5** 设备属性（Device.attributes）说明
 
 <a name="table_dra_device_attributes"></a>
 

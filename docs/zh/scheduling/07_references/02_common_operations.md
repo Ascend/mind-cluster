@@ -1,5 +1,7 @@
 # 常用操作<a name="ZH-CN_TOPIC_0000002511346991"></a>
 
+本章节介绍MindCluster的常用操作，包括调度配置、NFS安装、故障信息查询、容器镜像制作与集群内可用设备信息获取等。
+
 ## 调度配置<a name="ZH-CN_TOPIC_0000002511427007"></a>
 
 Volcano组件支持K8s原生调度，可以使用nodeAffinity进行调度。以下示例使用强制的节点亲和性进行调度，更多关于nodeAffinity字段的说明请参见[Kubernetes官方文档](https://kubernetes.io/zh-cn/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/)。
@@ -86,7 +88,7 @@ Volcano组件支持K8s原生调度，可以使用nodeAffinity进行调度。以�
 
 ### Ubuntu操作系统<a name="ZH-CN_TOPIC_0000002479227110"></a>
 
-NFS（Network File System）网络文件系统，它允许网络中的计算机之间共享资源。在集群调度场景下，需要依赖NFS环境实现训练任务或推理任务的正常运行。NFS可以安装在服务器端或者客户端，用户可以根据需要进行选择。
+NFS（Network File System）允许网络中的计算机之间共享资源。在集群调度场景下，需要依赖NFS环境实现训练任务或推理任务的正常运行。NFS可以安装在服务器端或者客户端，用户可以根据需要进行选择。
 
 **在服务器端安装<a name="zh-cn_topic_0000001497364925_section119917347402"></a>**
 
@@ -125,7 +127,7 @@ NFS（Network File System）网络文件系统，它允许网络中的计算机�
 
     出现以下回显，说明服务正常。
 
-    ```ColdFusion
+    ```output
     ● rpcbind.service - RPC bind portmap service
        Loaded: loaded (/lib/systemd/system/rpcbind.service; enabled; vendor preset: enabled)
        Active: active (running) since Fri 2024-01-08 16:39:03 CST; 6 days ago
@@ -155,7 +157,7 @@ NFS（Network File System）网络文件系统，它允许网络中的计算机�
 
     出现以下回显，说明服务正常。若NFS服务启动失败，可以参见[df -h执行失败，NFS启动失败](https://gitcode.com/Ascend/mind-cluster/issues/353)章节进行处理。
 
-    ```ColdFusion
+    ```output
     ● nfs-server.service - NFS server and services
        Loaded: loaded (/lib/systemd/system/nfs-server.service; enabled; vendor preset: enabled)
        Active: active (exited) since Fri 2024-01-08 16:39:03 CST; 6 days ago
@@ -179,7 +181,7 @@ NFS（Network File System）网络文件系统，它允许网络中的计算机�
 
     出现以下回显，说明服务正常。
 
-    ```ColdFusion
+    ```output
     /data/atlas_dls *(rw,...会显示配置的对应权限)
     ```
 
@@ -193,7 +195,7 @@ apt install -y nfs-common
 
 ### CentOS操作系统<a name="ZH-CN_TOPIC_0000002511427005"></a>
 
-NFS网络文件系统，它允许网络中的计算机之间共享资源。在集群调度场景下，需要依赖NFS环境实现训练任务或推理任务的正常运行。NFS可以安装在服务器端或者客户端，用户可以根据需要进行选择。
+NFS允许网络中的计算机之间共享资源。在集群调度场景下，需要依赖NFS环境实现训练任务或推理任务的正常运行。NFS可以安装在服务器端或者客户端，用户可以根据需要进行选择。
 
 **在服务器端安装<a name="zh-cn_topic_0000001446805000_section1398218463486"></a>**
 
@@ -232,7 +234,7 @@ NFS网络文件系统，它允许网络中的计算机之间共享资源。在�
 
     出现以下回显，说明服务正常。
 
-    ```ColdFusion
+    ```output
     ● rpcbind.service - RPC bind service
        Loaded: loaded (/usr/lib/systemd/system/rpcbind.service; enabled; vendor preset: enabled)
        Active: active (running) since Fri 2024-01-15 15:54:44 CST; 28s ago
@@ -260,7 +262,7 @@ NFS网络文件系统，它允许网络中的计算机之间共享资源。在�
 
     出现以下回显，说明服务正常。若NFS服务启动失败，可以参见[df -h执行失败，NFS启动失败](https://gitcode.com/Ascend/mind-cluster/issues/353)章节进行处理。
 
-    ```ColdFusion
+    ```output
     ● nfs-server.service - NFS server and services
        Loaded: loaded (/usr/lib/systemd/system/nfs-server.service; enabled; vendor preset: disabled)
       Drop-In: /run/systemd/generator/nfs-server.service.d
@@ -282,7 +284,7 @@ NFS网络文件系统，它允许网络中的计算机之间共享资源。在�
 
     出现以下回显，说明服务正常。
 
-    ```ColdFusion
+    ```output
     /data/atlas_dls *(rw,...会显示配置的对应权限)
     ```
 
@@ -309,7 +311,7 @@ NFS网络文件系统，它允许网络中的计算机之间共享资源。在�
 
     出现以下回显，说明服务正常。
 
-    ```ColdFusion
+    ```output
     ● rpcbind.service - RPC Bind
        Loaded: loaded (/usr/lib/systemd/system/rpcbind.service; enabled; vendor preset: enabled)
        Active: active (running) since Thu 2024-03-14 04:59:22 EDT; 8s ago
@@ -338,7 +340,7 @@ NFS网络文件系统，它允许网络中的计算机之间共享资源。在�
 
     出现以下回显，说明服务正常。
 
-    ```ColdFusion
+    ```output
     ● nfs-server.service - NFS server and services
        Loaded: loaded (/usr/lib/systemd/system/nfs-server.service; enabled; vendor preset: disabled)
       Drop-In: /run/systemd/generator/nfs-server.service.d
@@ -367,7 +369,7 @@ Volcano收集了内部的芯片故障、参数面网络故障和节点故障信�
 
 查询命令为**kubectl describe cm -n volcano-system  vcjob-fault-npu-cm**，命令回显示例如下，**关键参数**说明请参见[表2 vcjob-fault-npu-cm字段说明](../06_api/01_volcano.md#任务信息)。
 
-```ColdFusion
+```output
 Name:         vcjob-fault-npu-cm
 Namespace:    volcano-system
 Labels:       <none>
@@ -398,7 +400,7 @@ Ascend Device Plugin收集了内部的芯片故障、参数面网络故障和节
 
 以<term>Atlas A3训练系列产品</term>为例，回显示例如下；不同设备的回显参数可能不同，以实际为准。关键参数说明请参见[表1 DeviceInfoCfg](../06_api/02_ascend_device_plugin.md#芯片资源)。
 
-```ColdFusion
+```output
 {"DeviceInfo":{"DeviceList":{"huawei.com/Ascend910":"Ascend910-0,Ascend910-1,Ascend910-2,Ascend910-3,Ascend910-5,Ascend910-6,Ascend910-7","huawei.com/Ascend910-Fault":"[{\"fault_type\":\"CardNetworkUnhealthy\",\"npu_name\":\"Ascend910-0\",\"large_model_fault_level\":\"PreSeparateNPU\",\"fault_level\":\"PreSeparateNPU\",\"fault_handling\":\"PreSeparateNPU\",\"fault_code\":\"81078603\",\"fault_time_and_level_map\":{\"81078603\":{\"fault_time\":1744168468259,\"fault_level\":\"PreSeparateNPU\"}}},{\"fault_type\":\"CardUnhealthy\",\"npu_name\":\"Ascend910-4\",\"large_model_fault_level\":\"SeparateNPU\",\"fault_level\":\"SeparateNPU\",\"fault_handling\":\"SeparateNPU\",\"fault_code\":\"A8028801,A4028801,80E18402,80E18401\",\"fault_time_and_level_map\":{\"80E18401\":{\"fault_time\":1744167455784,\"fault_level\":\"NotHandleFault\"},\"80E18402\":{\"fault_time\":1744167455784,\"fault_level\":\"SeparateNPU\"},\"A4028801\":{\"fault_time\":1744167455784,\"fault_level\":\"NotHandleFault\"},\"A8028801\":{\"fault_time\":1744167455784,\"fault_level\":\"SeparateNPU\"}}}]","huawei.com/Ascend910-NetworkUnhealthy":"Ascend910-0","huawei.com/Ascend910-Recovering":"","huawei.com/Ascend910-Unhealthy":"Ascend910-4"},"UpdateTime":1744182144},"SuperPodID":-2,"ServerIndex":-2,"CheckCode":"a550811fdfafb5717555526816af2ca4ac6c3e102f5907574048578e0c8fcc73"}
 ```
 
@@ -406,7 +408,7 @@ Ascend Device Plugin收集了内部的芯片故障、参数面网络故障和节
 
 Ascend Device Plugin收集到的故障事件可以通过K8s的event事件进行上报，查询命令为**kubectl get events -n kube-system**。以<term>Atlas训练系列产品</term>为例，回显示例如下，参数说明请参见[表1](#table66076214393)。
 
-```ColdFusion
+```output
 NAMESPACE     LAST SEEN   TYPE      REASON     OBJECT                                         MESSAGE
 kube-system   8s          Warning   Occur      pod/ascend-device-plugin-daemonset-910-dlpmv   device fault, nodeName:k8smaster, assertion:Occur, cardID:2, deviceID:0, faultCodes:8C084E00, faultLevelName:RestartBusiness, alarmRaisedTime:2023-11-21 05:36:53
 ```
@@ -434,7 +436,7 @@ ClusterD收集了内部的节点故障、芯片故障和灵衢总线设备故障
 
 以<term>Atlas A3训练系列产品</term>为例，回显示例如下；不同设备的回显参数可能不同，以实际为准。关键参数说明请参见[表1 cluster-info-node-cm](../06_api/04_clusterd/00_cluster_resources.md#cluster-info-configmap说明)。
 
-```ColdFusion
+```output
 {"mindx-dl-nodeinfo-kwok-node-0":{"FaultDevList":[],"NodeStatus":"Healthy","CmName":"mindx-dl-nodeinfo-kwok-node-0"},"mindx-dl-deviceinfo-kwok-node-1001":{"FaultDevList":[],"NodeStatus":"Healthy","CmName":"mindx-dl-nodeinfo-kwok-node-1001"}}
 ```
 
@@ -446,7 +448,7 @@ m为从0开始递增的整数。集群规模每增加1000个节点，则会新�
 
 以<term>Atlas A3训练系列产品</term>为例，回显示例如下；不同设备的回显参数可能不同，以实际为准，关键参数说明请参见[表2 cluster-info-device-$\{m\}](../06_api/04_clusterd/00_cluster_resources.md#cluster-info-configmap说明)。
 
-```ColdFusion
+```output
 {"mindx-dl-deviceinfo-kwok-node-0":{"DeviceList":{"huawei.com/Ascend910":"Ascend910-0,Ascend910-1,Ascend910-2,Ascend910-3,Ascend910-4,Ascend910-5,Ascend910-6,Ascend910-7","huawei.com/Ascend910-NetworkUnhealthy":"","huawei.com/Ascend910-Unhealthy":""},"UpdateTime":1693899390,"CmName":"mindx-dl-deviceinfo-kwok-node-0","SuperPodID":0,"ServerIndex":0},"mindx-dl-deviceinfo-kwok-node-1001":{"DeviceList":{"huawei.com/Ascend910":"Ascend910-0,Ascend910-1,Ascend910-2,Ascend910-3,Ascend910-4,Ascend910-5,Ascend910-6,Ascend910-7","huawei.com/Ascend910-NetworkUnhealthy":"","huawei.com/Ascend910-Unhealthy":""},"UpdateTime":1693899390,"CmName":"mindx-dl-deviceinfo-kwok-node-1001","SuperPodID":0,"ServerIndex":0}}
 ```
 
@@ -458,7 +460,7 @@ m为从0开始递增的整数。集群规模每增加2000个节点，则会新�
 
 以<term>Atlas A3训练系列产品</term>为例，回显示例如下；不同设备的回显参数可能不同，以实际为准。关键参数说明请参见[表1](#table9246232250)。
 
-```ColdFusion
+```output
 {"FaultCode":[000001c1],"FaultLevel":"NotHandle","UpdateTime":1722845555,"NodeStatus":"Healthy"}
 ```
 
@@ -483,7 +485,7 @@ m为从0开始递增的整数。集群规模每增加1000个节点，则会新�
 
 以Atlas 950 SuperPoD液冷超节点为例，回显示例如下；不同设备的回显参数可能不同，以实际为准，关键参数说明请参见[ConfigMap说明](../06_api/11_k8s_rdma_shared_dev_plugin.md#ZH-CN_TOPIC_configmap_k8s_rdma_shared_dev_plugin)。
 
-```ColdFusion
+```output
 {"dpuinfo-<nodename>":{"DPUInfo":{"DPUList":[{"HcaName":"hrn5_0","EthName":"ens0f0","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[0]},{"HcaName":"hrn5_1","EthName":"ens0f1","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[2]},{"HcaName":"hrn5_2","EthName":"ens0f2","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[4]},{"HcaName":"hrn5_3","EthName":"ens0f3","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[6]},{"HcaName":"hrn5_4","EthName":"ens1f0","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[1]},{"HcaName":"hrn5_5","EthName":"ens1f1","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[3]},{"HcaName":"hrn5_6","EthName":"ens1f2","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[5]},{"HcaName":"hrn5_7","EthName":"ens1f3","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[7]}],"NodeEvent":{"NodeName":"<nodename>","FaultList":null}},"UpdateTime":1787715568988}}
 ```
 <!-- end id1 -->
@@ -494,7 +496,7 @@ NodeD收集了节点故障信息和节点健康状态信息，将其作为对外
 
 查询命令为**kubectl describe cm mindx-dl-nodeinfo-**<i>\<nodename\></i> **-n mindx-dl**，命令回显示例如下，关键参数说明请参见[表1 mindx-dl-nodeinfo-_<nodename\>_](../06_api/03_noded.md#节点资源)。
 
-```ColdFusion
+```output
 Name:         mindx-dl-nodeinfo-<nodename>
 Namespace:    mindx-dl
 Labels:       <none>
@@ -515,7 +517,7 @@ K8s RDMA Shared Dev Plugin收集了节点UB网卡的故障信息，将其作为�
 
 查询命令为**kubectl describe cm dpuinfo-**<i>\<nodename\></i> **-n kube-system**，命令回显示例如下，关键参数说明请参见[ConfigMap说明](../06_api/11_k8s_rdma_shared_dev_plugin.md#ZH-CN_TOPIC_configmap_k8s_rdma_shared_dev_plugin)。
 
-```ColdFusion
+```output
 Name:         dpuinfo-<nodename>
 Namespace:    kube-system
 Labels:       huawei.com/consumer.clusterd=true
@@ -549,7 +551,7 @@ DpuInfoCfg:
 |Ascend-cann-toolkit_<i>{version}</i>_linux-<i>{arch}</i>.run|CANN Toolkit开发套件包。|<p>[获取链接](https://www.hiascend.com/developer/download/community/result?module=cann)</p>|
 |<p>Ascend-cann-<em>{chip_type}</em>-ops_<em>{version}</em>_linux-<em>{arch}</em>.run</p>|<p>CANN算子包。</p><p>CANN 8.5.0之前版本该包名为Ascend-cann-kernels-<em>{chip_type}</em>_<em>{version}</em>_linux-<em>{arch}</em>.run</p>|[获取链接](https://www.hiascend.com/developer/download/community/result?module=cann)|
 |apex-0.1+ascend-cp3x-cp3x-linux_<em>{arch}</em>.whl|<p>混合精度模块。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p>|请参见<span>《Ascend Extension for PyTorch 软件安装指南》中的“[安装APEX模块](https://gitcode.com/Ascend/apex/blob/master/docs/zh/installing_apex.md)”章节</span>，根据实际情况编译APEX软件包。|
-|<ul><li><span>x86_64</span>：torch-<em>v{version}</em>+cpu-cp3x-cp3x-linux_x86_64.whl</li><li><span>ARM</span>：torch-<em>v{version}</em>-cp3x-cp3x-manylinux_2_17_aarch64.manylinux2014_aarch64.whl</li></ul>|<p>官方<span>PyTorch</span>包。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p><p><em>{version}</em>表示<span>PyTorch</span>版本号，当前可支持<span>PyTorch</span> 2.1.0~2.7.1。</p>|<p>[获取链接](https://download.pytorch.org/whl/torch/)</p><p>请根据实际情况选择要安装的<span>PyTorch</span>版本。</p>|
+|<ul><li><span>x86_64</span>：torch-<em>v{version}</em>+cpu.cxx11.abi-cp3x-cp3x-linux_x86_64.whl</li><li><span>ARM</span>：torch-<em>v{version}</em>-cp3x-cp3x-manylinux_2_17_aarch64.manylinux2014_aarch64.whl</li></ul>|<p>官方<span>PyTorch</span>包。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p><p><em>{version}</em>表示<span>PyTorch</span>版本号，当前可支持<span>PyTorch</span> 2.1.0~2.7.1。</p>|<p>[获取链接](https://download.pytorch.org/whl/torch/)</p><p>请根据实际情况选择要安装的<span>PyTorch</span>版本。</p>|
 |<p>torch_npu-<em>v{version}</em><em>.</em>post<em>{version}</em>-cp3x-cp3x-manylinux_2_17_<em>{arch}</em>.manylinux2014_<em>{arch}</em>.whl</p>|<p><span>Ascend Extension for PyTorch</span>插件。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p>|<p>[获取链接](https://www.hiascend.com/document/detail/zh/Pytorch/600/configandinstg/instg/insg_0001.html)</p><ul><li>请选择与<span>PyTorch</span>配套的TorchNPU版本。</li><li>如果使用MindSpeed-LLM代码仓上的<span>PyTorch</span>模型，需要使用<span>Ascend Extension for PyTorch</span> 2.1.0及以上版本。</li></ul>|
 |Dockerfile|制作镜像需要。|参考[Dockerfile编写示例](#zh-cn_topic_0000001497364957_li104026527188)|
 |dllogger-master|PyTorch日志工具。|[获取链接](https://github.com/NVIDIA/dllogger)|
@@ -560,7 +562,7 @@ DpuInfoCfg:
 |postbuild.sh|清除不需要保留在容器中的安装包、脚本、代理配置等。|参考[步骤5](#zh-cn_topic_0000001497364957_zh-cn_topic_0256378845_li154641047879)|
 
 >[!NOTE]
->本章节以Ubuntu操作系统，配套Python  3.10，CANN 8.5.0为例来介绍使用Dockerfile构建容器镜像的详细过程，使用过程中需根据实际情况修改相关步骤。
+>本章节以Ubuntu操作系统，配套Python 3.10，CANN 8.5.0为例来介绍使用Dockerfile构建容器镜像的详细过程，使用过程中需根据实际情况修改相关步骤。
 
 **操作步骤<a name="zh-cn_topic_0000001497364957_section38151530134817"></a>**
 
@@ -609,7 +611,7 @@ DpuInfoCfg:
         vi Dockerfile
         ```
 
-    2. 写入内容参见[Dockerfile](#zh-cn_topic_0000001497364957_li104026527188)编写示例，然后执行:wq命令保存内容，内容以Ubuntu操作系统为例。
+    2. 写入内容参见[Dockerfile编写示例](#zh-cn_topic_0000001497364957_li104026527188)，然后执行:wq命令保存内容，内容以Ubuntu操作系统为例。
 
 7. 进入软件包所在目录，执行以下命令，构建容器镜像，**注意不要遗漏命令结尾的**“.”。
 
@@ -644,7 +646,7 @@ DpuInfoCfg:
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
     test_train_arm64    v1.0                d82746acd7f0        27 minutes ago      749MB
     ```
@@ -653,7 +655,7 @@ DpuInfoCfg:
 
 1. <a name="zh-cn_topic_0000001497364957_li270512519175"></a>prebuild.sh编写示例。
 
-    Ubuntu  ARM系统prebuild.sh编写示例。
+    Ubuntu ARM系统prebuild.sh编写示例。
 
     ```shell
     #!/bin/bash
@@ -691,7 +693,7 @@ DpuInfoCfg:
     EOF
     ```
 
-    Ubuntu  x86\_64系统prebuild.sh编写示例。
+    Ubuntu x86\_64系统prebuild.sh编写示例。
 
     ```shell
     #!/bin/bash
@@ -769,13 +771,13 @@ DpuInfoCfg:
     ```
 
 4. <a name="zh-cn_topic_0000001497364957_li104026527188"></a>Dockerfile编写示例。
-    - Ubuntu  ARM系统，配套Python  3.10的Dockerfile示例。
+    - Ubuntu ARM系统，配套Python 3.10的Dockerfile示例。
 
         ```Dockerfile
         FROM ubuntu:18.04
         ARG PYTORCH_PKG=torch-v{version}+cpu.cxx11.abi-cp310-cp310-linux_aarch64.whl
         ARG PYTORCH_NPU_PKG=torch_npu-v{version}.post{version}-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
-        ARG APEX_PKG=apex-0.1_ascend-cp310-cp310-linux_aarch64.whl
+        ARG APEX_PKG=apex-0.1+ascend-cp310-cp310-linux_aarch64.whl
         ARG HOST_ASCEND_BASE=/usr/local/Ascend
         ARG TOOLKIT_PATH=/usr/local/Ascend/cann
         ARG INSTALL_ASCEND_PKGS_SH=install_ascend_pkgs.sh
@@ -849,13 +851,13 @@ DpuInfoCfg:
             rm $POSTBUILD_SH
         ```
 
-    - Ubuntu  x86\_64系统，配套Python  3.10的Dockerfile示例
+    - Ubuntu x86\_64系统，配套Python 3.10的Dockerfile示例
 
         ```Dockerfile
         FROM ubuntu:18.04
         ARG PYTORCH_PKG=torch-v{version}+cpu.cxx11.abi-cp310-cp310-linux_x86_64.whl
         ARG PYTORCH_NPU_PKG=torch_npu-v{version}.post{version}-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
-        ARG APEX_PKG=apex-0.1_ascend-cp310-cp310-linux_x86_64.whl
+        ARG APEX_PKG=apex-0.1+ascend-cp310-cp310-linux_x86_64.whl
         ARG HOST_ASCEND_BASE=/usr/local/Ascend
         ARG TOOLKIT_PATH=/usr/local/Ascend/cann
         ARG INSTALL_ASCEND_PKGS_SH=install_ascend_pkgs.sh
@@ -952,12 +954,12 @@ DpuInfoCfg:
 
 >[!NOTE]
 >
->- 本章节以Ubuntu 18.04、配套Python  3.9为例来介绍使用Dockerfile构建容器镜像的详细过程，使用过程中需根据实际情况修改相关步骤。
->- 如使用MindSpore  2.0.3及以上版本，需要配套使用ubuntu:20.04。
+>- 本章节以Ubuntu 18.04、配套Python 3.9为例来介绍使用Dockerfile构建容器镜像的详细过程，使用过程中需根据实际情况修改相关步骤。
+>- 如使用MindSpore 2.0.3及以上版本，需要配套使用ubuntu:20.04。
 
 **操作步骤<a name="zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_section38151530134817"></a>**
 
-1. 将准备的软件包、深度学习框架、host侧驱动安装信息文件及驱动版本信息文件上传到服务器同一目录（如“/home/test“）。
+1. 将准备的软件包、深度学习框架、host侧驱动安装信息文件及驱动版本信息文件上传到服务器同一目录（如“/home/test”）。
     - Ascend-cann-toolkit\__\{version\}_\_linux-_\{arch\}_.run
     - Ascend-cann-kernels-_\{chip\_type\}_\__\{version\}_\_linux-_\{arch\}_.run
     - mindspore-_\{version\}_-cp3x-cp3x-linux\__\{arch\}_.whl
@@ -999,7 +1001,7 @@ DpuInfoCfg:
         vi Dockerfile
         ```
 
-    2. 写入内容参见[Dockerfile](#zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_li104026527188)编写示例，写入后执行:wq命令保存内容，内容以Ubuntu操作系统为例。
+    2. 写入内容参见[Dockerfile编写示例](#zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_li104026527188)，写入后执行:wq命令保存内容，内容以Ubuntu操作系统为例。
 
 7. 进入软件包所在目录，执行以下命令，构建容器镜像，**注意不要遗漏命令结尾的**“.”。
 
@@ -1034,7 +1036,7 @@ DpuInfoCfg:
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     REPOSITORY                TAG                 IMAGE ID            CREATED             SIZE
     test_train_arm64          v1.0                d82746acd7f0        27 minutes ago      749MB
     ```
@@ -1054,7 +1056,7 @@ DpuInfoCfg:
 
         回显示例如下，表示MindSpore软件安装成功。
 
-        ```ColdFusion
+        ```output
         MindSpore version: 版本号
         The result of multiplication calculation is correct, MindSpore has been installed on platform [Ascend] successfully!
         ```
@@ -1062,7 +1064,7 @@ DpuInfoCfg:
 **编写示例<a name="zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_section3523631151714"></a>**
 
 1. <a name="zh-cn_topic_0000001497124729_li146241711142818"></a>prebuild.sh编写示例。
-    - Ubuntu  ARM系统prebuild.sh编写示例。
+    - Ubuntu ARM系统prebuild.sh编写示例。
 
         ```shell
         #!/bin/bash
@@ -1100,7 +1102,7 @@ DpuInfoCfg:
         EOF
         ```
 
-    - Ubuntu  x86\_64系统prebuild.sh编写示例。
+    - Ubuntu x86\_64系统prebuild.sh编写示例。
 
         ```shell
         #!/bin/bash
@@ -1204,7 +1206,7 @@ DpuInfoCfg:
     ```
 
 4. <a name="zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_li104026527188"></a>Dockerfile编写示例。
-    - Ubuntu  ARM系统，配套Python  3.9的Dockerfile示例。
+    - Ubuntu ARM系统，配套Python 3.9的Dockerfile示例。
 
         ```Dockerfile
         FROM ubuntu:18.04
@@ -1281,7 +1283,7 @@ DpuInfoCfg:
             rm $POSTBUILD_SH
         ```
 
-    - Ubuntu  x86\_64系统，配套Python  3.9的Dockerfile示例。
+    - Ubuntu x86\_64系统，配套Python 3.9的Dockerfile示例。
 
         ```Dockerfile
         FROM ubuntu:18.04
@@ -1381,7 +1383,7 @@ DpuInfoCfg:
 >[!NOTE]
 >推理需要的其他软件包和代码请用户自行准备。
 
-本章节以Ubuntu  x86\_64操作系统为例，以下操作步骤中的代码为示例代码，用户可参考示例进行定制化修改，并且建议用户对示例代码和镜像做安全加固，可参考[容器安全加固](./04_security_hardening.md#容器安全加固)。
+本章节以Ubuntu x86\_64操作系统为例，以下操作步骤中的代码为示例代码，用户可参考示例进行定制化修改，并且建议用户对示例代码和镜像做安全加固，可参考[容器安全加固](./04_security_hardening.md#容器安全加固)。
 
 **操作步骤<a name="zh-cn_topic_0000001497364777_section9307172524312"></a>**
 
@@ -1419,7 +1421,7 @@ DpuInfoCfg:
         vi Dockerfile
         ```
 
-    2. 参见[Dockerfile](#zh-cn_topic_0000001497364777_li166241028113511)编写示例，请根据业务实际编写，写入后执行:wq命令保存内容。
+    2. 参见[Dockerfile编写示例](#zh-cn_topic_0000001497364777_li166241028113511)，请根据业务实际编写，写入后执行:wq命令保存内容。
 
 6. 进入软件包所在目录，执行以下命令，构建容器镜像，**注意不要遗漏命令结尾的**“.”。
 
@@ -1458,7 +1460,7 @@ DpuInfoCfg:
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
     ubuntu-infer        v1                  fffbd83be42a        2 minutes ago       293MB
     ```
@@ -1520,8 +1522,8 @@ DpuInfoCfg:
 
     # 安装Toolkit包和OPS包
     RUN umask 0022 && \
-        groupadd xxx（自定义用户,需要与驱动安装指定的一致） && \
-        useradd -g xxx（自定义用户,需要与驱动安装指定的一致） -s /usr/sbin/nologin（禁止用户登录，示例为Ubuntu系统） -m -d /home/xxx xxx（自定义用户,需要与驱动安装指定的一致） && \
+        groupadd xxx（自定义用户，需要与驱动安装指定的一致） && \
+        useradd -g xxx（自定义用户，需要与驱动安装指定的一致） -s /usr/sbin/nologin（禁止用户登录，示例为Ubuntu系统） -m -d /home/xxx xxx（自定义用户，需要与驱动安装指定的一致） && \
         chmod +x ${TOOLKIT_PKG} &&\
         ./${TOOLKIT_PKG} --quiet --install --install-for-all --whitelist=nnrt --force &&\
         rm ${TOOLKIT_PKG} &&\
@@ -1559,7 +1561,7 @@ DpuInfoCfg:
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     kube-public            cluster-info                                           1      19d
     mindx-dl               cluster-info-device-0                                  1      19h
     mindx-dl               cluster-info-node-cm                                   1      19h
@@ -1576,7 +1578,7 @@ DpuInfoCfg:
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         Name:         cluster-info-device-0
         Namespace:    mindx-dl
         Labels:       mx-consumer-volcano=true
@@ -1599,7 +1601,7 @@ DpuInfoCfg:
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         Name:         cluster-info-node-cm
         Namespace:    mindx-dl
         Labels:       mx-consumer-volcano=true
@@ -1627,7 +1629,7 @@ DpuInfoCfg:
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         Name:         cluster-info-switch-0
         Namespace:    mindx-dl
         Labels:       mx-consumer-volcano=true
@@ -1755,7 +1757,7 @@ DpuInfoCfg:
 
    回显示例如下。
 
-    ```ColdFusion
+    ```output
     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
     urma_aarch64        oe_2403lts          d82746acd7f1        26 minutes ago      200MB
     ```

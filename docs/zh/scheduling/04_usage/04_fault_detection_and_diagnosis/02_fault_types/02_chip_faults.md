@@ -13,7 +13,7 @@ Ascend Device Plugin通过DCMI接口获取芯片健康状态。当前提供如�
 
 **图 1** 芯片故障上报<a name="fig3951191610267"></a>
 
-![](../../../../figures/scheduling/芯片故障上报.png "芯片故障上报")
+![芯片故障上报流程：NPU故障经故障管理框架上传至驱动，再通过DCMI接口上报给Ascend Device Plugin](../../../../figures/scheduling/芯片故障上报.png "芯片故障上报")
 
 ## Ascend Device Plugin上报机制<a name="section0951116132615"></a>
 
@@ -21,7 +21,7 @@ Ascend Device Plugin获取到芯片故障信息后，通过ConfigMap的形式上
 
 **图 2** 上报故障到K8s<a name="fig10951101692610"></a>
 
-![](../../../../figures/scheduling/上报故障到K8s.png "上报故障到K8s")
+![Ascend Device Plugin获取芯片故障后，通过ConfigMap将故障信息上报给K8s的流程图](../../../../figures/scheduling/上报故障到K8s.png "上报故障到K8s")
 
 对于不同故障处理模式，上报的路径会有一定差别。
 

@@ -1,5 +1,7 @@
 # 附录
 
+本章节介绍MindIO TFT的环境变量、设置用户有效期、口令复杂度要求与账户一览表等内容。
+
 ## 环境变量
 
 MindIO TFT环境变量请参见[MindIO TFT环境变量](../../06_api/13_environment_variable_description.md#section10131935156854)。
@@ -16,7 +18,7 @@ chage [-m mindays] [-M maxdays] [-d lastday] [-I inactive] [-E expiredate] [-W w
 
 相关参数请参见[表1](#table_tft_18)。
 
-**表 1<a id="table_tft_18"></a>**  设置用户有效期
+**表 1<a id="table_tft_18"></a>** 设置用户有效期
 
 |参数|参数说明|
 |--|--|
@@ -24,18 +26,18 @@ chage [-m mindays] [-M maxdays] [-d lastday] [-I inactive] [-E expiredate] [-W w
 |-E<br>--expiredate|用户到期的日期。超过该日期，此用户将不可用。|
 |-h<br>--help|显示命令帮助信息。|
 |-i<br>--iso8601|更改用户密码的过期日期并以YYYY-MM-DD格式显示。|
-|-I<br>--inactive|停滞时期。过期指定天数后，设定密码为失效状态。|
+|-I<br>--inactive|停滞时期。超过指定天数后，设定密码为失效状态。|
 |-l<br>--list|列出当前的设置。由非特权用户来确定口令或账户何时过期。|
 |-m<br>--mindays|口令可更改的最小天数。设置为“0”表示任何时候都可以更改口令。|
 |-M<br>--maxdays|口令保持有效的最大天数。设置为“-1”表示可删除这项口令的检测。设置为“99999”，表示无限期。|
 |-R<br>--root|将命令执行的根目录设置为指定目录。|
 |-W<br>--warndays|用户口令到期前，提前收到警告信息的天数。|
 
-> [!NOTE]说明
+> [!NOTE]
 >
-> - 日期格式为YYYY-MM-DD，如 **chage -E 2017-12-01 _test_** 表示用户 **_test_** 的口令在2017年12月1日过期。
+> - 日期格式为YYYY-MM-DD，如 **chage -E 2017-12-01 _test_** 表示用户 **_test_** 在2017年12月1日过期。
 > - user必须填写，填写时请替换为具体用户，默认为root用户。
-> - 账号口令应该定期更新，否则容易导致安全风险。
+> - 用户口令应该定期更新，否则容易导致安全风险。
 
 举例说明：修改用户 **_test_** 的有效期为90天。
 

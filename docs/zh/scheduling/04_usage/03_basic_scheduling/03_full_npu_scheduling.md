@@ -184,7 +184,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/resnet50/imagenet
         ```
 
@@ -196,7 +196,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -237,7 +237,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/imagenet
         ```
 
@@ -249,7 +249,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -315,7 +315,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/resnet50/imagenet
         ```
 
@@ -327,7 +327,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -355,7 +355,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/imagenet
         ```
 
@@ -367,7 +367,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -1145,7 +1145,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     xx/xxx created
     ```
 
@@ -1171,7 +1171,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
     - 回显示例如下：
 
-        ```ColdFusion
+        ```output
         NAMESPACE        NAME                                       READY   STATUS              RESTARTS   AGE     IP                NODE           NOMINATED NODE   READINESS GATES
         ...
         <namespace>      <pod-name>                                1/1     Running            0          4m      x.x.x.x          <node-name>    <none>           <none>
@@ -1187,7 +1187,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
     - 回显示例如下：
 
-        ```ColdFusion
+        ```output
         Name:               ubuntu
         Roles:              master,worker
         Labels:             accelerator=huawei-Ascend910
@@ -1221,7 +1221,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
     - 回显示例如下：
 
-       ```ColdFusion
+       ```output
        Name:         <pod-name>
        Namespace:    <namespace>
        Priority:     0
@@ -1264,7 +1264,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
 2. 查看日志。这里以PyTorch训练场景为例，如果出现如下内容表示成功，具体以实际回显为准。
 
-      ```ColdFusion
+      ```output
       [gpu id: 0 ] Test: [77/85]      Time  0.117 ( 0.281)    Loss 1.073741e+01 (1.078090e+01)        Acc@1   0.00 (  0.02)   Acc@5   0.00 (  0.12)
       [gpu id: 0 ] Test: [78/85]      Time  0.114 ( 0.279)    Loss 1.072909e+01 (1.078015e+01)        Acc@1   0.00 (  0.02)   Acc@5   0.00 (  0.12)
       [gpu id: 0 ] Test: [79/85]      Time  0.115 ( 0.277)    Loss 1.073733e+01 (1.077953e+01)        Acc@1   0.00 (  0.02)   Acc@5   0.20 (  0.12)
@@ -1281,7 +1281,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
       进入模型输出目录，查看生成的模型文件。
 
-      ```ColdFusion
+      ```output
       drwxrwx--- 2 root root      4096 Mar  4 19:28 ./
       drwxrwx--- 4 root root      4096 Mar  4 19:28 ../
       -rw-rw---- 1 root root 102489869 Mar  4 19:28 checkpoint_npu0model_best.pth.tar
@@ -1303,7 +1303,7 @@ kubectl delete -f XXX.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 xx "xxx" deleted
 ```
 

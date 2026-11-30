@@ -21,7 +21,7 @@ MindCluster集群调度组件支持用户通过OME（Open Model Engine）部署S
 
 ## 使用方式<a name="zh-cn_topic_0000002322062116_section6771194616104"></a>
 
-MindCluster集群调度组件支持用户通过以下方式进行SGLang推理服务的容器化部署、故障重调度。本章节仅介绍通过命令行使用和通过脚本一键式部署使用方式。
+MindCluster集群调度组件支持用户通过以下方式进行SGLang推理服务的容器化部署、故障实例重调度。本章节仅介绍通过命令行使用和通过脚本一键式部署使用方式。
 
 - [通过命令行使用](./01_deploying_ome_sglang_inference_job.md#通过命令行使用)：通过配置的YAML文件部署任务。
 - [通过脚本一键式部署使用](./01_deploying_ome_sglang_inference_job.md#通过脚本一键式部署使用)：通过自动化脚本参考设计部署任务。

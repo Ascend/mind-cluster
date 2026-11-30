@@ -10,7 +10,7 @@
 
 将交换机亲和性tor-affinity配置为normal-schema，YAML示例如下：
 
-```Yaml
+```yaml
 apiVersion: mindxdl.gitee.com/v1
 kind: AscendJob
 metadata:
@@ -34,7 +34,7 @@ metadata:
 
     回显示例如下：
 
-    ```text
+    ```output
     ====
     tor_info:
     ----
@@ -72,7 +72,7 @@ metadata:
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE     IP            Node
     ...
     default          mindie-server-0-master-0            1/1     Running   0          10s     192.168.1.x   worker0
@@ -80,4 +80,4 @@ metadata:
     ...
     ```
 
-对比步骤2获取的Pod IP与步骤1获取的basic-tor-node-cm，确认多个实例分布在同一个tor下，表示交换机亲和性功能运行成功。
+对比步骤2获取的Pod IP与步骤1获取的basic-tor-node-cm，确认多个实例分布在同一个TOR下，表示交换机亲和性功能运行成功。

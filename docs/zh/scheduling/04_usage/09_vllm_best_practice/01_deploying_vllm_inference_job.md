@@ -1,5 +1,7 @@
 # 部署vLLM推理任务<a name="ZH-CN_TOPIC_0000002516412957"></a>
 
+本章节介绍基于AIBrix框架的vLLM推理任务部署方法，包括实现原理、命令行部署与脚本一键式部署流程。
+
 ## 实现原理<a name="ZH-CN_TOPIC_0000002484053032"></a>
 
 1. 集群调度组件定期上报节点和芯片信息。
@@ -11,7 +13,7 @@
     - 当节点上存在故障时，NodeD定期上报节点健康状态、节点硬件故障信息到node-info-cm中，将共享存储故障上报到ClusterD的公共故障中。
 
 2. ClusterD读取device-info-cm和node-info-cm中的信息，以及公共故障信息后，将信息整合到cluster-info-cm中。
-3. 用户通过kubectl或者其他深度学习平台下发AIBrix框架的StormService推理任务，aibrix-controller-manager根据推理任务的配置生成RoleSet或者PodSet的子工作负载，再由对应的子工作负载生成多个推理服务的任务Pod。关于RoleSet或者PodSet的详细说明，可以参见[AIBrix文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。
+3. 用户通过kubectl或者其他深度学习平台下发AIBrix框架的StormService推理任务，aibrix-controller-manager根据推理任务的配置生成RoleSet或者PodSet的子工作负载，再由对应的子工作负载生成多个推理服务的任务Pod。关于RoleSet或者PodSet的详细说明，可以参见[AIBrix StormService文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。
 4. volcano-controller为任务创建相应的PodGroup。关于PodGroup的详细说明，可以参见[开源Volcano官方文档](https://volcano.sh/docs/v1.9.0/Concepts/podgroup)。PodGroup生成策略如下：
 
     当前暂不支持在stormservice.spec.template.spec.schedulingStrategy或stormservice.spec.template.spec.roles[*].schedulingStrategy中设置volcanoSchedulingStrategy。此时由volcano-controller创建对应的PodGroup，具体策略如下：
@@ -36,9 +38,9 @@
 
 通过命令行使用MindCluster集群调度组件部署基于AIBrix的vLLM推理任务时，使用流程如[图1](#fig38991911205815)所示。
 
-**图 1**  使用流程<a name="fig38991911205815"></a>
+**图 1** 使用流程<a name="fig38991911205815"></a>
 
-![](../../../figures/scheduling/使用流程-16.png "使用流程-16")
+![基于AIBrix的vLLM推理任务命令行部署流程图，依次为准备任务YAML、下发与查看推理任务、删除任务](../../../figures/scheduling/使用流程-16.png "使用流程-16")
 
 ### 准备任务YAML<a name="ZH-CN_TOPIC_0000002516412959"></a>
 
@@ -46,11 +48,11 @@
 
 **前提条件<a name="section3759720141513"></a>**
 
-已完成镜像的准备工作。vLLM推理镜像可参考[vllm-ascend官方文档](https://vllm-ascend.readthedocs.io/)获取。
+已完成镜像的准备工作。vLLM推理镜像可参考[vllm-ascend官方文档](https://docs.vllm.ai/projects/ascend/en/latest/)获取。
 
 **选择YAML示例<a name="section1419519264165"></a>**
 
-当前，基于AIBrix框架的vllm-ascend推理任务由StormService自定义CRD部署，StormService的使用和部署请参见[Aibrix StormService文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。StormService的YAML示例请参见[YAML](https://github.com/vllm-project/aibrix/blob/v0.5.0/samples/disaggregation/vllm/1p1d.yaml)。
+当前，基于AIBrix框架的vllm-ascend推理任务由StormService自定义CRD部署，StormService的使用和部署请参见[AIBrix StormService文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。StormService的YAML示例请参见[YAML](https://github.com/vllm-project/aibrix/blob/v0.5.0/samples/disaggregation/vllm/1p1d.yaml)。
 
 AIBrix官方提供的示例均基于GPU，使用NPU时需要适配，以下是一个适配示例，用户可根据实际需求进行修改。
 
@@ -113,7 +115,7 @@ spec:
               labels:
                 model.aibrix.ai/name: "qwen3-moe"
                 model.aibrix.ai/port: "8000"
-                model.aibrix.ai/engine: vllm
+                model.aibrix.ai/engine: "vllm"
                 fault-scheduling: "force"    # 开启重调度
               annotations:
                 <strong>huawei.com/schedule_policy: "chip2-node16-sp"</strong>
@@ -147,7 +149,7 @@ spec:
 
 下表仅说明AIBrix的StormService YAML中与MindCluster有关的字段。
 
-**表 1**  YAML参数说明
+**表 1** YAML参数说明
 
 <a name="zh-cn_topic_0000002329010086_table7602101418317"></a>
 
@@ -158,7 +160,7 @@ spec:
 |pod-rescheduling|<ul><li>on：开启Pod级别重调度。</li><li>其他值或不使用该字段：关闭Pod级别重调度。</li></ul>|Pod级重调度，表示任务发生故障后，不会删除PodGroup内的所有任务Pod，而是将发生故障的Pod进行删除，由控制器重新创建新Pod后进行重调度。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">如果podGroupSize为1，pod-rescheduling需要配置为"on"；podGroupSize大于1时，不配置该参数。</div></div>|
 |huawei.com/schedule\_minAvailable|数字类型字符串|Gang调度策略下最小调度的副本数。在StormService中，<ul><li>所有podGroupSize为1的实例会组成一个podGroup进行调度，其最小调度的副本数范围为\[1, 实例replicas之和\]，建议配置为实例replicas之和。</li><li>podGroupSize大于1的实例各自组成一个podGroup，其最小调度副本数范围为\[1, podGroupSize\]，建议配置为podGroupSize。</li></ul>例如，prefill实例的podGroupSize为1，decode实例的podGroupSize为2，那么prefill实例的最小调度副本数设置为prefill实例的replicas，decode实例的最小调度副本数设置为decode实例的podGroupSize。|
 |huawei.com/recover\_policy\_path|"pod"|pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。因为当前podGroup中的每一个Pod都是一个独立的实例，所以其故障处理不能扩散到其他实例。（当使用vcjob时，需要配置该策略：policies: -event:PodFailed -action:RestartTask）|
-|huawei.com/Ascend910|<ul><li>Atlas 800I A2推理服务器：8</li><li>Atlas 900 A3 SuperPoD超节点、Atlas 800I A3超节点服务器: 16</li></ul>|请求的NPU数量。当前仅支持整机调度，请根据实际硬件卡数进行修改。|
+|huawei.com/Ascend910|<ul><li>Atlas 800I A2推理服务器：8</li><li>Atlas 900 A3 SuperPoD超节点、Atlas 800I A3超节点服务器：16</li></ul>|请求的NPU数量。当前仅支持整机调度，请根据实际硬件卡数进行修改。|
 |env\[name==ASCEND\_VISIBLE\_DEVICES\].valueFrom.fieldRef.fieldPath|取值为metadata.annotations\['huawei.com/Ascend910'\]，和环境上实际的芯片类型保持一致。| Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</div></div>|
 |fault-scheduling|<ul><li>grace：配置任务采用优雅删除模式，并在过程中先优雅删除原Pod，15分钟后若还未成功，使用强制删除原Pod。</li><li>force：配置任务采用强制删除模式，在过程中强制删除原Pod。</li><li>off、无（无fault-scheduling字段）或其他值：该推理任务不使用故障重调度特性。</li></ul>|-|
 |fault-retry-times|<ul><li>0 \< fault-retry-times：处理业务面故障，必须配置业务面无条件重试的次数。</li><li>无（无fault-retry-times）或0：该任务不使用无条件重试功能，发生业务面故障之后Volcano不会主动删除故障的Pod。</li></ul>|-|
@@ -251,7 +253,7 @@ spec:
             path: /scripts
         ```
 
-    3. 按“Esc”键，输入`:wq!`，按“Enter”保存并退出编辑。
+    3. 按“Esc”键，输入:wq!，按“Enter”保存并退出编辑。
 
 7. 编辑用户配置文件“config/stormservice-config.yaml”。
 
@@ -295,7 +297,7 @@ spec:
 11. 查看任务运行状态。
 
     ```shell
-    python main.py status -n my-test -ns default
+    python main.py status -n my-test -ns vllm-test
     ```
 
     参数说明如下：
@@ -332,7 +334,7 @@ spec:
 13. （可选）删除推理任务。若用户需要删除任务，可以执行该步骤。
 
     ```shell
-    python main.py delete -n my-test -ns default
+    python main.py delete -n my-test -ns vllm-test
     ```
 
     参数说明如下：

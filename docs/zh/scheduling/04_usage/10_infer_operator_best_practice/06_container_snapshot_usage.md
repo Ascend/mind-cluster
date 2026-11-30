@@ -29,10 +29,10 @@
 若没有安装，可以参考[安装部署](../../03_installation_guide/02_installation/00_helm_installation.md)章节进行操作，其中NodeD、Infer Operator需要修改部分安装步骤。
 
 - NodeD
-  - 需要使用组件软件包中容器快照特性对应的`Dockerfile-container-snapshot`Dockerfile制作NodeD镜像。
+  - 需要使用组件软件包中容器快照特性对应的`Dockerfile-container-snapshot` Dockerfile制作NodeD镜像。
   - NodeD的启动需使用组件软件包中容器快照特性对应的以`noded-container-snapshot`为前缀的YAML，其中可根据实际快照大小修改CPU和内存资源请求与限制，此外快照路径`/user/snapshot`需根据实际情况配置，且为共享存储路径。
 
-      ```Yaml
+      ```yaml
       ...
           volumeMounts:
       ...
@@ -52,7 +52,7 @@
 
   Infer Operator的启动YAML中添加快照路径挂载项，其中mountPath与hostPath根据实际情况配置并与NodeD的快照路径相同，此外还可配置快照超时参数snapshotTimeout（>= 1，单位为分钟，默认60分钟）。
 
-  ```Yaml
+  ```yaml
   ...
       volumeMounts:
   ...
@@ -93,7 +93,7 @@ modprobe ip6table_filter
 
 容器快照只支持workload为StatefulSet类型任务，且需在该类任务中增加容器快照开启的标签“infer.huawei.com/container-snapshot”，并将其设置为“true”，此外还需在容器环境变量中配置与NodeD相同的快照路径，如下所示：
 
-```Yaml
+```yaml
   - name: prefill
     replicas: 1
     workload:
@@ -132,7 +132,7 @@ kubectl get pod --all-namespaces
 
 回显示例如下：
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
 default          my-test-hb-0-hybrid-0-0                      1/1     Running   0          20s
@@ -146,7 +146,7 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 
 在之前配置的快照路径下查看快照：
 
-```ColdFusion
+```shell
 [root@master]# cd /user/snapshot
 [root@master]# ls default/my-test-hb-0-hybrid/
 0 1 snapshot_status.json
@@ -156,7 +156,7 @@ container.id image rootfs-diff.digest rootfs-diff.tar rootfs-external-diff.tar
 
 如果没有生成快照文件，在对应计算节点上的Ascend Docker Runtime日志中查看故障：
 
-```ColdFusion
+```shell
 [root@worker]# cd /var/log/ascend-docker-runtime
 [root@worker]# tail -f runtime-run.log
 ```
@@ -169,9 +169,9 @@ container.id image rootfs-diff.digest rootfs-diff.tar rootfs-external-diff.tar
 kill -9 xxx
 ```
 
-Pod重启成功：
+回显示例如下，表示Pod重启成功：
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
 default          my-test-hb-0-hybrid-0-0                      1/1     Running   0          20s
@@ -183,7 +183,7 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 
 如果Pod重启失败，在对应计算节点上Ascend Docker Runtime的restore日志中查看故障：
 
-```ColdFusion
+```shell
 [root@worker]# cd /var/log/ascend-docker-runtime/restore
 [root@worker]# cd k8s.io_{容器id}/work
 [root@worker]# tail -f restore.log
@@ -193,7 +193,7 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 
 查看Ascend Docker Runtime日志目录中runtime-run.log，显示恢复容器成功：
 
-```ColdFusion
+```output
 ...
 [INFO] 1 runtime/runc.go:147 calling runc restore args: [--root /run/containerd/runc/k8s.io --log /run/containerd/io.containerd.runtime.v2.task/k8s.io/xxxxxx/log.json --log-format json --systemd-cgroup restore --bundle /run/con
 [INFO] 1 runtime/runc.go:158 calling runc restore xxxxxx success

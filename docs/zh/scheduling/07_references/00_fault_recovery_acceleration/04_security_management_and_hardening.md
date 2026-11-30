@@ -1,8 +1,10 @@
 # 安全管理与加固
 
+本章节介绍MindIO TFT的安全管理与加固，包括防病毒检查、日志管理、漏洞修复、操作系统安全加固及TLS认证配置等内容。
+
 ## 安全管理
 
-> [!NOTE]说明
+> [!NOTE]
 > MindIO TFT暂不支持公有云场景、多租户场景使用，不支持公网直接访问系统。
 
 **防病毒软件例行检查**
@@ -68,7 +70,7 @@ Checkpoint序列化过程中使用了torch.load接口，该接口中使用了Pyt
 
 **防DoS攻击**
 
-用户可以根据IP地址限制与服务器的连接速率对系统进行防DoS攻击，方法包括但不限于利用Linux系统自带Iptables防火墙进行预防、优化sysctl参数等。具体使用方法，用户可自行查阅相关资料。
+用户可以根据IP地址限制与服务器的连接速率对系统进行防DoS攻击防护，方法包括但不限于利用Linux系统自带Iptables防火墙进行预防、优化sysctl参数等。具体使用方法，用户可自行查阅相关资料。
 
 **SSH加固**
 
@@ -108,7 +110,7 @@ echo 2 >/proc/sys/kernel/randomize_va_space
 
 - 为了保障MindIO TFT组件内部Controller和Processor之间的通信安全，保护信息不被篡改、仿冒，建议启用TLS加密。
 - TLS加密仅用于MindIO TFT内部模块间通信，不对外提供TLS接入、认证功能。
-- 因为开启安全认证依赖OpenSSL组件，所以建议用户使用OpenSSL无漏洞版本，需要配套使用GLIBC 2.33或更高版本。
+- 因为开启安全认证依赖OpenSSL组件，所以建议用户使用OpenSSL无漏洞版本，需要配套使用Glibc 2.33或更高版本。
 
 ### 导入TLS证书
 
@@ -168,7 +170,7 @@ echo 2 >/proc/sys/kernel/randomize_va_space
 |tlsCrlFile|证书吊销列表。|否|
 |tlsPk|私钥。|是|
 |tlsPkPwd|私钥口令。|是|
-|packagePath|OpenSSL库路径|是|
+|packagePath|OpenSSL库路径。|是|
 
 > [!CAUTION]注意
 > 证书安全要求：
