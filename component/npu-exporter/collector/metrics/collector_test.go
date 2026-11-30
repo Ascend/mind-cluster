@@ -225,6 +225,9 @@ func TestCollectToCache(t *testing.T) {
 		patches.ApplyFuncReturn(hccn.GetNPULinkSpeed, 0, nil)
 		patches.ApplyFuncReturn(hccn.GetNPUOpticalInfo, mockOpticalInfo(), nil)
 		patches.ApplyFuncReturn(hccn.GetNPUStatInfo, mockRoceInfoMap(), nil)
+		patches.ApplyFunc(collectDecodedFailBlockNum, func(logicID int32) []ubDecodedFailBlockNumInfo {
+			return nil
+		})
 		patches.ApplyMethodReturn(n.Dmgr, "GetDeviceFrequency", uint32(0), nil)
 		patches.ApplyMethodReturn(n.Dmgr, "GetDeviceTemperature", int32(0), nil)
 		patches.ApplyMethodReturn(n.Dmgr, "GetDeviceVoltage", float32(0), nil)
