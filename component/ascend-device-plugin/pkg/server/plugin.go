@@ -1342,6 +1342,7 @@ func (ps *PluginServer) Allocate(ctx context.Context, requests *v1beta1.Allocate
 		return nil, err
 	}
 	resps := new(v1beta1.AllocateResponse)
+	var directKltDevices, directRealDevices []string
 	for _, rqt := range requests.ContainerRequests {
 		var err error
 		allocateDevices := customname.ReplaceDeviceInnerName(ps.deviceType, rqt.DevicesIDs)
@@ -1356,13 +1357,18 @@ func (ps *PluginServer) Allocate(ctx context.Context, requests *v1beta1.Allocate
 			len(allocateDevices), len(allNPUInfo.AllDevs))
 		var npuInfoConfigDir string
 		usePodAnnotation := false
-		if (len(allocateDevices) != len(allNPUInfo.AllDevs) || !common.ParamOption.PresetVDevice ||
-			common.IsSupportSoftShareDevice()) && common.ParamOption.UseVolcanoType {
-			usePodAnnotation = true
-			allocateDevices, npuInfoConfigDir, err = ps.useVolcano(rqt.DevicesIDs)
-			if err != nil {
-				hwlog.RunLog.Error(err)
-				return nil, err
+		if common.ParamOption.UseVolcanoType {
+			if len(allocateDevices) != len(allNPUInfo.AllDevs) || !common.ParamOption.PresetVDevice ||
+				common.IsSupportSoftShareDevice() {
+				usePodAnnotation = true
+				allocateDevices, npuInfoConfigDir, err = ps.useVolcano(rqt.DevicesIDs)
+				if err != nil {
+					hwlog.RunLog.Error(err)
+					return nil, err
+				}
+			} else if !common.IsVirtualDev(ps.deviceType) {
+				directKltDevices = append(directKltDevices, rqt.DevicesIDs...)
+				directRealDevices = append(directRealDevices, allocateDevices...)
 			}
 		}
 		_, ascendVisibleDevices, err := common.GetDeviceListID(allocateDevices, ps.ascendRuntimeOptions)
@@ -1379,6 +1385,10 @@ func (ps *PluginServer) Allocate(ctx context.Context, requests *v1beta1.Allocate
 		ps.setHcclTopoFilePathEnv(resp, allNPUInfo)
 		ps.SetSlowNodeNoticeEnv(resp)
 		resps.ContainerResponses = append(resps.ContainerResponses, resp)
+	}
+	// Full-node allocations bypass Volcano, but Pod annotation reconciliation still uses the map.
+	if len(directKltDevices) != 0 {
+		ps.updatePresetAllocMap(directRealDevices, directKltDevices)
 	}
 	return resps, nil
 }
