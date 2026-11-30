@@ -12,10 +12,12 @@ This chapter uses DeepSeek-V4-Flash to describe resumable training with PyTorch 
 >
 >- Use a MindSpeed-LLM version supporting DeepSeek-V4-Flash with matching MindSpeed and Megatron-LM versions. The examples use Python 3.12.16, CANN 9.2.0, PyTorch 2.10.0, and torch_npu 2.10.0.post7. Select actual versions according to component compatibility and model requirements. Use TaskD and MindIO TFT packages matching the cluster release.
 >- For product forms with UB, such as Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 950 SuperPoD, UB driver related files need to be added to the training image. The following two methods are supported:
->   - Download from the archive directory of the <a href="https://mirrors.huaweicloud.com/ascend/">Huawei Cloud image repository</a> and install it in the training image.
->   - Install Ascend Docker Runtime, which mounts the UB driver related content in `ub_driver.list` by default. The files in `ub_driver.list` depend on the glibc version of the host. The currently supported OS versions and glibc versions are as follows:
+>   - Installing Ascend Docker Runtime is recommended. It mounts the UB driver related content in `ub_driver.list` by default. The files in `ub_driver.list` depend on the glibc version of the host. The currently supported OS versions and glibc versions are as follows:
 >     - Host: openEuler24.03 (glibc2.38)
 >     - Container: openEuler24.03 (glibc2.38), Ubuntu24.04 (glibc2.39).
+>   - If the image must include UB user-space drivers, prepare the UMDK package as described in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019) and pass `--build-arg UMDK_PKG=umdk-urma-{version}.{arch}.rpm.tar.gz` when building. The Dockerfile installs the package. The UMDK version must match the host. UMDK is an RPM package and is supported only by RPM-based images such as openEuler. For Ubuntu or other non-RPM images, use Ascend Docker Runtime and do not pass `UMDK_PKG`.
+>
+>The image also installs `rdma-core`, `libibverbs`, `librdmacm`, and `libibumad` to provide the basic RDMA runtime libraries.
 
 **Preparing Software Packages<a name="zh-cn_topic_0000002039339945_section18254161612586"></a>**
 
@@ -91,6 +93,25 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p99745421447"><a name="zh-cn_topic_0000002039339945_p99745421447"></a><a href="https://download.pytorch.org/whl/torch/" target="_blank" rel="noopener noreferrer">Download Link</a></p>
 <p id="zh-cn_topic_0000002039339945_p483943610920"><a name="zh-cn_topic_0000002039339945_p483943610920"></a></p>
+</td>
+</tr>
+<tr id="zh-cn_topic_0000002039339945_row_torchvision"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p_torchvision"><a name="zh-cn_topic_0000002039339945_p_torchvision"></a>torchvision-0.25.0+cpu-cp3x-cp3x-manylinux_2_28_{arch}.whl</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p_torchvision_required"><a name="zh-cn_topic_0000002039339945_p_torchvision_required"></a>Yes</p>
+<p id="zh-cn_topic_0000002039339945_p_torchvision_dependency"><a name="zh-cn_topic_0000002039339945_p_torchvision_dependency"></a>MindSpeed-LLM dependency</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_p_torchvision_desc"><a name="zh-cn_topic_0000002039339945_p_torchvision_desc"></a>Official torchvision package. The version must match torch 2.10.0 and the Python version.</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p_torchvision_source"><a name="zh-cn_topic_0000002039339945_p_torchvision_source"></a><a href="https://download.pytorch.org/whl/torchvision/" target="_blank" rel="noopener noreferrer">Download Link</a></p>
+</td>
+</tr>
+<tr id="zh-cn_topic_0000002039339945_row_umdk"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p_umdk"><a name="zh-cn_topic_0000002039339945_p_umdk"></a>umdk-urma-{version}.{arch}.rpm.tar.gz</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p_umdk_required"><a name="zh-cn_topic_0000002039339945_p_umdk_required"></a>No</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_p_umdk_desc"><a name="zh-cn_topic_0000002039339945_p_umdk_desc"></a>UMDK (UB driver user-space files). It does not need to be installed in the image when Ascend Docker Runtime is used. Install it only when the image must include UMDK, and use the same version as the host. It is supported only by RPM-based images such as openEuler; do not install it in Ubuntu or other non-RPM images.</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p_umdk_source"><a name="zh-cn_topic_0000002039339945_p_umdk_source"></a>Download from the archive directory of the <a href="https://mirrors.huaweicloud.com/ascend/" target="_blank" rel="noopener noreferrer">Huawei Cloud image repository</a>.</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000002039339945_row151232039750"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p4714531658"><a name="zh-cn_topic_0000002039339945_p4714531658"></a>Ascend-cann-{chip_type}-ops_{version}_linux-{arch}.run</p>
@@ -177,14 +198,14 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
 </table>
 
 >[!NOTE]
->The build context must contain the packages in Table 1, `Python-3.12.16.tar.xz`, and the MindSpeed and MindSpeed-LLM source directories. Prepare matching source versions and requirements.txt files according to their release instructions. Use `CHIP=A3` for A3 and `CHIP=950` for A5. Install only one chip-specific ops package in each image.
+>The build context must contain `pkgs/` (for the CANN packages in Table 1 and the optional UMDK package), `Python-3.12.16.tar.xz`, `check_packages.sh`, `version.info`, `ascend_install.info`, `dllogger/`, `whl/`, `mindspeed_llm_26_2_0_arf_optimizer_state_fix.patch`, and the MindSpeed and MindSpeed-LLM source directories. Prepare matching source versions and requirements.txt files according to their release instructions. Use `CHIP=910b` for A2, `CHIP=A3` for A3, and `CHIP=950` for A5. Install only one chip-specific ops package in each image.
 
 **Procedure<a name="zh-cn_topic_0000002039339945_section20489630477"></a>**
 
 1. Prepare the software packages on the host by referring to [Table 1](#zh-cn_topic_0000002039339945_table1172542119019).
     For build directory layout and arguments, see the [mindcluster-deploy PyTorch image guide](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/OVERVIEW.md) and [Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile). The manual example below requires an APEX wheel and installs it explicitly.
 
-    Place matching torch, torch_npu, and APEX wheels in the build context `whl/` directory. Prepare APEX as described in [Installing the APEX Module](https://gitcode.com/Ascend/apex/blob/master/docs/en/installing_apex.md). When building from Ascend/apex source, run the following in an environment matching the target image architecture, Python, and PyTorch versions:
+    Place matching torch, torch_npu, torchvision, and APEX wheels in the build context `whl/` directory. Prepare APEX as described in [Installing the APEX Module](https://gitcode.com/Ascend/apex/blob/master/docs/en/installing_apex.md). When building from Ascend/apex source, run the following in an environment matching the target image architecture, Python, and PyTorch versions:
 
     ```shell
     git clone https://gitcode.com/Ascend/apex.git
@@ -252,11 +273,18 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
 
     Retain the `.git` directory in the build context MindSpeed-LLM source for the in-image baseline check. Initialization allocates matching storage only when optimizer state is empty; checkpoint or peer data fills it during recovery. Applying the patch during the build is sufficient, without inserting the changes manually again. If the source already includes both changes, omit patch application and update the source version and build steps together.
 
-    The key build context directories are shown below. Place the CANN, TaskD, MindIO TFT, and Python source packages as described in Table 1 and the Dockerfile.
+    The key build context directories are shown below. Place the CANN packages and optional UMDK package in `pkgs/`, and the TaskD, MindIO TFT, and Python source packages as described in Table 1 and the Dockerfile.
 
     ```text
     build-context/
     ├── Dockerfile
+    ├── check_packages.sh
+    ├── version.info
+    ├── ascend_install.info
+    ├── pkgs/
+    │   ├── Ascend-cann-toolkit_9.2.0_linux-aarch64.run
+    │   ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run  # A5 uses Ascend-cann-950-ops_9.2.0_linux-aarch64.run
+    │   └── umdk-urma-26.06.0-B016.glibc217.aarch64.rpm.tar.gz  # Optional; not needed with Ascend Docker Runtime
     ├── MindSpeed/
     ├── MindSpeed-LLM/
     ├── mindspeed_llm_26_2_0_arf_optimizer_state_fix.patch
@@ -264,26 +292,28 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
     └── whl/
         ├── torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
         ├── torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_aarch64.whl
+        ├── torchvision-0.25.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
         └── apex-0.1+ascend-cp312-cp312-linux_aarch64.whl
     ```
 
 2. Write the following Dockerfile.
 
     ```dockerfile
+    # syntax=docker/dockerfile:1.7
     # MindCluster resumable-training PyTorch sample image
-    # Build with --network=host; the context must provide version.info, ascend_install.info,
-    # whl/, dllogger/, and the MindSpeed-LLM optimizer-state patch.
+    # Build with --network=host and BuildKit; the context must provide check_packages.sh, version.info,
+    # ascend_install.info, pkgs/, whl/, dllogger/, and the MindSpeed-LLM optimizer-state patch.
 
     ARG BASE_IMAGE=ubuntu:22.04
     FROM ${BASE_IMAGE}
 
-    # A3 uses CHIP=A3 and A5 uses CHIP=950; each image installs one chip ops package.
+    # A2 uses CHIP=910b, A3 uses CHIP=A3, and A5 uses CHIP=950; each image installs one chip ops package.
     ARG CHIP=A3
     ARG PYTHON_VERSION=3.12
     ARG CANN_VERSION=9.2.0
+    ARG UMDK_PKG=""
 
-    # Download sources
-    ARG CANN_BASE_URL=https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0
+    # Package sources
     ARG PIP_INDEX_URL=https://repo.huaweicloud.com/repository/pypi/simple
     ARG PIP_TRUSTED_HOST=repo.huaweicloud.com
     ARG APT_MIRROR=repo.huaweicloud.com
@@ -337,6 +367,7 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
                 unzip pciutils net-tools binutils procps hostname \
                 libblas-dev libblas3 libopenblas-dev gfortran \
                 liblapack3 liblapack-dev libhdf5-dev libxml2 \
+                rdma-core ibverbs-providers libibverbs1 librdmacm1 libibumad3 \
                 swig \
                 libexpat1-dev libbz2-dev libreadline-dev liblzma-dev libncurses-dev libgdbm-dev libnss3-dev uuid-dev \
                 tzdata; \
@@ -350,12 +381,30 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
                 zlib zlib-devel sqlite-devel openssl openssl-devel libffi-devel \
                 unzip pciutils net-tools binutils procps-ng hostname \
                 openblas-devel lapack-devel hdf5-devel libxml2-devel \
+                rdma-core libibverbs librdmacm libibumad \
                 expat-devel bzip2-devel readline-devel xz-devel ncurses-devel gdbm-devel uuid-devel \
                 nss nss-devel nspr nspr-devel \
                 tzdata swig; \
             ${PKG} clean all || true; \
         else \
             echo "ERROR: Neither apt-get nor dnf/yum; unsupported BASE_IMAGE" >&2; exit 1; \
+        fi
+
+    # Optional UMDK: install only when the image must include the UB user-space driver;
+    # skip it when Ascend Docker Runtime is used.
+    RUN --mount=type=bind,source=pkgs,target=/tmp/pkgs,ro set -eux; \
+        if [ -n "${UMDK_PKG}" ]; then \
+            test -f "/tmp/pkgs/${UMDK_PKG}" || { echo "ERROR: Missing /tmp/pkgs/${UMDK_PKG}" >&2; exit 1; }; \
+            command -v rpm >/dev/null 2>&1 || { echo "ERROR: UMDK requires an rpm-based image" >&2; exit 1; }; \
+            mkdir -p /tmp/umdk; \
+            tar -mzxf "/tmp/pkgs/${UMDK_PKG}" -C /tmp/umdk; \
+            find /tmp/umdk -name '*.rpm' \( -name '*kmod*' -o -name '*debug*' \) -delete; \
+            [ -n "$(find /tmp/umdk -name '*.rpm' -print -quit)" ] || { echo "ERROR: No installable RPM found in the UMDK package" >&2; exit 1; }; \
+            find /tmp/umdk -name '*.rpm' -exec rpm -ivh --replacepkgs {} +; \
+            ldconfig; \
+            rm -rf /tmp/umdk; \
+        else \
+            echo "No UMDK package provided; skipping. Ascend Docker Runtime mounts the UB driver"; \
         fi
 
     # Build Python from source to match cp312 wheels.
@@ -404,20 +453,26 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
         python3 -m pip --version
 
     # Provide build-host driver metadata only for CANN install; runtime driver is host-mounted.
-    RUN set -eux; \
+    RUN --mount=type=bind,source=pkgs,target=/tmp/pkgs,ro set -eux; \
         cd /tmp; \
+        TOOLKIT_SRC="/tmp/pkgs/Ascend-cann-toolkit_${CANN_VERSION}_linux-aarch64.run"; \
+        OPS_SRC="/tmp/pkgs/Ascend-cann-${CHIP}-ops_${CANN_VERSION}_linux-aarch64.run"; \
+        TOOLKIT="/tmp/$(basename "$TOOLKIT_SRC")"; \
+        OPS="/tmp/$(basename "$OPS_SRC")"; \
+        test -f "$TOOLKIT_SRC" || { echo "ERROR: Missing $TOOLKIT_SRC" >&2; exit 1; }; \
+        test -f "$OPS_SRC" || { echo "ERROR: Missing $OPS_SRC" >&2; exit 1; }; \
+        cp "$TOOLKIT_SRC" "$TOOLKIT"; \
+        cp "$OPS_SRC" "$OPS"; \
         mkdir -p /usr/local/Ascend/driver; \
         cp /tmp/ascend-driver/version.info /usr/local/Ascend/driver/version.info; \
         cp /tmp/ascend-driver/ascend_install.info /etc/ascend_install.info; \
-        curl -fsSL --retry 3 -o toolkit.run "${CANN_BASE_URL}/Ascend-cann-toolkit_${CANN_VERSION}_linux-aarch64.run"; \
-        curl -fsSL --retry 3 -o ops.run     "${CANN_BASE_URL}/Ascend-cann-${CHIP}-ops_${CANN_VERSION}_linux-aarch64.run"; \
-        chmod +x toolkit.run ops.run; \
-        ./toolkit.run --install-path=/usr/local/Ascend/ --install --quiet; \
-        ./ops.run     --install --quiet; \
+        chmod +x "$TOOLKIT" "$OPS"; \
+        "$TOOLKIT" --install-path=/usr/local/Ascend/ --install --quiet; \
+        "$OPS"     --install --quiet; \
+        rm -f "$TOOLKIT" "$OPS"; \
         rm -f /etc/ascend_install.info; \
         rm -f /tmp/ascend-driver/version.info /tmp/ascend-driver/ascend_install.info; \
         rm -rf /tmp/ascend-driver /usr/local/Ascend/driver; \
-        rm -f toolkit.run ops.run; \
         find /usr/local/Ascend -maxdepth 4 -name 'ascend_ops_install.info' -exec cat {} \; ; \
         echo "--- kernel directory size (only Ascend 93-series should be GB scale) ---"; \
         du -sh /usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/kernel/* 2>/dev/null || true
@@ -668,9 +723,11 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
 
     ```shell
     # A3
-    docker build --network=host --build-arg BASE_IMAGE=ubuntu:22.04 --build-arg CHIP=A3 -t mindspeed-dl:deepseek4-a3 .
+    DOCKER_BUILDKIT=1 docker build --network=host --build-arg BASE_IMAGE=ubuntu:22.04 --build-arg CHIP=A3 -t torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64 .
     # A5
-    docker build --network=host --build-arg BASE_IMAGE=openeuler/openeuler:24.03-lts --build-arg CHIP=950 -t mindspeed-dl:deepseek4-a5 .
+    # If the A5 image must include UMDK, append the following to the command:
+    # --build-arg UMDK_PKG=umdk-urma-26.06.0-B016.glibc217.aarch64.rpm.tar.gz
+    DOCKER_BUILDKIT=1 docker build --network=host --build-arg BASE_IMAGE=openeuler/openeuler:24.03-lts --build-arg CHIP=950 -t torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64 .
     ```
 
 4. Push the images to a registry accessible to the cluster, or import them on every node that may host the job, and configure the image address in the job YAML. For A5, also configure the UB driver files described in this section.
@@ -681,6 +738,8 @@ As shown in [Table 1](#zh-cn_topic_0000002039339945_table1172542119019),obtain t
     |---|---|
     | A3 | `torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64` |
     | A5 (950) | `torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64` |
+
+    The table lists example image names and tags. After obtaining an image from AscendHub, use the full image address provided on the page, or import it locally and set `IMAGE` to the resulting local name. Do not pull a short name that has no registry address.
 
 ## Script Adaptation<a name="ZH-CN_TOPIC_0000002511426481"></a>
 
@@ -713,20 +772,50 @@ This chapter guides users through the adaptation steps for resumable training, s
 
 For training code and dataset preparation, see [MindSpeed-LLM User Guide](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.2.0/docs/en/pytorch/training/pretrain/mcore/pretrain.md). The following uses two A3 or two A5 servers with eight NPUs per server. Configure resources and parallelism according to the DeepSeek-V4-Flash training mode and memory requirements.
 
-1. Prepare MindSpeed-LLM source supporting DeepSeek-V4-Flash, together with matching MindSpeed and Megatron-LM versions. Use the same source versions as the image. If the image already contains the source, you can copy it to shared storage.
+1. Prepare MindSpeed-LLM source that supports DeepSeek-V4-Flash. The source must use the same baseline as the image, `bfa35e3c8502995810d64077ed7fd18b8b296012`, and include the optimizer-state adaptations in [Building an Image](#zh-cn_topic_0000002039339945_section20489630477). Use either of the following methods.
+
+    **Method 1 (recommended):** Copy the adapted source directly from the image.
 
     ```shell
+    set -euo pipefail
+    # IMAGE must be an existing local image name or a full registry address
+    IMAGE=torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64
+    TARGET=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
     mkdir -p /data/atlas_dls/public/code
-    cd /data/atlas_dls/public/code
-    git clone https://gitcode.com/Ascend/MindSpeed-LLM.git DeepSeek_V4_Flash_for_PyTorch_2.10_code
-    cd DeepSeek_V4_Flash_for_PyTorch_2.10_code
-    # Select a branch or commit supporting DeepSeek-V4-Flash and matching the image.
-    git checkout bfa35e3c8502995810d64077ed7fd18b8b296012
+    test ! -e "$TARGET" || { echo "ERROR: $TARGET already exists; review or remove it first" >&2; exit 1; }
+    docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "ERROR: Image $IMAGE is not available locally. Build it first or obtain and import it from AscendHub." >&2; exit 1; }
+    cid=$(docker create "$IMAGE")
+    trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+    docker cp "$cid:/root/MindSpeed-LLM/." "$TARGET"
+    docker rm -f "$cid"
+    trap - EXIT
     ```
 
-    To use process-level recovery with DeepSeek-V4-Flash, this source must also include the two optimizer state adaptations in [Building an Image](#zh-cn_topic_0000002039339945_section20489630477). Prefer copying the adapted `/root/MindSpeed-LLM` from the image to the shared code directory. If cloning source separately, apply the same patch to the matching baseline before mounting it at `/job/code`.
+    For A5, replace `IMAGE` with the A5 image name. The directory already contains the matching `megatron` and optimizer-state patch.
 
-    The source example pairs with MindSpeed `eb0ad7e73dc8227291e44504041aa7c58136aaa3` and Megatron-LM `core_v0.12.1`; use the same versions when building the image. Prepare Megatron-LM according to the model instructions for that release and place its `megatron` directory in the model code directory. Mount the complete model code directory at `/job/code` and the data and weights root at `/job/data` in the training containers. All training and spare nodes must access the same code, data, and checkpoints.
+    **Method 2:** Clone the source and apply the patch yourself.
+
+    ```shell
+    set -euo pipefail
+    CODE_DIR=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
+    mkdir -p /data/atlas_dls/public/code
+    test ! -e "$CODE_DIR" || { echo "ERROR: $CODE_DIR already exists; review or remove it first" >&2; exit 1; }
+    git clone https://gitcode.com/Ascend/MindSpeed-LLM.git "$CODE_DIR"
+    cd "$CODE_DIR"
+    git checkout bfa35e3c8502995810d64077ed7fd18b8b296012
+    # core_v0.12.1 corresponds to commit a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+    git clone --depth 1 --branch core_v0.12.1 \
+        https://gitcode.com/gh_mirrors/me/Megatron-LM.git Megatron-LM
+    cp -a Megatron-LM/megatron .
+    rm -rf Megatron-LM
+    curl -fL \
+        https://gitcode.com/Ascend/mindcluster-deploy/raw/master/samples/docker/pytorch/mindspeed_llm_26_2_0_arf_optimizer_state_fix.patch \
+        -o /tmp/mindspeed_llm_arf.patch
+    git apply --check /tmp/mindspeed_llm_arf.patch
+    git apply /tmp/mindspeed_llm_arf.patch
+    ```
+
+    Mount the complete model code directory at `/job/code` and the data and weights root at `/job/data` in the training containers. All training and spare nodes must access the same code, data, and checkpoints.
 
 2. Download the complete weights, configuration files, and tokenizer from the official [DeepSeek-V4-Flash model file directory](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/tree/main) and place them in `/data/atlas_dls/public/dataset/DeepSeek-V4-Flash`. If dequantization or weight conversion is required, follow the DeepSeek-V4-Flash instructions for the selected MindSpeed-LLM release before configuring the training load path.
 
@@ -758,91 +847,54 @@ For training code and dataset preparation, see [MindSpeed-LLM User Guide](https:
 
     The commands generate `alpaca_text_document.bin` and `alpaca_text_document.idx`. Set `DATA_PATH` in the training script to the file prefix without an extension.
 
-5. Create `scripts/train_start.sh` in the model code directory based on the model training script under `examples/mcore/deepseek4_flash` in the selected release. Retain the DeepSeek-V4-Flash model structure, weight conversion, and training parameters, and adapt the launch and recovery logic as described in step 7.
+5. Get [train_start.sh](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/scripts/train_start.sh) and [manager.py](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/manager.py) from the [DeepSeek-V4-Flash example directory](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash) in `mindcluster-deploy`, and copy both to the model code root directory on the host.
 
-    ```text
-    DeepSeek_V4_Flash_for_PyTorch_2.10_code/
-    ├── scripts/
-    │   └── train_start.sh
-    └── manager.py
+    ```shell
+    CODE_DIR=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
+    TRAIN_START_URL="https://raw.gitcode.com/Ascend/mindcluster-deploy/raw/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/scripts/train_start.sh"
+    MANAGER_URL="https://raw.gitcode.com/Ascend/mindcluster-deploy/raw/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/manager.py"
+    mkdir -p "$CODE_DIR/scripts"
+    curl -fsSL "$TRAIN_START_URL" -o "$CODE_DIR/scripts/train_start.sh"
+    curl -fsSL "$MANAGER_URL" -o "$CODE_DIR/manager.py"
+    chmod 755 "$CODE_DIR/scripts/train_start.sh"
+    chmod 644 "$CODE_DIR/manager.py"
     ```
 
-6. Use the DeepSeek-V4-Flash example YAML at `samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml` in the matching `mindcluster-deploy` repository. The file is named `pytorch_multinodes_acjob_deepseek4.yaml` and defaults to A5, two nodes with eight NPUs each, and process-level recovery. Replace the NFS server and confirm the shared code and data paths. For A3 images, scheduling policies, and alternative recovery settings, see `README.md` in the example directory and [Preparing a Job YAML](#ZH-CN_TOPIC_0000002511426415). Graceful fault tolerance is a sunset feature; use the recovery strategies described in this chapter for new configurations.
+    The scripts default to two nodes with eight NPUs each (`NNODES=2`, `NPROC_PER_NODE=8`), use `pretrain_deepseek4.py` as the training entry point, and retain the DeepSeek-V4-Flash model structure, weight conversion, and training parameters. The YAML starts training with `bash scripts/train_start.sh`.
+
+6. Use the [DeepSeek-V4-Flash example YAML](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml) in the matching [mindcluster-deploy](https://gitcode.com/Ascend/mindcluster-deploy) repository. The YAML defaults to A5, two nodes with eight NPUs each, and process-level recovery. All four `nfs.server` entries default to `nfs.example.com`. Before deployment, replace all four with an NFS server address reachable from every training node and backup node, and confirm that the four mounts use the same shared code and data export directories. NFS volumes are mounted by kubelet on the node, so this setting is independent of the Pod `hostNetwork` configuration. If the example README's NFS description differs from the current YAML, use the four `nfs.server` entries in the YAML as the source of truth. For A3 images, scheduling policies, and alternative recovery settings, see the [README](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/README.md) in the example directory and [Preparing a Job YAML](#ZH-CN_TOPIC_0000002511426415). Graceful fault tolerance is a sunset feature; use the recovery strategies described in this chapter for new configurations.
 
 7. Configure `train_start.sh` and the training job YAML based on the actual situation.
-    1. Modify the basic parameters of the startup script.
+    1. `train_start.sh` already contains the log directory, network interface, checkpoint, and load logic. Override the following variables for the actual environment; values in parentheses are defaults.
 
         ```shell
-        mkdir -p /job/code/alllogs/$MINDX_TASK_ID/ttplogs
-        mkdir -p /job/code/alllogs/$MINDX_TASK_ID/trainlogs
-        mkdir -p /job/code/alllogs/$MINDX_TASK_ID/taskd
-        # Log save path, which can be modified based on the actual situation
-        export ASCEND_PROCESS_LOG_PATH=/job/code/alllogs/$MINDX_TASK_ID/plogs/$XDL_IP       # Set the plog save path, where $MINDX_TASK_ID is the task UID environment variable injected by Ascend Operator, and $XDL_IP is the environment variable status.hostIP written in the YAML
-        export TTP_LOG_PATH=/job/code/alllogs/$MINDX_TASK_ID/ttplogs/ttplog$XDL_IP-$RANK    # Set the TTP log save path, where $RANK is the environment variable injected by Ascend Operator for the PyTorch framework
-        export TRAIN_LOG_PATH=/job/code/alllogs/$MINDX_TASK_ID/trainlogs/$XDL_IP-$RANK      # Set the training log save path
-        export GLOO_SOCKET_IFNAME=enp189s0f0               # The network port on the physical machine that can communicate. Configure it based on the actual high-speed NIC of the master node. If hostNetwork is set to false in the YAML, set it to eth0.
-        export HCCL_SOCKET_IFNAME=enp189s0f0               # If hostNetwork is set to false in the YAML, set it to eth0.
-
-        CKPT_SAVE_DIR="/job/code/output/ckpt" # The weight save path after training is completed
-        DATA_PATH="/job/data/deepseek4-alpaca/alpaca_text_document" # Dataset path. Enter the data path saved during data preprocessing.
-        TOKENIZER_PATH="/job/data/DeepSeek-V4-Flash" # Tokenizer path. Enter the downloaded open-source weight tokenizer path
+        export NNODES=2                                      # Total number of job nodes (default 2), also passed to manager.py
+        export NPROC_PER_NODE=8                              # Training processes per node (default 8), also passed to manager.py
+        export MASTER_PORT=6000                              # torchrun master port (default 6000)
+        export GLOO_SOCKET_IFNAME=enp189s0f0                 # Reachable physical NIC; set to eth0 when hostNetwork=false in the YAML
+        export HCCL_SOCKET_IFNAME=enp189s0f0                 # Reachable physical NIC; set to eth0 when hostNetwork=false in the YAML
+        export CKPT_SAVE_DIR=/job/code/output/ckpt           # Training checkpoint directory
+        export DATA_PATH=/job/data/deepseek4-alpaca/alpaca_text_document
+        export TOKENIZER_PATH=/job/data/DeepSeek-V4-Flash
+        export INITIAL_LOAD_DIR=/job/data/DeepSeek-V4-Flash-mcore
+        export TP=1                                          # Defaults: TP=1, PP=1, EP=8
+        export PP=1
+        export EP=8
+        export REPLICA_NUM=2                                 # Number of high-availability replica groups
+        export ENABLE_TASKD=1                                # Start TaskD Manager by default; set to 0 for job-level recovery
+        export ENABLE_HIGH_AVAILABILITY=1                    # Add --enable-high-availability by default; set to 0 for job- or pod-level rescheduling only
+        export ENABLE_HBMFAULT_REPAIR=0                      # Set to 1 for online recovery
         ```
 
-        Set `--save "$CKPT_SAVE_DIR"`, `--save-interval 10`, and `--train-iters 60` in the model training command. Add the following load logic and pass the `LOAD_ARGS` array to the model entry point. `INITIAL_LOAD_DIR` is the converted initial weights directory. Use the same checkpoint save directory for the initial and recovery launches. If the initial weights contain no optimizer or RNG state, add `--no-load-optim --no-load-rng` only when loading those initial weights. Load the saved full state when resuming from a training checkpoint.
+        On the first launch, if `$CKPT_SAVE_DIR/latest_checkpointed_iteration.txt` does not exist, the script loads the initial weights from `INITIAL_LOAD_DIR` and adds `--no-load-optim --no-load-rng`. If the file exists, it loads the complete saved state from `CKPT_SAVE_DIR`.
 
-        ```shell
-        INITIAL_LOAD_DIR="/job/data/DeepSeek-V4-Flash-mcore"
-        LOAD_ARGS=(--load "$INITIAL_LOAD_DIR" --no-load-optim --no-load-rng)
-        if [ -f "$CKPT_SAVE_DIR/latest_checkpointed_iteration.txt" ]; then
-            LOAD_ARGS=(--load "$CKPT_SAVE_DIR")
-        fi
-        # Add to the model entry point arguments: "${LOAD_ARGS[@]}"
-        ```
+        Process-level rescheduling enables `--enable-high-availability` by default. For job-level or pod-level recovery, set `ENABLE_HIGH_AVAILABILITY=0` to disable it. For online recovery, set `ENABLE_HBMFAULT_REPAIR=1`; the script then adds `--enable-high-availability --enable-hbmfault-repair`. Always pass `--load` for online recovery, retain optimizer replicas, and omit `--distributed-optimizer-no-replica`. Parallelism must also satisfy the high-availability replica group requirement: `DP/EP` must be a multiple of `REPLICA_NUM`. Follow the DeepSeek-V4-Flash instructions for the selected release for model structure and weight conversion parameters.
 
-        Use `--enable-high-availability` for process-level rescheduling. For online recovery, also add `--enable-hbmfault-repair` and set `HCCL_ASYNC_ERROR_HANDLING=0`. Always pass `--load` for online recovery, retain optimizer replicas, and omit `--distributed-optimizer-no-replica`. Parallelism must also satisfy the HA replica group requirement: `DP/EP` must be a multiple of `REPLICA_NUM` (2 by default). Follow the DeepSeek-V4-Flash instructions for the selected release for model structure and weight conversion parameters.
+    2. To use TaskD for pod-level rescheduling, process-level rescheduling, process-level online recovery, process-level in-place recovery, or elastic training, you also need to start TaskD Manager. The example `train_start.sh` already contains this logic, and `manager.py` is copied in step 5; you do not need to create either file manually.
+        1. `manager.py` reads the node count and per-node training process count from `NNODES` and `NPROC_PER_NODE`, then calls `init_taskd_manager` and `start_taskd_manager`. For detailed parameter descriptions, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+        2. `train_start.sh` runs `python /job/code/manager.py` only on rank 0 and injects the TaskD adaptation and `LD_PRELOAD` for `torchrun`. If TaskD is not needed, set `ENABLE_TASKD=0`.
 
-    2. To use TaskD for pod-level rescheduling, process-level rescheduling, process-level online recovery, process-level in-place recovery, or elastic training, you also need to start TaskD Manager.
-        1. Create a `manager.py` file in the current directory when calling the training script. The content of the `manager.py` file is as follows.
-
-            ```python
-            from taskd.api import init_taskd_manager, start_taskd_manager
-            import os
-
-            job_id=os.getenv("MINDX_TASK_ID")
-            node_nums=2         # Total number of nodes
-            proc_per_node=8     # Number of training processes per node
-
-            init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-            start_taskd_manager()
-            ```
-
-            >[!NOTE]
-            >For detailed parameter descriptions in the manager.py file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
-
-        2. Add the following code to the training script to start TaskD Manager.
-
-            In the following code, the two statements `TASKD_SO_PATH` and `export LD_PRELOAD` are used to configure the path of `libtaskd.so` after installing TaskD into the environment variable `LD_PRELOAD`. If these two statements fail to configure successfully, you can manually run the `pip show taskd` command to obtain the value of Location, concatenate it with `/taskd/python/cython_api/libs/libtaskd.so`, and then set it via `export`.
-
-            ```shell
-            DIST_RUN=$(TORCH_DEVICE_BACKEND_AUTOLOAD=0 python -c 'import os, torch; print(os.path.join(os.path.dirname(torch.__file__), "distributed", "run.py"))')
-            grep -q '^import taskd.python.adaptor.patch' "$DIST_RUN" || sed -i '/^import os/i import taskd.python.adaptor.patch' "$DIST_RUN"
-            TASKD_SO_PATH="$(pip show taskd | awk '/^Location: / {print $2"/taskd/python/cython_api/libs/libtaskd.so"}')"
-            export LD_PRELOAD=$TASKD_SO_PATH:$LD_PRELOAD
-            export TASKD_PROCESS_ENABLE="${TASKD_PROCESS_ENABLE:-on}"
-            if [[ "${RANK}" == 0 ]]; then
-                export MASTER_ADDR=${POD_IP}
-                python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &   # The specific execution path of manager.py is determined by the current path, and the error.log path must be created in advance.
-            fi
-
-            cd /job/code
-            DISTRIBUTED_ARGS="--nnodes 2 --nproc_per_node 8 --node_rank ${RANK} --master_addr ${MASTER_ADDR} --master_port ${MASTER_PORT}"
-            # MODEL_ARGS retains the full DeepSeek-V4-Flash model script arguments, including training, parallelism, and checkpoints.
-            torchrun $DISTRIBUTED_ARGS --max_restarts 32767 pretrain_deepseek4.py $MODEL_ARGS "${LOAD_ARGS[@]}"
-            ```
-
-            The launch command uses the pretraining entry point `pretrain_deepseek4.py`. Set `MODEL_ARGS` to the complete arguments from the model script. For LoRA or another fine-tuning mode, retain that script's `posttrain_gpt.py` entry point and fine-tuning arguments, and adapt the same distributed launch, checkpoint, and recovery logic. Keep the node and per-node process counts consistent with `manager.py`.
-
-        3. Modify the training job YAML to add container ports, and add port 9601 used for TaskD communication under all Pods (skip this step if it already exists).
+        3. The example YAML already configures TaskD communication port 9601 for every Pod. When writing your own YAML, make sure every training container includes the following port configuration.
 
             ```yaml
             ...
@@ -1353,6 +1405,34 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
 In the job YAML for basic scheduling, add the configuration for job-level rescheduling. For the configuration description, see [Configuring Job-Level Rescheduling](../02_configuration/01_configuring_fault_handling_policies.md#ZH-CN_TOPIC_0000002479226580); for the principle, see [Job-Level Rescheduling](../01_solutions_principles/01_fault_handling.md#ZH-CN_TOPIC_0000002479226586).
 
+**Script Modification**
+
+Job-level rescheduling rebuilds all Pods of the job. The following example enables only job-level rescheduling. Modify the launch script settings (for example, `train_start.sh`) as follows and retain checkpoint save/load logic:
+
+```bash
+export ENABLE_TASKD=0
+export ENABLE_HIGH_AVAILABILITY=0
+export ENABLE_HBMFAULT_REPAIR=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+The training command must retain `--save "$CKPT_SAVE_DIR"` and `--save-interval "$SAVE_INTERVAL"`. After the job is relaunched, if `$CKPT_SAVE_DIR/latest_checkpointed_iteration.txt` exists, use `--load "$CKPT_SAVE_DIR"`; use the initial weights with `--no-load-optim --no-load-rng` only for the first launch. For a custom training script, assemble the load arguments as follows:
+
+```bash
+if [[ -f "${CKPT_SAVE_DIR}/latest_checkpointed_iteration.txt" ]]; then
+    LOAD_ARGS=(--load "${CKPT_SAVE_DIR}")
+else
+    LOAD_ARGS=(--load "${INITIAL_LOAD_DIR}" --no-load-optim --no-load-rng)
+fi
+
+torchrun ${DISTRIBUTED_ARGS} \
+    your_train_entry.py \
+    --save "${CKPT_SAVE_DIR}" \
+    --save-interval "${SAVE_INTERVAL}" \
+    "${LOAD_ARGS[@]}"
+```
+
 **Procedure**
 
 1. Deliver the job.
@@ -1486,6 +1566,21 @@ In the job YAML for basic scheduling, add the configuration for job-level resche
 
 In the job YAML for basic scheduling, add the configuration for Pod-level rescheduling. For the configuration description, see [Configuring Pod-Level Rescheduling](../02_configuration/01_configuring_fault_handling_policies.md#configuring-pod-level-rescheduling); for the principle, see [Pod-Level Rescheduling](../01_solutions_principles/01_fault_handling.md#ZH-CN_TOPIC_0000002511346429).
 
+**Script Modification**
+
+Pod-level rescheduling rebuilds the faulty Pod. The training script must start TaskD Manager. The following example enables only Pod-level rescheduling. Modify the launch script settings (for example, `train_start.sh`) as follows:
+
+```bash
+export ENABLE_TASKD=1
+export TASKD_PROCESS_ENABLE=off
+export ENABLE_HIGH_AVAILABILITY=0
+export ENABLE_HBMFAULT_REPAIR=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+No changes are required to the `ENABLE_TASKD` branch. That branch starts `manager.py` on rank 0 and injects the TaskD adaptation and `LD_PRELOAD` for `torchrun`. `TASKD_PROCESS_ENABLE=off` disables only process-level recovery and does not affect TaskD Manager. Checkpoint save/load follows the job-level rescheduling logic; on recovery, load the weights in `$CKPT_SAVE_DIR`.
+
 **Procedure**
 
 1. Deliver the job.
@@ -1605,6 +1700,38 @@ In the job YAML for basic scheduling, add the configuration for Pod-level resche
 
 In the job YAML for basic scheduling, add the configuration for process-level rescheduling. For the configuration description, see [Configuring Process-Level Rescheduling](../02_configuration/01_configuring_fault_handling_policies.md#ZH-CN_TOPIC_0000002511426407); for the principle, see [Process-Level Rescheduling](../01_solutions_principles/01_fault_handling.md#ZH-CN_TOPIC_0000002511346457).
 
+**Script Modification**
+
+Process-level rescheduling requires TaskD Manager and uses the training framework to recover processes and roll back training steps. For `train_start.sh`, change the launch script settings to:
+
+```bash
+export ENABLE_TASKD=1
+export TASKD_PROCESS_ENABLE=on
+export ENABLE_HIGH_AVAILABILITY=1
+export ENABLE_HBMFAULT_REPAIR=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+Make sure the model launch arguments include `--enable-high-availability` and configure automatic launcher restarts, for example `torchrun ... --max_restarts 32767`. The script must still retain `--save`, `--save-interval`, and checkpoint loading. The `recover` strategy migrates containers from faulty nodes to healthy nodes. The `recover-in-place` strategy rebuilds faulty processes on the original nodes when the faults meet the conditions for in-place recovery. During recovery, healthy processes retain their training state and transfer the state required for recovery to the newly started processes.
+
+```bash
+HA_ARGS=()
+if [[ "${ENABLE_HIGH_AVAILABILITY}" == "1" || "${ENABLE_HBMFAULT_REPAIR}" == "1" ]]; then
+    HA_ARGS+=(--enable-high-availability)
+fi
+if [[ "${ENABLE_HBMFAULT_REPAIR}" == "1" ]]; then
+    HA_ARGS+=(--enable-hbmfault-repair)
+fi
+
+torchrun ${DISTRIBUTED_ARGS} --max_restarts 32767 \
+    your_train_entry.py \
+    "${HA_ARGS[@]}" \
+    --save "${CKPT_SAVE_DIR}" \
+    --save-interval "${SAVE_INTERVAL}" \
+    "${LOAD_ARGS[@]}"
+```
+
 **Procedure**
 
 1. Deliver the job.
@@ -1695,6 +1822,33 @@ This section uses DeepSeek-V4-Flash and a training code stub to introduce a UCE 
 >- Before performing the steps in this chapter, ensure that training can be started properly and that process-level online recovery has been configured.
 >- To ensure that process-level online recovery works properly, keep the clocks of the master and worker nodes of the K8s cluster consistent.
 >- The code below may differ from the actual version. The actual version code prevails.
+
+**Script Modification**
+
+Process-level online recovery adds HBM fault repair to process-level rescheduling and requires training to always carry complete checkpoint load arguments. For `train_start.sh`, change the launch script settings to:
+
+```bash
+export ENABLE_TASKD=1
+export TASKD_PROCESS_ENABLE=on
+export ENABLE_HIGH_AVAILABILITY=1
+export ENABLE_HBMFAULT_REPAIR=1
+export HCCL_ASYNC_ERROR_HANDLING=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+The model launch arguments for online recovery must include both `--enable-high-availability --enable-hbmfault-repair`. Retain optimizer replicas and do not add `--distributed-optimizer-no-replica`; `REPLICA_NUM` must be a divisor of `DP/EP`. `LOAD_ARGS` must never be empty: load the weights in `$CKPT_SAVE_DIR` when a checkpoint exists, and load the initial weights in `$INITIAL_LOAD_DIR` on the first launch. Do not delete the checkpoint directory during rollback or repair, and do not change `HCCL_ASYNC_ERROR_HANDLING=0`.
+
+```bash
+HA_ARGS=(--enable-high-availability --enable-hbmfault-repair)
+
+torchrun ${DISTRIBUTED_ARGS} --max_restarts 32767 \
+    your_train_entry.py \
+    "${HA_ARGS[@]}" \
+    --save "${CKPT_SAVE_DIR}" \
+    --save-interval "${SAVE_INTERVAL}" \
+    "${LOAD_ARGS[@]}"
+```
 
 #### MindCluster Adaptation<a name="ZH-CN_TOPIC_0000002479386410"></a>
 

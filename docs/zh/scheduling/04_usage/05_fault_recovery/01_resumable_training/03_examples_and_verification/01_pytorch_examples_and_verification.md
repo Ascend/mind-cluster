@@ -14,10 +14,12 @@
 >
 >- 以下示例使用支持 DeepSeek-V4-Flash 的 MindSpeed-LLM 及配套 MindSpeed、Megatron-LM。本文示例选用 Python 3.12.16、CANN 9.2.0、PyTorch 2.10.0 和 torch_npu 2.10.0.post7，实际版本按组件兼容性及模型配套要求选择；TaskD、MindIO TFT 使用与集群版本配套的软件包。
 >- Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
->   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。
->   - 安装Ascend Docker Runtime，默认挂载ub\_driver.list中的UB驱动相关内容。ub\_driver.list中的文件依赖宿主机的glibc版本，目前支持的OS版本和glibc版本如下：
+>   - 推荐安装Ascend Docker Runtime，默认挂载ub\_driver.list中的UB驱动相关内容。ub\_driver.list中的文件依赖宿主机的glibc版本，目前支持的OS版本和glibc版本如下：
 >     - 宿主机：openEuler24.03（glibc2.38）
 >     - 容器内：openEuler24.03（glibc2.38）、Ubuntu24.04（glibc2.39）
+>   - 需要镜像自带UB用户态驱动时，按[表1](#zh-cn_topic_0000002039339945_table1172542119019)准备UMDK安装包，构建时传入`--build-arg UMDK_PKG=umdk-urma-{version}.{arch}.rpm.tar.gz`，Dockerfile会安装该包。UMDK版本需与宿主机保持一致。UMDK安装包为RPM格式，仅适用于openEuler等RPM系统镜像；Ubuntu等非RPM系统镜像请使用Ascend Docker Runtime，不要传入`UMDK_PKG`。
+>
+>镜像同时安装`rdma-core`、`libibverbs`、`librdmacm`和`libibumad`，用于提供RDMA基础运行库。
 
 **准备软件包<a name="zh-cn_topic_0000002039339945_section18254161612586"></a>**
 
@@ -93,6 +95,25 @@
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p99745421447"><a name="zh-cn_topic_0000002039339945_p99745421447"></a><a href="https://download.pytorch.org/whl/torch/" target="_blank" rel="noopener noreferrer">获取链接</a></p>
 <p id="zh-cn_topic_0000002039339945_p483943610920"><a name="zh-cn_topic_0000002039339945_p483943610920"></a></p>
+</td>
+</tr>
+<tr id="zh-cn_topic_0000002039339945_row_torchvision"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p_torchvision"><a name="zh-cn_topic_0000002039339945_p_torchvision"></a>torchvision-0.25.0+cpu-cp3x-cp3x-manylinux_2_28_{arch}.whl</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p_torchvision_required"><a name="zh-cn_topic_0000002039339945_p_torchvision_required"></a>是</p>
+<p id="zh-cn_topic_0000002039339945_p_torchvision_dependency"><a name="zh-cn_topic_0000002039339945_p_torchvision_dependency"></a>MindSpeed-LLM依赖</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_p_torchvision_desc"><a name="zh-cn_topic_0000002039339945_p_torchvision_desc"></a>官方torchvision包，版本需与torch 2.10.0及Python版本配套。</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p_torchvision_source"><a name="zh-cn_topic_0000002039339945_p_torchvision_source"></a><a href="https://download.pytorch.org/whl/torchvision/" target="_blank" rel="noopener noreferrer">获取链接</a></p>
+</td>
+</tr>
+<tr id="zh-cn_topic_0000002039339945_row_umdk"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p_umdk"><a name="zh-cn_topic_0000002039339945_p_umdk"></a>umdk-urma-{version}.{arch}.rpm.tar.gz</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p_umdk_required"><a name="zh-cn_topic_0000002039339945_p_umdk_required"></a>否</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_p_umdk_desc"><a name="zh-cn_topic_0000002039339945_p_umdk_desc"></a>UMDK（UB驱动用户态文件）。使用Ascend Docker Runtime时无需在镜像内安装；仅在需要镜像自带UMDK时安装，且版本需与宿主机保持一致。仅适用于openEuler等RPM系统镜像，Ubuntu等非RPM系统镜像不要安装。</p>
+</td>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p_umdk_source"><a name="zh-cn_topic_0000002039339945_p_umdk_source"></a>从<a href="https://mirrors.huaweicloud.com/ascend/" target="_blank" rel="noopener noreferrer">华为云镜像仓</a>的archive目录下载。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000002039339945_row151232039750"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p4714531658"><a name="zh-cn_topic_0000002039339945_p4714531658"></a>Ascend-cann-{chip_type}-ops_{version}_linux-{arch}.run</p>
@@ -179,14 +200,14 @@
 </table>
 
 >[!NOTE]
->镜像构建上下文需包含表1中的软件包、`Python-3.12.16.tar.xz`、MindSpeed和MindSpeed-LLM源码目录。按各自版本说明准备配套源码及requirements.txt。Atlas A3系列产品使用 `CHIP=A3`，Ascend 950PR&950DT系列产品使用 `CHIP=950`；同一镜像中只安装一种芯片的ops包。
+>镜像构建上下文需包含 `pkgs/` 目录（放置表1中的 CANN 安装包和可选 UMDK 包）、`Python-3.12.16.tar.xz`、`check_packages.sh`、`version.info`、`ascend_install.info`、`dllogger/`、`whl/`、`mindspeed_llm_26_2_0_arf_optimizer_state_fix.patch`、MindSpeed和MindSpeed-LLM源码目录。按各自版本说明准备配套源码及requirements.txt。Atlas A2系列产品使用 `CHIP=910b`，Atlas A3系列产品使用 `CHIP=A3`，Ascend 950PR&950DT系列产品使用 `CHIP=950`；同一镜像中只安装一种芯片的ops包。
 
 **操作步骤<a name="zh-cn_topic_0000002039339945_section20489630477"></a>**
 
 1. 参照[表1](#zh-cn_topic_0000002039339945_table1172542119019)，在宿主机上完成软件包的准备工作。
     镜像构建目录及参数可参考 [mindcluster-deploy PyTorch镜像说明](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/OVERVIEW.zh.md)和 [Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)。本文保留手动构建示例，APEX wheel 必须提供并安装。
 
-    将配套的 torch、torch_npu 和 APEX wheel 放到构建上下文的 `whl/` 目录。APEX 可按[安装APEX模块](https://gitcode.com/Ascend/apex/blob/master/docs/zh/installing_apex.md)准备；使用 Ascend/apex 源码构建时，在与目标镜像架构、Python 和 PyTorch 配套的环境中执行：
+    将配套的 torch、torch_npu、torchvision 和 APEX wheel 放到构建上下文的 `whl/` 目录。APEX 可按[安装APEX模块](https://gitcode.com/Ascend/apex/blob/master/docs/zh/installing_apex.md)准备；使用 Ascend/apex 源码构建时，在与目标镜像架构、Python 和 PyTorch 配套的环境中执行：
 
     ```shell
     git clone https://gitcode.com/Ascend/apex.git
@@ -254,11 +275,18 @@
 
     构建上下文中的MindSpeed-LLM源码需保留 `.git` 目录，供镜像内校验基线。状态初始化仅在优化器状态为空时分配匹配的存储，恢复时由Checkpoint或对端数据填充。构建时应用上述补丁即可，无需重复手动插入；如所用源码已包含两项修改，应省略补丁应用并同步调整源码版本和构建步骤。
 
-    构建上下文的关键目录如下；CANN、TaskD、MindIO TFT 和 Python 源码包仍按表1及下文 Dockerfile 放置。
+    构建上下文的关键目录如下；CANN 安装包和可选 UMDK 包放入 `pkgs/`，TaskD、MindIO TFT 和 Python 源码包仍按表1及下文 Dockerfile 放置。
 
     ```text
     build-context/
     ├── Dockerfile
+    ├── check_packages.sh
+    ├── version.info
+    ├── ascend_install.info
+    ├── pkgs/
+    │   ├── Ascend-cann-toolkit_9.2.0_linux-aarch64.run
+    │   ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run  # Ascend 950PR&950DT系列产品使用 Ascend-cann-950-ops_9.2.0_linux-aarch64.run
+    │   └── umdk-urma-26.06.0-B016.glibc217.aarch64.rpm.tar.gz  # 可选，使用 Ascend Docker Runtime 时不需要
     ├── MindSpeed/
     ├── MindSpeed-LLM/
     ├── mindspeed_llm_26_2_0_arf_optimizer_state_fix.patch
@@ -266,26 +294,28 @@
     └── whl/
         ├── torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
         ├── torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_aarch64.whl
+        ├── torchvision-0.25.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
         └── apex-0.1+ascend-cp312-cp312-linux_aarch64.whl
     ```
 
 2. 编写如下Dockerfile。
 
     ```dockerfile
+    # syntax=docker/dockerfile:1.7
     # MindCluster 断点续训 PyTorch 示例镜像
-    # 构建使用 --network=host；上下文需提供 version.info、ascend_install.info、
-    # whl/、dllogger/ 和 MindSpeed-LLM 优化器状态补丁。
+    # 构建使用 --network=host 和 BuildKit；上下文需提供 check_packages.sh、version.info、
+    # ascend_install.info、pkgs/、whl/、dllogger/ 和 MindSpeed-LLM 优化器状态补丁。
 
     ARG BASE_IMAGE=ubuntu:22.04
     FROM ${BASE_IMAGE}
 
-    # Atlas A3系列产品使用CHIP=A3，Ascend 950PR&950DT系列产品使用CHIP=950；每个镜像只安装一种芯片的ops包。
+    # Atlas A2系列产品使用CHIP=910b，Atlas A3系列产品使用CHIP=A3，Ascend 950PR&950DT系列产品使用CHIP=950；每个镜像只安装一种芯片的ops包。
     ARG CHIP=A3
     ARG PYTHON_VERSION=3.12
     ARG CANN_VERSION=9.2.0
+    ARG UMDK_PKG=""
 
-    # 下载源
-    ARG CANN_BASE_URL=https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0
+    # 软件源
     ARG PIP_INDEX_URL=https://repo.huaweicloud.com/repository/pypi/simple
     ARG PIP_TRUSTED_HOST=repo.huaweicloud.com
     ARG APT_MIRROR=repo.huaweicloud.com
@@ -339,6 +369,7 @@
                 unzip pciutils net-tools binutils procps hostname \
                 libblas-dev libblas3 libopenblas-dev gfortran \
                 liblapack3 liblapack-dev libhdf5-dev libxml2 \
+                rdma-core ibverbs-providers libibverbs1 librdmacm1 libibumad3 \
                 swig \
                 libexpat1-dev libbz2-dev libreadline-dev liblzma-dev libncurses-dev libgdbm-dev libnss3-dev uuid-dev \
                 tzdata; \
@@ -352,12 +383,29 @@
                 zlib zlib-devel sqlite-devel openssl openssl-devel libffi-devel \
                 unzip pciutils net-tools binutils procps-ng hostname \
                 openblas-devel lapack-devel hdf5-devel libxml2-devel \
+                rdma-core libibverbs librdmacm libibumad \
                 expat-devel bzip2-devel readline-devel xz-devel ncurses-devel gdbm-devel uuid-devel \
                 nss nss-devel nspr nspr-devel \
                 tzdata swig; \
             ${PKG} clean all || true; \
         else \
             echo "ERROR: 既无 apt-get 也无 dnf/yum，不支持的 BASE_IMAGE" >&2; exit 1; \
+        fi
+
+    # 可选 UMDK：仅在需要镜像自带 UB 用户态驱动时安装；使用 Ascend Docker Runtime 时跳过。
+    RUN --mount=type=bind,source=pkgs,target=/tmp/pkgs,ro set -eux; \
+        if [ -n "${UMDK_PKG}" ]; then \
+            test -f "/tmp/pkgs/${UMDK_PKG}" || { echo "ERROR: 缺少 /tmp/pkgs/${UMDK_PKG}" >&2; exit 1; }; \
+            command -v rpm >/dev/null 2>&1 || { echo "ERROR: UMDK 仅支持 rpm 系统镜像" >&2; exit 1; }; \
+            mkdir -p /tmp/umdk; \
+            tar -mzxf "/tmp/pkgs/${UMDK_PKG}" -C /tmp/umdk; \
+            find /tmp/umdk -name '*.rpm' \( -name '*kmod*' -o -name '*debug*' \) -delete; \
+            [ -n "$(find /tmp/umdk -name '*.rpm' -print -quit)" ] || { echo "ERROR: UMDK 包中没有可安装的 rpm" >&2; exit 1; }; \
+            find /tmp/umdk -name '*.rpm' -exec rpm -ivh --replacepkgs {} +; \
+            ldconfig; \
+            rm -rf /tmp/umdk; \
+        else \
+            echo "未提供 UMDK 安装包，跳过；UB 驱动由 Ascend Docker Runtime 挂载"; \
         fi
 
     # 源码编译 Python，以匹配 cp312 wheel。
@@ -406,20 +454,26 @@
         python3 -m pip --version
 
     # CANN 安装时临时提供构建机驱动信息，安装后删除；运行时由宿主机挂载。
-    RUN set -eux; \
+    RUN --mount=type=bind,source=pkgs,target=/tmp/pkgs,ro set -eux; \
         cd /tmp; \
+        TOOLKIT_SRC="/tmp/pkgs/Ascend-cann-toolkit_${CANN_VERSION}_linux-aarch64.run"; \
+        OPS_SRC="/tmp/pkgs/Ascend-cann-${CHIP}-ops_${CANN_VERSION}_linux-aarch64.run"; \
+        TOOLKIT="/tmp/$(basename "$TOOLKIT_SRC")"; \
+        OPS="/tmp/$(basename "$OPS_SRC")"; \
+        test -f "$TOOLKIT_SRC" || { echo "ERROR: 缺少 $TOOLKIT_SRC" >&2; exit 1; }; \
+        test -f "$OPS_SRC" || { echo "ERROR: 缺少 $OPS_SRC" >&2; exit 1; }; \
+        cp "$TOOLKIT_SRC" "$TOOLKIT"; \
+        cp "$OPS_SRC" "$OPS"; \
         mkdir -p /usr/local/Ascend/driver; \
         cp /tmp/ascend-driver/version.info /usr/local/Ascend/driver/version.info; \
         cp /tmp/ascend-driver/ascend_install.info /etc/ascend_install.info; \
-        curl -fsSL --retry 3 -o toolkit.run "${CANN_BASE_URL}/Ascend-cann-toolkit_${CANN_VERSION}_linux-aarch64.run"; \
-        curl -fsSL --retry 3 -o ops.run     "${CANN_BASE_URL}/Ascend-cann-${CHIP}-ops_${CANN_VERSION}_linux-aarch64.run"; \
-        chmod +x toolkit.run ops.run; \
-        ./toolkit.run --install-path=/usr/local/Ascend/ --install --quiet; \
-        ./ops.run     --install --quiet; \
+        chmod +x "$TOOLKIT" "$OPS"; \
+        "$TOOLKIT" --install-path=/usr/local/Ascend/ --install --quiet; \
+        "$OPS"     --install --quiet; \
+        rm -f "$TOOLKIT" "$OPS"; \
         rm -f /etc/ascend_install.info; \
         rm -f /tmp/ascend-driver/version.info /tmp/ascend-driver/ascend_install.info; \
         rm -rf /tmp/ascend-driver /usr/local/Ascend/driver; \
-        rm -f toolkit.run ops.run; \
         find /usr/local/Ascend -maxdepth 4 -name 'ascend_ops_install.info' -exec cat {} \; ; \
         echo "--- kernel 目录体量（应只有 ascend_93 系为 GB 级）---"; \
         du -sh /usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/kernel/* 2>/dev/null || true
@@ -670,9 +724,11 @@
 
     ```shell
     # Atlas A3系列产品
-    docker build --network=host --build-arg BASE_IMAGE=ubuntu:22.04 --build-arg CHIP=A3 -t mindspeed-dl:deepseek4-a3 .
+    DOCKER_BUILDKIT=1 docker build --network=host --build-arg BASE_IMAGE=ubuntu:22.04 --build-arg CHIP=A3 -t torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64 .
     # Ascend 950PR&950DT系列产品
-    docker build --network=host --build-arg BASE_IMAGE=openeuler/openeuler:24.03-lts --build-arg CHIP=950 -t mindspeed-dl:deepseek4-a5 .
+    # 如该系列镜像需要自带 UMDK，在命令后追加：
+    # --build-arg UMDK_PKG=umdk-urma-26.06.0-B016.glibc217.aarch64.rpm.tar.gz
+    DOCKER_BUILDKIT=1 docker build --network=host --build-arg BASE_IMAGE=openeuler/openeuler:24.03-lts --build-arg CHIP=950 -t torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64 .
     ```
 
 4. 将镜像推送到集群可访问的镜像仓库，或导入所有可能承载任务的节点，并在任务YAML中填写对应镜像地址。Ascend 950PR&950DT系列产品还需按本节说明配置UB驱动文件。
@@ -683,6 +739,8 @@
     |---|---|
     | Atlas A3系列产品| `torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64` |
     | Ascend 950PR&950DT系列产品| `torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64` |
+
+    表中为示例镜像的镜像名和标签。通过AscendHub获取镜像后，请使用页面提供的完整镜像地址，或先导入本地并将 `IMAGE` 设置为实际可用的镜像名；不要直接拉取不带仓库地址的短名。
 
 ## 脚本适配<a name="ZH-CN_TOPIC_0000002511426481"></a>
 
@@ -715,20 +773,50 @@
 
 训练代码与数据集准备，可以参考[MindSpeed-LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.2.0/docs/zh/pytorch/training/pretrain/mcore/pretrain.md)。下面以两台同型号的Atlas A3系列产品或Ascend 950PR&950DT系列产品、每台8卡为例，说明具体操作步骤。根据DeepSeek-V4-Flash的训练方式和显存需求配置资源及并行策略。
 
-1. 准备支持DeepSeek-V4-Flash的MindSpeed-LLM源码，以及版本配套的MindSpeed、Megatron-LM。使用与镜像中一致的源码版本；如已在镜像中准备源码，可复制到共享存储后使用。
+1. 准备支持 DeepSeek-V4-Flash 的 MindSpeed-LLM 源码。源码需与镜像使用相同的基线 `bfa35e3c8502995810d64077ed7fd18b8b296012`，并包含[制作镜像](#zh-cn_topic_0000002039339945_section20489630477)中的优化器状态适配。可选择以下任一方式。
+
+    **方式一（推荐）**：直接从镜像复制已适配的源码。
 
     ```shell
+    set -euo pipefail
+    # IMAGE 必须是本地已存在的镜像名或完整仓库地址
+    IMAGE=torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64
+    TARGET=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
     mkdir -p /data/atlas_dls/public/code
-    cd /data/atlas_dls/public/code
-    git clone https://gitcode.com/Ascend/MindSpeed-LLM.git DeepSeek_V4_Flash_for_PyTorch_2.10_code
-    cd DeepSeek_V4_Flash_for_PyTorch_2.10_code
-    # 根据模型与镜像的配套版本，切换到支持 DeepSeek-V4-Flash 的分支或提交
-    git checkout bfa35e3c8502995810d64077ed7fd18b8b296012
+    test ! -e "$TARGET" || { echo "ERROR: $TARGET 已存在，请先确认或移除" >&2; exit 1; }
+    docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "ERROR: 本地不存在镜像 $IMAGE，请先构建镜像或从AscendHub获取并导入" >&2; exit 1; }
+    cid=$(docker create "$IMAGE")
+    trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+    docker cp "$cid:/root/MindSpeed-LLM/." "$TARGET"
+    docker rm -f "$cid"
+    trap - EXIT
     ```
 
-    体验 DeepSeek-V4-Flash 进程级恢复时，该源码还需包含[制作镜像](#zh-cn_topic_0000002039339945_section20489630477)中的两项优化器状态适配。推荐将镜像内已适配的 `/root/MindSpeed-LLM` 复制到共享代码目录；若另行拉取源码，则对相同基线应用同一补丁后再挂载到 `/job/code`。
+    使用Ascend 950PR&950DT系列产品时，请将 `IMAGE` 替换为该系列产品的镜像名。该目录已包含配套的 `megatron` 和优化器状态补丁。
 
-    上述源码示例配套MindSpeed `eb0ad7e73dc8227291e44504041aa7c58136aaa3`、Megatron-LM `core_v0.12.1`，镜像构建时也使用同一组版本。按该版本的模型说明准备Megatron-LM，并将 `megatron` 目录放到模型代码目录中。将完整模型代码目录挂载到训练容器的 `/job/code`，将数据和权重根目录挂载到 `/job/data`。所有训练节点及备机均需访问相同的代码、数据和Checkpoint。
+    **方式二**：自行拉取源码并应用补丁。
+
+    ```shell
+    set -euo pipefail
+    CODE_DIR=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
+    mkdir -p /data/atlas_dls/public/code
+    test ! -e "$CODE_DIR" || { echo "ERROR: $CODE_DIR 已存在，请先确认或移除" >&2; exit 1; }
+    git clone https://gitcode.com/Ascend/MindSpeed-LLM.git "$CODE_DIR"
+    cd "$CODE_DIR"
+    git checkout bfa35e3c8502995810d64077ed7fd18b8b296012
+    # core_v0.12.1 对应提交 a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+    git clone --depth 1 --branch core_v0.12.1 \
+        https://gitcode.com/gh_mirrors/me/Megatron-LM.git Megatron-LM
+    cp -a Megatron-LM/megatron .
+    rm -rf Megatron-LM
+    curl -fL \
+        https://gitcode.com/Ascend/mindcluster-deploy/raw/master/samples/docker/pytorch/mindspeed_llm_26_2_0_arf_optimizer_state_fix.patch \
+        -o /tmp/mindspeed_llm_arf.patch
+    git apply --check /tmp/mindspeed_llm_arf.patch
+    git apply /tmp/mindspeed_llm_arf.patch
+    ```
+
+    将完整模型代码目录挂载到训练容器的 `/job/code`，将数据和权重根目录挂载到 `/job/data`。所有训练节点及备机均需访问相同的代码、数据和 checkpoint。
 
 2. 从DeepSeek官方发布的[DeepSeek-V4-Flash模型文件目录](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/tree/main)下载完整权重、配置文件和tokenizer，放到 `/data/atlas_dls/public/dataset/DeepSeek-V4-Flash`。如模型权重需要反量化或格式转换，请按所选MindSpeed-LLM版本的DeepSeek-V4-Flash模型说明完成后，再配置训练脚本的加载路径。
 
@@ -760,91 +848,54 @@
 
     命令生成 `alpaca_text_document.bin` 和 `alpaca_text_document.idx`，训练脚本中的 `DATA_PATH` 填写不带扩展名的文件前缀。
 
-5. 在模型代码目录中创建 `scripts/train_start.sh`。以所选版本 `examples/mcore/deepseek4_flash` 下的模型训练脚本为基础，保留 DeepSeek-V4-Flash 的模型结构、权重转换及训练参数，按步骤7适配启动和恢复逻辑。
+5. 从 [mindcluster-deploy 的 DeepSeek-V4-Flash 示例目录](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash) 获取 [train_start.sh](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/scripts/train_start.sh) 和 [manager.py](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/manager.py)，将二者复制到宿主机模型代码根目录。
 
-    ```text
-    DeepSeek_V4_Flash_for_PyTorch_2.10_code/
-    ├── scripts/
-    │   └── train_start.sh
-    └── manager.py
+    ```shell
+    CODE_DIR=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
+    TRAIN_START_URL="https://raw.gitcode.com/Ascend/mindcluster-deploy/raw/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/scripts/train_start.sh"
+    MANAGER_URL="https://raw.gitcode.com/Ascend/mindcluster-deploy/raw/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/manager.py"
+    mkdir -p "$CODE_DIR/scripts"
+    curl -fsSL "$TRAIN_START_URL" -o "$CODE_DIR/scripts/train_start.sh"
+    curl -fsSL "$MANAGER_URL" -o "$CODE_DIR/manager.py"
+    chmod 755 "$CODE_DIR/scripts/train_start.sh"
+    chmod 644 "$CODE_DIR/manager.py"
     ```
 
-6. 使用配套 `mindcluster-deploy` 仓库中的DeepSeek-V4-Flash示例YAML：`samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml`。文件名为 `pytorch_multinodes_acjob_deepseek4.yaml`，默认使用Ascend 950PR&950DT系列产品双机16卡和进程级恢复配置。按实际环境替换NFS服务地址，并核对共享代码和数据目录。Atlas A3系列产品镜像、调度策略及其他恢复策略的调整说明请参见该示例目录中的 `README.md`，恢复策略也可参考[准备任务YAML](#ZH-CN_TOPIC_0000002511426415)。优雅容错为已日落的历史功能，新配置使用本章介绍的恢复策略。
+    脚本默认使用2机16卡（`NNODES=2`、`NPROC_PER_NODE=8`），以 `pretrain_deepseek4.py` 为训练入口，并保留 DeepSeek-V4-Flash 的模型结构、权重转换及训练参数。YAML 通过 `bash scripts/train_start.sh` 启动训练。
+
+6. 使用配套 [mindcluster-deploy](https://gitcode.com/Ascend/mindcluster-deploy) 仓库中的 [DeepSeek-V4-Flash 示例 YAML](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml)。该 YAML 默认使用Ascend 950PR&950DT系列产品双机16卡和进程级恢复配置。示例中的四处 `nfs.server` 默认值为 `nfs.example.com`，使用前必须将四处全部替换为所有训练节点和备机均可访问的 NFS 服务地址，并确认四处挂载指向相同的共享代码和数据导出目录。NFS 卷由 kubelet 在节点侧挂载，与 Pod 的 `hostNetwork` 配置无关。若示例 README 的 NFS 描述与当前 YAML 不一致，以 YAML 中的四处 `nfs.server` 为准。Atlas A3系列产品镜像、调度策略及其他恢复策略的调整说明见该目录中的 [README](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/README.md)，恢复策略也可参考[准备任务YAML](#ZH-CN_TOPIC_0000002511426415)。优雅容错为已日落的历史功能，新配置使用本章介绍的恢复策略。
 
 7. 配置训练启动脚本train\_start.sh和训练任务YAML，请根据实际情况进行修改。
-    1. 修改启动脚本基础参数。
+    1. `train_start.sh` 已包含日志目录、网卡、checkpoint 和加载逻辑。根据实际环境覆盖以下变量；未覆盖时使用括号中的默认值。
 
         ```shell
-        mkdir -p /job/code/alllogs/$MINDX_TASK_ID/ttplogs
-        mkdir -p /job/code/alllogs/$MINDX_TASK_ID/trainlogs
-        mkdir -p /job/code/alllogs/$MINDX_TASK_ID/taskd
-        # 日志保存路径，可根据实际情况修改
-        export ASCEND_PROCESS_LOG_PATH=/job/code/alllogs/$MINDX_TASK_ID/plogs/$XDL_IP       # 设置plog保存路径，其中$MINDX_TASK_ID为Ascend Operator注入的任务UID环境变量，$XDL_IP为任务YAML中写入的环境变量status.hostIP
-        export TTP_LOG_PATH=/job/code/alllogs/$MINDX_TASK_ID/ttplogs/ttplog$XDL_IP-$RANK    # 设置TTP日志保存路径，其中$RANK为Ascend Operator为PyTorch框架注入的环境变量
-        export TRAIN_LOG_PATH=/job/code/alllogs/$MINDX_TASK_ID/trainlogs/$XDL_IP-$RANK      # 设置训练日志保存路径
-        export GLOO_SOCKET_IFNAME=enp189s0f0               # 物理机上可以通信的网口，根据主节点高速网卡实际情况进行配置，如任务YAML中配置hostNetwork为false，则设置为eth0
-        export HCCL_SOCKET_IFNAME=enp189s0f0               # 如任务YAML中配置hostNetwork为false，则设置为eth0
-
-        CKPT_SAVE_DIR="/job/code/output/ckpt" # 训练完成后的权重保存路径
-        DATA_PATH="/job/data/deepseek4-alpaca/alpaca_text_document" # 数据集路径，填入数据预处理时保存的数据路径
-        TOKENIZER_PATH="/job/data/DeepSeek-V4-Flash" # 词表路径，填入下载的开源权重词表路径
+        export NNODES=2                                      # 任务节点总数（默认2），同时传给 manager.py
+        export NPROC_PER_NODE=8                              # 每节点训练进程数（默认8），同时传给 manager.py
+        export MASTER_PORT=6000                              # torchrun 主节点端口（默认6000）
+        export GLOO_SOCKET_IFNAME=enp189s0f0                 # 物理机可通信网口；YAML 配置 hostNetwork=false 时改为 eth0
+        export HCCL_SOCKET_IFNAME=enp189s0f0                 # 物理机可通信网口；YAML 配置 hostNetwork=false 时改为 eth0
+        export CKPT_SAVE_DIR=/job/code/output/ckpt           # 训练 checkpoint 保存目录
+        export DATA_PATH=/job/data/deepseek4-alpaca/alpaca_text_document
+        export TOKENIZER_PATH=/job/data/DeepSeek-V4-Flash
+        export INITIAL_LOAD_DIR=/job/data/DeepSeek-V4-Flash-mcore
+        export TP=1                                          # 默认 TP=1、PP=1、EP=8
+        export PP=1
+        export EP=8
+        export REPLICA_NUM=2                                 # 高可用副本组数量
+        export ENABLE_TASKD=1                                # 默认启动 TaskD Manager；Job级别设为0
+        export ENABLE_HIGH_AVAILABILITY=1                    # 默认添加 --enable-high-availability；仅开启Job/Pod级别重调度时设为0
+        export ENABLE_HBMFAULT_REPAIR=0                      # 在线恢复设为1
         ```
 
-        在模型训练命令中设置 `--save "$CKPT_SAVE_DIR"`、`--save-interval 10` 和 `--train-iters 60`，并加入以下加载逻辑，将 `LOAD_ARGS` 数组传给模型训练入口。`INITIAL_LOAD_DIR` 为已完成转换的初始权重目录；首次启动和恢复启动使用相同的Checkpoint保存目录。若初始权重不含优化器和RNG状态，仅首次加载时追加 `--no-load-optim --no-load-rng`，从训练Checkpoint恢复时加载已保存的完整状态。
+        脚本首次启动时，如果 `$CKPT_SAVE_DIR/latest_checkpointed_iteration.txt` 不存在，则从 `INITIAL_LOAD_DIR` 加载初始权重并追加 `--no-load-optim --no-load-rng`；该文件存在时，从 `CKPT_SAVE_DIR` 加载已保存的完整状态。
 
-        ```shell
-        INITIAL_LOAD_DIR="/job/data/DeepSeek-V4-Flash-mcore"
-        LOAD_ARGS=(--load "$INITIAL_LOAD_DIR" --no-load-optim --no-load-rng)
-        if [ -f "$CKPT_SAVE_DIR/latest_checkpointed_iteration.txt" ]; then
-            LOAD_ARGS=(--load "$CKPT_SAVE_DIR")
-        fi
-        # 在训练入口参数中加入："${LOAD_ARGS[@]}"
-        ```
+        进程级重调度默认启用 `--enable-high-availability`；Job级别或Pod级别恢复可设置 `ENABLE_HIGH_AVAILABILITY=0` 关闭。在线恢复设置 `ENABLE_HBMFAULT_REPAIR=1`，脚本会增加 `--enable-high-availability --enable-hbmfault-repair`。在线恢复须始终传递 `--load`，保留优化器副本，不配置 `--distributed-optimizer-no-replica`。并行策略还需满足高可用副本组大小要求：`DP/EP` 为 `REPLICA_NUM` 的整数倍。模型结构和权重转换参数以所选版本的 DeepSeek-V4-Flash 说明为准。
 
-        进程级重调度使用 `--enable-high-availability`；在线恢复在此基础上增加 `--enable-hbmfault-repair`，并设置 `HCCL_ASYNC_ERROR_HANDLING=0`。在线恢复须始终传递 `--load`，保留优化器副本，不配置 `--distributed-optimizer-no-replica`。并行策略还需满足 HA 副本组大小要求：`DP/EP` 为 `REPLICA_NUM`（默认2）的整数倍。模型结构和权重转换参数以所选版本的DeepSeek-V4-Flash说明为准。
+    2. 使用 TaskD 完成 Pod 级别重调度、进程级重调度、进程级在线恢复、进程级原地恢复或弹性训练时，还需拉起 TaskD Manager。示例中的 `train_start.sh` 已包含该逻辑，`manager.py` 已随步骤5复制，无需手工创建。
+        1. `manager.py` 从 `NNODES` 和 `NPROC_PER_NODE` 读取节点数和每节点训练进程数，调用 `init_taskd_manager` 和 `start_taskd_manager`。参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+        2. `train_start.sh` 仅在 rank0 上执行 `python /job/code/manager.py`，并为 `torchrun` 注入 TaskD 适配和 `LD_PRELOAD`。如果不需要 TaskD，设置 `ENABLE_TASKD=0`。
 
-    2. 使用TaskD完成Pod级别重调度、进程级重调度、进程级在线恢复、进程级原地恢复或弹性训练，还需拉起TaskD Manager。
-        1. 创建manager.py文件，放在调用训练脚本时的当前目录下。manager.py文件内容如下所示。
-
-            ```python
-            from taskd.api import init_taskd_manager, start_taskd_manager
-            import os
-
-            job_id=os.getenv("MINDX_TASK_ID")
-            node_nums=2         # 用户填入任务节点总数
-            proc_per_node=8     # 用户填入任务每个节点的训练进程数量
-
-            init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-            start_taskd_manager()
-            ```
-
-            >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
-
-        2. 在训练脚本中增加以下代码，拉起TaskD Manager。
-
-            在以下代码中，TASKD\_SO\_PATH和export LD\_PRELOAD两条语句的作用是将安装TaskD后libtaskd.so的路径配置到环境变量LD\_PRELOAD中。如果这两条语句配置不成功，可通过手动执行pip show taskd命令获取Location的值拼接上/taskd/python/cython\_api/libs/libtaskd.so，然后通过export设置。
-
-            ```shell
-            DIST_RUN=$(TORCH_DEVICE_BACKEND_AUTOLOAD=0 python -c 'import os, torch; print(os.path.join(os.path.dirname(torch.__file__), "distributed", "run.py"))')
-            grep -q '^import taskd.python.adaptor.patch' "$DIST_RUN" || sed -i '/^import os/i import taskd.python.adaptor.patch' "$DIST_RUN"
-            TASKD_SO_PATH="$(pip show taskd | awk '/^Location: / {print $2"/taskd/python/cython_api/libs/libtaskd.so"}')"
-            export LD_PRELOAD=$TASKD_SO_PATH:$LD_PRELOAD
-            export TASKD_PROCESS_ENABLE="${TASKD_PROCESS_ENABLE:-on}"
-            if [[ "${RANK}" == 0 ]]; then
-                export MASTER_ADDR=${POD_IP}
-                python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-            fi
-
-            cd /job/code
-            DISTRIBUTED_ARGS="--nnodes 2 --nproc_per_node 8 --node_rank ${RANK} --master_addr ${MASTER_ADDR} --master_port ${MASTER_PORT}"
-            # MODEL_ARGS保留DeepSeek-V4-Flash模型训练脚本的完整参数，包括训练、并行和Checkpoint配置
-            torchrun $DISTRIBUTED_ARGS --max_restarts 32767 pretrain_deepseek4.py $MODEL_ARGS "${LOAD_ARGS[@]}"
-            ```
-
-            上述拉起命令以预训练入口 `pretrain_deepseek4.py` 为例。`MODEL_ARGS` 使用模型脚本中的完整参数；选择LoRA等微调方式时，保留对应脚本的 `posttrain_gpt.py` 入口及微调参数，仅适配相同的分布式启动、Checkpoint和恢复逻辑。节点数、每节点进程数还需与 `manager.py` 保持一致。
-
-        3. 修改训练任务YAML，新增容器端口，在所有的Pod下增加TaskD通信使用的端口9601（如已有则跳过）。
+        3. 示例 YAML 已在所有 Pod 下配置 TaskD 通信端口9601。自行编写 YAML 时，需确认每个训练容器都包含以下端口配置。
 
             ```yaml
             ...
@@ -1355,6 +1406,34 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
 在基础调度的任务YAML中，添加Job级别重调度的配置，配置说明可参考[配置Job级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置job级别重调度)，原理可参考[Job级别重调度](../01_solutions_principles/01_fault_handling.md#job级别重调度)。
 
+**脚本修改**
+
+Job级别重调度会重建整个任务的Pod。以下示例仅开启Job级别重调度，请按示例修改启动脚本（如 `train_start.sh`）中的配置，并保留checkpoint保存和加载逻辑。
+
+```bash
+export ENABLE_TASKD=0
+export ENABLE_HIGH_AVAILABILITY=0
+export ENABLE_HBMFAULT_REPAIR=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+训练命令必须保留 `--save "$CKPT_SAVE_DIR"` 和 `--save-interval "$SAVE_INTERVAL"`。任务重新拉起后，若 `$CKPT_SAVE_DIR/latest_checkpointed_iteration.txt` 存在，使用 `--load "$CKPT_SAVE_DIR"` 恢复；仅首次启动使用初始权重，并追加 `--no-load-optim --no-load-rng`。接入自有训练脚本时，可将加载参数按以下方式拼接：
+
+```bash
+if [[ -f "${CKPT_SAVE_DIR}/latest_checkpointed_iteration.txt" ]]; then
+    LOAD_ARGS=(--load "${CKPT_SAVE_DIR}")
+else
+    LOAD_ARGS=(--load "${INITIAL_LOAD_DIR}" --no-load-optim --no-load-rng)
+fi
+
+torchrun ${DISTRIBUTED_ARGS} \
+    your_train_entry.py \
+    --save "${CKPT_SAVE_DIR}" \
+    --save-interval "${SAVE_INTERVAL}" \
+    "${LOAD_ARGS[@]}"
+```
+
 **操作步骤**
 
 1. 下发任务。
@@ -1488,6 +1567,21 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
 在基础调度的任务YAML中，添加Pod级别重调度的配置，配置说明可参考[配置Pod级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置pod级别重调度)，原理可参考[Pod级别重调度](../01_solutions_principles/01_fault_handling.md#pod级别重调度)。
 
+**脚本修改**
+
+Pod级别重调度会重建故障Pod，训练脚本需启动TaskD Manager。以下示例仅开启Pod级别重调度，请按示例修改启动脚本（如 `train_start.sh`）中的配置。
+
+```bash
+export ENABLE_TASKD=1
+export TASKD_PROCESS_ENABLE=off
+export ENABLE_HIGH_AVAILABILITY=0
+export ENABLE_HBMFAULT_REPAIR=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+无需修改 `ENABLE_TASKD` 分支。该分支会在 rank0 上启动 `manager.py`，并为 `torchrun` 注入 TaskD 适配和 `LD_PRELOAD`。`TASKD_PROCESS_ENABLE=off` 仅关闭进程级恢复，不影响 TaskD Manager。checkpoint 的保存和加载逻辑与Job级别重调度相同，恢复时从 `$CKPT_SAVE_DIR` 目录加载权重。
+
 **操作步骤**
 
 1. 下发任务。
@@ -1607,6 +1701,38 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
 在基础调度的任务YAML中，添加进程级重调度的配置，配置说明可参考[配置进程级重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级别重调度)，原理可参考[进程级重调度](../01_solutions_principles/01_fault_handling.md#进程级别重调度)。
 
+**脚本修改**
+
+进程级别重调度需要在TaskD Manager启动后，由训练框架完成进程级恢复和step级回滚。以 `train_start.sh` 为例，将启动脚本中的配置改为：
+
+```bash
+export ENABLE_TASKD=1
+export TASKD_PROCESS_ENABLE=on
+export ENABLE_HIGH_AVAILABILITY=1
+export ENABLE_HBMFAULT_REPAIR=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+确保模型启动参数中包含 `--enable-high-availability`，并为拉起器配置自动重启次数，例如 `torchrun ... --max_restarts 32767`。脚本仍须保留 `--save`、`--save-interval` 和 checkpoint加载逻辑。使用 `recover` 策略时，将故障节点的容器迁移到健康节点；使用 `recover-in-place` 策略且故障满足原地恢复条件时，在原节点重建故障进程。恢复过程中，健康进程保留训练状态，并向新拉起的进程传递恢复所需的状态。
+
+```bash
+HA_ARGS=()
+if [[ "${ENABLE_HIGH_AVAILABILITY}" == "1" || "${ENABLE_HBMFAULT_REPAIR}" == "1" ]]; then
+    HA_ARGS+=(--enable-high-availability)
+fi
+if [[ "${ENABLE_HBMFAULT_REPAIR}" == "1" ]]; then
+    HA_ARGS+=(--enable-hbmfault-repair)
+fi
+
+torchrun ${DISTRIBUTED_ARGS} --max_restarts 32767 \
+    your_train_entry.py \
+    "${HA_ARGS[@]}" \
+    --save "${CKPT_SAVE_DIR}" \
+    --save-interval "${SAVE_INTERVAL}" \
+    "${LOAD_ARGS[@]}"
+```
+
 **操作步骤**
 
 1. 下发任务。
@@ -1697,6 +1823,33 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 >- 配置本章节步骤前，请确保训练能正常拉起并已配置进程级在线恢复。
 >- 为保证进程级在线恢复功能的正常使用，请将K8s集群master节点与worker节点的时钟保持一致。
 >- 下文中代码可能与实际版本存在差异，请以实际版本代码为准。
+
+**脚本修改**
+
+进程级在线恢复在进程级重调度的基础上增加HBM故障修复，并要求训练始终携带完整的checkpoint加载参数。以 `train_start.sh` 为例，将启动脚本中的配置改为：
+
+```bash
+export ENABLE_TASKD=1
+export TASKD_PROCESS_ENABLE=on
+export ENABLE_HIGH_AVAILABILITY=1
+export ENABLE_HBMFAULT_REPAIR=1
+export HCCL_ASYNC_ERROR_HANDLING=0
+export CKPT_SAVE_DIR=/job/code/output/ckpt
+export SAVE_INTERVAL=10
+```
+
+在线恢复的模型启动参数需同时包含 `--enable-high-availability --enable-hbmfault-repair`。保留优化器副本，不要添加 `--distributed-optimizer-no-replica`；`REPLICA_NUM` 需满足 `DP/EP` 为其整数倍。`LOAD_ARGS` 必须始终非空：已有checkpoint时加载 `$CKPT_SAVE_DIR` 目录下的权重，首次启动时加载 `$INITIAL_LOAD_DIR` 目录下的初始权重。回滚和修复期间不要删除checkpoint目录，也不要修改 `HCCL_ASYNC_ERROR_HANDLING=0`。
+
+```bash
+HA_ARGS=(--enable-high-availability --enable-hbmfault-repair)
+
+torchrun ${DISTRIBUTED_ARGS} --max_restarts 32767 \
+    your_train_entry.py \
+    "${HA_ARGS[@]}" \
+    --save "${CKPT_SAVE_DIR}" \
+    --save-interval "${SAVE_INTERVAL}" \
+    "${LOAD_ARGS[@]}"
+```
 
 #### MindCluster适配<a name="ZH-CN_TOPIC_0000002479386410"></a>
 
