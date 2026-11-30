@@ -106,7 +106,7 @@ spec:
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 
-# 可选，使用优雅容错、Pod级别重调度或进程级别重调度时必须配置以下命令
+# 可选，使用Pod级别重调度或进程级别重调度时必须配置以下命令
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 ```
 

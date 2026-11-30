@@ -194,8 +194,6 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 </th>
 <th class="cellrowborder" valign="top" width="20.349999999999998%" id="mcps1.2.5.1.3"><p id="p1163819316544"><a name="p1163819316544"></a><a name="p1163819316544"></a>重调度处理</p>
 </th>
-<th class="cellrowborder" valign="top" width="24.81%" id="mcps1.2.5.1.4"><p id="p171971327125410"><a name="p171971327125410"></a><a name="p171971327125410"></a>优雅容错处理</p>
-</th>
 </tr>
 </thead>
 <tbody><tr id="row961811511228"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="p7618125114229"><a name="p7618125114229"></a><a name="p7618125114229"></a>NotHandleFault</p>
@@ -203,8 +201,6 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 <td class="cellrowborder" valign="top" width="35.78%" headers="mcps1.2.5.1.2 "><p id="p1261835110227"><a name="p1261835110227"></a><a name="p1261835110227"></a>该类故障判定为无需处理，但该类故障仍可能对业务产生影响，如果遇到实际影响业务的故障，请按需调整为其他故障等级。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.349999999999998%" headers="mcps1.2.5.1.3 "><p id="p10638123115414"><a name="p10638123115414"></a><a name="p10638123115414"></a>暂不处理</p>
-</td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="p719714273546"><a name="p719714273546"></a><a name="p719714273546"></a>暂不处理</p>
 </td>
 </tr>
 <tr id="row116184515226"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="p5618751102216"><a name="p5618751102216"></a><a name="p5618751102216"></a>RestartRequest</p>
@@ -215,35 +211,25 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 <div class="note" id="note11901123612819"><a name="note11901123612819"></a><a name="note11901123612819"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="zh-cn_topic_0000002479386448_p1069261722310"><a name="zh-cn_topic_0000002479386448_p1069261722310"></a><a name="zh-cn_topic_0000002479386448_p1069261722310"></a>若推理任务订阅<span id="zh-cn_topic_0000002479386448_ph4356222144812"><a name="zh-cn_topic_0000002479386448_ph4356222144812"></a><a name="zh-cn_topic_0000002479386448_ph4356222144812"></a>了</span>故障信息，任务使用的推理卡上发生RestartRequest故障且故障持续时间未超过60秒，则不执行任务重调度；若故障持续时间超过60秒仍未恢复，则隔离芯片，进行任务重调度。</p>
 </div></div>
 </td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="p9145165785517"><a name="p9145165785517"></a><a name="p9145165785517"></a>推理场景重新执行推理请求，训练场景重新执行训练业务</p>
-</td>
 </tr>
 <tr id="row14618105116225"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p15618851132212"><a name="p15618851132212"></a><a name="p15618851132212"></a>RestartBusiness</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p3618851182216"><a name="p3618851182216"></a><a name="p3618851182216"></a>影响业务执行，需要重新执行业务。</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p1419712272549"><a name="p1419712272549"></a><a name="p1419712272549"></a>重新执行业务</p>
 </td>
 </tr>
 <tr id="row561825132214"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p66188511222"><a name="p66188511222"></a><a name="p66188511222"></a>FreeRestartNPU</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p661865162211"><a name="p661865162211"></a><a name="p661865162211"></a>影响业务执行，待芯片空闲时需复位芯片。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p178789204535"><a name="p178789204535"></a><a name="p178789204535"></a>等待芯片空闲后复位芯片</p>
-</td>
 </tr>
 <tr id="row14618125152210"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p17618155116227"><a name="p17618155116227"></a><a name="p17618155116227"></a>RestartNPU</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p108302057102114"><a name="p108302057102114"></a><a name="p108302057102114"></a>影响业务执行，需立即复位芯片。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p969972925312"><a name="p969972925312"></a><a name="p969972925312"></a>立即停止训练业务，复位芯片后重新执行业务</p>
-</td>
 </tr>
 <tr id="row1061895115227"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p961885142215"><a name="p961885142215"></a><a name="p961885142215"></a>SeparateNPU</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p18618151202216"><a name="p18618151202216"></a><a name="p18618151202216"></a>无法恢复，需要隔离芯片。</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p019742745411"><a name="p019742745411"></a><a name="p019742745411"></a>隔离芯片，进行任务重调度</p>
 </td>
 </tr>
 <tr id="row1930365771212"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002171521445_p16227299522"><a name="zh-cn_topic_0000002171521445_p16227299522"></a><a name="zh-cn_topic_0000002171521445_p16227299522"></a>PreSeparateNPU</p>
@@ -251,8 +237,6 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 <td class="cellrowborder" valign="top" width="35.78%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002171521445_p546081915499"><a name="zh-cn_topic_0000002171521445_p546081915499"></a><a name="zh-cn_topic_0000002171521445_p546081915499"></a>暂不影响业务，后续不再调度任务到该芯片。</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.349999999999998%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002171521445_p222102912521"><a name="zh-cn_topic_0000002171521445_p222102912521"></a><a name="zh-cn_topic_0000002171521445_p222102912521"></a>预隔离芯片</p>
-</td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002171521445_p12221329155217"><a name="zh-cn_topic_0000002171521445_p12221329155217"></a><a name="zh-cn_topic_0000002171521445_p12221329155217"></a>预隔离芯片</p>
 </td>
 </tr>
 <tr id="row89346317136"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002171521445_p835213245522"><a name="zh-cn_topic_0000002171521445_p835213245522"></a><a name="zh-cn_topic_0000002171521445_p835213245522"></a>SubHealthFault</p>
@@ -264,8 +248,6 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 <div class="note" id="zh-cn_topic_0000002171521445_note7936204710536"><a name="zh-cn_topic_0000002171521445_note7936204710536"></a><a name="zh-cn_topic_0000002171521445_note7936204710536"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="zh-cn_topic_0000002171521445_p15222114115810"><a name="zh-cn_topic_0000002171521445_p15222114115810"></a><a name="zh-cn_topic_0000002171521445_p15222114115810"></a>如果后续芯片出现其他级别故障，此时SubHealthFault</p>
 <p id="zh-cn_topic_0000002171521445_p109369476532"><a name="zh-cn_topic_0000002171521445_p109369476532"></a><a name="zh-cn_topic_0000002171521445_p109369476532"></a>处理策略不影响其他级别的故障处理。</p>
 </div></div>
-</td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002171521445_p8352172425218"><a name="zh-cn_topic_0000002171521445_p8352172425218"></a><a name="zh-cn_topic_0000002171521445_p8352172425218"></a>暂不处理</p>
 </td>
 </tr>
 </tbody>

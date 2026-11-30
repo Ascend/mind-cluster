@@ -246,7 +246,7 @@ LLM训练中，每次保存Checkpoint数据，加载数据重新迭代训练，�
 
 **组件功能<a name="section1112014512117"></a>**
 
-MindIO TFT包括临终Checkpoint保存、进程级在线恢复和优雅容错等功能，分别对应：
+MindIO TFT包括临终Checkpoint保存、进程级在线恢复和进程级重调度等功能，分别对应：
 
 - MindIO TTP主要是在大模型训练过程中发生故障后，校验中间状态数据的完整性和一致性，生成一次临终Checkpoint数据，恢复训练时能够通过该Checkpoint数据恢复，减少故障造成的训练迭代损失。
 - MindIO UCE主要针对大模型训练过程中片上内存的UCE故障检测，并完成在线修复，达到Step级重计算。
@@ -256,7 +256,7 @@ MindIO TFT包括临终Checkpoint保存、进程级在线恢复和优雅容错等
 
 **图 12** MindIO TFT<a name="fig117818118588"></a>
 
-![MindIO TFT组件上下游依赖架构图，展示临终Checkpoint保存、进程级在线恢复与优雅容错三项能力的协作关系](../../figures/scheduling/MindIO-TFT.png "MindIO-TFT")
+![MindIO TFT组件上下游依赖架构图，展示临终Checkpoint保存、进程级在线恢复能力的协作关系](../../figures/scheduling/MindIO-TFT.png "MindIO-TFT")
 <!-- end id3 -->
 
 <!-- npu="950,A3,910b,910,310p" id4 -->
