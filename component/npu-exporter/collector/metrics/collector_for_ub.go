@@ -18,6 +18,7 @@ package metrics
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -91,6 +92,11 @@ const (
 
 	ubDieIDLabel  = "udie"
 	ubPortIDLabel = "port"
+
+	decodedFailBlockNum = "decoded_fail_block_num"
+	// maxUbDieID and maxUbPortID are used to preallocate decoded fail block cache.
+	maxUbDieID  = 2
+	maxUbPortID = 9
 )
 
 var (
@@ -150,6 +156,8 @@ var (
 	coreMibTxbadpktsDesc   *prometheus.Desc
 	coreMibRxbadoctetsDesc *prometheus.Desc
 	coreMibTxbadoctetsDesc *prometheus.Desc
+	// decodedFailBlockNumDesc is the desc of decoded_fail_block_num on ub port
+	decodedFailBlockNumDesc *prometheus.Desc
 )
 
 func initUBCardLabel() {
@@ -180,6 +188,8 @@ func initBuildDesc() {
 		buildUbDesc(&coreMibTxbadpktsDesc, coreMibTxbadpkts, "uboe total number of tx bad packets on ub port")
 		buildUbDesc(&coreMibRxbadoctetsDesc, coreMibRxbadoctets, "uboe total number of bytes in rx bad packets on ub port")
 		buildUbDesc(&coreMibTxbadoctetsDesc, coreMibTxbadoctets, "uboe total number of bytes in tx bad packets on ub port")
+		// decoded fail block num, the raw value is hexadecimal and is reported as decimal
+		buildUbDesc(&decodedFailBlockNumDesc, decodedFailBlockNum, "number of decoded fail blocks on ub port")
 		initUbLegacyDesc()
 	})
 }
@@ -189,6 +199,15 @@ type ubCache struct {
 	timestamp time.Time
 	// extInfo the statistics about packets
 	ubInfo []*common.UBInfo
+	// decodedFailBlockNum caches the number of decoded fail blocks of each UB port.
+	decodedFailBlockNum []ubDecodedFailBlockNumInfo
+}
+
+// ubDecodedFailBlockNumInfo contains the UDie, port and decoded fail block number of one UB port.
+type ubDecodedFailBlockNumInfo struct {
+	Udie  int
+	Port  int
+	Value uint64
 }
 
 // UbCollector collect ub info
@@ -206,18 +225,16 @@ func (c *UbCollector) IsSupported(n *colcommon.NpuCollector) bool {
 	return isSupport
 }
 
-// IsParallel probes dcmi and measures latency. Returns true (parallel) if:
-// - dcmi is not supported (falls back to slow HCCN shell commands), or
-// - dcmi is supported but single call latency > 10ms (too slow for single goroutine).
+// IsParallel always runs UB collection in parallel, one goroutine per chip.
+// The decoded_fail_block_num collection invokes hccn_tool for every port, so
+// serial collection would slow down the whole UB metrics group.
+// probeUbDcmi still runs to cache DcmiSupported for CollectToCache.
 func (c *UbCollector) IsParallel(n *colcommon.NpuCollector) bool {
 	supported, elapsed := probeUbDcmi(n)
 	c.DcmiSupported = supported
-	parallel := !c.DcmiSupported || elapsed > colcommon.DcmiProbeLatencyThreshold
-	logger.Infof("[UbCollector] isParallel: %v, dcmi supported: %v, probe latency: %v",
-		parallel, c.DcmiSupported, elapsed)
-	// If dcmi is not supported, use HCCN (shell commands, even slower), need parallel.
-	// If dcmi is supported but slow, also need parallel.
-	return parallel
+	logger.Infof("[UbCollector] force parallel, dcmi supported: %v, probe latency: %v",
+		c.DcmiSupported, elapsed)
+	return true
 }
 
 // probeUbDcmi probes dcmi by calling GetPortPktStatsInfo on the first valid port.
@@ -260,6 +277,7 @@ func (c *UbCollector) Describe(ch chan<- *prometheus.Desc) {
 	initDesc(ch, crcErrorSumDesc)
 	// uboe
 	initUboeDesc(ch)
+	initDesc(ch, decodedFailBlockNumDesc)
 	addUbLegacyMetricsDesc(ch)
 }
 
@@ -269,9 +287,10 @@ func (c *UbCollector) CollectToCache(n *colcommon.NpuCollector, chipList []colco
 	for _, chip := range chipList {
 		ubInfo := collectUbInfo(chip.LogicID, n, useDcmi)
 		c.LocalCache.Store(chip.PhyId, ubCache{
-			chip:      chip,
-			timestamp: time.Now(),
-			ubInfo:    ubInfo,
+			chip:                chip,
+			timestamp:           time.Now(),
+			ubInfo:              ubInfo,
+			decodedFailBlockNum: collectDecodedFailBlockNum(chip.LogicID),
 		})
 	}
 	colcommon.UpdateCache[ubCache](n, colcommon.GetCacheKey(c), &c.LocalCache)
@@ -289,6 +308,7 @@ func (c *UbCollector) UpdatePrometheus(ch chan<- prometheus.Metric, n *colcommon
 
 func promUpdateUbInfo(ch chan<- prometheus.Metric, cache ubCache,
 	timestamp time.Time, cardLabel []string) {
+	promUpdateUbDecodedFailBlockNum(ch, cache.decodedFailBlockNum, timestamp, cardLabel)
 	ubInfo := cache.ubInfo
 	if ubInfo == nil {
 		return
@@ -329,6 +349,21 @@ func (c *UbCollector) UpdateTelegraf(ch chan<- colcommon.TelegrafMetric, n *colc
 		metric := colcommon.NewDeviceMetric(cache.chip.PhyId)
 		telegrafUpdateUbInfo(cache, metric.Fields)
 		ch <- metric
+		for _, decodedMetric := range telegrafUbDecodedMetrics(cache) {
+			ch <- decodedMetric
+		}
+	}
+}
+
+func promUpdateUbDecodedFailBlockNum(ch chan<- prometheus.Metric, infos []ubDecodedFailBlockNumInfo,
+	timestamp time.Time, cardLabel []string) {
+	for _, info := range infos {
+		extendedLabel := append(append([]string{}, cardLabel...), strconv.Itoa(info.Udie), strconv.Itoa(info.Port))
+		// Do not use doUpdateMetric here: it treats math.MaxInt32 as a collection failure and
+		// rewrites it to -1, while 0x7fffffff is a valid value of decoded_fail_block_num.
+		ch <- prometheus.NewMetricWithTimestamp(timestamp,
+			prometheus.MustNewConstMetric(decodedFailBlockNumDesc, prometheus.GaugeValue,
+				float64(info.Value), extendedLabel...))
 	}
 }
 
@@ -419,6 +454,20 @@ func telegrafUpdateUbInfo(cache ubCache, fieldMap map[string]interface{}) {
 			telegrafUpdateUbUboe(fieldMap, ubInfo, i, extInfo)
 		}
 	}
+}
+
+func telegrafUbDecodedMetrics(cache ubCache) []colcommon.TelegrafMetric {
+	metrics := make([]colcommon.TelegrafMetric, 0, len(cache.decodedFailBlockNum))
+	for _, info := range cache.decodedFailBlockNum {
+		metric := colcommon.NewDeviceMetric(cache.chip.PhyId)
+		metric.ExtraLabels = map[string]string{
+			ubDieIDLabel:  strconv.Itoa(info.Udie),
+			ubPortIDLabel: strconv.Itoa(info.Port),
+		}
+		doUpdateTelegraf(metric.Fields, decodedFailBlockNumDesc, info.Value, "")
+		metrics = append(metrics, metric)
+	}
+	return metrics
 }
 
 func telegrafUpdateUbRx(fieldMap map[string]interface{}, ubInfo []*common.UBInfo, i int, extInfo string) {
@@ -596,6 +645,56 @@ func collectUbInfo(logicID int32, n *colcommon.NpuCollector, useDcmi bool) []*co
 		}
 	}
 	return newUbInfos
+}
+
+func collectDecodedFailBlockNum(logicID int32) []ubDecodedFailBlockNumInfo {
+	portMap := colcommon.NpuDevPortInfos.GetPortMap(logicID)
+	infos := make([]ubDecodedFailBlockNumInfo, 0, maxUbDieID*maxUbPortID)
+	for udie, ports := range portMap {
+		for _, port := range ports {
+			if value, ok := getDecodedFailBlockNum(logicID, udie, port.PortID); ok {
+				infos = append(infos, ubDecodedFailBlockNumInfo{Udie: udie, Port: port.PortID, Value: value})
+			}
+		}
+	}
+	return infos
+}
+
+func getDecodedFailBlockNum(logicID int32, udie, port int) (uint64, bool) {
+	rawValue, err := getDecodedFailBlockNumRaw(logicID, udie, port)
+	if err != nil {
+		logErrMetricsWithLimit(decodedFailBlockNumDomain(udie, port), logicID,
+			fmt.Errorf("uDie(%d),port(%d),get %s failed: %w", udie, port, decodedFailBlockNum, err))
+		return 0, false
+	}
+	hwlog.ResetErrCnt(decodedFailBlockNumDomain(udie, port), logicID)
+
+	hexValue := strings.TrimSpace(rawValue)
+	hexValue = strings.TrimPrefix(hexValue, "0x")
+	hexValue = strings.TrimPrefix(hexValue, "0X")
+	value, err := strconv.ParseUint(hexValue, hexBase, colcommon.BitSize)
+	if err != nil {
+		logger.Debugf("logicID(%d),uDie(%d),port(%d),parse %s value %q failed: %v",
+			logicID, udie, port, decodedFailBlockNum, rawValue, err)
+		return 0, false
+	}
+	return value, true
+}
+
+func getDecodedFailBlockNumRaw(logicID int32, udie, port int) (string, error) {
+	portInfo, err := hccn.GetUBPortInfo(logicID, int32(udie), int32(port))
+	if err != nil {
+		return "", err
+	}
+	rawValue, ok := portInfo[decodedFailBlockNum]
+	if !ok {
+		return "", fmt.Errorf("field %s not found", decodedFailBlockNum)
+	}
+	return rawValue, nil
+}
+
+func decodedFailBlockNumDomain(udie, port int) string {
+	return fmt.Sprintf("%s-%d-%d", decodedFailBlockNum, udie, port)
 }
 
 func getUBStatInfo(logicID int32, uDieID, portID int) *common.UBInfo {
