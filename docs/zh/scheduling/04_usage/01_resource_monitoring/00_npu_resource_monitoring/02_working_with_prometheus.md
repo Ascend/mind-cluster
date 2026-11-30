@@ -63,7 +63,7 @@
 
     回显如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     clusterrole.rbac.authorization.k8s.io/prometheus created
     serviceaccount/prometheus created
     clusterrolebinding.rbac.authorization.k8s.io/prometheus created
@@ -80,7 +80,7 @@
 
     回显示例如下，出现Running状态表示Prometheus启动成功。
 
-    ```ColdFusion
+    ```output
     kube-system      prometheus-58c69548b4-rhxsc                1/1     Running            0          6d14h
     ```
 
@@ -93,7 +93,7 @@
     3. 选择NPU的相关标签，查看对应数据信息，如下图为查询集群内NPU卡在过去15分钟的功率信息。
 
         **图 1** 查询集群内NPU卡功率信息<a name="fig-npu-power-query"></a>
-        ![](../../../../figures/scheduling/Prometheus-示例01.png "查询集群内NPU卡功率信息")
+        ![Prometheus查询页面选择NPU相关标签后，表格展示集群内NPU卡过去15分钟的功率数据](../../../../figures/scheduling/Prometheus-示例01.png "查询集群内NPU卡功率信息")
 
 ## 通过Prometheus Operator对接Prometheus<a name="section1031014512341"></a>
 
@@ -116,7 +116,7 @@
 
         回显示例如下，表示Prometheus Operator安装成功。
 
-        ```ColdFusion
+        ```output
         namespace/monitoring created
         ...
         deployment.apps/prometheus-operator created
@@ -132,7 +132,7 @@
 
         回显示例如下，出现**Running**表示Prometheus Operator启动成功。
 
-        ```ColdFusion
+        ```output
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          58s   192.168.xx.xx   node133   <none>           <none>
         ```
 
@@ -147,7 +147,7 @@
 
         回显如下，表示安装成功。
 
-        ```ColdFusion
+        ```output
         service/prometheus created
         prometheus.monitoring.coreos.com/prometheus created
         serviceaccount/prometheus-service-account created
@@ -163,7 +163,7 @@
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         kube-system    prometheus-prometheus-0                    2/2     Running   1          3m47s   192.168.xx.xx   node133   <none>           <none>
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          5m52s   192.168.xx.xx   node133   <none>           <none>
         ```
@@ -238,7 +238,7 @@
 
         回显示例如下，表示NPU Exporter对接Prometheus Operator成功。
 
-        ```ColdFusion
+        ```output
         npu-exporter   npu-exporter          ClusterIP   10.98.xx.xx     <none>        8082/TCP                       31s
         ```
 
@@ -250,7 +250,7 @@
 
         回显示例如下，表示Prometheus Operator对接Prometheus成功。
 
-        ```ColdFusion
+        ```output
         kube-system   npu-exporter   55s
         ```
 
@@ -263,4 +263,4 @@
     3. 选择NPU的相关标签，查看对应数据信息，如下图为查询集群内NPU卡在过去15分钟的温度信息。
 
         **图 2** 查询集群内NPU卡温度信息<a name="fig-npu-temperature-query"></a>
-        ![](../../../../figures/scheduling/Prometheus-示例02.png "查询集群内NPU卡温度信息")
+        ![Prometheus查询页面选择NPU相关标签后，表格展示集群内NPU卡过去15分钟的温度数据](../../../../figures/scheduling/Prometheus-示例02.png "查询集群内NPU卡温度信息")

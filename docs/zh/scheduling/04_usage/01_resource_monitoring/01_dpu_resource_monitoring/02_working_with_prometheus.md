@@ -64,7 +64,7 @@
 
     回显如下，表示安装成功。
 
-    ```ColdFusion
+    ```output
     clusterrole.rbac.authorization.k8s.io/prometheus created
     serviceaccount/prometheus created
     clusterrolebinding.rbac.authorization.k8s.io/prometheus created
@@ -81,7 +81,7 @@
 
     回显示例如下，出现**Running**状态表示Prometheus启动成功。
 
-    ```ColdFusion
+    ```output
     kube-system      prometheus-58c69548b4-rhxsc                1/1     Running            0          6d14h
     ```
 
@@ -114,7 +114,7 @@
 
         回显示例如下，表示Prometheus Operator安装成功。
 
-        ```ColdFusion
+        ```output
         namespace/monitoring created
         ...
         deployment.apps/prometheus-operator created
@@ -130,7 +130,7 @@
 
         回显示例如下，出现**Running**表示Prometheus Operator启动成功。
 
-        ```ColdFusion
+        ```output
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          58s   192.168.xx.xx   node133   <none>           <none>
         ```
 
@@ -146,7 +146,7 @@
 
         回显如下，表示安装成功。
 
-        ```ColdFusion
+        ```output
         service/prometheus created
         prometheus.monitoring.coreos.com/prometheus created
         serviceaccount/prometheus-service-account created
@@ -162,7 +162,7 @@
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         kube-system    prometheus-prometheus-0                    2/2     Running   1          3m47s   192.168.xx.xx   node133   <none>           <none>
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          5m52s   192.168.xx.xx   node133   <none>           <none>
         ```
@@ -245,7 +245,7 @@
 
         回显示例如下，表示DPU Exporter对接Prometheus Operator成功。
 
-        ```ColdFusion
+        ```output
         dpu-exporter   dpu-exporter          ClusterIP   10.98.xx.xx     <none>        8083/TCP                       31s
         ```
 
@@ -257,7 +257,7 @@
 
         回显示例如下，表示Prometheus Operator对接Prometheus成功。
 
-        ```ColdFusion
+        ```output
         kube-system   dpu-exporter   55s
         ```
 

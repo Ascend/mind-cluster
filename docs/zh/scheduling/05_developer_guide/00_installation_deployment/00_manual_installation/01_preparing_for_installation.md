@@ -1,5 +1,7 @@
 # 安装前准备<a name="ZH-CN_TOPIC_0000002479386432"></a>
 
+本章节介绍集群调度组件的安装前准备工作，包括创建用户、创建日志目录、创建节点标签、创建命名空间和准备镜像等。
+
 ## 创建用户<a name="ZH-CN_TOPIC_0000002511346353"></a>
 
 为了减少手工操作，宿主机上可不新创建用户，只需要保证没有其他用户占用UID为9000的情况即可。启动用户为hwMindX的组件（可查阅[表1](#table125971501113)），提供以下两种方式，用户可以根据实际情况选择。
@@ -288,7 +290,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     NAME       STATUS   ROLES           AGE   VERSION
     ubuntu     Ready    worker          23h   v1.17.3
     ```
@@ -307,7 +309,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
     回显示例如下，表示操作成功。
 
-    ```ColdFusion
+    ```output
     node/ubuntu labeled
     ```
 
@@ -365,7 +367,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 >
 >- Agent Core和Node Collector共用同一个镜像ascend-clusterops-agent，镜像内同时包含两个组件，通过SERVICE环境变量区分启动角色。
 >- 拉取或者制作镜像完成后，请及时进行安全加固，如修复基础镜像的漏洞、安装第三方依赖导致的漏洞等。
->- 在K8s所使用的容器运行时中导入镜像。如K8s  1.24以上版本默认使用Containerd作为容器运行时，拉取或者制作完镜像后需要将镜像导入到Containerd中。
+>- 在K8s所使用的容器运行时中导入镜像。如K8s 1.24以上版本默认使用Containerd作为容器运行时，拉取或者制作完镜像后需要将镜像导入到Containerd中。
 >- NPU Exporter和Ascend Device Plugin的运行用户为root，在对应的Dockerfile中配置了LD\_LIBRARY\_PATH环境变量，其中的值包含了驱动库的相关路径。组件运行时会使用到其中的文件，建议驱动安装时指定的运行用户为root，避免用户不一致带来的提权风险。
 >- 启动用户为hwMindX的组件，若在[创建用户](#ZH-CN_TOPIC_0000002511346353)时使用了自定义用户或已有用户，需在制作镜像前修改对应组件Dockerfile中`useradd`命令的UID，使其与宿主机上的用户UID一致。
 >- 针对Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点，需要在容器内调用驱动DCMI接口的场景，在构建镜像时，需参考[容器基础镜像集成UMDK安装指导](../../../07_references/02_common_operations.md#容器基础镜像集成umdk安装指导)，安装UMDK软件包。
@@ -375,8 +377,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 1. 在[获取软件包](./00_obtaining_software_packages.md)章节，获取需要安装的集群调度组件软件包。
 2. 将软件包解压后，上传到制作镜像服务器的任意目录。以Ascend Operator为例，放到“/home/ascend-operator”目录，目录结构如下。
 
-    ```shell
-    root@node:/home/ascend-operator# ll
+    ```text
     total 41388
     drwxr-xr-x 2 root root     4096 Aug 26 20:20 ./
     drwxr-xr-x 6 root root     4096 Aug 26 20:20 ../
@@ -396,25 +397,25 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
     - 如果需要以Ubuntu镜像为基础镜像进行构建，则需要检查Ubuntu镜像是否存在。执行**docker images | grep ubuntu**命令检查Ubuntu镜像，ARM架构和x86\_64架构镜像大小有差异。
 
-        ```ColdFusion
+        ```output
         ubuntu              22.04               6526a1858e5d        2 years ago         64.2MB
         ```
 
     - 如果需要以openEuler镜像为基础镜像进行构建，则需要检查openEuler镜像是否存在。执行**docker images | grep openeuler**命令检查openEuler镜像，ARM架构和x86\_64架构镜像大小有差异。
 
-       ```ColdFusion
+       ```output
        openeuler/openeuler              24.03-lts               2fc1d956e7ed        2 years ago         205MB
        ```
 
     - 如果需要安装Volcano，则需要检查alpine镜像是否存在。执行**docker images | grep alpine**命令检查，回显示例如下，ARM架构和x86\_64架构镜像大小有差异。
 
-        ```ColdFusion
+        ```output
         alpine            latest              a24bb4013296        2 years ago         5.57MB
         ```
 
     - 如果需要安装Agent Core和Node Collector，则需要检查Python镜像是否存在。Agent Core和Node Collector共用同一个镜像ascend-clusterops-agent，该镜像以python:3.13-slim为基础镜像构建。执行 **docker images | grep python** 命令检查Python镜像是否存在。
 
-        ```ColdFusion
+        ```output
         python            3.13-slim           1f9d5b4f2b5a        2 years ago         123MB
         ```
 
@@ -592,7 +593,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
     以Ascend Operator组件的镜像制作为例，执行<b>docker build --no-cache -t ascend-operator:v\{version\} .</b>命令进行制作，回显示例如下。**注意不要遗漏命令结尾的**“.”。
 
-    ```ColdFusion
+    ```output
     DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
                 Install the buildx component to build images with BuildKit:
                 https://docs.docker.com/go/buildx/
@@ -767,7 +768,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.2.0-openeuler24.03 ascend-k8sdeviceplugin:v26.2.0
 
-        # 根据实际使用的Volcano版本，将{version}替换为对应版本号（如v1.7.0、v1.9.0、v1.12.0）
+        # 根据实际使用的Volcano版本，将{version}替换为对应版本号（如v1.9.0、v1.12.0、v1.15.0）
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.2.0-openeuler24.03 volcanosh/vc-controller-manager:{version}-v26.2.0
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-scheduler:{version}-v26.2.0-openeuler24.03 volcanosh/vc-scheduler:{version}-v26.2.0
 
@@ -788,7 +789,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.2.0-openeuler24.03
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.2.0-openeuler24.03
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.2.0-openeuler24.03
-        # 根据实际使用的Volcano版本，将{version}替换为对应版本号（如v1.7.0、v1.9.0、v1.12.0）
+        # 根据实际使用的Volcano版本，将{version}替换为对应版本号（如v1.9.0、v1.12.0、v1.15.0）
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.2.0-openeuler24.03
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-scheduler:{version}-v26.2.0-openeuler24.03
 

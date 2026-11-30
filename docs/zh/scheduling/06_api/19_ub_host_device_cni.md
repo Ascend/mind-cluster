@@ -13,7 +13,7 @@ NAD的通用字段配置字段的含义请参见上游官方文档：Multus CNI�
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | spec.config.type | string | CNI插件类型，固定为`ub-host-device`，Multus以此在CNI二进制目录中查找插件。 |
-| spec.config.ubMode | bool | 是否开启UB设备挂载逻辑。开启后只走UB路径，不做PCI归类及DPDK检测。默认值false。 |
+| spec.config.ubMode | bool | 是否开启UB设备挂载逻辑。开启后只走UB路径，不做PCI归类及DPDK检测。默认值为false。 |
 | spec.config.inheritHostIP | bool | 网卡移入Pod时是否继承宿主机IP及用户态路由，未开启时需配置ipam。不会迁移宿主机的策略路由规则，容器内需单独配置。 |
 
 ## UB设备分配来源<a name="ZH-CN_TOPIC_ub_device_source"></a>
@@ -86,7 +86,7 @@ UB Host Device CNI会按Multus传入的接口名重命名网卡，此处须通�
 
    回显示例如下，出现**Running**表示Pod创建成功：
 
-   ```ColdFusion
+   ```output
    NAME      READY   STATUS    RESTARTS   AGE   IP            NODE
    testpod1  1/1     Running   0          10s   10.244.102.*   localhost.localdomain
    ```

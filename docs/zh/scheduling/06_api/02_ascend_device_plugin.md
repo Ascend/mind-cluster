@@ -6,7 +6,7 @@
 
 Ascend Device Plugin上报的NPU芯片信息如[表1](#table13817185391117)所示。
 
-**表 1**  DeviceInfoCfg
+**表 1** DeviceInfoCfg
 
 <a name="table13817185391117"></a>
 
@@ -14,7 +14,7 @@ Ascend Device Plugin上报的NPU芯片信息如[表1](#table13817185391117)所�
 |--|--|--|
 |huawei.com/Ascend910|标记当前节点可用的芯片名称信息，存在多个时用英文逗号拼接。|<ul><li>该字段正在日落，后续版本该字段不再呈现。默认情况下，节点的可用芯片由Volcano维护，该字段不生效。如果需要生效，可以修改Volcano的配置参数“self-maintain-available-card”值为false。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu作为参数名称。</li></ul>|
 |huawei.com/Ascend910-NetworkUnhealthy|标记当前节点网络不健康的芯片名称信息，存在多个时用英文逗号拼接。|<term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-NetworkUnhealthy作为参数名称。|
-|huawei.com/Ascend910-Unhealthy|标记当前芯片不健康的芯片名称信息，存在多个时用英文逗号拼接。|<term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Unhealthy作为参数名称。|
+|huawei.com/Ascend910-Unhealthy|标记当前节点不健康的芯片名称信息，存在多个时用英文逗号拼接。|<term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Unhealthy作为参数名称。|
 |huawei.com/Ascend910-Recovering|标记当前节点正在进行恢复的芯片，存在多个时用英文逗号拼接。|<term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Recovering作为参数名称。|
 |huawei.com/Ascend910-Fault|记录芯片具体的故障信息。|<ul><li>数组对象，对象包含fault_type、npu_name、large_model_fault_level、fault_level、fault_handling、fault_code和fault_time_and_level_map这7个字段。</li><li><term>Ascend 950PR&950DT系列产品</term>使用huawei.com/npu-Fault作为参数名称。</li></ul>|
 |-fault_type|故障类型。|<ul><li>CardUnhealthy：芯片故障</li><li>CardNetworkUnhealthy：芯片网络故障</li><li>NodeUnhealthy：节点故障</li></ul>|
@@ -28,7 +28,7 @@ Ascend Device Plugin上报的NPU芯片信息如[表1](#table13817185391117)所�
 
 Ascend Device Plugin上报的灵衢总线设备故障信息如[表2](#table13455135662318)所示。
 
-**表 2**  SwitchInfoCfg参数说明
+**表 2** SwitchInfoCfg参数说明
 
 <a name="table13455135662318"></a>
 
@@ -52,7 +52,7 @@ Ascend Device Plugin上报的灵衢总线设备故障信息如[表2](#table13455
 
 Ascend Device Plugin的ConfigMap上报的人工干预的故障级别芯片信息如[表3](#table9710232)所示。
 
-**表 3**  ManuallySeparateNPU说明
+**表 3** ManuallySeparateNPU说明
 
 <a name="table9710232"></a>
 
@@ -62,7 +62,7 @@ Ascend Device Plugin的ConfigMap上报的人工干预的故障级别芯片信息
 
 Ascend Device Plugin的ConfigMap上报的故障策略升级原因如[表4](#table9710233)所示。
 
-**表 4**  UpgradeFaultReason说明
+**表 4** UpgradeFaultReason说明
 
 <a name="table9710233"></a>
 
@@ -76,12 +76,12 @@ Ascend Device Plugin的ConfigMap上报的故障策略升级原因如[表4](#tabl
 
 >[!NOTE]
 >
->- 当Ascend Device Plugin从26.0.0之前版本升级到26.0.0及之后版本时，若Ascend Device Plugin的ConfigMap中已有的芯片故障升级到ManuallySeparateNPU，则会为该芯片隔离自动填充原因。其中-fault_code值为AutofillFaultCode，-upgrade_type为FaultAutofill。
+>- 当Ascend Device Plugin从26.0.0之前版本升级到26.0.0及之后版本时，若Ascend Device Plugin的ConfigMap中已有的芯片故障升级到ManuallySeparateNPU，则会为该芯片隔离自动填充原因，其中-fault_code值为AutofillFaultCode，-upgrade_type为FaultAutofill。
 >- 故障升级原因会随着故障降级而删除，同时删除事件会记录到K8s的kube-system命名空间下的event事件中。
 
 Ascend Device Plugin的ConfigMap中的描述信息如[表5](#table97108314503)所示。
 
-**表 5**  Description说明
+**表 5** Description说明
 
 <a name="table97108314503"></a>
 
@@ -94,7 +94,7 @@ Ascend Device Plugin上报的NPU设备故障信息如[表6](#table68216761214)�
 >[!NOTE]
 >下表仅展示与MindCluster业务相关的字段说明，更多字段的详细说明请参见[Event core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.28/#event-v1-core)。
 
-**表 6**  NPU设备故障信息
+**表 6** NPU设备故障信息
 
 <a name="table68216761214"></a>
 
@@ -115,7 +115,7 @@ Ascend Device Plugin上报的NPU设备故障信息如[表6](#table68216761214)�
 
 deviceNameCustomization.json支持自定义设备名称。编译Ascend Device Plugin镜像时，将该文件放在二进制包的同级目录下，即可将Ascend Device Plugin对外展示的资源类型、资源名称修改为自定义的名称。<term>Ascend 950PR&950DT系列产品</term>目前不支持该功能。
 
-**表 7**  deviceNameCustomization.json支持自定义设备名称
+**表 7** deviceNameCustomization.json支持自定义设备名称
 
 <a name="table76189511522121"></a>
 
@@ -131,7 +131,7 @@ deviceNameCustomization.json支持自定义设备名称。编译Ascend Device Pl
 
 **fault-config-<任务名称\><a name="section1786481083812"></a>**
 
-**表 1**  fault-config-任务名称
+**表 1** fault-config-任务名称
 
 <a name="table6821676121423"></a>
 
@@ -144,7 +144,7 @@ deviceNameCustomization.json支持自定义设备名称。编译Ascend Device Pl
 
 存储当前任务的各类打点类型的开关状态，由Ascend Device Plugin挂载到计算节点存储，训练容器挂载该文件后，由TaskD读取后对各类打点数据进行开关。
 
-**表 2**  data-trace-<任务名称\> ConfigMap字段说明
+**表 2** data-trace-<任务名称\> ConfigMap字段说明
 
 <a name="table97521457610"></a>
 
@@ -168,7 +168,7 @@ deviceNameCustomization.json支持自定义设备名称。编译Ascend Device Pl
 
 存储任务的迭代时延和分组信息的保存路径和启停开关，启动任务时用户可通过CCAE管理平台配置ConfigMap参数进行任务是否劣化的判定。
 
-**表 3**  steptime-dtpgroup ConfigMap字段说明
+**表 3** steptime-dtpgroup ConfigMap字段说明
 
 <a name="table3610611144615"></a>
 
@@ -185,7 +185,7 @@ deviceNameCustomization.json支持自定义设备名称。编译Ascend Device Pl
 
 Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对设备及业务的影响将故障划分为以下几种级别，详细说明请参见[表1](#table7618951152212)。
 
-**表 1**  故障级别及处理说明
+**表 1** 故障级别及处理说明
 
 <a name="table7618951152212"></a>
 <table><thead align="left"><tr id="row461812518228"><th class="cellrowborder" valign="top" width="19.06%" id="mcps1.2.5.1.1"><p id="p12618851162220"><a name="p12618851162220"></a><a name="p12618851162220"></a>故障处理策略</p>
@@ -275,7 +275,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
 用户不手动修改faultCustomization.json文件时，Ascend Device Plugin按照faultCustomization.json的默认配置（默认值）进行故障处理。
 
-**表 2**  faultCustomization.json文件参数说明
+**表 2** faultCustomization.json文件参数说明
 
 <a name="table1519814413572"></a>
 
@@ -285,7 +285,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 |-|EventId|故障码ID。<p>每个故障码（EventId）只允许配置一个FaultFrequency参数，如果配置了多个，则只有第一条正确的会生效。</p>|
 |-|TimeWindow|时间窗口，即统计当前时间减去TimeWindow的时间至当前时间，这段时间范围内的故障次数，单位为秒，取值范围为60~864000。|
 |-|Times|同一个故障出现的次数上限，取值范围为1~100。如果在时间窗口内该故障出现次数大于或等于该值，则按照FaultHandling中定义的策略处理和上报。|
-|-|FaultHandling|<p>同一个故障出现的次数达到上限后故障的处理策略，支持配置不同级别的故障处理策略。若配置了ReleaseTimeWindow，则可达到条件后自动释放。若要支持手动解除故障，请配置处理策略为ManuallySeparateNPU。</p><ul><li>PreSeparateNPU：该故障处理模式为预隔离芯片，根据训练任务实际运行情况判断是否重调度。</li><li>ManuallySeparateNPU：<ul><li>出现该策略时，将直接上报K8s该芯片不健康并将芯片名字写入device-info-cm。</li><li>芯片名称只要保存于该字段中，即使故障恢复也仍然隔离芯片，直到运维人员手动在该字段中删除芯片名称，或者恢复时长超过ReleaseTimeWindow。</li><li>该字段只允许Ascend Device Plugin新增或修改，维护人员只能删除该字段中的芯片名称。</li><li>faultCode.json暂不支持该策略。</li></ul></li></ul> |
+|-|FaultHandling|<p>同一个故障出现的次数达到上限后故障的处理策略，支持配置不同级别的故障处理策略。若配置了ReleaseTimeWindow，则可在达到条件后自动释放。若要支持手动解除故障，请配置处理策略为ManuallySeparateNPU。</p><ul><li>PreSeparateNPU：该故障处理模式为预隔离芯片，根据训练任务实际运行情况判断是否重调度。</li><li>ManuallySeparateNPU：<ul><li>出现该策略时，将直接上报K8s该芯片不健康并将芯片名字写入device-info-cm。</li><li>芯片名称只要保存于该字段中，即使故障恢复也仍然隔离芯片，直到运维人员手动在该字段中删除芯片名称，或者恢复时长超过ReleaseTimeWindow。</li><li>该字段只允许Ascend Device Plugin新增或修改，维护人员只能删除该字段中的芯片名称。</li><li>faultCode.json暂不支持该策略。</li></ul></li></ul> |
 |-|ReleaseTimeWindow| 若故障已经恢复，并持续超过ReleaseTimeWindow的时间窗没有再发生该故障，则解除已升级的故障处理策略。该参数的取值范围为60~uint32最大值，单位为秒。若不配置该参数，则表示策略升级后不降级。由于ManuallySeparateNPU支持手动解除，所以除了ManuallySeparateNPU，其余处理策略必须配置该参数，防止故障恢复后设备永远无法使用。|
 |-|EscalationMode|故障升级模式，控制故障频率计数与故障超时策略是否联动生效，取值为combined或independent，可选参数。<ul><li>combined：频率计数依赖时长超时触发。时长超时计一次故障发生，时长恢复计一次故障恢复。</li><li>independent：频率计数独立于时长超时。每次故障发生直接计频率发生，每次故障恢复直接计频率恢复，时长超时只触发时长升级。</li><li>不配置该参数时自动推导：该故障码在FaultDuration中有配置则为combined，否则为independent。</li><li>配置为combined但该故障码在FaultDuration中无配置时，自动降级为independent。</li></ul>|
 |FaultDuration|-|自定义故障超时策略，当某一故障持续时间达到配置上限时，该故障会按照指定的故障处理策略进行处理。<ul><li>FaultDuration及其子参数取值范围不正确，则忽略该条配置。</li><li>FaultDuration及其子参数数据格式不正确，则会使用默认配置。</li></ul>|
@@ -296,7 +296,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
 >[!NOTE]
 >
->- 如果一个故障码同时配置了故障频率（FaultFrequency）和故障超时策略（FaultDuration），该故障码在TimeWindow时间窗口中超时次数达到任务支持的最大次数，则采用以下三者中最严重的等级进行处理。这三者分别为：故障本身的故障处理策略、FaultFrequency和FaultDuration中配置的故障处理策略。
+>- 如果一个故障码同时配置了故障频率（FaultFrequency）和故障超时策略（FaultDuration），该故障码在TimeWindow时间窗口中超时次数达到任务支持的最大次数，则采用以下三者中最严重的等级进行处理，这三者分别为：故障本身的故障处理策略、FaultFrequency和FaultDuration中配置的故障处理策略。
 >- 如果一个故障码同时配置了故障频率和故障超时策略，默认故障升级模式（combined）下，只有当故障超时后，故障才算发生，频次才会增加一次。故障恢复超过RecoverTimeout才算恢复，恢复后再次故障超时才能累积下一次计数。若在FaultFrequency中配置EscalationMode为independent，则每次故障发生直接计频次，时长超时不再增加频次，仅触发时长升级。
 >- 故障ID为81078603的网络故障只支持配置为NotHandleFault、PreSeparateNPU或SeparateNPU三种故障处理策略，若配置为其他策略则使用默认配置NotHandleFault。
 >- 当Ascend Device Plugin从26.0.0之前版本升级到26.0.0及之后版本时，若Ascend Device Plugin的ConfigMap中已经包含了ManuallySeparateNPU键值，则其降级的时间窗为faultCustomization.json中最大的ReleaseTimeWindow值，若没有任何故障码配置ReleaseTimeWindow，则ConfigMap已有的ManuallySeparateNPU不降级。
@@ -308,7 +308,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
 Ascend Device Plugin从驱动获取到故障码后，将根据故障码对设备及业务的影响将故障划分为以下五种级别并进行相应的重调度处理，详细说明请参见[表1](#table212253274720)。
 
-**表 1**  故障级别及处理说明
+**表 1** 故障级别及处理说明
 
 <a name="table212253274720"></a>
 
@@ -324,22 +324,22 @@ Ascend Device Plugin从驱动获取到故障码后，将根据故障码对设备
 
 Ascend Device Plugin启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。
 
-**表 2**  健康探针接口
+**表 1** 健康探针接口
 
 | 项目 | 说明 |
 |------|------|
 | 路径 | `/` |
 | 方法 | GET |
 | 默认端口 | 11251 |
-| 协议 | HTTP（正确配置--tls-cert-file和--tls-private-key-file参数时为HTTPS） |
+| 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
-**表 3**  响应说明
+**表 2** 响应说明
 
 | 状态码 | 触发条件 | 说明 |
 |--------|---------|------|
 | 200 OK | 组件正常运行 | 响应体为 `ok` |
 | 404 Not Found | 请求路径非 `/` | 探针只响应根路径 |
-| 405 Method Not Allowed | 请求方法非 GET | K8s livenessProbe默认使用GET，正常不会触发 |
+| 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET，正常不会触发 |
 | 503 Service Unavailable | 注册了自定义健康检查回调且检查失败 | 响应体包含具体错误信息 |
 
 **K8s livenessProbe配置示例：**

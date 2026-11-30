@@ -1,5 +1,7 @@
 # 安装部署
 
+本章节介绍MindIO ACP的安装部署，包括安装前准备、在计算节点安装MindIO ACP SDK及卸载的操作步骤等。
+
 ## 安装前必读
 
 ### 免责声明
@@ -18,9 +20,9 @@
 
 ### 组网规划
 
-**图 1**  部署逻辑示意图
+**图 1** 部署逻辑示意图
 
-![](../../../figures/scheduling/部署逻辑示意图acp.png "部署逻辑示意图")
+![深度学习平台部署逻辑示意图，展示管理节点、计算节点与存储节点之间的业务面、存储面、参数面连接关系](../../../figures/scheduling/部署逻辑示意图acp.png "部署逻辑示意图")
 
 深度学习平台与训练任务相关的节点有计算节点和存储节点。各类节点主要功能如下：
 
@@ -33,7 +35,7 @@
 - 存储面：用于访问存储节点。管理节点和计算节点连接到存储节点。
 - 参数面：用于分布式训练时，训练节点之间的参数交换和连接。
 
-> [!NOTE]说明
+> [!NOTE]
 >
 > - 逻辑部署示意图展示了深度学习平台的完整架构，MindIO ACP作为计算节点上部署的一个组件，不涉及管理节点和存储节点的安装部署。
 > - MindIO ACP是单节点内存缓存系统，训练Checkpoint数据通过共享内存方式访问MindIO ACP，不涉及网络平面划分。
@@ -103,12 +105,12 @@
 
 1. 以安装用户 *{MindIO-install-user}* 登录安装节点。
 
-    >[!NOTE]说明
-    >安装用户设置的口令需符合口令复杂度要求（请参见[口令复杂度要求](./07_appendixes.md#口令复杂度要求)）。密码有效期为90天，用户可以在 `/etc/login.defs` 文件中修改有效期的天数，或者通过 **chage** 命令来设置用户的有效期，详情请参见[设置用户有效期](./07_appendixes.md#设置用户有效期)。
+    > [!NOTE]
+    > 安装用户设置的口令需符合口令复杂度要求（请参见[口令复杂度要求](./07_appendixes.md#口令复杂度要求)）。密码有效期为90天，用户可以在 `/etc/login.defs` 文件中修改有效期的天数，或者通过 **chage** 命令来设置用户的有效期，详情请参见[设置用户有效期](./07_appendixes.md#设置用户有效期)。
 
-2. 将内存缓存系统软件包上传至设备中安装用户有读写权限的路径下。
+2. 将内存缓存系统软件包上传至设备上安装用户有读写权限的路径下。
 
-    > [!NOTE]说明
+    > [!NOTE]
     > - 内存缓存系统软件包以获取的实际包名为准。
     > - 如果Python环境是共享目录，则在任一计算节点上传即可，否则所有计算节点都需要上传安装包。
 
@@ -133,7 +135,7 @@
 
     - 首次安装MindIO ACP SDK回显如下，表示安装成功。
 
-        ```bash
+        ```output
         Processing ./mindio_acp-{mindio_acp_version}-py3-none-linux_{arch}.whl
         Installing collected packages: mindio_acp
         Successfully installed mindio_acp-{version}
@@ -141,7 +143,7 @@
 
     - 非首次安装MindIO ACP SDK回显如下，表示安装成功。
 
-        ```bash
+        ```output
         Processing ./mindio_acp-{mindio_acp_version}-py3-none-linux_{arch}.whl
          Installing collected packages: mindio_acp
            Attempting uninstall: mindio_acp

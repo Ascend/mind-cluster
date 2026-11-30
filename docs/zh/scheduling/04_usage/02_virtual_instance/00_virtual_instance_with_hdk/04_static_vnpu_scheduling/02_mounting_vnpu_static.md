@@ -1,5 +1,7 @@
 # 挂载vNPU（静态虚拟化）<a name="ZH-CN_TOPIC_0000002479386388"></a>
 
+本章节介绍挂载vNPU（静态虚拟化），提供基于原生Docker、Ascend Docker Runtime和Kubernetes三种方式将vNPU挂载至容器的操作指导。
+
 ## 方式一：基于原生Docker挂载vNPU
 
 原生Docker场景下（未部署MindCluster集群调度组件），需要使用npu-smi工具创建vNPU后，将vNPU挂载到容器。具体操作请参见《Atlas 中心训练服务器 NPU驱动和固件安装指南》的“昇腾虚拟化实例（AVI）容器场景下的安装与卸载 \> [多容器场景下安装](https://support.huawei.com/enterprise/zh/doc/EDOC1100591788/5b32515a)”章节，该章节指导用户安装Docker并将vNPU挂载进容器。
@@ -318,7 +320,7 @@ docker run -it -e ASCEND_VISIBLE_DEVICES=100 -e ASCEND_RUNTIME_OPTIONS=VIRTUAL {
 
         在Volcano部署文件“volcano-v<i>\{version\}</i>.yaml”中，需要配置“presetVirtualDevice”且值只能为“true”。
 
-        ```Yaml
+        ```yaml
         ...
         data:
           volcano-scheduler.conf: |
@@ -348,7 +350,7 @@ docker run -it -e ASCEND_VISIBLE_DEVICES=100 -e ASCEND_RUNTIME_OPTIONS=VIRTUAL {
 
     resources中设定的requests和limits资源类型，应修改为huawei.com/Ascend910-_Y_，其中<i>Y</i>值和vNPU类型相关，具体取值参考[表2 虚拟化实例模板与vNPU类型关系表](#table47415104403)中的“vNPU类型”列。
 
-    ```Yaml
+    ```yaml
     ...
               resources:
                 requests:
@@ -362,7 +364,7 @@ docker run -it -e ASCEND_VISIBLE_DEVICES=100 -e ASCEND_RUNTIME_OPTIONS=VIRTUAL {
 
     resources中设定的requests和limits资源类型，应修改为huawei.com/Ascend310P-_Y_，其中<i>Y</i>值和vNPU类型相关，具体取值参考[表2 虚拟化实例模板与vNPU类型关系表](#table47415104403)中的“vNPU类型”列。
 
-    ```Yaml
+    ```yaml
     ...
               resources:
                 requests:

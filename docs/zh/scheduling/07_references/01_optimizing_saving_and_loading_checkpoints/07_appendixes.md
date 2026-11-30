@@ -1,5 +1,7 @@
 # 附录
 
+本章节介绍使用DPC文件访问存储加速Checkpoint加载的方法、环境变量参考、用户有效期与口令复杂度要求、账户及公网网址说明等内容。
+
 ## （可选）使用DPC文件访问存储，加速Checkpoint加载
 
 检查是否满足如下条件：
@@ -12,11 +14,11 @@
 
 成功加载NDS 1.0的判断依据是查看日志是否出现如下字样：
 
-```text
+```output
 "initial and open nds file driver success"
 ```
 
-NDS 1.0更多信息请参见[《OceanStor DataTurbo 25.x.x DTFS用户指南》](https://support.huawei.com/enterprise/zh/doc/EDOC1100539415/3f076df0)。
+NDS 1.0更多信息请参见《[OceanStor DataTurbo 25.x.x DTFS用户指南](https://support.huawei.com/enterprise/zh/doc/EDOC1100539415/3f076df0)》。
 
 > [!CAUTION]注意
 > 如果使用DPC文件系统访问存储，成功安装NDS 1.0软件包，安装地址为“/opt/oceanstor/dataturbo/sdk/lib/libdpc\_nds.so”，权限设置为444即可保证功能正常，启动训练前，请用户谨慎设置此文件的权限。
@@ -37,7 +39,7 @@ chage [-m mindays] [-M maxdays] [-d lastday] [-I inactive] [-E expiredate] [-W w
 
 相关参数请参见[表1](#table_acp_04)。
 
-**表 1<a id="table_acp_04"></a>**  设置用户有效期
+**表1<a id="table_acp_04"></a>** 设置用户有效期
 
 |参数|参数说明|
 |--|--|
@@ -52,9 +54,9 @@ chage [-m mindays] [-M maxdays] [-d lastday] [-I inactive] [-E expiredate] [-W w
 |-R<br>--root|将命令执行的根目录设置为指定目录。|
 |-W<br>--warndays|用户口令到期前，提前收到警告信息的天数。|
 
-> [!NOTE]说明
+> [!NOTE]
 >
-> - 日期格式为YYYY-MM-DD，如 **chage -E 2017-12-01  _test_** 表示用户 **_test_** 的口令在2017年12月1日过期。
+> - 日期格式为YYYY-MM-DD，如 **chage -E 2017-12-01 _test_** 表示用户 **_test_** 在2017年12月1日过期。
 > - user必须填写，填写时请替换为具体用户，默认为root用户。
 > - 账号口令应该定期更新，否则容易导致安全风险。
 

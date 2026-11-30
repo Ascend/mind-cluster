@@ -13,9 +13,9 @@ MindIE CMotor推理任务中，用户可通过配置Job级别弹性扩缩容功�
 
 ## 原理说明<a name="zh-cn_topic_0000002356673977_section1445672111019"></a>
 
-**图 1**  弹性扩缩容原理<a name="zh-cn_topic_0000002356673977_fig685814101278"></a>
+**图 1** 弹性扩缩容原理<a name="zh-cn_topic_0000002356673977_fig685814101278"></a>
 
-![](../../../figures/scheduling/弹性扩缩容原理.png "弹性扩缩容原理")
+![弹性扩缩容原理流程：Job按group分组对应scaling-rule，故障时按group配比缩减实例，资源恢复后Pending实例自动调度](../../../figures/scheduling/弹性扩缩容原理.png "弹性扩缩容原理")
 
 1. 用户配置多个Job属于同一个推理任务，并将Job分成多个组别，并配置一个扩缩容规则（scaling-rule）。
 2. 弹性扩缩容规则以ConfigMap形式部署在集群中，不同类别的实例对应scaling-rule中的不同group。例如可以将所有的Prefill实例分类为group0，所有的Decode实例分类为group1。
@@ -31,12 +31,12 @@ MindIE CMotor推理任务中，用户可通过配置Job级别弹性扩缩容功�
 
 ## 创建扩缩容规则ConfigMap<a name="zh-cn_topic_0000002356673977_section476902931213"></a>
 
-用户需要设置特定的扩缩容规则，将其以ConfigMap的形式部署到k8s集群中，示例如下
+用户需要设置特定的扩缩容规则，将其以ConfigMap的形式部署到k8s集群中，示例如下。
 
 > [!NOTE]
 > 以下示例中以 `#` 开头的注释仅用于说明字段含义，应用ConfigMap前请删除所有以 `#` 开头的注释行，否则应用解析elastic_scaling.json字符串时会因JSON解析失败。
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # 固定字段，请勿修改
@@ -86,23 +86,23 @@ metadata:
 
 在以上ConfigMap中，可以修改的字段说明如下表所示。
 
-**表 1**  参数说明
+**表 1** 参数说明
 
 <a name="zh-cn_topic_0000002356673977_zh-cn_topic_0000002193288232_table985012534578"></a>
 
 |参数|说明|取值|是否必填|
 |--|--|--|--|
-|metadata.name|承载scaling-rule的ConfigMap的名称。<p>用户可以自行设置，Job的label“mind-cluster/scaling-rule”的值需要与之对应，表明该Job受该scaling-rule控制。</p>|string|是|
-|metadata.namespace|承载scaling-rule的ConfigMap的命名空间。<p>用户可以自行设置，但需要与推理任务保持一致。如果不设置，那么命名空间默认是"default"。</p>|string|否|
-|group_name|group组名称。<p>Job的label "mind-cluster/group-name"，需要与之对应，表明该Job属于该group组。</p>|string|是|
+|metadata.name|承载scaling-rule的ConfigMap的名称。<p>用户可以自行设置，Job的label “mind-cluster/scaling-rule”的值需要与之对应，表明该Job受该scaling-rule控制。</p>|string|是|
+|metadata.namespace|承载scaling-rule的ConfigMap的命名空间。<p>用户可以自行设置，但需要与推理任务保持一致。如果不设置，那么命名空间默认是“default”。</p>|string|否|
+|group_name|group组名称。<p>Job的label “mind-cluster/group-name”，需要与之对应，表明该Job属于该group组。</p>|string|是|
 |group_num|group组目标Job数量。<p>若当前运行中的该group下的Job数量未达该目标，会尝试拉起该group下的一个Job。</p>|string|是|
 |server_num_per_group|group组目标Job的副本数。<p>不同group_list中相同group_name下，该值需保持一致。</p>|string|是|
 
 ## 修改扩缩容规则<a name="zh-cn_topic_0000002356673977_section1769411616405"></a>
 
-如果此时已经运行了2个group0和1个group1的Job，用户需要增加运行一个group0的Job，那么用户需提前修改扩缩容模板，再下发新的任务，修改示例如下：
+如果此时已经运行了2个group0和1个group1的Job，用户需要增加运行一个group0的Job，那么用户需提前修改扩缩容模板，再下发新的任务，修改示例如下。
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # 固定字段，请勿修改
@@ -161,7 +161,7 @@ metadata:
 
 如果在任务正常运行的情况下，需要减少其中一个group0的Job，用户需要修改模板，再删除任务，修改示例如下。
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # 固定字段，请勿修改
@@ -194,7 +194,7 @@ metadata:
 
 在任务YAML中，修改或新增以下字段，开启Job级别弹性扩缩容。
 
-```Yaml
+```yaml
 ...
 metadata:
    labels:
@@ -216,7 +216,7 @@ spec:
 
 假设业务使用的扩缩容规则如下：
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # 固定字段，请勿修改
@@ -267,7 +267,7 @@ kubectl get pod --all-namespaces
 
 回显示例如下：
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE
 ...
 mindie-motor     p0-master-0                         1/1     Running   0          20M
@@ -287,7 +287,7 @@ kubectl get pod --all-namespaces
 
 回显示例如下：
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE
 ...
 mindie-motor     p0-master-0                         1/1     Running   0          20M

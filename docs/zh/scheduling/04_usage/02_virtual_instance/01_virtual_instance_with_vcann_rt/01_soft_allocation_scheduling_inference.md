@@ -1,5 +1,7 @@
 # 软切分调度（推理）<a name="ZH-CN_TOPIC_0000002511428569"></a>
 
+本章节介绍软切分调度（推理）特性，说明在Kubernetes场景下通过集群调度组件管理并调度昇腾处理器资源的软切分虚拟化实例使用流程。
+
 ## 使用前必读<a name="ZH-CN_TOPIC_0000002511347125"></a>
 
 ### 使用说明<a name="ZH-CN_TOPIC_00000025113463450356vcann"></a>
@@ -234,7 +236,7 @@
 
 **图 1** 使用流程<a name="fig24252498666vcann"></a>
 
-![](../../../../figures/scheduling/basic_scheduling_001.png "basic_scheduling_001")
+![命令行使用软切分调度特性的操作流程图，依次为环境准备、准备vCANN-RT、制作镜像、脚本适配、准备任务YAML、下发任务](../../../../figures/scheduling/basic_scheduling_001.png "basic_scheduling_001")
 
 ## 实现原理
 
@@ -242,7 +244,7 @@
 
 **图 2** acjob任务调度原理图<a name="fig23698010123"></a>
 
-![](../../../../figures/scheduling/basic_scheduling_002.PNG "basic_scheduling_002")
+![Ascend Job任务调度原理图：组件上报芯片信息，ClusterD整合后创建PodGroup，volcano-scheduler选节点](../../../../figures/scheduling/basic_scheduling_002.PNG "basic_scheduling_002")
 
 各步骤说明如下：
 
@@ -489,7 +491,7 @@ npu-smi set -t device-share-cfg-recover -d ${value}
 >[!NOTE]
 ><term>Atlas A3系列产品</term>下发软切分虚拟化任务时，在任务容器中，/dev下实际只会挂载1个die（即1个davinci设备），但是执行<b>npu-smi info</b>命令查询会显示挂载了2个die，此为正常现象。回显示例如下：
 >
-> ```ColdFusion
+> ```output
 > +-----------------------------------------------------------------------------------------------+
 > | npu-smi xxx.xxx.xxx                Version: xxx.xxx.xxx                                       |
 > +---------------------------+---------------+---------------------------------------------------+
@@ -526,7 +528,7 @@ kubectl apply -f pytorch_acjob_infer_910b_softsharedev.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com/default-infer-test-pytorch-910b created
 ```
 
@@ -547,7 +549,7 @@ ascendjob.mindxdl.gitee.com/default-infer-test-pytorch-910b created
 
     回显示例：
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
     ...
     default         default-infer-test-pytorch-910b-master-0    1/1     Running   0          8s
@@ -569,7 +571,7 @@ ascendjob.mindxdl.gitee.com/default-infer-test-pytorch-910b created
 
         回显示例：
 
-        ```ColdFusion
+        ```output
         ...
         Allocated resources:
           (Total limits may be over 100 percent, i.e., overcommitted.)
@@ -600,7 +602,7 @@ kubectl logs -f default-infer-test-pytorch-910b-master-0
 
 回显示例如下，以实际回显为准。
 
-```ColdFusion
+```output
 [20260304150146] [INFO] [eNPU] [vCANN_RT] [1799:281472853921824:config.c:145] Success to load config: physical-npu-id, value: 2
 [20260304150146] [INFO] [eNPU] [vCANN_RT] [1799:281472853921824:config.c:145] Success to load config: virtual-npu-id, value: 0
 [20260304150146] [INFO] [eNPU] [vCANN_RT] [1799:281472853921824:config.c:145] Success to load config: aicore-quota, value: 50
@@ -634,7 +636,7 @@ kubectl delete -f pytorch_acjob_infer_910b_softsharedev.yaml
 
 回显示例：
 
-```ColdFusion
+```output
 root@ubuntu:/home/test/yaml# kubectl delete -f pytorch_acjob_infer_910b_softsharedev.yaml
 ascendjob.mindxdl.gitee.com "default-infer-test-pytorch-910b" deleted
 ```

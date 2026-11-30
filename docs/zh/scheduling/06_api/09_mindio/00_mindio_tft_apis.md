@@ -227,7 +227,7 @@ mindio_ttp.framework_ttp.tft_set_optimizer_replica(rank: int, replica_info: list
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
 |rank|必选|当前执行训练任务的NPU卡号。|int，[0, 100000)。|
-|replica_info|必选|副本关系list，其中每个元素是一个字典，字典按照ATTENTION（0）、MOE（1）的索引顺序排列。|[<br>{<br>"rank_list":list,   # 对应的一组副本关系rank列表，PyTorch场景为DP组rank list,MindSpore场景为该卡对应的所有副本卡的list <br>"replica_cnt":int,   # 副本数，PyTorch场景为副本数，MindSpore场景为rank_list的长度 <br>"replica_shift":int,  # PyTorch场景有效<br>},<br>]|
+|replica_info|必选|副本关系list，其中每个元素是一个字典，字典按照ATTENTION（0）、MOE（1）的索引顺序排列。|[<br>{<br>"rank_list":list,   # 对应的一组副本关系rank列表，PyTorch场景为DP组rank list，MindSpore场景为该卡对应的所有副本卡的list <br>"replica_cnt":int,   # 副本数，PyTorch场景为副本数，MindSpore场景为rank_list的长度 <br>"replica_shift":int,  # PyTorch场景有效<br>},<br>]|
 
 **返回值**
 
@@ -261,7 +261,7 @@ mindio_ttp.framework_ttp.tft_exception_handler(func: Callable)
 
 训练框架设置的参数集合。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，设置功能已经由MindIO TFT完成适配，不需要调用。
 
 **接口格式**
@@ -286,7 +286,7 @@ mindio_ttp.framework_ttp.tft_set_step_args(args)
 
 注册框架侧rename回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -302,14 +302,14 @@ mindio_ttp.framework_ttp.tft_register_rename_handler(func: Callable, ctx = None)
 |func|必选|rename函数，将保存成功的临终Checkpoint重命名，与原生框架Checkpoint命名规则一致。|回调函数，不为空，回调函数的入参要求请参见[表 1](#table_tft_06)和[表 2](#table_tft_07)，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_06"></a>**  MindSpore回调函数参数
+**表 1<a id="table_tft_06"></a>** MindSpore回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
 |step|dump优化器数据时对应的step。|正整数。|
 |ctx|回调函数上下文。|由注册方决定。|
 
-**表 2<a id="table_tft_07"></a>**  非MindSpore回调函数参数
+**表 2<a id="table_tft_07"></a>** 非MindSpore回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -326,7 +326,7 @@ mindio_ttp.framework_ttp.tft_register_rename_handler(func: Callable, ctx = None)
 
 注册框架侧dump回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -339,10 +339,10 @@ mindio_ttp.framework_ttp.tft_register_save_ckpt_handler(func: Callable, ctx = No
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|临终Checkpoint保存函数，完成保存临终Checkpoint的功能。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_08)，约定该回调函数无返回值，执行失败抛出异常。|
+|func|必选|临终Checkpoint保存函数，完成保存临终Checkpoint的功能。|回调函数，不为空，回调函数的入参要求请参见[表 3](#table_tft_08)，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_08"></a>**  回调函数参数
+**表 3<a id="table_tft_08"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -361,7 +361,7 @@ mindio_ttp.framework_ttp.tft_register_save_ckpt_handler(func: Callable, ctx = No
 
 向MindIO TFT注册用户自定义退出方法。
 
-> [!NOTE]说明
+> [!NOTE]
 > 目前仅针对MindSpore框架提供了注册退出回调的功能，用户需要自行确保回调函数的安全性；其他框架的退出则由MindIO TFT负责。
 
 **接口格式**
@@ -374,10 +374,10 @@ mindio_ttp.framework_ttp.tft_register_exit_handler(func: Callable, ctx = None)
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|完成退出的回调函数。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_09)，约定该回调函数无返回值，执行失败抛出异常。|
+|func|必选|完成退出的回调函数。|回调函数，不为空，回调函数的入参要求请参见[表 4](#table_tft_09)，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_09"></a>**  回调函数参数
+**表 4<a id="table_tft_09"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -393,7 +393,7 @@ mindio_ttp.framework_ttp.tft_register_exit_handler(func: Callable, ctx = None)
 
 在恢复过程中注册停止训练的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -406,10 +406,10 @@ mindio_ttp.framework_ttp.tft_register_stop_handler(func: Callable, ctx = None)
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|停止训练的回调函数，实现停止训练的功能，并抛出FORCE STOP异常将训练主线程控制权交由装饰器接管。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_19)，约定该回调函数无返回值，执行失败抛出异常。|
+|func|必选|停止训练的回调函数，实现停止训练的功能，并抛出FORCE STOP异常将训练主线程控制权交由装饰器接管。|回调函数，不为空，回调函数的入参要求请参见[表 5](#table_tft_19)，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_19"></a>**  回调函数参数
+**表 5<a id="table_tft_19"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -426,7 +426,7 @@ mindio_ttp.framework_ttp.tft_register_stop_handler(func: Callable, ctx = None)
 
 在恢复过程中注册清理残留算子执行的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -439,10 +439,10 @@ mindio_ttp.framework_ttp.tft_register_clean_handler(func: Callable, ctx = None)
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|清理残留算子执行的回调函数，完成清理残留算子、处理底层故障的功能。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_10)。约定该回调函数返回值： <ul><li>0：成功。</li><li>1：失败。</li><li>2：UCE场景且无需重建模型优化器。</li></ul>|
+|func|必选|清理残留算子执行的回调函数，完成清理残留算子、处理底层故障的功能。|回调函数，不为空，回调函数的入参要求请参见[表 6](#table_tft_10)。约定该回调函数返回值： <ul><li>0：成功。</li><li>1：失败。</li><li>2：UCE场景且无需重建模型优化器。</li></ul>|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_10"></a>**  回调函数参数
+**表 6<a id="table_tft_10"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -460,7 +460,7 @@ mindio_ttp.framework_ttp.tft_register_clean_handler(func: Callable, ctx = None)
 
 注册MindIO ARF重新建组的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -473,10 +473,10 @@ mindio_ttp.framework_ttp.tft_register_rebuild_group_handler(func: Callable, ctx 
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|MindIO ARF重新建组的回调函数，完成正常节点与重启节点清理旧通信组并重建新通信组的功能。回调函数执行超时时间默认180秒。若超时，会导致流程执行失败。用户可通过环境变量TTP_NORMAL_ACTION_TIME_LIMIT来设置超时时间。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_11)，约定该回调函数无返回值，执行失败抛出异常。|
+|func|必选|MindIO ARF重新建组的回调函数，完成正常节点与重启节点清理旧通信组并重建新通信组的功能。回调函数执行超时时间默认180秒。若超时，会导致流程执行失败。用户可通过环境变量TTP_NORMAL_ACTION_TIME_LIMIT来设置超时时间。|回调函数，不为空，回调函数的入参要求请参见[表 7](#table_tft_11)，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_11"></a>**  回调函数参数
+**表 7<a id="table_tft_11"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -494,7 +494,7 @@ mindio_ttp.framework_ttp.tft_register_rebuild_group_handler(func: Callable, ctx 
 
 注册repair回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 >
 > - 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 > - MindIO TFT已在回调函数中对模型优化器中的变量进行重建与覆写，用户在框架中自定义的其他参与计算的变量，需在repair中自行实现对其的重建与覆写。
@@ -509,10 +509,10 @@ mindio_ttp.framework_ttp.tft_register_repair_handler(func: Callable, ctx = None)
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|repair回调函数，完成优化器修复等数据修复功能。回调函数执行超时时间默认180秒。若超时，会导致流程执行失败。用户可通过环境变量TTP_NORMAL_ACTION_TIME_LIMIT来设置超时时间。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_12)，约定该回调函数无返回值，执行失败抛出异常。|
-|ctx|可选|回调上下文。|默认为空。|
+|func|必选|repair回调函数，完成优化器修复等数据修复功能。回调函数执行超时时间默认180秒。若超时，会导致流程执行失败。用户可通过环境变量TTP_NORMAL_ACTION_TIME_LIMIT来设置超时时间。|回调函数，不为空，回调函数的入参要求请参见[表 8](#table_tft_12)，约定该回调函数无返回值，执行失败抛出异常。|
+|ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_12"></a>**  回调函数参数
+**表 8<a id="table_tft_12"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -533,7 +533,7 @@ mindio_ttp.framework_ttp.tft_register_repair_handler(func: Callable, ctx = None)
 
 注册rollback回滚函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -546,10 +546,10 @@ mindio_ttp.framework_ttp.tft_register_rollback_handler(func: Callable, ctx = Non
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|rollback回调函数，完成数据集回滚等重置操作。回调函数执行超时时间默认180秒。若超时，会导致流程执行失败。用户可通过设置环境变量TTP_NORMAL_ACTION_TIME_LIMIT来设置超时时间。|回调函数，不为空，回调函数的入参要求请参见[表1](#table_tft_13)，约定该回调函数无返回值，执行失败抛出异常。|
+|func|必选|rollback回调函数，完成数据集回滚等重置操作。回调函数执行超时时间默认180秒。若超时，会导致流程执行失败。用户可通过环境变量TTP_NORMAL_ACTION_TIME_LIMIT来设置超时时间。|回调函数，不为空，回调函数的入参要求请参见[表 9](#table_tft_13)，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|默认为空。|
 
-**表 1<a id="table_tft_13"></a>**  回调函数参数
+**表 9<a id="table_tft_13"></a>** 回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -567,7 +567,7 @@ mindio_ttp.framework_ttp.tft_register_rollback_handler(func: Callable, ctx = Non
 
 注册同步回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -580,7 +580,7 @@ mindio_ttp.framework_ttp.tft_register_stream_sync_handler(func: Callable, ctx=No
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|func|必选|同步回调函数，完成训练暂停后同步操作。避免在暂停训练后算子队列有残留算子未执行完。|回调函数，不为空。回调函数无参数，约定该回调函数无返回值，执行失败抛出异常。|
+|func|必选|同步回调函数，完成训练暂停后的同步操作。避免在暂停训练后算子队列有残留算子未执行完。|回调函数，不为空。回调函数无参数，约定该回调函数无返回值，执行失败抛出异常。|
 |ctx|可选|回调函数上下文。|由注册方决定。|
 
 **返回值**
@@ -593,7 +593,7 @@ mindio_ttp.framework_ttp.tft_register_stream_sync_handler(func: Callable, ctx=No
 
 训练框架向Processor注册升级流程回滚的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -619,7 +619,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_rollback_handler(func: Callabl
 
 训练框架向Processor注册升级流程修复的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -644,7 +644,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_repair_handler(func: Callable,
 **接口功能**
 训练框架向Processor注册升级流程重建通信组的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -670,7 +670,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_rebuild_handler(func: Callable
 
 训练框架向Processor注册降级流程重建修复的回调函数。
 
-> [!NOTE]说明
+> [!NOTE]
 > 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
@@ -707,8 +707,8 @@ mindio_ttp.framework_ttp.tft_register_exception_handler(fault_pattern: str, faul
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
 |fault_pattern|必选|异常关键字。用于精确匹配异常类型。|异常信息中的关键字字符串。|
-|fault_type|必选|异常类型。用于在捕获对应的异常时，与fault_handle的返回值一起在MindIO上报异常信息|字符串，取值范围如下（详情请参见[ReportState](#reportstate)）:<ul><li>RS_NORMAL</li><li>RS_RETRY</li><li>RS_UCE</li><li>RS_UCE_CORRUPTED</li><li>RS_HCCL_FAILED</li><li>RS_INIT_FINISH</li><li>RS_PREREPAIR_FINISH</li><li>RS_STEP_FINISH</li><li>RS_UNKNOWN</li></ul>|
-|fault_handle|必选|异常处理方法。用于接收异常信息字符串，并返回一个字符串。该返回值与fault_type一起在上报异常信息时使用|可执行方法，该方法需要接收异常字符串，并且返回值为字符串。|
+|fault_type|必选|异常类型。用于在捕获对应的异常时，与fault_handle的返回值一起在MindIO上报异常信息。|字符串，取值范围如下（详情请参见[ReportState](#reportstate)）：<ul><li>RS_NORMAL</li><li>RS_RETRY</li><li>RS_UCE</li><li>RS_UCE_CORRUPTED</li><li>RS_HCCL_FAILED</li><li>RS_INIT_FINISH</li><li>RS_PREREPAIR_FINISH</li><li>RS_STEP_FINISH</li><li>RS_UNKNOWN</li></ul>|
+|fault_handle|必选|异常处理方法。用于接收异常信息字符串，并返回一个字符串。该返回值与fault_type一起在上报异常信息时使用。|可执行方法，该方法需要接收异常字符串，并且返回值为字符串。|
 
 **返回值**
 
@@ -742,7 +742,7 @@ mindio_ttp.framework_ttp.tft_report_error(error_type: ReportState)
 
 修复期间，训练主线程在装饰器中调用该接口等待从线程完成业务数据修复。
 
-> [!NOTE]说明
+> [!NOTE]
 > 该接口为阻塞接口，在未获取到下一次action前，会一直阻塞。
 
 **接口格式**
@@ -982,7 +982,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_stop_train(fault_ranks: dict, st
 |--|--|--|--|
 |fault_ranks|必选|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号</li><li>errorType为故障类型：</li><ul><li>0：UCE故障</li><li>1：非UCE故障</li></ul></ul>|
 |stop_type|可选|停止训练的类型。|字符串，支持以下两种方式：<ul><li>"stop"：暂停训练，taskabort方式。</li><li>"pause"：暂停训练，非taskabort方式。</li></ul>|
-|timeout|可选|暂停训练之后等待MindCluster做下一步通知的超时时间。|非负整数，单位：s。|
+|timeout|可选|暂停训练之后等待MindCluster做下一步通知的超时时间。|非负整数，单位：秒。|
 
 **返回值**
 
@@ -1006,7 +1006,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_on_global_rank(fault_ranks: dict
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
 |fault_ranks|必选|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号</li><li>errorType为故障类型：</li><ul><li>0：UCE故障。</li><li>1：非UCE故障。</li></ul></ul>|
-|time|可选|根据环境变量设置，决定与MindCluster的修复策略交互的最大时间。|int，取值范围：[1, 3600]，默认值：1，单位：s。|
+|time|可选|根据环境变量设置，决定与MindCluster的修复策略交互的最大时间。|int，取值范围：[1, 3600]，默认值：1，单位：秒。|
 
 **返回值**
 
@@ -1019,7 +1019,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_on_global_rank(fault_ranks: dict
 
 提供给MindCluster调用，通知MindIO TFT要执行的修复策略。
 
-> [!NOTE]说明
+> [!NOTE]
 > 该修复策略必须在MindCluster和MindIO TFT协商的可选修复策略范围内。
 
 **接口格式**
@@ -1046,7 +1046,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_prepare_action(action: str, faul
 
 提供给MindCluster调用，通知MindIO TFT要执行的修复策略。
 
-> [!NOTE]说明
+> [!NOTE]
 > 该修复策略必须在MindCluster和MindIO TFT协商的可选修复策略范围内。
 
 **接口格式**
@@ -1084,30 +1084,30 @@ mindio_ttp.controller_ttp.tft_register_mindx_callback(action: str, func: Callabl
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
 |action|必选|回调函数要注册的动作名。|str，支持的动作名如下：<ul><li>report_fault_ranks</li> <li>report_stop_complete</li><li>report_strategies</li><li>report_result</li></ul>|
-|func|必选|要注册的函数。|回调函数，不为空，回调函数入参详情请参见[表1](#table_tft_14) ~ [表4](#table_tft_17)。|
+|func|必选|要注册的函数。|回调函数，不为空，回调函数入参详情请参见[表 10](#table_tft_14) ~ [表 13](#table_tft_17)。|
 
-**表 1<a id="table_tft_14"></a>**  action为report\_fault\_ranks时回调函数参数
+**表 10<a id="table_tft_14"></a>** action为report\_fault\_ranks时回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
 |error_rank_dict|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号。</li><li>errorType为故障类型：</li><ul><li>0：UCE故障。</li><li>1：非UCE故障。</li></ul></ul>|
 
-**表 2<a id="table_tft_15"></a>**  action为report\_stop\_complete时回调函数参数
+**表 11<a id="table_tft_15"></a>** action为report\_stop\_complete时回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
 |code|action执行结果。|<ul><li>0：成功。</li><li>400：普通错误。</li><li>401：MindCluster task id不存在。</li><li>402：模型错误。</li><li>403：顺序错误。</li><li>404：Processor未全部准备就绪。</li></ul>|
-|msg|训练是否停止消息。|str。|
+|msg|训练是否停止的消息。|str。|
 |error_rank_dict|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号。</li><li>errorType为故障类型：</li><ul><li>0：UCE故障。</li><li>1：非UCE故障。</li></ul></ul>|
 
-**表 3<a id="table_tft_16"></a>**  action为report\_strategies时回调函数参数
+**表 12<a id="table_tft_16"></a>** action为report\_strategies时回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
 |error_rank_dict|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号。</li><li>errorType为故障类型：</li><ul><li>0：UCE故障。</li><li>1：非UCE故障。</li></ul></ul>|
 |strategy_list|基于当前可用的副本信息，MindIO TFT支持的修复策略列表。|list，支持的修复策略可选值如下（str）：<ul><li>retry：执行UCE修复。</li><li>recover：执行ARF修复。</li><li>dump：执行临终遗言。</li><li>exit：退出。</li></ul>|
 
-**表 4<a id="table_tft_17"></a>**  action为report\_result时回调函数参数
+**表 13<a id="table_tft_17"></a>** action为report\_result时回调函数参数
 
 |参数|说明|取值要求|
 |--|--|--|
@@ -1147,7 +1147,7 @@ bool值，是否开启高可用。
 
 提供给MindSpore调用，根据L2 Cache触发的UCE故障时间和优化器更新前后时间，判断优化器数据在时间维度是否有被污染的可能，进而返回是否能修复的判断结果。
 
-> [!NOTE]说明
+> [!NOTE]
 > 该接口仅从时间区间交集上判断优化器数据是否有被污染可能，无法根据内存地址判断。
 
 **接口格式**
@@ -1250,7 +1250,7 @@ mindio_ttp.framework_ttp.OptimizerType
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|OptimizerType|必选|区分优化器类型：<ul><li>ATTENTION：注意力机制类型。</li><li>MOE：MOE场景。</li></ul>|<ul><li>ATTENTION：0</li><li>MOE：1</li></ul>|
+|OptimizerType|必选|区分优化器类型：<ul><li>ATTENTION：注意力机制类型。</li><li>MOE：MoE场景。</li></ul>|<ul><li>ATTENTION：0</li><li>MOE：1</li></ul>|
 
 **返回值**
 

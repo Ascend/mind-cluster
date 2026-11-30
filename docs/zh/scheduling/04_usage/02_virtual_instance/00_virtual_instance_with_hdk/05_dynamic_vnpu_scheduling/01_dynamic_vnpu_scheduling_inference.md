@@ -1,5 +1,7 @@
 # 动态vNPU调度<a name="ZH-CN_TOPIC_0000002511427045"></a>
 
+本章节介绍动态vNPU调度特性，说明通过Ascend Docker Runtime和Kubernetes两种方式将vNPU挂载至容器的操作流程。
+
 ## 方式一：Ascend Docker Runtime挂载vNPU
 
 单独结合Ascend Docker Runtime（容器引擎插件）使用，将vNPU挂载到容器。
@@ -298,7 +300,7 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 
 **图 1** 使用流程<a name="zh-cn_topic_0000001559979444_fig242524985412"></a>
 
-![](../../../../../figures/scheduling/使用流程-3.png "使用流程-3")
+![动态vNPU调度使用流程图：制作推理镜像、脚本适配、准备任务YAML、下发任务后查看调度结果](../../../../../figures/scheduling/使用流程-3.png "使用流程-3")
 
 ### 实现原理<a name="ZH-CN_TOPIC_0000002511427057"></a>
 
@@ -310,7 +312,7 @@ vcjob任务原理图如[图2](#fig1918122131712)所示。
 
 **图 2** vcjob任务调度原理图<a name="fig1918122131712"></a>
 
-![](../../../../../figures/scheduling/vcjob任务调度原理图-4.png "vcjob任务调度原理图-4")
+![vcjob任务调度原理图：组件上报节点和芯片信息，Volcano创建PodGroup后为任务选择节点](../../../../../figures/scheduling/vcjob任务调度原理图-4.png "vcjob任务调度原理图-4")
 
 各步骤说明如下：
 
@@ -332,7 +334,7 @@ deploy任务原理图如[图3](#fig349112913199)所示。
 
 **图 3** deploy任务调度原理图<a name="fig349112913199"></a>
 
-![](../../../../../figures/scheduling/deploy任务调度原理图-5.png "deploy任务调度原理图-5")
+![deploy任务调度原理图：组件上报节点和芯片信息，kube-controller创建Pod后由Volcano调度](../../../../../figures/scheduling/deploy任务调度原理图-5.png "deploy任务调度原理图-5")
 
 各步骤说明如下：
 
@@ -734,7 +736,7 @@ kubectl apply -f infer-deploy-dynamic.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 deployment.apps/resnetinfer1-1-deploy created
 ```
 
@@ -753,7 +755,7 @@ deployment.apps/resnetinfer1-1-deploy created
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
     ...
     default          resnetinfer1-2-scpr5                      1/1     Running   0          8s
@@ -775,7 +777,7 @@ deployment.apps/resnetinfer1-1-deploy created
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         ...
         Allocated resources:
           (Total limits may be over 100 percent, i.e., overcommitted.)
@@ -806,7 +808,7 @@ kubectl logs -f resnetinfer1-2-scpr5
 
 回显示例如下，以实际回显为准。
 
-```ColdFusion
+```output
 [2025-02-24 19:13:09,331] [2269] [281472887965984] [llm] [INFO] [logging.py-331] : Answer[0]:  Deep learning is a subset of machine learning that uses neural networks with multiple layers to model complex relationships between
 [2025-02-24 19:13:09,331] [2269] [281472887965984] [llm] [INFO] [logging.py-331] : Generate[0] token num: (0, 20)
 ```
@@ -830,7 +832,7 @@ kubectl delete -f infer-deploy-dynamic.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 deployment.apps "resnetinfer1-1-deploy" deleted
 ```
 

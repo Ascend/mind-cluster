@@ -3,7 +3,7 @@
 用户可参考提供的demo，或将代码拷贝到plugins目录下，重新编译部署，下面对demo中各文件进行说明
 
 - `dcmi.go` 、`dcmi_interface_api.h`：用户自定义NPU指标的接口声明与cgo实现，用于对接驱动dcmi接口，具体可参考demo实现，全部dcmi接口续参考驱动的dcmi接口文档。
-- `custom_metrics.go` 实现`MetricCollector`的接口，用于指标采集与上报，需要实现下面的接口，具体可参考demo实现：
+- `custom_metrics.go` 实现`MetricsCollector`的接口，用于指标采集与上报，需要实现下面的接口，具体可参考demo实现：
     - Describe：prometheus上报指标前，需要先定义指标的，该接口用于prometheus的指标定义
     - CollectToCache: 指标采集方法，每个采集周期都会执行，从外部获取数据，并传入到内部缓存中
     - UpdatePrometheus: 按照prometheus的格式，将缓存中的数据返回

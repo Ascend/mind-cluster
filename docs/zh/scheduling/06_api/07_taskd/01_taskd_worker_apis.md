@@ -8,8 +8,6 @@
 
 **输入参数说明<a name="section126587317332"></a>**
 
-**表 1**  输入参数说明
-
 |参数|类型|说明|
 |--|--|--|
 |rank_id|int|当前训练进程的global rank号。|
@@ -38,19 +36,17 @@
 |--|--|
 |bool|表明启动是否成功。<ul><li>True：启动成功。</li><li>False：启动失败。</li></ul>|
 
-## def destroy\_taskd\_worker\(\) -\> bool:<a name="ZH-CN_TOPIC_0000002511426721"></a>
+## def destroy\_taskd\_worker\(\) -\> bool<a name="ZH-CN_TOPIC_0000002511426721"></a>
 
 **功能说明<a name="section3468140175411"></a>**
 
-用户侧调用此函数，销毁TaskD worker通信资源。此函数需要在[init\_taskd\_worker](#ZH-CN_TOPIC_0000002479226866)接口后使用。
+用户侧调用此函数，销毁TaskD Worker通信资源。此函数需要在[init\_taskd\_worker](#ZH-CN_TOPIC_0000002479226866)接口后使用。
 
 **输入参数说明<a name="section1177311115553"></a>**
 
 无
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 1**  返回值说明
 
 |返回值类型|说明|
 |--|--|

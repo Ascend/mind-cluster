@@ -65,7 +65,7 @@ Ascend Device Plugin从驱动获取到故障码后，将根据故障码对设备
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-fault-config created
     ```
 
@@ -161,7 +161,7 @@ Ascend Device Plugin从驱动获取到故障码后，将根据故障码对设备
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         kube-system      ascend-device-plugin-daemonset-910-jmlf5   1/1     Running   0              6h34m
         ```
 
@@ -351,7 +351,7 @@ relationFaultCustomization.json、faultDuration.json为系统配置文件，若�
 
             回显示例如下。
 
-            ```ColdFusion
+            ```output
             configmap/pingmesh-config created
             ```
 

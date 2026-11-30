@@ -11,7 +11,7 @@ Ascend Job：简称acjob，是MindCluster自定义的一种任务类型，当前
 
 pytorch\_multinodes\_acjob\_910b.yaml示例如下。
 
-```Yaml
+```yaml
 apiVersion: mindxdl.gitee.com/v1
 kind: AscendJob
 metadata:
@@ -210,9 +210,9 @@ spec:
 
 ## 任务状态说明<a name="zh-cn_topic_0000002377698613_section177175313294"></a>
 
-拉起训练任务后，用户可以通过**kubectl get acjob**命令查看acjob任务的运行状态，当前运行状态有以下几种。
+拉起训练任务后，用户可以通过`kubectl get acjob`命令查看acjob任务的运行状态，当前运行状态有以下几种。
 
-**表 2**  acjob任务运行状态说明
+**表 1**  acjob任务运行状态说明
 
 |状态名称|说明|
 |--|--|

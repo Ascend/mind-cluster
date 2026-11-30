@@ -36,7 +36,7 @@
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         version.BuildInfo{Version:"v3.17.0", GitCommit:"065003584b62a79f329070a946936374936021d6", GitTreeState:"clean",    GoVersion:"go1.19.5"}
         ```
 
@@ -49,7 +49,7 @@
 
        回显示例如下：
 
-       ```ColdFusion
+       ```output
        NAME               NAMESPACE   REVISION  UPDATED                                  STATUS       CHART                                        APP VERSION
        mindcluster        default     1         2026-03-24 15:30:00.000000000 +0800 CST  deployed     mindcluster-deploy-tool-26.2.0               26.2.0
        mindcluster-crds   default     1         2026-03-24 15:25:00.000000000 +0800 CST  deployed     mindcluster-crds-deploy-tool-26.2.0          26.2.0
@@ -87,7 +87,7 @@
 
     回显示例如下，表示卸载成功。
 
-    ```ColdFusion
+    ```output
     release "mindcluster" uninstalled
     ```
 
@@ -99,7 +99,7 @@
 
     回显示例如下，表示卸载成功。
 
-    ```ColdFusion
+    ```output
     release "mindcluster-crds" uninstalled
     ```
 
@@ -111,7 +111,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     namespace "mindx-dl" deleted
     namespace "cluster-system" deleted
     ```

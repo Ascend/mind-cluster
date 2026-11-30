@@ -101,7 +101,7 @@ metadata:
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       2398104
       2398105
       2398107
@@ -123,7 +123,7 @@ metadata:
 
    该Job的Pod历史状态示例如下，观察加粗字段的变化可以发现该Job的Pod会经历Terminating→Pending→ContainerCreating→Running阶段，然后正常运行，表示Job重调度成功：
 
-   <pre codetype="ColdFusion">
+   <pre codetype="output">
    trjob            taskmgr-npu-020-default-test-0                  1/1     Running             0          2s      xx.xx.xx.xx       node173                 &lt;none&gt;           &lt;none&gt;
    // ===================== 注入故障 ======================
    trjob            <strong>taskmgr-npu-020-default-test-0</strong>                 1/1     <strong>Terminating</strong>         0          43s     xx.xx.xx.xx      node173                 &lt;none&gt;           &lt;none&gt;

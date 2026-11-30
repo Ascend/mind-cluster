@@ -8,16 +8,12 @@
 
 **输入参数说明<a name="section1177311115553"></a>**
 
-**表 1**  参数说明
-
 |参数|类型|说明|
 |--|--|--|
 |config|dict:{str : str}|Agent配置信息，包括Agent配置与网络配置。其中键包括：<ul><li>Framework：Agent框架，当前支持PyTorch和MindSpore</li><li>UpstreamAddr：网络侧上游IP地址</li><li>UpstreamPort：网络侧上游端口</li><li>ServerRank：Agent rank号</li></ul>|
 |cls|具体实例类型|该入参在PyTorch框架下使用，为SimpleElasticAgent实例。其他框架无需传入。|
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 2**  返回值说明
 
 |返回值类型|说明|
 |--|--|
@@ -35,13 +31,11 @@
 
 **返回值说明<a name="section4468173015517"></a>**
 
-**表 1**  返回值说明
-
 |返回值类型|说明|
 |--|--|
-|不固定|返回结果由框架下Agent中主要运行逻辑决定，不同框架下的Agent启动后会有不同的返回结果。例如，PyTorch框架下，SimpleElasticAgent run()会返回训练结果。|
+|不固定|返回结果由框架下Agent中的主要运行逻辑决定，不同框架下的Agent启动后会有不同的返回结果。例如，PyTorch框架下，SimpleElasticAgent run()会返回训练结果。|
 
-## def register\_func\(operator, func\) -\> bool:<a name="ZH-CN_TOPIC_0000002511426733"></a>
+## def register\_func\(operator, func\) -\> bool<a name="ZH-CN_TOPIC_0000002511426733"></a>
 
 **功能说明<a name="section3468140175411"></a>**
 
@@ -49,16 +43,12 @@
 
 **输入参数说明<a name="section1177311115553"></a>**
 
-**表 1**  参数说明
-
 |参数|类型|说明|
 |--|--|--|
 |operator|str|注册回调函数键值，如START_ALL_WORKER。|
 |func|callable|对应回调函数。|
 
 **返回值说明<a name="section4468173015517"></a>**
-
-**表 2**  返回值说明
 
 |返回值类型|说明|
 |--|--|

@@ -22,7 +22,7 @@ MindCluster集群调度组件支持用户通过acjob工作负载部署verl强化
 
 ## 使用方式<a name="zh-cn_topic_0000002322062116_section6771194616104"></a>
 
-MindCluster集群调度组件支持用户通过以下方式进行verl强化学习任务的容器化部署、故障重调度。本章节仅介绍通过命令行使用。
+MindCluster集群调度组件支持用户通过以下方式进行verl强化学习任务的容器化部署、故障重调度。本章节仅介绍通过命令行使用方式。
 
 - [通过命令行使用](./01_deploying_verl_reinforcement_learning_job.md#通过命令行使用)：通过配置的YAML文件部署任务。
 - 集成后使用：将集群调度组件集成到已有的第三方AI平台或者基于集群调度组件开发的AI平台。

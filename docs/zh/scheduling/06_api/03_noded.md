@@ -39,7 +39,7 @@ NodeD组件的配置文件NodeDConfiguration.json为系统配置文件，若用�
 |节点状态|最高故障级别|故障处理策略|说明|
 |--|--|--|--|
 |Healthy|NotHandleFault|无需处理|该节点为健康节点，可以正常训练。|
-|PreSeparate|PreSeparateFault|该节点上有任务则不处理，后续调度时不调度任务到该节点|该节点为预隔离状态，暂时可能对任务无影响，待任务受到影响退出后，后续不会再调度任务到该节点。|
+|PreSeparate|PreSeparateFault|该节点上有任务则不处理，后续调度时不调度任务到该节点。|该节点为预隔离状态，暂时可能对任务无影响，待任务受到影响退出后，后续不会再调度任务到该节点。|
 |UnHealthy|SeparateFault|任务重调度|该节点为故障节点，将影响训练任务，立即将任务调离该节点。|
 
 >[!NOTE]
@@ -50,7 +50,7 @@ NodeD组件的配置文件NodeDConfiguration.json为系统配置文件，若用�
 
 ## 健康探针<a name="ZH-CN_TOPIC_healthz_noded"></a>
 
-NodeD 启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。
+NodeD启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。
 
 **表 4**  健康探针接口
 
@@ -59,7 +59,7 @@ NodeD 启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制�
 | 路径 | `/` |
 | 方法 | GET |
 | 默认端口 | 11255 |
-| 协议 | HTTP（正确配置--tls-cert-file和--tls-private-key-file参数时为HTTPS） |
+| 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
 **表 5**  响应说明
 
@@ -67,7 +67,7 @@ NodeD 启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制�
 |--------|---------|------|
 | 200 OK | 组件正常运行 | 响应体为 `ok` |
 | 404 Not Found | 请求路径非 `/` | 探针只响应根路径 |
-| 405 Method Not Allowed | 请求方法非 GET | K8s livenessProbe默认使用GET |
+| 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET |
 | 503 Service Unavailable | 自定义健康检查失败 | 响应体包含具体错误信息 |
 
 **K8s livenessProbe配置示例：**

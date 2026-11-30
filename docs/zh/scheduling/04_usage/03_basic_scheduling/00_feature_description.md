@@ -1,5 +1,7 @@
 # 特性说明<a name="ZH-CN_TOPIC_0000002511347091"></a>
 
+本章节介绍基础调度特性，涵盖训练任务的整卡调度、多级调度与重调度等。
+
 基础调度包含如下特性：
 
 - 训练任务：整卡调度、多级调度、重调度。若使用断点续训请参见[断点续训](../05_fault_recovery/01_resumable_training/00_feature_description.md)。

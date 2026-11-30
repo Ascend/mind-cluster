@@ -1,6 +1,8 @@
 # Ascend Dynamic Resource Allocation<a name="ZH-CN_TOPIC_0000002511426333"></a>
 
-- 使用K8s动态资源分配（Dynamic Resource Allocation，DRA）机制申请NPU资源的用户，必须在计算节点安装Ascend Dynamic Resource Allocation组件（以下简称DRA驱动）。DRA驱动以kubelet插件形式部署，负责将节点上的NPU资源以ResourceSlice的形式上报至K8s，并在业务容器通过ResourceClaim申请NPU资源时，完成设备分配与注入。
+本章节介绍Ascend Dynamic Resource Allocation组件（以下简称DRA驱动）的安装部署方法。
+
+- 使用K8s动态资源分配（Dynamic Resource Allocation，DRA）机制申请NPU资源的用户，必须在计算节点安装DRA驱动。DRA驱动以kubelet插件形式部署，负责将节点上的NPU资源以ResourceSlice的形式上报至K8s，并在业务容器通过ResourceClaim申请NPU资源时，完成设备分配与注入。
 - 不使用动态资源分配的用户，可以不安装该组件，请直接跳过本章节。
 
 ## 使用约束<a name="section1362795652417"></a>
@@ -70,7 +72,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     ascend-dra                         v26.2.0              29eec79eb693        About an hour ago   105MB
     ```
 
@@ -81,7 +83,7 @@
 
 3. 如不修改组件启动参数，可跳过本步骤。否则，根据实际情况修改YAML文件中DRA驱动的启动参数，启动参数位于DaemonSet的“command”行，如下所示。启动参数请参见[表3](#table20426115dra02)，可执行<b>./ascend-dra -h</b>查看参数说明。
 
-    ```Yaml
+    ```yaml
     ...
           containers:
           - name: plugin
@@ -100,7 +102,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     serviceaccount/ascend-dra-driver-service-account created
     clusterrole.rbac.authorization.k8s.io/ascend-dra-driver-role created
     clusterrolebinding.rbac.authorization.k8s.io/ascend-dra-driver-role-binding created
@@ -121,7 +123,7 @@
 
     回显示例如下，出现**Running**表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                                        READY   STATUS    RESTARTS   AGE
     ascend-dra-driver-kubeletplugin-5m2xv       1/1     Running   0          74s
     ```
@@ -135,7 +137,7 @@
 
     回显示例如下，能查询到[表2](#table_dra_deviceclass_list)中的全部DeviceClass，且每个计算节点存在对应的ResourceSlice，表示资源上报成功。
 
-    ```ColdFusion
+    ```output
     NAME                       AGE
     npu.huawei.com             2m
     static-vnpu.huawei.com     2m
@@ -155,7 +157,7 @@
     | npu.huawei.com | 选择全部未切分的物理整卡，供ResourceClaim引用。无扩展资源名。 |
     | static-vnpu.huawei.com | 选择预先创建的静态vNPU。无扩展资源名。 |
     | dynamic-vnpu.huawei.com | 选择支持动态硬切分的物理卡，由ResourceClaim指定模板与容量。无扩展资源名。 |
-    | npu.ext.huawei.com | 选择Ascend950系列未切分的物理整卡，扩展资源名为`huawei.com/npu`。 |
+    | npu.ext.huawei.com | 选择Ascend 950PR&950DT系列未切分的物理整卡，扩展资源名为`huawei.com/npu`。 |
 
 >[!NOTE]
 >

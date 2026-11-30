@@ -14,7 +14,7 @@
 
 **图 1** 公共故障上报<a name="fig72618571585"></a>
 
-![](../../../../figures/scheduling/公共故障上报.png "公共故障上报")
+![公共故障上报流程图：故障发送方经ConfigMap或gRPC上报ClusterD，汇总后转发Ascend-volcano-plugin](../../../../figures/scheduling/公共故障上报.png "公共故障上报")
 
 ## 所需组件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>
 

@@ -15,7 +15,7 @@ The following two development approaches are supported for custom metrics.
     Users can define custom metrics by writing plugins. Before using the plugin, developers need to learn the language features of cgo and Go. Users can refer to the provided demo, or copy the code to the plugins directory, recompile, and deploy it. The following describes each file in the demo:
 
     - `dcmi.go` and `dcmi_interface_api.h`: interface declarations and cgo implementation for user-defined NPU metrics, used to connect to the driver DCMI. For details, refer to the demo implementation. For all DCMIs, refer to the driver's [DCMI Documentation](https://support.huawei.com/enterprise/en/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference).
-    - `custom_metrics.go`: implements the `MetricCollector` interface for metric collection and reporting. The following interfaces need to be implemented. For details, refer to the demo implementation:
+    - `custom_metrics.go`: implements the `MetricsCollector` interface for metric collection and reporting. The following interfaces need to be implemented. For details, refer to the demo implementation:
         - `Describe`: Before Prometheus reports metrics, the metrics must be defined first. This interface is used for Prometheus metric definition.
         - `CollectToCache`: The metric collection method, which is executed in every collection cycle to obtain data from external sources and pass it into the internal cache.
         - `UpdatePrometheus`: Returns the data in the cache in the Prometheus format.

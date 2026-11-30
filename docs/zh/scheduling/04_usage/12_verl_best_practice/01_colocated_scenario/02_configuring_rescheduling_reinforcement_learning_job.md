@@ -21,7 +21,7 @@
 
 ## 配置Pod重调度<a name="section96795436354"></a>
 
-下面以[部署强化学习任务](./01_deploying_verl_reinforcement_learning_job.md)中的示例YAML为例配置重调度能力，上一节示例YAML中已开启了重调度能力，下面针对具体参数作说明。
+下面以[部署基于verl的强化学习任务](./01_deploying_verl_reinforcement_learning_job.md)中的示例YAML为例配置重调度能力，上一节示例YAML中已开启了重调度能力，下面针对具体参数作说明。
 
 <pre codetype="yaml">
 apiVersion: mindxdl.gitee.com/v1
@@ -46,11 +46,11 @@ spec:
 
     回显示例如下，STATUS字段为Running，表示Pod运行正常：
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
-    default     verl-test-master-0            1/1     Running   0          <time>
-    default     verl-test-worker-0            1/1     Running   0          <time>
-    default     verl-test-worker-1            1/1     Running   0          <time>
+    default     mindspeed-rl-master-0         1/1     Running   0          <time>
+    default     mindspeed-rl-worker-0         1/1     Running   0          <time>
+    default     mindspeed-rl-worker-1         1/1     Running   0          <time>
     ```
 
     其中`<time>`为Pod运行时长。
@@ -58,7 +58,7 @@ spec:
 2. 手动构造故障。
 
     ```shell
-    kubectl exec -it verl-test-worker-0 -- kill -9 <pid>
+    kubectl exec -it mindspeed-rl-worker-0 -- kill -9 <pid>
     ```
 
     其中`<pid>`为容器内verl进程PID。
@@ -69,13 +69,13 @@ spec:
     kubectl get pods -A
     ```
 
-    会发现verl-test-worker-0的状态变为Error：
+    会发现mindspeed-rl-worker-0的状态变为Error：
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
-    default     verl-test-master-0            1/1     Running   0          <time>
-    default     verl-test-worker-0            1/1     Error     0          <time>
-    default     verl-test-worker-1            1/1     Running   0          <time>
+    default     mindspeed-rl-master-0         1/1     Running   0          <time>
+    default     mindspeed-rl-worker-0         1/1     Error     0          <time>
+    default     mindspeed-rl-worker-1         1/1     Running   0          <time>
     ```
 
-    若重调度配置正确，verl-test-worker-0会自动被重调度回Running状态，对应的\<time>值会更新。随后verl框架会完成worker group重新拉起，正常拉起后可继续进行训练，其中推理任务可从上一次CKPT处进行续推。
+    若重调度配置正确，mindspeed-rl-worker-0会自动被重调度回Running状态，对应的\<time>值会更新。随后verl框架会完成worker group重新拉起，正常拉起后可继续进行训练，其中推理任务可从上一次CKPT处进行续推。

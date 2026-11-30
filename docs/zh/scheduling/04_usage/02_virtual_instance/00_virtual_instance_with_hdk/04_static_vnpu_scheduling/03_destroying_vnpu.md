@@ -10,7 +10,7 @@
 
 执行**npu-smi set -t destroy-vnpu -i 0 -c 0 -v 100**销毁设备0的芯片编号0中编号为100的vNPU设备。显示以下信息表示销毁成功。
 
-```ColdFusion
+```output
        Status : OK
        Message : Destroy vnpu 100 success
 ```

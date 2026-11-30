@@ -1,5 +1,7 @@
 # MindSpore场景示例
 
+本章节介绍MindSpore场景下断点续训的端到端示例。
+
 >[!NOTE]
 >
 >- 本章节以在Atlas 950 SuperPoD液冷超节点上训练DeepSeek-V4-Flash模型为例，说明MindSpore **动态图（PyNative）**场景下**Job级重调度**与**Pod级重调度**的使用方法。
@@ -376,7 +378,7 @@
 **图1**  脚本适配流程
 
 <a name="fig_mindspore_a5_adapt"></a>
-![](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
+![断点续训脚本适配流程图，展示模型脚本完成CKPT适配后接入断点续训功能的主要步骤与先后顺序](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
 
 ### 适配示例<a name="section_mindspore_a5_adapt_example"></a>
 
@@ -531,7 +533,7 @@ bash /job/code/scripts/msrun_launcher.sh "python run_mindformer.py --config conf
 
     >[!NOTE]
     >
-    >`manager.py`文件中的参数详细说明请参见[def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#ZH-CN_TOPIC_0000002479386834)。
+    >`manager.py`文件中的参数详细说明请参见[def init_taskd_manager(config:dict) -> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#ZH-CN_TOPIC_0000002479386834)。
 
 2. 在训练脚本中增加以下代码拉起TaskD Manager。前两条语句的作用是将安装TaskD后`libtaskd.so`的路径配置到环境变量`LD_PRELOAD`中。如果这两条语句配置不成功，可通过手动执行`pip show taskd`命令获取`Location`的值拼接上`/taskd/python/cython_api/libs/libtaskd.so`，然后通过`export`设置。以下代码需插入到启动脚本`msrun_launcher.sh`中的`# Init msrun Command`之前；该位置之后使用`exec msrun`启动训练，其后的语句不会被执行。
 
@@ -671,7 +673,7 @@ bash /job/code/scripts/msrun_launcher.sh "python run_mindformer.py --config conf
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     configmap/reset-config-default-test-mindspore created
     ascendjob.mindxdl.gitee.com/default-test-mindspore created
     ```
@@ -694,7 +696,7 @@ bash /job/code/scripts/msrun_launcher.sh "python run_mindformer.py --config conf
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
     default     default-test-mindspore-scheduler-0   1/1     Running   0          60s   xx.xx.xx.xxx   node1
     default     default-test-mindspore-worker-0      1/1     Running   0          60s   xx.xx.xx.xxx   node2
@@ -712,7 +714,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
 回显示例如下，出现loss即表示任务正常运行。
 
-![](../../../../../figures/scheduling/MindSpore训练日志loss.png)
+![kubectl logs查看Pod训练日志的回显示例，出现iteration与loss条目表示训练任务正常运行](../../../../../figures/scheduling/MindSpore训练日志loss.png)
 
 **查看是否存在CKPT文件**
 
@@ -734,7 +736,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
     回显示例如下，说明存在周期性CKPT文件。
 
-    ```ColdFusion
+    ```output
     total 8
     drwxr-xr-x 18 root root 8192 Nov 10 10:39 iter_0000100
     -rw-r--r--  1 root root    2 Nov 10 10:39 latest_checkpointed_iteration.txt
@@ -777,7 +779,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下，STATUS字段为Running表示任务正常运行。
 
-        ```ColdFusion
+        ```output
         NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
         default     default-test-mindspore-scheduler-0   1/1     Running   0          60s   xx.xx.xx.xxx   node1
         default     default-test-mindspore-worker-0      1/1     Running   0          60s   xx.xx.xx.xxx   node2
@@ -792,7 +794,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         7286faf8-f029-450a-b302-5e6e94d4346c
         997add9e-6115-456c-9e8e-e05e4b70bb12
         ```
@@ -832,7 +834,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下，STATUS字段为Running表示任务正常运行。
 
-        ```ColdFusion
+        ```output
         NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
         default     default-test-mindspore-scheduler-0   1/1     Running   0          66s   xx.xx.xx.xxx   node1
         default     default-test-mindspore-worker-0      1/1     Running   0          31s   xx.xx.xx.xxx   node2
@@ -847,7 +849,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下，该Job的2个Pod的UID均发生变化，说明2个Pod都经历了重调度，即触发Job级别重调度：
 
-        ```ColdFusion
+        ```output
         2a24eee8-88f1-4107-bc9d-dabcfb09dea9
         074f9f9c-35f1-4b9e-9298-5b2bcf3759e7
         ```
@@ -885,7 +887,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下，STATUS字段为Running表示任务正常运行。
 
-        ```ColdFusion
+        ```output
         NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
         default     default-test-mindspore-scheduler-0   1/1     Running   0          60s   xx.xx.xx.xxx   node1
         default     default-test-mindspore-worker-0      1/1     Running   0          60s   xx.xx.xx.xxx   node2
@@ -900,7 +902,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         de1f8848-ed88-4e18-abda-7abc8dbede87
         47291595-85b0-47ff-8393-c922d0e2dfb2
         ```
@@ -940,7 +942,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下，STATUS字段为Running表示任务正常运行。
 
-        ```ColdFusion
+        ```output
         NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
         default     default-test-mindspore-scheduler-0   1/1     Running   0          66s   xx.xx.xx.xxx   node1
         default     default-test-mindspore-worker-0      1/1     Running   0          31s   xx.xx.xx.xxx   node2
@@ -955,7 +957,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
         回显示例如下，default-test-mindspore-scheduler-0 Pod的UID未发生变化，default-test-mindspore-worker-0 Pod的UID发生变化，说明只有发生故障的Pod（default-test-mindspore-worker-0）经历了重调度，即触发Pod级别重调度：
 
-        ```ColdFusion
+        ```output
         de1f8848-ed88-4e18-abda-7abc8dbede87
         6eb3c217-3b63-457a-9010-9d236d281634
         ```
@@ -972,7 +974,7 @@ kubectl delete -f ms_multinodes_acjob_950_superpod.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 configmap "reset-config-default-test-mindspore" deleted
 ascendjob.mindxdl.gitee.com "default-test-mindspore" deleted
 ```

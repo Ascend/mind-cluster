@@ -1,5 +1,7 @@
 # 附录
 
+本章节介绍MindCluster集群调度组件的边缘容器日志输出指导、默认挂载内容与命令说明、故障码、用户信息列表等内容。
+
 ## 边缘容器日志输出指导<a name="ZH-CN_TOPIC_0000002479226424"></a>
 
 **使用背景<a name="zh-cn_topic_0000001589264561_section15670165114555"></a>**
@@ -23,7 +25,7 @@
 
 **图 1** _\{containerid\}_-json.log文件所在路径示例<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182332559_zh-cn_topic_0000001092717454_fig167489420139"></a>
 
-![](../../figures/scheduling/containerid--json-log文件所在路径示例.png "containerid--json-log文件所在路径示例")
+![容器日志文件在主机/var/lib/docker/containers目录下按容器ID分目录存放的路径示例](../../figures/scheduling/containerid--json-log文件所在路径示例.png "containerid--json-log文件所在路径示例")
 
 >[!NOTE]
 >如果边缘管理平台不支持该目录下日志文件的轮转或日志轮转配置错误，会导致<b>/var/lib/docker</b>被占满，从而影响新容器的部署及其他容器业务的正常运行。故不建议采用该方式。
@@ -32,9 +34,9 @@
 
 该方式下边缘平台日志收集的方式如[图2](#zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199)所示。
 
-**图 2**  方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199"></a>
+**图 2** 方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199"></a>
 
-![](../../figures/scheduling/方案架构.png "方案架构")
+![边缘容器日志挂载到主机目录后由边缘管理平台统一收集并轮转的日志采集架构示意](../../figures/scheduling/方案架构.png "方案架构")
 
 应用将容器日志挂载到边缘主机上。边缘管理平台提供主机上日志收集能力，并将主机文件日志进行轮转。
 
@@ -47,9 +49,9 @@
 
 如[图3](#zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363)所示，应用环境里如果有日志服务器，可以将日志直接输出到外部日志服务器，使日志不在边缘环境里落盘，最大限度减少对硬件和其他业务的影响。
 
-**图 3**  方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363"></a>
+**图 3** 容器日志直接输出到日志服务的方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363"></a>
 
-![](../../figures/scheduling/方案架构-0.png "方案架构-0")
+![容器日志不经边缘本地落盘直接发送至外部日志服务器的日志输出架构示意](../../figures/scheduling/方案架构-0.png "方案架构-0")
 
 ## Ascend Docker Runtime默认挂载内容<a name="ZH-CN_TOPIC_0000002511346331"></a>
 
@@ -714,7 +716,7 @@ Ascend Docker Runtime安装后，会在安装目录生成可执行工具，涉�
 
 ## 使用Containerd的集群调度组件<a name="ZH-CN_TOPIC_0000002479226400"></a>
 
-Kubernetes 1.20版本之后，将不再支持使用Docker作为CRI（container runtime interface）。生产环境中，如果对使用的K8s有高版本要求时，需要考虑改用其它CRI。集群调度组件基于主流CRI  Containerd的1.4.4版本进行安装和验证，各组件能够在Containerd  +  Kubernetes场景下正常运行，且功能正常。
+Kubernetes 1.20版本之后，将不再支持使用Docker作为CRI（Container Runtime Interface）。生产环境中，如果对使用的K8s有高版本要求时，需要考虑改用其他CRI。集群调度组件基于主流CRI Containerd的1.4.4版本进行安装和验证，各组件能够在Containerd + Kubernetes场景下正常运行，且功能正常。
 
 Containerd安装流程请参见[官方资料](https://github.com/containerd/containerd/blob/master/BUILDING.md)。集群调度组件安装时默认使用Ascend Docker Runtime，可以配置Containerd使用Ascend Docker Runtime替代runc，用于在启动容器时自动挂载设备，对Containerd需要做的配置请参见[安装Ascend Docker Runtime](../05_developer_guide/00_installation_deployment/00_manual_installation/02_ascend_docker_runtime.md)章节的Containerd场景下安装Ascend Docker Runtime。
 
@@ -974,7 +976,7 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 - 白名单中不存在高危路径。
 - 文件路径真实性有校验，有做抛异常处理。
 - 命令注入是可控外部变量导致的非预期行为。
-- 恢复策略只支持Python  3.7和Python  3.9版本。
+- 恢复策略只支持Python 3.7和Python 3.9版本。
 - 脚本适配中，用户需要根据情况对异常进行捕获并按照业务逻辑处理。
 
 ## 用户信息列表<a name="ZH-CN_TOPIC_0000002479226450"></a>
@@ -1101,7 +1103,7 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 |6.0.0|branch_v6.0.0|
 |6.0.RC3|branch_v6.0.0-RC3|
 |6.0.RC2|branch_v6.0.0-RC2|
-|6.0.RC1，5.0.1，5.0.0，3.0.0|branch_v6.0.0-RC1|
+|6.0.RC1、5.0.1、5.0.0、3.0.0|branch_v6.0.0-RC1|
 
 ## K8s集群基础性能调优<a name="ZH-CN_TOPIC_0000002511346319"></a>
 
@@ -1221,9 +1223,9 @@ MindCluster集群调度组件是基于K8s生态的功能组件，因此训练任
 ### 安装Kubernetes须知<a name="section1188585815256"></a>
 
 - Kubernetes使用Calico作为集群网络插件时，默认使用node-to-node mesh的网络配置；当集群规模较大时，该配置可能造成业务交换机网络负载过大，建议配置成reflector模式，具体操作请参考[Calico官方文档](https://docs.tigera.io/calico-enterprise/latest/networking/configuring/bgp#disable-the-default-bgp-node-to-node-mesh)。
-- 在CentOS  7.6系统上安装Kubernetes，并且使用v3.24版本Calico作为集群网络插件，可能会安装失败，可参考[系统要求](https://docs.tigera.io/calico/3.24/getting-started/kubernetes/requirements)查看相关约束。
-- Kubernetes  1.24及以上版本，Dockershim已从Kubernetes项目中移除。如果用户还想继续使用Docker作为Kubernetes的容器引擎，需要再安装cri-dockerd，可参考[使用1.24及以上版本的Kubernetes时，Docker使用失败](https://gitcode.com/Ascend/mind-cluster/issues/340)章节进行操作。
-- Kubernetes  1.25.10及以上版本，不支持虚拟化的vNPU的恢复功能。
+- 在CentOS 7.6系统上安装Kubernetes，并且使用v3.24版本Calico作为集群网络插件，可能会安装失败，可参考[系统要求](https://archive-os-3-24.netlify.app/calico/3.24/getting-started/kubernetes/requirements/)查看相关约束。
+- Kubernetes 1.24及以上版本，Dockershim已从Kubernetes项目中移除。如果用户还想继续使用Docker作为Kubernetes的容器引擎，需要再安装cri-dockerd，可参考[使用1.24及以上版本的Kubernetes时，Docker使用失败](https://gitcode.com/Ascend/mind-cluster/issues/340)章节进行操作。
+- Kubernetes 1.25.10及以上版本，不支持虚拟化的vNPU的恢复功能。
 
 ### 安装开源系统<a name="section1849016313266"></a>
 

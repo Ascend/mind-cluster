@@ -4,7 +4,7 @@
 
 - 通过文件方式开发自定义指标
 
-    用户根据[自定义指标文件](../06_api/00_npu_exporter/03_custom_metrics_file.md)，创建符合要求的自定义指标文件。启动NPU Exporter时，配置"-textMetricsFilePath"参数，指定该自定义指标文件的路径。详情请参见[NPU Exporter启动参数](00_installation_deployment/00_manual_installation/03_npu_exporter.md#参数说明)。NPU Exporter会在每个数据采集周期读取自定义指标文件，并将文件内容上报给Prometheus或Telegraf。
+    用户根据[自定义指标文件](../06_api/00_npu_exporter/03_custom_metrics_file.md)，创建符合要求的自定义指标文件。启动NPU Exporter时，配置“-textMetricsFilePath”参数，指定该自定义指标文件的路径。详情请参见[NPU Exporter启动参数](00_installation_deployment/00_manual_installation/03_npu_exporter.md#参数说明)。NPU Exporter会在每个数据采集周期读取自定义指标文件，并将文件内容上报给Prometheus或Telegraf。
 
     开发示例如下：
 
@@ -15,14 +15,14 @@
     用户可通过编写插件的方式自定义指标，使用该插件前，开发者需自行学习cgo、go相关语言特性。用户可参考提供的demo，或将代码拷贝到plugins目录下，重新编译部署，下面对demo中各文件进行说明：
 
     - `dcmi.go`、`dcmi_interface_api.h`：用户自定义NPU指标的接口声明与cgo实现，用于对接驱动DCMI接口，具体可参考demo实现，全部DCMI接口可参考驱动的《[DCMI接口文档](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference)》。
-    - `custom_metrics.go`：实现`MetricCollector`的接口，用于指标采集与上报，需要实现下面的接口，具体可参考demo实现：
+    - `custom_metrics.go`：实现`MetricsCollector`的接口，用于指标采集与上报，需要实现下面的接口，具体可参考demo实现：
         - Describe：Prometheus上报指标前，需要先定义指标，该接口用于Prometheus的指标定义
         - CollectToCache：指标采集方法，每个采集周期都会执行，从外部获取数据，并传入到内部缓存中
         - UpdatePrometheus：按照Prometheus的格式，将缓存中的数据返回
         - UpdateTelegraf：按照Telegraf的格式，将缓存中的数据返回
         - IsSupported：检测当前环境，判断当前设备是否支持
-        - PreCollect：正式开始采集前执行一次，可用于设备初始化。可以为空
-        - PostCollect：采集结束后执行一次，可用于数据的回收。可以为空
+        - PreCollect：正式开始采集前执行一次，可用于设备初始化，可以为空
+        - PostCollect：采集结束后执行一次，可用于数据的回收，可以为空
     - `register.go`：提供插件注册函数，在NPU Exporter启动时完成插件注册并完成DCMI接口初始化。约束如下：
         - RegisterPlugin函数签名不要修改。
         - 在RegisterPlugin函数中通过`registerPlugin(插件名称, &插件类{})`完成注册。

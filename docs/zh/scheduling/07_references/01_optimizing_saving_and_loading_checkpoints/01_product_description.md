@@ -1,12 +1,14 @@
 # 产品描述
 
+本章节介绍MindIO ACP加速大模型Checkpoint保存及加载的功能，包含Checkpoint在本系统中的写入及读取过程等。
+
 ## 产品介绍
 
 MindCluster MindIO Async Checkpoint Persistence（下文简称MindIO ACP）加速大模型Checkpoint功能主要针对大模型训练中的Checkpoint的保存及加载进行加速，Checkpoint的数据先写入训练服务器的内存系统中，再异步写入后端的可靠性存储设备中。本文档主要介绍纵向加速部分，包含Checkpoint在本系统中的写入及读取过程。
 
 ## 产品价值
 
-LLM（Large Language Model，大语言模型）是全球当前科技界竞争的焦点，LLM模型的训练往往需要长达数十天、甚至数月。Checkpoint是模型中断训练后恢复的关键点，Checkpoint的密集程度、保存和恢复的性能较为关键，它可以提高训练系统的有效吞吐率。MindIO ACP针对Checkpoint的加速方案，支持昇腾产品在LLM模型领域扩展市场空间。
+LLM（Large Language Model，大语言模型）是当前全球科技界竞争的焦点，LLM模型的训练往往需要长达数十天、甚至数月。Checkpoint是模型中断训练后恢复的关键点，Checkpoint的密集程度、保存和恢复的性能较为关键，它可以提高训练系统的有效吞吐率。MindIO ACP针对Checkpoint的加速方案，支持昇腾产品在LLM模型领域拓展市场空间。
 
 该方案提升昇腾平台上LLM模型的训练吞吐量，性能超越[Microsoft Azure Nebula方案](https://learn.microsoft.com/zh-cn/azure/machine-learning/reference-checkpoint-performance-for-large-models?view=azureml-api-2&tabs=PYTORCH)。
 

@@ -1,5 +1,7 @@
 # 手动卸载<a name="ZH-CN_TOPIC_0000002511426389"></a>
 
+本章节介绍手动卸载集群调度组件的操作步骤。
+
 - 卸载Ascend Docker Runtime组件，请参见[卸载Ascend Docker Runtime](#section6134163311244)进行操作。
 <!-- npu="950,A3,910b,910,310p" id2 -->
 - 卸载Container Manager组件，请参见[卸载Container Manager组件](#section1461059103619)进行操作。
@@ -71,7 +73,7 @@
 
             回显示例如下，表示卸载成功。
 
-            ```ColdFusion
+            ```output
             Uncompressing ascend-docker-runtime  100%
             ...
             [INFO] ascend-docker-runtime uninstall success
@@ -112,7 +114,7 @@
 
         回显示例如下，表示卸载成功。
 
-        ```ColdFusion
+        ```output
         [INFO]: You will recover Docker's daemon
         ...
         [INFO] uninstall.sh exec success
@@ -141,11 +143,11 @@
     >[!NOTE]
     > 重启后节点上部分Pod可能会报错，报错信息示例如下：
     >
-    > ```ColdFusion
+    > ```output
     >  Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: unable to retrieve OCI runtime error (open /run/containerd/io.containerd.runtime.v2.task/k8s.io/device-plugin-01/log.json: no such file or directory): fork/exec /usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime: no such file or directory
     >  ```
     >
-    > 解决方法：通过kubectl delete pod --force -n <i>{pod_namespace} {pod_name}</i>命令删除报错的Pod，等待Pod重新拉起即可解决。
+    > 解决方法：通过kubectl delete pod --force -n {pod_namespace} {pod_name}命令删除报错的Pod，等待Pod重新拉起即可解决。
 
 <!-- npu="950,A3,910b,910,310p" id1 -->
 ## 卸载Container Manager组件<a name="section1461059103619"></a>
@@ -164,7 +166,7 @@
 
     卸载成功后，回显示例如下：
 
-    ```shell
+    ```output
     [INFO] Uninstalling container-manager...
     [INFO] Stopping service...
     [INFO] Disabling service...
@@ -216,7 +218,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
             - 删除pingmesh-config ConfigMap中所有超节点的信息，并将global配置中activate字段的值设置为off。
 
 2. 卸载组件。根据组件的安装方式，选择以下对应的卸载方式。
-    - 通过镜像方式卸载。各组件卸载方法类似，均为进入该组件配置文件YAML所在目录，并执行删除操作实现，此操作需要在K8s的管理节点操作。以卸载Ascend Device Plugin为例说明，请用户自行完成其余组件卸载。
+    - 通过镜像方式卸载。各组件卸载方法类似，均为进入该组件配置文件YAML所在目录，并执行删除操作实现。此操作需要在K8s的管理节点执行。以卸载Ascend Device Plugin为例说明，请用户自行完成其余组件卸载。
 
         1. 以root用户登录管理节点。
         2. 进入Ascend Device Plugin YAML配置文件所在目录（如：“/home/ascend-device-plugin”）。
@@ -233,7 +235,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
 
             回显示例如下：
 
-            ```ColdFusion
+            ```output
             serviceaccount "ascend-device-plugin-sa-910" deleted
             clusterrole.rbac.authorization.k8s.io "pods-node-ascend-device-plugin-role-910" deleted
             clusterrolebinding.rbac.authorization.k8s.io "pods-node-ascend-device-plugin-rolebinding-910" deleted
@@ -264,7 +266,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
 
 3. （可选）删除命名空间。NPU Exporter的命名空间npu-exporter和Volcano的命名空间volcano-system在卸载组件时就已经同步删除，用户可以跳过本步骤。
 
-    执行如下命令，卸载安装集群调度组件时创建的namespace。删除namespace会删除该namespace下的所有资源，请确认后再执行。
+    执行如下命令，卸载安装集群调度组件时创建的命名空间。删除命名空间会删除该命名空间下的所有资源，请确认后再执行。
 
     ```shell
     kubectl delete ns mindx-dl cluster-system
@@ -272,7 +274,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     namespace "mindx-dl" deleted
     namespace "cluster-system" deleted
     ```

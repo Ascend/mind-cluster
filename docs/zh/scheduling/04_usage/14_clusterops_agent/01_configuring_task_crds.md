@@ -49,6 +49,6 @@ kubectl logs -f deployment/agent-core -n mindx-dl | grep "task CRs"
 
 日志示例如下：
 
-```text
+```output
 INFO ... task CRs supported by agent-core: ["mindxdl.gitee.com/v1/AscendJob", "mindcluster.huawei.com/v1/InferServiceSet", "batch.volcano.sh/v1alpha1/Job"]
 ```

@@ -19,43 +19,43 @@ ascend-fd支持通过Whl包安装和使用MindCluster Ascend Deployer安装，�
 
 请参考本章获取所需软件包，下载二进制软件即表示您同意《[软件许可协议2.0](https://www.hiascend.com/legal/softlicense)》的条款和条件，下载源码软件即表示您同意Apache License Version 2.0的条款和条件。
 
-软件包可以通过开源社区下载zip包或者自行通过源码编译Whl包。
+通过以下任意一种方式获取软件包。
 
-**方式一：获取软件包**
+**方式一：通过开源社区下载zip包**
 
-    | 软件包                                                | 子文件                                                          | 说明                   | 链接                                                         |
-    |-------------------------------------------------------|-----------------------------------------------------------------|------------------------|--------------------------------------------------------------|
-    | `Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip` | `ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`          | 日志故障诊断组件安装包 | [下载链接](https://gitcode.com/Ascend/mind-cluster/releases/v26.2.0) |
+| 软件包                                                | 子文件                                                          | 说明                   | 链接                                                         |
+|-------------------------------------------------------|-----------------------------------------------------------------|------------------------|--------------------------------------------------------------|
+| `Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip` | `ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`          | 日志故障诊断组件安装包 | [下载链接](https://gitcode.com/Ascend/mind-cluster/releases/v26.2.0) |
 
-    > [!NOTE]
-    >
-    > - `{version}`为软件包版本号，请根据需要修改，如26.2.0。
-    > - `{arch}`为软件包架构，分为x86_64和aarch64，请根据实际需要修改，可通过`arch`命令查看。
-    > - 为防止软件包在传递过程中或存储期间被恶意篡改，建议校验软件包的SUM值。如需对软件包进行SUM值校验，请参考[软件包SUM值校验](#软件包sum值校验步骤)。
+> [!NOTE]
+>
+> - `{version}`为软件包版本号，请根据需要修改，如26.2.0。
+> - `{arch}`为软件包架构，分为x86_64和aarch64，请根据实际需要修改，可通过`arch`命令查看。
+> - 为防止软件包在传递过程中或存储期间被恶意篡改，建议校验软件包的SUM值。如需对软件包进行SUM值校验，请参考[软件包SUM值校验](#软件包sum值校验步骤)。
 
-**方式二：通过源码编译 Whl 包**
+**方式二：通过源码编译Whl包**
 
-    1. 克隆仓库。
+1. 克隆仓库。
 
-        ```shell
-        git clone https://gitcode.com/Ascend/mind-cluster
-        # 切换到ascend-faultdiag目录
-        cd mind-cluster/component/ascend-faultdiag
-        ```
+    ```shell
+    git clone https://gitcode.com/Ascend/mind-cluster
+    # 切换到ascend-faultdiag目录
+    cd mind-cluster/component/ascend-faultdiag
+    ```
 
-    2. 使用pip3安装编译所需三方依赖库。
+2. 使用pip3安装编译所需三方依赖库。
 
-        ```shell
-        pip3 install -r src/requirements.txt && pip3 install 'setuptools>=60.3.0' 'wheel>=0.45.1'
-        ```
+    ```shell
+    pip3 install -r src/requirements.txt && pip3 install 'setuptools>=60.3.0' 'wheel>=0.45.1'
+    ```
 
-    3. 如需自定义版本信息，可在当前目录（`mind-cluster/component/ascend-faultdiag`）创建`service_config.ini`文件，填入版本号如`26.2.0`，版本号格式须符合[Python版本号规范](https://packaging.python.org/en/latest/specifications/version-specifiers/)。
+3. 如需自定义版本信息，可在当前目录（`mind-cluster/component/ascend-faultdiag`）创建`service_config.ini`文件，填入版本号如`26.2.0`，版本号格式须符合[Python版本号规范](https://packaging.python.org/en/latest/specifications/version-specifiers/)。
 
-    4. 执行编译。
+4. 执行编译。
 
-        ```shell
-        bash build/build.sh
-        ```
+    ```shell
+    bash build/build.sh
+    ```
 
     执行build脚本后，会在`output/`目录下生成`ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`文件。
 

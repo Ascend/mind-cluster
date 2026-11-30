@@ -1,5 +1,7 @@
 # Infer Operator<a name="ZH-CN_TOPIC_0000002479386414"></a>
 
+本章节介绍Infer Operator组件的安装部署方法。
+
 - 下发InferServiceSet类型的推理任务，必须安装Infer Operator。
 - 安装Infer Operator前，建议先安装Volcano。否则Infer Operator将不支持gang调度，此时若任务开启了gang调度（`infer.huawei.com/gang-schedule`配置为'true'），Infer Operator会报错，任务无法正常拉起。
 
@@ -13,7 +15,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     infer-operator                      v26.2.0              c7221984e8ae        About an hour ago         140MB
     ```
 
@@ -30,7 +32,7 @@
 
     启动示例如下：
 
-    ```ColdFusion
+    ```output
     configmap/infer-operator-config created
     deployment.apps/infer-operator-manager created
     serviceaccount/infer-operator-manager created
@@ -50,7 +52,7 @@
 
     回显示例如下，出现**Running**表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                                         READY   STATUS    RESTARTS   AGE
     ...
     infer-operator-8322455ba7b-hwmjw      1/1    Running  0         11s
@@ -177,7 +179,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz005c-infer-operator"><a name="phz005c-infer-operator"></a><a name="phz005c-infer-operator"></a>60</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz005d-infer-operator"><a name="phz005d-infer-operator"></a><a name="phz005d-infer-operator"></a>容器快照超时时间，取值范围1-600，单位分钟。</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz005d-infer-operator"><a name="phz005d-infer-operator"></a><a name="phz005d-infer-operator"></a>容器快照超时时间，取值范围1~600，单位为分钟。</p>
 </td>
 </tr>
 <tr id="row2615144813463"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p1061594884617"><a name="p1061594884617"></a><a name="p1061594884617"></a>-h或者-help</p>

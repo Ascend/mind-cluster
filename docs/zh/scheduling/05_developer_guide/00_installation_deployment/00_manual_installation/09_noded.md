@@ -1,5 +1,7 @@
 # NodeD<a name="ZH-CN_TOPIC_0000002479226406"></a>
 
+本章节介绍NodeD组件的安装部署方法。
+
 - 使用整卡调度、静态vNPU调度、动态vNPU调度、芯片故障恢复、重调度、断点续训或弹性训练时，必须安装NodeD。
 - 仅使用容器化支持和资源监测的用户，可以不安装NodeD，请直接跳过本章节。
 - 使用慢节点&慢网络故障功能前，需安装NodeD，详细说明请参见[慢节点&慢网络故障](../../../04_usage/04_fault_detection_and_diagnosis/02_fault_types/05_performance_degradation.md#慢节点慢网络故障)。
@@ -14,7 +16,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     noded                               v26.2.0              ef801847acd2        29 minutes ago      133MB
     ```
 
@@ -25,7 +27,7 @@
 3. 如不修改组件启动参数，可跳过本步骤。否则，请根据实际情况修改YAML文件中NodeD的启动参数。启动参数请参见[表1](#table1862682843614)，可执行<b>./noded -h</b>查看参数说明。
 4. （可选）使用**断点续训**或者**弹性训练**时，需要配置节点状态上报间隔。在NodeD启动YAML文件的“args”行增加“-reportInterval”参数，如下所示：
 
-    ```Yaml
+    ```yaml
     ...
               env:
                 - name: NODE_NAME
@@ -54,15 +56,15 @@
         kubectl apply -f noded-v{version}.yaml
         ```
 
-    - 如果环境需要使用共享存储检测功能，则执行以下命令，启动NodeD。
+    - 如果环境需要使用共享存储故障检测功能，则执行以下命令，启动NodeD。
 
         ```shell
         kubectl apply -f noded-dpc-v{version}.yaml
         ```
 
-        该YAML包含DPC和DTFS两种共享存储的故障检测。若节点只有DPC客户端，则删除“dtfsstatus”及其子项。若节点只有DTFS客户端，则删除“dpcstatus”及其子项
+        该YAML包含DPC和DTFS两种共享存储的故障检测。若节点只有DPC，则删除“dtfsstatus”及其子项。若节点只有DTFS客户端，则删除“dpcstatus”及其子项。
 
-        ```Yaml
+        ```yaml
       volumes:
         ...
         - name: dpcstatus
@@ -81,7 +83,7 @@
 
         快照路径`/user/snapshot`须根据实际情况配置，且为共享存储路径。此外，若宿主机上Ascend Docker Runtime和驱动等组件未安装在默认路径，请将yaml挂载项中`/usr/local/Ascend/driver`和`/usr/local/Ascend/Ascend-Docker-Runtime`等路径一并修改为正确的安装路径，容器内的挂载路径无需修改。
 
-        ```Yaml
+        ```yaml
       ...
           volumeMounts:
       ...
@@ -109,7 +111,7 @@
 
         启动示例如下：
 
-        ```ColdFusion
+        ```output
         serviceaccount/noded created
         clusterrole.rbac.authorization.k8s.io/pods-noded-role created
         clusterrolebinding.rbac.authorization.k8s.io/pods-noded-rolebinding created
@@ -124,7 +126,7 @@
 
     回显示例如下，出现**Running**表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                              READY   STATUS    RESTARTS   AGE
     ...
     noded-fd6t8                  1/1    Running  0        74s
@@ -234,7 +236,7 @@
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p48961228192511"><a name="p48961228192511"></a><a name="p48961228192511"></a>7</p>
 </td>
 <td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p198961128162516"><a name="p198961128162516"></a><a name="p198961128162516"></a>pingmesh结果备份文件保留的天数。取值范围为[7, 700]，单位为天。</p>
-<div class="note" id="note1058610517274"><a name="note1058610517274"></a><a name="note1058610517274"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p946415413280"><a name="p946415413280"></a><a name="p946415413280"></a>该参数仅支持在<span id="ph077885871817"><a name="ph077885871817"></a><a name="ph077885871817"></a>Atlas 900 A3 SuperPoD超节点</span>上使用。且所使用的驱动版本需≥24.1.RC1。</p>
+<div class="note" id="note1058610517274"><a name="note1058610517274"></a><a name="note1058610517274"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p946415413280"><a name="p946415413280"></a><a name="p946415413280"></a>该参数仅支持在<span id="ph077885871817"><a name="ph077885871817"></a><a name="ph077885871817"></a>Atlas 900 A3 SuperPoD超节点</span>上使用，且所使用的驱动版本需≥24.1.RC1。</p>
 </div></div>
 </td>
 </tr>
@@ -272,7 +274,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="phz001c-noded"><a name="phz001c-noded"></a><a name="phz001c-noded"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="phz001d-noded"><a name="phz001d-noded"></a><a name="phz001d-noded"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）</p>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="phz001d-noded"><a name="phz001d-noded"></a><a name="phz001d-noded"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）。</p>
 <a name="ulhz001-noded"></a><a name="ulhz001-noded"></a><ul id="ulhz001-noded"><li>true：启用。</li><li>false：禁用。</li></ul>
 </td>
 </tr>

@@ -12,11 +12,11 @@ Infer Operator在部署不同角色的实例时，会创建Deployment/StatefulSe
 
 当开启优先级调度，高优先级实例发生故障时，先删除Pending状态的低优先级实例，再重新拉起故障的高优先级实例，待高优先级实例拉起成功后，再拉起低优先级实例，以确保资源优先调度给高优先级实例。具体流程如[图1](#fig-priority-reschedule)所示。
 
-**图 1**  开启优先级调度场景下的实例级重调度流程图<a name="fig-priority-reschedule"></a>
+**图 1** 开启优先级调度场景下的实例级重调度流程图<a name="fig-priority-reschedule"></a>
 
-![实例级重调度流程.png](../../../figures/scheduling/实例级重调度流程.png)
+![优先级调度场景下实例级重调度流程：高优先级实例故障后先删低优先级实例再重新拉起](../../../figures/scheduling/实例级重调度流程.png)
 
-当需要适配其他服务化平台（例如：MindIE PyMotor）开启缩P保D特性时，需要同时配置开启优先级调度与实例级重调度。
+当需要适配其他服务化平台（例如：MindIE PyMotor）开启缩P保D特性时，需要同时配置优先级调度与实例级重调度。
 
 ## 配置实例级重调度
 

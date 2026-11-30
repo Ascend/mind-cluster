@@ -23,7 +23,7 @@ Agent Core在诊断能力之外还提供4个只读查询工具（故障设备、
 |参数|说明|
 |--|--|
 |profiles|任务Pod的挂载对集合。键为profile_id（挂载对内容哈希），值为挂载对列表`pairs`（`host:container`格式），同一任务挂载相同的Pod共享一个profile。|
-|pods|任务Pod条目。键为pod UID，包含以下字段。|
+|pods|任务Pod条目。键为Pod UID，包含以下字段。|
 |-profile|该Pod所属的profile_id。|
 |-env|任务Pod的字面env值（跳过valueFrom引用），用于解析env类采集实体（如`ASCEND_PROCESS_LOG_PATH`）。|
 |-pod_ip|Pod主机IP（hostIP，为空时回退Pod IP），用于共享存储plog目录匹配。|
@@ -71,7 +71,7 @@ Agent Core在诊断能力之外还提供4个只读查询工具（故障设备、
 
 ### 容量与历史数据保留<a name="sectionascendclusteropscapacity"></a>
 
-relcache/pathmap快照按顺序填充分片存储，分片0写满后写分片1，依此类推，总容量=分片数×1MB，分片数固定为100（100MB）；本地内存表上限与快照容量一致，超出后按最老优先淘汰。
+relcache/pathmap快照按顺序填充分片存储，分片0写满后写分片1，依此类推，总容量 = 分片数 × 1MB，分片数固定为100（100MB）；本地内存表上限与快照容量一致，超出后按最老优先淘汰。
 
 按每任务8卡估算，100MB容量可容纳的数据量如下：
 

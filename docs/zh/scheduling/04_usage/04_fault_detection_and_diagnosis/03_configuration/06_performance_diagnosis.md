@@ -1,5 +1,7 @@
 # 配置性能劣化、慢节点与慢网络诊断
 
+本章节介绍配置性能劣化、慢节点与慢网络诊断的方法。
+
 ## 配置性能劣化故障检测
 
 ### 使用7.1.RC1及以上版本TaskD
@@ -112,7 +114,7 @@
               ```
 
               >[!NOTE]
-              >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+              >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
           2. 在训练脚本中增加以下代码，拉起TaskD Manager和TaskD Proxy。
 
@@ -229,7 +231,7 @@
 
                   回显示例如下。
 
-                  ```ColdFusion
+                  ```output
                   NAME                                              DATA   AGE
                   data-trace-default-test-pytorch-fault-mixtral     1      18h
                   ```
@@ -258,7 +260,7 @@
 
                   回显如下所示，表示ConfigMap创建成功。
 
-                  ```ColdFusion
+                  ```output
                   configmap/data-trace-default-test-pytorch-fault-mixtral created
                   ```
 
@@ -323,7 +325,7 @@
               ```
 
               >[!NOTE]
-              >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+              >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
           2. 在训练脚本中增加以下代码拉起TaskD Manager。
 
@@ -535,7 +537,7 @@
 
               回显示例如下。
 
-              ```ColdFusion
+              ```output
               NAME                                              DATA   AGE
               data-trace-default-test-pytorch-fault-mixtral     1      18h
               ```
@@ -564,7 +566,7 @@
 
               回显如下所示，表示ConfigMap创建成功。
 
-              ```ColdFusion
+              ```output
               configmap/data-trace-default-test-pytorch-fault-mixtral created
               ```
 
@@ -647,7 +649,7 @@
                        initial_epoch=config.runner_config.initial_epoch)</pre>
 
       >[!NOTE]
-      >以上代码init_taskd_worker(rank,5000)中的入参5000为/user/cluster-info/profiling的上限大小，详细说明请参见[def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866)中"upper\_limit\_of\_disk\_in\_mb"参数。
+      >以上代码init_taskd_worker(rank,5000,"ms")中的入参5000为/user/cluster-info/profiling的上限大小，详细说明请参见[def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866)中"upper\_limit\_of\_disk\_in\_mb"参数。
 
   4. 修改任务YAML。详细请参见[PyTorch场景的步骤6](#li5236890yaml)。
   5. 开启轻量profiling获取落盘数据。详细请参见[PyTorch场景的步骤7](#li52986890profiling)。
@@ -735,11 +737,11 @@ ClusterD与FD-OL（Fault Diagnose Online）框架在同一进程中，都部署�
 2. 完成[使用前准备](#zh-cn_topic_0000002333550505_section420815439315)和[部署形态](#zh-cn_topic_0000002333550505_section1048011118418)。
 3. 使用**kubectl apply -f ajob-2pod-16npu.yaml**命令，创建慢节点诊断任务写入ConfigMap。
 
-    ![](../../../../figures/scheduling/zh-cn_image_0000002333860285.png)
+    ![执行kubectl apply创建慢节点诊断任务ConfigMap后的终端回显示例](../../../../figures/scheduling/zh-cn_image_0000002333860285.png)
 
 4. ajob-2pod-16npu.yaml内容如下所示，各回显数据说明请见[表3](#zh-cn_topic_0000002278667326_table1834456175114)。
 
-    ![](../../../../figures/scheduling/zh-cn_image_0000002509443757.png)
+    ![ajob-2pod-16npu.yaml的ConfigMap配置内容示例，含FeatConf慢节点检测参数](../../../../figures/scheduling/zh-cn_image_0000002509443757.png)
 
     以下为YAML示例，不可以直接拷贝编译运行，仅供参考。
 
@@ -783,19 +785,19 @@ ClusterD与FD-OL（Fault Diagnose Online）框架在同一进程中，都部署�
 
     1. 配置server。
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002300566136.png)
+        ![共享存储根路径下配置server的示例，展示服务端目录与属主设置](../../../../figures/scheduling/zh-cn_image_0000002300566136.png)
 
     2. 修改NodeD配置。
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002384880596.png)
+        ![修改NodeD配置文件中共享存储根路径参数的示例](../../../../figures/scheduling/zh-cn_image_0000002384880596.png)
 
     3. 修改ClusterD配置。
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002385041140.png)
+        ![修改ClusterD配置文件中共享存储根路径参数的示例](../../../../figures/scheduling/zh-cn_image_0000002385041140.png)
 
     4. 执行**kubectl get pods -o wide -A**命令出现如下示例，则表示已完成共享存储配置。
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002300409300.png)
+        ![执行kubectl get pods -o wide -A后各Pod状态回显示例，确认共享存储配置完成](../../../../figures/scheduling/zh-cn_image_0000002300409300.png)
 
 2. 开启故障检测开关。
     1. 登录环境，进入NodeD解压目录。
@@ -807,7 +809,7 @@ ClusterD与FD-OL（Fault Diagnose Online）框架在同一进程中，都部署�
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         configmap/pingmesh-config created
         ```
 

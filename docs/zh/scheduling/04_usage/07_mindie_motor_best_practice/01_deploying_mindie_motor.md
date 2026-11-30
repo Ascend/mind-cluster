@@ -1,8 +1,10 @@
 # 部署MindIE CMotor<a name="ZH-CN_TOPIC_0000002511346333"></a>
 
+本章节介绍MindIE CMotor推理任务的部署方法，涵盖实现原理、使用流程、任务YAML准备与YAML参数说明。
+
 ## 实现原理<a name="ZH-CN_TOPIC_0000002511426301"></a>
 
-![](../../../figures/scheduling/zh-cn_image_0000002511426353.png)
+![MindIE CMotor部署实现原理示意图，展示集群调度各组件上报节点与芯片信息并创建推理任务的处理流程](../../../figures/scheduling/zh-cn_image_0000002511426353.png)
 
 各步骤说明如下：
 
@@ -27,7 +29,7 @@
 ## 通过命令行使用<a name="ZH-CN_TOPIC_0000002511426327"></a>
 
 >[!NOTICE]
->如果用户未配置RoCE网络或者Roce网络不健康：
+>如果用户未配置RoCE网络或者RoCE网络不健康：
 >
 >- 在非超节点调度场景下，单机推理实例可以正常调度，但是推理实例间的KV传输可能异常，导致推理任务无法正常运行。
 >- 在超节点调度场景下，如果推理实例的逻辑超节点数量为1，推理实例可以正常调度，但是推理实例间的KV传输可能异常，导致推理任务无法正常运行。
@@ -44,9 +46,9 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
 
 通过命令行使用MindCluster集群调度组件部署MindIE CMotor推理任务时，使用流程如下图所示。
 
-**图 1**  使用流程<a name="fig38991911205815"></a>
+**图 1** 使用流程<a name="fig38991911205815"></a>
 
-![](../../../figures/scheduling/使用流程-14.png "使用流程-14")
+![通过命令行部署MindIE CMotor的使用流程总览图，依次包含准备任务YAML、下发任务、查看调度结果与删除任务](../../../figures/scheduling/使用流程-14.png "使用流程-14")
 
 ### 准备任务YAML<a name="ZH-CN_TOPIC_0000002479386386"></a>
 
@@ -76,7 +78,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
 与普通Ascend Job任务相比，MindIE CMotor推理任务需要额外增加以下两个label：app和jobID。MindIE Server使用NPU卡，用户需根据Prefill实例和Decode实例数，下发等量的AscendJob。
 
 >[!NOTE]
->关于等量AscendJob的说明如下：例如一个MindIE CMotor推理任务包含1个controller、1个coordinator，x个P实例，y个D实例，则需要部署以下数量的AscendJob：1+1+x+y。
+>关于等量AscendJob的说明如下：例如一个MindIE CMotor推理任务包含1个controller、1个coordinator、x个P实例、y个D实例，则需要部署以下数量的AscendJob：1+1+x+y。
 
 - **MS Controller、MS Coordinator**不使用NPU卡，分别以一个AscendJob进行部署，支持多副本。MS Controller、MS Coordinator的YAML示例如下。
 
@@ -203,9 +205,9 @@ Atlas 800I A3超节点服务器场景下，MindCluster集群调度组件支持Mi
 
 关于逻辑超节点的亲和性调度规则的详细说明，请参见[灵衢总线设备节点网络说明](../03_basic_scheduling/01_affinity_scheduling/03_ascend_ai_processor_based_affinity.md#atlas-900-a3-superpod超节点)章节。
 
-**图 2**  灵衢总线设备节点网络<a name="zh-cn_topic_0000002362872425_fig1054553210321"></a>
+**图 2** 灵衢总线设备节点网络<a name="zh-cn_topic_0000002362872425_fig1054553210321"></a>
 
-![](../../../figures/scheduling/灵衢总线设备节点网络.png "灵衢总线设备节点网络")
+![灵衢总线设备节点网络示意图，展示物理超节点与逻辑超节点的划分以及各服务器内NPU的网络互联关系](../../../figures/scheduling/灵衢总线设备节点网络.png "灵衢总线设备节点网络")
 
 **配置实例级亲和性调度<a name="zh-cn_topic_0000002362872425_section18872194156"></a>**
 
@@ -233,14 +235,14 @@ metadata:
     ring-controller.atlas: ascend-910b
     fault-scheduling: force
   annotations:
-    <strong>sp-block: "16"              # 指定sp-block字段，集群调度组件会在物理超节点的基础上根据切分策略划分出逻辑超节点，用于训练任务的亲和性调度</strong>
+    <strong>sp-block: "16"              # 指定sp-block字段，集群调度组件会在物理超节点的基础上根据切分策略划分出逻辑超节点，用于任务的亲和性调度</strong>
     <strong>sp-fit: "idlest"            # 超节点调度策略，详细说明请参见YAML参数说明</strong>
     <strong>huawei.com/schedule_policy: "chip2-node16"    # 根据硬件形态设置调度策略</strong>
 spec:
   schedulerName: volcano   # Ascend Operator启用“gang”调度时所选择的调度器
   runPolicy:
     ttlSecondsAfterFinished: 30 # 作业完成后的TTL（生存时间）。
-    schedulingPolicy:      # Ascend Operator启用“gang”调度生效时且调度器为Volcano时，本字段才生效
+    schedulingPolicy:      # Ascend Operator启用“gang”调度生效且调度器为Volcano时，本字段才生效
       minAvailable: 2      # 任务运行总副本数
       queue: default
   successPolicy: AllWorkers
@@ -267,7 +269,7 @@ spec:
 
 acjob任务下，任务YAML中各参数的说明如下表所示。
 
-**表 1**  YAML参数说明
+**表 1** YAML参数说明
 
 <a name="zh-cn_topic_0000002329010086_table7602101418317"></a>
 
@@ -279,15 +281,15 @@ acjob任务下，任务YAML中各参数的说明如下表所示。
 |mx-consumer-cim|标记该ConfigMap是否会被ClusterD侦听。<p>true：是</p>|-|
 |mind-cluster/scaling-rule|标记扩缩容规则对应的ConfigMap名称。|仅支持MindIE CMotor推理任务在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用本参数。|
 |mind-cluster/group-name|标记扩缩容规则中对应的group名称。|仅支持MindIE CMotor推理任务在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用本参数。|
-|podAffinity|表示逻辑超节点会往具有更多亲和性Pod的物理超节点调度。|仅支持MindIE CMotor推理任务Atlas 800I A3超节点服务器上使用本参数。|
-|sp-fit|超节点调度策略。<ul><li>idlest：逻辑超节点会往更空闲的物理超节点调度。</li><li>非idlest：逻辑超节点会优先占满物理超节点。</li></ul>|仅支持MindIE CMotor推理任务Atlas 800I A3超节点服务器上使用本参数。|
+|podAffinity|表示逻辑超节点会往具有更多亲和性Pod的物理超节点调度。|仅支持MindIE CMotor推理任务在Atlas 800I A3超节点服务器上使用本参数。|
+|sp-fit|超节点调度策略。<ul><li>idlest：逻辑超节点会往更空闲的物理超节点调度。</li><li>非idlest：逻辑超节点会优先占满物理超节点。</li></ul>|仅支持MindIE CMotor推理任务在Atlas 800I A3超节点服务器上使用本参数。|
 |ring-controller.atlas|<ul><li><term>Atlas A2训练系列产品</term>、A200T A3 Box8超节点服务器、Atlas 900 A3 SuperPoD超节点、Atlas 800T A3超节点服务器取值为：ascend-<i>{xxx}</i>b</li><li>Atlas 800训练服务器、服务器（插Atlas 300T训练卡）取值为：ascend-910</li></ul>|标识任务使用的芯片的产品类型。需要在ConfigMap和任务task中配置。|
 |schedulerName|默认值为“volcano”，用户需根据自身情况填写|Ascend Operator启用“gang”调度时所选择的调度器。|
 |minAvailable|默认值为任务总副本数|Ascend Operator启用“gang”调度生效，且调度器为Volcano时，任务运行总副本数。|
 |queue|默认值为“default”，用户需根据自身情况填写|Ascend Operator启用“gang”调度生效，且调度器为Volcano时，任务所属队列。|
 |（可选）successPolicy|<ul><li>默认值为空，若用户不填写该参数，则默认取空值。</li><li>AllWorkers</li></ul>|表明任务成功的前提。空值代表只需要一个Pod成功，整个任务判定为成功。取值为“AllWorkers”表示所有Pod都成功，任务才判定为成功。|
 |container.name|ascend|训练容器的名称必须是“ascend”。|
-|（可选）ports|若用户未进行设置，系统默认填写以下参数：<ul><li>name：ascendjob-port</li><li>containerPort：2222</li></ul>|分布式训练集合通讯端口。“containerPort”用户可根据实际情况设置，若未进行设置则采用默认端口2222。|
+|（可选）ports|若用户未进行设置，系统默认填写以下参数：<ul><li>name：ascendjob-port</li><li>containerPort：2222</li></ul>|分布式训练集合通信端口。“containerPort”用户可根据实际情况设置，若未进行设置则采用默认端口2222。|
 |replicas|<ul><li>单机：1</li><li>分布式：N</li></ul>|N为任务副本数。|
 |image|-|训练镜像名称，请根据实际修改。|
 |sp-block|指定逻辑超节点芯片数量。<ul><li>单机时需要和任务请求的芯片数量一致。</li><li>分布式时需要是节点芯片数量的整数倍，且任务总芯片数量是其整数倍。</li></ul>|指定sp-block字段，集群调度组件会在物理超节点上根据切分策略划分出逻辑超节点，用于任务的亲和性调度。若用户未指定该字段，Volcano调度时会将此任务的逻辑超节点大小指定为任务配置的NPU总数。<br/>详细说明请参见[灵衢总线设备节点网络说明](../03_basic_scheduling/01_affinity_scheduling/03_ascend_ai_processor_based_affinity.md#atlas-900-a3-superpod超节点)。<ul><li>仅支持在Atlas 800I A3超节点服务器中使用该字段。</li><li>使用了该字段后，不需要额外配置tor-affinity字段。</li><li>FAQ：[任务申请的总芯片数量为32，sp-block设置为32可以正常训练，sp-block设置为16无法完成训练，训练容器报错提示初始化连接失败](https://gitcode.com/Ascend/mind-cluster/issues/377)</li></ul>|
@@ -395,7 +397,7 @@ ClusterD侦听MS Controller、MS Coordinator任务Pod信息以及各个hccl.json
     ```
 <!-- end id3 -->
 
-**表 2**  global-ranktable字段说明
+**表 2** global-ranktable字段说明
 
 <a name="zh-cn_topic_0000002324328268_table5843145110294"></a>
 

@@ -46,7 +46,7 @@ To prevent software packages from being maliciously tampered with during transmi
 2. Place the software package and the checksum file in the same directory, and run the following command to perform the verification.
    Taking the Ascend Device Plugin component as an example, the directory structure is as follows:
 
-   ```CodeFusion
+   ```output
    .
    ├── Ascend-mindxdl-device-plugin_{version}_linux-{arch}.zip  // Software package
    └── Ascend-mindxdl-device-plugin_{version}_linux-{arch}.zip.sha256sum  // Digital signature file
@@ -60,7 +60,7 @@ To prevent software packages from being maliciously tampered with during transmi
 
    If the output is as follows, the verification has passed:
 
-   ```CodeFusion
+   ```output
    Ascend-mindxdl-device-plugin_{version}_linux-{arch}.zip: OK
    ```
 

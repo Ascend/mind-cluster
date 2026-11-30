@@ -37,7 +37,7 @@
 
 ### 响应示例
 
-```text
+```output
 # HELP dpu_roce_cmdq_ctr_ext_cmd roce counter: cmdq_ctr_ext_cmd
 # TYPE dpu_roce_cmdq_ctr_ext_cmd gauge
 dpu_roce_cmdq_ctr_ext_cmd{card="hinic0",card_type="CAL_2X400G_UB_EXP"} 2
@@ -67,7 +67,7 @@ RDMA指标仅包含当前netns内可见的设备；当RDMA子系统运行在`exc
 
 ### 响应示例
 
-```text
+```output
 # HELP dpu_roce_qp Number of RDMA queue pairs (QP) on the RDMA device
 # TYPE dpu_roce_qp gauge
 dpu_roce_pd{rdma_device="hrn5_0"} 2
@@ -118,7 +118,7 @@ dpu_roce_srq{rdma_device="hrn5_0"} 0
 
 ### 响应示例
 
-```text
+```output
 # HELP dpu_interface_carrier link carrier status (1=up, 0=down)
 # TYPE dpu_interface_carrier gauge
 dpu_interface_carrier{card="hinic0",interface="ens3f0"} 1
@@ -138,7 +138,7 @@ DPU Exporter启动组件内的HTTP健康探针服务，用于K8s livenessProbe�
 | 路径 | `/` |
 | 方法 | GET |
 | 默认端口 | 11259 |
-| 协议 | HTTP（正确配置--tls-cert-file和--tls-private-key-file参数时为HTTPS） |
+| 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
 **表 4**  响应说明
 
@@ -146,7 +146,7 @@ DPU Exporter启动组件内的HTTP健康探针服务，用于K8s livenessProbe�
 |--------|---------|------|
 | 200 OK | 组件正常运行 | 响应体为 `ok` |
 | 404 Not Found | 请求路径非 `/` | 探针只响应根路径 |
-| 405 Method Not Allowed | 请求方法非 GET | K8s livenessProbe默认使用GET，正常不会触发 |
+| 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET，正常不会触发 |
 | 503 Service Unavailable | 注册了自定义健康检查回调且检查失败 | 响应体包含具体错误信息 |
 
 **K8s livenessProbe配置示例：**

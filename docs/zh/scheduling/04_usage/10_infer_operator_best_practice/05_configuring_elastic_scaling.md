@@ -25,7 +25,7 @@ Adapter通过promQL将指标转换为HPA可识别的指标，HPA基于该指标�
 
 **图1 Prefill或Decode实例指标上报的弹性扩缩容原理（指标类型：Object）**
 
-![](../../../figures/scheduling/Prefill或Decode实例指标上报的弹性扩缩容原理图.png "Prefill或Decode实例指标上报的弹性扩缩容原理图")
+![Prefill或Decode实例将负载指标上报Prometheus，经Adapter转换后HPA以Object类型引用并调整副本数](../../../figures/scheduling/Prefill或Decode实例指标上报的弹性扩缩容原理图.png "Prefill或Decode实例指标上报的弹性扩缩容原理图")
 
 图1说明：
 
@@ -40,7 +40,7 @@ Adapter通过promQL将指标转换为HPA可识别的指标，HPA基于该指标�
 
 **图2 Coordinator指标上报的弹性扩缩容原理（指标类型：External）**
 
-![](../../../figures/scheduling/Coordinator指标上报的弹性扩缩容原理图.png "Coordinator指标上报的弹性扩缩容原理图")
+![Coordinator将负载指标上报Prometheus，经Adapter转换后HPA以External类型引用并调整副本数](../../../figures/scheduling/Coordinator指标上报的弹性扩缩容原理图.png "Coordinator指标上报的弹性扩缩容原理图")
 
 图2说明：
 
@@ -81,14 +81,14 @@ Prometheus Adapter → K8s API Server → HPA Informer → 副本数调整）完
    ```
 
 3. **部署Prometheus Adapter**：按照[Prometheus Adapter官网](https://github.com/kubernetes-sigs/prometheus-adapter)的安装部署指引完成部署（可使用其提供的Helm Chart：`prometheus-community/prometheus-adapter`进行部署），并配置promQL规则，将Prometheus中的指标查询结果转换为HPA可识别的指标，注册到K8s API Server的custom.metrics.k8s.io（供Object指标类型使用）或external.metrics.k8s.io（供External指标类型使用）接口，供HPA查询。部署时需注意：
-    - 配置`--prometheus-url`为实际Prometheus服务的访问地址；
+    - 配置`--prometheus-url`为实际Prometheus服务的访问地址。
     - 确保Prometheus Adapter对外提供上述接口，以便HPA查询指标。promQL规则的配置示例请参见下文[Prometheus Adapter配置示例](#prometheus-adapter配置示例)。
 4. **验证指标可用**：通过kubectl查询custom.metrics.k8s.io或external.metrics.k8s.io接口，确认目标指标可查询，例如执行
    `kubectl get --raw "/apis/external.metrics.k8s.io/v1beta1/namespaces/<namespace>/<metric-name>"`命令查看External指标查询结果。
 
 ### Prometheus Adapter配置示例
 
-以下以业务指标`num_requests_waiting`、`generation_tokens_per_second`为例，提供Prometheus Adapter的配置示例，用户可根据实际业务指标及触发规则自定义promQL规则。Prometheus Adapter的部署方式请参见上文[搭建弹性扩缩容基础环境](#搭建弹性扩缩容基础环境基于prometheus-adapter)。
+以下以业务指标`num_requests_waiting`为例，提供Prometheus Adapter的配置示例，用户可根据实际业务指标及触发规则自定义promQL规则。Prometheus Adapter的部署方式请参见上文[搭建弹性扩缩容基础环境](#搭建弹性扩缩容基础环境基于prometheus-adapter)。
 
 **1. 创建Prometheus Adapter配置（ConfigMap）**
 

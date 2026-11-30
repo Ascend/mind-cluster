@@ -38,7 +38,7 @@
 
         回显示例如下：
 
-        ```ColdFusion
+        ```output
         version.BuildInfo{Version:"v3.17.0", GitCommit:"065003584b62a79f329070a946936374936021d6", GitTreeState:"clean",    GoVersion:"go1.19.5"}
         ```
 
@@ -51,7 +51,7 @@
 
        回显示例如下：
 
-       ```ColdFusion
+       ```output
        NAME               NAMESPACE   REVISION  UPDATED                                  STATUS       CHART                                        APP VERSION
        mindcluster        default     1         2026-03-24 15:30:00.000000000 +0800 CST  deployed     mindcluster-deploy-tool-26.1.0               26.1.0
        mindcluster-crds   default     1         2026-03-24 15:25:00.000000000 +0800 CST  deployed     mindcluster-crds-deploy-tool-26.1.0          26.1.0
@@ -78,7 +78,7 @@
 
     解压后的各文件用途请参考[表4](../02_installation/00_helm_installation.md#table15274931175244)，文件列表回显示例如下：
 
-    ```ColdFusion
+    ```output
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-crds-deploy-tool-{chart_version}.tgz
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-deploy-tool-{chart_version}.tgz
     -rw-r--r-- 1 root root  2026 Mar 24 15:25 helm_tool.sh
@@ -102,7 +102,7 @@
 
     回显示例如下，表示添加Helm元数据成功：
 
-    ```ColdFusion
+    ```output
     ...
     ============ Done ==============
     ```
@@ -134,7 +134,7 @@
 
        回显示例如下，表示安装成功。
 
-       ```ColdFusion
+       ```output
        Release "mindcluster-crds" does not exist. Installing it now.
        NAME: mindcluster-crds
        LAST DEPLOYED: ...
@@ -173,7 +173,7 @@
 
        回显示例如下，表示安装成功。
 
-       ```ColdFusion
+       ```output
        Release "mindcluster" does not exist. Installing it now.
        NAME: mindcluster
        LAST DEPLOYED: ...
@@ -202,7 +202,7 @@
 
     解压后的各文件用途请参考[表4](../02_installation/00_helm_installation.md#table15274931175244)，文件列表回显示例如下：
 
-    ```ColdFusion
+    ```output
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-crds-deploy-tool-{chart_version}.tgz
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-deploy-tool-{chart_version}.tgz
     -rw-r--r-- 1 root root  2026 Mar 24 15:25 helm_tool.sh
@@ -239,7 +239,7 @@
 
        回显示例如下：
 
-       ```ColdFusion
+       ```output
        Release "mindcluster-crds" has been upgraded. Happy Helming!
        NAME: mindcluster-crds
        LAST DEPLOYED: ...
@@ -280,7 +280,7 @@
 
        回显示例如下：
 
-       ```ColdFusion
+       ```output
        Release "mindcluster" has been upgraded. Happy Helming!
        NAME: mindcluster
        LAST DEPLOYED: ...
@@ -309,7 +309,7 @@
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       REVISION  UPDATED                   STATUS      CHART                                APP VERSION  DESCRIPTION
       1         2026-03-24 15:30:00.000   superseded  mindcluster-deploy-tool-26.1.0       26.1.0       Install complete
       2         2026-03-25 10:00:00.000   deployed    mindcluster-deploy-tool-26.2.0       26.2.0       Upgrade complete
@@ -323,7 +323,7 @@
 
        回显示例如下：
 
-      ```ColdFusion
+      ```output
       REVISION  UPDATED                   STATUS      CHART                                   APP VERSION  DESCRIPTION
       1         2026-03-24 15:30:00.000   superseded  mindcluster-crds-deploy-tool-26.1.0     26.1.0       Install complete
       2         2026-03-25 10:00:00.000   deployed    mindcluster-crds-deploy-tool-26.2.0     26.2.0       Upgrade complete
@@ -340,7 +340,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     Rollback was a success! Happy Helming!
     ```
 
@@ -352,7 +352,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     Rollback was a success! Happy Helming!
     ```
 

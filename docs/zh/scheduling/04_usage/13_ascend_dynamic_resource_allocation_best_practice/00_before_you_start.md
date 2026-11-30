@@ -2,7 +2,7 @@
 
 MindCluster集群调度组件支持通过Ascend Dynamic Resource Allocation（简称Ascend DRA）组件接入Kubernetes动态资源分配（Dynamic Resource Allocation，DRA）机制，实现NPU设备的发现、上报与按需分配。
 
-本章节说明Ascend DRA组件的部署方法，并演示一次完整的Prepare（设备分配）与Unprepare（设备释放）流程，帮助用户理解DRA机制下NPU资源的生命周期管理。
+本章节说明Ascend DRA组件的部署方法，并演示一次完整的设备分配（Prepare）与设备释放（Unprepare）流程，帮助用户理解DRA机制下NPU资源的生命周期管理。
 
 ## 概述<a name="section_dra_overview"></a>
 
@@ -26,16 +26,16 @@ Ascend DRA组件的完整生命周期包含如下六个阶段：
 1. **部署与发现**：用户通过API Server下发DeviceClass、RBAC及DaemonSet；DRA组件启动后通过DCMI查询本节点NPU列表，并发布ResourceSlice到API Server。
 2. **用户提交**：用户提交引用了ResourceClaim的Pod，ResourceClaim Controller负责创建并关联Claim。
 3. **调度**：kube-scheduler/Volcano Scheduler读取ResourceSlice匹配DeviceClass，锁定设备并写入Claim.status.allocation，将Pod绑定到目标节点。
-4. **准备（Prepare）**：kubelet读取Claim确认分配结果后调用DRA插件的NodePrepareResources回调；插件校验allocation，生成CDI spec文件并产出CDI device IDs返回给kubelet。
+4. **设备分配（Prepare）**：kubelet读取Claim确认分配结果后调用DRA插件的NodePrepareResources回调；插件校验allocation，生成CDI spec文件并产出CDI device IDs返回给kubelet。
 5. **运行**：kubelet调用CRI创建容器，CRI自动合并静态与动态CDI spec，注入设备节点、挂载及环境变量。
-6. **清理（Unprepare）**：用户删除Pod后，kubelet调用DRA插件的NodeUnprepareResources回调，清理对应的CDI spec，Claim随之释放，设备归还资源池。
+6. **设备释放（Unprepare）**：用户删除Pod后，kubelet调用DRA插件的NodeUnprepareResources回调，清理对应的CDI spec，Claim随之释放，设备归还资源池。
 
 ## 前提条件<a name="section_dra_prerequisites"></a>
 
 在部署和使用Ascend DRA组件前，需要确保相关组件已经安装，若没有安装，可以参考[安装部署](../../03_installation_guide/02_installation/00_helm_installation.md)章节进行操作。
 
 - Kubernetes集群版本为1.36.x。
-- 计算节点的容器运行时支持CDI，如containerd 1.7.0及以上版本，不支持以cri-docker（cri-dockerd）作为容器运行时。
+- 计算节点的容器运行时支持CDI，如containerd 1.7.0及以上版本，不支持以cri-dockerd作为容器运行时。
 - Ascend DRA组件通过CDI机制向业务容器注入NPU设备，不安装也不依赖Ascend Docker Runtime。
 - （可选）Volcano调度器。使用Volcano调度DRA任务时，ascend-volcano-plugin会对DRA任务旁路NPU专用调度逻辑。
 - NPU节点已安装NPU驱动与固件，且设备运行正常。

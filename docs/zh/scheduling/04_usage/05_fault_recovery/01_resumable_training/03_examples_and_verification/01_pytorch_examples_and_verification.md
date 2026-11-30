@@ -1,5 +1,7 @@
 # PyTorch场景示例
 
+本章节介绍PyTorch场景下断点续训的端到端示例。
+
 ## 制作镜像<a name="ZH-CN_TOPIC_0000002511426469"></a>
 
 [MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.2.0)作为昇腾大模型训练框架，旨在为昇腾芯片提供端到端的大语言模型训练方案，包含分布式预训练、分布式指令微调、分布式偏好对齐以及对应的开发工具链。[MindSpeed-LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/1.0.0/docs/USER_GUIDE.md)包括了仓库拉取、环境搭建与大模型训练等章节，制作MindSpeed-LLM训练框架镜像可以结合本章节和[MindSpeed-LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/1.0.0/docs/USER_GUIDE.md)。
@@ -15,13 +17,13 @@
 >   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。
 >   - 安装Ascend Docker Runtime，默认挂载ub\_driver.list中的UB驱动相关内容。ub\_driver.list中的文件依赖宿主机的glibc版本，目前支持的OS版本和glibc版本如下：
 >     - 宿主机：openEuler24.03（glibc2.38）
->     - 容器内：openEuler24.03（glibc2.38）、Ubuntu24.04（glibc2.39）。
+>     - 容器内：openEuler24.03（glibc2.38）、Ubuntu24.04（glibc2.39）
 
 **准备软件包<a name="zh-cn_topic_0000002039339945_section18254161612586"></a>**
 
 请按照[表1](#zh-cn_topic_0000002039339945_table1172542119019)所示，获取对应操作系统的软件包，并准备镜像所需的Dockerfile文件与脚本文件。软件包名称中{version}表示版本号、{arch}表示架构、{chip_type}表示芯片类型。
 
-**表 1**  准备软件包
+**表 1** 准备软件包
 
 <a name="zh-cn_topic_0000002039339945_table1172542119019"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000002039339945_row157251121508"><th class="cellrowborder" valign="top" width="24.55%" id="mcps1.2.5.1.1"><p id="zh-cn_topic_0000002039339945_p1441653254"><a name="zh-cn_topic_0000002039339945_p1441653254"></a>软件包</p>
@@ -690,7 +692,7 @@
 
 **图 1**  脚本适配流程<a name="fig88341718121515"></a>
 
-![](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
+![脚本适配流程示意图：展示模型脚本适配CKPT后接入断点续训功能的整体步骤与逻辑顺序](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
 
 ### 适配示例<a name="ZH-CN_TOPIC_0000002511346445"></a>
 
@@ -801,7 +803,7 @@
 
         进程级重调度使用 `--enable-high-availability`；在线恢复在此基础上增加 `--enable-hbmfault-repair`，并设置 `HCCL_ASYNC_ERROR_HANDLING=0`。在线恢复须始终传递 `--load`，保留优化器副本，不配置 `--distributed-optimizer-no-replica`。并行策略还需满足 HA 副本组大小要求：`DP/EP` 为 `REPLICA_NUM`（默认2）的整数倍。模型结构和权重转换参数以所选版本的DeepSeek-V4-Flash说明为准。
 
-    2. 使用TaskD完成Pod级别重调度、进程级别重调度、进程级在线恢复、进程级别原地恢复或弹性训练，还需拉起TaskD Manager。
+    2. 使用TaskD完成Pod级别重调度、进程级重调度、进程级在线恢复、进程级原地恢复或弹性训练，还需拉起TaskD Manager。
         1. 创建manager.py文件，放在调用训练脚本时的当前目录下。manager.py文件内容如下所示。
 
             ```python
@@ -817,7 +819,7 @@
             ```
 
             >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
         2. 在训练脚本中增加以下代码，拉起TaskD Manager。
 
@@ -858,9 +860,9 @@
 
 ## 准备任务YAML<a name="ZH-CN_TOPIC_0000002511426415"></a>
 
-集群调度组件为用户提供YAML示例，用户需要根据使用的功能、模型类型和任务类型等，并根据使用的故障处理模式，选择相应的YAML示例并根据需求进行相应修改后才可使用。
+集群调度组件为用户提供YAML示例，用户需要根据使用的功能、模型类型和任务类型等，以及使用的故障处理模式，选择相应的YAML示例并根据需求进行相应修改后才可使用。
 
-**表 2**  训练任务YAML示例
+**表 2** 训练任务YAML示例
 
 <a name="table350244433714"></a>
 <table><thead align="left"><tr id="row135031644183710"><th class="cellrowborder" valign="top" width="15.393078615723146%" id="mcps1.2.8.1.1"><p id="p8503244173715"><a name="p8503244173715"></a>任务类型</p>
@@ -901,7 +903,7 @@
 
 按需要选择恢复能力，相关字段分别添加到任务的 `metadata.labels`、`metadata.annotations` 和Master/Worker容器的 `env` 中。下表用于分别体验各项能力。
 
-| 配置项 | Job级别重调度 | Pod级别重调度 | 进程级别重调度 | 进程级在线恢复 |
+| 配置项 | Job级别重调度 | Pod级别重调度 | 进程级重调度 | 进程级在线恢复 |
 |---|---|---|---|---|
 | `labels.fault-scheduling` | `"grace"` | `"grace"` | `"grace"` | `"grace"` |
 | `labels.pod-rescheduling` | 不配置 | `"on"` | 不配置 | 不配置 |
@@ -934,7 +936,7 @@ ports:
     name: taskd-port
 ```
 
-任务 YAML 还需包含 `reset-config-<job-name>` ConfigMap，并在 Master、Worker 中挂载。以任务名 `default-test-pytorch`、命名空间 `default` 为例，添加如下资源。
+任务YAML还需包含 `reset-config-<job-name>` ConfigMap，并在 Master、Worker 中挂载。以任务名 `default-test-pytorch`、命名空间 `default` 为例，添加如下资源。
 
 ```yaml
 apiVersion: v1
@@ -989,16 +991,16 @@ Atlas A3系列产品、Ascend 950PR&950DT系列产品的逻辑超节点大小和
     kubectl apply -f pytorch_multinodes_acjob_deepseek4.yaml
     ```
 
-    回显如下：
+    回显示例如下：
 
-    ```ColdFusion
+    ```output
     configmap/reset-config-default-test-pytorch created
     ascendjob.mindxdl.gitee.com/default-test-pytorch created
     ```
 
 ## 查看任务进程<a name="ZH-CN_TOPIC_0000002511426461"></a>
 
-训练任务下发成功后，训练任务就可正常运行。可通过如下内容查看训练任务运行情况。
+训练任务下发成功后，训练任务就可正常运行，可通过如下内容查看训练任务运行情况。
 
 **查看所有训练任务<a name="section16792164211375"></a>**
 
@@ -1013,7 +1015,7 @@ Atlas A3系列产品、Ascend 950PR&950DT系列产品的逻辑超节点大小和
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE   IP                NODE           NOMINATED NODE   READINESS GATES
     default          default-test-pytorch-master-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node1          <none>           <none>
     default          default-test-pytorch-worker-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node2          <none>           <none>
@@ -1032,7 +1034,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
 回显示例如下，出现loss即表示任务正常运行。
 
-```text
+```output
 iteration        1/      60 | ... | lm loss: ...
 iteration        2/      60 | ... | lm loss: ...
 ```
@@ -1057,7 +1059,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，说明存在周期性CKPT文件。
 
-    ```ColdFusion
+    ```output
     total 8
     drwxr-xr-x  18 root root   8192 Jun 22 18:39 iter_0000020
     -rw-r--r--  1 root root    2    Jun 22 18:39 latest_checkpointed_iteration.txt
@@ -1071,7 +1073,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，说明存在临终CKPT文件。
 
-    ```ColdFusion
+    ```output
     total 8
     drwxr-xr-x  18 root root   8192 Jun 22 15:39 iter_0000009
     -rw-r--r--  1 root root    2    Jun 22 15:39 latest_checkpointed_iteration.txt
@@ -1113,7 +1115,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，表示发生故障时，使用最近保存的第20步的Checkpoint文件恢复，实现训练任务第21个iteration开始继续训练。
 
-    ```ColdFusion
+    ```output
     [2025-06-22 14:47:00] iteration       21/      60 | consumed samples:          336 | elapsed time per iteration (ms): 1932.5 | learning rate: 2.500000E-07 | global batch size:    16 | lm loss: 1.053084E+01 | loss scale: 1.0 | g      rad norm: 56.739 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     [2025-06-22 14:47:02] iteration       22/      60 | consumed samples:          352 | elapsed time per iteration (ms): 1981.0 | learning rate: 2.750000E-07 | global batch size:    16 | lm loss: 1.044677E+01 | loss scale: 1.0 | g      rad norm: 57.590 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     ......
@@ -1141,7 +1143,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，表示NPU网络链路故障构造成功。
 
-    ```ColdFusion
+    ```output
     net health status: Fault
     ```
 
@@ -1161,7 +1163,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，表示发生故障时，使用最近保存的第20步的Checkpoint文件恢复，实现训练任务第21个iteration开始继续训练。
 
-    ```ColdFusion
+    ```output
     [2025-06-22 14:47:00] iteration       21/      60 | consumed samples:          336 | elapsed time per iteration (ms): 1932.5 | learning rate: 2.500000E-07 | global batch size:    16 | lm loss: 1.053084E+01 | loss scale: 1.0 | g      rad norm: 56.739 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     [2025-06-22 14:47:02] iteration       22/      60 | consumed samples:          352 | elapsed time per iteration (ms): 1981.0 | learning rate: 2.750000E-07 | global batch size:    16 | lm loss: 1.044677E+01 | loss scale: 1.0 | g      rad norm: 57.590 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     ......
@@ -1181,7 +1183,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，表示NPU网络链路故障已经恢复。
 
-    ```ColdFusion
+    ```output
     net health status: Success
     ```
 
@@ -1218,7 +1220,7 @@ iteration        2/      60 | ... | lm loss: ...
 
     回显示例如下，表示发生故障时，使用最近保存的第20步的Checkpoint文件恢复，实现训练任务第21个iteration开始继续训练。
 
-    ```ColdFusion
+    ```output
     [2025-06-22 14:47:00] iteration       21/      60 | consumed samples:          336 | elapsed time per iteration (ms): 1932.5 | learning rate: 2.500000E-07 | global batch size:    16 | lm loss: 1.053084E+01 | loss scale: 1.0 | g      rad norm: 56.739 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     [2025-06-22 14:47:02] iteration       22/      60 | consumed samples:          352 | elapsed time per iteration (ms): 1981.0 | learning rate: 2.750000E-07 | global batch size:    16 | lm loss: 1.044677E+01 | loss scale: 1.0 | g      rad norm: 57.590 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     ......
@@ -1237,9 +1239,9 @@ iteration        2/      60 | ... | lm loss: ...
 kubectl get pods -A -o wide
 ```
 
-以下以 Job 级别重调度为例。故障前，若训练任务调度到了node1和node2上面，当node1节点上发生故障，此时Volcano组件会将node1和node2上训练任务重调度到node2和node3节点上，重调度后回显示例如下。
+以下以Job级别重调度为例。故障前，若训练任务调度到了node1和node2上面，当node1节点上发生故障，此时Volcano组件会将node1和node2上训练任务重调度到node2和node3节点上，重调度后回显示例如下。
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE   IP                NODE           NOMINATED NODE   READINESS GATES
 default          default-test-pytorch-master-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node2          <none>           <none>
 default          default-test-pytorch-worker-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node3          <none>           <none>
@@ -1254,9 +1256,9 @@ default          default-test-pytorch-worker-0              1/1     Running   0 
 kubectl logs default-test-pytorch-worker-0 -n default -f
 ```
 
-回显如下表示发生故障时，使用最近保存的第20步的Checkpoint文件恢复，实现训练任务第21个iteration开始继续训练。
+回显示例如下，表示发生故障时，使用最近保存的第20步的Checkpoint文件恢复，实现训练任务第21个iteration开始继续训练。
 
-```text
+```output
 load-checkpoint ................................: ...
 iteration       21/      60 | consumed samples: 336 | ... | global batch size: 16 | lm loss: ...
 iteration       22/      60 | consumed samples: 352 | ... | global batch size: 16 | lm loss: ...
@@ -1272,7 +1274,7 @@ kubectl describe cm -n mindx-dl job-reschedule-reason
 
 回显示例如下。
 
-```ColdFusion
+```output
 Name:         job-reschedule-reason
 Namespace:    mindx-dl
 Labels:       <none>
@@ -1305,7 +1307,7 @@ Events:  <none>
 
     回显示例如下，此时表示训练进程占用片上内存，正常训练中。
 
-    ![](../../../../../figures/scheduling/1-13.png)
+    ![npu-smi info回显示例：训练进程正常占用片上内存、训练状态正常](../../../../../figures/scheduling/1-13.png)
 
 2. 故障发生后，执行以下命令查看芯片信息。
 
@@ -1315,7 +1317,7 @@ Events:  <none>
 
     回显示例如下，此时表示训练进程已退出，释放片上内存。
 
-    ![](../../../../../figures/scheduling/2.png)
+    ![npu-smi info回显示例：故障发生后训练进程退出、片上内存已释放](../../../../../figures/scheduling/2.png)
 
 3. 故障恢复后，执行以下命令查看芯片信息。
 
@@ -1325,7 +1327,7 @@ Events:  <none>
 
     回显示例如下，此时表示训练进程已重新拉起占用片上内存，正常训练中。
 
-    ![](../../../../../figures/scheduling/3.png)
+    ![npu-smi info回显示例：故障恢复后训练进程重新拉起并占用片上内存](../../../../../figures/scheduling/3.png)
 
 ## 构造故障并验证故障处理
 
@@ -1335,8 +1337,8 @@ Events:  <none>
 
 - [验证Job级别重调度](#验证job级别重调度)
 - [验证Pod级别重调度](#验证pod级别重调度)
-- [验证进程级别重调度](#验证进程级别重调度)
-- [验证进程级别在线恢复](#验证进程级别在线恢复)
+- [验证进程级重调度](#验证进程级重调度)
+- [验证进程级在线恢复](#验证进程级在线恢复)
 
 进行以下操作前，先确认训练能够正常迭代；体验Job/Pod级别恢复时，等待最近一次Checkpoint保存完成。每次仅构造一个故障，恢复训练后再进行下一次操作。以下任务名和命名空间为示例，请替换为实际值。
 
@@ -1375,7 +1377,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下，STATUS字段为Running表示任务正常运行。
 
-      <pre codetype="ColdFusion">
+      <pre codetype="output">
       NAMESPACE        NAME                                            READY   STATUS    RESTARTS   AGE     IP                NODE                    NOMINATED NODE   READINESS GATES
       ...              ...                                             ...     ...       ...        ...     ...               ...                     ...              ...
       trjob            taskmgr-npu-020-default-test-0                  1/1     <strong>Running</strong>    0          2s     xx.xx.xx.xx      node1                 &lt;none&gt;           &lt;none&gt;
@@ -1391,7 +1393,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下：
 
-      ```bash
+      ```output
       7286faf8-f029-450a-b302-5e6e94d4346c
       997add9e-6115-456c-9e8e-e05e4b70bb12
       ```
@@ -1415,7 +1417,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
    该Job的2个Pod历史状态如下，观察加粗字段的变化可以发现该Job的2个Pod会经历Terminating→Pending→ContainerCreating→Running阶段，然后正常运行，表示Job重调度成功：
 
-   <pre codetype="ColdFusion">
+   <pre codetype="output">
    trjob            taskmgr-npu-020-default-test-0                  1/1     Running             0          2s      xx.xx.xx.xx       node1                 &lt;none&gt;           &lt;none&gt;
    trjob            taskmgr-npu-020-default-test-1                  1/1     Running             0          3s      xx.xx.xx.xx       node2   &lt;none&gt;           &lt;none&gt;
    // ===================== 注入故障 ======================
@@ -1452,7 +1454,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下，STATUS字段为Running表示任务正常运行。
 
-      <pre codetype="ColdFusion">
+      <pre codetype="output">
       NAMESPACE        NAME                                            READY   STATUS    RESTARTS   AGE     IP                NODE                    NOMINATED NODE   READINESS GATES
       ...              ...                                             ...     ...       ...        ...     ...               ...                     ...              ...
       trjob            taskmgr-npu-020-default-test-0                  1/1     <strong>Running</strong>   0          2s      xx.xx.xx.xx      node1   &lt;none&gt;           &lt;none&gt;
@@ -1468,7 +1470,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下，该Job的2个Pod的UID均发生变化，说明2个Pod都经历了重调度，即触发Job级别重调度：
 
-      ```ColdFusion
+      ```output
       2a24eee8-88f1-4107-bc9d-dabcfb09dea9
       074f9f9c-35f1-4b9e-9298-5b2bcf3759e7
       ```
@@ -1508,7 +1510,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下，出现Running表示任务正常运行。
 
-      <pre codetype="ColdFusion">
+      <pre codetype="output">
       trjob            taskmgr-npu-020-default-test-0                  1/1     <strong>Running</strong>             0          6s      xx.xx.xx.xx      node1                 &lt;none&gt;           &lt;none&gt;
       trjob            taskmgr-npu-020-default-test-1                  1/1     <strong>Running</strong>             0          6s      xx.xx.xx.xx      node2   &lt;none&gt;           &lt;none&gt;
       </pre>
@@ -1522,7 +1524,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       de1f8848-ed88-4e18-abda-7abc8dbede87
       47291595-85b0-47ff-8393-c922d0e2dfb2
       ```
@@ -1551,7 +1553,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
    该Job的2个Pod历史状态如下，观察加粗字段的变化可以发现故障Pod（taskmgr-npu-020-default-test-1）会经历Terminating→Pending→ContainerCreating→Running阶段，然后正常运行，表示Pod重调度成功：
 
-   <pre codetype="ColdFusion">
+   <pre codetype="output">
    trjob            taskmgr-npu-020-default-test-0                  1/1     Running              0          6s      xx.xx.xx.xx      node1                 &lt;none&gt;           &lt;none&gt;
    trjob            taskmgr-npu-020-default-test-1                  1/1     Running              0          6s      xx.xx.xx.xx      node2   &lt;none&gt;           &lt;none&gt;
    // ===================== 注入故障 ======================
@@ -1578,7 +1580,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下，出现Running表示任务正常运行。
 
-      <pre codetype="ColdFusion">
+      <pre codetype="output">
       trjob            taskmgr-npu-020-default-test-0                  1/1     <strong>Running</strong>   0          66s      xx.xx.xx.xx      node1                 &lt;none&gt;           &lt;none&gt;
       trjob            taskmgr-npu-020-default-test-1                  1/1     <strong>Running</strong>   0          31s      xx.xx.xx.xx      node3   &lt;none&gt;           &lt;none&gt;
       </pre>
@@ -1592,18 +1594,18 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
       回显示例如下，taskmgr-npu-020-default-test-0 Pod的UID未发生变化，taskmgr-npu-020-default-test-1 Pod的UID发生变化，说明只有发生故障的Pod（taskmgr-npu-020-default-test-1）经历了重调度，即触发Pod级别重调度：
 
-      ```ColdFusion
+      ```output
       de1f8848-ed88-4e18-abda-7abc8dbede87
       6eb3c217-3b63-457a-9010-9d236d281634
       ```
 
 2. 查看恢复后的Pod所在节点及训练日志。故障Worker Pod的UID更新并调度到可用节点，Master Pod的UID和容器重启次数保持不变；训练从最近保存的Checkpoint继续。若故障节点承载Master Pod，恢复范围可能扩大至整个任务，因此本节选择Worker节点进行操作。
 
-### 验证进程级别重调度<a name="验证进程级别重调度"></a>
+### 验证进程级重调度<a name="验证进程级重调度"></a>
 
 **前提条件**
 
-在基础调度的任务YAML中，添加进程级别重调度的配置，配置说明可参考[配置进程级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级别重调度)，原理可参考[进程级别重调度](../01_solutions_principles/01_fault_handling.md#进程级别重调度)。
+在基础调度的任务YAML中，添加进程级重调度的配置，配置说明可参考[配置进程级重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级别重调度)，原理可参考[进程级重调度](../01_solutions_principles/01_fault_handling.md#进程级别重调度)。
 
 **操作步骤**
 
@@ -1624,7 +1626,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
    ```
 
    回显示例如下，出现Running表示任务正常运行：
-   <pre codetype="ColdFusion">
+   <pre codetype="output">
    trjob            process-reschedule-function-master-0   1/1     Running   0               14s   xx.xx.xx.xx     node1   &lt;none&gt;           &lt;none&gt;
    trjob            process-reschedule-function-worker-0   1/1     Running   0               14s   xx.xx.xx.xx     node2     &lt;none&gt;           &lt;none&gt;
    </pre>
@@ -1637,7 +1639,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
    回显示例如下：
 
-   ```text
+   ```output
    iteration       25/      60 | ...
    ```
 
@@ -1663,7 +1665,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
    回显示例如下：
 
-   ```ColdFusion
+   ```output
    # 出现以下信息说明开始触发ARF流程
    Mindx calling notify do ARF repair
 
@@ -1677,15 +1679,15 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
    kubectl describe cm -n mindx-dl job-reschedule-reason |grep process-reschedule-function
    ```
 
-   回显示例如下，其中包含重调度的时间，触发重调度的pod、node、rank，本任务当前重调度次数等信息：
+   回显示例如下，其中包含重调度的时间、触发重调度的Pod、node、rank，本任务当前重调度次数等信息：
 
-   ```ColdFusion
+   ```output
    {"trjob/process-reschedule-function-ebfbc149-5312-4232-a021-453db0d4ce07":{"JobID":"trjob/process-reschedule-function-ebfbc149-5312-4232-a021-453db0d4ce07","TotalRescheduleTimes":1,"RescheduleRecords":[{"LogFileFormatTime":"I0603 05:16:52","RescheduleTimeStamp":1780435012,"ReasonOfTask":[{"RescheduleReason":"pod-failed","PodName":"process-reschedule-function-worker-0","NodeName":"node2","NodeRankIndex":"1"}]}]}}
    ```
 
 3. 继续查看训练日志，确认修复后持续输出后续 iteration。原地恢复时，Pod UID 与容器重启次数保持不变，故障训练进程重新拉起；迁移恢复时，仅故障 Pod 的 UID 更新。结合故障前后的快照和实际迭代位置，查看所选恢复策略的行为。
 
-### 验证进程级别在线恢复<a name="验证进程级别在线恢复"></a>
+### 验证进程级在线恢复<a name="验证进程级在线恢复"></a>
 
 本章节以DeepSeek-V4-Flash为例，通过训练代码打桩构造UCE异常，指导用户体验进程级在线恢复。Ascend 950PR&950DT系列产品还可按下文构造HCCL/UB业务面异常，观察通信异常后的step重试。
 
@@ -1860,7 +1862,7 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
 **操作步骤**
 
-1. 将已配置的在线恢复任务 YAML 保存为 `trjob.yaml`，记录任务名及命名空间后下发。
+1. 将已配置的在线恢复任务YAML保存为 `trjob.yaml`，记录任务名及命名空间后下发。
 
    ```bash
    kubectl apply -f trjob.yaml
@@ -1886,9 +1888,9 @@ kubectl get pods -n <namespace> -l job-name=<job-name> \
 
 **恢复结果说明**
 
-1. UCE 场景下，可在日志中观察到 rank9 的 UCE 状态上报、内存副本修复和回滚；HCCL/UB 场景下，可观察到 `HCCL OP RETRY FAILED` 异常识别及 step 重试。修复结果包含以下信息：
+1. UCE场景下，可在日志中观察到 rank9 的 UCE 状态上报、内存副本修复和回滚；HCCL/UB 场景下，可观察到 `HCCL OP RETRY FAILED` 异常识别及 step 重试。修复结果包含以下信息：
 
-   ```text
+   ```output
    Mindio do repair operation ok
    successfully gather and rollback at iteration 26
    ```
@@ -1924,7 +1926,7 @@ kubectl delete -f pytorch_multinodes_acjob_deepseek4.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 configmap "reset-config-default-test-pytorch" deleted
 ascendjob.mindxdl.gitee.com "default-test-pytorch" deleted
 ```
@@ -1933,7 +1935,7 @@ ascendjob.mindxdl.gitee.com "default-test-pytorch" deleted
 
 **前提条件<a name="section18751194535314"></a>**
 
-此功能只适用于特定场景下，用户需要使用重调度功能，且Ascend Device Plugin的启动YAML中已设置autoStowing参数（该字段已日落）为false。
+此功能只适用于特定场景，用户需要使用重调度功能，且Ascend Device Plugin的启动YAML中已设置autoStowing参数（该字段已日落）为false。
 
 **操作方法<a name="section8557331115714"></a>**
 

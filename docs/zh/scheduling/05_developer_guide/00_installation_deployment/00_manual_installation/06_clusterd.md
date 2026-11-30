@@ -1,5 +1,7 @@
 # ClusterD<a name="ZH-CN_TOPIC_0000002511346341"></a>
 
+本章节介绍ClusterD组件的安装部署方法。
+
 - 使用整卡调度、静态vNPU调度、动态vNPU调度、断点续训、弹性训练、芯片故障恢复或重调度的用户，必须安装ClusterD。集群中同时存在Ascend Device Plugin和NodeD组件时，ClusterD才能提供全量的信息收集服务。
 - 在安装ClusterD时，建议提前安装Volcano。若ClusterD先于Volcano安装，ClusterD所在的Pod可能会CrashLoopBackOff，需等待Volcano的Pod启动后，ClusterD才会恢复正常。
 - 仅使用容器化支持和资源监测的用户，可以不安装ClusterD，请直接跳过本章节。
@@ -16,7 +18,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     clusterd                   v26.2.0              c532e9d0889c        About an hour ago         126MB
     ```
 
@@ -24,10 +26,10 @@
     - 否，请参见[准备镜像](./01_preparing_for_installation.md#准备镜像)，完成镜像制作和分发。
 
 2. <a name="li615118054419"></a>将ClusterD软件包解压目录下的YAML文件，拷贝到K8s管理节点上任意目录。
-3. 如不修改组件启动参数，可跳过本步骤。否则，请根据实际情况修改YAML文件中ClusterD的启动参数。启动参数请参见[表2](#table11614104894617)，可以在ClusterD二进制包的目录下执行<b>./clusterd -h</b>查看参数说明。
+3. 如不修改组件启动参数，可跳过本步骤。否则，请根据实际情况修改YAML文件中ClusterD的启动参数。启动参数请参见[表3](#table11614104894617)，可以在ClusterD二进制包的目录下执行<b>./clusterd -h</b>查看参数说明。
 4. （可选）在“clusterd-v<i>\{version\}</i>.yaml”中，配置人工隔离芯片检测开关及故障频率、解除隔离时间等。
 
-    ```Yaml
+    ```yaml
     apiVersion: v1
     kind: ConfigMap
     metadata:
@@ -53,7 +55,7 @@
 
     ```
 
-    **表 1**  manually_separate_policy.conf的参数说明
+    **表 1** manually_separate_policy.conf的参数说明
 
     <a name="table208901"></a>
 
@@ -61,13 +63,13 @@
     |--|--|--|--|
     |enabled|-|bool|人工隔离芯片的检测开关。取值包括：<ul><li>true：开启人工隔离芯片检测功能。</li><li>false：关闭人工隔离芯片检测功能。</li></ul><p>默认值为true。若关闭该开关，会将所有ClusterD人工隔离的芯片及相关缓存都清除。</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>YAML规范支持多种布尔值的写法（含大小写变体），但不同解析器（如K8s、Go、Python）的兼容度不同，不是所有写法都支持。推荐统一使用小写true/false。</p></div></div>|
     |separate|fault_window_hours|int|人工隔离芯片的时间。在该时间内，同一个故障码的故障次数达到fault_threshold取值，ClusterD会将故障芯片进行人工隔离。取值范围为[1, 720]，默认值为24，单位为h（小时）。|
-    |-|fault_threshold|int|人工隔离芯片的阈值。取值范围为[1, 50]，默认值为3，单位为次。|
+    |separate|fault_threshold|int|人工隔离芯片的阈值。取值范围为[1, 50]，默认值为3，单位为次。|
     |release|fault_free_hours|int|解除隔离的时间，表示距离最后一次达到频率进行隔离的时间，超过该时间会解除隔离。取值范围为[1, 240]或-1，默认值为48，单位为h（小时）。<ul><li>最后一次达到频率的时间即为clusterd-manual-info-cm中的LastSeparateTime。clusterd-manual-info-cm的说明请参见[clusterd-manual-info-cm](../../../06_api/04_clusterd/00_cluster_resources.md#clusterd-manual-info-cm)。</li><li>配置为-1，表示关闭解除隔离功能。</li><li>达到解除隔离时间进行自动解除隔离时，无论故障是否恢复，都会解除。</li></ul>|
 
     >[!NOTE]
     >若enabled字段缺失，ClusterD会识别为false；若其他int类型字段缺失，ClusterD会识别为0。
 
-    **表 2**  silent_fault_policy.conf的参数说明
+    **表 2** silent_fault_policy.conf的参数说明
 
     <a name="table208902"></a>
 
@@ -93,7 +95,7 @@
 
     启动示例如下：
 
-    ```ColdFusion
+    ```output
     clusterrolebinding.rbac.authorization.k8s.io/pods-clusterd-rolebinding created
     lease.coordination.k8s.io/cluster-info-collector created
     deployment.apps/clusterd created
@@ -108,7 +110,7 @@
 
     回显示例如下，出现**Running**表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                          READY   STATUS              RESTARTS   AGE
     clusterd-7844cb867d-fwcj7     1/1     Running            0          45s
     ```
@@ -122,7 +124,7 @@
 
 ## 参数说明<a name="section1250239182212"></a>
 
-**表 2** ClusterD启动参数
+**表 3** ClusterD启动参数
 
 <a name="table11614104894617"></a>
 <table><thead align="left"><tr id="row2614114884616"><th class="cellrowborder" valign="top" width="30%" id="mcps1.2.5.1.1"><p id="p961416489463"><a name="p961416489463"></a><a name="p961416489463"></a>参数</p>

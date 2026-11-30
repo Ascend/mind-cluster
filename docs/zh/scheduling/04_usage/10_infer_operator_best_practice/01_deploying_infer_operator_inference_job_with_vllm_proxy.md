@@ -1,5 +1,7 @@
 # 基于vLLM Proxy部署Infer Operator推理任务
 
+本章节介绍基于vLLM Proxy部署Infer Operator推理任务的完整流程，说明如何准备InferServiceSet YAML、下发推理任务、查看调度结果与运行结果、删除任务，以及使用MindCluster社区部署工具一键部署与卸载。
+
 ## 实现原理
 
 1. 集群调度组件定期上报节点和芯片信息。
@@ -26,7 +28,7 @@
 
 通过命令行使用MindCluster集群调度组件部署基于vLLM Proxy的Infer Operator推理任务时，使用流程如[图1](#fig38991911205816)所示。
 
-**图 1**  使用流程<a name="fig38991911205816"></a>
+**图 1** 使用流程<a name="fig38991911205816"></a>
 
 ![使用流程图：展示从准备YAML到下发任务、查看结果、删除任务的命令行使用流程](../../../figures/scheduling/infer-operator-use-process.png)
 
@@ -36,7 +38,7 @@
 
 **前提条件**
 
-已完成镜像的准备工作。vLLM推理镜像可参考[vllm-ascend官方文档](https://vllm-ascend.readthedocs.io/)获取。
+已完成镜像的准备工作。vLLM推理镜像可参考[vllm-ascend官方文档](https://docs.vllm.ai/projects/ascend/en/latest/)获取。
 
 **选择YAML示例**
 
@@ -44,7 +46,7 @@
 
 以下是一个适配示例，用户可根据需求进行修改。
 
-```Yaml
+```yaml
 apiVersion: mindcluster.huawei.com/v1
 kind: InferServiceSet
 metadata:
@@ -162,7 +164,7 @@ spec:
 
 下表对InferServiceSet YAML中与MindCluster相关的字段进行说明。
 
-**表 1**  YAML参数说明
+**表 1** YAML参数说明
 
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="27.16%" ><p>参数</p>
 </th>
@@ -184,7 +186,7 @@ spec:
 </td>
 <td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 "><ul ><li>on：开启<span >Pod</span>级别重调度。</li><li>其他值或不使用该字段：关闭<span >Pod</span>级别重调度。</li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p ><span >Pod</span>级重调度，表示任务发生故障后，不会删除PodGroup内的所有任务<span >Pod</span>，而是将发生故障的<span >Pod</span>进行删除，由控制器重新创建新<span >Pod</span>后进行重调度。</p>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p ><span >Pod</span>级重调度，表示任务发生故障后，不会删除PodGroup内的所有任务<span >Pod</span>，而是将发生故障的<span >Pod</span>进行删除，由控制器重新创建<span >Pod</span>后进行重调度。</p>
 </td>
 </tr>
 <tr ><td class="cellrowborder" valign="top" width="27.16%" headers="mcps1.2.4.1.1 "><p >schedulingStrategy.type</p>
@@ -201,7 +203,7 @@ spec:
 <td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 ">
 数字，取值范围为1-32。
 </td>
-<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >仅开启优先级调度时生效，该字段值越小，优先级越高。PD分离场景下，建议配置：prefill角色的priority值 > decode角色的priority值。</p>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >仅开启优先级调度时生效，该字段值越小，优先级越高。P/D分离场景下，建议配置：prefill角色的priority值 > decode角色的priority值。</p>
 </td>
 </tr>
 <tr ><td class="cellrowborder" valign="top" width="27.16%" headers="mcps1.2.4.1.1 "><p >infer.huawei.com/gang-schedule</p>
@@ -232,7 +234,7 @@ spec:
 </td>
 <td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 "><p >grace</p>
 </td>
-<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >配置任务采用优雅删除模式，并在过程中先优雅删除原<span >Pod</span>，15分钟后若还未成功，使用强制删除原<span >Pod</span>。</p>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >配置任务采用优雅删除模式，并在过程中先优雅删除原<span >Pod</span>，15分钟后若还未成功，则强制删除原<span >Pod</span>。</p>
 </td>
 </tr>
 <tr ><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p >force</p>
@@ -297,7 +299,7 @@ kubectl apply -f <job-yaml>
 
 回显示例如下，InferServiceSet任务下发成功。
 
-```ColdFusion
+```output
 inferserviceset.mindcluster.huawei.com/my-test created
 ```
 
@@ -311,7 +313,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    回显示例如下，所有实例的Pod处于Running状态。
 
-   ```ColdFusion
+   ```output
    NAME                                  READY   STATUS    RESTARTS   AGE
    my-test-0-decode-0-0                  1/1     Running   0          2s
    my-test-0-prefill-0-0                1/1     Running   0          2s
@@ -326,7 +328,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    回显示例如下，三种实例集成功创建。
 
-   ```ColdFusion
+   ```output
    NAME                 AGE
    my-test-0-decode     69s
    my-test-0-prefill   69s
@@ -341,7 +343,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    回显示例如下，推理服务成功创建。
 
-   ```ColdFusion
+   ```output
    NAME        AGE
    my-test-0   112s
    ```
@@ -354,7 +356,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    回显示例如下，推理服务集合成功创建。
 
-   ```ColdFusion
+   ```output
    NAME      AGE
    my-test   2m38s
    ```
@@ -385,7 +387,7 @@ curl http://<routing-podip>:8080/v1/completions \
 >
 >   回显示例如下，my-test-0-router-0-584bd5c9f9-xpj28对应的IP 10.244.1.92即为Router实例Pod的IP地址。
 >
->   ```ColdFusion
+>   ```output
 >   NAME                                  READY   STATUS    RESTARTS   AGE   IP             NODE                   NOMINATED NODE   READINESS GATES
 >   my-test-0-decode-0-0                  1/1     Running   0          5s    10.244.2.83    test-cluster-worker3   <none>           <none>
 >   my-test-0-prefill-0-0                1/1     Running   0          5s    10.244.3.100   test-cluster-worker    <none>           <none>
@@ -408,7 +410,7 @@ kubectl delete -f <job-yaml>
 
 回显示例如下，推理任务删除成功。
 
-```ColdFusion
+```output
 inferserviceset.mindcluster.huawei.com "my-test" deleted
 ```
 
@@ -465,7 +467,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
     3. 按“Esc”键，输入:wq!，按“Enter”保存并退出编辑。
 
     >[!NOTE]
-    >用户配置文件中的配置字段说明详细请参见[infer-operator-deploy-tool](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/infer-operator-deploy-tool/README.md)。
+    >用户配置文件中的配置字段详细说明请参见[infer-operator-deploy-tool](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/infer-operator-deploy-tool/README.md)。
 
 6. （可选）创建任务命名空间，<namespace\>为“config/user-config.yaml”设置的“deploy_config.namespace”。如果“deploy_config.namespace”为“default”或未设置，可以不创建命名空间。
 
@@ -495,7 +497,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
 
        回显示例如下，所有实例的Pod处于Running状态。
 
-       ```ColdFusion
+       ```output
        NAME                               READY   STATUS    RESTARTS   AGE
        qwen-0-decode-0-0                  1/1     Running   0          2s
        qwen-0-prefill-0-0                1/1     Running   0          2s
@@ -510,7 +512,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
 
        回显示例如下，三种实例集成功创建。
 
-       ```ColdFusion
+       ```output
        NAME              AGE
        qwen-0-decode     69s
        qwen-0-prefill   69s
@@ -525,7 +527,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
 
        回显示例如下，推理服务成功创建。
 
-       ```ColdFusion
+       ```output
        NAME     AGE
        qwen-0   112s
        ```
@@ -538,7 +540,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
 
        回显示例如下，推理服务集合成功创建。
 
-       ```ColdFusion
+       ```output
        NAME   AGE
        qwen   2m38s
        ```
@@ -565,7 +567,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
    >
    >   回显示例如下，qwen-0-router-0-584bd5c9f9-xpj28对应的IP 10.244.1.92即为Router实例Pod的IP。
    >
-   >   ```ColdFusion
+   >   ```output
    >   NAME                               READY   STATUS    RESTARTS   AGE   IP             NODE                   NOMINATED NODE   READINESS GATES
    >   qwen-0-decode-0-0                  1/1     Running   0          5s    10.244.2.83    test-cluster-worker3   <none>           <none>
    >   qwen-0-prefill-0-0                1/1     Running   0          5s    10.244.3.100   test-cluster-worker    <none>           <none>
@@ -583,5 +585,5 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
     参数说明如下：
 
     - -n, --app-name：应用名称，必填。应用名为配置文件中的`deploy_config.job_name`字段。
-    - -ns, --namespace：应用命名空间，选填。默认值为"default" 。
+    - -ns, --namespace：应用命名空间，选填。默认值为"default"。
     - -k, --kubeconfig：KubeConfig文件路径，选填。默认值为\~/.kube/config。

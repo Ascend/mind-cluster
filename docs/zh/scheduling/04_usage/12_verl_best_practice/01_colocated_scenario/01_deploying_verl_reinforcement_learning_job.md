@@ -1,5 +1,7 @@
 # 部署verl强化学习任务
 
+本章节介绍通过命令行使用MindCluster集群调度组件部署verl强化学习任务的方法。
+
 ## 实现原理
 
 1. 集群调度组件定期上报节点和芯片信息。
@@ -27,7 +29,7 @@
 
 通过命令行使用MindCluster集群调度组件部署verl强化学习任务时，使用流程如下所示：
 
-![verl使用流程](../../../../figures/scheduling/verl使用流程.png)
+![verl强化学习任务从镜像与模型准备、任务YAML与脚本配置到任务下发与日志查看的部署流程示意](../../../../figures/scheduling/verl使用流程.png)
 
 ### 操作步骤
 
@@ -272,33 +274,33 @@
 
     | 参数 | 示例值 | 说明 |
     | --- | --- | --- |
-    | `metadata.name` | `mindspeed-rl` | 任务名，决定Pod名前缀 |
-    | `huawei.com/schedule_policy` | `chip8-node8` | 调度策略，根据硬件形态设置 |
-    | `image` | `verl-sample:v26.2.0-fault-recover-cann9.0.0-torch_npu2.9.0.post2-910b-ubuntu22.04-py3.11-vllm` | 训练镜像 |
-    | `minAvailable` | `2` | gang scheduling最少可调度副本数 |
-    | `ttlSecondsAfterFinished` | `30` | 任务完成后自动清理Job资源 |
-    | `Master.replicas` | `1` | Master副本数，必须为1 |
-    | `Worker.replicas` | `1` | Worker副本数 |
-    | `Worker.resources` | `huawei.com/Ascend910: 8` | Worker申请的NPU数量 |
-    | `Master.resources` | 无 | Master申请的NPU数量，若参与训练需配置 |
-    | `ray-port` | `6666` | Ray Head GCS端口 |
-    | `ray-dash-port` | `8888` | Ray Dashboard端口 |
-    | `hostNetwork` | `false` | 是否使用宿主机网络 |
+    | `metadata.name` | `mindspeed-rl` | 任务名，决定Pod名前缀。 |
+    | `huawei.com/schedule_policy` | `chip8-node8` | 调度策略，根据硬件形态设置。 |
+    | `image` | `verl-sample:v26.2.0-fault-recover-cann9.0.0-torch_npu2.9.0.post2-910b-ubuntu22.04-py3.11-vllm` | 训练镜像。 |
+    | `minAvailable` | `2` | gang scheduling最少可调度副本数。 |
+    | `ttlSecondsAfterFinished` | `30` | 任务完成后自动清理Job资源。 |
+    | `Master.replicas` | `1` | Master副本数，必须为1。 |
+    | `Worker.replicas` | `1` | Worker副本数。 |
+    | `Worker.resources` | `huawei.com/Ascend910: 8` | Worker申请的NPU数量。 |
+    | `Master.resources` | 无 | Master申请的NPU数量，若参与训练需配置。 |
+    | `ray-port` | `6666` | Ray Head GCS端口。 |
+    | `ray-dash-port` | `8888` | Ray Dashboard端口。 |
+    | `hostNetwork` | `false` | 是否使用宿主机网络。 |
 
     **表 4**  start_grpo.sh参数说明
 
     | 变量 | 示例值 | 说明 |
     | --- | --- | --- |
-    | `TP_SOCKET_IFNAME` | `data0.173` | 获取本机IP的网卡 |
-    | `HCCL_SOCKET_IFNAME` | `data0.173` | HCCL通信网卡 |
-    | `GLOO_SOCKET_IFNAME` | `data0.173` | GLOO通信网卡 |
-    | `ServerPort` | `6666` | Ray Head端口 |
-    | `DashboardPort` | `8888` | Ray Dashboard端口 |
-    | `HCCL_HOST_SOCKET_PORT_RANGE` | `60000-60050` | HCCL在Host侧使用的通信端口范围 |
-    | `HCCL_NPU_SOCKET_PORT_RANGE` | `61000-61050` | HCCL在NPU侧使用的通信端口范围 |
-    | `path_log_dir` | `/data/logs/$MINDX_TASK_ID/trainlog` | 训练日志目录 |
-    | `NPU_PER_NODE` | `8` | 每节点NPU数，脚本根据`LOCAL_WORLD_SIZE`自动计算 |
-    | `NNODES` | `2` | 节点数，脚本根据`WORLD_SIZE / LOCAL_WORLD_SIZE`自动计算 |
+    | `TP_SOCKET_IFNAME` | `data0.173` | 获取本机IP的网卡。 |
+    | `HCCL_SOCKET_IFNAME` | `data0.173` | HCCL通信网卡。 |
+    | `GLOO_SOCKET_IFNAME` | `data0.173` | GLOO通信网卡。 |
+    | `ServerPort` | `6666` | Ray Head端口。 |
+    | `DashboardPort` | `8888` | Ray Dashboard端口。 |
+    | `HCCL_HOST_SOCKET_PORT_RANGE` | `60000-60050` | HCCL在Host侧使用的通信端口范围。 |
+    | `HCCL_NPU_SOCKET_PORT_RANGE` | `61000-61050` | HCCL在NPU侧使用的通信端口范围。 |
+    | `path_log_dir` | `/data/logs/$MINDX_TASK_ID/trainlog` | 训练日志目录。 |
+    | `NPU_PER_NODE` | `8` | 每节点NPU数，脚本根据`LOCAL_WORLD_SIZE`自动计算。 |
+    | `NNODES` | `2` | 节点数，脚本根据`WORLD_SIZE / LOCAL_WORLD_SIZE`自动计算。 |
 
     以下变量由MindCluster注入：
 
@@ -342,7 +344,7 @@
 
         确定所有Pod处于Running状态，容器启动后会自动执行训练脚本并提交Ray Job。
 
-        ```ColdFusion
+        ```output
         NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
         default     verl-test-master-0            1/1     Running   0          <time>
         default     verl-test-worker-0            1/1     Running   0          <time>

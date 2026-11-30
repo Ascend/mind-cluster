@@ -6,7 +6,7 @@
 
 **功能说明<a name="section143314311911"></a>**
 
-接收处理客户端的注册请求，为进程级恢复做初始化准备。作业调用Init成功后，需要等待客户端确认MindIO侧进程级重调度和进程级在线恢复开关为打开状态后，调用此接口。Register成功后进程级重调度和进程级在线恢复功能才会处于可用状态。
+接收处理客户端的注册请求，为进程级恢复做初始化准备。任务调用Init成功后，需要等待客户端确认MindIO侧进程级重调度和进程级在线恢复开关为打开状态后，调用此接口。Register成功后进程级重调度和进程级在线恢复功能才会处于可用状态。
 
 **函数原型<a name="section3958124212115"></a>**
 
@@ -68,7 +68,7 @@ rpc SubscribeProcessManageSignal(ClientInfo) returns (stream ProcessManageSignal
 |--|--|--|
 |ClientInfo|message ClientInfo{<p>string jobId = 1;</p><p>string role = 2;</p>}|<p>**ClientInfo.jobId**：任务ID。</p><p>**ClientInfo.role**：客户端角色。</p>|
 
-**返回数据说明<a name="section10140143475520"></a>**
+**返回参数说明<a name="section10140143475520"></a>**
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
@@ -102,7 +102,7 @@ rpc ReportStopComplete(StopCompleteRequest) returns (Status){}
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
-|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。<ul><li>取值为0：表示故障恢复流程正常</li><li>其他值：表示故障恢复流程异常，并触发重调度。</li></ul></p><p>**Status.info**：返回信息描述。</p>|
+|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。<ul><li>取值为0：表示故障恢复流程正常。</li><li>其他值：表示故障恢复流程异常，并触发重调度。</li></ul></p><p>**Status.info**：返回信息描述。</p>|
 
 ### ReportRecoverStrategy<a name="ZH-CN_TOPIC_0000002511346747"></a>
 
@@ -120,7 +120,7 @@ rpc ReportRecoverStrategy(RecoverStrategyRequest) returns (Status) {}
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|RecoverStrategyRequest|message RecoverStrategyRequest{<p>string jobId = 1;</p><p>repeated FaultRank faultRankIds = 2;</p><p>repeated string strategies = 3;</p>}|<p>**RecoverStrategyRequest.jobId**：任务ID</p><p>**RecoverStrategyRequest.faultRankIds**：故障芯片全局故障Rank列表。FaultRank是故障信息的键值对，包含rankId（全局Rank ID）和faultType（故障类型）。faultType取值为0时，表示片上内存故障；取值为1时，表示其他故障；取值为2时，表示网络故障。</p><p>**RecoverStrategyRequest.strategies**：当前任务支持的恢复策略。</p>|
+|RecoverStrategyRequest|message RecoverStrategyRequest{<p>string jobId = 1;</p><p>repeated FaultRank faultRankIds = 2;</p><p>repeated string strategies = 3;</p>}|<p>**RecoverStrategyRequest.jobId**：任务ID。</p><p>**RecoverStrategyRequest.faultRankIds**：故障芯片全局故障Rank列表。FaultRank是故障信息的键值对，包含rankId（全局Rank ID）和faultType（故障类型）。faultType取值为0时，表示片上内存故障；取值为1时，表示其他故障；取值为2时，表示网络故障。</p><p>**RecoverStrategyRequest.strategies**：当前任务支持的恢复策略。</p>|
 
 **返回值说明<a name="section206103328174"></a>**
 
@@ -174,7 +174,7 @@ rpc ReportProcessFault(ProcessFaultRequest) returns (Status){}
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
-|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。<li>0：表示恢复流程正常。</li><li>其他值：表示故障恢复流程异常，并触发重调度。</li></p><p>**Status.info**：返回信息描述。</p>|
+|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。<ul><li>0：表示恢复流程正常。</li><li>其他值：表示故障恢复流程异常，并触发重调度。</li></ul></p><p>**Status.info**：返回信息描述。</p>|
 
 ### HealthCheck<a name="ZH-CN_TOPIC_0000002511426765"></a>
 
@@ -198,7 +198,7 @@ rpc HealthCheck(ClientInfo) returns (Status) {}
 
 |返回值|类型（Protobuf定义）|说明|
 |--|--|--|
-|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。<li>0：表示gRPC连接正常。</li><li>其他值：表示gRPC连接异常。</li></p><p>**Status.info**：返回信息描述。</p>|
+|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**：返回码。<ul><li>0：表示gRPC连接正常。</li><li>其他值：表示gRPC连接异常。</li></ul></p><p>**Status.info**：返回信息描述。</p>|
 
 ## 对接第三方AI平台控制相关接口<a name="ZH-CN_TOPIC_0000002511346803"></a>
 

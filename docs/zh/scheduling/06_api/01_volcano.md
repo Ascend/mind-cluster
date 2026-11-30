@@ -31,11 +31,11 @@
 |fault-scheduling|任务故障重调度开关|grace、force、off、external-force、external-grace、external-force-pod-failed|Volcano|
 |fault-retry-times|任务发生业务面故障可以重调度的次数|0-100|Volcano、Ascend Operator|
 |tor-affinity|交换机亲和性策略|<ul><li>normal-schema</li><li>large-model-schema</li><li>null</li></ul>|Volcano|
-|inferserviceid|推理服务亲和性调度标识，表征当前任务属于哪个推理服务。取值相同的任务会被优先调度至同一框或同一超节点。|字符串，由用户自定义或Infer Operator自动注入|Volcano、Infer Operator|
+|inferserviceid|推理服务亲和性调度标识，表征当前任务属于哪个推理服务。取值相同的任务会被优先调度至同一框或同一超节点。|字符串，由用户自定义或Infer Operator自动注入。|Volcano、Infer Operator|
 |npu-310-strategy|标记推理服务器（插Atlas 300I推理卡）调度策略|<ul><li>card</li><li>chip</li></ul>|Volcano|
 |pod-rescheduling|是否启用Pod级别重调度。|<ul><li>on：开启Pod级别重调度</li><li>其他值或不使用该字段：关闭Pod级别重调度</li></ul>|Volcano|
 |process-recover-enable|是否启用进程级别重调度。|<ul><li>on：开启进程级别重调度</li><li>其他值或不使用该字段：关闭进程级别重调度</li></ul>|Volcano|
-|subHealthyStrategy|亚健康处理策略。|<ul><li>ignore：调度新任务时默认10s的退避窗口内不使用该亚健康节点，退避窗口外不优先调度该节点，可通过[huawei.com/subhealthy.tolerance.after-time配置说明](#p_subhealthy_tolerance_1)调整退避窗口。</li><li>graceExit：不使用亚健康节点，并保存临终CKPT文件后，进行重调度，后续任务不会调度到该节点。</li><li>forceExit：不使用亚健康节点，不保存任务直接退出，进行重调度，后续任务不会调度到该节点。</li><li>hotSwitch：执行亚健康热切，拉起备份Pod后，暂停训练任务，并使用新节点重新拉起训练。</li></ul>|Volcano|
+|subHealthyStrategy|亚健康处理策略。|<ul><li>ignore：调度新任务时默认10秒的退避窗口内不使用该亚健康节点，退避窗口外不优先调度该节点，可通过[huawei.com/subhealthy.tolerance.after-time配置说明](#p_subhealthy_tolerance_1)调整退避窗口。</li><li>graceExit：不使用亚健康节点，并保存临终CKPT文件后，进行重调度，后续任务不会调度到该节点。</li><li>forceExit：不使用亚健康节点，不保存任务直接退出，进行重调度，后续任务不会调度到该节点。</li><li>hotSwitch：执行亚健康热切，拉起备份Pod后，暂停训练任务，并使用新节点重新拉起训练。</li></ul>|Volcano|
 |huawei.com/scheduler.softShareDev.aicoreQuota|软切分任务请求的AICore百分比。|[1, 100]|Volcano|
 |huawei.com/scheduler.softShareDev.hbmQuota|软切分任务请求的高带宽内存量。|<p>[1, maxHBM]</p><p>maxHBM为通过<b>npu-smi info</b>命令查询出的HBM-Usage(MB)中HBM的值。</p>|Volcano|
 |huawei.com/scheduler.softShareDev.policy|软切分任务的策略。|<ul><li>fixed-share</li><li>elastic</li><li>best-effort</li></ul>|Volcano|
@@ -147,7 +147,7 @@
 </tr>
 <tr id="row2032944619369"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p6523192073819"><a name="p6523192073819"></a><a name="p6523192073819"></a>huawei.com/schedule_enable_dequeue</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p id="p95238206385"><a name="p95238206385"></a><a name="p95238206385"></a>是否启动任务可出队（从Inqueue变为Pending状态）功能。需手动配置。</p>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p id="p95238206385"><a name="p95238206385"></a><a name="p95238206385"></a>是否启用任务可出队（从Inqueue变为Pending状态）功能。需手动配置。</p>
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><a name="ul1452313209384"></a><a name="ul1452313209384"></a><ul id="ul1452313209384"><li>“on”：开启</li><li>其他取值：关闭</li></ul>
 <p id="p184512184913"><a name="p184512184913"></a><a name="p184512184913"></a>不配置则默认关闭。</p>
@@ -200,14 +200,14 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置分布式Ascend910/Ascend950任务在调度时忽略参数面网络不健康NPU。仅对huawei.com/Ascend910和huawei.com/npu资源类型生效。</p>
 </td>
-<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>"ignore"：忽略参数面网络不健康NPU，允许调度到网络不健康NPU。</li><li>不设置或其他值：过滤参数面网络不健康NPU，不允许调度到网络不健康NPU。</li></ul><p>默认不设置，即过滤网络不健康NPU。</p>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>“ignore”：忽略参数面网络不健康NPU，允许调度到网络不健康NPU。</li><li>不设置或其他值：过滤参数面网络不健康NPU，不允许调度到网络不健康NPU。</li></ul><p>默认不设置，即过滤网络不健康NPU。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>
 </tr>
 <tr id="row_silent_tolerance_1"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_silent_tolerance_1"><a name="p_silent_tolerance_1"></a><a name="p_silent_tolerance_1"></a>huawei.com/silent.unhealthy-tolerance.after-time</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>静默故障芯片退避容忍时长，单位为s（秒）。</p>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>静默故障芯片退避容忍时长，单位为秒。</p>
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>0：立即允许，不退避。</li><li>-1：永久禁止，任务不调度到静默故障芯片，已运行任务使用到静默故障芯片时会被驱逐并重调度。</li><li>N（N>0）：任务排队N秒后才允许使用静默故障芯片。</li></ul><p>默认值为600，取值范围为[-1, 1800]。</p>
 </td>
@@ -216,7 +216,7 @@
 </tr>
 <tr id="row_pod_error_tolerance_1"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_pod_error_tolerance_1"><a name="p_pod_error_tolerance_1"></a><a name="p_pod_error_tolerance_1"></a>huawei.com/pod.error-tolerance.after-time</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>上一轮Pod故障芯片退避容忍时长，单位为s（秒）。</p>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>上一轮Pod故障芯片退避容忍时长，单位为秒。</p>
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>0：立即允许，不退避。</li><li>N（N>0）：任务在Pod失败后N秒内避让导致本次失败的芯片。</li></ul><p>默认值为0，取值范围为[0, 300]。Pod错误退避为临时退避，不支持配置-1（永久禁止）。</p>
 </td>
@@ -341,7 +341,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.2 "><p id="p728915247282"><a name="p728915247282"></a><a name="p728915247282"></a>亚健康处理策略</p>
 </td>
-<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><a name="ul18716519102210"></a><a name="ul18716519102210"></a><ul id="ul18716519102210"><li>ignore：调度新任务时默认10s的退避窗口内不使用该亚健康节点，退避窗口外不优先调度该节点，可通过<a href="#p_subhealthy_tolerance_1">huawei.com/subhealthy.tolerance.after-time配置说明</a>调整退避窗口。</li><li>graceExit：不使用亚健康节点，并保存临终CKPT文件后，进行重调度，后续任务不会调度到该节点。</li><li>forceExit：不使用亚健康节点，不保存任务直接退出，进行重调度，后续任务不会调度到该节点。</li><li>hotSwitch：执行亚健康热切，拉起备份Pod后，暂停训练任务，并使用新节点重新拉起训练。</li></ul>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><a name="ul18716519102210"></a><a name="ul18716519102210"></a><ul id="ul18716519102210"><li>ignore：调度新任务时默认10秒的退避窗口内不使用该亚健康节点，退避窗口外不优先调度该节点，可通过<a href="#p_subhealthy_tolerance_1">huawei.com/subhealthy.tolerance.after-time配置说明</a>调整退避窗口。</li><li>graceExit：不使用亚健康节点，并保存临终CKPT文件后，进行重调度，后续任务不会调度到该节点。</li><li>forceExit：不使用亚健康节点，不保存任务直接退出，进行重调度，后续任务不会调度到该节点。</li><li>hotSwitch：执行亚健康热切，拉起备份Pod后，暂停训练任务，并使用新节点重新拉起训练。</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p929902143119"><a name="p929902143119"></a><a name="p929902143119"></a><span id="ph6299326312"><a name="ph6299326312"></a><a name="ph6299326312"></a>Volcano</span></p>
 </td>
@@ -405,7 +405,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>[1, 86400]：降级窗口，整数，单位为秒。任务持续无法按原始拓扑约束（sp-block、ra-block或affinity-config）调度时，每等待一个降级窗口档位加1。降级路径依调度策略而定：<ul><li>A3超节点、Atlas 850E风冷超节点、Atlas 850风冷超节点与Atlas 950 SuperPoD Flex液冷超节点按sp-block逐档减半，减半必须为整节点数，否则直接到单节点底线。</li><li>Atlas 950 SuperPoD液冷超节点先按ra-block逐档减半到整节点，再按sp-block逐档减半。</li><li>多级调度按level1、level2……由低到高逐层减半。</li></ul>档位由每个调度会话起点的等待时长快照推导，每个调度会话只推导一次，会话内保持不变：等待时长跨多个窗口时允许一次跨多档（例如64→16），但同一会话内不会连续下调。任务在更细粒度下完成调度，Pod上会写入只读标记注解huawei.com/scheduler.downgrade.timestamp与huawei.com/scheduler.downgrade.effected-config。</li><li>-1：关闭该任务的降级开关，与现状一致。</li></ul>
 <p id="p_scheduler_downgrade_pod_3"><a name="p_scheduler_downgrade_pod_3"></a><a name="p_scheduler_downgrade_pod_3"></a>该注解同时支持作为Volcano启动参数配置全局降级窗口（默认120秒）。</p>
-<ul><li>任务级别配置优先于全局配置，存在任务级别配置时忽略全局配置；未配置时默认开启并使用全局窗口。</li><li>注解值超出[1, 86400]范围时按最近的边界值（1或86400）生效，无法解析时取默认值120秒。</li><li>仅对A3超节点（chip2-node8-sp、chip2-node16-sp）、Atlas 850E风冷超节点/Atlas 850风冷超节点（chip8-node8-sp）、Atlas 950 SuperPoD Flex液冷超节点（chip8-node16-sp）、Atlas 950 SuperPoD液冷超节点（chip8-node8-ra64-sp）与多级调度（multilevel）策略生效。</li><li>任务首次按某档完成调度后档位固定、不再加深；job级重调度时档位重置为原始拓扑约束并按已等待时长重新推导，pod级重调度时沿用已生效档位。</li></ul>
+<ul><li>任务级别配置优先于全局配置，存在任务级别配置时忽略全局配置；未配置时默认开启并使用全局窗口。</li><li>注解值超出[1, 86400]范围时按最近的边界值（1或86400）生效，无法解析时取默认值120秒。</li><li>仅对A3超节点（chip2-node8-sp、chip2-node16-sp）、Atlas 850E风冷超节点/Atlas 850风冷超节点（chip8-node8-sp）、Atlas 950 SuperPoD Flex液冷超节点（chip8-node16-sp）、Atlas 950 SuperPoD液冷超节点（chip8-node8-ra64-sp）与多级调度（multilevel）策略生效。</li><li>任务首次按某档完成调度后档位固定、不再加深；Job级重调度时档位重置为原始拓扑约束并按已等待时长重新推导，Pod级重调度时沿用已生效档位。</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p id="p_scheduler_downgrade_pod_4"><a name="p_scheduler_downgrade_pod_4"></a><a name="p_scheduler_downgrade_pod_4"></a><span id="ph_scheduler_downgrade_pod_volcano"><a name="ph_scheduler_downgrade_pod_volcano"></a><a name="ph_scheduler_downgrade_pod_volcano"></a>Volcano</span></p>
 </td>
@@ -470,7 +470,7 @@
 <div class="note" id="note_skip_ascend_plugin"><a name="note_skip_ascend_plugin"></a><a name="note_skip_ascend_plugin"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p_skip_ascend_plugin"><a name="p_skip_ascend_plugin"></a><a name="p_skip_ascend_plugin"></a>本参数将日落，后续非NPU Pod不配置本参数也可正常调度。</p>
 </div></div>
 </td>
-<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><p>不设置或者设置为"enabled"</p>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><p>不设置或者设置为“enabled”</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>
@@ -488,14 +488,14 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置分布式Ascend910/Ascend950任务在调度时忽略参数面网络不健康NPU。仅对huawei.com/Ascend910和huawei.com/npu资源类型生效。</p>
 </td>
-<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>"ignore"：忽略参数面网络不健康NPU，允许调度到网络不健康NPU。</li><li>不设置或其他值：过滤参数面网络不健康NPU，不允许调度到网络不健康NPU。</li></ul><p>默认不设置，即过滤网络不健康NPU。</p>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>“ignore”：忽略参数面网络不健康NPU，允许调度到网络不健康NPU。</li><li>不设置或其他值：过滤参数面网络不健康NPU，不允许调度到网络不健康NPU。</li></ul><p>默认不设置，即过滤网络不健康NPU。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>
 </tr>
 <tr id="row_silent_tolerance_2"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_silent_tolerance_2"><a name="p_silent_tolerance_2"></a><a name="p_silent_tolerance_2"></a>huawei.com/silent.unhealthy-tolerance.after-time</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>静默故障芯片退避容忍时长，单位为s（秒）。</p>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>静默故障芯片退避容忍时长，单位为秒。</p>
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>0：立即允许，不退避。</li><li>-1：永久禁止，任务不调度到静默故障芯片，已运行任务使用到静默故障芯片时会被驱逐并重调度。</li><li>N（N>0）：任务排队N秒后才允许使用静默故障芯片。</li></ul><p>默认值为600，取值范围为[-1, 1800]。</p>
 </td>
@@ -504,7 +504,7 @@
 </tr>
 <tr id="row_pod_error_tolerance_2"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_pod_error_tolerance_2"><a name="p_pod_error_tolerance_2"></a><a name="p_pod_error_tolerance_2"></a>huawei.com/pod.error-tolerance.after-time</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>上一轮Pod故障芯片退避容忍时长，单位为s（秒）。</p>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>上一轮Pod故障芯片退避容忍时长，单位为秒。</p>
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>0：立即允许，不退避。</li><li>N（N>0）：任务在Pod失败后N秒内避让导致本次失败的芯片。</li></ul><p>默认值为0，取值范围为[0, 300]。Pod错误退避为临时退避，不支持配置-1（永久禁止）。</p>
 </td>
@@ -551,7 +551,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.5.1.3 "><p id="p_podgroup_conditions_reason_6"><a name="p_podgroup_conditions_reason_6"></a><a name="p_podgroup_conditions_reason_6"></a>JobValidateFailed</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p_podgroup_conditions_message_6"><a name="p_podgroup_conditions_message_6"></a><a name="p_podgroup_conditions_message_6"></a>任务校验失败，通常包含pod数量不足、请求资源不合规范、或者是不支持的任务类型</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p_podgroup_conditions_message_6"><a name="p_podgroup_conditions_message_6"></a><a name="p_podgroup_conditions_message_6"></a>任务校验失败，通常包含Pod数量不足、请求资源不合规范、或者是不支持的任务类型。</p>
 </td>
 </tr>
 <tr id="row_podgroup_conditions_7"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.5.1.1 "><p id="p_podgroup_conditions_type_7"><a name="p_podgroup_conditions_type_7"></a><a name="p_podgroup_conditions_type_7"></a>Unschedulable</p>
@@ -900,7 +900,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p7541192512618"><a name="p7541192512618"></a><a name="p7541192512618"></a>告知<span id="ph14256162281217"><a name="ph14256162281217"></a><a name="ph14256162281217"></a>TaskD</span>当前是否有故障正在刷新</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p13813147101216"><a name="p13813147101216"></a><a name="p13813147101216"></a>取值为true或false</p>
-<a name="ul1563191521213"></a><a name="ul1563191521213"></a><ul id="ul1563191521213"><li>true：表示有故障正在刷新</li><li>false表示当前无故障刷新</li></ul>
+<a name="ul1563191521213"></a><a name="ul1563191521213"></a><ul id="ul1563191521213"><li>true：表示有故障正在刷新</li><li>false：表示当前无故障刷新</li></ul>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p19951631131314"><a name="p19951631131314"></a><a name="p19951631131314"></a><span id="ph952618296564"><a name="ph952618296564"></a><a name="ph952618296564"></a>TaskD</span>需要等待该字段为false且故障RankList无本节点故障时才会拉起训练进程</p>
 </td>
@@ -932,7 +932,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 </td>
 <td class="cellrowborder" valign="top" width="31.220000000000002%" headers="mcps1.2.6.1.4 "><p id="p15209596295"><a name="p15209596295"></a><a name="p15209596295"></a>podReschedule或hotReset</p>
 </td>
-<td class="cellrowborder" valign="top" width="15.860000000000001%" headers="mcps1.2.6.1.5 "><p id="p95471047133013"><a name="p95471047133013"></a><a name="p95471047133013"></a>单Pod重调度情况下取值为podReschedule，热恢复场景下取值为hotReset</p>
+<td class="cellrowborder" valign="top" width="15.860000000000001%" headers="mcps1.2.6.1.5 "><p id="p95471047133013"><a name="p95471047133013"></a><a name="p95471047133013"></a>单Pod重调度情况下取值为podReschedule，热复位场景下取值为hotReset</p>
 </td>
 </tr>
 </tbody>

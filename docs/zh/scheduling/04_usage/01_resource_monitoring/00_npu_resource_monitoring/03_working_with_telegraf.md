@@ -82,7 +82,7 @@
 
         Telegraf运行成功后，回显示例如下，其中npu_chip_link_speed及之后的信息即为监测的昇腾AI处理器的数据信息。
 
-        ```ColdFusion
+        ```output
         2023-09-15T10:11:31Z I! Loading config file: ../npu_plugin.conf
         2023-09-15T10:11:31Z I! Starting Telegraf 1.34.4
         2023-09-15T10:11:31Z I! Available plugins: 236 inputs, 9 aggregators, 27 processors, 22 parsers, 57 outputs, 2 secret-stores

@@ -170,7 +170,7 @@ spec:
 
 **适配训练脚本<a name="zh-cn_topic_0000002112026142_section058501610462"></a>**
 
-1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD  Manager。
+1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
     1. 创建manager.py文件，放在调用训练脚本时的当前目录下，manager.py文件内容如下所示。
 
         ```python
@@ -186,7 +186,7 @@ spec:
         ```
 
         >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
+        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
     2. 在训练脚本中增加以下代码拉起TaskD Manager。
 
@@ -232,7 +232,7 @@ spec:
 
 异步保存Checkpoint：训练任务会定期保存Checkpoint文件，用于保存参数信息，故障恢复需要从上一次保存的Checkpoint回滚恢复训练。由于每次保存Checkpoint文件均会浪费一定的训练时间，为了保证训练效率，保存Checkpoint的时间间隔通常较大，而保存间隔越大，每次故障时训练回滚浪费的时间就会越长。针对该问题，集群调度组件支持通过MindIO ACP异步保存Checkpoint，详细说明请参见[表1](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table5173115519372)。
 
-**表 1**  异步保存Checkpoint功能说明
+**表 1** 异步保存Checkpoint功能说明
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table5173115519372"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row717435514373"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p31749558370"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p31749558370"></a>功能名称</p>
@@ -262,7 +262,7 @@ spec:
 
 异步保存Checkpoint：训练任务会定期保存Checkpoint文件，用于保存参数信息，故障恢复需要从上一次保存的Checkpoint回滚恢复训练。由于每次保存Checkpoint文件均会浪费一定的训练时间，为了保证训练效率，保存Checkpoint的时间间隔通常较大，而保存间隔越大，每次故障时训练回滚浪费的时间就会越长。针对该问题，集群调度组件支持通过MindIO ACP异步保存Checkpoint，详细说明请参见[表2](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table56063271212)。
 
-**表 2**  异步保存Checkpoint功能说明
+**表 2** 异步保存Checkpoint功能说明
 
   <a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table56063271212"></a>
   <table><tbody><tr id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_row4606162713214"><th class="firstcol" valign="top" width="19.98%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p1960610272217"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p1960610272217"></a>功能名称</p>
@@ -365,7 +365,7 @@ spec:
 
 高效恢复Checkpoint：回滚恢复训练时，通常需要从存储中加载保存的Checkpoint，由于Checkpoint数据量较大，直接从存储读取加载Checkpoint的耗时较长。针对该问题，集群调度组件支持通过MindIO ACP进行Checkpoint高效恢复，详细说明请参见[表3](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1163115196618)。
 
-**表 3**  Checkpoint高效恢复功能说明
+**表 3** Checkpoint高效恢复功能说明
 
   <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1163115196618"></a>
   <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row763114191366"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p1763113190615"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p1763113190615"></a>功能名称</p>
@@ -395,7 +395,7 @@ spec:
 
 高效恢复Checkpoint：回滚恢复训练时，通常需要从存储中加载保存的Checkpoint，由于Checkpoint数据量较大，直接从存储读取加载Checkpoint的耗时较长。针对该问题，集群调度组件支持通过MindIO ACP进行Checkpoint高效恢复，详细说明请参见[表4](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table66066274216)。
 
-**表 4**  Checkpoint高效恢复功能说明
+**表 4** Checkpoint高效恢复功能说明
 
   <a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table66066274216"></a>
   <table><tbody><tr id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_row106071271216"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p6607327132112"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p6607327132112"></a>功能名称</p>
@@ -429,7 +429,7 @@ spec:
 
 Parallel Store多线程建链优化：PyTorch框架创建通信组时，使用TCP Store进行信息交换。随着任务规模变大会影响原生TCP Store的信息处理性能，导致创建通信组时间过长。针对该问题，PyTorch Adapter插件支持使用原生TCP Store的优化版本Parallel Store，详细说明请参见[表5](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220)。
 
-**表 5**  Parallel Store功能说明
+**表 5** Parallel Store功能说明
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row15133115723218"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p191333574329"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p191333574329"></a>功能名称</p>
@@ -450,7 +450,7 @@ Parallel Store多线程建链优化：PyTorch框架创建通信组时，使用TC
 </tr>
 <tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row16133957183217"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.4.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p15134175723214"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p15134175723214"></a>关键操作</p>
 </th>
-<td class="cellrowborder" valign="top" width="80%" headers="mcps1.2.3.4.1 "><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p3415192817368"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p3415192817368"></a>将启动训练的shell脚本（例如train_start.sh）中，torchrun启动命令修改为torch_npu_run。</p>
+<td class="cellrowborder" valign="top" width="80%" headers="mcps1.2.3.4.1 "><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p3415192817368"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p3415192817368"></a>在启动训练的shell脚本（例如train_start.sh）中，将torchrun启动命令修改为torch_npu_run。</p>
 <p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p150716434420"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p150716434420"></a>比如将</p>
 <pre class="screen" id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_screen1330411394310"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_screen1330411394310"></a><strong id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_b1230514391831"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_b1230514391831"></a>torchrun train.py --train_parameter=xxx ....</strong></pre>
 <p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p2732193816313"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p2732193816313"></a>修改为</p>
@@ -460,9 +460,9 @@ Parallel Store多线程建链优化：PyTorch框架创建通信组时，使用TC
 </tbody>
 </table>
 
-原生HCCL建链性能优化：PyTorch框架在NPU侧交换集合通信信息后进行NPU间连接建链。随任务规模变大，导致建链时间大幅度增加。针对该问题，CANN对原生HCCL建链进行了性能优化，详细说明请参见[表6](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911)。
+原生HCCL建链性能优化：PyTorch框架在NPU侧交换集合通信信息后进行NPU间连接建链。随着任务规模变大，导致建链时间大幅度增加。针对该问题，CANN对原生HCCL建链进行了性能优化，详细说明请参见[表6](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911)。
 
-**表 6**  原生HCCL建链性能优化功能说明
+**表 6** 原生HCCL建链性能优化功能说明
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row763710506398"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p163710508395"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p163710508395"></a>功能名称</p>
@@ -490,7 +490,7 @@ Parallel Store多线程建链优化：PyTorch框架创建通信组时，使用TC
 
 RankTable模式建链优化：集群调度Ascend Operator组件为PyTorch框架提供生成集合通信配置文件（RankTable File，也叫hccl.json文件）功能，可以通过RankTable模式建链，缩短集群通信建链时间，详细说明请参见[表7](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1749892464019)。
 
-**表 7**  集合通信使用RankTable模式建链
+**表 7** 集合通信使用RankTable模式建链
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1749892464019"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row84981324184016"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p24982024194017"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p24982024194017"></a>功能名称</p>
@@ -544,7 +544,7 @@ chown 9000:9000 /user/mindx-dl/ranktable/default.pytorch-test</pre>
 >[!NOTE]
 >算子二进制和算子编译缓存二者不兼容，请选择其中之一进行使用。
 
-**表 8**  算子二进制功能说明
+**表 8** 算子二进制功能说明
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table8599191019143"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row1599111016145"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p459951061414"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p459951061414"></a>功能名称</p>
@@ -571,7 +571,7 @@ chown 9000:9000 /user/mindx-dl/ranktable/default.pytorch-test</pre>
 </tbody>
 </table>
 
-**表 9**  算子编译缓存功能说明
+**表 9** 算子编译缓存功能说明
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table2193759172110"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row1819335920218"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p141931659192119"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p141931659192119"></a>功能名称</p>
@@ -604,7 +604,7 @@ export ASCEND_MAX_OP_CACHE_SIZE=-1    # 使用共享存储时建议开启，可�
 
 断点续训过程中拉起训练时需要构建计算图，在大模型场景下，构建计算图并编译需要消耗大量时间。针对该问题，MindSpore支持在首次编译时将编译缓存文件进行存储，进行故障恢复时可以直接读取存储中的图编译缓存，降低图编译时间，详细说明请参见[表10](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table175224282139)。
 
-**表 10**  图编译缓存功能说明
+**表 10** 图编译缓存功能说明
 
 <a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table175224282139"></a>
 <table><tbody><tr id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_row135238284132"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p1952352818133"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p1952352818133"></a>功能名称</p>
@@ -619,7 +619,7 @@ export ASCEND_MAX_OP_CACHE_SIZE=-1    # 使用共享存储时建议开启，可�
 </tr>
 <tr id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_row5523628191316"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.3.1"><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p125231028151311"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p125231028151311"></a>使用说明</p>
 </th>
-<td class="cellrowborder" valign="top" width="80%" headers="mcps1.2.3.3.1 "><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p252318280136"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p252318280136"></a>仅支持MindSpore2.3.0及以上版本。</p>
+<td class="cellrowborder" valign="top" width="80%" headers="mcps1.2.3.3.1 "><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p252318280136"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p252318280136"></a>仅支持MindSpore 2.3.0及以上版本。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_row352313282136"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.4.1"><p id="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p852314283139"><a name="zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_p852314283139"></a>关键操作</p>

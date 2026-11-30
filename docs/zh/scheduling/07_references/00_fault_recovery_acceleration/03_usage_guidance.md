@@ -1,6 +1,6 @@
 # 使用指导
 
-> [!NOTE]说明
+> [!NOTE]
 > MindIO TFT以SDK的形式提供服务，支持部署在裸机和容器环境中。
 
 安装MindIO TFT SDK之后，需要在框架中启动MindIO TFT模块，并在训练过程中同步优化器数据更新状态到该模块。
@@ -233,7 +233,7 @@
 
 MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练进程的启动而启动。当训练任务结束时，则服务退出。
 
-与MindCluster对接时，MindCluster管理K8s容器，在K8s容器中安装对接过程与裸机安装部署一致。
+与MindCluster对接时，MindCluster管理K8s容器，在K8s容器中的安装对接过程与裸机安装部署一致。
 
 **操作步骤**
 
@@ -260,7 +260,7 @@ MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练�
 
 - 适配K8s网络，在[步骤2](#step_tft_li002)的预训练脚本基础上做如下修改。
 
-    ```yaml
+    ```bash
     # 注释下面两行，该环境变量由MindCluster配置
     # MASTER_ADDR=$(hostname -I | awk '{print $1}')
     # MASTER_PORT=XXXX
@@ -278,7 +278,7 @@ MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练�
 
 使用前请先了解MindIO TFT的[约束限制](./02_installation_and_deployment.md#约束限制)。
 
-> [!NOTE]说明
+> [!NOTE]
 >
 > - 本次发布包支持类Megatron框架，环境、代码、数据集请用户自行准备，并确保其安全性。
 > - 本节内容仅具有适配指导意义，具体实现细节需由用户自行实现。

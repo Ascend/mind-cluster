@@ -1,5 +1,7 @@
 # DRA机制下资源申请与释放<a name="ZH-CN_TOPIC_000000_dra_deploy_workflow"></a>
 
+本章节介绍DRA机制下资源的申请与释放，通过ResourceClaimTemplate申请资源与使用扩展资源名申请资源两种互斥方案完成配置、下发与清理。
+
 ## 实现原理<a name="section_dra_principle"></a>
 
 Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA）机制管理NPU设备，其完整的生命周期请参见[使用前必读/生命周期](00_before_you_start.md#section_dra_life_cycle)。
@@ -51,7 +53,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
     回显示例如下：
 
-    ```text
+    ```output
     resourceclaimtemplate.resource.k8s.io/ascend-npu-template created
     ```
 
@@ -103,7 +105,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    deployment.apps/dra-test created
    ```
 
@@ -115,7 +117,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE          NOMINATED NODE   READINESS GATES
    dra-test-<random-suffix>   1/1     Running   0          30s   10.244.1.20   node-npu-01   <none>           <none>
    ```
@@ -130,7 +132,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    PrepareResourceClaims is called, number of claims: 1
    devices prepared for claim <claim-uid>, count=1, cdiIDs=[ascend.com/npu=0]
    Returning newly prepared devices for claim '<claim-uid>', count=1
@@ -138,7 +140,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    其中，`<claim-uid>`为ResourceClaim的UID，cdiIDs为CDI设备ID列表，格式为`<driverName>/<class>=<index>`，driverName取值为`ascend.com`。
 
-5. 查看生成的CDI（Container Device Interface） spec文件。
+5. 查看生成的CDI（Container Device Interface）spec文件。
 
    DRA插件在Prepare阶段会为每个Claim生成CDI spec文件，位于节点上的`/var/run/cdi`目录。
 
@@ -150,7 +152,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
       回显示例如下，存在以Claim UID命名的CDI spec文件：
 
-      ```text
+      ```output
       <claim-uid>.json
       ```
 
@@ -221,7 +223,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下，容器内可见NPU设备节点：
 
-   ```text
+   ```output
    /dev/davinci0
    ```
 
@@ -240,7 +242,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    deployment.apps "dra-test" deleted
    ```
 
@@ -254,7 +256,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    UnprepareResourceClaims is called, number of claims: 1
    devices unprepared for claim <claim-uid>
    ```
@@ -341,7 +343,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下，第一条`STATUS`为`Running`表示容器已启动，第二条输出的`resourceClaimName`非空表示调度器已完成资源分配：
 
-   ```text
+   ```output
    NAME                READY   STATUS    RESTARTS   AGE
    dra-extended-npu    1/1     Running   0          25s
 
@@ -356,7 +358,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    /dev/davinci0
    ```
 
@@ -372,7 +374,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    pod "dra-extended-npu" deleted
    ```
 
@@ -384,7 +386,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
    回显示例如下：
 
-   ```text
+   ```output
    UnprepareResourceClaims is called, number of claims: 1
    devices unprepared for claim <claim-uid>
    ```

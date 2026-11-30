@@ -1,5 +1,7 @@
 # 安装部署
 
+本章节介绍MindIO TFT故障恢复加速特性的安装部署，包括安装前准备、软硬件环境要求、软件包下载与校验、SDK在计算节点的安装及卸载操作等。
+
 ## 安装前必读
 
 ### 免责声明
@@ -10,7 +12,7 @@
 
 ### 约束限制
 
-- 当前基于MindIO+MindSpeed-llm的高可用特性提供高可用示例以帮助用户快速体验该特性，当前仅完成了基础模型和基础训练特性的适配，暂未进行全量训练特性兼容，如用户对某个训练特性存在兼容需求，请在社区提出issue后我们将快速完成适配
+- 当前基于MindIO+MindSpeed-llm的高可用特性提供高可用示例以帮助用户快速体验该特性，当前仅完成了基础模型和基础训练特性的适配，暂未进行全量训练特性兼容，如用户对某个训练特性存在兼容需求，请在社区提出ISSUE后我们将快速完成适配。
 - MindIO提供TTP、UCE和ARF三种特性，其中MindIO TTP支持在Atlas 800训练服务器（型号：9000）上使用，MindIO UCE和MindIO ARF不支持该型号设备。
 - 众多大模型框架都支持ZeRO（Zero Redundancy Optimizer，零冗余优化器）来减少对显存的使用，当前MindIO TFT仅支持开启ZeRO-1，支持DP（Data Parallelism，数据并行） Size为偶数，同时使用不同的功能对DP Size有不同的限制：
     - MindIO TTP功能
@@ -32,7 +34,7 @@
 - MindIO TTP不使用MindIO ACP（Async Checkpoint Persistence，异步Checkpoint保存）功能。MindIO TTP完成临终Checkpoint保存后会结束训练进程。为确保在进程退出前，临终Checkpoint已经保存到持久化存储，约束MindIO TTP写数据不使用异步Checkpoint保存方式，而是直接写入到持久化存储。
 - MindIO TFT目前不支持级联故障场景。例如：当MindIO TTP正在保存时，如果出现其他故障，就会保存失败。
 - MindIO TFT会增加显存占用，详情请参见[表1 原生优化器与开启故障快速恢复特性后优化器参数的理论数值变化](./03_usage_guidance.md#table_tft_03)。
-- MindIO TFT的UCE快恢功能支持以下内存空间范围出现UCE故障：（1）模型参数 （2）优化器参数
+- MindIO TFT的UCE快恢功能支持以下内存空间范围出现UCE故障：（1）模型参数 （2）优化器参数。
 - 默认开启TLS（Transport Layer Security，传输层安全性协议）安全特性，关闭可能导致伪造Controller连接影响训练进程。
 - MindIO ARF需要多个节点（≥2），不支持Controller节点发生故障，不支持级联故障；MindIO ARF修复失败后，由MindCluster控制后续流程。
 - 日志保存路径默认在运行脚本同级目录下“logs/ttp\_log.log”文件，可在运行脚本里自行配置，默认日志级别为“INFO”，单日志文件大小限制为10MB，写方式为单个追加写，单日志文件达到大小上限后会新建滚动日志文件，滚动日志文件数量限制为5个，多个文件循环写覆盖旧文件。
@@ -43,7 +45,7 @@
 
 **图 1**  部署逻辑示意图
 
-![部署逻辑示意图](../../../figures/scheduling/部署逻辑示意图ttp.png "部署逻辑示意图")
+![深度学习平台部署逻辑图：管理节点、计算节点与存储节点经业务面、存储面、参数面三类网络连接，MindIO TFT仅部署在计算节点](../../../figures/scheduling/部署逻辑示意图ttp.png "部署逻辑示意图")
 
 深度学习平台与训练任务相关的节点有计算节点和存储节点。各类节点主要功能如下：
 
@@ -56,8 +58,8 @@
 - 存储面：用于访问存储节点。管理节点和计算节点连接到存储节点。
 - 参数面：用于分布式训练时，训练节点之间的参数交换和连接。
 
-    > [!NOTE]说明
-    > - 逻辑部署示意图展示深度学习平台的完整示意图，MindIO TFT特性只需要在计算节点上部署一个SDK（Software Development Kit），不涉及存储节点的安装部署。
+    > [!NOTE]
+    > - 逻辑部署示意图展示深度学习平台的完整架构，MindIO TFT特性只需要在计算节点上部署一个SDK（Software Development Kit），不涉及存储节点的安装部署。
     > - MindIO TFT功能SDK需要在计算节点相互通信，发送心跳报文，需要使用业务面网络，SDK在所有运行大模型训练的计算节点对等部署，部署时不区分管理节点和计算节点。
 
 ### 环境要求
@@ -148,12 +150,12 @@
 
 1. 以安装用户 *{MindIO-install-user}* 登录安装节点。
 
-    > [!NOTE]说明
+    > [!NOTE]
     > 安装用户设置的口令需符合口令复杂度要求（请参见[口令复杂度要求](./06_appendixes.md#口令复杂度要求)）。密码有效期为90天，用户可以在“/etc/login.defs”文件中修改有效期的天数，或者通过 **chage** 命令来设置用户的有效期，详情请参见[设置用户有效期](./06_appendixes.md#设置用户有效期)。
 
 2. 将内存缓存系统软件包上传至设备上安装用户有读写权限的路径下。
 
-    > [!NOTE]说明
+    > [!NOTE]
     > - 内存缓存系统软件包以获取的实际包名为准。
     > - 如果Python环境是共享目录，则在任一计算节点上传即可，否则所有计算节点都需要上传安装包。
 
@@ -180,7 +182,7 @@
 
     - 首次安装MindIO TFT SDK回显如下，表示安装成功。
 
-        ```bash
+        ```output
         Processing ./mindio_ttp-{mindio_ttp_version}-py3-none-linux_{arch}.whl
         Installing collected packages: mindio_ttp
         Successfully installed mindio_ttp-{mindio_ttp_version}
@@ -188,7 +190,7 @@
 
     - 非首次安装MindIO TFT SDK回显如下，表示安装成功。
 
-        ```bash
+        ```output
         Processing ./mindio_ttp-{mindio_ttp_version}-py3-none-linux_{arch}.whl
         Installing collected packages: mindio_ttp
           Attempting uninstall: mindio-ttp

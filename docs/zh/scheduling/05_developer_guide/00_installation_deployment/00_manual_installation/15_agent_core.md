@@ -1,5 +1,7 @@
 # Agent Core<a name="ZH-CN_TOPIC_0000002524428761"></a>
 
+本章节介绍Agent Core的手动安装部署流程。
+
 - 使用[集群运维Agent](../../../01_introduction/02_feature_description.md#ZH-CN_TOPIC_0000002524312690)特性的用户，必须安装Agent Core。
 - Agent Core以Deployment方式部署在管理节点，作为故障诊断的集中控制中心，负责接收诊断请求、按任务维度调度各节点采集日志并执行集中诊断。
 - Agent Core通过`nodeSelector`调度到带有`masterselector=dls-master-node`标签的管理节点上。节点标签的创建请参见[创建节点标签](./01_preparing_for_installation.md#创建节点标签)。
@@ -16,7 +18,7 @@
 
     回显示例如下：
 
-    ```ColdFusion
+    ```output
     ascend-clusterops-agent       v26.2.0              c532e9d0889c        About an hour ago         698MB
     ```
 
@@ -33,9 +35,9 @@
     kubectl apply -f agent-core.yaml
     ```
 
-    启动示例如下：
+    回显示例如下：
 
-    ```ColdFusion
+    ```output
     configmap/agent-core-task-crds created
     serviceaccount/agent-core created
     ...
@@ -51,7 +53,7 @@
 
     回显示例如下，出现 **Running** 表示组件启动成功。
 
-    ```ColdFusion
+    ```output
     NAME                          READY   STATUS    RESTARTS   AGE
     agent-core-7844cb867d-fwcj7   1/1     Running   0          45s
     ```

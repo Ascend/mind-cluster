@@ -14,6 +14,7 @@
 
 使用样例如下：
 
-<pre>
+```python
 import taskd
-taskd.__version__</pre>
+taskd.__version__
+```

@@ -16,8 +16,6 @@ kubectl clusterops --create-llm-config
 LLM API Key:
 LLM Base URL:
 LLM Model:
-secret/llm-secret created
-llm-secret updated, effective immediately
 ```
 
 **命令行参数**
@@ -28,6 +26,11 @@ kubectl clusterops --create-llm-config \
   --model glm-4-plus
 
 LLM API Key:
+```
+
+回显示例如下，表示添加成功。
+
+```output
 secret/llm-secret created
 llm-secret updated, effective immediately
 ```
@@ -44,10 +47,15 @@ llm-secret updated, effective immediately
 
 ## 清除LLM配置<a name="sectionfaultdiagnosisllmclear"></a>
 
-通过`kubectl clusterops --clear-llm-config`命令清除全部LLM配置（api-key/base-url/model一并删除）：
+执行如下命令清除全部LLM配置（api-key/base-url/model一并删除）：
 
 ```shell
 kubectl clusterops --clear-llm-config
+```
+
+回显示例如下，表示清除成功。
+
+```output
 secret "llm-secret" deleted
 LLM config cleared, effective immediately
 ```

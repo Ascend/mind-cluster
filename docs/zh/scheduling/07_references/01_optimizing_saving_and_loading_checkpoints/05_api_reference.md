@@ -5,8 +5,8 @@ MindIO ACP提供高性能异步Checkpoint能力，支持将训练过程中的模
 |API|功能说明|
 |--|--|
 |initialize|初始化MindIO ACP Client，可配置内存池大小、并发写线程数等参数。|
-|save|将数据保存到指定路径，支持memfs和fopen两种方式。|
-|multi_save|将同一个数据保存到多个文件中，适用于多副本场景。|
+|save|将数据保存到指定路径，支持MemFS和fopen两种方式。|
+|multi_save|将同一份数据保存到多个文件中，适用于多副本场景。|
 |register_checker|注册异步回调函数，用于数据完整性校验。|
 |load|从文件中加载save/multi_save接口持久化的对象。|
 |convert|将MindIO ACP格式的Checkpoint文件转换为Torch原生保存格式。|

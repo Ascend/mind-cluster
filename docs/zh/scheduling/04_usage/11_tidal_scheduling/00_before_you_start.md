@@ -1,5 +1,7 @@
 # 使用前必读<a name="ZH-CN_TOPIC_000000_task_alternation_overview"></a>
 
+本章节介绍推理与训练任务在共享NPU集群中的潮汐调度配置，包括Preempt与Reclaim的区别、训练任务重启机制等内容。
+
 ## 概述<a name="section_overview_alternation"></a>
 
 在大模型推理与训练共享NPU集群的场景中，推理任务根据业务流量动态扩缩容，训练任务长期占用NPU资源。当推理高峰期需要更多NPU时，可通过Volcano的Preempt（抢占）或Reclaim（回收）机制从训练任务回收资源；推理低峰期释放资源后，训练任务恢复运行。
@@ -18,7 +20,7 @@
 ## 前提条件<a name="section_prerequisites_alternation"></a>
 
 - 已完成Volcano、Ascend Device Plugin、Ascend Docker Runtime、Ascend Operator、ClusterD、NodeD的安装部署，详细请参见[安装部署](../../03_installation_guide/02_installation/00_helm_installation.md)。
-- ascend-volcano-plugin版本 ≥ 26.1.0（包含回原节点偏好功能）。
+- ascend-volcano-plugin版本 ≥ 26.1.0（包含回原节点特性）。
 - NPU集群节点已配置镜像缓存。
 
 ## Preempt与Reclaim的区别<a name="section_preempt_vs_reclaim"></a>
@@ -34,7 +36,7 @@
 
 ## 训练任务重启机制<a name="section_restart"></a>
 
-训练任务配置`minAvailable`等于`replicas`以保证gang完整性。当Pod被Preempt或Reclaim驱逐后，Pod数量低于`minAvailable`，`fault-scheduling: grace`标签触发重调度模块自动级联清理剩余Pod并重启Job。Job重启后Pod重新进入调度，通过回原节点特性优先回到原节点。
+训练任务配置`minAvailable`等于`replicas`以保证gang完整性。当Pod被Preempt或Reclaim驱逐后，Pod数量低于`minAvailable`，`fault-scheduling: grace`标签触发重调度模块自动级联清理剩余Pod并重启Job，Job重启后Pod重新进入调度，通过回原节点特性优先回到原节点。
 
 ## 支持的产品形态<a name="section_products_alternation"></a>
 
