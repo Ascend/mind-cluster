@@ -94,11 +94,12 @@
         ```shell
         VERSION=26.3.0
         BASE=openeuler24.03
-        # 从华为云镜像仓拉取Ascend Device Plugin镜像
-        docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v${VERSION}-${BASE}
+        REMOTE_TAG=v${VERSION}-${BASE}
 
-        # 为镜像添加本地标签
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v${VERSION}-${BASE} ascend-k8sdeviceplugin:v${VERSION}-${BASE}
+        docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:${REMOTE_TAG}
+        docker tag \
+        swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:${REMOTE_TAG} \
+        ascend-k8sdeviceplugin:v${VERSION}
         ```
 
     3. 部署Ascend Device Plugin。
