@@ -355,11 +355,11 @@ def test_scoped_query_with_no_target_node_is_error(handler, query_cls):
     assert exc.value.code == "TARGET_NOT_FOUND"
     assert exc.value.http_status == 404
     assert exc.value.path == "node"
-    assert exc.value.message == "所有节点都找不到"
+    assert exc.value.message == ("all requested nodes were not found: node worker-a,worker-b not found")
 
 
 def test_scoped_query_with_one_absent_node_is_partial_and_reports_it():
-    """A missing node does not sink the surviving nodes: partial + one issue per node."""
+    """A missing node does not sink the surviving nodes: partial + one joined issue."""
     query = FaultQuery(node=["worker-a", "worker-missing"])
     cms = supplement_cms(("worker-a",))
     cms[("mindx-dl", "cluster-info-device-0")] = _cluster_summary("worker-a", 1718702470, cluster_device_list())
@@ -370,7 +370,23 @@ def test_scoped_query_with_one_absent_node_is_partial_and_reports_it():
 
     assert result.status == "partial"
     assert [(issue.code, issue.path, issue.message) for issue in result.errors] == [
-        ("TARGET_NOT_FOUND", "node", "节点 worker-missing 不存在")
+        ("TARGET_NOT_FOUND", "node", "node worker-missing not found")
+    ]
+    assert list(result.data.node) == ["worker-a"]
+
+
+def test_scoped_query_with_multiple_absent_nodes_joins_names_in_one_issue():
+    query = FaultQuery(node=["worker-a", "worker-missing-1", "worker-missing-2"])
+    cms = supplement_cms(("worker-a",))
+    cms[("mindx-dl", "cluster-info-device-0")] = _cluster_summary("worker-a", 1718702470, cluster_device_list())
+    result = faulty_device(
+        query,
+        make_ctx(query, cms=cms, nodes=[{"metadata": {"name": "worker-a"}}]),
+    )
+
+    assert result.status == "partial"
+    assert [(issue.code, issue.path, issue.message) for issue in result.errors] == [
+        ("TARGET_NOT_FOUND", "node", "node worker-missing-1,worker-missing-2 not found")
     ]
     assert list(result.data.node) == ["worker-a"]
 
@@ -381,7 +397,7 @@ def test_cluster_resource_partial_when_some_nodes_absent():
     result = cluster_resource(query, make_ctx(query, cms=supplement_cms(("worker-a",)), nodes=[node]))
 
     assert result.status == "partial"
-    assert [issue.message for issue in result.errors] == ["节点 worker-missing 不存在"]
+    assert [issue.message for issue in result.errors] == ["node worker-missing not found"]
     assert result.data.node["worker-a"].model_extra["Ascend910"].capacity == 8
 
 
@@ -395,7 +411,7 @@ def test_isolated_device_partial_when_some_nodes_absent():
     result = isolated_device(query, make_ctx(query, cms=cms, nodes=[{"metadata": {"name": "worker-a"}}]))
 
     assert result.status == "partial"
-    assert [issue.message for issue in result.errors] == ["节点 worker-missing 不存在"]
+    assert [issue.message for issue in result.errors] == ["node worker-missing not found"]
     assert list(result.data.node) == ["worker-a"]
 
 
