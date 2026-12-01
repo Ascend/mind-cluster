@@ -57,7 +57,7 @@ ascend-fd支持通过Whl包安装和使用MindCluster Ascend Deployer安装，�
     bash build/build.sh
     ```
 
-    执行build脚本后，会在`output/`目录下生成`ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`文件。
+执行build脚本后，会在`output/`目录下生成`ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`文件。
 
 #### 安装步骤
 
@@ -71,9 +71,10 @@ ascend-fd支持通过Whl包安装和使用MindCluster Ascend Deployer安装，�
     unzip Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip
     ```
 
-4. 执行安装。
+4. 进入解压目录或编译产物目录`output/`，执行安装。
 
     ```shell
+    # cd 解压目录 或 编译产物目录output/
     pip3 install ascend_faultdiag-{version}-py3-none-linux_{arch}.whl --log ~/.ascend_faultdiag/install.log
     ```
 

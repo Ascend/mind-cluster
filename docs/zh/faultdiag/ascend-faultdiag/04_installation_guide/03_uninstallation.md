@@ -10,7 +10,7 @@
 pip3 uninstall ascend-faultdiag -y
 ```
 
-卸载完成后，可以通过`pip3 list | grep ascend-faultdiag`查看，无`ascend-faultdiag`表示成功卸载。
+卸载完成后，可以通过 `pip3 show ascend-faultdiag` 查看，返回非 0、提示Package(s) not found即表示已成功卸载。
 
 ## 使用MindCluster Ascend Deployer安装的卸载
 
@@ -27,3 +27,16 @@ rm /usr/local/bin/ascend-fd
 ```shell
 rm -rf ~/.ascend_faultdiag
 ```
+
+>[!NOTE]
+>
+> `rm -rf ~/.ascend_faultdiag` 仅适用于未设置环境变量 `ASCEND_FD_HOME_PATH` 的情况。
+> 若您在安装或使用过程中设置过 `ASCEND_FD_HOME_PATH`，残留文件则可能存放在该变量指向的目录，此时请先确认该目录是否专供 ascend-fd 使用，再谨慎删除：
+>
+> - 若专供 ascend-fd 使用，可删除整个目录：`rm -rf "$ASCEND_FD_HOME_PATH"`
+> - 若与其他程序共用，请仅删除 ascend-fd 生成的残留：
+>   - "$ASCEND_FD_HOME_PATH"/RUN_LOG
+>   - "$ASCEND_FD_HOME_PATH"/custom-ascend-kg-config.json \
+>   - "$ASCEND_FD_HOME_PATH"/custom-fd-config.json \
+>   - "$ASCEND_FD_HOME_PATH"/custom-blacklist.json \
+>   - "$ASCEND_FD_HOME_PATH"/ascend_faultdiag_operation.log*
