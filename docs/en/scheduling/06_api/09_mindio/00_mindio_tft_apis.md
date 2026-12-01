@@ -71,7 +71,10 @@ None
 
 **Return Value**
 
-No return value. On error, an ERROR log is printed and an exception is thrown.
+- 0: call succeeded
+- 1: call failed
+
+An ERROR log is printed when the call fails.
 
 ## tft\_init\_processor
 

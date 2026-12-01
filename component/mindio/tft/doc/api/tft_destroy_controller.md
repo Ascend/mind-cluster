@@ -16,4 +16,7 @@ mindio_ttp.framework_ttp.tft_destroy_controller()
 
 ## 返回值<a name="zh-cn_topic_0000002012581709_section8785165291317"></a>
 
-无返回值。出错时会打印ERROR日志并抛出异常。
+- 0：调用成功
+- 1：调用失败
+
+调用失败时会打印ERROR日志。

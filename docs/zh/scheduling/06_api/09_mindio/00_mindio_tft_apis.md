@@ -71,7 +71,10 @@ mindio_ttp.framework_ttp.tft_destroy_controller()
 
 **返回值**
 
-无返回值。出错时会打印ERROR日志并抛出异常。
+- 0：调用成功
+- 1：调用失败
+
+调用失败时会打印ERROR日志。
 
 ## tft\_init\_processor
 
