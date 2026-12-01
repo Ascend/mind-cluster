@@ -146,15 +146,15 @@ kubectl clusterops tool diagnose --param job=train-a
 
 - `--param NAME=VALUE`可重复，同名多次表示数组；`--params-json`直接传完整参数对象，用于空数组、嵌套对象和`null`，与`--param`互斥。
 - 参数按服务端返回的`input_schema`转换；未知参数和类型错误在本地报错（退出码2），不发起请求。
-- `node`取`null`（缺省）表示全集群，取`[]`表示显式空范围（不触发全集群读取）。
-- 显式`node`会先校验节点是否在当前集群：全部不存在直接报错；部分不存在仍查询存在的节点，并在`errors[]`中逐节点提示。
+- `node`取`null`（缺省）表示全集群，取`[]`表示显式空范围（不触发全集群读取）。全量结果的`data.node`只包含当前Node列表中的节点；CM中已删除节点的残留记录不会返回。
+- 显式`node`会先校验节点是否在当前集群：全部不存在直接报错；部分不存在仍查询存在的节点，并在`errors[]`中逐节点提示。Node列表本身不可读（权限/超时/分页中断）时，`faulty_device`/`isolated_device`返回空节点对象并标记`partial`；`cluster_resource`仍按自身的Node/Pod读取结果处理。
 
 ## 理解返回结果<a name="sectionclusteropsqueryresult"></a>
 
 所有查询返回统一结构：`request_id`、`tool`、`status`、`elapsed_ms`、`data`、`errors`（共6个字段，没有`warnings`）。
 
 - `status=ok`：本次范围内读取完整且解析无误；`data`中的空数组、空节点对象表示“范围内确实没有记录”。
-- `status=partial`：查询已执行，但结果不完整（如部分节点未被设备事实覆盖、节点缺健康状态、分片读取失败、资源字段缺失），或显式`node`中有节点不在集群内（`errors[]`逐节点给出`节点 <name> 不存在`）；已读数据保留，其他缺口原因只写服务端日志。
+- `status=partial`：查询已执行，但结果不完整（如部分节点未被设备事实覆盖、节点缺健康状态、分片读取失败、资源字段缺失），或显式`node`中有节点不在集群内（`errors[]`逐节点给出`节点 <name> 不存在`），或Node列表不可读导致节点范围无法判定（`faulty_device`/`isolated_device`的`data.node`为空）；已读数据保留，其他缺口原因只写服务端日志。
 - `status=error`：工具没有执行完成（参数非法、工具不存在、内部异常），或显式`node`**全部**不在集群内（`errors[0].message=所有节点都找不到`）；`data`为`null`。
 
 `--json`输出完整JSON，便于脚本处理；退出码约定如下。
@@ -172,6 +172,7 @@ kubectl clusterops tool diagnose --param job=train-a
 |--|--|
 | 显式空范围（`node=[]`） | `status=ok`，`data`中节点对象为空，不读取集群 |
 | 部分节点未读到或分片缺失 | `status=partial`，stderr打印`warning: partial result (request_id=...); see agent-core logs for the uncovered targets`，已读数据保留 |
+| Node列表不可读 | `faulty_device`/`isolated_device`：`status=partial`、`data.node={}`、`errors=[]`；`cluster_resource`按其自身Node/Pod读取结果处理，读取失败时同样为空并标记`partial` |
 | 权限不足 | `status=partial`（数据缺失）、`errors=[]`；服务端日志记`SOURCE_FORBIDDEN` |
 | 显式节点全部不存在 | `status=error`，`errors[0].code=TARGET_NOT_FOUND`、message`所有节点都找不到`，`data=null` |
 | 显式节点部分不存在 | `status=partial`，`errors[]`每个缺失节点一条`节点 <name> 不存在`，存在的节点正常返回 |
@@ -184,12 +185,13 @@ kubectl clusterops tool diagnose --param job=train-a
 
 | 现象 | 可能原因 | 处理建议 |
 |--|--|--|
-| `status=partial` | 部分节点未被设备事实覆盖、缺健康状态、分片读取失败或资源字段缺失 | 已读数据仍可参考；按`tool`与时间查agent-core日志（业务层日志不含`request_id`，不能直接用响应中的`request_id`检索） |
+| `status=partial` | 部分节点未被设备事实覆盖、缺健康状态、分片读取失败、资源字段缺失或Node列表不可读 | 已读数据仍可参考；按`tool`与时间查agent-core日志（业务层日志不含`request_id`，不能直接用响应中的`request_id`检索） |
+| 全量查询未显示已删除节点 | 预期行为：全量结果只返回当前Node列表中的节点，残留CM不参与查询 | 用`kubectl get nodes`确认节点是否仍存在 |
 | 服务端日志出现`SOURCE_FORBIDDEN` | Agent Core的ServiceAccount缺少对应ConfigMap/Node/Pod的读权限 | 核对`agent-core.yaml`中的ClusterRole与RoleBinding，确认只读权限已授予 |
 | 响应`errors[]`出现`TARGET_NOT_FOUND` | 显式`node`里有节点不在当前集群 | 全部不存在是`error`、部分不存在是`partial`；用`kubectl get nodes`核对节点名 |
 | 服务端日志出现`SOURCE_NOT_FOUND` | 对应ConfigMap不存在或任务对象不存在 | 核对ClusterD/DP是否已写入对应CM；查询任务时确认`namespace` |
 | 本地参数错误（退出码2） | 参数名、类型或取值不符合服务端返回的`input_schema` | 先执行`kubectl clusterops tools --json`查看参数定义；显式空范围用`--params-json '{"node": []}'` |
-| `cluster_resource`的`FAULT`/`ISOLATED`为空 | 该资源桶没有可归属的故障/隔离身份，或对应来源不可读 | 属正常口径：两列独立统计，不按`capacity−allocatable`拆分；需要隔离名单时用`tool isolated_device`核对 |
+| `cluster_resource`的`FAULT`/`ISOLATED`为空 | 该资源桶没有可归属的故障/隔离身份，对应来源不可读，或Node范围无法判定 | 属正常口径：两列独立统计，不按`capacity−allocatable`拆分；Node范围未知时`isolated`为null而不是0；需要隔离名单时用`tool isolated_device`核对 |
 | 命令提示连接失败 | 本机`kubectl port-forward`不可用（缺`socat`）或本地端口被占用 | 安装`socat`、释放被占用端口，并确认Agent Core的Pod处于`Running` |
 | 提示工具不存在 | 使用了旧的连字符写法，或当前Agent Core版本不提供该工具 | 执行`kubectl clusterops tools`查看注册的工具名；工具名均为下划线形式（如`isolated_device`） |
 

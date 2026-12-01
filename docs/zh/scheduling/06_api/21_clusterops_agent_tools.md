@@ -288,7 +288,7 @@
 |used|int|该节点上Running Pod的普通容器`requests[该资源键]`之和；无请求时为0。|
 |idle|int/null|`allocatable − used`；allocatable不可知时为null，负数保留并记日志。|
 |fault|int/null|该桶的故障卡数：故障记录中`device_type=npu`、`device_id`非空且`chip_type`等于该桶的设备身份去重计数。证据不可知时为null，读到且无对应身份时为0。|
-|isolated|int/null|该桶的隔离卡数：ClusterD隔离名单成员按名册（基础可分配 + `-Unhealthy`/`-NetworkUnhealthy`/`-Recovering` + `-Fault`名称并集）归属到该桶后去重计数。隔离来源不可读或成员无法归属时为null，读到且无成员时为0。|
+|isolated|int/null|该桶的隔离卡数：ClusterD隔离名单成员按名册（基础可分配 + `-Unhealthy`/`-NetworkUnhealthy`/`-Recovering` + `-Fault`名称并集）归属到该桶后去重计数。隔离来源不可读、Node范围无法判定或成员无法归属时为null，读到且无成员时为0。|
 
 >[!NOTE]
 >
@@ -371,16 +371,16 @@
 ## 查询行为边界<a name="sectionclusteropstoolsbounds"></a>
 
 - **读取超时与分页**：每次Kubernetes读取使用固定的5秒单次超时、每页500条分页，跟随`continue`翻页直至读完；超时与不可达统一归类为`SOURCE_UNAVAILABLE`，不重试。查询不设时间/字节预算，也不暴露配置项。
-- **范围语义**：`node=null`表示ServiceAccount可见的全量节点；`node=[]`表示显式空范围，返回空结果并标记`ok`，不触发全集群读取；显式节点列表去重保序，上限20000项。
-- **显式节点的存在性**：`node`非空时，先按ServiceAccount可见的Node列表校验。全部节点不存在 → `status=error`、HTTP 404、`errors[].code=TARGET_NOT_FOUND`、message`所有节点都找不到`，不读取任何来源；部分节点不存在 → 查询仍执行，缺失节点从读取范围剔除，`status=partial`并逐节点返回`节点 <name> 不存在`。Node列表本身读不全（权限/超时/分页中断）时跳过存在性校验，按原有覆盖规则降级。
+- **范围语义**：`node=null`表示ServiceAccount可见的全量节点；全量结果的`data.node`只包含当前Node列表中的节点，CM中不属于当前Node列表的残留节点记录不返回。`node=[]`表示显式空范围，返回空结果并标记`ok`，不触发全集群读取；显式节点列表去重保序，上限20000项。
+- **显式节点的存在性**：`node`非空时，先按ServiceAccount可见的Node列表校验。全部节点不存在 → `status=error`、HTTP 404、`errors[].code=TARGET_NOT_FOUND`、message`所有节点都找不到`，不读取任何来源；部分节点不存在 → 查询仍执行，缺失节点从读取范围剔除，`status=partial`并逐节点返回`节点 <name> 不存在`。Node列表本身读不全（权限/超时/分页中断）时无法判定节点范围：`faulty_device`/`isolated_device`不下发节点数据（`data.node={}`）并返回`partial`；`cluster_resource`仍按自身的Node/Pod读取结果决定，读取失败时同样返回空`data.node`和`partial`。
 - **完整性判定**：
-  - `faulty_device`：全集群时要求每个带整卡资源键的节点都被设备事实覆盖且都有健康状态；指定节点时要求每个请求节点都被覆盖且有健康状态。回退成功不影响状态（仍`ok`），回退后仍未被覆盖才为`partial`。Switch/DPU/公共故障是补充源，读取失败不影响状态。
-  - `isolated_device`：隔离CM可读且节点名单可完整解析即`ok`；CM不存在视为合法空集。
-  - `cluster_resource`：Node/Pod列表完整、请求节点都存在、`capacity/allocatable`可解析且`capacity≥allocatable`即`ok`；请求节点存在但没有任何整卡资源键时按`ok`处理（确认无NPU资源、不产生节点条目），只带无法识别的NPU类资源键（310、vNPU等）时为`partial`。故障/隔离源读取失败不改变状态，只让对应字段为null。
+  - `faulty_device`：全集群时要求当前Node列表中每个带整卡资源键的节点都被设备事实覆盖且都有健康状态；指定节点时要求每个请求节点都被覆盖且有健康状态。回退成功不影响状态（仍`ok`），回退后仍未被覆盖才为`partial`。Switch/DPU/公共故障是补充源，读取失败不影响状态。CM中已不在Node列表的残留节点不参与完整性判定。
+  - `isolated_device`：隔离CM可读且当前Node列表中的节点名单可完整解析即`ok`；CM不存在视为合法空集；CM中不在Node列表的残留节点不返回。
+  - `cluster_resource`：Node/Pod列表完整、请求节点都存在、`capacity/allocatable`可解析且`capacity≥allocatable`即`ok`；请求节点存在但没有任何整卡资源键时按`ok`处理（确认无NPU资源、不产生节点条目），只带无法识别的NPU类资源键（310、vNPU等）时为`partial`。故障/隔离源读取失败或Node范围无法判定时，对应字段为null。
   - `task_status`：任务类型唯一、任务对象UID可核验、状态可判定且Pod列表完整才为`ok`；否则`partial`。
 - **读取中断**：分页在某一页失败后停止翻页并保留已读数据；显式节点逐个读取时，遇到非404失败即停止后续读取并保留已读节点。以上均体现在`status=partial`，不进入`errors`。
 - **节点级故障与芯片级故障**：设备摘要中`npu_name`为空的条目为节点级事实（`chip_type=null`），`npu_name`非空为芯片级；节点汇总`FaultDevList[]`全部是节点级事实。节点级补源只在设备事实中没有节点级条目时读取。
-- **故障/隔离统计**：`cluster_resource`的`fault`与`isolated`是两套独立证据；不按`capacity−allocatable`拆分或闭合。同一张卡可同时计入两列。
+- **故障/隔离统计**：`cluster_resource`的`fault`与`isolated`是两套独立证据；不按`capacity−allocatable`拆分或闭合。同一张卡可同时计入两列。Node范围无法判定时，`fault`和`isolated`都返回null，不能把未知数量写成0。
 - **预隔离**：`fault_handling=PreSeparateNPU`保留在`faulty_device`的`devices[].faults[]`中，不单独计数，也不计为已隔离卡（隔离只认ClusterD名单）。
 - **任务状态推断**：只读任务对象自身`status`；Pod不参与判定。对象不存在或类型冲突时`status=unknown`、`pods=[]`、信封`partial`。
 

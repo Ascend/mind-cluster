@@ -48,7 +48,7 @@ from agent_core.datasources.device_list import (
 from agent_core.datasources.dp_devices import DpDocument, read_dp_configmaps
 from agent_core.datasources.public_faults import parse_public_faults
 from agent_core.datasources.sources import CLUSTER_DEVICES, DP_DEVICES, DPU, NODE_CM, PUBLIC_FAULTS, SWITCH
-from agent_core.datasources.node_targets import validate_target_nodes
+from agent_core.datasources.node_targets import validate_target_nodes, visible_node_names
 from agent_core.datasources.utils import chip_type, dedupe_records
 from agent_core.query_schemas import (
     DeviceFaultRecord,
@@ -367,8 +367,14 @@ def collect_faults(ctx: QueryContext) -> FaultCollection:
     """Read and parse every faulty-device source without constructing an envelope."""
     issues: List[QueryIssue] = []
     nodes = ctx.requested_nodes
-    nodes_set = set(nodes) if nodes is not None else None
     gateway = get_gateway(ctx)
+    if nodes is not None:
+        nodes_set = set(nodes)
+    else:
+        # Full-cluster scope is the current Node set, not the union of CM node keys:
+        # an unavailable Node list cannot prove any node exists, so withhold all nodes.
+        visible = visible_node_names(gateway)
+        nodes_set = visible if visible is not None else set()
     evidence = _DeviceEvidence()
     supplement = _SupplementalFaults()
 
@@ -406,6 +412,8 @@ def faulty_device(request: FaultQuery, ctx: QueryContext) -> FaultQueryResult:
     if is_empty_scope(ctx):
         return build_result(FaultQueryResult, TOOL, ctx, FaultData(), core_ok=True)
     missing = validate_target_nodes(ctx)
+    if not ctx.node_scope_known:
+        return build_result(FaultQueryResult, TOOL, ctx, FaultData(), core_ok=True, complete=False)
     collected = collect_faults(ctx)
     return build_result(
         FaultQueryResult,

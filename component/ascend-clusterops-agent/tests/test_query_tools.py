@@ -42,6 +42,11 @@ NPU = "huawei.com/Ascend910"
 NPU2 = "huawei.com/npu"
 
 
+def existing_nodes(*names):
+    """Minimal Node objects for full-cluster queries: the Node API is the node universe."""
+    return [{"metadata": {"name": name}} for name in names]
+
+
 class FakeGateway:
     """Minimal read-only gateway double that hands out source ids like the real one."""
 
@@ -204,7 +209,7 @@ def test_faults_fromcluster_summary_is_ok():
         }
     }
     cms.update(supplement_cms())
-    result = faulty_device(query, make_ctx(query, cms=cms))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "ok"
     node = result.data.node["worker-a"]
@@ -394,15 +399,72 @@ def test_isolated_device_partial_when_some_nodes_absent():
     assert list(result.data.node) == ["worker-a"]
 
 
-def test_node_validation_is_skipped_when_node_listing_is_unavailable():
+def test_node_validation_unavailable_withholds_node_data():
     query = FaultQuery(node=["worker-a"])
     ctx = make_ctx(query, cms=supplement_cms(("worker-a",)))
     ctx.gateway.list_nodes = lambda names=None: SourceReadResult(status="unavailable", error_code="SOURCE_UNAVAILABLE")
+    ctx.gateway.get_cm = lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("must not read a CM"))
 
     result = faulty_device(query, ctx)
 
     assert result.status == "partial"
     assert result.errors == []
+    assert result.data.node == {}
+
+
+def test_isolated_node_validation_unavailable_withholds_node_data():
+    query = IsolationQuery(node=["worker-a"])
+    cms = {
+        ("cluster-system", "clusterd-manual-info-cm"): {
+            "worker-a": json.dumps({"Total": ["Ascend910-1"], "Detail": {}}),
+        }
+    }
+    ctx = make_ctx(query, cms=cms)
+    ctx.gateway.list_nodes = lambda names=None: SourceReadResult(status="unavailable", error_code="SOURCE_UNAVAILABLE")
+    ctx.gateway.get_cm = lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("must not read a CM"))
+
+    result = isolated_device(query, ctx)
+
+    assert result.status == "partial"
+    assert result.errors == []
+    assert result.data.node == {}
+
+
+def test_cluster_resource_uses_exact_node_get_when_list_unavailable():
+    """The all-node list may fail while the requested exact gets still succeed."""
+    query = ResourceQuery(node=["worker-a"])
+    node = {
+        "metadata": {"name": "worker-a"},
+        "status": {
+            "capacity": {NPU: "8", "cpu": "16"},
+            "allocatable": {NPU: "8", "cpu": "16"},
+        },
+    }
+    ctx = make_ctx(query, cms={}, nodes=[node])
+
+    def list_nodes(names=None):
+        if names is None:
+            return SourceReadResult(status="unavailable", error_code="SOURCE_UNAVAILABLE")
+        return SourceReadResult(status="ok", source_id=ctx.next_source_id(), items=[node])
+
+    ctx.gateway.list_nodes = list_nodes
+
+    result = cluster_resource(query, ctx)
+
+    assert result.status == "ok"
+    assert set(result.data.node) == {"worker-a"}
+
+
+def test_cluster_resource_is_partial_when_node_reads_unavailable():
+    query = ResourceQuery(node=["worker-a"])
+    ctx = make_ctx(query, cms={})
+    ctx.gateway.list_nodes = lambda names=None: SourceReadResult(status="unavailable", error_code="SOURCE_UNAVAILABLE")
+
+    result = cluster_resource(query, ctx)
+
+    assert result.status == "partial"
+    assert result.errors == []
+    assert result.data.node == {}
 
 
 def test_empty_scope_does_not_validate_nodes():
@@ -790,7 +852,7 @@ def test_isolated_devices_total_with_detail_is_reported():
             )
         }
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "ok"
     devices = result.data.node["worker-a"].devices
@@ -812,7 +874,7 @@ def test_isolated_devices_ignore_dp_manually_separate():
         },
         ("kube-system", "mindx-dl-deviceinfo-worker-a"): {"ManuallySeparateNPU": "Ascend910-2"},
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "ok"
     devices = result.data.node["worker-a"].devices
@@ -880,7 +942,7 @@ def test_isolated_devices_broken_node_entry_is_partial_and_keeps_valid_nodes():
             "worker-b": "not-json{",
         }
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a", "worker-b")))
 
     assert result.status == "partial"
     assert [device.device_id for device in result.data.node["worker-a"].devices] == ["Ascend910-1"]
@@ -895,7 +957,7 @@ def test_isolated_devices_missing_total_roster_is_partial():
             "worker-a": json.dumps({"Detail": {"Ascend910-1": [{"FaultLevel": "ManuallySeparateNPU"}]}}),
         }
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "partial"
     assert result.data.node == {}
@@ -908,7 +970,7 @@ def test_isolated_devices_invalid_total_member_is_partial_and_keeps_valid_member
             "worker-a": json.dumps({"Total": ["Ascend910-1", ""], "Detail": {}})
         }
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "partial"
     assert [device.device_id for device in result.data.node["worker-a"].devices] == ["Ascend910-1"]
@@ -927,7 +989,7 @@ def test_manual_total_detail_mismatch_ignores_detail_only_members(caplog):
             )
         }
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     # The roster itself is complete, so detail mismatches never downgrade the status.
     assert result.status == "ok"
@@ -960,7 +1022,7 @@ def test_isolated_devices_second_magnitude_time_falls_back(caplog):
             )
         }
     }
-    result = isolated_device(query, make_ctx(query, cms=cms))
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "ok"
     device = result.data.node["worker-a"].devices[0]
@@ -1175,6 +1237,39 @@ def test_resource_stats_missing_device_facts_null_fault_but_publish_isolated():
     assert bucket.isolated == 0  # the isolation source is readable and lists nobody
 
 
+def test_resource_stats_partial_node_list_nulls_fault_and_isolated():
+    """A partial Node list leaves both per-bucket counts unknown, never a false zero."""
+    query = ResourceQuery()
+    node = {
+        "metadata": {"name": "worker-a"},
+        "status": {"capacity": {"cpu": "8", NPU: "8"}, "allocatable": {"cpu": "8", NPU: "8"}},
+    }
+    cms = {
+        ("cluster-system", "clusterd-manual-info-cm"): {
+            "worker-a": json.dumps(
+                {
+                    "Total": ["Ascend910-1"],
+                    "Detail": {"Ascend910-1": [{"FaultLevel": "ManuallySeparateNPU", "FaultCode": "1"}]},
+                }
+            )
+        }
+    }
+    ctx = make_ctx(query, cms=cms, nodes=[node], pods=[])
+    ctx.gateway.list_nodes = lambda names=None: SourceReadResult(
+        status="ok",
+        source_id=ctx.next_source_id(),
+        items=[node],
+        listing_complete=False,
+    )
+
+    result = cluster_resource(query, ctx)
+
+    bucket = result.data.node["worker-a"].buckets()["Ascend910"]
+    assert result.status == "partial"
+    assert bucket.fault is None
+    assert bucket.isolated is None
+
+
 def _review_node(name="worker-a", allocatable="7"):
     status = {"capacity": {"cpu": "16", NPU: "8"}, "allocatable": {"cpu": "16"}}
     if allocatable is not None:
@@ -1221,7 +1316,7 @@ def test_empty_clusterd_shards_are_not_reported_as_corrupt():
     cms[("mindx-dl", "cluster-info-node-cm")] = {"cluster-info-node-cm": ""}
     cms[("mindx-dl", "cluster-info-switch-0")] = {"cluster-info-switch-0": " "}
     cms[("mindx-dl", "cluster-info-dpu-0")] = {"cluster-info-dpu-0": ""}
-    result = faulty_device(query, make_ctx(query, cms=cms))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
 
     assert result.status == "ok"
     assert [device.device_id for device in result.data.node["worker-a"].devices] == ["Ascend910-1"]
@@ -1564,3 +1659,200 @@ def test_query_data_builders_emit_only_public_fields():
             "isolated": 0,
         },
     }
+
+
+def _stale_node_cms():
+    """Every faulty_device source still carries a deleted node named ``ghost``."""
+
+    def device_list():
+        return {
+            NPU: "Ascend910-0",
+            NPU + "-Fault": json.dumps(
+                [
+                    {
+                        "fault_type": "CardUnhealthy",
+                        "npu_name": "Ascend910-0",
+                        "fault_code": "1",
+                        "fault_time_and_level_map": {"1": {"fault_time": 1718702470, "fault_level": "SeparateNPU"}},
+                    }
+                ]
+            ),
+        }
+
+    switch_record = json.dumps(
+        {
+            "AssembledFaultCode": "switch-active",
+            "SwitchChipId": "0",
+            "SwitchPortId": "1",
+            "Assertion": 1,
+            "AlarmRaisedTime": 1718702470000,
+        }
+    )
+    public_record = {
+        "resource": "npu",
+        "devIds": ["5"],
+        "type": "public",
+        "faultCode": "public-code",
+        "level": "Warning",
+        "faultTime": 1718702470,
+    }
+    return {
+        ("mindx-dl", "cluster-info-device-0"): {
+            "cluster-info-device-0": json.dumps(
+                {
+                    "mindx-dl-deviceinfo-worker-a": {"DeviceList": device_list(), "UpdateTime": 1718702470},
+                    "mindx-dl-deviceinfo-ghost": {"DeviceList": device_list(), "UpdateTime": 1718702470},
+                }
+            )
+        },
+        ("mindx-dl", "cluster-info-node-cm"): {
+            "cluster-info-node-cm": json.dumps(
+                {
+                    "mindx-dl-nodeinfo-worker-a": {"NodeStatus": "Healthy"},
+                    "mindx-dl-nodeinfo-ghost": {"NodeStatus": "Healthy"},
+                }
+            )
+        },
+        ("mindx-dl", "cluster-info-switch-0"): {
+            "cluster-info-switch-0": json.dumps(
+                {
+                    "worker-a": {"FaultLevel": "Warning", "FaultCode": [switch_record]},
+                    "ghost": {"FaultLevel": "Warning", "FaultCode": [switch_record]},
+                }
+            )
+        },
+        ("mindx-dl", "cluster-info-dpu-0"): {
+            "cluster-info-dpu-0": json.dumps(
+                {
+                    "dpuinfo-worker-a": {
+                        "DPUInfo": {
+                            "DPUList": [
+                                {
+                                    "DeviceID": "0",
+                                    "HcaName": "hca0",
+                                    "AffectedNPU": ["3"],
+                                    "FaultList": [
+                                        {"FaultCode": "dpu-link", "FaultLevel": "Warning", "Time": 1718702470000}
+                                    ],
+                                }
+                            ],
+                            "NodeEvent": None,
+                        }
+                    },
+                    "dpuinfo-ghost": {
+                        "DPUInfo": {
+                            "DPUList": [
+                                {
+                                    "DeviceID": "0",
+                                    "HcaName": "hca0",
+                                    "AffectedNPU": ["3"],
+                                    "FaultList": [
+                                        {"FaultCode": "dpu-link", "FaultLevel": "Warning", "Time": 1718702470000}
+                                    ],
+                                }
+                            ],
+                            "NodeEvent": None,
+                        }
+                    },
+                }
+            )
+        },
+        ("cluster-system", "statistic-fault-info"): {
+            "PublicFaults": json.dumps({"worker-a": [public_record], "ghost": [public_record]}),
+            "FaultNum": json.dumps({"publicFaultNum": 2}),
+        },
+    }
+
+
+def test_full_cluster_hides_stale_node_from_every_faulty_device_source():
+    query = FaultQuery()
+    result = faulty_device(
+        query,
+        make_ctx(query, cms=_stale_node_cms(), nodes=existing_nodes("worker-a")),
+    )
+
+    assert result.status == "ok"
+    assert set(result.data.node) == {"worker-a"}
+    node = result.data.node["worker-a"]
+    assert node.devices
+    assert node.switch
+    assert node.dpu
+    assert node.public_faults
+    assert node.node_health.node_status == "Healthy"
+
+
+def test_full_cluster_hides_stale_node_from_isolated_device():
+    query = IsolationQuery()
+    cms = {
+        ("cluster-system", "clusterd-manual-info-cm"): {
+            "worker-a": json.dumps({"Total": ["Ascend910-1"], "Detail": {}}),
+            "ghost": json.dumps({"Total": ["Ascend910-2"], "Detail": {}}),
+        }
+    }
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=existing_nodes("worker-a")))
+
+    assert result.status == "ok"
+    assert set(result.data.node) == {"worker-a"}
+
+
+def test_full_cluster_keeps_cluster_resource_node_set_on_node_api():
+    query = ResourceQuery()
+    node = {"metadata": {"name": "worker-a"}, "status": {"capacity": {NPU: "8"}, "allocatable": {NPU: "8"}}}
+    cms = _stale_node_cms()
+    result = cluster_resource(query, make_ctx(query, cms=cms, nodes=[node], pods=[]))
+
+    # cluster_resource already derives nodes from the Node API; the stale CM must not add one.
+    assert "ghost" not in result.data.node
+    assert set(result.data.node) <= {"worker-a"}
+
+
+def test_full_cluster_with_unreadable_node_list_withholds_node_data():
+    query = FaultQuery()
+    ctx = make_ctx(query, cms=_stale_node_cms(), nodes=existing_nodes("worker-a"))
+    ctx.gateway.list_nodes = lambda names=None: SourceReadResult(
+        status="unavailable", source_id=ctx.next_source_id(), error_code="SOURCE_UNAVAILABLE"
+    )
+
+    result = faulty_device(query, ctx)
+
+    assert result.status == "partial"
+    assert result.data.node == {}
+
+
+def test_full_cluster_isolated_with_unreadable_node_list_withholds_node_data():
+    query = IsolationQuery()
+    cms = {
+        ("cluster-system", "clusterd-manual-info-cm"): {
+            "worker-a": json.dumps({"Total": ["Ascend910-1"], "Detail": {}}),
+        }
+    }
+    ctx = make_ctx(query, cms=cms, nodes=existing_nodes("worker-a"))
+    ctx.gateway.list_nodes = lambda names=None: SourceReadResult(
+        status="unavailable", source_id=ctx.next_source_id(), error_code="SOURCE_UNAVAILABLE"
+    )
+
+    result = isolated_device(query, ctx)
+
+    assert result.status == "partial"
+    assert result.data.node == {}
+
+
+def test_full_cluster_with_empty_node_list_has_no_nodes():
+    query = FaultQuery()
+    result = faulty_device(query, make_ctx(query, cms=_stale_node_cms(), nodes=[]))
+
+    assert result.status == "ok"
+    assert result.data.node == {}
+
+
+def test_full_cluster_isolated_with_empty_node_list_has_no_nodes():
+    query = IsolationQuery()
+    cms = {
+        ("cluster-system", "clusterd-manual-info-cm"): {
+            "worker-a": json.dumps({"Total": ["Ascend910-1"], "Detail": {}}),
+        }
+    }
+    result = isolated_device(query, make_ctx(query, cms=cms, nodes=[]))
+
+    assert result.status == "ok"
+    assert result.data.node == {}
