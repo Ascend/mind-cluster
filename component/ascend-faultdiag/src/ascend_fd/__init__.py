@@ -16,10 +16,16 @@
 # ==============================================================================
 """
 Function: Init modules
-Modified Records: 2025-04-21
+Modified Records: 2025-04-21, 2026-11-27
 """
-__all__ = ["parse_fault_type", "parse_root_cluster", "diag_root_cluster", "parse_knowledge_graph",
-           "diag_knowledge_graph"]
+
+__all__ = [
+    "parse_fault_type",
+    "parse_root_cluster",
+    "diag_root_cluster",
+    "parse_knowledge_graph",
+    "diag_knowledge_graph",
+]
 
 from ascend_fd.sdk.fault_type_parse_interface import parse_fault_type
 from ascend_fd.sdk.rc_parse_interface import parse_root_cluster
