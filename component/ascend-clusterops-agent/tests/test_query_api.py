@@ -203,7 +203,7 @@ def test_all_requested_nodes_absent_is_404_target_not_found(client, stub_cluster
     issue = body["errors"][0]
     assert issue["code"] == "TARGET_NOT_FOUND"
     assert issue["path"] == "node"
-    assert issue["message"] == "所有节点都找不到"
+    assert issue["message"] == "all requested nodes were not found: node worker-z not found"
 
 
 def test_some_requested_nodes_absent_is_partial_with_the_missing_node(client, stub_cluster):
@@ -217,7 +217,7 @@ def test_some_requested_nodes_absent_is_partial_with_the_missing_node(client, st
             "code": "TARGET_NOT_FOUND",
             "source_id": None,
             "path": "node",
-            "message": "节点 worker-z 不存在",
+            "message": "node worker-z not found",
             "retryable": False,
         }
     ]

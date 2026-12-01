@@ -21,10 +21,11 @@ A requested node that is not a Node object of this cluster is a request problem,
 coverage gap:
 
 * every requested node missing -> the query has no target at all, so it fails with
-  ``TARGET_NOT_FOUND`` / HTTP 404 and the message ``所有节点都找不到``;
+  ``TARGET_NOT_FOUND`` / HTTP 404 and the message
+  ``all requested nodes were not found: node <name>[,<name>...] not found``;
 * only some requested nodes missing -> the surviving nodes are still answered, the result
-  is marked ``partial`` and one ``TARGET_NOT_FOUND`` issue per missing node carries
-  ``节点 <name> 不存在``.
+  is marked ``partial`` and one ``TARGET_NOT_FOUND`` issue carries
+  ``node <name>[,<name>...] not found``.
 
 Existence means "visible as a Node to agent-core". If the Node list itself cannot be read
 completely, existence cannot be asserted: ``node_scope_known`` is set to ``False`` so the
@@ -41,7 +42,7 @@ from agent_core.query_schemas import QueryFailure, QueryIssue
 
 logger = logging.getLogger(__name__)
 
-ALL_NODES_MISSING = "所有节点都找不到"
+ALL_NODES_MISSING = "all requested nodes were not found"
 
 
 def visible_node_names(gateway) -> Optional[Set[str]]:
@@ -60,16 +61,16 @@ def visible_node_names(gateway) -> Optional[Set[str]]:
     return names
 
 
-def _missing_issue(name: str) -> QueryIssue:
-    return QueryIssue(code="TARGET_NOT_FOUND", path="node", message=f"节点 {name} 不存在")
+def _missing_nodes_message(names: List[str]) -> str:
+    return f"node {','.join(names)} not found"
 
 
 def validate_target_nodes(ctx: QueryContext) -> List[QueryIssue]:
-    """Validate explicitly requested nodes and return one issue per missing node.
+    """Validate explicitly requested nodes and return one issue naming missing nodes.
 
     Raises ``QueryFailure`` when every requested node is missing. When only some are
     missing, the missing nodes are removed from ``ctx.requested_nodes`` so no source is
-    read for them, and the caller must publish ``partial`` together with these issues.
+    read for them, and the caller must publish ``partial`` together with this issue.
     ``node=None`` (full cluster) and ``node=[]`` (explicit empty scope) are not validated.
     """
     requested = ctx.requested_nodes
@@ -92,6 +93,12 @@ def validate_target_nodes(ctx: QueryContext) -> List[QueryIssue]:
     if not missing:
         return []
     if len(missing) == len(requested):
-        raise QueryFailure("TARGET_NOT_FOUND", ALL_NODES_MISSING, http_status=404, path="node")
+        detail = _missing_nodes_message(missing)
+        raise QueryFailure(
+            "TARGET_NOT_FOUND",
+            f"{ALL_NODES_MISSING}: {detail}",
+            http_status=404,
+            path="node",
+        )
     ctx.requested_nodes = [name for name in requested if name not in missing]
-    return [_missing_issue(name) for name in missing]
+    return [QueryIssue(code="TARGET_NOT_FOUND", path="node", message=_missing_nodes_message(missing))]

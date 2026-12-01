@@ -147,15 +147,15 @@ kubectl clusterops tool diagnose --param job=train-a
 - `--param NAME=VALUE`可重复，同名多次表示数组；`--params-json`直接传完整参数对象，用于空数组、嵌套对象和`null`，与`--param`互斥。
 - 参数按服务端返回的`input_schema`转换；未知参数和类型错误在本地报错（退出码2），不发起请求。
 - `node`取`null`（缺省）表示全集群，取`[]`表示显式空范围（不触发全集群读取）。全量结果的`data.node`只包含当前Node列表中的节点；CM中已删除节点的残留记录不会返回。
-- 显式`node`会先校验节点是否在当前集群：全部不存在直接报错；部分不存在仍查询存在的节点，并在`errors[]`中逐节点提示。Node列表本身不可读（权限/超时/分页中断）时，`faulty_device`/`isolated_device`返回空节点对象并标记`partial`；`cluster_resource`仍按自身的Node/Pod读取结果处理。
+- 显式`node`会先校验节点是否在当前集群：全部不存在直接报错；部分不存在仍查询存在的节点，并在`errors[]`中合并提示缺失节点。Node列表本身不可读（权限/超时/分页中断）时，`faulty_device`/`isolated_device`返回空节点对象并标记`partial`；`cluster_resource`仍按自身的Node/Pod读取结果处理。
 
 ## 理解返回结果<a name="sectionclusteropsqueryresult"></a>
 
 所有查询返回统一结构：`request_id`、`tool`、`status`、`elapsed_ms`、`data`、`errors`（共6个字段，没有`warnings`）。
 
 - `status=ok`：本次范围内读取完整且解析无误；`data`中的空数组、空节点对象表示“范围内确实没有记录”。
-- `status=partial`：查询已执行，但结果不完整（如部分节点未被设备事实覆盖、节点缺健康状态、分片读取失败、资源字段缺失），或显式`node`中有节点不在集群内（`errors[]`逐节点给出`节点 <name> 不存在`），或Node列表不可读导致节点范围无法判定（`faulty_device`/`isolated_device`的`data.node`为空）；已读数据保留，其他缺口原因只写服务端日志。
-- `status=error`：工具没有执行完成（参数非法、工具不存在、内部异常），或显式`node`**全部**不在集群内（`errors[0].message=所有节点都找不到`）；`data`为`null`。
+- `status=partial`：查询已执行，但结果不完整（如部分节点未被设备事实覆盖、节点缺健康状态、分片读取失败、资源字段缺失），或显式`node`中有节点不在集群内（`errors[]`合并给出`node <name1>,<name2> not found`，单节点为`node <name> not found`），或Node列表不可读导致节点范围无法判定（`faulty_device`/`isolated_device`的`data.node`为空）；已读数据保留，其他缺口原因只写服务端日志。
+- `status=error`：工具没有执行完成（参数非法、工具不存在、内部异常），或显式`node`**全部**不在集群内（`errors[0].message=all requested nodes were not found: node <name1>,<name2> not found`）；`data`为`null`。
 
 `--json`输出完整JSON，便于脚本处理；退出码约定如下。
 
@@ -174,8 +174,8 @@ kubectl clusterops tool diagnose --param job=train-a
 | 部分节点未读到或分片缺失 | `status=partial`，stderr打印`warning: partial result (request_id=...); see agent-core logs for the uncovered targets`，已读数据保留 |
 | Node列表不可读 | `faulty_device`/`isolated_device`：`status=partial`、`data.node={}`、`errors=[]`；`cluster_resource`按其自身Node/Pod读取结果处理，读取失败时同样为空并标记`partial` |
 | 权限不足 | `status=partial`（数据缺失）、`errors=[]`；服务端日志记`SOURCE_FORBIDDEN` |
-| 显式节点全部不存在 | `status=error`，`errors[0].code=TARGET_NOT_FOUND`、message`所有节点都找不到`，`data=null` |
-| 显式节点部分不存在 | `status=partial`，`errors[]`每个缺失节点一条`节点 <name> 不存在`，存在的节点正常返回 |
+| 显式节点全部不存在 | `status=error`，`errors[0].code=TARGET_NOT_FOUND`、message`all requested nodes were not found: node <name1>,<name2> not found`，`data=null` |
+| 显式节点部分不存在 | `status=partial`，`errors[]`合并为一条`node <name1>,<name2> not found`（单节点为`node <name> not found`），存在的节点正常返回 |
 | 指定任务不存在 | `task_status`为`status=partial`、`data.status=unknown`、`pods=[]`；服务端日志记`SOURCE_NOT_FOUND` |
 | 参数或工具错误 | `status=error`，`errors[].code`为`INVALID_ARGUMENT`、`TOOL_NOT_FOUND`或`INTERNAL_ERROR` |
 
