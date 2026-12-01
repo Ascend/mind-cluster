@@ -13,6 +13,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# pylint: disable=broad-exception-raised
 import atexit
 import ttp_c2python_api
 import ttp_logger
@@ -57,7 +58,7 @@ def init_mindx_callback():
 
 def tft_start_controller(bind_ip: str, port: int, enable_tls=True, tls_info=''):
     if is_zero_ip(bind_ip):
-        ttp_logger.LOGGER.error(f"start controller failed, all-zero ip is not supported ")
+        ttp_logger.LOGGER.error("start controller failed, all-zero ip is not supported ")
         raise SystemExit(RET_K8S)
     ip = input_ip_transform(bind_ip)
     ret = ttp_c2python_api.start_controller(ip, port, enable_tls, tls_info)
@@ -71,6 +72,7 @@ def tft_destroy_controller():
     ret = ttp_c2python_api.destroy_controller()
     if ret != RET_OK:
         ttp_logger.LOGGER.error("destroy controller failed, error num:%s", ret)
+    return ret
 
 
 def tft_query_high_availability_switch():
