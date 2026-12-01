@@ -27,14 +27,14 @@ coverage gap:
   ``节点 <name> 不存在``.
 
 Existence means "visible as a Node to agent-core". If the Node list itself cannot be read
-completely, existence cannot be asserted, so the check is skipped and the normal
-source-coverage behaviour applies.
+completely, existence cannot be asserted: ``node_scope_known`` is set to ``False`` so the
+caller withholds node data instead of trusting stale ConfigMap node keys.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import List
+from typing import List, Optional, Set
 
 from agent_core.datasources.query_context import QueryContext, get_gateway
 from agent_core.query_schemas import QueryFailure, QueryIssue
@@ -42,6 +42,22 @@ from agent_core.query_schemas import QueryFailure, QueryIssue
 logger = logging.getLogger(__name__)
 
 ALL_NODES_MISSING = "所有节点都找不到"
+
+
+def visible_node_names(gateway) -> Optional[Set[str]]:
+    """Return the Node names visible to agent-core, or None when they cannot be listed.
+
+    Full-cluster node queries must treat this set as the authoritative node universe:
+    a node key read from a ConfigMap is not enough to prove that the node still exists.
+    ``None`` means the listing is unavailable or incomplete, so existence cannot be
+    asserted; callers decide whether to withhold node data or fall back to best effort.
+    """
+    result = gateway.list_nodes(None)
+    if not result.ok or not result.listing_complete:
+        return None
+    names = {(item.get("metadata") or {}).get("name") or "" for item in result.items}
+    names.discard("")
+    return names
 
 
 def _missing_issue(name: str) -> QueryIssue:
@@ -59,10 +75,14 @@ def validate_target_nodes(ctx: QueryContext) -> List[QueryIssue]:
     requested = ctx.requested_nodes
     if not requested:
         return []
+    ctx.node_scope_known = True
     result = get_gateway(ctx).list_nodes(None)
     if not result.ok or not result.listing_complete:
+        # "Cannot determine" is not "not found": a node-scoped handler must not fall back
+        # to stale ConfigMap node keys when existence cannot be asserted.
+        ctx.node_scope_known = False
         logger.warning(
-            "node target validation skipped: node listing status=%s complete=%s",
+            "node target validation unavailable: node listing status=%s complete=%s",
             result.status,
             result.listing_complete,
         )

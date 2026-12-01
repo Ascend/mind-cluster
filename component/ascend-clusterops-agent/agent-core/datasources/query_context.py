@@ -42,6 +42,9 @@ class QueryContext:
         self.request = request
         self.request_id = request_id or uuid.uuid4().hex
         self.requested_nodes: Optional[List[str]] = None
+        # False when Node existence could not be checked; node-scoped tools then withhold
+        # node data instead of trusting stale ConfigMap node keys.
+        self.node_scope_known = True
         self.gateway = None  # injected in tests; otherwise built lazily from K8s.core()
         self._reads: Dict[str, Any] = {}
         self._source_seq = 0

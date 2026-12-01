@@ -114,16 +114,17 @@ def apply_fault_and_isolation_counts(
     Per bucket: ``fault_P = |F_P|`` and ``isolated_P = |I_P|``; a card that is both
     faulty and isolated is counted once in each field (fault never subtracts isolation).
     The two failure domains are separate: ``fault`` is ``null`` only when the device
-    facts for that prefix are unavailable, while ``isolated`` is ``null`` only when the
-    isolation source is unreadable or its identities cannot be attributed to a bucket.
-    ``0`` means the evidence for that prefix was read and simply has no identity of its
-    own; both buckets are computed independently and never merged.
+    facts for that prefix are unavailable, while ``isolated`` is ``null`` when the
+    isolation source is unreadable, the Node scope is unknown, or its identities cannot
+    be attributed to a bucket. ``0`` means the evidence for that prefix was read against
+    a known Node scope and simply has no identity of its own; both buckets are computed
+    independently and never merged.
     """
     fault_ids = _fault_identities(faults)
     isolated_ids, unattributed = _isolated_identities(isolation, faults.device_names_by_node, issues)
     for node, node_data in nodes.items():
         chain = faults.prefix_state.get(node, {})
-        isolation_known = isolation.cm_ok and node not in isolation.broken
+        isolation_known = isolation.cm_ok and isolation.scope_known and node not in isolation.broken
         isolated_known = isolation_known and node not in unattributed
         for chip, bucket in node_data.buckets().items():
             # A chip with a known chain state may be read (True) or broken (False); a chip
