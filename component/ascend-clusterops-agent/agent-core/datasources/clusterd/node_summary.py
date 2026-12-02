@@ -29,6 +29,27 @@ from agent_core.query_schemas import DeviceFaultRecord, QueryIssue
 NODE_CM_PREFIX = "mindx-dl-nodeinfo-"
 
 
+def node_summary_is_empty(items: List[Dict[str, Any]]) -> bool:
+    """Whether cluster-info-node-cm carries no node record at all.
+
+    ClusterD writes an empty shard value when it has no node-level fact to report (noded
+    deletes a healthy, fault-free node's ``mindx-dl-nodeinfo-<node>`` CM, so nothing reaches
+    the summary). That is the cleared-shard encoding used by
+    ``decode_json_string(..., allow_empty=True)``, i.e. the normal "no node-level fault"
+    state rather than a read or parse failure.
+
+    A payload with any content -- invalid JSON, a list, ``null``, ``{}``, or a node entry
+    with an unusable ``NodeStatus`` -- is not empty: its parse result and the status it
+    implies stay unchanged.
+    """
+    for item in items:
+        data = item.get("data") or {}
+        for value in data.values():
+            if not isinstance(value, str) or value.strip():
+                return False
+    return True
+
+
 def parse_node_cm(
     items: List[Dict[str, Any]], issues: List[QueryIssue], source_id: str = ""
 ) -> Dict[str, Dict[str, Any]]:

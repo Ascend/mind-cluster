@@ -24,6 +24,7 @@ import json
 import pytest
 
 from agent_core.datasources.clusterd.device_summary import parse_cluster_device_shards
+from agent_core.datasources.clusterd.node_summary import node_summary_is_empty
 from agent_core.datasources.query_context import QueryContext
 from agent_core.datasources.gateway import SourceReadResult
 from agent_core.datasources.public_faults import parse_public_faults
@@ -1345,6 +1346,122 @@ def test_public_fault_empty_string_still_reports_invalid():
 
     assert records == {}
     assert [issue.code for issue in issues] == ["SOURCE_INVALID"]
+
+
+def _npu_nodes(*names):
+    """Node objects with NPU capacity, so a full-cluster query treats them as targets."""
+    return [
+        {"metadata": {"name": name}, "status": {"capacity": {NPU: "8"}, "allocatable": {NPU: "8"}}} for name in names
+    ]
+
+
+def _fault_free_device_shard(*names):
+    """A ClusterD device shard that covers every name without any fault record."""
+    return {
+        ("mindx-dl", "cluster-info-device-0"): {
+            "cluster-info-device-0": json.dumps(
+                {
+                    f"mindx-dl-deviceinfo-{name}": {"DeviceList": {NPU: "Ascend910-0", NPU + "-Fault": "[]"}}
+                    for name in names
+                }
+            )
+        }
+    }
+
+
+def _node_summary_cm(payload):
+    """Override the node summary of ``supplement_cms()`` with one raw payload."""
+    return {("mindx-dl", "cluster-info-node-cm"): {"cluster-info-node-cm": payload}}
+
+
+def test_node_summary_is_empty_only_for_the_cleared_shard_encoding():
+    """Only ClusterD's cleared-shard value counts as empty; any other text is content."""
+    assert node_summary_is_empty([])
+    assert node_summary_is_empty([{"name": "cluster-info-node-cm", "data": {}}])
+    assert node_summary_is_empty([{"name": "cluster-info-node-cm", "data": {"cluster-info-node-cm": ""}}])
+    assert node_summary_is_empty([{"name": "cluster-info-node-cm", "data": {"cluster-info-node-cm": " \n"}}])
+
+    # These payloads keep their previous parse behaviour and status consequence.
+    assert not node_summary_is_empty([{"name": "n", "data": {"n": "{}"}}])
+    assert not node_summary_is_empty([{"name": "n", "data": {"n": "null"}}])
+    assert not node_summary_is_empty([{"name": "n", "data": {"n": "{not-json"}}])
+    assert not node_summary_is_empty([{"name": "n", "data": {"n": "[]"}}])
+    assert not node_summary_is_empty([{"name": "n", "data": {"n": json.dumps({"mindx-dl-nodeinfo-worker-a": {}})}}])
+    assert not node_summary_is_empty([{"name": "n", "data": {"n": {"mindx-dl-nodeinfo-worker-a": {}}}}])
+
+
+@pytest.mark.parametrize(
+    "query_nodes, cluster_nodes",
+    [(None, ("worker-a", "worker-b")), (["worker-a"], ("worker-a",))],
+    ids=["full-cluster", "explicit-node"],
+)
+def test_empty_node_summary_is_not_a_health_gap(query_nodes, cluster_nodes):
+    """No node-level fault: the empty summary is no health gap in either query scope."""
+    query = FaultQuery(node=query_nodes)
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard(*cluster_nodes))
+    cms.update(_node_summary_cm(""))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes(*cluster_nodes)))
+
+    assert result.status == "ok"
+    assert sorted(result.data.node) == list(cluster_nodes)
+    # The summary carries no health record, so the key is absent rather than invented.
+    assert all(node.node_health is None for node in result.data.node.values())
+    assert result.errors == []
+
+
+@pytest.mark.parametrize(
+    "payload",
+    ["{}", "{not-json", json.dumps({"mindx-dl-nodeinfo-worker-a": "unexpected"})],
+    ids=["empty-object", "invalid-json", "node-entry-not-object"],
+)
+def test_node_summary_with_content_keeps_the_health_gap(payload):
+    """Payloads that are not empty keep the previous ``partial`` result."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(_node_summary_cm(payload))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "partial"
+    assert result.errors == []
+    assert result.data.node["worker-a"].node_health is None
+
+
+def test_node_summary_entry_for_another_node_is_not_a_health_gap():
+    """One node reported a node-level fact: the other targets simply have no record."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a", "worker-b"))
+    cms[("mindx-dl", "cluster-info-node-cm")] = {
+        "cluster-info-node-cm": json.dumps({"mindx-dl-nodeinfo-worker-b": {"NodeStatus": "UnHealthy"}})
+    }
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a", "worker-b")))
+
+    # An absent entry means "no node-level fault", not "health unreadable".
+    assert result.status == "ok"
+    assert result.data.node["worker-a"].node_health is None
+    assert result.data.node["worker-b"].node_health.node_status == "UnHealthy"
+
+
+def test_node_summary_entry_without_a_usable_status_keeps_the_health_gap():
+    """An entry that cannot yield NodeStatus is a format problem, so the gap stays."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a", "worker-b"))
+    cms[("mindx-dl", "cluster-info-node-cm")] = {
+        "cluster-info-node-cm": json.dumps(
+            {
+                "mindx-dl-nodeinfo-worker-a": {"NodeStatus": 123},
+                "mindx-dl-nodeinfo-worker-b": {"NodeStatus": "UnHealthy"},
+            }
+        )
+    }
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a", "worker-b")))
+
+    assert result.status == "partial"
+    assert result.data.node["worker-a"].node_health is None
+    assert result.data.node["worker-b"].node_health.node_status == "UnHealthy"
 
 
 def test_full_cluster_reads_dp_for_nodes_missing_from_summary():

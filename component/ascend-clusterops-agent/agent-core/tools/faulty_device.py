@@ -35,7 +35,11 @@ from typing import Dict, List, Optional, Set
 from agent_core.datasources.capacity import node_whole_card_keys
 from agent_core.datasources.clusterd.device_summary import parse_cluster_device_shards
 from agent_core.datasources.clusterd.dpu_summary import parse_dpu_cm
-from agent_core.datasources.clusterd.node_summary import parse_node_cm, parse_node_faults
+from agent_core.datasources.clusterd.node_summary import (
+    node_summary_is_empty,
+    parse_node_cm,
+    parse_node_faults,
+)
 from agent_core.datasources.clusterd.switch_summary import parse_switch_cm, parse_switch_faults
 from agent_core.datasources.query_context import QueryContext, get_gateway
 from agent_core.datasources.gateway import KubernetesReadGateway
@@ -219,6 +223,12 @@ class _SupplementalFaults:
     """Node health and independent fault records supplementing device evidence."""
 
     node_source_complete: bool = False
+    # The node summary was read and is empty: ClusterD had no node-level fact to report, so
+    # no per-node health entry is expected and none may be counted as a gap.
+    node_summary_empty: bool = False
+    # Nodes that appear in the readable summary. A target missing from it has no node-level
+    # fault record (noded keeps no CM for a healthy, fault-free node), which is no health gap.
+    node_summary_entries: Set[str] = field(default_factory=set)
     node_health: Dict[str, NodeHealth] = field(default_factory=dict)
     node_level_records: Dict[str, List[DeviceFaultRecord]] = field(default_factory=dict)
     switch_records: Dict[str, List[SwitchFaultRecord]] = field(default_factory=dict)
@@ -285,7 +295,12 @@ def _collect_node_faults(
     log_source_issue(TOOL, "node_faults", result.status, result.error_code, result.message)
     supplement.node_source_complete = result.status in OK_SOURCE_STATUSES
     if result.ok:
-        for node, info in parse_node_cm(result.items, issues, result.source_id).items():
+        # An empty summary is ClusterD's "nothing to report" state (no node-level fault),
+        # not a per-node health gap: it must not make an otherwise complete answer partial.
+        supplement.node_summary_empty = node_summary_is_empty(result.items)
+        records = parse_node_cm(result.items, issues, result.source_id)
+        supplement.node_summary_entries = set(records)
+        for node, info in records.items():
             if not _in_scope(node, nodes_set):
                 continue
             status = info.get("node_status")
@@ -363,6 +378,24 @@ def _group_faults_by_node(
     return collected
 
 
+def _node_health_complete(supplement: _SupplementalFaults, targets: List[str]) -> bool:
+    """Whether node health is as complete as the node summary allows.
+
+    Reading the summary is the only hard requirement. A cleared summary (ClusterD writes an
+    empty shard when nothing is faulted) and a target missing from a readable summary both
+    mean "no node-level record", not a health gap: an absent entry is how a healthy node is
+    reported. A payload that yields no entry at all, and an entry that exists without a
+    usable ``NodeStatus``, stay gaps -- those are format problems, not absence.
+    """
+    if not supplement.node_source_complete:
+        return False
+    if supplement.node_summary_empty:
+        return True
+    if not supplement.node_summary_entries:
+        return False
+    return not any(node in supplement.node_summary_entries and node not in supplement.node_health for node in targets)
+
+
 def collect_faults(ctx: QueryContext) -> FaultCollection:
     """Read and parse every faulty-device source without constructing an envelope."""
     issues: List[QueryIssue] = []
@@ -395,7 +428,7 @@ def collect_faults(ctx: QueryContext) -> FaultCollection:
             and evidence.listing_complete
             and all(node in evidence.covered for node in expected_nodes)
         )
-    node_health_complete = supplement.node_source_complete and all(node in supplement.node_health for node in targets)
+    node_health_complete = _node_health_complete(supplement, targets)
 
     log_parse_issues(TOOL, issues)
     return FaultCollection(

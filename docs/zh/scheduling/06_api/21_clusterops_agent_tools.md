@@ -150,7 +150,7 @@
 **status取值说明<a name="sectionclusteropstoolsenvelopestatus"></a>**
 
 - `ok`：本次范围内读取完整且解析无误；空业务数组/空节点对象表示“范围内确实没有记录”。
-- `partial`：查询已执行，但有可用数据不完整（如部分节点未被设备事实覆盖、节点缺少健康状态、分片读取失败、资源字段缺失等），或显式`node`中有节点不在集群内（`errors[]`合并给出`TARGET_NOT_FOUND`、`message`为`node <name> not found`，多节点为`node <name1>,<name2> not found`）。`data`保留已读部分；其他缺口原因只记录在服务端日志。
+- `partial`：查询已执行，但有可用数据不完整。典型情形包括：部分节点未被设备事实覆盖；节点摘要中的条目无法给出可用的健康状态；分片读取失败；资源字段缺失；显式`node`中存在不属于当前集群的节点（`errors[]`合并给出`TARGET_NOT_FOUND`、`message`为`node <name> not found`，多节点为`node <name1>,<name2> not found`）。`cluster-info-node-cm`的数据值为空串时，表示当前不存在节点级故障，不计入上述缺口。`data`保留已读部分；其他缺口原因仅记录在服务端日志。
 - `error`：工具没有执行完成（参数非法、工具不存在、未预期异常），或显式`node`**全部**不在集群内（`TARGET_NOT_FOUND`，message`all requested nodes were not found: node <name1>,<name2> not found`）；`errors`说明原因。查询工具此时`data=null`；`diagnose`的业务错误（任务不存在、并发、超时、失败）仍返回扁平`data`（含`error`/`final_text`）。
 
 >[!NOTE]
@@ -176,7 +176,7 @@
 |switch|array|交换机活动告警，字段见[表11](#tableclusteropsswitchrecord)；无记录时为`[]`。|
 |dpu|array|DPU设备故障与DPU节点事件，字段见[表12](#tableclusteropsdpurecord)；无记录时为`[]`。|
 |public_faults|array|公共故障，字段见[表13](#tableclusteropspublicfaultrecord)；无记录时为`[]`。|
-|node_health|object|节点健康，字段见[表14](#tableclusteropsnodehealth)；节点健康状态不可读时省略。|
+|node_health|object|节点健康，字段见[表14](#tableclusteropsnodehealth)；节点健康状态不可读，或该节点无节点级故障记录时省略。|
 
 **表10**  devices[]字段<a name="tableclusteropsfaultrecord"></a>
 
@@ -233,7 +233,7 @@
 
 |字段|类型|说明|
 |--|--|--|
-|node_status|string|节点健康状态，如`Healthy`、`UnHealthy`；取自`cluster-info-node-cm`的`NodeStatus`。|
+|node_status|string|节点健康状态，如`Healthy`、`UnHealthy`；取自`cluster-info-node-cm`的`NodeStatus`。该节点无节点级故障记录时不出现该字段。|
 
 ### isolated_device<a name="sectionclusteropstoolsisolated"></a>
 
@@ -374,7 +374,7 @@
 - **范围语义**：`node=null`表示ServiceAccount可见的全量节点；全量结果的`data.node`只包含当前Node列表中的节点，CM中不属于当前Node列表的残留节点记录不返回。`node=[]`表示显式空范围，返回空结果并标记`ok`，不触发全集群读取；显式节点列表去重保序，上限20000项。
 - **显式节点的存在性**：`node`非空时，先按ServiceAccount可见的Node列表校验。全部节点不存在 → `status=error`、HTTP 404、`errors[].code=TARGET_NOT_FOUND`、message`all requested nodes were not found: node <name1>,<name2> not found`，不读取任何来源；部分节点不存在 → 查询仍执行，缺失节点从读取范围剔除，`status=partial`并合并返回一条`node <name1>,<name2> not found`（单节点为`node <name> not found`）。Node列表本身读不全（权限/超时/分页中断）时无法判定节点范围：`faulty_device`/`isolated_device`不下发节点数据（`data.node={}`）并返回`partial`；`cluster_resource`仍按自身的Node/Pod读取结果决定，读取失败时同样返回空`data.node`和`partial`。
 - **完整性判定**：
-  - `faulty_device`：全集群时要求当前Node列表中每个带整卡资源键的节点都被设备事实覆盖且都有健康状态；指定节点时要求每个请求节点都被覆盖且有健康状态。回退成功不影响状态（仍`ok`），回退后仍未被覆盖才为`partial`。Switch/DPU/公共故障是补充源，读取失败不影响状态。CM中已不在Node列表的残留节点不参与完整性判定。
+  - `faulty_device`：全集群时要求当前Node列表中每个带整卡资源键的节点都被设备事实覆盖；指定节点时要求每个请求节点都被覆盖。`cluster-info-node-cm`的数据值为空串时（ClusterD在无节点级故障时清空该CM），该来源无记录，不构成健康缺口，`status`可为`ok`；数据值非空但解析不出任何节点条目时（含`{}`、`null`、非法JSON、顶层非对象），按健康缺口处理；摘要中存在某节点的条目却无法给出可用的`NodeStatus`时，该节点按健康缺口处理；目标节点不在摘要条目中时，视为该节点无节点级故障记录，不构成健康缺口。回退成功不影响状态（仍`ok`），回退后仍未被覆盖才为`partial`。Switch/DPU/公共故障是补充源，读取失败不影响状态。CM中已不在Node列表的残留节点不参与完整性判定。
   - `isolated_device`：隔离CM可读且当前Node列表中的节点名单可完整解析即`ok`；CM不存在视为合法空集；CM中不在Node列表的残留节点不返回。
   - `cluster_resource`：Node/Pod列表完整、请求节点都存在、`capacity/allocatable`可解析且`capacity≥allocatable`即`ok`；请求节点存在但没有任何整卡资源键时按`ok`处理（确认无NPU资源、不产生节点条目），只带无法识别的NPU类资源键（310、vNPU等）时为`partial`。故障/隔离源读取失败或Node范围无法判定时，对应字段为null。
   - `task_status`：任务类型唯一、任务对象UID可核验、状态可判定且Pod列表完整才为`ok`；否则`partial`。
