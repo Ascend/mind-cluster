@@ -29,3 +29,6 @@ PHY_DEV_ID = "phydevId"
 
 UNKNOWN_DEVICE_ID = "Unknown"
 SLOT_INFO = "slot_"
+
+# 共享 params 键：板号是否从 0 开始（app_revision.txt 首行 NpuBoard 编号）
+NPU_BOARD_STARTS_ZERO = "npu_board_starts_zero"

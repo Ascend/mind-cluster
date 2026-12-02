@@ -14,14 +14,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+from datetime import datetime
+from itertools import chain
 import logging
 import re
-from datetime import datetime
-
-from itertools import chain
 from typing import Optional, Union
 
 from ascend_fd.model.context import KGParseCtx
+from ascend_fd.pkg.parse.knowledge_graph.parser.file_parser import (
+    EventStorage,
+    FileParser,
+)
 from ascend_fd.pkg.parse.parser_saver import LogInfoSaver
 from ascend_fd.utils.constant.dev_log_const import (
     PRECHECK_FDM_AICPU_HBM_ERROR,
@@ -33,9 +36,9 @@ from ascend_fd.utils.constant.dev_log_const import (
     PRECHECK_SEL_LOG_LOST_NPU,
     PRECHECK_SEL_MULTIBIT_ECC,
 )
-from ascend_fd.utils.regular_table import KG_MAX_TIME
+from ascend_fd.utils.constant.str_const import NPU_BOARD_STARTS_ZERO
+from ascend_fd.utils.regular_table import BMC_RTOS_DUMP_SOURCE, KG_MAX_TIME
 from ascend_fd.utils.tool import MultiProcessJob, check_and_format_time_str
-from ascend_fd.pkg.parse.knowledge_graph.parser.file_parser import FileParser, EventStorage
 
 kg_logger = logging.getLogger("KNOWLEDGE_GRAPH")
 
@@ -115,7 +118,9 @@ class BMCAppDumpParser(BMCParser):
     # ---------- SEL ----------
     SEL_CONNECTION_LOST_KEYWORD = "NPU connection has been lost"
     SEL_TIME_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
-    SEL_NPU_PATTERN = re.compile(r"NPU(\d+)")
+    # NPU 编号匹配：优先 "NpuBoard11"/"NPU Board11"，兜底 "NPU11"
+    SEL_NPU_PATTERN = re.compile(r"(?:NpuBoard|NPU Board)(\d+)")
+    SEL_NPU_BARE_PATTERN = re.compile(r"NPU(\d+)")
     # 多bit ECC 家族：0x56000003 按 Event Code 列匹配，AIC 按 description 关键字 0x80c98008
     CODE_56000003 = "0x56000003"  # 告警编码：NPU 健康状态紧急错误
     MULTI_BIT_ECC_CODE = "0x80e01801"
@@ -148,6 +153,17 @@ class BMCAppDumpParser(BMCParser):
     def __init__(self, params: dict):
         super().__init__(params)
         self._fdm_group_lines = []
+
+    def _npu_starts_zero(self) -> bool:
+        """Return whether the npu board index starts from zero."""
+        return self.params.get(NPU_BOARD_STARTS_ZERO, False)
+
+    def _sel_npu_to_device(self, npu_index: str) -> str:
+        """Convert sel npu index to device id, subtract one unless board index starts from zero."""
+        device = int(npu_index)
+        if not self._npu_starts_zero():
+            device -= 1
+        return str(device)
 
     def _parse_file(self, file_source: Union[str, LogInfoSaver]):
         """
@@ -198,8 +214,9 @@ class BMCAppDumpParser(BMCParser):
         ham_match = self.FDM_HAM_PATTERN.search(joined)
         if not time_match or not npu_match or not module_match or not ham_match:
             return []
-        # 设备号换算：HAM 编号 × Socket 编号 - 1（如 HAM: NpuBoard2 + Socket: NPU2 → device 3）
-        npu = str(int(ham_match.group(1)) * int(npu_match.group(1)[3:]) - 1)
+        # 设备号换算：默认 HAM 编号 × Socket 编号 - 1；板号从 0 开始（NpuBoard0）则不减一
+        npu_index = int(ham_match.group(1)) * int(npu_match.group(1)[3:])
+        npu = str(npu_index - 1) if not self._npu_starts_zero() else str(npu_index)
         module, occur_time = module_match.group(1), time_match.group(1)
         group_info = (npu, module, occur_time)
         events = []
@@ -458,10 +475,10 @@ class BMCAppDumpParser(BMCParser):
         """
         generation_time, status, description = fields[1], fields[4], fields[5]
         time_match = self.SEL_TIME_PATTERN.search(generation_time)
-        npu_match = self.SEL_NPU_PATTERN.search(description)
+        npu_match = self._match_sel_npu(description)
         if not time_match or not npu_match:
             return None
-        npu = str(int(npu_match.group(1)) - 1)  # sel.txt 中 NPU 编号 1-8，设备号 0-7 需减一
+        npu = self._sel_npu_to_device(npu_match.group(1))
         npu_state = sel_events[self.SEL_CONNECTION_LOST_KEYWORD]
         if not self._should_keep_sel_state(npu_state, npu, status):
             return None
@@ -490,11 +507,15 @@ class BMCAppDumpParser(BMCParser):
         if status != "Asserted":
             return None
         time_match = self.SEL_TIME_PATTERN.search(generation_time)
-        npu_match = self.SEL_NPU_PATTERN.search(description)
+        npu_match = self._match_sel_npu(description)
         if not time_match or not npu_match:
             return None
-        npu = str(int(npu_match.group(1)) - 1)  # sel.txt 中 NPU 编号 1-8，设备号 0-7 需减一
+        npu = self._sel_npu_to_device(npu_match.group(1))
         return self._build_sel_event(precheck_code, log_line, npu, time_match.group(0), file_source)
+
+    def _match_sel_npu(self, description: str) -> Optional[re.Match]:
+        """Match "NpuBoard11"/"NPU Board11" first, fall back to bare "NPU11"."""
+        return self.SEL_NPU_PATTERN.search(description) or self.SEL_NPU_BARE_PATTERN.search(description)
 
     def _should_keep_sel_state(self, npu_state: dict, npu: str, status: str) -> bool:
         """
@@ -582,3 +603,29 @@ class BMCLogDumpParser(BMCParser):
             return check_and_format_time_str(str(time_obj))
         except ValueError:
             return ""
+
+
+class BMCRTOSDumpParser(BMCParser):
+    TARGET_FILE_PATTERNS = "bmc_rtos_dump_log_path"
+    SOURCE_FILE = BMC_RTOS_DUMP_SOURCE
+    # 首个以 NpuBoard 开头的行的编号段（如 "NpuBoard0..."），0 开头表示板号从 0 开始
+    NPU_BOARD_PATTERN = re.compile(r"NpuBoard\s*(\d+)")
+
+    def parse(self, parse_ctx: KGParseCtx, task_id: str):
+        """Read app_revision.txt to detect whether the npu board index starts
+        from zero, and share it with the bmc parsers via params.
+        """
+        file_list = self.find_log(parse_ctx.parse_file_path)
+        self.params[NPU_BOARD_STARTS_ZERO] = False
+        if file_list:
+            self.params[NPU_BOARD_STARTS_ZERO] = self._detect_board_starts_zero(file_list[0])
+        return [], {}
+
+    def _detect_board_starts_zero(self, app_revision_file: Union[str, LogInfoSaver]) -> bool:
+        """Return whether the first "NpuBoard..." line starts with digit 0."""
+        for log_line in self._yield_log(app_revision_file):
+            board_match = self.NPU_BOARD_PATTERN.search(log_line)
+            if not board_match:
+                continue
+            return board_match.group(1).startswith("0")
+        return False

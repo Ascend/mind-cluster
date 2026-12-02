@@ -27,6 +27,7 @@ from ascend_fd.utils.status import ParamError
 from ascend_fd.utils.tool import PatternMatcher, safe_read_open, merge_occurrence
 from ascend_fd.pkg.parse.parser_saver import LogInfoSaver
 from ascend_fd.utils.regular_table import MIN_TIME
+from ascend_fd.utils.constant.str_const import NPU_BOARD_STARTS_ZERO
 
 kg_logger = logging.getLogger("KNOWLEDGE_GRAPH")
 EVENT_CODE = "event_code"
@@ -248,7 +249,9 @@ class FileParser(ABC):
                     attr_result.update({"source_device": "Unknown"})
                 npu_id = attr_result.get("npu_id")
                 if npu_id:
-                    attr_result.update({"source_device": str(int(npu_id) - 1)})
+                    # 板号从 0 开始则编号即设备号，否则减一
+                    offset = 0 if self.params.get(NPU_BOARD_STARTS_ZERO, False) else 1
+                    attr_result.update({"source_device": str(int(npu_id) - offset)})
                 event_dict.update(attr_result)
                 event_dict.update(self.pattern_matcher.get_attr_info(attr_result, line, event_dict[EVENT_CODE]))
                 return event_dict

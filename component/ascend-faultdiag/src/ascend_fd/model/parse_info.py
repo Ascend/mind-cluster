@@ -234,6 +234,7 @@ class KGParseFilePath(JsonObj):
         bmc_app_dump_log_path: List = None,
         bmc_device_dump_log_path: List = None,
         bmc_log_dump_log_path: List = None,
+        bmc_rtos_dump_log_path: List = None,
         bmc_log_path: List = None,
         lcne_log_path: List = None,
         bus_log_path: List = None,
@@ -268,6 +269,7 @@ class KGParseFilePath(JsonObj):
         self.bmc_app_dump_log_path = bmc_app_dump_log_path or []
         self.bmc_device_dump_log_path = bmc_device_dump_log_path or []
         self.bmc_log_dump_log_path = bmc_log_dump_log_path or []
+        self.bmc_rtos_dump_log_path = bmc_rtos_dump_log_path or []
         self.bmc_log_path = bmc_log_path or []
         self.lcne_log_path = lcne_log_path or []
         self.bus_log_path = bus_log_path or []
