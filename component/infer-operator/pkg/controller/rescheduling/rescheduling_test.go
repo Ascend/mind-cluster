@@ -1238,48 +1238,42 @@ func TestRescheduler_triggerInstanceSetReconcile(t *testing.T) {
 
 func TestRescheduler_CleanupWithInstanceSetDeletion(t *testing.T) {
 	convey.Convey("Test CleanupWithInstanceSetDeletion", t, func() {
-		fakeClient := newFakeClient()
-		rescheduler := NewRescheduler(fakeClient, common.FaultRetryTimesCleanupInterval)
+		rescheduler := NewRescheduler(newFakeClient(), common.FaultRetryTimesCleanupInterval)
+		target := faultWorkLoad{
+			NamespacedName:  types.NamespacedName{Namespace: "default", Name: "workload1"},
+			instanceSetName: "test-set-1",
+		}
+		sameNamespaceOtherSet := faultWorkLoad{
+			NamespacedName:  types.NamespacedName{Namespace: "default", Name: "workload2"},
+			instanceSetName: "test-set-2",
+		}
+		otherNamespaceSameSet := faultWorkLoad{
+			NamespacedName:  types.NamespacedName{Namespace: "other", Name: "workload1"},
+			instanceSetName: "test-set-1",
+		}
+		records := map[faultWorkLoad]int{
+			target:                3,
+			sameNamespaceOtherSet: 5,
+			otherNamespaceSameSet: 7,
+		}
+		for workload, retryTimes := range records {
+			rescheduler.faultWorkLoadMap[workload] = common.CommonUnhealthyStatus
+			rescheduler.faultRetryTimesMap[workload] = retryTimes
+		}
 
-		convey.Convey("Should cleanup faultWorkLoadMap and faultRetryTimesMap for the given instanceSet", func() {
-			// Setup test data for instanceSet "test-set-1"
-			testWorkLoad1 := faultWorkLoad{
-				NamespacedName:  types.NamespacedName{Namespace: "default", Name: "workload1"},
-				instanceSetName: "test-set-1",
+		rescheduler.CleanupWithInstanceSetDeletion(types.NamespacedName{Namespace: "default", Name: "test-set-1"})
+
+		for workload, retryTimes := range records {
+			_, exists := rescheduler.faultWorkLoadMap[workload]
+			if workload == target {
+				convey.So(exists, convey.ShouldBeFalse)
+				_, exists = rescheduler.faultRetryTimesMap[workload]
+				convey.So(exists, convey.ShouldBeFalse)
+				continue
 			}
-
-			// Setup test data for instanceSet "test-set-2" (should remain)
-			testWorkLoad3 := faultWorkLoad{
-				NamespacedName:  types.NamespacedName{Namespace: "default", Name: "workload3"},
-				instanceSetName: "test-set-2",
-			}
-
-			// Add entries to both maps
-			rescheduler.faultWorkLoadMap[testWorkLoad1] = common.CommonUnhealthyStatus
-			rescheduler.faultWorkLoadMap[testWorkLoad3] = common.CommonUnhealthyStatus
-
-			rescheduler.faultRetryTimesMap[testWorkLoad1] = 3
-			rescheduler.faultRetryTimesMap[testWorkLoad3] = 5
-
-			// Execute cleanup for instanceSet "test-set-1"
-			rescheduler.CleanupWithInstanceSetDeletion("test-set-1")
-
-			// Verify entries for "test-set-1" are removed from faultWorkLoadMap
-			_, exists := rescheduler.faultWorkLoadMap[testWorkLoad1]
-			convey.So(exists, convey.ShouldBeFalse)
-
-			// Verify entries for "test-set-1" are removed from faultRetryTimesMap
-			_, exists = rescheduler.faultRetryTimesMap[testWorkLoad1]
-			convey.So(exists, convey.ShouldBeFalse)
-
-			// Verify entries for "test-set-2" remain
-			_, exists = rescheduler.faultWorkLoadMap[testWorkLoad3]
 			convey.So(exists, convey.ShouldBeTrue)
-
-			_, exists = rescheduler.faultRetryTimesMap[testWorkLoad3]
-			convey.So(exists, convey.ShouldBeTrue)
-			convey.So(rescheduler.faultRetryTimesMap[testWorkLoad3], convey.ShouldEqual, 5)
-		})
+			convey.So(rescheduler.faultRetryTimesMap[workload], convey.ShouldEqual, retryTimes)
+		}
 	})
 }
 

@@ -540,7 +540,7 @@ func instanceSetPredicate(ir *InstanceSetReconciler) predicate.Predicate {
 		DeleteFunc: func(e event.DeleteEvent) bool {
 			instanceSet, ok := e.Object.(*apiv1.InstanceSet)
 			if ok {
-				ir.rescheduler.CleanupWithInstanceSetDeletion(instanceSet.Name)
+				ir.rescheduler.CleanupWithInstanceSetDeletion(client.ObjectKeyFromObject(instanceSet))
 			}
 			return true
 		},

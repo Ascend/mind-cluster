@@ -1502,8 +1502,10 @@ func TestInstanceSetPredicate(t *testing.T) {
 		ir := &InstanceSetReconciler{}
 
 		// Mock CleanupWithInstanceSetDeletion method
+		var cleanedInstanceSet types.NamespacedName
 		patches := gomonkey.ApplyMethod(ir.rescheduler, "CleanupWithInstanceSetDeletion",
-			func(_ *rescheduling.Rescheduler, name string) {
+			func(_ *rescheduling.Rescheduler, instanceSet types.NamespacedName) {
+				cleanedInstanceSet = instanceSet
 			})
 		defer patches.Reset()
 
@@ -1523,10 +1525,12 @@ func TestInstanceSetPredicate(t *testing.T) {
 			convey.Convey("Then DeleteFunc should return true and call cleanup", func() {
 				deleteEvent := event.DeleteEvent{
 					Object: &v1.InstanceSet{
-						ObjectMeta: metav1.ObjectMeta{Name: "test-instance"},
+						ObjectMeta: metav1.ObjectMeta{Name: "test-instance", Namespace: "test-namespace"},
 					},
 				}
 				convey.So(pred.Delete(deleteEvent), convey.ShouldBeTrue)
+				convey.So(cleanedInstanceSet, convey.ShouldResemble,
+					types.NamespacedName{Namespace: "test-namespace", Name: "test-instance"})
 			})
 		})
 	})
