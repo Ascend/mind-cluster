@@ -97,7 +97,7 @@ func (r *ASJobReconciler) newPodInfo(job *mindxdlv1.AscendJob, rtype commonv1.Re
 	frame string, jobStatus *commonv1.JobStatus) (*podInfo, error) {
 	svcIp, svcPort, err := r.getMngSvcIpAndPort(job, frame, rtype)
 	if err != nil {
-		commonutil.UpdateJobConditions(jobStatus, commonv1.JobCreated, syncServiceFailedReason, err.Error())
+		updateJobCondition(jobStatus, commonv1.JobCreated, syncServiceFailedReason, err.Error())
 		return nil, err
 	}
 
@@ -147,7 +147,7 @@ func (r *ASJobReconciler) reconcilePods(pi *podInfo, pods []*corev1.Pod, jobStat
 		}
 	}
 	if err := r.createPods(podToCreate, replicas); err != nil {
-		commonutil.UpdateJobConditions(jobStatus, commonv1.JobCreated, podCreateFailedReason, err.Error())
+		updateJobCondition(jobStatus, commonv1.JobCreated, podCreateFailedReason, err.Error())
 		return err
 	}
 

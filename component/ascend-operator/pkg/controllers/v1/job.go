@@ -193,12 +193,7 @@ func (r *ASJobReconciler) updateSpecStatus(ascendJob *mindxdlv1.AscendJob,
 
 		r.recorder.Event(ascendJob, corev1.EventTypeNormal, ci.reason, ci.message)
 		hwlog.RunLog.Infof("Append Job<%s/%s> condition: %#v", ascendJob.Namespace, ascendJob.Name, ci)
-		err := util.UpdateJobConditions(jobStatus, ci.condType, ci.reason, ci.message)
-		if err != nil {
-			hwlog.RunLog.Errorf("Append Job<%s-%s> condition err: %v",
-				ascendJob.Namespace, ascendJob.Name, err)
-			return err
-		}
+		updateJobCondition(jobStatus, ci.condType, ci.reason, ci.message)
 		return nil
 	}
 
@@ -316,7 +311,7 @@ func (r *ASJobReconciler) isPodGroupSynced(ji *jobInfo) bool {
 	pg, err := r.SyncPodGroup(ji.mtObj, r.newPodGroupSpec(ji))
 	if err != nil {
 		hwlog.RunLog.Warnf("Sync PodGroup %v: %v", ji.jobKey, err)
-		util.UpdateJobConditions(ji.status, commonv1.JobCreated, syncPodGroupFailedReason, err.Error())
+		updateJobCondition(ji.status, commonv1.JobCreated, syncPodGroupFailedReason, err.Error())
 		return false
 	}
 
@@ -324,11 +319,11 @@ func (r *ASJobReconciler) isPodGroupSynced(ji *jobInfo) bool {
 	if pg.Status.Phase == "" || pg.Status.Phase == v1beta1.PodGroupPending {
 		hwlog.RunLog.Warnf("PodGroup %v unschedulable", ji.jobKey)
 		if pg.Status.Phase == "" {
-			util.UpdateJobConditions(ji.status, commonv1.JobCreated, podGroupNotInitializedReason,
+			updateJobCondition(ji.status, commonv1.JobCreated, podGroupNotInitializedReason,
 				"volcano-scheduler is maybe not running, "+
 					"execute command to check the status: kubectl get pod -n volcano-system -l app=volcano-scheduler")
 		} else {
-			util.UpdateJobConditions(ji.status, commonv1.JobCreated, podGroupPendingReason,
+			updateJobCondition(ji.status, commonv1.JobCreated, podGroupPendingReason,
 				"the cluster resource is not enough")
 		}
 		return false
