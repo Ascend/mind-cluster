@@ -88,20 +88,27 @@ func (r *Rescheduler) SetupWithManager(ctx context.Context, mgr ctrl.Manager) er
 	return nil
 }
 
-func (r *Rescheduler) CleanupWithInstanceSetDeletion(instanceSetName string) {
+func (r *Rescheduler) CleanupWithInstanceSetDeletion(instanceSet types.NamespacedName) {
 	r.Lock()
 	defer r.Unlock()
-	hwlog.RunLog.Infof("Performing cleanup fault retry times map with instanceSet deletion")
-	for currentFaultWorkLoad, _ := range r.faultRetryTimesMap {
-		if currentFaultWorkLoad.instanceSetName == instanceSetName {
+	hwlog.RunLog.Infof("Performing cleanup fault records with instanceSet %s deletion", instanceSet)
+	for currentFaultWorkLoad := range r.faultRetryTimesMap {
+		if r.isInstanceSetFaultRecord(currentFaultWorkLoad, instanceSet) {
 			delete(r.faultRetryTimesMap, currentFaultWorkLoad)
 		}
 	}
-	for currentFaultWorkLoad, _ := range r.faultWorkLoadMap {
-		if currentFaultWorkLoad.instanceSetName == instanceSetName {
+	for currentFaultWorkLoad := range r.faultWorkLoadMap {
+		if r.isInstanceSetFaultRecord(currentFaultWorkLoad, instanceSet) {
 			delete(r.faultWorkLoadMap, currentFaultWorkLoad)
 		}
 	}
+}
+
+// isInstanceSetFaultRecord reports whether the fault record belongs to the given
+// InstanceSet. The workload namespace identifies the InstanceSet namespace,
+// because a record carries no separate InstanceSet namespace field.
+func (r *Rescheduler) isInstanceSetFaultRecord(record faultWorkLoad, instanceSet types.NamespacedName) bool {
+	return record.Namespace == instanceSet.Namespace && record.instanceSetName == instanceSet.Name
 }
 
 func (r *Rescheduler) handlePodUpdate(oldObj, newObj interface{}) {
