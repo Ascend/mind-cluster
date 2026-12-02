@@ -24175,9 +24175,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180200", "Asserted"]
+                "in": ["Asserted", "0x8F180200"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180201": {
             "attribute": {
@@ -24199,9 +24199,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180201", "Asserted"]
+                "in": ["Asserted", "0x8F180201"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180202": {
             "attribute": {
@@ -24223,9 +24223,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180202", "Asserted"]
+                "in": ["Asserted", "0x8F180202"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180203": {
             "attribute": {
@@ -24247,9 +24247,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180203", "Asserted"]
+                "in": ["Asserted", "0x8F180203"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180204": {
             "attribute": {
@@ -24271,9 +24271,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180204", "Asserted"]
+                "in": ["Asserted", "0x8F180204"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180205": {
             "attribute": {
@@ -24295,9 +24295,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180205", "Asserted"]
+                "in": ["Asserted", "0x8F180205"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180206": {
             "attribute": {
@@ -24319,9 +24319,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180206", "Asserted"]
+                "in": ["Asserted", "0x8F180206"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180207": {
             "attribute": {
@@ -24343,9 +24343,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180207", "Asserted"]
+                "in": ["Asserted", "0x8F180207"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180208": {
             "attribute": {
@@ -24367,9 +24367,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180208", "Asserted"]
+                "in": ["Asserted", "0x8F180208"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180209": {
             "attribute": {
@@ -24391,9 +24391,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180209", "Asserted"]
+                "in": ["Asserted", "0x8F180209"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18020A": {
             "attribute": {
@@ -24415,9 +24415,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18020A", "Asserted"]
+                "in": ["Asserted", "0x8F18020A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18020B": {
             "attribute": {
@@ -24439,9 +24439,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18020B", "Asserted"]
+                "in": ["Asserted", "0x8F18020B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18020C": {
             "attribute": {
@@ -24463,9 +24463,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18020C", "Asserted"]
+                "in": ["Asserted", "0x8F18020C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18020D": {
             "attribute": {
@@ -24487,9 +24487,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18020D", "Asserted"]
+                "in": ["Asserted", "0x8F18020D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18020E": {
             "attribute": {
@@ -24511,9 +24511,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18020E", "Asserted"]
+                "in": ["Asserted", "0x8F18020E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18020F": {
             "attribute": {
@@ -24535,9 +24535,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18020F", "Asserted"]
+                "in": ["Asserted", "0x8F18020F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180210": {
             "attribute": {
@@ -24559,9 +24559,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180210", "Asserted"]
+                "in": ["Asserted", "0x8F180210"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180211": {
             "attribute": {
@@ -24583,9 +24583,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180211", "Asserted"]
+                "in": ["Asserted", "0x8F180211"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180212": {
             "attribute": {
@@ -24607,7 +24607,7 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180212", "Asserted"]
+                "in": ["Asserted", "0x8F180212"]
             }
         },
         "0x8F180215": {
@@ -24630,9 +24630,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180215", "Asserted"]
+                "in": ["Asserted", "0x8F180215"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180216": {
             "attribute": {
@@ -24654,9 +24654,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180216", "Asserted"]
+                "in": ["Asserted", "0x8F180216"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180220": {
             "attribute": {
@@ -24678,9 +24678,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180220", "Asserted"]
+                "in": ["Asserted", "0x8F180220"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180221": {
             "attribute": {
@@ -24702,9 +24702,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180221", "Asserted"]
+                "in": ["Asserted", "0x8F180221"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180222": {
             "attribute": {
@@ -24726,9 +24726,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180222", "Asserted"]
+                "in": ["Asserted", "0x8F180222"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180223": {
             "attribute": {
@@ -24750,9 +24750,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180223", "Asserted"]
+                "in": ["Asserted", "0x8F180223"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180224": {
             "attribute": {
@@ -24774,9 +24774,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180224", "Asserted"]
+                "in": ["Asserted", "0x8F180224"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180225": {
             "attribute": {
@@ -24798,9 +24798,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180225", "Asserted"]
+                "in": ["Asserted", "0x8F180225"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180226": {
             "attribute": {
@@ -24822,9 +24822,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180226", "Asserted"]
+                "in": ["Asserted", "0x8F180226"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180227": {
             "attribute": {
@@ -24846,9 +24846,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180227", "Asserted"]
+                "in": ["Asserted", "0x8F180227"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180228": {
             "attribute": {
@@ -24870,9 +24870,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180228", "Asserted"]
+                "in": ["Asserted", "0x8F180228"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180229": {
             "attribute": {
@@ -24894,9 +24894,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180229", "Asserted"]
+                "in": ["Asserted", "0x8F180229"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18022A": {
             "attribute": {
@@ -24918,9 +24918,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18022A", "Asserted"]
+                "in": ["Asserted", "0x8F18022A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18022B": {
             "attribute": {
@@ -24942,9 +24942,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18022B", "Asserted"]
+                "in": ["Asserted", "0x8F18022B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18022C": {
             "attribute": {
@@ -24966,9 +24966,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18022C", "Asserted"]
+                "in": ["Asserted", "0x8F18022C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18022D": {
             "attribute": {
@@ -24990,9 +24990,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18022D", "Asserted"]
+                "in": ["Asserted", "0x8F18022D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18022E": {
             "attribute": {
@@ -25014,9 +25014,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18022E", "Asserted"]
+                "in": ["Asserted", "0x8F18022E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18022F": {
             "attribute": {
@@ -25038,9 +25038,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18022F", "Asserted"]
+                "in": ["Asserted", "0x8F18022F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180230": {
             "attribute": {
@@ -25062,9 +25062,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180230", "Asserted"]
+                "in": ["Asserted", "0x8F180230"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180231": {
             "attribute": {
@@ -25086,9 +25086,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180231", "Asserted"]
+                "in": ["Asserted", "0x8F180231"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180232": {
             "attribute": {
@@ -25110,9 +25110,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180232", "Asserted"]
+                "in": ["Asserted", "0x8F180232"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180233": {
             "attribute": {
@@ -25134,9 +25134,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180233", "Asserted"]
+                "in": ["Asserted", "0x8F180233"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180234": {
             "attribute": {
@@ -25158,9 +25158,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180234", "Asserted"]
+                "in": ["Asserted", "0x8F180234"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180235": {
             "attribute": {
@@ -25182,9 +25182,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180235", "Asserted"]
+                "in": ["Asserted", "0x8F180235"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180236": {
             "attribute": {
@@ -25206,9 +25206,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180236", "Asserted"]
+                "in": ["Asserted", "0x8F180236"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180242": {
             "attribute": {
@@ -25230,9 +25230,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180242", "Asserted"]
+                "in": ["Asserted", "0x8F180242"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180243": {
             "attribute": {
@@ -25254,9 +25254,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180243", "Asserted"]
+                "in": ["Asserted", "0x8F180243"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180244": {
             "attribute": {
@@ -25278,9 +25278,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180244", "Asserted"]
+                "in": ["Asserted", "0x8F180244"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180245": {
             "attribute": {
@@ -25302,9 +25302,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180245", "Asserted"]
+                "in": ["Asserted", "0x8F180245"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180246": {
             "attribute": {
@@ -25326,9 +25326,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180246", "Asserted"]
+                "in": ["Asserted", "0x8F180246"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180247": {
             "attribute": {
@@ -25350,9 +25350,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180247", "Asserted"]
+                "in": ["Asserted", "0x8F180247"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180248": {
             "attribute": {
@@ -25374,9 +25374,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180248", "Asserted"]
+                "in": ["Asserted", "0x8F180248"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180249": {
             "attribute": {
@@ -25398,9 +25398,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180249", "Asserted"]
+                "in": ["Asserted", "0x8F180249"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18024A": {
             "attribute": {
@@ -25422,9 +25422,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18024A", "Asserted"]
+                "in": ["Asserted", "0x8F18024A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18024B": {
             "attribute": {
@@ -25446,9 +25446,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18024B", "Asserted"]
+                "in": ["Asserted", "0x8F18024B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18024C": {
             "attribute": {
@@ -25470,9 +25470,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18024C", "Asserted"]
+                "in": ["Asserted", "0x8F18024C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18024D": {
             "attribute": {
@@ -25494,9 +25494,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18024D", "Asserted"]
+                "in": ["Asserted", "0x8F18024D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18024E": {
             "attribute": {
@@ -25518,9 +25518,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18024E", "Asserted"]
+                "in": ["Asserted", "0x8F18024E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18024F": {
             "attribute": {
@@ -25542,9 +25542,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18024F", "Asserted"]
+                "in": ["Asserted", "0x8F18024F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180251": {
             "attribute": {
@@ -25566,9 +25566,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180251", "Asserted"]
+                "in": ["Asserted", "0x8F180251"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180252": {
             "attribute": {
@@ -25590,9 +25590,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180252", "Asserted"]
+                "in": ["Asserted", "0x8F180252"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180253": {
             "attribute": {
@@ -25614,9 +25614,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180253", "Asserted"]
+                "in": ["Asserted", "0x8F180253"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180254": {
             "attribute": {
@@ -25638,9 +25638,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180254", "Asserted"]
+                "in": ["Asserted", "0x8F180254"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180255": {
             "attribute": {
@@ -25662,9 +25662,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180255", "Asserted"]
+                "in": ["Asserted", "0x8F180255"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180256": {
             "attribute": {
@@ -25686,9 +25686,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180256", "Asserted"]
+                "in": ["Asserted", "0x8F180256"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180257": {
             "attribute": {
@@ -25710,9 +25710,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180257", "Asserted"]
+                "in": ["Asserted", "0x8F180257"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180258": {
             "attribute": {
@@ -25734,9 +25734,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180258", "Asserted"]
+                "in": ["Asserted", "0x8F180258"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180259": {
             "attribute": {
@@ -25758,9 +25758,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180259", "Asserted"]
+                "in": ["Asserted", "0x8F180259"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18025A": {
             "attribute": {
@@ -25782,9 +25782,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18025A", "Asserted"]
+                "in": ["Asserted", "0x8F18025A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18025B": {
             "attribute": {
@@ -25806,9 +25806,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18025B", "Asserted"]
+                "in": ["Asserted", "0x8F18025B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18025C": {
             "attribute": {
@@ -25830,9 +25830,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18025C", "Asserted"]
+                "in": ["Asserted", "0x8F18025C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18025D": {
             "attribute": {
@@ -25854,9 +25854,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18025D", "Asserted"]
+                "in": ["Asserted", "0x8F18025D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18025E": {
             "attribute": {
@@ -25878,9 +25878,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18025E", "Asserted"]
+                "in": ["Asserted", "0x8F18025E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18025F": {
             "attribute": {
@@ -25902,9 +25902,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18025F", "Asserted"]
+                "in": ["Asserted", "0x8F18025F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18026A": {
             "attribute": {
@@ -25926,9 +25926,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18026A", "Asserted"]
+                "in": ["Asserted", "0x8F18026A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18026B": {
             "attribute": {
@@ -25950,9 +25950,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18026B", "Asserted"]
+                "in": ["Asserted", "0x8F18026B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18026C": {
             "attribute": {
@@ -25974,9 +25974,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18026C", "Asserted"]
+                "in": ["Asserted", "0x8F18026C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180400": {
             "attribute": {
@@ -25998,9 +25998,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180400", "Asserted"]
+                "in": ["Asserted", "0x8F180400"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180401": {
             "attribute": {
@@ -26022,9 +26022,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180401", "Asserted"]
+                "in": ["Asserted", "0x8F180401"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180402": {
             "attribute": {
@@ -26046,9 +26046,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180402", "Asserted"]
+                "in": ["Asserted", "0x8F180402"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180403": {
             "attribute": {
@@ -26070,9 +26070,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180403", "Asserted"]
+                "in": ["Asserted", "0x8F180403"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180404": {
             "attribute": {
@@ -26094,9 +26094,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180404", "Asserted"]
+                "in": ["Asserted", "0x8F180404"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180405": {
             "attribute": {
@@ -26118,9 +26118,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180405", "Asserted"]
+                "in": ["Asserted", "0x8F180405"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180406": {
             "attribute": {
@@ -26142,9 +26142,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180406", "Asserted"]
+                "in": ["Asserted", "0x8F180406"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180407": {
             "attribute": {
@@ -26166,9 +26166,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180407", "Asserted"]
+                "in": ["Asserted", "0x8F180407"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180408": {
             "attribute": {
@@ -26190,9 +26190,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180408", "Asserted"]
+                "in": ["Asserted", "0x8F180408"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180409": {
             "attribute": {
@@ -26214,9 +26214,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180409", "Asserted"]
+                "in": ["Asserted", "0x8F180409"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18040A": {
             "attribute": {
@@ -26238,9 +26238,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18040A", "Asserted"]
+                "in": ["Asserted", "0x8F18040A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18040B": {
             "attribute": {
@@ -26262,9 +26262,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18040B", "Asserted"]
+                "in": ["Asserted", "0x8F18040B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18040C": {
             "attribute": {
@@ -26286,9 +26286,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18040C", "Asserted"]
+                "in": ["Asserted", "0x8F18040C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18040D": {
             "attribute": {
@@ -26310,9 +26310,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18040D", "Asserted"]
+                "in": ["Asserted", "0x8F18040D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18040E": {
             "attribute": {
@@ -26334,9 +26334,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18040E", "Asserted"]
+                "in": ["Asserted", "0x8F18040E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18040F": {
             "attribute": {
@@ -26358,9 +26358,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18040F", "Asserted"]
+                "in": ["Asserted", "0x8F18040F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180410": {
             "attribute": {
@@ -26382,9 +26382,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180410", "Asserted"]
+                "in": ["Asserted", "0x8F180410"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180411": {
             "attribute": {
@@ -26406,9 +26406,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180411", "Asserted"]
+                "in": ["Asserted", "0x8F180411"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180412": {
             "attribute": {
@@ -26430,9 +26430,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180412", "Asserted"]
+                "in": ["Asserted", "0x8F180412"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180413": {
             "attribute": {
@@ -26454,9 +26454,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180413", "Asserted"]
+                "in": ["Asserted", "0x8F180413"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180414": {
             "attribute": {
@@ -26478,9 +26478,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180414", "Asserted"]
+                "in": ["Asserted", "0x8F180414"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180415": {
             "attribute": {
@@ -26502,9 +26502,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180415", "Asserted"]
+                "in": ["Asserted", "0x8F180415"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180416": {
             "attribute": {
@@ -26526,9 +26526,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180416", "Asserted"]
+                "in": ["Asserted", "0x8F180416"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180417": {
             "attribute": {
@@ -26550,9 +26550,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180417", "Asserted"]
+                "in": ["Asserted", "0x8F180417"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180418": {
             "attribute": {
@@ -26574,9 +26574,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180418", "Asserted"]
+                "in": ["Asserted", "0x8F180418"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180419": {
             "attribute": {
@@ -26598,9 +26598,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180419", "Asserted"]
+                "in": ["Asserted", "0x8F180419"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18041A": {
             "attribute": {
@@ -26622,9 +26622,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18041A", "Asserted"]
+                "in": ["Asserted", "0x8F18041A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18041B": {
             "attribute": {
@@ -26646,9 +26646,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18041B", "Asserted"]
+                "in": ["Asserted", "0x8F18041B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18041C": {
             "attribute": {
@@ -26670,9 +26670,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18041C", "Asserted"]
+                "in": ["Asserted", "0x8F18041C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180420": {
             "attribute": {
@@ -26694,9 +26694,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180420", "Asserted"]
+                "in": ["Asserted", "0x8F180420"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180421": {
             "attribute": {
@@ -26718,9 +26718,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180421", "Asserted"]
+                "in": ["Asserted", "0x8F180421"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180422": {
             "attribute": {
@@ -26742,9 +26742,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180422", "Asserted"]
+                "in": ["Asserted", "0x8F180422"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180423": {
             "attribute": {
@@ -26766,9 +26766,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180423", "Asserted"]
+                "in": ["Asserted", "0x8F180423"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180424": {
             "attribute": {
@@ -26790,9 +26790,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180424", "Asserted"]
+                "in": ["Asserted", "0x8F180424"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180425": {
             "attribute": {
@@ -26814,9 +26814,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180425", "Asserted"]
+                "in": ["Asserted", "0x8F180425"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180426": {
             "attribute": {
@@ -26838,9 +26838,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180426", "Asserted"]
+                "in": ["Asserted", "0x8F180426"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180427": {
             "attribute": {
@@ -26862,9 +26862,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180427", "Asserted"]
+                "in": ["Asserted", "0x8F180427"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180428": {
             "attribute": {
@@ -26886,9 +26886,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180428", "Asserted"]
+                "in": ["Asserted", "0x8F180428"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180429": {
             "attribute": {
@@ -26910,9 +26910,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180429", "Asserted"]
+                "in": ["Asserted", "0x8F180429"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18042A": {
             "attribute": {
@@ -26934,9 +26934,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18042A", "Asserted"]
+                "in": ["Asserted", "0x8F18042A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18042B": {
             "attribute": {
@@ -26958,9 +26958,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18042B", "Asserted"]
+                "in": ["Asserted", "0x8F18042B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18042C": {
             "attribute": {
@@ -26982,9 +26982,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18042C", "Asserted"]
+                "in": ["Asserted", "0x8F18042C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18042D": {
             "attribute": {
@@ -27006,9 +27006,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18042D", "Asserted"]
+                "in": ["Asserted", "0x8F18042D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18042E": {
             "attribute": {
@@ -27030,9 +27030,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18042E", "Asserted"]
+                "in": ["Asserted", "0x8F18042E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18042F": {
             "attribute": {
@@ -27054,9 +27054,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18042F", "Asserted"]
+                "in": ["Asserted", "0x8F18042F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180430": {
             "attribute": {
@@ -27078,9 +27078,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180430", "Asserted"]
+                "in": ["Asserted", "0x8F180430"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180431": {
             "attribute": {
@@ -27102,9 +27102,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180431", "Asserted"]
+                "in": ["Asserted", "0x8F180431"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180432": {
             "attribute": {
@@ -27126,9 +27126,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180432", "Asserted"]
+                "in": ["Asserted", "0x8F180432"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180433": {
             "attribute": {
@@ -27150,9 +27150,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180433", "Asserted"]
+                "in": ["Asserted", "0x8F180433"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180434": {
             "attribute": {
@@ -27174,9 +27174,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180434", "Asserted"]
+                "in": ["Asserted", "0x8F180434"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180435": {
             "attribute": {
@@ -27198,9 +27198,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180435", "Asserted"]
+                "in": ["Asserted", "0x8F180435"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180436": {
             "attribute": {
@@ -27222,9 +27222,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180436", "Asserted"]
+                "in": ["Asserted", "0x8F180436"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180437": {
             "attribute": {
@@ -27246,9 +27246,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180437", "Asserted"]
+                "in": ["Asserted", "0x8F180437"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180438": {
             "attribute": {
@@ -27270,9 +27270,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180438", "Asserted"]
+                "in": ["Asserted", "0x8F180438"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180439": {
             "attribute": {
@@ -27294,9 +27294,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180439", "Asserted"]
+                "in": ["Asserted", "0x8F180439"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18043A": {
             "attribute": {
@@ -27318,9 +27318,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18043A", "Asserted"]
+                "in": ["Asserted", "0x8F18043A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18043B": {
             "attribute": {
@@ -27342,9 +27342,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18043B", "Asserted"]
+                "in": ["Asserted", "0x8F18043B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18043C": {
             "attribute": {
@@ -27366,9 +27366,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18043C", "Asserted"]
+                "in": ["Asserted", "0x8F18043C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180440": {
             "attribute": {
@@ -27390,9 +27390,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180440", "Asserted"]
+                "in": ["Asserted", "0x8F180440"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180441": {
             "attribute": {
@@ -27414,9 +27414,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180441", "Asserted"]
+                "in": ["Asserted", "0x8F180441"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180442": {
             "attribute": {
@@ -27438,9 +27438,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180442", "Asserted"]
+                "in": ["Asserted", "0x8F180442"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180443": {
             "attribute": {
@@ -27462,9 +27462,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180443", "Asserted"]
+                "in": ["Asserted", "0x8F180443"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180444": {
             "attribute": {
@@ -27486,9 +27486,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180444", "Asserted"]
+                "in": ["Asserted", "0x8F180444"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180445": {
             "attribute": {
@@ -27510,9 +27510,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180445", "Asserted"]
+                "in": ["Asserted", "0x8F180445"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180446": {
             "attribute": {
@@ -27534,9 +27534,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180446", "Asserted"]
+                "in": ["Asserted", "0x8F180446"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180447": {
             "attribute": {
@@ -27558,9 +27558,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180447", "Asserted"]
+                "in": ["Asserted", "0x8F180447"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180448": {
             "attribute": {
@@ -27582,9 +27582,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180448", "Asserted"]
+                "in": ["Asserted", "0x8F180448"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180449": {
             "attribute": {
@@ -27606,9 +27606,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180449", "Asserted"]
+                "in": ["Asserted", "0x8F180449"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18044A": {
             "attribute": {
@@ -27630,9 +27630,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18044A", "Asserted"]
+                "in": ["Asserted", "0x8F18044A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18044B": {
             "attribute": {
@@ -27654,9 +27654,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18044B", "Asserted"]
+                "in": ["Asserted", "0x8F18044B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18044C": {
             "attribute": {
@@ -27678,9 +27678,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18044C", "Asserted"]
+                "in": ["Asserted", "0x8F18044C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18044D": {
             "attribute": {
@@ -27702,9 +27702,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18044D", "Asserted"]
+                "in": ["Asserted", "0x8F18044D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18044E": {
             "attribute": {
@@ -27726,9 +27726,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18044E", "Asserted"]
+                "in": ["Asserted", "0x8F18044E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18044F": {
             "attribute": {
@@ -27750,9 +27750,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18044F", "Asserted"]
+                "in": ["Asserted", "0x8F18044F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180450": {
             "attribute": {
@@ -27774,9 +27774,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180450", "Asserted"]
+                "in": ["Asserted", "0x8F180450"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180451": {
             "attribute": {
@@ -27798,9 +27798,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180451", "Asserted"]
+                "in": ["Asserted", "0x8F180451"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180452": {
             "attribute": {
@@ -27822,9 +27822,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180452", "Asserted"]
+                "in": ["Asserted", "0x8F180452"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180453": {
             "attribute": {
@@ -27846,9 +27846,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180453", "Asserted"]
+                "in": ["Asserted", "0x8F180453"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180454": {
             "attribute": {
@@ -27870,9 +27870,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180454", "Asserted"]
+                "in": ["Asserted", "0x8F180454"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180455": {
             "attribute": {
@@ -27894,9 +27894,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180455", "Asserted"]
+                "in": ["Asserted", "0x8F180455"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180456": {
             "attribute": {
@@ -27918,9 +27918,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180456", "Asserted"]
+                "in": ["Asserted", "0x8F180456"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180457": {
             "attribute": {
@@ -27942,9 +27942,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180457", "Asserted"]
+                "in": ["Asserted", "0x8F180457"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180458": {
             "attribute": {
@@ -27966,9 +27966,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180458", "Asserted"]
+                "in": ["Asserted", "0x8F180458"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180459": {
             "attribute": {
@@ -27990,9 +27990,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180459", "Asserted"]
+                "in": ["Asserted", "0x8F180459"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18045A": {
             "attribute": {
@@ -28014,9 +28014,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18045A", "Asserted"]
+                "in": ["Asserted", "0x8F18045A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18045B": {
             "attribute": {
@@ -28038,9 +28038,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18045B", "Asserted"]
+                "in": ["Asserted", "0x8F18045B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18045C": {
             "attribute": {
@@ -28062,9 +28062,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18045C", "Asserted"]
+                "in": ["Asserted", "0x8F18045C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180460": {
             "attribute": {
@@ -28086,9 +28086,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180460", "Asserted"]
+                "in": ["Asserted", "0x8F180460"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180461": {
             "attribute": {
@@ -28110,9 +28110,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180461", "Asserted"]
+                "in": ["Asserted", "0x8F180461"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180462": {
             "attribute": {
@@ -28134,9 +28134,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180462", "Asserted"]
+                "in": ["Asserted", "0x8F180462"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180463": {
             "attribute": {
@@ -28158,9 +28158,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180463", "Asserted"]
+                "in": ["Asserted", "0x8F180463"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180464": {
             "attribute": {
@@ -28182,9 +28182,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180464", "Asserted"]
+                "in": ["Asserted", "0x8F180464"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180465": {
             "attribute": {
@@ -28206,9 +28206,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180465", "Asserted"]
+                "in": ["Asserted", "0x8F180465"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180466": {
             "attribute": {
@@ -28230,9 +28230,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180466", "Asserted"]
+                "in": ["Asserted", "0x8F180466"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180467": {
             "attribute": {
@@ -28254,9 +28254,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180467", "Asserted"]
+                "in": ["Asserted", "0x8F180467"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180468": {
             "attribute": {
@@ -28278,9 +28278,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180468", "Asserted"]
+                "in": ["Asserted", "0x8F180468"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180469": {
             "attribute": {
@@ -28302,9 +28302,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180469", "Asserted"]
+                "in": ["Asserted", "0x8F180469"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18046A": {
             "attribute": {
@@ -28326,9 +28326,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18046A", "Asserted"]
+                "in": ["Asserted", "0x8F18046A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18046B": {
             "attribute": {
@@ -28350,9 +28350,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18046B", "Asserted"]
+                "in": ["Asserted", "0x8F18046B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18046C": {
             "attribute": {
@@ -28374,9 +28374,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18046C", "Asserted"]
+                "in": ["Asserted", "0x8F18046C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18046D": {
             "attribute": {
@@ -28398,9 +28398,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18046D", "Asserted"]
+                "in": ["Asserted", "0x8F18046D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18046E": {
             "attribute": {
@@ -28422,9 +28422,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18046E", "Asserted"]
+                "in": ["Asserted", "0x8F18046E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18046F": {
             "attribute": {
@@ -28446,9 +28446,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18046F", "Asserted"]
+                "in": ["Asserted", "0x8F18046F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180470": {
             "attribute": {
@@ -28470,9 +28470,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180470", "Asserted"]
+                "in": ["Asserted", "0x8F180470"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180471": {
             "attribute": {
@@ -28494,9 +28494,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180471", "Asserted"]
+                "in": ["Asserted", "0x8F180471"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180472": {
             "attribute": {
@@ -28518,9 +28518,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180472", "Asserted"]
+                "in": ["Asserted", "0x8F180472"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180473": {
             "attribute": {
@@ -28542,9 +28542,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180473", "Asserted"]
+                "in": ["Asserted", "0x8F180473"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180474": {
             "attribute": {
@@ -28566,9 +28566,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180474", "Asserted"]
+                "in": ["Asserted", "0x8F180474"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180475": {
             "attribute": {
@@ -28590,9 +28590,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180475", "Asserted"]
+                "in": ["Asserted", "0x8F180475"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180476": {
             "attribute": {
@@ -28614,9 +28614,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180476", "Asserted"]
+                "in": ["Asserted", "0x8F180476"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180477": {
             "attribute": {
@@ -28638,9 +28638,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180477", "Asserted"]
+                "in": ["Asserted", "0x8F180477"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180478": {
             "attribute": {
@@ -28662,9 +28662,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180478", "Asserted"]
+                "in": ["Asserted", "0x8F180478"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180479": {
             "attribute": {
@@ -28686,9 +28686,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180479", "Asserted"]
+                "in": ["Asserted", "0x8F180479"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18047A": {
             "attribute": {
@@ -28710,9 +28710,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18047A", "Asserted"]
+                "in": ["Asserted", "0x8F18047A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18047B": {
             "attribute": {
@@ -28734,9 +28734,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18047B", "Asserted"]
+                "in": ["Asserted", "0x8F18047B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18047C": {
             "attribute": {
@@ -28758,9 +28758,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18047C", "Asserted"]
+                "in": ["Asserted", "0x8F18047C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180669": {
             "attribute": {
@@ -28782,9 +28782,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180669", "Asserted"]
+                "in": ["Asserted", "0x8F180669"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18066A": {
             "attribute": {
@@ -28806,9 +28806,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18066A", "Asserted"]
+                "in": ["Asserted", "0x8F18066A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181020": {
             "attribute": {
@@ -28830,9 +28830,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181020", "Asserted"]
+                "in": ["Asserted", "0x8F181020"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181022": {
             "attribute": {
@@ -28854,9 +28854,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181022", "Asserted"]
+                "in": ["Asserted", "0x8F181022"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181210": {
             "attribute": {
@@ -28878,9 +28878,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181210", "Asserted"]
+                "in": ["Asserted", "0x8F181210"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181211": {
             "attribute": {
@@ -28902,9 +28902,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181211", "Asserted"]
+                "in": ["Asserted", "0x8F181211"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181212": {
             "attribute": {
@@ -28926,9 +28926,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181212", "Asserted"]
+                "in": ["Asserted", "0x8F181212"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181213": {
             "attribute": {
@@ -28950,9 +28950,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181213", "Asserted"]
+                "in": ["Asserted", "0x8F181213"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181214": {
             "attribute": {
@@ -28974,9 +28974,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181214", "Asserted"]
+                "in": ["Asserted", "0x8F181214"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181215": {
             "attribute": {
@@ -28998,9 +28998,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181215", "Asserted"]
+                "in": ["Asserted", "0x8F181215"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181216": {
             "attribute": {
@@ -29022,9 +29022,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181216", "Asserted"]
+                "in": ["Asserted", "0x8F181216"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181217": {
             "attribute": {
@@ -29046,9 +29046,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181217", "Asserted"]
+                "in": ["Asserted", "0x8F181217"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181218": {
             "attribute": {
@@ -29070,9 +29070,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181218", "Asserted"]
+                "in": ["Asserted", "0x8F181218"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F181219": {
             "attribute": {
@@ -29094,9 +29094,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F181219", "Asserted"]
+                "in": ["Asserted", "0x8F181219"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18121A": {
             "attribute": {
@@ -29118,9 +29118,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18121A", "Asserted"]
+                "in": ["Asserted", "0x8F18121A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C10": {
             "attribute": {
@@ -29142,9 +29142,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C10", "Asserted"]
+                "in": ["Asserted", "0x8F184C10"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C11": {
             "attribute": {
@@ -29166,9 +29166,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C11", "Asserted"]
+                "in": ["Asserted", "0x8F184C11"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C12": {
             "attribute": {
@@ -29190,9 +29190,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C12", "Asserted"]
+                "in": ["Asserted", "0x8F184C12"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C13": {
             "attribute": {
@@ -29214,9 +29214,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C13", "Asserted"]
+                "in": ["Asserted", "0x8F184C13"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C14": {
             "attribute": {
@@ -29238,9 +29238,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C14", "Asserted"]
+                "in": ["Asserted", "0x8F184C14"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C15": {
             "attribute": {
@@ -29262,9 +29262,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C15", "Asserted"]
+                "in": ["Asserted", "0x8F184C15"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C16": {
             "attribute": {
@@ -29286,9 +29286,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C16", "Asserted"]
+                "in": ["Asserted", "0x8F184C16"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C17": {
             "attribute": {
@@ -29310,9 +29310,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C17", "Asserted"]
+                "in": ["Asserted", "0x8F184C17"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C18": {
             "attribute": {
@@ -29334,9 +29334,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C18", "Asserted"]
+                "in": ["Asserted", "0x8F184C18"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C19": {
             "attribute": {
@@ -29358,9 +29358,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C19", "Asserted"]
+                "in": ["Asserted", "0x8F184C19"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C1A": {
             "attribute": {
@@ -29382,9 +29382,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C1A", "Asserted"]
+                "in": ["Asserted", "0x8F184C1A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C1B": {
             "attribute": {
@@ -29406,9 +29406,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C1B", "Asserted"]
+                "in": ["Asserted", "0x8F184C1B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C1C": {
             "attribute": {
@@ -29430,9 +29430,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C1C", "Asserted"]
+                "in": ["Asserted", "0x8F184C1C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C1E": {
             "attribute": {
@@ -29454,9 +29454,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C1E", "Asserted"]
+                "in": ["Asserted", "0x8F184C1E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C1F": {
             "attribute": {
@@ -29478,9 +29478,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C1F", "Asserted"]
+                "in": ["Asserted", "0x8F184C1F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C21": {
             "attribute": {
@@ -29502,9 +29502,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C21", "Asserted"]
+                "in": ["Asserted", "0x8F184C21"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C22": {
             "attribute": {
@@ -29526,9 +29526,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C22", "Asserted"]
+                "in": ["Asserted", "0x8F184C22"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C23": {
             "attribute": {
@@ -29550,9 +29550,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C23", "Asserted"]
+                "in": ["Asserted", "0x8F184C23"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C24": {
             "attribute": {
@@ -29574,9 +29574,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C24", "Asserted"]
+                "in": ["Asserted", "0x8F184C24"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C25": {
             "attribute": {
@@ -29598,9 +29598,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C25", "Asserted"]
+                "in": ["Asserted", "0x8F184C25"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C26": {
             "attribute": {
@@ -29622,9 +29622,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C26", "Asserted"]
+                "in": ["Asserted", "0x8F184C26"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C27": {
             "attribute": {
@@ -29646,9 +29646,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C27", "Asserted"]
+                "in": ["Asserted", "0x8F184C27"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C28": {
             "attribute": {
@@ -29670,9 +29670,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C28", "Asserted"]
+                "in": ["Asserted", "0x8F184C28"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C29": {
             "attribute": {
@@ -29694,9 +29694,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C29", "Asserted"]
+                "in": ["Asserted", "0x8F184C29"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F184C2A": {
             "attribute": {
@@ -29718,9 +29718,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F184C2A", "Asserted"]
+                "in": ["Asserted", "0x8F184C2A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A001": {
             "attribute": {
@@ -29742,9 +29742,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A001", "Asserted"]
+                "in": ["Asserted", "0x8F19A001"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A002": {
             "attribute": {
@@ -29766,9 +29766,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A002", "Asserted"]
+                "in": ["Asserted", "0x8F19A002"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A003": {
             "attribute": {
@@ -29790,9 +29790,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A003", "Asserted"]
+                "in": ["Asserted", "0x8F19A003"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A004": {
             "attribute": {
@@ -29814,9 +29814,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A004", "Asserted"]
+                "in": ["Asserted", "0x8F19A004"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A005": {
             "attribute": {
@@ -29838,9 +29838,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A005", "Asserted"]
+                "in": ["Asserted", "0x8F19A005"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A006": {
             "attribute": {
@@ -29862,9 +29862,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A006", "Asserted"]
+                "in": ["Asserted", "0x8F19A006"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A007": {
             "attribute": {
@@ -29886,9 +29886,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A007", "Asserted"]
+                "in": ["Asserted", "0x8F19A007"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A008": {
             "attribute": {
@@ -29910,9 +29910,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A008", "Asserted"]
+                "in": ["Asserted", "0x8F19A008"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A009": {
             "attribute": {
@@ -29934,9 +29934,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A009", "Asserted"]
+                "in": ["Asserted", "0x8F19A009"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A00A": {
             "attribute": {
@@ -29958,9 +29958,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A00A", "Asserted"]
+                "in": ["Asserted", "0x8F19A00A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A00B": {
             "attribute": {
@@ -29982,9 +29982,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A00B", "Asserted"]
+                "in": ["Asserted", "0x8F19A00B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A00C": {
             "attribute": {
@@ -30006,9 +30006,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A00C", "Asserted"]
+                "in": ["Asserted", "0x8F19A00C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A00D": {
             "attribute": {
@@ -30030,9 +30030,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A00D", "Asserted"]
+                "in": ["Asserted", "0x8F19A00D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A00E": {
             "attribute": {
@@ -30054,9 +30054,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A00E", "Asserted"]
+                "in": ["Asserted", "0x8F19A00E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A00F": {
             "attribute": {
@@ -30078,9 +30078,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A00F", "Asserted"]
+                "in": ["Asserted", "0x8F19A00F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A010": {
             "attribute": {
@@ -30102,9 +30102,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A010", "Asserted"]
+                "in": ["Asserted", "0x8F19A010"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A011": {
             "attribute": {
@@ -30126,9 +30126,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A011", "Asserted"]
+                "in": ["Asserted", "0x8F19A011"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A012": {
             "attribute": {
@@ -30150,9 +30150,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A012", "Asserted"]
+                "in": ["Asserted", "0x8F19A012"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A013": {
             "attribute": {
@@ -30174,9 +30174,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A013", "Asserted"]
+                "in": ["Asserted", "0x8F19A013"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A014": {
             "attribute": {
@@ -30198,9 +30198,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A014", "Asserted"]
+                "in": ["Asserted", "0x8F19A014"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A015": {
             "attribute": {
@@ -30222,9 +30222,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A015", "Asserted"]
+                "in": ["Asserted", "0x8F19A015"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A016": {
             "attribute": {
@@ -30246,9 +30246,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A016", "Asserted"]
+                "in": ["Asserted", "0x8F19A016"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A017": {
             "attribute": {
@@ -30270,9 +30270,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A017", "Asserted"]
+                "in": ["Asserted", "0x8F19A017"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A018": {
             "attribute": {
@@ -30294,9 +30294,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A018", "Asserted"]
+                "in": ["Asserted", "0x8F19A018"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A019": {
             "attribute": {
@@ -30318,9 +30318,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A019", "Asserted"]
+                "in": ["Asserted", "0x8F19A019"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A01A": {
             "attribute": {
@@ -30342,9 +30342,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A01A", "Asserted"]
+                "in": ["Asserted", "0x8F19A01A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A01B": {
             "attribute": {
@@ -30366,9 +30366,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A01B", "Asserted"]
+                "in": ["Asserted", "0x8F19A01B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A01C": {
             "attribute": {
@@ -30390,9 +30390,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A01C", "Asserted"]
+                "in": ["Asserted", "0x8F19A01C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A01D": {
             "attribute": {
@@ -30414,9 +30414,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A01D", "Asserted"]
+                "in": ["Asserted", "0x8F19A01D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A01E": {
             "attribute": {
@@ -30438,9 +30438,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A01E", "Asserted"]
+                "in": ["Asserted", "0x8F19A01E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A01F": {
             "attribute": {
@@ -30462,9 +30462,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A01F", "Asserted"]
+                "in": ["Asserted", "0x8F19A01F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A020": {
             "attribute": {
@@ -30486,9 +30486,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A020", "Asserted"]
+                "in": ["Asserted", "0x8F19A020"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A021": {
             "attribute": {
@@ -30510,9 +30510,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A021", "Asserted"]
+                "in": ["Asserted", "0x8F19A021"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A022": {
             "attribute": {
@@ -30534,9 +30534,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A022", "Asserted"]
+                "in": ["Asserted", "0x8F19A022"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A023": {
             "attribute": {
@@ -30558,9 +30558,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A023", "Asserted"]
+                "in": ["Asserted", "0x8F19A023"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A024": {
             "attribute": {
@@ -30582,9 +30582,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A024", "Asserted"]
+                "in": ["Asserted", "0x8F19A024"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A025": {
             "attribute": {
@@ -30606,9 +30606,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A025", "Asserted"]
+                "in": ["Asserted", "0x8F19A025"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A026": {
             "attribute": {
@@ -30630,9 +30630,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A026", "Asserted"]
+                "in": ["Asserted", "0x8F19A026"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A027": {
             "attribute": {
@@ -30654,9 +30654,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A027", "Asserted"]
+                "in": ["Asserted", "0x8F19A027"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A028": {
             "attribute": {
@@ -30678,9 +30678,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A028", "Asserted"]
+                "in": ["Asserted", "0x8F19A028"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A029": {
             "attribute": {
@@ -30702,9 +30702,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A029", "Asserted"]
+                "in": ["Asserted", "0x8F19A029"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A02A": {
             "attribute": {
@@ -30726,9 +30726,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A02A", "Asserted"]
+                "in": ["Asserted", "0x8F19A02A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A02B": {
             "attribute": {
@@ -30750,9 +30750,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A02B", "Asserted"]
+                "in": ["Asserted", "0x8F19A02B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A02C": {
             "attribute": {
@@ -30774,9 +30774,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A02C", "Asserted"]
+                "in": ["Asserted", "0x8F19A02C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A02D": {
             "attribute": {
@@ -30798,9 +30798,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A02D", "Asserted"]
+                "in": ["Asserted", "0x8F19A02D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A02E": {
             "attribute": {
@@ -30822,9 +30822,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A02E", "Asserted"]
+                "in": ["Asserted", "0x8F19A02E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A02F": {
             "attribute": {
@@ -30846,9 +30846,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A02F", "Asserted"]
+                "in": ["Asserted", "0x8F19A02F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A030": {
             "attribute": {
@@ -30870,9 +30870,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A030", "Asserted"]
+                "in": ["Asserted", "0x8F19A030"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A031": {
             "attribute": {
@@ -30894,9 +30894,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A031", "Asserted"]
+                "in": ["Asserted", "0x8F19A031"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A032": {
             "attribute": {
@@ -30918,9 +30918,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A032", "Asserted"]
+                "in": ["Asserted", "0x8F19A032"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A033": {
             "attribute": {
@@ -30942,9 +30942,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A033", "Asserted"]
+                "in": ["Asserted", "0x8F19A033"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A034": {
             "attribute": {
@@ -30966,9 +30966,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A034", "Asserted"]
+                "in": ["Asserted", "0x8F19A034"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A035": {
             "attribute": {
@@ -30990,9 +30990,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A035", "Asserted"]
+                "in": ["Asserted", "0x8F19A035"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A036": {
             "attribute": {
@@ -31014,9 +31014,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A036", "Asserted"]
+                "in": ["Asserted", "0x8F19A036"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A037": {
             "attribute": {
@@ -31038,9 +31038,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A037", "Asserted"]
+                "in": ["Asserted", "0x8F19A037"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A038": {
             "attribute": {
@@ -31062,9 +31062,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A038", "Asserted"]
+                "in": ["Asserted", "0x8F19A038"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A039": {
             "attribute": {
@@ -31086,9 +31086,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A039", "Asserted"]
+                "in": ["Asserted", "0x8F19A039"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A03A": {
             "attribute": {
@@ -31110,9 +31110,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A03A", "Asserted"]
+                "in": ["Asserted", "0x8F19A03A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A03B": {
             "attribute": {
@@ -31134,9 +31134,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A03B", "Asserted"]
+                "in": ["Asserted", "0x8F19A03B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A03C": {
             "attribute": {
@@ -31158,9 +31158,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A03C", "Asserted"]
+                "in": ["Asserted", "0x8F19A03C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A03D": {
             "attribute": {
@@ -31182,9 +31182,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A03D", "Asserted"]
+                "in": ["Asserted", "0x8F19A03D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A03E": {
             "attribute": {
@@ -31206,9 +31206,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A03E", "Asserted"]
+                "in": ["Asserted", "0x8F19A03E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A03F": {
             "attribute": {
@@ -31230,9 +31230,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A03F", "Asserted"]
+                "in": ["Asserted", "0x8F19A03F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A040": {
             "attribute": {
@@ -31254,9 +31254,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A040", "Asserted"]
+                "in": ["Asserted", "0x8F19A040"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A041": {
             "attribute": {
@@ -31278,9 +31278,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A041", "Asserted"]
+                "in": ["Asserted", "0x8F19A041"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A042": {
             "attribute": {
@@ -31302,9 +31302,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A042", "Asserted"]
+                "in": ["Asserted", "0x8F19A042"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A043": {
             "attribute": {
@@ -31326,9 +31326,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A043", "Asserted"]
+                "in": ["Asserted", "0x8F19A043"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A044": {
             "attribute": {
@@ -31350,9 +31350,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A044", "Asserted"]
+                "in": ["Asserted", "0x8F19A044"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A045": {
             "attribute": {
@@ -31374,9 +31374,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A045", "Asserted"]
+                "in": ["Asserted", "0x8F19A045"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A046": {
             "attribute": {
@@ -31398,9 +31398,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A046", "Asserted"]
+                "in": ["Asserted", "0x8F19A046"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A047": {
             "attribute": {
@@ -31422,9 +31422,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A047", "Asserted"]
+                "in": ["Asserted", "0x8F19A047"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A048": {
             "attribute": {
@@ -31446,9 +31446,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A048", "Asserted"]
+                "in": ["Asserted", "0x8F19A048"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A049": {
             "attribute": {
@@ -31470,9 +31470,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A049", "Asserted"]
+                "in": ["Asserted", "0x8F19A049"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A04A": {
             "attribute": {
@@ -31494,9 +31494,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A04A", "Asserted"]
+                "in": ["Asserted", "0x8F19A04A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A04B": {
             "attribute": {
@@ -31518,9 +31518,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A04B", "Asserted"]
+                "in": ["Asserted", "0x8F19A04B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A04C": {
             "attribute": {
@@ -31542,9 +31542,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A04C", "Asserted"]
+                "in": ["Asserted", "0x8F19A04C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A04D": {
             "attribute": {
@@ -31566,9 +31566,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A04D", "Asserted"]
+                "in": ["Asserted", "0x8F19A04D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F19A04E": {
             "attribute": {
@@ -31590,9 +31590,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F19A04E", "Asserted"]
+                "in": ["Asserted", "0x8F19A04E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180292": {
             "attribute": {
@@ -31614,9 +31614,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180292", "Asserted"]
+                "in": ["Asserted", "0x8F180292"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180291": {
             "attribute": {
@@ -31638,9 +31638,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180291", "Asserted"]
+                "in": ["Asserted", "0x8F180291"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180290": {
             "attribute": {
@@ -31662,9 +31662,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180290", "Asserted"]
+                "in": ["Asserted", "0x8F180290"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18028F": {
             "attribute": {
@@ -31686,9 +31686,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18028F", "Asserted"]
+                "in": ["Asserted", "0x8F18028F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18028E": {
             "attribute": {
@@ -31710,9 +31710,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18028E", "Asserted"]
+                "in": ["Asserted", "0x8F18028E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18028D": {
             "attribute": {
@@ -31734,9 +31734,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18028D", "Asserted"]
+                "in": ["Asserted", "0x8F18028D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18028C": {
             "attribute": {
@@ -31758,9 +31758,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18028C", "Asserted"]
+                "in": ["Asserted", "0x8F18028C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18028B": {
             "attribute": {
@@ -31782,9 +31782,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18028B", "Asserted"]
+                "in": ["Asserted", "0x8F18028B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18028A": {
             "attribute": {
@@ -31806,9 +31806,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18028A", "Asserted"]
+                "in": ["Asserted", "0x8F18028A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180289": {
             "attribute": {
@@ -31830,9 +31830,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180289", "Asserted"]
+                "in": ["Asserted", "0x8F180289"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180288": {
             "attribute": {
@@ -31854,9 +31854,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180288", "Asserted"]
+                "in": ["Asserted", "0x8F180288"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180287": {
             "attribute": {
@@ -31878,9 +31878,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180287", "Asserted"]
+                "in": ["Asserted", "0x8F180287"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180286": {
             "attribute": {
@@ -31902,9 +31902,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180286", "Asserted"]
+                "in": ["Asserted", "0x8F180286"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180285": {
             "attribute": {
@@ -31926,9 +31926,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180285", "Asserted"]
+                "in": ["Asserted", "0x8F180285"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180284": {
             "attribute": {
@@ -31950,9 +31950,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180284", "Asserted"]
+                "in": ["Asserted", "0x8F180284"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180283": {
             "attribute": {
@@ -31974,9 +31974,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180283", "Asserted"]
+                "in": ["Asserted", "0x8F180283"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180282": {
             "attribute": {
@@ -31998,9 +31998,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180282", "Asserted"]
+                "in": ["Asserted", "0x8F180282"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180281": {
             "attribute": {
@@ -32022,9 +32022,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180281", "Asserted"]
+                "in": ["Asserted", "0x8F180281"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180280": {
             "attribute": {
@@ -32046,9 +32046,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180280", "Asserted"]
+                "in": ["Asserted", "0x8F180280"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18027F": {
             "attribute": {
@@ -32070,9 +32070,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18027F", "Asserted"]
+                "in": ["Asserted", "0x8F18027F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18027E": {
             "attribute": {
@@ -32094,9 +32094,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18027E", "Asserted"]
+                "in": ["Asserted", "0x8F18027E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18027D": {
             "attribute": {
@@ -32118,9 +32118,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18027D", "Asserted"]
+                "in": ["Asserted", "0x8F18027D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18027C": {
             "attribute": {
@@ -32142,9 +32142,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18027C", "Asserted"]
+                "in": ["Asserted", "0x8F18027C"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18027B": {
             "attribute": {
@@ -32166,9 +32166,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18027B", "Asserted"]
+                "in": ["Asserted", "0x8F18027B"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18027A": {
             "attribute": {
@@ -32190,9 +32190,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18027A", "Asserted"]
+                "in": ["Asserted", "0x8F18027A"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180279": {
             "attribute": {
@@ -32214,9 +32214,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180279", "Asserted"]
+                "in": ["Asserted", "0x8F180279"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180278": {
             "attribute": {
@@ -32238,9 +32238,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180278", "Asserted"]
+                "in": ["Asserted", "0x8F180278"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180277": {
             "attribute": {
@@ -32262,9 +32262,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180277", "Asserted"]
+                "in": ["Asserted", "0x8F180277"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180276": {
             "attribute": {
@@ -32286,9 +32286,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180276", "Asserted"]
+                "in": ["Asserted", "0x8F180276"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180275": {
             "attribute": {
@@ -32310,9 +32310,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180275", "Asserted"]
+                "in": ["Asserted", "0x8F180275"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180274": {
             "attribute": {
@@ -32334,9 +32334,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180274", "Asserted"]
+                "in": ["Asserted", "0x8F180274"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180273": {
             "attribute": {
@@ -32358,9 +32358,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180273", "Asserted"]
+                "in": ["Asserted", "0x8F180273"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180272": {
             "attribute": {
@@ -32382,9 +32382,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180272", "Asserted"]
+                "in": ["Asserted", "0x8F180272"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180271": {
             "attribute": {
@@ -32406,9 +32406,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180271", "Asserted"]
+                "in": ["Asserted", "0x8F180271"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180270": {
             "attribute": {
@@ -32430,9 +32430,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180270", "Asserted"]
+                "in": ["Asserted", "0x8F180270"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18026F": {
             "attribute": {
@@ -32454,9 +32454,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18026F", "Asserted"]
+                "in": ["Asserted", "0x8F18026F"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18026E": {
             "attribute": {
@@ -32478,9 +32478,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18026E", "Asserted"]
+                "in": ["Asserted", "0x8F18026E"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F18026D": {
             "attribute": {
@@ -32502,9 +32502,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F18026D", "Asserted"]
+                "in": ["Asserted", "0x8F18026D"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180269": {
             "attribute": {
@@ -32526,9 +32526,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180269", "Asserted"]
+                "in": ["Asserted", "0x8F180269"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180268": {
             "attribute": {
@@ -32550,9 +32550,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180268", "Asserted"]
+                "in": ["Asserted", "0x8F180268"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180267": {
             "attribute": {
@@ -32574,9 +32574,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180267", "Asserted"]
+                "in": ["Asserted", "0x8F180267"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180266": {
             "attribute": {
@@ -32598,9 +32598,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180266", "Asserted"]
+                "in": ["Asserted", "0x8F180266"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180265": {
             "attribute": {
@@ -32622,9 +32622,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180265", "Asserted"]
+                "in": ["Asserted", "0x8F180265"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180264": {
             "attribute": {
@@ -32646,9 +32646,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180264", "Asserted"]
+                "in": ["Asserted", "0x8F180264"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180263": {
             "attribute": {
@@ -32670,9 +32670,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180263", "Asserted"]
+                "in": ["Asserted", "0x8F180263"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180262": {
             "attribute": {
@@ -32694,9 +32694,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180262", "Asserted"]
+                "in": ["Asserted", "0x8F180262"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180261": {
             "attribute": {
@@ -32718,9 +32718,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180261", "Asserted"]
+                "in": ["Asserted", "0x8F180261"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x8F180260": {
             "attribute": {
@@ -32742,9 +32742,9 @@
             },
             "source_file": "BMCAppDumpLog",
             "regex": {
-                "in": ["0x8F180260", "Asserted"]
+                "in": ["Asserted", "0x8F180260"]
             },
-            "attr_regex": " NPU(?P<npu_id>[0-9])"
+            "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)"
         },
         "0x12000023": {
             "attribute": {

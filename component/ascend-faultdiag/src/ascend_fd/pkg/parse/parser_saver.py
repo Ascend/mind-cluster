@@ -676,6 +676,8 @@ class BMCLogSaver(BaseLogSaver):
     APP_DUMP_KEY = "AppDump"
     DEVICE_DUMP_KEY = "DeviceDump"
     LOG_DUMP_KEY = "LogDump"
+    RTOS_DUMP_KEY = "RTOSDump"
+    APP_REVISION_FILE = "app_revision.txt"
 
     def __init__(self):
         """
@@ -688,6 +690,7 @@ class BMCLogSaver(BaseLogSaver):
         self.bmc_app_dump_log_list = []
         self.bmc_device_dump_log_list = []
         self.bmc_log_dump_log_list = []
+        self.bmc_rtos_dump_log_list = []
 
     @staticmethod
     def pre_decompress_file(file_dir):
@@ -720,6 +723,9 @@ class BMCLogSaver(BaseLogSaver):
                     continue
                 if self.APP_DUMP_KEY in file_path and file_name in (self.SEL_TXT_FILE, self.FDM_LOG_FILE):
                     self.bmc_app_dump_log_list.append(file_path)
+                    continue
+                if self.RTOS_DUMP_KEY in file_path and file_name == self.APP_REVISION_FILE:
+                    self.bmc_rtos_dump_log_list.append(file_path)
                     continue
                 if not file_name.endswith(".log"):
                     continue
@@ -776,6 +782,13 @@ class BMCLogSaver(BaseLogSaver):
             self.bmc_log_dump_log_list
             if not self.is_sdk_input
             else self.log_map.get(regular_table.BMC_LOG_DUMP_SOURCE, [])
+        )
+
+    def get_bmc_rtos_dump_log_list(self) -> list:
+        return (
+            self.bmc_rtos_dump_log_list
+            if not self.is_sdk_input
+            else self.log_map.get(regular_table.BMC_RTOS_DUMP_SOURCE, [])
         )
 
 

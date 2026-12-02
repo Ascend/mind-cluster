@@ -21,8 +21,14 @@ from ascend_fd.utils.status import ParamError, FileNotExistError, BaseError
 from ascend_fd.utils.regular_table import SAVER_TO_SOURCE_FILE_MAP
 from ascend_fd.pkg.parse.knowledge_graph.kg_parse_job import get_parse_ctx
 from ascend_fd.pkg.parse.knowledge_graph.utils.package_parser import PackageParser
-from ascend_fd.utils.tool import MAX_PARAM_LEN, validate_list_length, Field, SchemaValidator, init_sdk_task, \
-    validate_type
+from ascend_fd.utils.tool import (
+    MAX_PARAM_LEN,
+    validate_list_length,
+    Field,
+    SchemaValidator,
+    init_sdk_task,
+    validate_type,
+)
 from ascend_fd.pkg.parse.parser_saver import SaverFactory, LogInfoSaver, CustomLogSaver
 from ascend_fd.model.cfg import ParseCFG
 from ascend_fd.pkg.parse.knowledge_graph.parser.file_parser import ParserFactory
@@ -98,20 +104,23 @@ def filter_input(input_log_list: list, custom_entity: dict):
         source_file_set = source_file_set.union(single_source_file_set)
     unsupported_source_file = get_unsupported_source_file(source_file_set, parse_conf)
     if unsupported_source_file:
-        err_list.append("The following item types are unsupported: {}, please check the input."
-                        .format(", ".join(unsupported_source_file)))
+        err_list.append(
+            "The following item types are unsupported: {}, please check the input.".format(
+                ", ".join(unsupported_source_file)
+            )
+        )
     return filtered_list, parse_conf, err_list
 
 
 def get_unsupported_source_file(source_file_set: set, parser_conf: dict):
     supported_custom_source_file = {
-        entity.get("source_file", "")
-        for entity in parser_conf.get("knowledge-repository", {}).values()
+        entity.get("source_file", "") for entity in parser_conf.get("knowledge-repository", {}).values()
     }
     unsupported_source_file = set()
     for source_file in source_file_set:
-        if source_file not in supported_custom_source_file \
-                and not any(source_file in source_file_list for source_file_list in SAVER_TO_SOURCE_FILE_MAP.values()):
+        if source_file not in supported_custom_source_file and not any(
+            source_file in source_file_list for source_file_list in SAVER_TO_SOURCE_FILE_MAP.values()
+        ):
             unsupported_source_file.add(source_file)
     return unsupported_source_file
 
@@ -124,8 +133,10 @@ def custom_time_validator(line, label: str):
     time_regex = re.compile(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(?:\.(\d{1,6}))?")
     match = time_regex.match(pure_line)
     if not match:
-        raise ParamError(f"The format of {label} is invalid, the correct format is: YYYY-MM-DD HH:MM:SS[.ssssss] "
-                         f"(the fractional seconds part is optional and will be padded to 6 digits if provided)")
+        raise ParamError(
+            f"The format of {label} is invalid, the correct format is: YYYY-MM-DD HH:MM:SS[.ssssss] "
+            f"(the fractional seconds part is optional and will be padded to 6 digits if provided)"
+        )
     base_time, micro_seconds = match.groups()
     if micro_seconds is None:
         return base_time + ".000000"
@@ -147,12 +158,7 @@ def input_params_validation(log_info: dict, idx: int):
         item_type_set.add(value)
 
     kg_parse_input_schema = {
-        "log_domain": Field(
-            type=dict,
-            sub_schema={
-                "server": Field(type=str, size_limit=MAX_PARAM_LEN)
-            }
-        ),
+        "log_domain": Field(type=dict, sub_schema={"server": Field(type=str, size_limit=MAX_PARAM_LEN)}),
         "log_items": Field(
             type=list,
             size_limit=MAX_ITEM_NUM_LIMIT,
@@ -161,12 +167,13 @@ def input_params_validation(log_info: dict, idx: int):
                 "path": Field(type=str, mandatory=False, allow_empty=True),
                 "device_id": Field(type=int, mandatory=False, choices=range(MAX_DEVICE_NUM)),
                 "log_lines": Field(type=list, sub_element_type=str),
-                "modification_time": Field(type=str, mandatory=False, size_limit=MAX_PARAM_LEN,
-                                           custom_validator=custom_time_validator),
+                "modification_time": Field(
+                    type=str, mandatory=False, size_limit=MAX_PARAM_LEN, custom_validator=custom_time_validator
+                ),
                 # only used for MindIE fault currently
-                "component": Field(type=str, mandatory=False, choices=["Controller", "Coordinator"])
-            }
-        )
+                "component": Field(type=str, mandatory=False, choices=["Controller", "Coordinator"]),
+            },
+        ),
     }
     validator = SchemaValidator(kg_parse_input_schema)
     validator.validate(log_info, root=f"input_log_list[{idx}]")
@@ -181,7 +188,7 @@ class KnowledgeGraphParser:
         self.server = server
         self.log_items = log_items
         self.type_log_saver = dict()
-        self.saver_list = list()
+        self.saver_list = []
         self.source_file_category = set()
         self.parse_conf = parser_conf
         self._init_savers()
@@ -211,7 +218,7 @@ class KnowledgeGraphParser:
     def _config_saver_type(self):
         source_file_to_saver_map = self._get_reverse_saver_map()
         used_saver_types = set()
-        for source_file in self.type_log_saver.keys():
+        for source_file in self.type_log_saver:
             saver_type = source_file_to_saver_map.get(source_file, "")
             if saver_type:
                 used_saver_types.add(saver_type)
@@ -237,8 +244,8 @@ class KnowledgeGraphParser:
         return self._format_output(final_data)
 
     def _get_unique_required_parser(self):
-        required_parsers = set()
-        for source_file in self.type_log_saver.keys():
+        required_parsers = set()  # pylint: disable=use-list-literal
+        for source_file in self.type_log_saver:
             parser_cls = ParserFactory.get_parser_class(source_file)
             if parser_cls:
                 required_parsers.add(parser_cls)
@@ -257,10 +264,7 @@ class KnowledgeGraphParser:
         :param final_data: a dict format kg-analyzer
         :return: a formatted result
         """
-        formatted_result = {
-            "server": self.server,
-            "fault": [final_data]
-        }
+        formatted_result = {"server": self.server, "fault": [final_data]}
         return formatted_result
 
     def _add_log_to_saver(self, saver):
@@ -278,7 +282,7 @@ class KnowledgeGraphParser:
         """
         Add log to saver directly, instead of reading the actual file
         """
-        for source_file in self.type_log_saver.keys():
+        for source_file in self.type_log_saver:
             if not any(source_file in source_file_list for source_file_list in SAVER_TO_SOURCE_FILE_MAP.values()):
                 item_list = self.type_log_saver.get(source_file, [])
                 if not item_list:
@@ -297,6 +301,6 @@ class KnowledgeGraphParser:
                 device_id=log_item.get("device_id", -1),
                 log_lines=log_item.get("log_lines", []),
                 modification_time=log_item.get("modification_time", ""),
-                component=log_item.get("component", "")
+                component=log_item.get("component", ""),
             )
             self.type_log_saver.setdefault(source_file, []).append(item_info)

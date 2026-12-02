@@ -94,6 +94,7 @@ class SaverCollector:
             bmc_app_dump_log_path=self.safe_get("bmc_log_saver", "get_bmc_app_dump_log_list", default=[]),
             bmc_device_dump_log_path=self.safe_get("bmc_log_saver", "get_bmc_device_dump_log_list", default=[]),
             bmc_log_dump_log_path=self.safe_get("bmc_log_saver", "get_bmc_log_dump_log_list", default=[]),
+            bmc_rtos_dump_log_path=self.safe_get("bmc_log_saver", "get_bmc_rtos_dump_log_list", default=[]),
             bmc_log_path=self.safe_get("bmc_log_saver", "get_bmc_log_list", default=[]),
             lcne_log_path=self.safe_get("lcne_log_saver", "get_lcne_log_list", default=[]),
             bus_log_path=self.safe_get("lcne_log_saver", "get_bus_log_dict", default={}),

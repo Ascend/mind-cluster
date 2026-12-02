@@ -30,9 +30,10 @@ import shutil
 import tempfile
 import unittest
 
-from ascend_fd.pkg.parse.knowledge_graph.parser.bmc_parser import BMCAppDumpParser
+from ascend_fd.pkg.parse.knowledge_graph.parser.bmc_parser import BMCAppDumpParser, BMCRTOSDumpParser
 from ascend_fd.pkg.parse.knowledge_graph.parser.file_parser import EventStorage
 from ascend_fd.pkg.parse.knowledge_graph.parser.npu_device_parse import NpuHistoryLogParser
+from ascend_fd.utils.constant.str_const import NPU_BOARD_STARTS_ZERO
 from ascend_fd.utils.constant.dev_log_const import (
     PRECHECK_BBOX_OS_OOM_EXCEPTION,
     PRECHECK_FDM_AICPU_HBM_ERROR,
@@ -418,6 +419,77 @@ class TestBmcAppDumpSelTxt(unittest.TestCase):
         self.assertEqual(1, len(events))
         self.assertEqual(PRECHECK_SEL_MULTIBIT_ECC, events[0]["event_code"])
         self.assertEqual(2, len(events[0]["occurrence"]))
+
+
+class TestBMCRtosDumpNpuBoardStartsWithZero(unittest.TestCase):
+    """app_revision.txt 决定 sel/fdm 计算 device 时是否减一：
+    - NpuBoard 首行编号 0 开头 → board 编号从 0 开始 → 编号即设备号，不减一
+    - NpuBoard 首行编号非 0 开头 / 未读取到 → 保持既有行为，减一
+    """
+
+    def setUp(self):
+        self.params = {
+            "default_conf": {},
+            "user_conf": {},
+            "start_time": "2026-01-01 00:00:00.000000",
+            "end_time": "2026-12-31 23:59:59.000000",
+        }
+        self.tmp_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp_dir)
+        self.app_revision_path = None
+
+    def _write_app_revision(self, lines):
+        self.app_revision_path = os.path.join(self.tmp_dir, "app_revision.txt")
+        with open(self.app_revision_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        return self.app_revision_path
+
+    def _detect(self, lines):
+        path = self._write_app_revision(lines)
+        parser = BMCRTOSDumpParser(self.params)
+        return parser._detect_board_starts_zero(path)
+
+    def test_starts_with_zero_is_true(self):
+        """首行 NpuBoard 编号 0 开头 → 开头从 0 开始 → 不减一"""
+        self.assertTrue(self._detect(["software version...", "NpuBoard0 ..."]))
+
+    def test_starts_with_nonzero_is_false(self):
+        """首行 NpuBoard 编号非 0 开头 → 减一（既有行为）"""
+        self.assertFalse(self._detect(["NpuBoard1 ..."]))
+
+    def test_missing_file_defaults_false(self):
+        """未提供 app_revision.txt → 保持既有减一行为"""
+        parser = BMCRTOSDumpParser(self.params)
+        self.assertFalse(parser.params.get(NPU_BOARD_STARTS_ZERO, False))
+
+    def test_no_npuboard_line_defaults_false(self):
+        """文件存在但无 NpuBoard 行 → 保持既有减一行为"""
+        self.assertFalse(self._detect(["version v1.0", "nothing here"]))
+
+    def _sel_devices(self, board_line, sel_desc):
+        parser = BMCAppDumpParser(self.params)
+        parser.is_sdk_input = False
+        if board_line is None:
+            parser.params[NPU_BOARD_STARTS_ZERO] = False
+        else:
+            rev_path = self._write_app_revision([board_line])
+            parser.params[NPU_BOARD_STARTS_ZERO] = BMCRTOSDumpParser(self.params)._detect_board_starts_zero(rev_path)
+        sel_path = os.path.join(self.tmp_dir, "sel.txt")
+        with open(sel_path, "w", encoding="utf-8") as f:
+            f.write(f"1 | 2026-06-04 03:44:24 | hello | 0x56000001 | Asserted | {sel_desc}")
+        events = parser._parse_file(sel_path)
+        return sorted(e["source_device"] for e in events)
+
+    def test_sel_device_no_subtract_when_zero(self):
+        """NpuBoard0（从 0 开始）+ NPU Board11 → 不减一 → device 11"""
+        self.assertEqual(["11"], self._sel_devices("NpuBoard0 ...", "NPU Board11 device NPU connection has been lost"))
+
+    def test_sel_device_subtract_when_nonzero(self):
+        """NpuBoard1（从 1 开始）+ sel 描述 NpuBoard2 → 减一 → device 1"""
+        self.assertEqual(
+            ["1"],
+            self._sel_devices("NpuBoard1 ...", "NpuBoard2 device NPU connection has been lost"),
+        )
 
 
 if __name__ == "__main__":

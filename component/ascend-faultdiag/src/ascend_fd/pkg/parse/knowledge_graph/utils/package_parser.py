@@ -55,6 +55,7 @@ from ascend_fd.pkg.parse.knowledge_graph.parser.bmc_parser import (
     BMCLogDumpParser,
     BMCDeviceDumpParser,
     BMCAppDumpParser,
+    BMCRTOSDumpParser,
 )
 from ascend_fd.pkg.parse.knowledge_graph.parser.bus_parser import BusParser
 
@@ -69,6 +70,8 @@ def _collect_parser(parser_name: str, parser_collect_result: dict):
 class PackageParser:
     DEFAULT_PRIMARY_PARSERS = [
         CANNPlogParser,
+        # RTOSDump 先写 npu_board_starts_zero，供 BMCAppDumpParser 计算设备号
+        BMCRTOSDumpParser,
         BMCParser,
         LCNEParser,
         BMCLogDumpParser,
@@ -119,6 +122,8 @@ class PackageParser:
                 primary_parsers.append(parser)
             else:
                 other_parsers.append(parser)
+        # primary 串行执行且存在依赖（RTOSDump 先写 flag），按声明顺序稳定排序
+        primary_parsers.sort(key=lambda parser: primary_parser_names.index(parser.__name__))
         return cls(parse_ctx, primary_parsers, other_parsers, parse_conf)
 
     def add_parser(self, target_parser_list: list, parser_cls_list: list):
