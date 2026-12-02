@@ -154,7 +154,7 @@ kubectl clusterops tool diagnose --param job=train-a
 所有查询返回统一结构：`request_id`、`tool`、`status`、`elapsed_ms`、`data`、`errors`（共6个字段，没有`warnings`）。
 
 - `status=ok`：本次范围内读取完整且解析无误；`data`中的空数组、空节点对象表示“范围内确实没有记录”。
-- `status=partial`：查询已执行，但结果不完整（如部分节点未被设备事实覆盖、节点缺健康状态、分片读取失败、资源字段缺失），或显式`node`中有节点不在集群内（`errors[]`合并给出`node <name1>,<name2> not found`，单节点为`node <name> not found`），或Node列表不可读导致节点范围无法判定（`faulty_device`/`isolated_device`的`data.node`为空）；已读数据保留，其他缺口原因只写服务端日志。
+- `status=partial`：查询已执行，但结果不完整。典型情形包括：部分节点未被设备事实覆盖；节点摘要中的条目无法给出可用的健康状态；分片读取失败；资源字段缺失；显式`node`中存在不属于当前集群的节点（`errors[]`合并给出`node <name1>,<name2> not found`，单节点为`node <name> not found`）；Node列表不可读导致节点范围无法判定（此时`faulty_device`/`isolated_device`的`data.node`为空）。`cluster-info-node-cm`的数据值为空串时，表示当前不存在节点级故障，不计入上述缺口。已读数据保留，其他缺口原因仅记录服务端日志。
 - `status=error`：工具没有执行完成（参数非法、工具不存在、内部异常），或显式`node`**全部**不在集群内（`errors[0].message=all requested nodes were not found: node <name1>,<name2> not found`）；`data`为`null`。
 
 `--json`输出完整JSON，便于脚本处理；退出码约定如下。
@@ -176,6 +176,8 @@ kubectl clusterops tool diagnose --param job=train-a
 | 权限不足 | `status=partial`（数据缺失）、`errors=[]`；服务端日志记`SOURCE_FORBIDDEN` |
 | 显式节点全部不存在 | `status=error`，`errors[0].code=TARGET_NOT_FOUND`、message`all requested nodes were not found: node <name1>,<name2> not found`，`data=null` |
 | 显式节点部分不存在 | `status=partial`，`errors[]`合并为一条`node <name1>,<name2> not found`（单节点为`node <name> not found`），存在的节点正常返回 |
+| 集群无节点级故障（`cluster-info-node-cm`数据值为空串） | `status=ok`，`data.node`中不包含`node_health` |
+| 部分节点存在节点级故障 | `status=ok`，有节点级故障记录的节点包含`node_health`，其余节点不包含该字段 |
 | 指定任务不存在 | `task_status`为`status=partial`、`data.status=unknown`、`pods=[]`；服务端日志记`SOURCE_NOT_FOUND` |
 | 参数或工具错误 | `status=error`，`errors[].code`为`INVALID_ARGUMENT`、`TOOL_NOT_FOUND`或`INTERNAL_ERROR` |
 
@@ -185,7 +187,7 @@ kubectl clusterops tool diagnose --param job=train-a
 
 | 现象 | 可能原因 | 处理建议 |
 |--|--|--|
-| `status=partial` | 部分节点未被设备事实覆盖、缺健康状态、分片读取失败、资源字段缺失或Node列表不可读 | 已读数据仍可参考；按`tool`与时间查agent-core日志（业务层日志不含`request_id`，不能直接用响应中的`request_id`检索） |
+| `status=partial` | 部分节点未被设备事实覆盖、节点摘要中的条目无法给出可用的健康状态、分片读取失败、资源字段缺失或Node列表不可读 | 已读数据仍可参考；按`tool`与时间查agent-core日志（业务层日志不含`request_id`，不能直接用响应中的`request_id`检索） |
 | 全量查询未显示已删除节点 | 预期行为：全量结果只返回当前Node列表中的节点，残留CM不参与查询 | 用`kubectl get nodes`确认节点是否仍存在 |
 | 服务端日志出现`SOURCE_FORBIDDEN` | Agent Core的ServiceAccount缺少对应ConfigMap/Node/Pod的读权限 | 核对`agent-core.yaml`中的ClusterRole与RoleBinding，确认只读权限已授予 |
 | 响应`errors[]`出现`TARGET_NOT_FOUND` | 显式`node`里有节点不在当前集群 | 全部不存在是`error`、部分不存在是`partial`；用`kubectl get nodes`核对节点名 |
