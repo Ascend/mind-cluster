@@ -260,6 +260,7 @@
   - [公共故障上报](./05_developer_guide/03_clusterd_fault_awareness.md)
   <!-- end id27 -->
   - [开发与编译环境搭建](./05_developer_guide/04_development_environment.md)
+  - [第三方调度器适配](./05_developer_guide/05_third_party_scheduler_adaptation.md)
 - [API参考](./06_api/menu_api.md)
   <!-- npu="950,A3,910b,910,310p" id28 -->
   - [NPU Exporter](./06_api/00_npu_exporter/menu_npu_exporter.md)

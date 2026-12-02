@@ -38,3 +38,4 @@
 - [公共故障上报](./03_clusterd_fault_awareness.md)
 <!-- end id6 -->
 - [开发与编译环境搭建](./04_development_environment.md)
+- [第三方调度器适配](./05_third_party_scheduler_adaptation.md)
