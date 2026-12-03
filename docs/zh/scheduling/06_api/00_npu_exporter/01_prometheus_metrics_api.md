@@ -2133,7 +2133,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
-<td class="cellrowborder" rowspan="49" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><p><term>Ascend 950PR&950DT系列产品</term></p><p>其中，Atlas 350加速卡仅支持4Pmesh互联</p>
+<td class="cellrowborder" rowspan="48" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><p><term>Ascend 950PR&950DT系列产品</term></p><p>其中，Atlas 350加速卡仅支持4Pmesh互联</p>
 </td>
 </tr>
 <tr id="row11470648143118"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>UB</p>
@@ -2647,17 +2647,6 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_core_mib_txbadoctets</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>TX坏包总报文字节数</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签8</a></p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>-</p>
-</td>
-</tr>
-<tr id="row11470648143118"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>UB</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_decoded_fail_block_num</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>UB端口解码失败块数</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签8</a></p>
 </td>
