@@ -23,7 +23,6 @@ import (
 
 	"github.com/agiledragon/gomonkey/v2"
 	"github.com/prometheus/client_golang/prometheus"
-	dto "github.com/prometheus/client_model/go"
 	"github.com/smartystreets/goconvey/convey"
 
 	"ascend-common/api"
@@ -374,9 +373,6 @@ func TestCollectToCacheUB(t *testing.T) {
 		defer patches.Reset()
 		mockUbDcmiProbe(patches, n, fmt.Errorf("error code: %s", common.NotSupportErrorCode))
 		patches.ApplyFuncReturn(hccn.GetNPUUbStatInfo, mockUBStatInfo(), nil)
-		patches.ApplyFunc(collectDecodedFailBlockNum, func(logicID int32) []ubDecodedFailBlockNumInfo {
-			return nil
-		})
 		chips := mockGetNPUChipList()
 		c := UbCollector{}
 		c.PreCollect(n, chips)
@@ -465,15 +461,15 @@ func mockUbDcmiProbe(patches *gomonkey.Patches, n *colcommon.NpuCollector,
 }
 
 // TestUbCollectorIsParallel tests UbCollector IsParallel probes dcmi and sets
-// DcmiSupported, and always runs in parallel.
+// DcmiSupported.
 func TestUbCollectorIsParallel(t *testing.T) {
 	n := mockNewNpuCollector()
-	convey.Convey("dcmi supported, probe latency <= 10ms => parallel", t, func() {
+	convey.Convey("dcmi supported, probe latency <= 10ms => single goroutine", t, func() {
 		c := &UbCollector{}
 		patches := gomonkey.NewPatches()
 		defer patches.Reset()
 		mockUbDcmiProbe(patches, n, nil)
-		convey.So(c.IsParallel(n), convey.ShouldBeTrue)
+		convey.So(c.IsParallel(n), convey.ShouldBeFalse)
 		convey.So(c.DcmiSupported, convey.ShouldBeTrue)
 	})
 	convey.Convey("not supported when GetPortPktStatsInfo fails => parallel", t, func() {
@@ -503,55 +499,55 @@ func TestUbCollectorIsParallelNoDevice(t *testing.T) {
 // mockPortPktStatsInfo builds a PortPktStatsInfo with the given portMode for testing.
 func mockPortPktStatsInfo(portMode int) *common.PortPktStatsInfo {
 	return &common.PortPktStatsInfo{
-		PortMode:           portMode,
-		UbGlbIpv4PktCntRx:  1,
-		UbGlbIpv6PktCntRx:  2,
-		UnicIpv4PktCntRx:   3,
-		UnicIpv6PktCntRx:   4,
-		UbClanPktCntRx:     5,
-		UbUmocCtphCntRx:    6,
-		UbUmocNtphCntRx:    7,
-		UbMemPktCntRx:      8,
-		UnknownPktCntRx:    9,
-		DropIndCntRx:       10,
-		ErrIndCntRx:        11,
-		ToHostPktCntRx:     12,
-		ToImpPktCntRx:      13,
-		ToMarPktCntRx:      14,
-		ToLinkPktCntRx:     15,
-		ToNocPktCntRx:      16,
-		RouteErrCntRx:      17,
-		OutErrCntRx:        18,
-		LengthErrCntRx:     19,
-		RxBusiFlitNum:      20,
-		RxSendAckFlit:      21,
-		UbGlbIpv4PktCntTx:  22,
-		UbGlbIpv6PktCntTx:  23,
-		UnicIpv4PktCntTx:   24,
-		UnicIpv6PktCntTx:   25,
-		UbClanPktCntTx:     26,
-		UbUmocCtphCntTx:    27,
-		UbUmocNtphCntTx:    28,
-		UbMemPktCntTx:      29,
-		UnknownPktCntTx:    30,
-		DropIndCntTx:       31,
-		ErrIndCntTx:        32,
-		LpbkIndCntTx:       33,
-		OutErrCntTx:        34,
-		LengthErrCntTx:     35,
-		TxBusiFlitNum:      36,
-		TxRecvAckFlit:      37,
-		RetryReqSum:        38,
-		RetryAckSum:        39,
-		CrcErrorSum:        40,
-		CoreMibRxPausePkts: 41,
-		CoreMibTxPausePkts: 42,
-		CoreMibRxPfcPkts:   43,
-		CoreMibTxPfcPkts:   44,
-		CoreMibRxBadPkts:   45,
-		CoreMibTxBadPkts:   46,
-		CoreMibRxBadOctets: 47,
-		CoreMibTxBadOctets: 48,
+		PortMode:             portMode,
+		UbGlbIpv4PktCntRx:    1,
+		UbGlbIpv6PktCntRx:    2,
+		UnicIpv4PktCntRx:     3,
+		UnicIpv6PktCntRx:     4,
+		UbClanPktCntRx:       5,
+		UbUmocCtphCntRx:      6,
+		UbUmocNtphCntRx:      7,
+		UbMemPktCntRx:        8,
+		UnknownPktCntRx:      9,
+		DropIndCntRx:         10,
+		ErrIndCntRx:          11,
+		ToHostPktCntRx:       12,
+		ToImpPktCntRx:        13,
+		ToMarPktCntRx:        14,
+		ToLinkPktCntRx:       15,
+		ToNocPktCntRx:        16,
+		RouteErrCntRx:        17,
+		OutErrCntRx:          18,
+		LengthErrCntRx:       19,
+		RxBusiFlitNum:        20,
+		RxSendAckFlit:        21,
+		UbGlbIpv4PktCntTx:    22,
+		UbGlbIpv6PktCntTx:    23,
+		UnicIpv4PktCntTx:     24,
+		UnicIpv6PktCntTx:     25,
+		UbClanPktCntTx:       26,
+		UbUmocCtphCntTx:      27,
+		UbUmocNtphCntTx:      28,
+		UbMemPktCntTx:        29,
+		UnknownPktCntTx:      30,
+		DropIndCntTx:         31,
+		ErrIndCntTx:          32,
+		LpbkIndCntTx:         33,
+		OutErrCntTx:          34,
+		LengthErrCntTx:       35,
+		TxBusiFlitNum:        36,
+		TxRecvAckFlit:        37,
+		RetryReqSum:          38,
+		RetryAckSum:          39,
+		CrcErrorSum:          40,
+		CoreMibRxPausePkts:   41,
+		CoreMibTxPausePkts:   42,
+		CoreMibRxPfcPkts:     43,
+		CoreMibTxPfcPkts:     44,
+		CoreMibRxBadPkts:     45,
+		CoreMibTxBadPkts:     46,
+		CoreMibRxBadOctets:   47,
+		CoreMibTxBadOctets:   48,
 	}
 }
 
@@ -676,319 +672,5 @@ func TestConvertDcmiUboeExtensions(t *testing.T) {
 		convey.So(ext.CoreMibTxBadPkts, convey.ShouldEqual, int(p.CoreMibTxBadPkts))
 		convey.So(ext.CoreMibRxBadOctets, convey.ShouldEqual, int(p.CoreMibRxBadOctets))
 		convey.So(ext.CoreMibTxBadOctets, convey.ShouldEqual, int(p.CoreMibTxBadOctets))
-	})
-}
-
-// TestGetDecodedFailBlockNumRaw tests reading decoded_fail_block_num by hccn_tool port_info.
-func TestGetDecodedFailBlockNumRaw(t *testing.T) {
-	convey.Convey("success with 0x1a", t, func() {
-		patches := gomonkey.ApplyFunc(hccn.GetUBPortInfo,
-			func(logicID, udieID, portID int32) (map[string]string, error) {
-				convey.So(logicID, convey.ShouldEqual, int32(1))
-				convey.So(udieID, convey.ShouldEqual, int32(0))
-				convey.So(portID, convey.ShouldEqual, int32(4))
-				return map[string]string{decodedFailBlockNum: "0x1a"}, nil
-			})
-		defer patches.Reset()
-
-		rawValue, err := getDecodedFailBlockNumRaw(1, 0, 4)
-		convey.So(err, convey.ShouldBeNil)
-		convey.So(rawValue, convey.ShouldEqual, "0x1a")
-	})
-
-	convey.Convey("command failure is returned", t, func() {
-		patches := gomonkey.ApplyFuncReturn(hccn.GetUBPortInfo,
-			map[string]string(nil), fmt.Errorf("command failed"))
-		defer patches.Reset()
-
-		_, err := getDecodedFailBlockNumRaw(0, 0, 0)
-		convey.So(err, convey.ShouldNotBeNil)
-	})
-
-	convey.Convey("missing field is returned as error", t, func() {
-		patches := gomonkey.ApplyFuncReturn(hccn.GetUBPortInfo,
-			map[string]string{"other_field": "0x1"}, nil)
-		defer patches.Reset()
-
-		_, err := getDecodedFailBlockNumRaw(0, 0, 0)
-		convey.So(err, convey.ShouldNotBeNil)
-	})
-}
-
-// TestGetDecodedFailBlockNum tests hexadecimal parsing with and without the 0x prefix.
-func TestGetDecodedFailBlockNum(t *testing.T) {
-	testCases := []struct {
-		name string
-		raw  string
-		want uint64
-	}{
-		{"0x prefix", "0x1a", 26},
-		{"no prefix", "1a", 26},
-		{"leading zero", "010", 16},
-		{"max int32", "0x7fffffff", 2147483647},
-	}
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			patches := gomonkey.NewPatches()
-			defer patches.Reset()
-			patches.ApplyFuncReturn(hccn.GetUBPortInfo,
-				map[string]string{decodedFailBlockNum: tc.raw}, nil)
-			patches.ApplyFunc(hwlog.ResetErrCnt, func(domain string, id interface{}) {})
-
-			value, ok := getDecodedFailBlockNum(0, 0, 0)
-			if !ok {
-				t.Fatalf("getDecodedFailBlockNum returned false for %q", tc.raw)
-			}
-			if value != tc.want {
-				t.Fatalf("getDecodedFailBlockNum(%q) = %d, want %d", tc.raw, value, tc.want)
-			}
-		})
-	}
-}
-
-// TestCollectDecodedFailBlockNum tests the discovered topology traversal and failure handling.
-func TestCollectDecodedFailBlockNum(t *testing.T) {
-	convey.Convey("traverse discovered topology and skip the failed port", t, func() {
-		callCounts := make(map[string]int)
-		patches := gomonkey.NewPatches()
-		defer patches.Reset()
-		patches.ApplyFunc(hccn.GetUBPortInfo,
-			func(logicID, udieID, portID int32) (map[string]string, error) {
-				callCounts[fmt.Sprintf("%d_%d_%d", logicID, udieID, portID)]++
-				if udieID == 1 && portID == 3 {
-					return nil, fmt.Errorf("command failed")
-				}
-				return map[string]string{decodedFailBlockNum: "0x1a"}, nil
-			})
-		patches.ApplyFunc(hwlog.ResetErrCnt, func(domain string, id interface{}) {})
-		errorCount := 0
-		patches.ApplyFunc(logErrMetricsWithLimit,
-			func(domain string, logicID int32, err error) {
-				errorCount++
-				convey.So(logicID, convey.ShouldEqual, int32(0))
-				convey.So(domain, convey.ShouldEqual, decodedFailBlockNumDomain(1, 3))
-			})
-
-		infos := collectDecodedFailBlockNum(0)
-
-		wantCalls := len(mockPorts[0]) + len(mockPorts[1])
-		convey.So(len(callCounts), convey.ShouldEqual, wantCalls)
-		for udie, ports := range mockPorts {
-			for _, port := range ports {
-				convey.So(callCounts[fmt.Sprintf("0_%d_%d", udie, port.PortID)], convey.ShouldEqual, 1)
-			}
-		}
-		convey.So(len(infos), convey.ShouldEqual, wantCalls-1)
-		convey.So(errorCount, convey.ShouldEqual, 1)
-
-		infoByPort := make(map[string]ubDecodedFailBlockNumInfo, len(infos))
-		for _, info := range infos {
-			infoByPort[fmt.Sprintf("%d_%d", info.Udie, info.Port)] = info
-		}
-		convey.So(infoByPort["0_1"], convey.ShouldResemble,
-			ubDecodedFailBlockNumInfo{Udie: 0, Port: 1, Value: 26})
-		_, failedPortFound := infoByPort["1_3"]
-		convey.So(failedPortFound, convey.ShouldBeFalse)
-	})
-
-	convey.Convey("empty topology returns empty without hccn_tool calls", t, func() {
-		const testLogicID = int32(101)
-		callCount := 0
-		patches := gomonkey.NewPatches()
-		defer patches.Reset()
-		patches.ApplyFunc(hccn.GetUBPortInfo,
-			func(logicID, udieID, portID int32) (map[string]string, error) {
-				callCount++
-				return map[string]string{decodedFailBlockNum: "0x1a"}, nil
-			})
-
-		infos := collectDecodedFailBlockNum(testLogicID)
-		convey.So(callCount, convey.ShouldEqual, 0)
-		convey.So(len(infos), convey.ShouldEqual, 0)
-	})
-
-	convey.Convey("use discovered topology when UDie port counts differ", t, func() {
-		const testLogicID = int32(99)
-		die0Ports := make([]common.NpuDevPortInfo, 0, maxUbPortID)
-		for port := 0; port < maxUbPortID; port++ {
-			die0Ports = append(die0Ports, common.NpuDevPortInfo{PortID: port})
-		}
-		die1Ports := make([]common.NpuDevPortInfo, 0, maxUbPortID-1)
-		for port := 0; port < maxUbPortID-1; port++ {
-			die1Ports = append(die1Ports, common.NpuDevPortInfo{PortID: port})
-		}
-		colcommon.NpuDevPortInfos.SetPortMap(testLogicID, map[int][]common.NpuDevPortInfo{
-			0: die0Ports,
-			1: die1Ports,
-		})
-		defer colcommon.NpuDevPortInfos.SetPortMap(testLogicID, nil)
-
-		callCounts := make(map[string]int)
-		patches := gomonkey.NewPatches()
-		defer patches.Reset()
-		patches.ApplyFunc(hccn.GetUBPortInfo,
-			func(logicID, udieID, portID int32) (map[string]string, error) {
-				callCounts[fmt.Sprintf("%d_%d_%d", logicID, udieID, portID)]++
-				return map[string]string{decodedFailBlockNum: "0x1a"}, nil
-			})
-		patches.ApplyFunc(hwlog.ResetErrCnt, func(domain string, id interface{}) {})
-		errorCount := 0
-		patches.ApplyFunc(logErrMetricsWithLimit,
-			func(domain string, logicID int32, err error) { errorCount++ })
-
-		infos := collectDecodedFailBlockNum(testLogicID)
-
-		convey.So(len(callCounts), convey.ShouldEqual, maxUbPortID+maxUbPortID-1)
-		convey.So(len(infos), convey.ShouldEqual, maxUbPortID+maxUbPortID-1)
-		convey.So(errorCount, convey.ShouldEqual, 0)
-		convey.So(callCounts["99_0_8"], convey.ShouldEqual, 1)
-		convey.So(callCounts["99_1_8"], convey.ShouldEqual, 0)
-		infoByPort := make(map[string]ubDecodedFailBlockNumInfo, len(infos))
-		for _, info := range infos {
-			infoByPort[fmt.Sprintf("%d_%d", info.Udie, info.Port)] = info
-		}
-		convey.So(infoByPort["1_7"], convey.ShouldResemble,
-			ubDecodedFailBlockNumInfo{Udie: 1, Port: 7, Value: 26})
-	})
-
-	convey.Convey("use discovered topology when UDie1 has more ports", t, func() {
-		const testLogicID = int32(100)
-		die0Ports := make([]common.NpuDevPortInfo, 0, maxUbPortID-1)
-		for port := 0; port < maxUbPortID-1; port++ {
-			die0Ports = append(die0Ports, common.NpuDevPortInfo{PortID: port})
-		}
-		die1Ports := make([]common.NpuDevPortInfo, 0, maxUbPortID)
-		for port := 0; port < maxUbPortID; port++ {
-			die1Ports = append(die1Ports, common.NpuDevPortInfo{PortID: port})
-		}
-		colcommon.NpuDevPortInfos.SetPortMap(testLogicID, map[int][]common.NpuDevPortInfo{
-			0: die0Ports,
-			1: die1Ports,
-		})
-		defer colcommon.NpuDevPortInfos.SetPortMap(testLogicID, nil)
-
-		callCounts := make(map[string]int)
-		patches := gomonkey.NewPatches()
-		defer patches.Reset()
-		patches.ApplyFunc(hccn.GetUBPortInfo,
-			func(logicID, udieID, portID int32) (map[string]string, error) {
-				callCounts[fmt.Sprintf("%d_%d_%d", logicID, udieID, portID)]++
-				return map[string]string{decodedFailBlockNum: "0x1a"}, nil
-			})
-		patches.ApplyFunc(hwlog.ResetErrCnt, func(domain string, id interface{}) {})
-		errorCount := 0
-		patches.ApplyFunc(logErrMetricsWithLimit,
-			func(domain string, logicID int32, err error) { errorCount++ })
-
-		infos := collectDecodedFailBlockNum(testLogicID)
-
-		convey.So(len(callCounts), convey.ShouldEqual, maxUbPortID+maxUbPortID-1)
-		convey.So(len(infos), convey.ShouldEqual, maxUbPortID+maxUbPortID-1)
-		convey.So(errorCount, convey.ShouldEqual, 0)
-		convey.So(callCounts["100_0_8"], convey.ShouldEqual, 0)
-		convey.So(callCounts["100_1_8"], convey.ShouldEqual, 1)
-		infoByPort := make(map[string]ubDecodedFailBlockNumInfo, len(infos))
-		for _, info := range infos {
-			infoByPort[fmt.Sprintf("%d_%d", info.Udie, info.Port)] = info
-		}
-		convey.So(infoByPort["1_8"], convey.ShouldResemble,
-			ubDecodedFailBlockNumInfo{Udie: 1, Port: 8, Value: 26})
-	})
-
-	convey.Convey("all ports fail and cache stays empty", t, func() {
-		patches := gomonkey.NewPatches()
-		defer patches.Reset()
-		patches.ApplyFuncReturn(hccn.GetUBPortInfo,
-			map[string]string(nil), fmt.Errorf("command failed"))
-		patches.ApplyFunc(logErrMetricsWithLimit,
-			func(domain string, logicID int32, err error) {})
-
-		infos := collectDecodedFailBlockNum(0)
-		convey.So(len(infos), convey.ShouldEqual, 0)
-	})
-
-	convey.Convey("invalid hex value is skipped without error log", t, func() {
-		patches := gomonkey.NewPatches()
-		defer patches.Reset()
-		patches.ApplyFuncReturn(hccn.GetUBPortInfo,
-			map[string]string{decodedFailBlockNum: "not-hex"}, nil)
-		errorCount := 0
-		patches.ApplyFunc(logErrMetricsWithLimit,
-			func(domain string, logicID int32, err error) { errorCount++ })
-
-		infos := collectDecodedFailBlockNum(0)
-		convey.So(len(infos), convey.ShouldEqual, 0)
-		convey.So(errorCount, convey.ShouldEqual, 0)
-	})
-}
-
-// TestPromUpdateUbDecodedFailBlockNum tests gauge emission, including the valid 0x7fffffff value.
-func TestPromUpdateUbDecodedFailBlockNum(t *testing.T) {
-	convey.Convey("emit values without failed sentinel conversion", t, func() {
-		initBuildDesc()
-		cardLabel := make([]string, len(colcommon.CardLabel))
-		for i := range cardLabel {
-			cardLabel[i] = fmt.Sprintf("label%d", i)
-		}
-		infos := []ubDecodedFailBlockNumInfo{
-			{Udie: 0, Port: 4, Value: 2147483647},
-			{Udie: 1, Port: 8, Value: 0},
-		}
-		ch := make(chan prometheus.Metric, len(infos))
-		promUpdateUbDecodedFailBlockNum(ch, infos, time.Now(), cardLabel)
-
-		metric := <-ch
-		dtoMetric := &dto.Metric{}
-		convey.So(metric.Write(dtoMetric), convey.ShouldBeNil)
-		convey.So(dtoMetric.GetGauge().GetValue(), convey.ShouldEqual, float64(2147483647))
-		labels := dtoMetric.GetLabel()
-		convey.So(len(labels), convey.ShouldEqual, len(cardLabel)+2)
-		labelValues := make(map[string]string, len(labels))
-		for _, label := range labels {
-			labelValues[label.GetName()] = label.GetValue()
-		}
-		convey.So(labelValues[ubDieIDLabel], convey.ShouldEqual, "0")
-		convey.So(labelValues[ubPortIDLabel], convey.ShouldEqual, "4")
-
-		metric = <-ch
-		dtoMetric.Reset()
-		convey.So(metric.Write(dtoMetric), convey.ShouldBeNil)
-		convey.So(dtoMetric.GetGauge().GetValue(), convey.ShouldEqual, float64(0))
-	})
-
-	convey.Convey("decoded metric is emitted when ub stat info is nil", t, func() {
-		initBuildDesc()
-		cardLabel := make([]string, len(colcommon.CardLabel))
-		cache := ubCache{
-			ubInfo:              nil,
-			decodedFailBlockNum: []ubDecodedFailBlockNumInfo{{Udie: 0, Port: 0, Value: 3}},
-		}
-		ch := make(chan prometheus.Metric, 1)
-		promUpdateUbInfo(ch, cache, time.Now(), cardLabel)
-		convey.So(len(ch), convey.ShouldEqual, 1)
-	})
-}
-
-// TestTelegrafUbDecodedMetrics tests udie/port are exported as tags.
-func TestTelegrafUbDecodedMetrics(t *testing.T) {
-	convey.Convey("emit one metric per port with udie and port tags", t, func() {
-		initBuildDesc()
-		cache := ubCache{
-			chip: colcommon.HuaWeiAIChip{PhyId: 3},
-			decodedFailBlockNum: []ubDecodedFailBlockNumInfo{
-				{Udie: 0, Port: 4, Value: 26},
-				{Udie: 1, Port: 8, Value: 0},
-			},
-		}
-		metrics := telegrafUbDecodedMetrics(cache)
-
-		convey.So(len(metrics), convey.ShouldEqual, 2)
-		convey.So(metrics[0].DeviceID, convey.ShouldEqual, int32(3))
-		convey.So(metrics[0].ExtraLabels[ubDieIDLabel], convey.ShouldEqual, "0")
-		convey.So(metrics[0].ExtraLabels[ubPortIDLabel], convey.ShouldEqual, "4")
-		convey.So(metrics[0].Fields["npu_chip_info_decoded_fail_block_num"], convey.ShouldEqual, uint64(26))
-		convey.So(metrics[1].ExtraLabels[ubDieIDLabel], convey.ShouldEqual, "1")
-		convey.So(metrics[1].ExtraLabels[ubPortIDLabel], convey.ShouldEqual, "8")
-		convey.So(metrics[1].Fields["npu_chip_info_decoded_fail_block_num"], convey.ShouldEqual, uint64(0))
 	})
 }
