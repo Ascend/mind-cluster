@@ -1002,7 +1002,7 @@ func (sJob SchedulerJob) rejectWholeCardOnSoftShareNode(task *api.TaskInfo, node
 // cards per-card for non-super-pod jobs, but super-pod jobs must be rejected
 // up front.
 func (sJob SchedulerJob) rejectSuperPodNodeWithBackoffCards(node NPUNode) error {
-	if !sJob.IsSuperPodJob() || sJob.NPUJob == nil || sJob.NPUTaskNum == 1 {
+	if !sJob.IsSuperPodJob() || sJob.NPUJob == nil {
 		return nil
 	}
 	root := node.ChipTopo
