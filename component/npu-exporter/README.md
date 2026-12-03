@@ -178,7 +178,7 @@ flowchart BT
 
 ## 使用指南
 
-NPU Exporter 组件的最佳实践（包含使用前必读、实现原理，以及通过 Prometheus、Telegraf 或 Grafana 使用资源监测的完整流程），请参见 [资源监测](../../docs/zh/scheduling/04_usage/01_resource_monitoring/menu_resource_monitoring.md)。
+NPU Exporter 组件的最佳实践（包含使用前必读、实现原理，以及通过 Prometheus 或 Telegraf 使用资源监测的完整流程），请参见 [资源监测](../../docs/zh/scheduling/04_usage/01_resource_monitoring/menu_resource_monitoring.md)。
 
 ## 说明
 

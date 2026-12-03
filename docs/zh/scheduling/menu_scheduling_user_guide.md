@@ -43,7 +43,6 @@
       - [实现原理](./04_usage/01_resource_monitoring/00_npu_resource_monitoring/01_working_principle.md)
       - [通过Prometheus使用](./04_usage/01_resource_monitoring/00_npu_resource_monitoring/02_working_with_prometheus.md)
       - [通过Telegraf使用](./04_usage/01_resource_monitoring/00_npu_resource_monitoring/03_working_with_telegraf.md)
-      - [通过Grafana使用](./04_usage/01_resource_monitoring/00_npu_resource_monitoring/04_working_with_grafana.md)
     <!-- npu="950" id2 -->
     - [DPU资源监测](./04_usage/01_resource_monitoring/01_dpu_resource_monitoring/menu_dpu_resource_monitoring.md)
       - [使用前必读](./04_usage/01_resource_monitoring/01_dpu_resource_monitoring/00_before_you_start.md)
