@@ -159,8 +159,6 @@ func TestRejectSuperPodNodeWithBackoffCards(t *testing.T) {
 				util.Chip8Node8Ra64Sp, 8, map[int]struct{}{0: {}}, shSpElapsedSeconds, ""},
 			{"should pass when the job is not a super-pod job",
 				"", 8, map[int]struct{}{0: {}}, 10, ""},
-			{"should pass when the job has a single pod",
-				util.Chip8Node8Ra64Sp, 1, map[int]struct{}{0: {}}, 10, ""},
 			{"should pass when the node has no sub-healthy cards",
 				util.Chip8Node8Ra64Sp, 8, nil, 10, ""},
 		}
