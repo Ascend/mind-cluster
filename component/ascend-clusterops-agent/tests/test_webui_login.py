@@ -155,6 +155,20 @@ assert.equal(replaced[0][2], '/ui/');
     )
 
 
+def test_the_bare_ui_entry_is_canonicalized_after_authentication(tmp_path):
+    """A bare /ui must reach /ui/ before the shell is mounted, or relative assets resolve to the root."""
+    _node(
+        tmp_path,
+        """
+await auth.initializeAuth();
+assert.equal(auth.isAuthenticated(), true);
+assert.equal(replaced.length, 1);
+assert.equal(replaced[0][2], '/ui/');
+""",
+        pathname="/ui",
+    )
+
+
 def test_ui_entry_path_is_not_rewritten(tmp_path):
     _node(
         tmp_path,
