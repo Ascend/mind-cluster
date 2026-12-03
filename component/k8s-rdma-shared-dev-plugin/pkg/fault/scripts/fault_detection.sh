@@ -13,36 +13,10 @@ function get_hic_name() {
 		echo ""
 		return
 	fi
-	hinicadm5 info 2>/dev/null | grep -B4 $eth_name | grep "|----.*CAL_" | grep -oP "(?<=\-\-\-\-)(.*)(?=\()" || echo ""
+	hinicadm5 info 2>/dev/null | grep -B8 $eth_name | grep "|----.*CAL_" | tail -n 1 |grep -oP "(?<=\-\-\-\-)(.*)(?=\()" || echo ""
 }
 
-function get_host_topo_output() {
-	hic_name=$1
-	if [[ -z "$hic_name" ]]; then
-		echo ""
-		return
-	fi
-	hinicadm5 host_topo -i $hic_name -a 2>/dev/null
-}
-
-function get_port_width_info() {
-	output=$1
-	port_num=$2
-
-	link_line=$(echo "$output" | grep -A5 "core.*port $port_num" | grep "link: width")
-	if [[ -z "$link_line" ]]; then
-		echo "0 0"
-		return
-	fi
-
-	cap=$(echo "$link_line" | grep -oP "width:\(cap 0x\K[0-9a-fA-F]+")
-	cur=$(echo "$link_line" | grep -oP "width:\(cap 0x[0-9a-fA-F]+,cur 0x\K[0-9a-fA-F]+")
-
-	cap_dec=$((16#$cap))
-	cur_dec=$((16#$cur))
-	echo "$cap_dec $cur_dec"
-}
-
+# 用于检测DPU的UB端口是否断开，该故障需要判定所有端口均断开才成立
 function check_ub_port() {
 	hca=$1
 
@@ -52,72 +26,81 @@ function check_ub_port() {
 		return
 	fi
 
-	output=$(get_host_topo_output $hic_name)
+	output=$(hinicadm5 host_topo -i $hic_name -a | grep link)
 	if [[ -z "$output" ]]; then
 		echo "false:failed to get host_topo info for $hic_name"
 		return
 	fi
 
 	result="false"
-	port_down_list=""
+	port_list=""
 	down_count=0
+	index=0
 
-	ports=$(echo "$output" | grep -E "core.*port" | awk '{print $4}')
-	total_ports=$(echo "$ports" | wc -w)
-	for port in $ports; do
-		port_hex=$(echo $port | sed 's/port0x//')
-		port_num=$(echo $port | sed 's/port//')
+	while read -r line; do
+		link_status=$(echo "$line" | grep -oP 'width:\(cap \K0x[0-9]+(?=,cur)|cur \K0x[0-9]+')
+		arr=($link_status)
+		cur=${arr[1]}
 
-		read _ cur <<< $(get_port_width_info "$output" "$port_num")
-		if [[ $cur -eq 0 ]]; then
+		if [[ "$cur" == "0x0" ]]; then
 			down_count=$((down_count + 1))
-			port_down_list="$port_down_list port$port_hex"
+			port_list="$port_list port $index"
 		fi
-	done
+		index=$((index+1))
+	done <<< "$output"
 
-	if [[ $down_count -eq $total_ports && $down_count -gt 0 ]]; then
+	if [[ $down_count -eq $index && $down_count -gt 0 ]]; then
 		result="true"
 	fi
 
 	if [[ "$result" == "true" ]]; then
-		echo "true:ub port down on$port_down_list, count: $down_count for hca $hca"
+		echo "true:ub port down on$port_list, count: $down_count for hca $hca"
 	else
 		echo "false:all ub ports normal for hca $hca"
 	fi
 }
 
+# 用于检测DPU的UB端口是否出现降lane，任意端口出现降lane则成立
 function check_ub_lane() {
 	hca=$1
-
 	hic_name=$(get_hic_name $hca)
 	if [[ -z "$hic_name" ]]; then
 		echo "false:cannot get hic name for hca $hca"
 		return
 	fi
 
-	output=$(get_host_topo_output $hic_name)
+	#hinicadm5 host_topo -i hinic0 -a | grep link 命令输出如下
+	# link: width:(cap 0x4,cur 0x4) Speed:(cap 0x7,cur 0x7)
+	# link: width:(cap 0x4,cur 0x4) Speed:(cap 0x7,cur 0x7)
+	# link: width:(cap 0x4,cur 0x4) Speed:(cap 0x7,cur 0x7)
+	# ...
+	# 输出行数与端口数量相同, 其中cur表示当前lane数，cap表示链路能力
+	# 当cur与cap不同时表示出现降lane
+	# 当cur为0时表示断链
+	output=$(hinicadm5 host_topo -i $hic_name -a | grep link)
 	if [[ -z "$output" ]]; then
 		echo "false:failed to get host_topo info for $hic_name"
 		return
 	fi
 
-	result="false"
-	lane_down_ports=""
+	port_list=""
+	down_count=0
+	index=0
 
-	ports=$(echo "$output" | grep -E "core.*port" | awk '{print $4}')
-	for port in $ports; do
-		port_hex=$(echo $port | sed 's/port0x//')
-		port_num=$(echo $port | sed 's/port//')
-
-		read cap cur <<< $(get_port_width_info "$output" "$port_num")
-		if [[ $cur -gt 0 && $cur -lt $cap ]]; then
-			result="true"
-			lane_down_ports="$lane_down_ports port$port_hex(cap=$cap,cur=$cur)"
+	while read -r line; do
+		link_status=$(echo "$line" | grep -oP 'width:\(cap \K0x[0-9]+(?=,cur)|cur \K0x[0-9]+')
+		arr=($link_status)
+		cap=${arr[0]}
+		cur=${arr[1]}
+		if [[ "$cap" != "$cur" ]]; then
+			down_count=$((down_count + 1))
+			port_list="$port_list port $index"
 		fi
-	done
+		index=$((index+1))
+	done <<< "$output"
 
-	if [[ "$result" == "true" ]]; then
-		echo "true:lane down detected on$lane_down_ports for hca $hca"
+	if [[ $down_count -gt 0 ]]; then
+		echo "true:lane down detected on$port_list for hca $hca"
 	else
 		echo "false:all lanes normal for hca $hca"
 	fi
