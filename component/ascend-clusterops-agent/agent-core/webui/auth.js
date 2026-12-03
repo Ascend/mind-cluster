@@ -19,6 +19,9 @@ export const LOGIN_ENTRY = "/ui/login";
 export const APP_PAGE = "/ui/index.html";
 export const APP_MODULE = "/ui/app.js";
 export const APP_ENTRY = "/ui/";
+// The bare entry is canonicalized to APP_ENTRY before the shell is mounted: index.html
+// references its assets relatively and they resolve against the document URL.
+const BARE_ENTRY = "/ui";
 // Server contract: a valid path with bad credentials returns 200 and explains why in this header and body.
 const AUTH_RESULT_HEADER = "x-webui-auth";
 const AUTH_RESULT_UNAUTHENTICATED = "unauthenticated";
@@ -128,7 +131,12 @@ function canonicalizeEntryPath() {
   // After login the address bar shows /ui/ and drops the login path.
   try {
     if (typeof location === "undefined" || typeof history === "undefined" || !history.replaceState) { return; }
-    if (location.pathname === LOGIN_ENTRY || location.pathname === LOGIN_ENTRY + ".html" || location.pathname === APP_PAGE) {
+    if (
+      location.pathname === BARE_ENTRY ||
+      location.pathname === LOGIN_ENTRY ||
+      location.pathname === LOGIN_ENTRY + ".html" ||
+      location.pathname === APP_PAGE
+    ) {
       history.replaceState(null, "", APP_ENTRY);
     }
   } catch (error) { /* a failed URL rewrite must not break login */ }

@@ -44,11 +44,19 @@ function readBootState(shell) {
   }
 }
 
+// index.html references its assets relatively; resolve them against the shell URL instead of
+// the document URL, which may still be the bare login entry when the shell is mounted.
+function resolveShellAsset(href) {
+  return new URL(href, location.origin + APP_PAGE).href;
+}
+
 function mountApplicationPage(shell) {
   const app = shell.getElementById("app");
   if (!app) { throw new Error("index.html carries no #app container"); }
   for (const link of shell.querySelectorAll('link[rel="stylesheet"]')) {
-    document.head.append(link.cloneNode());
+    const clone = link.cloneNode();
+    clone.href = resolveShellAsset(link.getAttribute("href"));
+    document.head.append(clone);
   }
   document.title = shell.title || document.title;
   document.body.replaceChildren(app);

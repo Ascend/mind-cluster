@@ -197,6 +197,13 @@ def test_app_js_wires_the_views_and_never_writes_html():
     assert "session_id" in source and "message" in source
 
 
+def test_the_shell_resolves_relative_assets_against_its_own_url():
+    """index.html 用相对路径引用资源：外壳挂载不能依赖文档 URL（可能还停在裸 /ui）。"""
+    source = read("login.js")
+    assert "new URL(href, location.origin + APP_PAGE)" in source, "the stylesheet must resolve against the shell URL"
+    assert "clone.href" in source, "the cloned stylesheet must carry the resolved href"
+
+
 def test_new_session_button_rolls_the_key():
     source = read("app.js")
     assert "newSessionId" in source
