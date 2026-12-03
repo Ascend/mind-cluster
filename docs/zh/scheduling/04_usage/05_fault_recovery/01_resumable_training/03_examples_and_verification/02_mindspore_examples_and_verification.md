@@ -136,8 +136,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c3"><a name="zh-cn_topic_mindspore_a5_pkg_r10c3"></a>MindSpore训练框架。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p1"></a>从<a href="https://www.mindspore.cn/versions" target="_blank" rel="noopener noreferrer">MindSpore下载页</a>获取与CANN 9.2.1、Atlas 950 SuperPoD液冷超节点配套的whl包放到"v26.3.0/pkgs/wheels/"目录下</p>
-<p id="zh-cn_topic_mindspore_a5_pkg_r10c4p3"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p3"></a>示例使用mindspore-2.12.0-cp312-cp312-linux_aarch64.whl。</p>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p1"></a>从<a href="https://www.mindspore.cn/versions" target="_blank" rel="noopener noreferrer">MindSpore下载页</a>获取与Atlas 950 SuperPoD液冷超节点配套的whl包放到"v26.3.0/pkgs/wheels/"目录下</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_mindspore_a5_pkg_row11">

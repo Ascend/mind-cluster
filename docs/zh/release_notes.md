@@ -297,28 +297,31 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **表 6** MindCluster与MindSpore版本兼容
 
-<table style="table-layout: fixed; width: 433px"><colgroup>
+<table style="table-layout: fixed; width: 596px"><colgroup>
 <col style="width: 156px">
 <col style="width: 88px">
-<col style="width: 91px">
-<col style="width: 98px">
-<col style="width: 98px">
+<col style="width: 88px">
+<col style="width: 88px">
+<col style="width: 88px">
+<col style="width: 88px">
 </colgroup>
 <thead>
   <tr>
     <th rowspan="2">MindCluster</th>
-    <th colspan="4">MindSpore版本</th>
+    <th colspan="5">MindSpore版本</th>
   </tr>
   <tr>
     <th>2.7.2</th>
     <th>2.9.X</th>
     <th>2.10.X</th>
     <th>2.11.X</th>
+    <th>2.12.X</th>
   </tr></thead>
 <tbody>
   <tr>
     <td>7.3.0</td>
     <td>Y</td>
+    <td> </td>
     <td> </td>
     <td> </td>
     <td> </td>
@@ -329,6 +332,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td> </td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.1.0</td>
@@ -336,9 +340,19 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td>Y</td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.2.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td> </td>
+  </tr>
+  <tr>
+    <td>26.3.0</td>
+    <td>Y</td>
     <td>Y</td>
     <td>Y</td>
     <td>Y</td>
@@ -350,7 +364,8 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 ## 版本使用注意事项
 
 - HDK版本针对不同硬件、不同代际的版本号各不相同，需要先明确硬件形态，再根据硬件形态找到对应HDK版本，最后根据对照表找到MindCluster配套版本。
-- MindSpore在2.11.0版本不再支持配套MindCluster使能进程级重调度、进程级在线恢复、在线压测、借轨通信等高阶断点续训能力，仅保留基础Job级和Pod级重调度能力。
+- MindCluster 26.3.0版本可与MindSpore 2.7.2～2.12.X版本配套使用，配套关系请参见表 6。其中，静态图场景支持MindSpore 2.7.2～2.11.X版本，动态图（PyNative）场景支持MindSpore 2.12.X版本。
+- MindSpore 2.11.0及以上版本不再支持与MindCluster配合使能进程级重调度、进程级在线恢复、在线压测、借轨通信等高阶断点续训能力，仅保留Job级重调度和Pod级重调度能力。即：MindSpore 2.7.2～2.10.X版本支持上述高阶能力，MindSpore 2.11.X～2.12.X版本仅支持Job级重调度和Pod级重调度。
 
 ## 更新说明
 
