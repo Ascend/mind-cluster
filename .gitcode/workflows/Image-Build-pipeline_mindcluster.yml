@@ -1,0 +1,397 @@
+name: Image-Build-pipeline_mindcluster_v1
+
+on:
+  workflow_dispatch:
+    inputs:
+      mindcluster_branch:
+        description: 'mind-cluster 源码分支'
+        type: string
+        default: "master"
+      image_version:
+        description: '镜像版本号，同时决定 Dockerfile 目录版本与 ARG VERSION'
+        type: string
+        default: "26.1.0"
+  # schedule
+
+env:
+  REPO_URL: https://gitcode.com/${{ atomgit.repository }}
+
+  # ---- 产物位置 ----
+  REGISTRY: 'swr.cn-north-4.myhuaweicloud.com'
+  IMAGE_ORG: 'atlas-release/mindcluster'
+
+  # ---- 双平台：逐架构推 <tag>-amd64 / <tag>-arm64，并合成 <tag> 的 manifest list ----
+  PLATFORM_DUAL: 'linux/amd64,linux/arm64'
+
+  # ---- build context ----
+  BUILD_CONTEXT: 'docker'
+
+  # ---- 基础镜像中转映射 ----
+  MAP_UBUNTU: "ubuntu:22.04=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/ubuntu:22.04"
+  MAP_OPENEULER: "openeuler/openeuler:24.03-lts=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/openeuler:24.03-lts"
+  MAP_ALPINE: "alpine:latest=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/alpine:latest"
+
+  # buildkit-dev 默认 buildkitTest
+  RUNNER_LABEL: 'buildkitTest'
+
+  # ---- OIDC ----
+  OIDC_ACCOUNT_ID: '0d336831568090260fd5c01450729240'
+  OIDC_REGION: 'cn-north-4'
+  OIDC_PROVIDER: 'pta_swr_nightly'
+  OIDC_DURATION: '3600'
+
+stages:
+  stage_prepare:
+    name: PrepareParams
+    select: selected_by_default
+    jobs:
+      pre_env:
+        name: pre_env
+        runs-on: [ self-hosted, default, x86, cpu=2 ]
+        env:
+          MINDCLUSTER_BRANCH: ${{ inputs.mindcluster_branch }}
+          IMAGE_VERSION: ${{ inputs.image_version }}
+        outputs:
+          mindcluster_branch: ${{ steps.export.outputs.mindcluster_branch }}
+          image_version: ${{ steps.export.outputs.image_version }}
+        steps:
+          - name: export-params
+            id: export
+            run: |
+              set -eu
+              output_file="$(printenv ATOMGIT_OUTPUT)"
+              printf 'mindcluster_branch=%s\n' "${MINDCLUSTER_BRANCH}" >> "$output_file"
+              printf 'image_version=%s\n' "${IMAGE_VERSION}" >> "$output_file"
+              printf 'resolved: branch=%s image=%s\n' \
+                "${MINDCLUSTER_BRANCH}" "${IMAGE_VERSION}"
+
+  stage_build:
+    name: ImageBuild
+    select: selected_by_default
+    jobs:
+      device_plugin_ubuntu_image:
+        name: device_plugin_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-device-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-k8sdeviceplugin
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      device_plugin_euler_image:
+        name: device_plugin_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-device-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-k8sdeviceplugin
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== npu-exporter ====================
+      npu_exporter_ubuntu_image:
+        name: npu_exporter_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/npu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/npu-exporter
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      npu_exporter_euler_image:
+        name: npu_exporter_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/npu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/npu-exporter
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== noded ====================
+      noded_ubuntu_image:
+        name: noded_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/noded/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/noded
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      noded_euler_image:
+        name: noded_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/noded/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/noded
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== ascend-operator ====================
+      ascend_operator_ubuntu_image:
+        name: ascend_operator_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-operator
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      ascend_operator_euler_image:
+        name: ascend_operator_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-operator
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== clusterd ====================
+      clusterd_ubuntu_image:
+        name: clusterd_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/clusterd/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/clusterd
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      clusterd_euler_image:
+        name: clusterd_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/clusterd/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/clusterd
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== infer-operator ====================
+      infer_operator_ubuntu_image:
+        name: infer_operator_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/infer-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/infer-operator
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      infer_operator_euler_image:
+        name: infer_operator_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/infer-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/infer-operator
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== vc-scheduler / volcano (alpine) ====================
+      vc_scheduler_v1_7_alpine_image:
+        name: vc_scheduler_v1_7_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.7.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.7.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_scheduler_v1_9_alpine_image:
+        name: vc_scheduler_v1_9_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== vc-controller-manager / volcano (alpine) ====================
+      vc_controller_manager_v1_7_alpine_image:
+        name: vc_controller_manager_v1_7_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.7.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.7.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_controller_manager_v1_9_alpine_image:
+        name: vc_controller_manager_v1_9_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
