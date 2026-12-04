@@ -13,6 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# 预冒烟黑盒用例位于 tests/st/testcases/ascend_faultdiag，组件变更构建 wheel 后自动执行。
 import argparse
 import errno
 import json

@@ -14,12 +14,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-"""ascend-fd-tk 预冒烟：按 fd-tk 特性表整理的 CLI 黑盒用例（40 条）。"""
+"""ascend-fd-tk 预冒烟：按 fd-tk 特性表整理的 CLI 黑盒用例（45 条）。"""
 
 import unittest
 from pathlib import Path
 
 from tests.st.lib.fd_deployer.fd_installer import fd_changed, find_wheel, get_shared_installer
+from tests.st.lib.fd_deployer.fd_tk_dump_factory import (
+    latest_report_text,
+    make_bmc_ecc_dump,
+    make_host_roce_dump,
+    make_lld_config,
+    make_switch_dump,
+    reset_tk_state,
+    tk_tool_home,
+)
 
 
 def _make_dir(base, name):
@@ -329,6 +338,76 @@ def _tk_cases():
             "args": lambda d: ["set_host_dump_log", _make_dir(d, "dump"), "auto_inspection"],
             "expect": ["巡检完成"],
         },
+        # 以下 5 条与 fd-tk 特性表用例一一对应（用例编号沿用 Excel 原始编号）
+        {
+            "id": "Ascend_Fd_Link_Diagnosis_Diag_Func_0016",
+            "name": "RoCE端口配置诊断：速率不匹配",
+            "args": lambda d: [
+                "set_host_dump_log",
+                make_host_roce_dump(Path(d) / "host_dump"),
+                "set_switch_dump_log",
+                make_switch_dump(Path(d) / "switch_dump"),
+                "auto_collect",
+                "auto_diag",
+            ],
+            "expect": ["诊断完成"],
+            "reset_state": True,
+            "report_expect": ["连接信息不相同", "本端Speed：400G", "对端Speed：100G"],
+        },
+        {
+            "id": "Ascend_Fd_Link_Diagnosis_Diag_Func_0041",
+            "name": "HCCS端口SNR诊断：SNR低于阈值",
+            "args": lambda d: [
+                "set_switch_dump_log",
+                make_switch_dump(Path(d) / "switch_dump", snr=True),
+                "auto_collect",
+                "auto_diag",
+            ],
+            "expect": ["诊断完成"],
+            "reset_state": True,
+            "report_expect": ["Hilink SNR 异常"],
+        },
+        {
+            "id": "Ascend_Fd_Link_Diagnosis_Diag_Func_0021",
+            "name": "BMC错误代码分析：多Bit ECC故障，隔离行已满64",
+            "args": lambda d: [
+                "set_bmc_dump_log",
+                make_bmc_ecc_dump(Path(d) / "bmc_dump"),
+                "auto_collect",
+                "auto_diag",
+            ],
+            "expect": ["诊断完成"],
+            "reset_state": True,
+            "report_expect": ["多Bit ECC故障，隔离行已满64"],
+        },
+        {
+            "id": "Ascend_Fd_Link_Diagnosis_Diag_Func_0032",
+            "name": "交换机CRC错误告警诊断：端口CRC错误快速增长",
+            "args": lambda d: [
+                "set_switch_dump_log",
+                make_switch_dump(Path(d) / "switch_dump", crc=True),
+                "auto_collect",
+                "auto_diag",
+            ],
+            "expect": ["诊断完成"],
+            "reset_state": True,
+            "report_expect": ["CRC快速增长"],
+        },
+        {
+            "id": "Ascend_MindCluster_Fd_Link_Diagnosis_Func_0025",
+            "name": "交换机诊断报告通过ip匹配获取机房名称、机柜编号",
+            "args": lambda d: [
+                "set_config_dir",
+                make_lld_config(Path(d) / "config"),
+                "set_switch_dump_log",
+                make_switch_dump(Path(d) / "switch_dump", crc=True),
+                "auto_collect",
+                "auto_diag",
+            ],
+            "expect": ["诊断完成"],
+            "reset_state": True,
+            "report_expect": ["RoomA", "CabA"],
+        },
     ]
 
 
@@ -348,6 +427,9 @@ class FdTkCliPresmokeTest(unittest.TestCase):
             with self.subTest(case=case["id"], name=case["name"]):
                 case_dir = base_dir / case["id"]
                 case_dir.mkdir(parents=True, exist_ok=True)
+                tool_home = tk_tool_home(case_dir, self.installer.work_dir)
+                if case.get("reset_state"):
+                    reset_tk_state(tool_home)
                 args = case["args"](case_dir)
                 if _has_repeat_command(args):
                     result = self.installer.run_tk_cli_script(args)
@@ -364,3 +446,7 @@ class FdTkCliPresmokeTest(unittest.TestCase):
                     self.assertGreaterEqual(
                         output.count(text), times, "%s expected '%s' at least %s times" % (case["id"], text, times)
                     )
+                if case.get("report_expect"):
+                    report_text = latest_report_text(tool_home)
+                    for text in case["report_expect"]:
+                        self.assertIn(text, report_text, "%s report missing: %s" % (case["id"], text))
