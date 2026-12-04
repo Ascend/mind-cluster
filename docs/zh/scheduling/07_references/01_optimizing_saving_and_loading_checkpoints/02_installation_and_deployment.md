@@ -14,7 +14,6 @@
 
 - 训练[故障快速恢复](../00_fault_recovery_acceleration/01_product_description.md)框架正在向MindIO ACP保存Checkpoint时，如果遇到Checkpoint保存失败，当前正在保存的Checkpoint不能作为训练恢复点，训练框架需要从上一次完整的Checkpoint点进行恢复。
 - 在训练过程中发生MindIO ACP故障，已经下发的业务，MindIO ACP SDK会重试3次连接，3次都失败则对接原生存储方式，重试最长等待60s；在训练开始前发生MindIO ACP故障，MindIO ACP SDK则会跳过对接MindIO ACP，Checkpoint的数据直接对接原生存储方式。
-- 本特性不支持MindSpore 2.7.0之前的版本，功能无法使用。
 
 ## 安装前准备
 
