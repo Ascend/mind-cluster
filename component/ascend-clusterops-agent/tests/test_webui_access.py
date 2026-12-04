@@ -30,11 +30,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-# agent_core.main 的导入链需要 langchain/langgraph：流水线镜像若没有（旧镜像为 py3.9），
-# 整文件跳过即可，不让收集阶段报 ImportError。
-pytest.importorskip("langchain")
-
-from agent_core import main  # noqa: E402  # isort: skip  (guard must run before the import)
+from agent_core import main
 
 TOKEN_HEADERS = {"Authorization": "Bearer test-token"}
 
