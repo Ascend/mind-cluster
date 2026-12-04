@@ -632,7 +632,7 @@ func Int32Join(data []int32, sep string) string {
 
 // GetPodNameFromEnv get current pod name from env
 func GetPodNameFromEnv() (string, error) {
-	podName := os.Getenv("HOSTNAME")
+	podName := os.Getenv("POD_NAME")
 	if err := CheckPodNameAndSpace(podName, PodNameMaxLength); err != nil {
 		return "", fmt.Errorf("check pod name failed: %w", err)
 	}
