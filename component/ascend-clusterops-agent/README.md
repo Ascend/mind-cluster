@@ -89,6 +89,8 @@ bash tests/run_dt.sh -k query     # 透传 pytest 参数
 
 真实集群采集、部署注入与压力测试属于独立验收活动，不在仓库单测范围内。
 
+预冒烟用例位于`tests/st/testcases/ascend_clusterops_agent`，覆盖镜像构建、组件部署与kubectl插件安装。
+
 ## 安装部署
 
 当前Ascend ClusterOps Agent组件的安装部署为手动安装方式：
