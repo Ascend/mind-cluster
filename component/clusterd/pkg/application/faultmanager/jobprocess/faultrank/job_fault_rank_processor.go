@@ -153,6 +153,10 @@ func (processor *jobRankFaultInfoProcessor) findFaultRankForJob(
 				hwlog.RunLog.Debugf("Fault %v does not affect fault rank", fault)
 				continue
 			}
+			if fault.FaultLevel == constant.SilentFault {
+				hwlog.RunLog.Debugf("silent fault does not affect fault rank, device=%s", deviceName)
+				continue
+			}
 			faultRank := constant.FaultRank{RankId: deviceInfo.RankID, PodUid: podUid, PodRank: podRankStr,
 				FaultCode: fault.FaultCode, FaultLevel: fault.FaultLevel, DoStepRetry: false,
 				DoRestartInPlace: restartInPlace, DeviceId: deviceInfo.DeviceID,

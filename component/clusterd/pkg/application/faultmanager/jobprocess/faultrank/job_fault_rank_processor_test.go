@@ -186,6 +186,48 @@ func TestFindFaultRankForJob(t *testing.T) {
 		testNoDevicesOnNode(processor)
 		testUceInManagementPlane(processor)
 		testUceInBusinessPlane(processor)
+		testSilentFault(processor)
+	})
+}
+
+func testSilentFault(processor *jobRankFaultInfoProcessor) {
+	convey.Convey("When silent fault in device fault list", func() {
+		nodeDeviceInfoMap := map[string]*constant.AdvanceDeviceFaultCm{
+			"node1": {
+				DeviceType: "server-type",
+				FaultDeviceList: map[string][]constant.DeviceFault{
+					"server-type-0": {
+						{FaultCode: constant.SilentFaultCode, FaultLevel: constant.SilentFault},
+					},
+				},
+			},
+		}
+		serverList := map[string]constant.ServerHccl{
+			"node1": {
+				DeviceList: []constant.Device{
+					{DeviceID: "0", RankID: "0"},
+				},
+			},
+		}
+
+		patches := gomonkey.ApplyPrivateMethod(processor, "retryInBusinessPlane",
+			func(_ *jobRankFaultInfoProcessor, jobId, nodeName, deviceName string) (constant.DeviceFaultDetail, bool) {
+				return constant.DeviceFaultDetail{}, false
+			})
+		defer patches.Reset()
+
+		faultRanks := processor.findFaultRankForJob(
+			nodeDeviceInfoMap["node1"], "node1", serverList, &jobPodInfoMap{
+				podOfRank: map[string]*constant.SimplePodInfo{
+					podRank: {
+						PodUid:  podUid,
+						PodRank: podRank,
+					},
+				},
+				deviceNumOfPod: deviceNumOfPod,
+				jobId:          jobId,
+			})
+		convey.So(faultRanks, convey.ShouldBeEmpty)
 	})
 }
 
