@@ -177,6 +177,10 @@ spec:
         env:
           - name: MOUNT_BY_RUNTIME_FOR_DP
             value: "true"
+          - name: POD_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
           - name: NODE_NAME
             valueFrom:
               fieldRef:

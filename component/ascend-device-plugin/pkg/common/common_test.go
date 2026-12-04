@@ -880,13 +880,21 @@ func TestGetPodNameFromEnv(t *testing.T) {
 			defer mockCheck.Reset()
 			_, err := GetPodNameFromEnv()
 			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(err.Error(), convey.ShouldContainSubstring, "check pod name failed")
 		})
-		convey.Convey("02-check pod name and space success, should return nil", func() {
+		convey.Convey("02-illegal pod name, should return error", func() {
+			mockGetEnv := gomonkey.ApplyFuncReturn(os.Getenv, "Master_1")
+			defer mockGetEnv.Reset()
+			_, err := GetPodNameFromEnv()
+			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(err.Error(), convey.ShouldContainSubstring, "check pod name failed")
+		})
+		convey.Convey("03-check pod name and space success, should return nil", func() {
 			mockGetEnv := gomonkey.ApplyFuncReturn(os.Getenv, "master-1")
 			defer mockGetEnv.Reset()
 			podName, err := GetPodNameFromEnv()
 			convey.So(err, convey.ShouldBeNil)
-			convey.So(podName == "master-1", convey.ShouldBeTrue)
+			convey.So(podName, convey.ShouldEqual, "master-1")
 		})
 	})
 }
