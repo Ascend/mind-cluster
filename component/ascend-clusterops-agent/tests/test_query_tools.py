@@ -1374,6 +1374,11 @@ def _node_summary_cm(payload):
     return {("mindx-dl", "cluster-info-node-cm"): {"cluster-info-node-cm": payload}}
 
 
+def _node_entry_cm(node, **fields):
+    """Override the node summary with one node entry built from ``fields``."""
+    return _node_summary_cm(json.dumps({f"mindx-dl-nodeinfo-{node}": fields}))
+
+
 def test_node_summary_is_empty_only_for_the_cleared_shard_encoding():
     """Only ClusterD's cleared-shard value counts as empty; any other text is content."""
     assert node_summary_is_empty([])
@@ -1444,7 +1449,7 @@ def test_node_summary_entry_for_another_node_is_not_a_health_gap():
     assert result.data.node["worker-b"].node_health.node_status == "UnHealthy"
 
 
-def test_node_summary_entry_without_a_usable_status_keeps_the_health_gap():
+def test_node_summary_entry_without_a_usable_status_keeps_the_health_gap(caplog):
     """An entry that cannot yield NodeStatus is a format problem, so the gap stays."""
     query = FaultQuery()
     cms = supplement_cms()
@@ -1462,6 +1467,213 @@ def test_node_summary_entry_without_a_usable_status_keeps_the_health_gap():
     assert result.status == "partial"
     assert result.data.node["worker-a"].node_health is None
     assert result.data.node["worker-b"].node_health.node_status == "UnHealthy"
+    assert "NodeStatus" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "fault_dev_list",
+    [5, 0, {"3": {"DeviceType": "PSU"}}, "oops", "", "{}"],
+    ids=["scalar", "falsy-scalar", "object-map", "invalid-json-string", "empty-string", "json-non-array"],
+)
+def test_unreadable_fault_dev_list_is_a_partial_gap(fault_dev_list, caplog):
+    """A present but unreadable FaultDevList is a gap, not an empty "no fault" answer."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(_node_entry_cm("worker-a", NodeStatus="UnHealthy", FaultDevList=fault_dev_list))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "partial"
+    assert result.errors == []
+    assert result.data.node["worker-a"].node_health.node_status == "UnHealthy"
+    assert result.data.node["worker-a"].devices == []
+    assert "SOURCE_INVALID" in caplog.text
+    assert "FaultDevList" in caplog.text
+
+
+def test_fault_dev_list_json_string_is_decoded(caplog):
+    """A JSON-encoded array string is recovered without changing the public status."""
+    payload = json.dumps(
+        [{"DeviceType": "PSU", "DeviceId": 3, "FaultCode": ["0300000D"], "FaultLevel": "NotHandleFault"}]
+    )
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(_node_entry_cm("worker-a", NodeStatus="UnHealthy", FaultDevList=payload))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "ok"
+    records = result.data.node["worker-a"].devices
+    assert len(records) == 1
+    assert records[0].device_id == "3"
+    assert records[0].device_type == "psu"
+    assert records[0].fault_type == "PSU"
+    assert records[0].faults[0].fault_code == "0300000D"
+    assert "encoded as a JSON string" in caplog.text
+
+
+def test_fault_dev_list_skips_non_object_items(caplog):
+    """A readable array keeps object items and only logs the unusable elements."""
+    payload = [
+        None,
+        {"DeviceType": "PSU", "DeviceId": 1, "FaultCode": ["0300000D"], "FaultLevel": "NotHandleFault"},
+    ]
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(_node_entry_cm("worker-a", NodeStatus="UnHealthy", FaultDevList=payload))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "ok"
+    assert len(result.data.node["worker-a"].devices) == 1
+    assert "FaultDevList item is" in caplog.text
+
+
+def test_non_string_device_type_degrades_to_null(caplog):
+    """The record survives with a null type instead of failing response construction."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(
+        _node_entry_cm(
+            "worker-a",
+            NodeStatus="UnHealthy",
+            FaultDevList=[
+                {
+                    "DeviceType": 123,
+                    "DeviceId": 1,
+                    "FaultCode": ["0300000D"],
+                    "FaultLevel": "SeparateFault",
+                }
+            ],
+        )
+    )
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "ok"
+    record = result.data.node["worker-a"].devices[0]
+    assert record.device_id == "1"
+    assert record.device_type is None
+    assert record.fault_type is None
+    assert record.faults[0].fault_code == "0300000D"
+    assert "DeviceType" in caplog.text
+
+
+@pytest.mark.parametrize("fault_level", [123, ""], ids=["int", "empty"])
+def test_non_string_fault_level_degrades_to_null(fault_level, caplog):
+    """A non-string FaultLevel becomes a null handling value; the record stays."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(
+        _node_entry_cm(
+            "worker-a",
+            NodeStatus="UnHealthy",
+            FaultDevList=[{"DeviceType": "PSU", "DeviceId": 1, "FaultCode": ["0300000D"], "FaultLevel": fault_level}],
+        )
+    )
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "ok"
+    record = result.data.node["worker-a"].devices[0]
+    assert record.device_id == "1"
+    assert record.faults[0].fault_handling is None
+    assert "FaultLevel" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("device_type", "expected_device_type", "expected_fault_type"),
+    [("", None, None), (" PSU ", "psu", "PSU")],
+    ids=["empty", "whitespace"],
+)
+def test_blank_or_whitespace_device_type_is_normalized(device_type, expected_device_type, expected_fault_type):
+    """An empty DeviceType nulls both fields; surrounding whitespace is trimmed."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(
+        _node_entry_cm(
+            "worker-a",
+            NodeStatus="UnHealthy",
+            FaultDevList=[{"DeviceType": device_type, "DeviceId": 1, "FaultCode": ["0300000D"]}],
+        )
+    )
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    record = result.data.node["worker-a"].devices[0]
+    assert record.device_type == expected_device_type
+    assert record.fault_type == expected_fault_type
+
+
+def test_bad_fault_dev_list_is_not_read_when_device_source_has_node_level_fact(caplog):
+    """A node-level device fact suppresses the node-cm fallback, so the bad list is irrelevant."""
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms[("mindx-dl", "cluster-info-device-0")] = {
+        "cluster-info-device-0": json.dumps(
+            {
+                "mindx-dl-deviceinfo-worker-a": {
+                    "DeviceList": {
+                        NPU: "Ascend910-0",
+                        NPU + "-Fault": json.dumps(
+                            [
+                                {
+                                    "fault_type": "NodeUnhealthy",
+                                    "npu_name": "",
+                                    "fault_handling": "NotHandleFault",
+                                    "fault_code": "node-1",
+                                }
+                            ]
+                        ),
+                    }
+                }
+            }
+        )
+    }
+    cms.update(_node_entry_cm("worker-a", NodeStatus="UnHealthy", FaultDevList=5))
+    result = faulty_device(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status == "ok"
+    assert "FaultDevList" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"NodeStatus": "UnHealthy", "FaultDevList": 5},
+        {"NodeStatus": "UnHealthy", "FaultDevList": [{"DeviceType": 123, "DeviceId": 1}]},
+    ],
+    ids=["scalar", "bad-device-type"],
+)
+def test_node_cm_format_issues_never_become_http_errors(entry, monkeypatch):
+    """Source-format problems stay in the 200/ok-or-partial envelope, never 422/500."""
+    from agent_core import query_api
+
+    query = FaultQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(_node_entry_cm("worker-a", **entry))
+    ctx = make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a"))
+    monkeypatch.setattr(query_api, "QueryContext", lambda *_args, **_kwargs: ctx)
+
+    response = query_api._run("faulty_device", {})
+    body = json.loads(response.body)
+
+    assert response.status_code == 200
+    assert body["status"] in ("ok", "partial")
+    assert body["errors"] == []
+
+
+def test_cluster_resource_does_not_crash_on_bad_node_cm():
+    """The shared collect_faults path degrades instead of failing cluster_resource."""
+    query = ResourceQuery()
+    cms = supplement_cms()
+    cms.update(_fault_free_device_shard("worker-a"))
+    cms.update(_node_entry_cm("worker-a", NodeStatus="UnHealthy", FaultDevList=5))
+    result = cluster_resource(query, make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a")))
+
+    assert result.status in ("ok", "partial")
+    assert result.errors == []
 
 
 def test_full_cluster_reads_dp_for_nodes_missing_from_summary():

@@ -36,6 +36,7 @@ from agent_core.datasources.capacity import node_whole_card_keys
 from agent_core.datasources.clusterd.device_summary import parse_cluster_device_shards
 from agent_core.datasources.clusterd.dpu_summary import parse_dpu_cm
 from agent_core.datasources.clusterd.node_summary import (
+    fault_list_is_readable,
     node_summary_is_empty,
     parse_node_cm,
     parse_node_faults,
@@ -87,6 +88,9 @@ class FaultCollection:
     device_facts_complete: bool = False
     # Health is part of the faulty_device answer only; resource evidence needs device facts.
     node_health_complete: bool = False
+    # Node-level FaultDevList readability when a node has no device-level fact; a present
+    # but unreadable list is a gap in this answer, not an execution failure.
+    node_faults_complete: bool = True
     # Evidence for cluster_resource's independent fault/isolated counts (internal only):
     # covered nodes, per-chip base device-name sets and the per-chip evidence-chain state. A chip
     # missing from prefix_state on a covered node means "read and no identity of that
@@ -229,6 +233,8 @@ class _SupplementalFaults:
     # Nodes that appear in the readable summary. A target missing from it has no node-level
     # fault record (noded keeps no CM for a healthy, fault-free node), which is no health gap.
     node_summary_entries: Set[str] = field(default_factory=set)
+    # False when a node needing the FaultDevList fallback still carries no readable array.
+    node_faults_complete: bool = True
     node_health: Dict[str, NodeHealth] = field(default_factory=dict)
     node_level_records: Dict[str, List[DeviceFaultRecord]] = field(default_factory=dict)
     switch_records: Dict[str, List[SwitchFaultRecord]] = field(default_factory=dict)
@@ -306,13 +312,24 @@ def _collect_node_faults(
             status = info.get("node_status")
             if isinstance(status, str) and status.strip():
                 supplement.node_health[node] = NodeHealth(node_status=status)
+            elif status is not None:
+                issues.append(
+                    QueryIssue(
+                        code="SOURCE_INVALID",
+                        source_id=result.source_id,
+                        path=f"{NODE_CM.name}/{node}",
+                        message=f"NodeStatus is {type(status).__name__}, expected a non-empty string",
+                    )
+                )
             if node not in node_level_present:
                 # Node-level facts the device sources did not provide. This fallback does not
                 # require device coverage: an uncovered node still publishes its node-level
                 # records (the envelope stays ``partial`` because its NPU facts are missing).
-                records = parse_node_faults(info)
-                if records:
-                    supplement.node_level_records.setdefault(node, []).extend(records)
+                path = f"{NODE_CM.name}/{node}"
+                supplement.node_faults_complete &= fault_list_is_readable(info.get("fault_dev_list"))
+                parsed = parse_node_faults(info, issues, result.source_id, path)
+                if parsed:
+                    supplement.node_level_records.setdefault(node, []).extend(parsed)
 
 
 def _collect_independent_faults(
@@ -435,6 +452,7 @@ def collect_faults(ctx: QueryContext) -> FaultCollection:
         nodes=collected,
         device_facts_complete=targets_complete and evidence.listing_complete,
         node_health_complete=node_health_complete,
+        node_faults_complete=supplement.node_faults_complete,
         covered=evidence.covered,
         device_names_by_node=evidence.device_names_by_node,
         prefix_state=evidence.prefix_state,
@@ -454,6 +472,9 @@ def faulty_device(request: FaultQuery, ctx: QueryContext) -> FaultQueryResult:
         ctx,
         build_fault_data(collected.nodes),
         core_ok=True,
-        complete=collected.device_facts_complete and collected.node_health_complete and not missing,
+        complete=collected.device_facts_complete
+        and collected.node_health_complete
+        and collected.node_faults_complete
+        and not missing,
         errors=missing,
     )
