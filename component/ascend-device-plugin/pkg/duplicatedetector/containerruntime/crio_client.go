@@ -172,7 +172,7 @@ func (c *crioClient) ParseSingleContainer(ctx context.Context, id string) (*type
 		envs := detail.RuntimeSpec.Process.Env
 		for i := len(envs) - 1; i >= 0; i-- {
 			env := strings.TrimSpace(envs[i])
-			if strings.HasPrefix(env, api.AscendDeviceInfo+"=") {
+			if parser.IsEnvName(env, api.AscendDeviceInfo) {
 				info.Devices = parser.ParseAscendDeviceInfo(env, id)
 				break
 			}
