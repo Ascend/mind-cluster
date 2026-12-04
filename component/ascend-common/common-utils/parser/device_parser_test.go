@@ -325,7 +325,8 @@ func TestIsEnvName(t *testing.T) {
 		want bool
 	}{
 		{name: "exact match", env: api.AscendDeviceInfo + "=0", key: api.AscendDeviceInfo, want: true},
-		{name: "empty value", env: api.AscendDeviceInfo + "=", key: api.AscendDeviceInfo, want: true},
+		{name: "empty value", env: api.AscendDeviceInfo + "=", key: api.AscendDeviceInfo, want: false},
+		{name: "whitespace value", env: api.AscendDeviceInfo + "=  ", key: api.AscendDeviceInfo, want: false},
 		{name: "keyword in value", env: "VLLM_PRIFILL_ENV=" + api.AscendDeviceInfo + "=", key: api.AscendDeviceInfo, want: false},
 		{name: "prefix-like name", env: api.AscendDeviceInfo + "_EXTRA=0", key: api.AscendDeviceInfo, want: false},
 		{name: "no equals sign", env: api.AscendDeviceInfo, key: api.AscendDeviceInfo, want: false},
