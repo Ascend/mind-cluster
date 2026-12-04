@@ -25,7 +25,7 @@ dpu-exporter:
   enabled: false
   image:
     repository: "swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter"
-    tag: "v26.2.0-openeuler24.03"
+    tag: "v26.2.0-openeuler24.03-arm64"
     pullPolicy: "IfNotPresent"
 
 ascend-operator:
@@ -69,7 +69,7 @@ k8s-rdma-shared-dev-plugin:
   enabled: false
   image:
     repository: "swr.cn-south-1.myhuaweicloud.com/ascendhub/k8s-rdma-shared-dp"
-    tag: "v26.2.0-openeuler24.03"
+    tag: "v26.2.0-openeuler24.03-arm64"
     pullPolicy: "IfNotPresent"
 
 ascend-dynamic-resource-allocation:
