@@ -492,5 +492,91 @@ class TestBMCRtosDumpNpuBoardStartsWithZero(unittest.TestCase):
         )
 
 
+POWER_EVENT_CONFIG = {
+    "0x8F180200": {
+        "in": ["Asserted", "0x8F180200"],
+        "attr_regex": "(?:NpuBoard|NPU Board|NPU)(?P<npu_id>[0-9]+)",
+    }
+}
+
+
+class TestPowerEventNpuDevice(unittest.TestCase):
+    """电源类故障（kg-config.json 357 处，source_file=BMCAppDumpLog）attr_regex 强匹配
+    与 npu_board_starts_zero 减一逻辑（走通用 match_event 解析）
+    """
+
+    def _make_parser(self, starts_zero=None):
+        parser = BMCAppDumpParser(self.params)
+        parser.is_sdk_input = False
+        if starts_zero is not None:
+            parser.params[NPU_BOARD_STARTS_ZERO] = starts_zero
+        return parser
+
+    def setUp(self):
+        self.params = {
+            "default_conf": {"BMCAppDumpLog": POWER_EVENT_CONFIG},
+            "user_conf": {},
+        }
+        self.tmp_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp_dir)
+
+    def _parse_power_sel(self, line, starts_zero=None):
+        parser = self._make_parser(starts_zero)
+        sel_path = os.path.join(self.tmp_dir, "sel.txt")
+        with open(sel_path, "w", encoding="utf-8") as f:
+            f.write(line)
+        return parser._parse_file(sel_path)
+
+    def _match(self, line, starts_zero=None):
+        parser = self._make_parser(starts_zero)
+        return parser.match_event(line, POWER_EVENT_CONFIG)
+
+    def test_power_attr_matches_npuboard_and_subtracts_by_default(self):
+        """默认（未读 app_revision，按板号 1-16 编号）→ NpuBoard16 强匹配 → 减一 → device 15"""
+        self.assertEqual("15", self._match("Asserted at NpuBoard16. Error Code: 0x8F180200")["source_device"])
+
+    def test_power_attr_matches_npu_board_with_space(self):
+        """NPU Board16（恰好一个空格）→ 匹配 → 默认减一 → device 15"""
+        self.assertEqual("15", self._match("Asserted at NPU Board16. Error Code: 0x8F180200")["source_device"])
+
+    def test_power_attr_matches_bare_npu(self):
+        """NPU16（裸编号兜底）→ 匹配 → 默认减一 → device 15"""
+        self.assertEqual("15", self._match("Asserted at NPU16. Error Code: 0x8F180200")["source_device"])
+
+    def test_power_attr_no_subtract_when_starts_zero(self):
+        """npu_board_starts_zero=True（板号 0-15 编号）→ NpuBoard15 → 不减一 → device 15"""
+        self.assertEqual(
+            "15",
+            self._match("Asserted at NpuBoard15. Error Code: 0x8F180200", starts_zero=True)["source_device"],
+        )
+
+    def test_power_attr_rejects_extra_spaces(self):
+        """强匹配：NPU 与 Board 间多空格 / Board 后空格 → 不匹配，source_device 不附带 npu_id"""
+        for line in ("Asserted at NPU 16. Error Code: 0x8F180200", "Asserted at NPU Board 16. Error Code: 0x8F180200"):
+            event = self._match(line)
+            self.assertNotIn("npu_id", event, line)
+
+    def test_power_attr_case_sensitive(self):
+        """大小写敏感：npuboard16 不匹配"""
+        event = self._match("Asserted at npuboard16. Error Code: 0x8F180200")
+        self.assertNotIn("npu_id", event)
+
+    def test_power_event_via_sel_fallback_no_subtract(self):
+        """完整链路：sel.txt 未命中专用告警 → 回落通用解析 → 板号 0-15 环境（NpuBoard0 开头）不减一 → device 15"""
+        line = "1 | 2026-06-04 03:44:24 | Critical | 0x5C00001D | Asserted | at NpuBoard15. Error Code: 0x8F180200"
+        events = self._parse_power_sel(line, starts_zero=True)
+        self.assertEqual(1, len(events))
+        self.assertEqual("0x8F180200", events[0]["event_code"])
+        self.assertEqual("15", events[0]["source_device"])
+
+    def test_power_event_via_sel_fallback_subtract(self):
+        """完整链路：默认环境回落通用解析 → NpuBoard16（板号 1-16）减一 → device 15"""
+        line = "1 | 2026-06-04 03:44:24 | Critical | 0x5C00001D | Asserted | at NpuBoard16. Error Code: 0x8F180200"
+        events = self._parse_power_sel(line)
+        self.assertEqual(1, len(events))
+        self.assertEqual("0x8F180200", events[0]["event_code"])
+        self.assertEqual("15", events[0]["source_device"])
+
+
 if __name__ == "__main__":
     unittest.main()
