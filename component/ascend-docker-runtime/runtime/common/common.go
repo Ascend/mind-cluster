@@ -29,6 +29,15 @@ import (
 	"ascend-docker-runtime/mindxcheckutils"
 )
 
+const (
+	// MaxCommandLength is the max length of the command line accepted by the binaries.
+	MaxCommandLength = 65535
+	// MaxPrestartHookNum is the max number of prestart hooks accepted from the OCI spec.
+	MaxPrestartHookNum = 65535
+	// MaxEnvNum is the max number of environment variables accepted from the OCI spec.
+	MaxEnvNum = 65535
+)
+
 // Args for calling docker runtime
 type Args struct {
 	Bundle      string // Bundle path for the container
@@ -80,12 +89,43 @@ func WriteSpecFile(path string, spec *specs.Spec) error {
 	if err != nil {
 		return fmt.Errorf("failed to marshal OCI spec file: %v", err)
 	}
-
-	if err = jsonFile.Truncate(0); err != nil {
-		return fmt.Errorf("failed to truncate: %v", err)
+	fileStat, err := jsonFile.Stat()
+	if err != nil {
+		return fmt.Errorf("failed to get stat of spec file %s: %v", path, err)
 	}
-	if _, err = jsonFile.WriteAt(jsonOutput, 0); err != nil {
+
+	return writeSpecFileAtomically(path, jsonOutput, fileStat.Mode().Perm())
+}
+
+// writeSpecFileAtomically writes content into a temporary file in the same
+// directory and renames it over path. The original file is left untouched when
+// any step fails, so a failed write never leaves a truncated spec file behind.
+func writeSpecFileAtomically(path string, content []byte, perm os.FileMode) (err error) {
+	tmpFile, err := os.CreateTemp(filepath.Dir(path), ".config.json-*")
+	if err != nil {
+		return fmt.Errorf("failed to create temporary spec file: %v", err)
+	}
+	tmpPath := tmpFile.Name()
+	// Remove the temporary file only when it has not been renamed into place, so
+	// the success path performs no redundant close/remove.
+	defer func() {
+		if err != nil {
+			_ = tmpFile.Close()
+			_ = os.Remove(tmpPath)
+		}
+	}()
+
+	if _, err = tmpFile.Write(content); err != nil {
 		return fmt.Errorf("failed to write OCI spec file: %v", err)
+	}
+	if err = tmpFile.Chmod(perm); err != nil {
+		return fmt.Errorf("failed to change mode of spec file: %v", err)
+	}
+	if err = tmpFile.Close(); err != nil {
+		return fmt.Errorf("failed to close OCI spec file: %v", err)
+	}
+	if err = os.Rename(tmpPath, path); err != nil {
+		return fmt.Errorf("failed to replace spec file %s: %v", path, err)
 	}
 	return nil
 }

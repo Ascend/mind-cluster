@@ -38,6 +38,7 @@ import (
 	"ascend-common/common-utils/parser"
 	"ascend-common/rdma"
 	"ascend-docker-runtime/mindxcheckutils"
+	"ascend-docker-runtime/runtime/common"
 )
 
 const (
@@ -55,8 +56,6 @@ const (
 	topoDirPath            = "/usr/local/Ascend/driver/topo"
 
 	kvPairSize = 2
-	// MaxCommandLength is the max length of command.
-	MaxCommandLength = 65535
 )
 
 var (
@@ -216,7 +215,7 @@ var getContainerConfig = func() (*containerConfig, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse OCI spec: %v", err)
 	}
-	if len(ociSpec.Process.Env) > MaxCommandLength {
+	if len(ociSpec.Process.Env) > common.MaxEnvNum {
 		return nil, fmt.Errorf("too many items in spec file")
 	}
 	// when use ctr->containerd. the rootfs in config.json is a relative path

@@ -26,6 +26,7 @@ import (
 	"ascend-common/common-utils/hwlog"
 	"ascend-docker-runtime/hook/process"
 	"ascend-docker-runtime/mindxcheckutils"
+	"ascend-docker-runtime/runtime/common"
 )
 
 const (
@@ -56,7 +57,7 @@ func main() {
 
 	hwlog.RunLog.Infof("%v docker hook starting, try to setup container", logPrefixWords)
 	if !mindxcheckutils.StringChecker(strings.Join(os.Args, " "), 0,
-		process.MaxCommandLength, mindxcheckutils.DefaultWhiteList+" ") {
+		common.MaxCommandLength, mindxcheckutils.DefaultWhiteList+" ") {
 		hwlog.RunLog.Errorf("%v docker hook failed", logPrefixWords)
 		log.Fatal("command error")
 	}

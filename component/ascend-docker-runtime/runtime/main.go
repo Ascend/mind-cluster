@@ -24,6 +24,7 @@ import (
 
 	"ascend-common/common-utils/hwlog"
 	"ascend-docker-runtime/mindxcheckutils"
+	"ascend-docker-runtime/runtime/common"
 	"ascend-docker-runtime/runtime/process"
 )
 
@@ -47,7 +48,7 @@ func main() {
 		}
 	}()
 	if !mindxcheckutils.StringChecker(strings.Join(os.Args, " "), 0,
-		process.MaxCommandLength, mindxcheckutils.DefaultWhiteList+" ") {
+		common.MaxCommandLength, mindxcheckutils.DefaultWhiteList+" ") {
 		hwlog.RunLog.Errorf("%v docker runtime args check failed", logPrefixWords)
 		log.Fatal("command error")
 	}
