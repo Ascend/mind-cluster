@@ -353,6 +353,14 @@
 <p id="p16683135019479"><a name="p16683135019479"></a><a name="p16683135019479"></a>limits需要和requests的芯片名称和数量保持一致。</p>
 </td>
 </tr>
+<tr id="row_ascend_visible_devices_vcjob"><td class="cellrowborder" valign="top" width="22.58%" headers="mcps1.2.4.1.1 "><p id="p_ascend_visible_devices_vcjob"><a name="p_ascend_visible_devices_vcjob"></a><a name="p_ascend_visible_devices_vcjob"></a>spec.tasks[0].template.spec.containers[0].env[name==ASCEND_VISIBLE_DEVICES].valueFrom.fieldRef.fieldPath</p>
+</td>
+<td class="cellrowborder" valign="top" width="40.86%" headers="mcps1.2.4.1.2 "><p id="p_ascend_visible_devices_vcjob_val"><a name="p_ascend_visible_devices_vcjob_val"></a><a name="p_ascend_visible_devices_vcjob_val"></a>取值为metadata.annotations['huawei.com/AscendXXX']，其中XXX表示芯片的型号，支持的取值为910、310和310P。取值需要和环境上实际的芯片类型保持一致。</p>
+</td>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p id="p_ascend_visible_devices_vcjob_desc"><a name="p_ascend_visible_devices_vcjob_desc"></a><a name="p_ascend_visible_devices_vcjob_desc"></a>Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。</p>
+<div class="note" id="note_ascend_visible_devices_vcjob"><a name="note_ascend_visible_devices_vcjob"></a><a name="note_ascend_visible_devices_vcjob"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><ul><li>该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</li><li><term>Ascend 950PR&950DT系列产品</term>需配置为metadata.annotations['huawei.com/npu']。</li></ul></div></div>
+</td>
+</tr>
 <tr id="row171754462391"><td class="cellrowborder" valign="top" width="22.58%" headers="mcps1.2.4.1.1 "><p id="p15220101916253"><a name="p15220101916253"></a><a name="p15220101916253"></a>{metadata, spec.tasks[0].template.metadata}.labels['ring-controller.atlas']</p>
 </td>
 <td class="cellrowborder" valign="top" width="40.86%" headers="mcps1.2.4.1.2 "><p id="p1941725316543"><a name="p1941725316543"></a><a name="p1941725316543"></a>根据所使用芯片类型不同，取值如下：</p>
@@ -802,6 +810,14 @@
 <p id="p16683135019479"><a name="p16683135019479"></a><a name="p16683135019479"></a>limits需要和requests的芯片名称和数量保持一致。</p>
 </td>
 </tr>
+<tr id="row_ascend_visible_devices_deploy"><td class="cellrowborder" valign="top" width="22.58%" headers="mcps1.2.4.1.1 "><p id="p_ascend_visible_devices_deploy"><a name="p_ascend_visible_devices_deploy"></a><a name="p_ascend_visible_devices_deploy"></a>spec.template.spec.containers[0].env[name==ASCEND_VISIBLE_DEVICES].valueFrom.fieldRef.fieldPath</p>
+</td>
+<td class="cellrowborder" valign="top" width="40.86%" headers="mcps1.2.4.1.2 "><p id="p_ascend_visible_devices_deploy_val"><a name="p_ascend_visible_devices_deploy_val"></a><a name="p_ascend_visible_devices_deploy_val"></a>取值为metadata.annotations['huawei.com/AscendXXX']，其中XXX表示芯片的型号，支持的取值为910、310和310P。取值需要和环境上实际的芯片类型保持一致。</p>
+</td>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p id="p_ascend_visible_devices_deploy_desc"><a name="p_ascend_visible_devices_deploy_desc"></a><a name="p_ascend_visible_devices_deploy_desc"></a>Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。</p>
+<div class="note" id="note_ascend_visible_devices_deploy"><a name="note_ascend_visible_devices_deploy"></a><a name="note_ascend_visible_devices_deploy"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><ul><li>该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</li><li><term>Ascend 950PR&950DT系列产品</term>需配置为metadata.annotations['huawei.com/npu']。</li></ul></div></div>
+</td>
+</tr>
 <tr id="row141124616406"><td class="cellrowborder" valign="top" width="22.58%" headers="mcps1.2.4.1.1 "><p id="p9313107114010"><a name="p9313107114010"></a><a name="p9313107114010"></a>spec.template.metadata.labels['super-pod-affinity']</p>
 </td>
 <td class="cellrowborder" valign="top" width="40.86%" headers="mcps1.2.4.1.2 "><p id="p1531312713409"><a name="p1531312713409"></a><a name="p1531312713409"></a>超节点任务使用的亲和性调度策略，需要用户在YAML的label中声明。</p>
@@ -928,7 +944,8 @@ InferServiceSet是Infer Operator提供的推理服务集合CRD（apiVersion为mi
 |spec.template.roles.[role].spec.template.metadata.annotations['huawei.com/schedule_policy']|字符串 (string)|-|配置任务需要调度的AI芯片布局形态。Volcano会根据该字段选择合适的调度策略，根据需要运行任务的节点类型选取不同的值。目前支持[huawei.com/schedule_policy配置说明](#huaweicomschedule_policy配置说明)中的配置。|
 |spec.template.roles.[role].spec.template.spec.schedulerName|字符串 (string)|-|Pod调度器名称。|
 |spec.template.roles.[role].spec.template.spec.containers|数组 (array)|-|容器列表，容器名称与镜像请根据实际修改。|
-|<ul><li>spec.template.roles.[role].spec.template.spec.containers.resources.requests</li><li>spec.template.roles.[role].spec.template.spec.containers.resources.limits</li></ul>|对象 (object)|-|<p>限制请求的NPU数量（只能请求一种类型），当前仅支持整机调度，请根据实际硬件卡数与需求卡数进行修改。</p><ul><li><term>Atlas 800I A2推理服务器</term>：1-8</li><li><term>Atlas 800I A3超节点服务器</term>：1-16</li><li><term>Atlas 350加速卡</term>（节点内8卡）：1-8</li><li><term>Atlas 350加速卡</term>（节点内16卡）：1-16</li><li><term>Atlas 850E风冷超节点</term>、<term>Atlas 850风冷超节点</term>、<term>Atlas 650E服务器</term>、<term>Atlas 650服务器</term>：1-8</li><li><term>Atlas 950 SuperPoD液冷超节点</term>：1-8</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><term>Ascend 950PR&950DT系列产品</term>需将参数名称修改为huawei.com/npu。</div></div>|
+|<ul><li>spec.template.roles.[role].spec.template.spec.containers.resources.requests</li><li>spec.template.roles.[role].spec.template.spec.containers.resources.limits</li></ul>|对象 (object)|-|<p>限制请求的NPU数量（只能请求一种类型），当前仅支持整机调度，请根据实际硬件卡数与需求卡数进行修改。</p><ul><li>Atlas 800I A2推理服务器：1-8</li><li>Atlas 800I A3超节点服务器：1-16</li><li>Atlas 350加速卡（节点内8卡）：1-8</li><li>Atlas 350加速卡（节点内16卡）：1-16</li><li>Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器：1-8</li><li>Atlas 950 SuperPoD液冷超节点：1-8</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><term>Ascend 950PR&950DT系列产品</term>需将参数名称修改为huawei.com/npu。</div></div>|
+|spec.template.roles.[role].spec.template.spec.containers[0].env[name==ASCEND_VISIBLE_DEVICES].valueFrom.fieldRef.fieldPath|字符串 (string)|-|<p>取值为metadata.annotations['huawei.com/AscendXXX']，其中XXX表示芯片的型号，支持的取值为910、310和310P。取值需要和环境上实际的芯片类型保持一致。</p><p>Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><ul><li>该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</li><li><term>Ascend 950PR&950DT系列产品</term>需配置为metadata.annotations['huawei.com/npu']。</li></ul></div></div>|
 |spec.template.roles.[role].scalingPolicy|对象 (object)|-|给对应实例配置基于负载的弹性扩缩容策略，Infer Operator会根据该配置自动创建并管理HPA等扩缩容控制器资源。详细配置请参见[配置弹性扩缩容策略](../04_usage/10_infer_operator_best_practice/05_configuring_elastic_scaling.md)。|
 |spec.template.roles.[role].scalingPolicy.type|字符串 (string)|-|弹性扩缩容策略类型，当前支持HPA。|
 |spec.template.roles.[role].scalingPolicy.spec|对象 (object)|-|HPA配置（如metrics、target等），需符合HPA配置规范。|
