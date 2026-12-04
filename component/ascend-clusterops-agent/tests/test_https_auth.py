@@ -378,10 +378,6 @@ def test_invalid_rate_limit_env_falls_back_with_warning(monkeypatch, caplog, max
 def test_real_application_routes_protect_auth_check_and_keep_cli(monkeypatch):
     from contextlib import asynccontextmanager
 
-    # agent_core.main 的导入链包含对话面（api.stream_api → chat.graph → langchain）；
-    # 流水线旧镜像没有 langchain 时跳过本条，而不是失败。
-    pytest.importorskip("langchain")
-
     from agent_core import main
 
     @asynccontextmanager

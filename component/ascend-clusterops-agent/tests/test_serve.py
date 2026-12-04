@@ -32,10 +32,6 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 from fastapi import FastAPI
 
-# agent_core.serve 的导入链经过 agent_core.main → api.stream_api → chat.graph → langchain；
-# 流水线旧镜像没有 langchain 时整文件跳过，避免收集阶段中断整个 UT 任务。
-pytest.importorskip("langchain")
-
 from agent_core import uvicorn_lifecycle
 from agent_core.serve import ClusterOpsServer, ListenOptions, is_valid_namespace, validate_listen_ports
 
