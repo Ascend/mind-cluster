@@ -38,6 +38,7 @@ import (
 	"ascend-common/cdi/mount"
 	"ascend-common/common-utils/hwlog"
 	"ascend-docker-runtime/mindxcheckutils"
+	"ascend-docker-runtime/runtime/common"
 )
 
 const (
@@ -402,10 +403,10 @@ func TestGetContainerConfigPatch1(t *testing.T) {
 			_, err := getContainerConfig()
 			convey.So(err, convey.ShouldBeError)
 		})
-		convey.Convey("03-over MaxCommandLength, should return error", func() {
+		convey.Convey("03-over MaxEnvNum, should return error", func() {
 			sp := &specs.Spec{
 				Process: &specs.Process{
-					Env: make([]string, MaxCommandLength+1),
+					Env: make([]string, common.MaxEnvNum+1),
 				},
 			}
 			patch := gomonkey.ApplyFuncReturn(parseOciSpecFile, sp, nil)

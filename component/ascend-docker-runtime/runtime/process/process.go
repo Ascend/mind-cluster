@@ -46,13 +46,11 @@ import (
 const (
 	runLogPath          = api.RunTimeRunLogPath
 	hookDefaultFilePath = "/usr/local/bin/ascend-docker-hook"
-	// MaxCommandLength is the max length of command.
-	MaxCommandLength = 65535
-	hookCli          = "ascend-docker-hook"
-	destroyHookCli   = "ascend-docker-destroy"
-	envLength        = 2
-	kvPairSize       = 2
-	borderNum        = 2
+	hookCli             = "ascend-docker-hook"
+	destroyHookCli      = "ascend-docker-destroy"
+	envLength           = 2
+	kvPairSize          = 2
+	borderNum           = 2
 
 	// ENV for device-plugin to identify ascend-docker-runtime
 	useAscendDocker      = api.AscendDockerRuntimeEnv + "=True"
@@ -99,6 +97,8 @@ var (
 	hookDefaultFile = hookDefaultFilePath
 	deviceRegx      = fmt.Sprintf(`^(?:%s(%s|%s|%s|%s)|%s)-(\d+)$`, api.Ascend, api.Ascend910No,
 		api.Ascend310BNo, api.Ascend310PNo, api.Ascend310No, api.NPULowerCase)
+	// ascendDevicePat compiles deviceRegx once at package load time.
+	ascendDevicePat = regexp.MustCompile(deviceRegx)
 
 	// Device lists for different chip types
 	ascend910A5ManagerDevices = []string{hisiHdc}
@@ -373,7 +373,7 @@ func addHook(spec *specs.Spec) error {
 	}
 
 	needUpdate := true
-	if len(spec.Hooks.Prestart) > MaxCommandLength {
+	if len(spec.Hooks.Prestart) > common.MaxPrestartHookNum {
 		return fmt.Errorf("too many items in Prestart ")
 	}
 	for _, hook := range spec.Hooks.Prestart {
@@ -388,7 +388,7 @@ func addHook(spec *specs.Spec) error {
 			Args: []string{hookCliPath},
 		})
 	}
-	if spec.Process != nil && len(spec.Process.Env) > MaxCommandLength {
+	if spec.Process != nil && len(spec.Process.Env) > common.MaxEnvNum {
 		return fmt.Errorf("too many items in Env ")
 	}
 
@@ -473,7 +473,7 @@ func parseAscendDevices(visibleDevices string) ([]int, error) {
 	devices := make([]int, 0, len(devicesList))
 
 	for _, d := range devicesList {
-		matchGroups := regexp.MustCompile(deviceRegx).FindStringSubmatch(strings.TrimSpace(d))
+		matchGroups := ascendDevicePat.FindStringSubmatch(strings.TrimSpace(d))
 		if matchGroups == nil {
 			return nil, fmt.Errorf("invalid device format: %s", d)
 		}

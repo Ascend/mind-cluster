@@ -53,6 +53,7 @@ const (
 	strKubeDNSPort53UDPProto             = "KUBE_DNS_PORT_53_UDP_PROTO=udp"
 	fileMode0400             os.FileMode = 0400
 	fileMode0600             os.FileMode = 0600
+	fileMode0640             os.FileMode = 0640
 	fileMode0655             os.FileMode = 0655
 	needToMkdir                          = "./test"
 	fileExistErrorStr                    = "file exists"
@@ -61,7 +62,6 @@ const (
 	configPath                           = "./test/config.json"
 	chipName                             = "910"
 	testStr                              = "test"
-	writeAt                              = 2
 )
 
 var (
@@ -321,8 +321,7 @@ func TestModifySpecFilePatch2(t *testing.T) {
 			ApplyFuncReturn(os.OpenFile, &os.File{}, nil).
 			ApplyFuncReturn(mindxcheckutils.CheckFileInfo, nil).
 			ApplyFuncReturn(io.ReadAll, []byte(`{"process":{"env":["ASCEND_RUNTIME_OPTIONS=VIRTUAL"]}}`), nil).
-			ApplyFuncReturn(loadConfig, &Config{InjectionMode: "legacy"}).
-			ApplyMethodReturn(&os.File{}, "Truncate", nil)
+			ApplyFuncReturn(loadConfig, &Config{InjectionMode: "legacy"})
 		defer patches.Reset()
 		convey.Convey("05-check visible device error, should return error", func() {
 			patch := gomonkey.ApplyFuncReturn(checkVisibleDevice, []int{}, testError)
@@ -356,7 +355,9 @@ func TestModifySpecFilePatch2(t *testing.T) {
 		})
 		patches.ApplyFuncReturn(json.Marshal, []byte{}, nil)
 		convey.Convey("09-write error, should return error", func() {
-			patch := gomonkey.ApplyMethodReturn(&os.File{}, "WriteAt", 0, testError)
+			patch := gomonkey.ApplyFunc(common.WriteSpecFile, func(string, *specs.Spec) error {
+				return testError
+			})
 			defer patch.Reset()
 			err := modifySpecFile("")
 			convey.So(err, convey.ShouldBeError)
@@ -373,12 +374,11 @@ func TestModifySpecFilePatch3(t *testing.T) {
 			ApplyFuncReturn(mindxcheckutils.CheckFileInfo, nil).
 			ApplyFuncReturn(io.ReadAll, []byte(`{"process":{"env":[]}}`), nil).
 			ApplyFuncReturn(loadConfig, &Config{InjectionMode: "legacy"}).
-			ApplyMethodReturn(&os.File{}, "Truncate", nil).
 			ApplyFuncReturn(addHook, nil).
 			ApplyFuncReturn(checkVisibleDevice, []int{}, nil).
 			ApplyFunc(addAscendDockerEnv, func(spec *specs.Spec) {}).
 			ApplyFuncReturn(json.Marshal, []byte{}, nil).
-			ApplyMethodReturn(&os.File{}, "WriteAt", 0, nil)
+			ApplyFunc(common.WriteSpecFile, func(string, *specs.Spec) error { return nil })
 		defer patches.Reset()
 		convey.Convey("10-success, should return nil", func() {
 			err := modifySpecFile("")
@@ -712,54 +712,115 @@ func TestProcessDevicesAndHooks_CDI(t *testing.T) {
 	})
 }
 
+// writeTempSpecFile creates a temporary spec file and returns its path.
+func writeTempSpecFile(t *testing.T, content string, perm os.FileMode) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "config.json")
+	assert.NoError(t, os.WriteFile(path, []byte(content), perm))
+	// os.WriteFile is affected by umask, chmod explicitly to get the expected mode.
+	assert.NoError(t, os.Chmod(path, perm))
+	return path
+}
+
 // TestWriteSpecFile tests the function writeSpecFile
 func TestWriteSpecFile(t *testing.T) {
-	convey.Convey("test writeSpecFile", t, func() {
-		testSpec := &specs.Spec{Version: "1.0.2"}
-		path := "test_spec.json"
-		defer os.Remove(path)
-		convey.Convey("01-open file error, should return error", func() {
-			err := common.WriteSpecFile("/invalid/path", &specs.Spec{})
-			convey.So(err, convey.ShouldBeError)
-		})
-		patch := gomonkey.ApplyFuncReturn(os.OpenFile, &os.File{}, nil)
+	testSpec := &specs.Spec{Version: "1.0.2"}
+	expected, err := json.Marshal(testSpec)
+	assert.NoError(t, err)
+
+	t.Run("01-open file error, should return error", func(t *testing.T) {
+		err := common.WriteSpecFile(filepath.Join(t.TempDir(), "not_exist.json"), testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "cannot reopen spec file")
+	})
+
+	t.Run("02-check file info error, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyFuncReturn(mindxcheckutils.CheckFileInfo, testError)
 		defer patch.Reset()
-		convey.Convey("02-check file info error, should return error", func() {
-			patch := gomonkey.ApplyFuncReturn(mindxcheckutils.CheckFileInfo, testError)
-			defer patch.Reset()
-			err := common.WriteSpecFile(path, testSpec)
-			convey.So(err, convey.ShouldBeError)
-		})
-		patch1 := gomonkey.ApplyFuncReturn(mindxcheckutils.CheckFileInfo, nil)
-		defer patch1.Reset()
-		convey.Convey("03-marshal error, should return error", func() {
-			patch := gomonkey.ApplyFuncReturn(json.Marshal, []byte{}, testError)
-			defer patch.Reset()
-			err := common.WriteSpecFile(path, testSpec)
-			convey.So(err, convey.ShouldBeError)
-		})
-		patch2 := gomonkey.ApplyFuncReturn(json.Marshal, []byte("{}"), nil)
-		defer patch2.Reset()
-		convey.Convey("04-truncate error, should return error", func() {
-			patch := gomonkey.ApplyMethodReturn(new(os.File), "Truncate", testError)
-			defer patch.Reset()
-			err := common.WriteSpecFile(path, testSpec)
-			convey.So(err, convey.ShouldBeError)
-		})
-		patch3 := gomonkey.ApplyMethodReturn(new(os.File), "Truncate", nil)
-		defer patch3.Reset()
-		convey.Convey("05-write error, should return error", func() {
-			patch := gomonkey.ApplyMethodReturn(new(os.File), "WriteAt", 0, testError)
-			defer patch.Reset()
-			err := common.WriteSpecFile(path, testSpec)
-			convey.So(err, convey.ShouldBeError)
-		})
-		convey.Convey("06-success, should return nil", func() {
-			patch := gomonkey.ApplyMethodReturn(new(os.File), "WriteAt", writeAt, nil)
-			defer patch.Reset()
-			err := common.WriteSpecFile(path, testSpec)
-			convey.So(err, convey.ShouldBeNil)
-		})
+		assert.ErrorIs(t, common.WriteSpecFile(path, testSpec), testError)
+	})
+
+	t.Run("03-marshal error, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyFuncReturn(json.Marshal, []byte{}, testError)
+		defer patch.Reset()
+		err := common.WriteSpecFile(path, testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to marshal")
+	})
+
+	t.Run("04-create temp file error, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyFuncReturn(os.CreateTemp, nil, testError)
+		defer patch.Reset()
+		err := common.WriteSpecFile(path, testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to create temporary spec file")
+	})
+
+	t.Run("05-write error keeps original file, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyMethodReturn(new(os.File), "Write", 0, testError)
+		defer patch.Reset()
+		err := common.WriteSpecFile(path, testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to write OCI spec file")
+		content, readErr := os.ReadFile(path)
+		assert.NoError(t, readErr)
+		assert.Equal(t, []byte("{}"), content)
+		entries, readErr := os.ReadDir(filepath.Dir(path))
+		assert.NoError(t, readErr)
+		assert.Len(t, entries, 1)
+	})
+
+	t.Run("06-chmod error, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyMethodReturn(new(os.File), "Chmod", testError)
+		defer patch.Reset()
+		err := common.WriteSpecFile(path, testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to change mode of spec file")
+	})
+
+	t.Run("07-close error, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyMethodReturn(new(os.File), "Close", testError)
+		defer patch.Reset()
+		err := common.WriteSpecFile(path, testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to close OCI spec file")
+	})
+
+	t.Run("08-rename error keeps original file, should return error", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0600)
+		patch := gomonkey.ApplyFuncReturn(os.Rename, testError)
+		defer patch.Reset()
+		err := common.WriteSpecFile(path, testSpec)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "failed to replace spec file")
+		content, readErr := os.ReadFile(path)
+		assert.NoError(t, readErr)
+		assert.Equal(t, []byte("{}"), content)
+		entries, readErr := os.ReadDir(filepath.Dir(path))
+		assert.NoError(t, readErr)
+		assert.Len(t, entries, 1)
+	})
+
+	t.Run("09-success, should return nil", func(t *testing.T) {
+		path := writeTempSpecFile(t, "{}", fileMode0640)
+		original, statErr := os.Stat(path)
+		assert.NoError(t, statErr)
+		assert.NoError(t, common.WriteSpecFile(path, testSpec))
+		content, readErr := os.ReadFile(path)
+		assert.NoError(t, readErr)
+		assert.Equal(t, expected, content)
+		info, statErr := os.Stat(path)
+		assert.NoError(t, statErr)
+		assert.Equal(t, original.Mode().Perm(), info.Mode().Perm())
+		entries, readErr := os.ReadDir(filepath.Dir(path))
+		assert.NoError(t, readErr)
+		assert.Len(t, entries, 1)
 	})
 }
 
@@ -1596,8 +1657,8 @@ func TestAddHookLimits(t *testing.T) {
 		ApplyFuncReturn(mindxcheckutils.RealFileChecker, "", nil)
 	defer patches.Reset()
 	for _, spec := range []*specs.Spec{
-		{Hooks: &specs.Hooks{Prestart: make([]specs.Hook, MaxCommandLength+1)}},
-		{Process: &specs.Process{Env: make([]string, MaxCommandLength+1)}},
+		{Hooks: &specs.Hooks{Prestart: make([]specs.Hook, common.MaxPrestartHookNum+1)}},
+		{Process: &specs.Process{Env: make([]string, common.MaxEnvNum+1)}},
 	} {
 		assert.Error(t, addHook(spec))
 	}

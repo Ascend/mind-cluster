@@ -164,10 +164,7 @@ func (w *NpuV1Worker) CreateVDevice(uniqueID int32, coreNum string) (VDeviceInfo
 	if err != nil {
 		return VDeviceInfo{CardID: -1, DeviceID: -1, VdeviceID: math.MaxInt32}, err
 	}
-	if vdevId > math.MaxInt32 {
-		return VDeviceInfo{CardID: cardID, DeviceID: deviceID, VdeviceID: math.MaxInt32}, fmt.Errorf("create virtual device failed, vdeviceId too large")
-	}
-	return VDeviceInfo{CardID: cardID, DeviceID: deviceID, VdeviceID: int32(vdevId)}, nil
+	return VDeviceInfo{CardID: cardID, DeviceID: deviceID, VdeviceID: vdevId}, nil
 }
 
 // DestroyVDevice destroy virtual device
@@ -182,7 +179,7 @@ func (w *NpuV1Worker) DestroyVDevice(uniqueID int32, vDevID int32) error {
 	return w.DcMgr.DcDestroyVDevice(cardID, deviceID, vDevID)
 }
 
-// FindDevice find device by phyical id
+// FindDevice find device by physical id
 func (w *NpuV1Worker) FindDevice(visibleDevice int32) (int32, int32, error) {
 	targetLogicID, err := w.DcMgr.DcGetDeviceLogicidFromPhyid(visibleDevice)
 	if err != nil {

@@ -27,35 +27,13 @@ import (
 	"ascend-common/common-utils/hwlog"
 	"ascend-docker-runtime/install/process"
 	"ascend-docker-runtime/mindxcheckutils"
+	"ascend-docker-runtime/runtime/common"
 )
-
-const commonTemplate = `{
-        "runtimes":     {
-                "ascend":       {
-                        "path": "%s",
-                        "runtimeArgs":  []
-                }
-        },
-        "default-runtime":      "ascend"
-}`
-
-const noDefaultTemplate = `{
-        "runtimes":     {
-                "ascend":       {
-                        "path": "%s",
-                        "runtimeArgs":  []
-                }
-        }
-}`
 
 const (
-	maxCommandLength         = 65535
 	logPath                  = api.InstallHelperRunLogPath
-	minCommandLength         = 2
 	installSceneIndexFromEnd = 1
 )
-
-var reserveDefaultRuntime = false
 
 func main() {
 	ctx, _ := context.WithCancel(context.Background())
@@ -69,7 +47,7 @@ func main() {
 	hwlog.RunLog.Infof("%v start running script", logPrefixWords)
 
 	if !mindxcheckutils.StringChecker(strings.Join(os.Args, " "), 0,
-		maxCommandLength, mindxcheckutils.DefaultWhiteList+" ") {
+		common.MaxCommandLength, mindxcheckutils.DefaultWhiteList+" ") {
 		hwlog.RunLog.Errorf("%v check command failed, maybe command contains illegal char", logPrefixWords)
 		log.Fatalf("command error, please check %s for detail", logPath)
 	}

@@ -261,7 +261,7 @@ func TestLegacyPureRDMAKeepsEnvironmentLimit(t *testing.T) {
 	patches := patchRDMACharacterNodes(false)
 	defer patches.Reset()
 	patches.ApplyFuncReturn(mindxcheckutils.RealFileChecker, "", nil)
-	env := make([]string, MaxCommandLength+1)
+	env := make([]string, common.MaxEnvNum+1)
 	env[0] = api.AscendRdmaDevicesEnv + "=hrn5_0"
 	spec := &specs.Spec{Process: &specs.Process{Env: env}}
 	if err := processDevicesLegacy(spec, nil); err == nil || !strings.Contains(err.Error(), "too many items in Env") {
