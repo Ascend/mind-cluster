@@ -518,13 +518,6 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t npu-exporter:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>UMDK_PKG参数取值为UMDK软件包文件名，需要从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载。当前UMDK软件包仅支持aarch64架构。</p>
     </td>
     </tr>
-    <tr id="row_dpu_exporter_build"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p_dpu_exporter_build_node">其他产品</p>
-    </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_build"><span id="ph_dpu_exporter_build">DPU Exporter</span></p>
-    </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>基础镜像为Ubuntu的DPU Exporter镜像制作命令。<pre class="screen" id="screen_dpu_exporter_build_ubuntu">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> ./</pre></li><li>基础镜像为openEuler的DPU Exporter镜像制作命令。<pre class="screen" id="screen_dpu_exporter_build_openeuler">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
-    </td>
-    </tr>
     <tr id="row098844612416"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p3927139182818"><a name="p3927139182818"></a><a name="p3927139182818"></a>其他产品</p>
     </td>
     <td class="cellrowborder" rowspan="2" valign="top" headers="mcps1.2.5.1.2 "><p id="p114161919102521"><a name="p114161919102521"></a><a name="p114161919102521"></a><span id="ph5113121424116"><a name="ph5113121424116"></a><a name="ph5113121424116"></a>NodeD</span></p>
@@ -549,9 +542,14 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t ascend-dra:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>UMDK_PKG参数取值为UMDK软件包文件名，需要从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载。当前UMDK软件包仅支持aarch64架构。</p>
     </td>
     </tr>
-    <tr id="row16602529173910"><td class="cellrowborder" rowspan="6" valign="top" headers="mcps1.2.5.1.1 "><p id="p119247391094"><a name="p119247391094"></a><a name="p119247391094"></a>其他产品</p>
+    <tr id="row_dpu_exporter_build"><td class="cellrowborder" rowspan="7" valign="top" headers="mcps1.2.5.1.1 "><p id="p119247391094"><a name="p119247391094"></a><a name="p119247391094"></a>其他产品</p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p4603162993920"><a name="p4603162993920"></a><a name="p4603162993920"></a><span id="ph2247144612408"><a name="ph2247144612408"></a><a name="ph2247144612408"></a>Ascend Operator</span></p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_build"><span id="ph_dpu_exporter_build">DPU Exporter</span></p>
+    </td>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>基础镜像为Ubuntu的DPU Exporter镜像制作命令。<pre class="screen" id="screen_dpu_exporter_build_ubuntu">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> ./</pre></li><li>基础镜像为openEuler的DPU Exporter镜像制作命令。<pre class="screen" id="screen_dpu_exporter_build_openeuler">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
+    </td>
+    </tr>
+    <tr id="row16602529173910"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p4603162993920"><a name="p4603162993920"></a><a name="p4603162993920"></a><span id="ph2247144612408"><a name="ph2247144612408"></a><a name="ph2247144612408"></a>Ascend Operator</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>基础镜像为Ubuntu的Ascend Operator镜像制作命令。<pre class="screen" id="screen118201953161519"><a name="screen118201953161519"></a><a name="screen118201953161519"></a>docker build --no-cache -t ascend-operator:<em id="i1582195311159"><a name="i1582195311159"></a><a name="i1582195311159"></a>{tag} </em>./</pre></li><li>基础镜像为openEuler的Ascend Operator镜像制作命令。<pre class="screen">docker build --no-cache -t ascend-operator:<em>{tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
     </td>
@@ -654,7 +652,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 **从昇腾镜像仓库拉取镜像<a name="section133861705416"></a>**
 
 1. 确保服务器能访问互联网后，访问[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub)。
-2. <a name="li1381232414410"></a>在左侧导航栏选择任务类型为“集群调度”，然后根据下表选择组件对应的镜像。拉取的镜像需要重命名后才能使用组件启动YAML进行部署，可参考[步骤3](#li14816124549)。
+2. <a name="li1381232414410"></a>在搜索栏输入下表中的镜像名称进行搜索，并按镜像tag拉取镜像。拉取的镜像需重命名后方可用于组件启动YAML部署，具体操作请参考[步骤3](#li14816124549)。
 
     **表 3**  镜像列表
 
@@ -704,7 +702,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     </td>
     <td class="cellrowborder" valign="top" width="34.43%" headers="mcps1.2.5.1.2 "><p id="p1681572413418"><a name="p1681572413418"></a><a name="p1681572413418"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/cc7e6c0a10834f1888d790174fba4bc5" target="_blank" rel="noopener noreferrer">noded</a></p>
     </td>
-    <td class="cellrowborder" valign="top" width="17.21%" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" width="17.21%" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>针对Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点，需拉取tag为v26.2.0-openeuler24.03的镜像。</p></div></div>
     </td>
     <td class="cellrowborder" rowspan="5" valign="top" width="19.67%" headers="mcps1.2.5.1.4 "><p id="p128156248413"><a name="p128156248413"></a><a name="p128156248413"></a>计算节点</p>
     </td>
@@ -713,33 +711,33 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p481512243413"><a name="p481512243413"></a><a name="p481512243413"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/1b1a8c3cc1ff4710bdb0222514a8a7a3" target="_blank" rel="noopener noreferrer">npu-exporter</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>针对Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点，需拉取tag为v26.2.0-openeuler24.03的镜像。</p></div></div>
     </td>
     </tr>
     <tr id="row_dpu_exporter_image"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p_dpu_exporter_image"><span id="ph_dpu_exporter_image">DPU Exporter</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_image_name">dpu-exporter</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_image_name"><a href="https://www.hiascend.com/developer/ascendhub/detail/08f948dc1dd745fd896501377ce73b2c" target="_blank" rel="noopener noreferrer">dpu-exporter</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03-arm64</p><p>v26.2.0-ubuntu22.04-arm64</p>
     </td>
     </tr>
     <tr id="row1781532410415"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p78163241644"><a name="p78163241644"></a><a name="p78163241644"></a><span id="ph148168241849"><a name="ph148168241849"></a><a name="ph148168241849"></a>Ascend Device Plugin</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p1081612418413"><a name="p1081612418413"></a><a name="p1081612418413"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/a592da7bd2ab4dffa8864abd4eac5068" target="_blank" rel="noopener noreferrer">ascend-k8sdeviceplugin</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>针对Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点，需拉取tag为v26.2.0-openeuler24.03的镜像。</p></div></div>
     </td>
     </tr>
     <tr id="row2597060117204"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1597060117204"><a name="p1597060117204"></a><a name="p1597060117204"></a><span id="ph2597060117204"><a name="ph2597060117204"></a><a name="ph2597060117204"></a>K8s RDMA Shared Dev Plugin</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p2597060117204"><a name="p2597060117204"></a><a name="p2597060117204"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/k8s-rdma-shared-dp" target="_blank" rel="noopener noreferrer">k8s-rdma-shared-dp</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03-arm64</p><p>v26.2.0-ubuntu22.04-arm64</p>
     </td>
     </tr>
     <tr id="row141082412329"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p24129111236"><a name="p24129111236"></a><a name="p24129111236"></a><span id="ph84128121239"><a name="ph84128121239"></a><a name="ph84128121239"></a>Agent Core/Node Collector</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p941210912311"><a name="p941210912311"></a><a name="p941210912311"></a>ascend-clusterops-agent</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p941210912311"><a href="https://www.hiascend.com/developer/ascendhub/detail/243bbc4ea26b45c2b2fe8205eee7e00e" target="_blank" rel="noopener noreferrer">ascend-clusterops-agent</a></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0</p>
     </td>

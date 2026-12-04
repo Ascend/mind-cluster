@@ -243,8 +243,8 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
      enabled: false                                                         # false表示不安装DPU Exporter
      image:
        repository: "swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter" # DPU Exporter组件镜像名，请根据实际情况修改
-       # 昇腾镜像仓库镜像tag为"v26.2.0-openeuler24.03"或"v26.2.0-ubuntu22.04"
-       tag: "v26.2.0-openeuler24.03"                                       # DPU Exporter组件镜像标签，请根据实际情况修改
+       # 昇腾镜像仓库镜像tag为"v26.2.0-openeuler24.03-arm64"或"v26.2.0-ubuntu22.04-arm64"
+       tag: "v26.2.0-openeuler24.03-arm64"                                   # DPU Exporter组件镜像标签，请根据实际情况修改
        pullPolicy: "IfNotPresent"                                          # DPU Exporter组件镜像拉取策略，请根据实际情况修改
 
    ascend-operator:
@@ -293,8 +293,8 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
      enabled: false                                                           # false表示不安装K8s RDMA Shared Dev Plugin组件
      image:
        repository: "swr.cn-south-1.myhuaweicloud.com/ascendhub/k8s-rdma-shared-dp" # K8s RDMA Shared Dev Plugin组件镜像名，请根据实际情况修改
-       # 昇腾镜像仓库镜像tag为"v26.2.0-openeuler24.03"或"v26.2.0-ubuntu22.04"
-       tag: "v26.2.0-openeuler24.03"                                                              # K8s RDMA Shared Dev Plugin组件镜像标签，请根据实际情况修改
+       # 昇腾镜像仓库镜像tag为"v26.2.0-openeuler24.03-arm64"或"v26.2.0-ubuntu22.04-arm64"
+       tag: "v26.2.0-openeuler24.03-arm64"                                                           # K8s RDMA Shared Dev Plugin组件镜像标签，请根据实际情况修改
        pullPolicy: "IfNotPresent"                                                  # K8s RDMA Shared Dev Plugin组件镜像拉取策略，请根据实际情况修改
 
    ascend-dynamic-resource-allocation:
