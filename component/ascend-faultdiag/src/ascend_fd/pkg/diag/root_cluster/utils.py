@@ -1390,7 +1390,7 @@ class ErrorChecker(BaseChecker):
             rc_logger.error("TLS SWITCH status is abnormal, please check.")
             raise InnerError("TLS SWITCH status is abnormal, please check.")
         if len(tls_switch_counts) != 1:
-            minority_tls_status, majority_tls_status = sorted(tls_switch_counts.items(), key=lambda x: x[1])
+            minority_tls_status, majority_tls_status = sorted(tls_switch_counts.items(), key=lambda x: (x[1], x[0]))
             minority_ranks = [rank for rank in all_ranks if rank.tls_status == minority_tls_status[0]]
             return minority_ranks, minority_tls_status, majority_tls_status
         return "", "", ""
