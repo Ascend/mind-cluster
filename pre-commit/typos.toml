@@ -177,3 +177,6 @@ extend-ignore-re = []
 windo = "windo"
 
 [type.vimscript.extend-words]
+
+[type.md]
+extend-ignore-re = ["TTP_OT"]
