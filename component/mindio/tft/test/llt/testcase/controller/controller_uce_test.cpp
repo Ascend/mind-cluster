@@ -14,6 +14,50 @@ using namespace ock::ttp;
 
 class ControllerUCETest : public ControllerTest {};
 
+TEST_F(ControllerUCETest, dump_sets_repair_type_before_clean)
+{
+    InitSource();
+    ASSERT_NE(processor1, nullptr);
+    processor1->processorStatus_.store(PS_PAUSE);
+    processor1->repairType_ = ControllerRepairType::CRT_RETRY;
+    processor1->envClearFlag_ = true;
+    processor1->lockStep_ = COMMON_STEP;
+
+    uint16_t sn = processor1->actionSn_.load() + 1;
+    processor1->HandleNotifyNormal(reinterpret_cast<uint8_t *>(&sn), sizeof(sn));
+    ASSERT_FALSE(processor1->envClearFlag_);
+
+    std::string cleanType;
+    bool saveCalled = false;
+    processor1->eventHandleList_[PROCESSOR_EVENT_DEVICE_CLEAN] = [&](void *, int) {
+        cleanType = processor1->GetRepairType();
+        return TTP_OK;
+    };
+    processor1->eventHandleList_[PROCESSOR_EVENT_SAVE_CKPT] = [&](void *, int) {
+        saveCalled = true;
+        return processor1->SetDumpResult(TTP_OK);
+    };
+
+    CkptMsg msg{};
+    msg.step = COMMON_STEP;
+    msg.sn = sn + 1;
+    msg.isTcpStoreOK = true;
+    const char *envName = "TTP_STOP_CLEAN_BEFORE_DUMP";
+    const char *envValue = std::getenv(envName);
+    std::string previousValue = envValue != nullptr ? envValue : "";
+    const bool wasSet = envValue != nullptr;
+    ASSERT_EQ(setenv(envName, "1", 1), 0);
+    processor1->HandleDumpCkpt(reinterpret_cast<uint8_t *>(&msg), sizeof(msg));
+    if (wasSet) {
+        setenv(envName, previousValue.c_str(), 1);
+    } else {
+        unsetenv(envName);
+    }
+
+    EXPECT_EQ(cleanType, "dump");
+    EXPECT_TRUE(saveCalled);
+}
+
 TEST_F(ControllerUCETest, handle_mindx_reject)
 {
     ASSERT_EQ(setenv("MINDX_TASK_ID", "0", 1), 0);
