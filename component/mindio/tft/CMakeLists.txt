@@ -9,6 +9,11 @@ add_compile_definitions(_GLIBCXX_USE_CXX11_ABI=0)
 #################################
 include("cmake_modules/ttp_common.cmake")
 
+if(NOT BUILD_TESTS STREQUAL "ON")
+    set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-Bsymbolic-functions")
+    set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -Wl,-Bsymbolic-functions")
+endif()
+
 set(PROJECT_3RDPARTY_SRC_DIR ${PROJECT_SOURCE_DIR}/3rdparty)
 set(PROJECT_BUILD_PATH ${PROJECT_SOURCE_DIR}/build)
 set(PROJECT_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/output)

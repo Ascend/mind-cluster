@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,25 +49,7 @@ enum LogLevel : int {
 
 class OutLogger {
 public:
-    static OutLogger *Instance()
-    {
-        static OutLogger *gLogger = nullptr;
-        static std::mutex gMutex;
-
-        if (__builtin_expect(gLogger == nullptr, 0) != 0) {
-            gMutex.lock();
-            if (gLogger == nullptr) {
-                gLogger = new (std::nothrow) OutLogger();
-
-                if (gLogger == nullptr) {
-                    printf("Failed to new OutLogger, probably out of memory");
-                }
-            }
-            gMutex.unlock();
-        }
-
-        return gLogger;
-    }
+    static OutLogger *Instance();
 
     inline void SetLogLevel(LogLevel level)
     {
