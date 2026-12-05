@@ -16,7 +16,7 @@ function get_hic_name() {
 	hinicadm5 info 2>/dev/null | grep -B8 $eth_name | grep "|----.*CAL_" | tail -n 1 |grep -oP "(?<=\-\-\-\-)(.*)(?=\()" || echo ""
 }
 
-# 用于检测DPU的UB端口是否断开，该故障需要判定所有端口均断开才成立
+# 用于检测DPU的UB端口是否断开，任一端口断开即成立
 function check_ub_port() {
 	hca=$1
 
@@ -49,7 +49,7 @@ function check_ub_port() {
 		index=$((index+1))
 	done <<< "$output"
 
-	if [[ $down_count -eq $index && $down_count -gt 0 ]]; then
+	if [[ $down_count -gt 0 ]]; then
 		result="true"
 	fi
 
@@ -76,7 +76,7 @@ function check_ub_lane() {
 	# ...
 	# 输出行数与端口数量相同, 其中cur表示当前lane数，cap表示链路能力
 	# 当cur与cap不同时表示出现降lane
-	# 当cur为0时表示断链
+	# 当cur为0时表示断链，不属于降lane（由check_ub_port上报）
 	output=$(hinicadm5 host_topo -i $hic_name -a | grep link)
 	if [[ -z "$output" ]]; then
 		echo "false:failed to get host_topo info for $hic_name"
@@ -92,7 +92,7 @@ function check_ub_lane() {
 		arr=($link_status)
 		cap=${arr[0]}
 		cur=${arr[1]}
-		if [[ "$cap" != "$cur" ]]; then
+		if [[ "$cur" != "0x0" && "$cap" != "$cur" ]]; then
 			down_count=$((down_count + 1))
 			port_list="$port_list port $index"
 		fi
