@@ -401,7 +401,7 @@ TResult Processor::Start(std::string &masterIp, int32_t port, std::string localI
         return TTP_ERROR;
     }
     if (port < PortInfo.minVal || port > PortInfo.maxVal) {
-        TTP_LOG_ERROR("rank:" << rank_ << " initialize processor failed, invaild port: " << port);
+        TTP_LOG_ERROR("rank:" << rank_ << " initialize processor failed, invalid port: " << port);
         return TTP_ERROR;
     }
 
@@ -563,6 +563,7 @@ void Processor::HandleDumpCkpt(uint8_t *data, uint32_t len)
     CkptMsg *msg = reinterpret_cast<CkptMsg *>(data);
     TTP_ASSERT_RET_VOID(msg->JudgeVariableValid(len, worldSize_));
     TTP_ASSERT_RET_VOID_NO_LOG(CheckMsgSnAndReply(msg->sn, TTP_MSG_OP_CKPT_REPLY) != TTP_ERROR);
+    repairType_ = ControllerRepairType::CRT_DUMP;
 
     TResult ret = TTP_OK;
     uint32_t nowStatus;
