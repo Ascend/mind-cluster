@@ -624,9 +624,10 @@ TResult Processor::StopAndCleanBeforeDump()
     auto ret = EventProcess(PROCESSOR_EVENT_DEVICE_STOP, &rank_, sizeof(rank_));
     if (ret != TTP_OK) {
         TTP_LOG_ERROR("rank:" << rank_ << " device stop failed before dump, ret: " << ret);
-    } else {
-        TTP_LOG_INFO("rank:" << rank_ << " device stop success before dump.");
+        // Send the failed dump reply before exit. The EXIT handler wakes the framework waiter.
+        return ret;
     }
+    TTP_LOG_INFO("rank:" << rank_ << " device stop success before dump.");
 
     ret = EventProcess(PROCESSOR_EVENT_DEVICE_CLEAN, &rank_, sizeof(rank_));
     if (ret != TTP_OK) {
