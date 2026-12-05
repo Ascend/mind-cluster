@@ -7,7 +7,7 @@
 ## 接口格式<a name="zh-cn_topic_0000001976021294_section1642012205289"></a>
 
 ```python
-mindio_ttp.framework_ttp.tft_init_processor(rank: int, world_size: int, enable_local_copy: bool, enable_tls=True, tls_info='', enable_uce=True, enable_arf=False, enable_zit=False)
+mindio_ttp.framework_ttp.tft_init_processor(rank: int, world_size: int, enable_local_copy: bool, enable_tls=True, tls_info='', enable_uce=True, enable_arf=False, enable_zit=False, c_stop_hook=None)
 ```
 
 ## 接口参数<a name="zh-cn_topic_0000001976021294_zh-cn_topic_0000001671257765_section1232552884519"></a>
@@ -98,6 +98,12 @@ mindio_ttp.framework_ttp.tft_init_processor(rank: int, world_size: int, enable_l
 <td class="cellrowborder" valign="top" width="30%" headers="mcps1.1.5.1.4 "><a name="ul42872432272"></a><a name="ul42872432272"></a><ul id="ul42872432272"><li>False：关闭</li><li>True：启用</li></ul>
 <p id="p1028711431272"><a name="p1028711431272"></a><a name="p1028711431272"></a>默认为False。</p>
 </td>
+</tr>
+<tr>
+<td>c_stop_hook</td>
+<td>可选</td>
+<td>原生 STOP 配置，按 <code>(abort_addr, timeout_ms, set_device_addr)</code> 顺序传入任务中止函数地址、超时时间和设置设备函数地址。</td>
+<td><code>abort_addr</code> 为非零地址。<code>timeout_ms</code> 为毫秒，取值范围为 [1, 2160000]。<code>set_device_addr</code> 为 0 时跳过原生设备设置。默认值 <code>None</code> 使用 Python STOP 回调。</td>
 </tr>
 </tbody>
 </table>

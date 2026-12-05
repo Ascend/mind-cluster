@@ -93,9 +93,12 @@ struct RepairContext {
 %rename(end_updating) SetFinished;
 %rename(set_dump_status) SetDumpResult;
 %rename(set_stop_device_callback) SetDeviceStopCallback;
+%rename(set_device_c_stop_callback) SetDeviceCStopCallback;
 %rename(set_clean_device_callback) SetDeviceCleanCallback;
 %rename(set_register_check_callback) SetRegisterCallback;
 %rename(mindx_notify_fault_callback) MindxNotifyFaultRanksCallback;
 %rename(mindx_query_high_availability_switch) QueryHighAvailabilitySwitch;
 
+%ignore DeviceCStopHook;
+%ignore deviceCStopHook;
 %include "c2python_api.cpp"
