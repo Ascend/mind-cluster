@@ -10,6 +10,7 @@ file(GLOB SRC_FILES
     ${PROJECT_SOURCE_DIR}/src/csrc/framework/processor/*.cpp
     ${PROJECT_SOURCE_DIR}/src/csrc/framework/controller/*.cpp
     ${PROJECT_SOURCE_DIR}/src/csrc/framework/*.cpp
+    ${PROJECT_SOURCE_DIR}/src/csrc/common/common_loggers.cpp
 )
 
 message(STATUS "source file:${SRC_FILES}")

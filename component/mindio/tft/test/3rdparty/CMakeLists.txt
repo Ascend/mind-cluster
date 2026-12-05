@@ -1,6 +1,6 @@
 include(ExternalProject)
-get_filename_component(PROJECT_3RDPARTY_BIN_DIR 
-    ${PROJECT_SOURCE_DIR}/../output/3rdparty 
+get_filename_component(PROJECT_3RDPARTY_BIN_DIR
+    ${PROJECT_SOURCE_DIR}/../output/3rdparty
     ABSOLUTE)
 set(THIRD_PARTY_DIR ${PROJECT_SOURCE_DIR}/3rdparty)
 set(GTEST_INSTALL_DIR ${PROJECT_3RDPARTY_BIN_DIR}/googletest)
@@ -36,7 +36,7 @@ externalproject_add(googletest
         LOG_CONFIGURE On
         LOG_BUILD On
         LOG_INSTALL On)
- 	 
+
 macro(TARGET_GTEST_HEADER target)
     add_dependencies(${target} googletest)
     target_include_directories(${target} PUBLIC ${PROJECT_3RDPARTY_BIN_DIR}/googletest/include)
@@ -58,13 +58,13 @@ set(MOCKCPP_PATCH ${PROJECT_SOURCE_DIR}/3rdparty/patch/mockcpp_support_arm64.pat
 externalproject_add(mock_cpp
         SOURCE_DIR ${THIRD_PARTY_DIR}/mockcpp/
         CMAKE_ARGS ${MOCKCPP_CMAKE_ARGS}
-        PATCH_COMMAND patch -p1 --forward -i ${MOCKCPP_PATCH} WORKING_DIRECTORY <SOURCE_DIR>
+        PATCH_COMMAND patch -p1 --forward -i ${MOCKCPP_PATCH}
         BUILD_ALWAYS OFF
         LOG_DOWNLOAD On
         LOG_CONFIGURE On
         LOG_BUILD On
         LOG_INSTALL On)
- 	 
+
 macro(TARGET_MOCKCPP_HEADER target)
     add_dependencies(${target} mock_cpp)
     target_include_directories(${target} PUBLIC ${PROJECT_3RDPARTY_BIN_DIR}/mockcpp/include)
@@ -76,4 +76,3 @@ macro(DFC_UT_HEADER target)
     add_dependencies(${target} googletest)
     add_dependencies(${target} mock_cpp)
 endmacro()
-
