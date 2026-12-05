@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include <cstdint>
 #include <sys/syscall.h>
 #include "controller.h"
 #include "processor.h"
@@ -76,6 +77,21 @@ public:
 };
 
 static CallbackReceiver *receiver_ptr = nullptr;
+
+namespace {
+using DeviceCStopFn = int (*)(int32_t, uint32_t);
+using DeviceCSetFn = int (*)(int32_t);
+
+struct DeviceCStopHook {
+    DeviceCStopFn fn = nullptr;
+    int32_t deviceId = -1;
+    uint32_t timeoutMs = 0;
+    DeviceCSetFn setDevice = nullptr;
+};
+
+// Set before the processor starts and clear after it stops.
+DeviceCStopHook deviceCStopHook;
+}
 
 static void SetCallbackReceiver(CallbackReceiver *handler)
 {
@@ -180,6 +196,20 @@ static void HandleExitCallback()
 
 static int HandleDeviceStopCallback()
 {
+    if (deviceCStopHook.fn != nullptr) {
+        if (deviceCStopHook.setDevice != nullptr) {
+            const int ret = deviceCStopHook.setDevice(deviceCStopHook.deviceId);
+            TTP_LOG_INFO("Native set device " << deviceCStopHook.deviceId << " returned " << ret);
+            if (ret != 0) {
+                return TTP_ERROR;
+            }
+        }
+        const int ret = deviceCStopHook.fn(deviceCStopHook.deviceId, deviceCStopHook.timeoutMs);
+        TTP_LOG_INFO("Native device task abort returned " << ret);
+        if (ret != 0) {
+            return TTP_ERROR;
+        }
+    }
     TTP_ASSERT_RETURN(receiver_ptr != nullptr, TTP_ERROR);
     return receiver_ptr->DeviceStopCallback();
 }
@@ -352,6 +382,7 @@ static int WaitRepairAction()
 static int DestroyProcessor()
 {
     Processor::GetInstance()->Destroy();
+    deviceCStopHook = {};
     Processor::GetInstance(true);
     return 0;
 }
@@ -401,6 +432,17 @@ static int SetDeviceStopCallback()
     };
 
     return Processor::GetInstance()->RegisterEventHandler(PROCESSOR_EVENT_DEVICE_STOP, func);
+}
+
+static int SetDeviceCStopCallback(uint64_t fnAddr, int32_t deviceId, uint32_t timeoutMs, uint64_t setDeviceAddr = 0)
+{
+    TTP_ASSERT_RETURN(fnAddr != 0 && timeoutMs != 0, TTP_ERROR);
+    const auto setDevice = setDeviceAddr == 0 ? nullptr :
+        reinterpret_cast<DeviceCSetFn>(static_cast<std::uintptr_t>(setDeviceAddr));
+    deviceCStopHook = {
+        reinterpret_cast<DeviceCStopFn>(static_cast<std::uintptr_t>(fnAddr)), deviceId, timeoutMs, setDevice
+    };
+    return TTP_OK;
 }
 
 static int SetDeviceCleanCallback()

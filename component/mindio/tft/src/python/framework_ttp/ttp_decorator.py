@@ -63,6 +63,7 @@ repair_id_ = None
 sync_stream_ = None
 mindio_export_function_version = None
 force_stop_cond_ = threading.Condition()
+force_stop_acknowledged_ = False
 uce_error_ = False
 retry_error_ = False
 pause_step_ = 0
@@ -615,7 +616,7 @@ def stop_callback():
             ttp_logger.LOGGER.info(f"rank:{rank_} uce or hccl error , no need wait, end stop callback")
             return ret
 
-        if not force_stop_cond_.wait(ACTION_TIMEOUT):
+        if not force_stop_cond_.wait_for(lambda: force_stop_acknowledged_, ACTION_TIMEOUT):
             ttp_logger.LOGGER.error(f"rank:{rank_} wait stop timeout.")
             ret = RET_ERROR
 
@@ -1016,6 +1017,8 @@ def tft_init_processor(
     enable_uce=True,
     enable_arf=False,
     enable_zit=False,
+    *,
+    c_stop_hook=None,
 ):
     """
     init processor
@@ -1024,6 +1027,7 @@ def tft_init_processor(
     enable_local_copy: false for MS
     :param enable_arf: false for default
     :param enablez_zit: false for default
+    :param c_stop_hook: optional tuple of abort address, timeout in milliseconds, and set-device address
     """
     if rank < 0 or rank >= world_size or world_size > TTP_MAX_WORLD_SIZE:
         ttp_logger.LOGGER.error(f"init processor {rank} failed, world_size {world_size}, Out of range")
@@ -1032,8 +1036,11 @@ def tft_init_processor(
     global rank_
     global device_
     global repair_id_
+    global force_stop_acknowledged_
     rank_ = rank
     repair_id_ = 0
+    with force_stop_cond_:
+        force_stop_acknowledged_ = False
     save_handler.register()
     save_handler.set_retry(enable_uce)
     if not mind_spore:
@@ -1049,7 +1056,7 @@ def tft_init_processor(
     if ret != RET_OK:
         ttp_logger.LOGGER.error(f"init processor {rank_} failed, error:{ret}")
         wrap_exit()
-    set_processor_callback()
+    set_processor_callback(c_stop_hook)
 
 
 def set_zit_processor_callback():
@@ -1071,7 +1078,7 @@ def set_zit_processor_callback():
         raise Exception(f"init processor failed to set upgrade rollback callback, error num:{ret}")
 
 
-def set_processor_callback():
+def set_processor_callback(c_stop_hook=None):
     ret = ttp_c2python_api.set_ckpt_callback(save_checkpoint_callback)
     if ret != RET_OK:
         ttp_logger.LOGGER.error(f"init processor failed to set ckpt callback, error num:{ret}")
@@ -1088,6 +1095,12 @@ def set_processor_callback():
     if ret != RET_OK:
         ttp_logger.LOGGER.error(f"init processor failed to set stop device callback, error num:{ret}")
         raise Exception(f"init processor failed to set stop device callback, error num:{ret}")
+    if c_stop_hook is not None:
+        abort_addr, timeout_ms, set_device_addr = c_stop_hook
+        ret = ttp_c2python_api.set_device_c_stop_callback(abort_addr, device_, timeout_ms, set_device_addr)
+        if ret != RET_OK:
+            raise RuntimeError(f"Rank {rank_}: TFT native STOP registration returned {ret}")
+        ttp_logger.LOGGER.info(f"Rank {rank_} registered C STOP for device {device_} with timeout {timeout_ms} ms")
     ret = ttp_c2python_api.set_clean_device_callback(clean_callback)
     if ret != RET_OK:
         ttp_logger.LOGGER.error(f"init processor failed to set clean device callback, error num:{ret}")
@@ -1261,7 +1274,9 @@ def tft_report_error(error_type: ReportState, error_code=''):
 
 
 def notify_stop_callback_return():
+    global force_stop_acknowledged_
     with force_stop_cond_:
+        force_stop_acknowledged_ = True
         force_stop_cond_.notify()
         ttp_logger.LOGGER.info(f"rank:{rank_} notify stop callback end waiting")
 
@@ -1283,7 +1298,11 @@ def tft_wait_repair_action():
 
 
 def tft_wait_next_action():
+    global force_stop_acknowledged_
     ret = ttp_c2python_api.wait_next_action()
+    # The training thread has left the STOP wait, so the acknowledgement no longer applies.
+    with force_stop_cond_:
+        force_stop_acknowledged_ = False
     if ret != RET_OK:
         ret = Action.EXIT.value
         ttp_logger.LOGGER.error("wait_next_action failed, error num:%s", ret)
