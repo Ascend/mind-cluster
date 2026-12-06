@@ -24,6 +24,10 @@ the receiver (UploadResult):
   - the UploadResult handler calls complete once per received node result;
   - when all nodes report or the timeout expires, the waiter wakes up and runs the
     centralized diagnosis.
+
+Jobs are keyed by (namespace, name): the same task name can exist in different
+namespaces, and concurrent diagnoses of those must not overwrite each other's
+expected node sets or mix up reported results.
 """
 
 from __future__ import annotations
@@ -38,35 +42,39 @@ class JobTracker:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._cv = threading.Condition(self._lock)
-        self._jobs: dict[str, dict[str, Any]] = {}
+        self._jobs: dict[tuple[str, str], dict[str, Any]] = {}
 
-    def register(self, job: str, nodes: list[str]) -> None:
-        """Register the expected node set for a job (overwrites an existing job with the same name)."""
+    @staticmethod
+    def _key(namespace: str, name: str) -> tuple[str, str]:
+        return namespace, name
+
+    def register(self, namespace: str, name: str, nodes: list[str]) -> None:
+        """Register the expected node set for a task (overwrites an existing entry)."""
         with self._cv:
-            self._jobs[job] = {"expected": {n for n in nodes if n}, "results": {}}
+            self._jobs[self._key(namespace, name)] = {"expected": {n for n in nodes if n}, "results": {}}
             self._cv.notify_all()
 
-    def complete(self, job: str, node: str, result: dict) -> None:
+    def complete(self, namespace: str, name: str, node: str, result: dict) -> None:
         """Record the final result of one node (trigger failure / report success / report failure all go through here)."""
         with self._cv:
-            j = self._jobs.get(job)
+            j = self._jobs.get(self._key(namespace, name))
             if j is None:
                 return
             j["results"][node] = result
             self._cv.notify_all()
 
-    def get(self, job: str) -> dict | None:
+    def get(self, namespace: str, name: str) -> dict | None:
         """Return an {expected, results} snapshot; None when the job does not exist."""
         with self._cv:
-            j = self._jobs.get(job)
+            j = self._jobs.get(self._key(namespace, name))
             if j is None:
                 return None
             return {"expected": set(j["expected"]), "results": dict(j["results"])}
 
-    def wait(self, job: str, timeout: float) -> dict[str, dict]:
+    def wait(self, namespace: str, name: str, timeout: float) -> dict[str, dict]:
         """Wait until all expected nodes report or the timeout expires; return node->result. Missing nodes are patched by the caller."""
         with self._cv:
-            j = self._jobs.get(job)
+            j = self._jobs.get(self._key(namespace, name))
             if j is None:
                 return {}
             end = time.monotonic() + timeout

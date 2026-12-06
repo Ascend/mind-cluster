@@ -840,13 +840,15 @@ class CollectorClient:
 # Production singleton reused by the TriggerCollect background thread
 collector_client = CollectorClient()
 
-# ---- TriggerCollect concurrency control & per-(node, job) dedup ----
+# ---- TriggerCollect concurrency control & per-(node, namespace, job) dedup ----
+# The namespace is part of the key: the same task name can exist in another namespace on
+# the same node, and rejecting it as a "duplicate job" would leave that diagnosis incomplete.
 _COLLECT_LOCK = threading.Lock()
-_active_collects: set[tuple[str, str]] = set()
+_active_collects: set[tuple[str, str, str]] = set()
 MAX_CONCURRENT_COLLECTS = int(os.environ.get("MAX_CONCURRENT_JOBS", "10"))
 
 
-def _run_collect(request: diag_pb2.CollectRequest, key: tuple[str, str]) -> None:
+def _run_collect(request: diag_pb2.CollectRequest, key: tuple[str, str, str]) -> None:
     """Background thread body: run collect+upload, then release the dedup slot."""
     try:
         collector_client.run_and_upload(request)
@@ -859,10 +861,11 @@ class CollectorServicer(diag_pb2_grpc.CollectorServicer):
     """node-collector gRPC service: trigger collect returns immediately, collects + uploads asynchronously in the background."""
 
     def TriggerCollect(self, request: diag_pb2.CollectRequest, context):  # noqa: N802
-        key = (request.node, request.job)
+        ns = request.pods[0].ns if request.pods else "default"
+        key = (request.node, ns, request.job)
         with _COLLECT_LOCK:
             if key in _active_collects:
-                logger.warning("duplicate TriggerCollect rejected: node=%s job=%s", request.node, request.job)
+                logger.warning("duplicate TriggerCollect rejected: node=%s ns=%s job=%s", request.node, ns, request.job)
                 return diag_pb2.CollectAck(accepted=False, message="duplicate job")
             if len(_active_collects) >= MAX_CONCURRENT_COLLECTS:
                 logger.warning(
@@ -884,8 +887,9 @@ class CollectorServicer(diag_pb2_grpc.CollectorServicer):
             for m in request.mounts
         ]
         logger.info(
-            "TriggerCollect received: node=%s job=%s data=%s",
+            "TriggerCollect received: node=%s ns=%s job=%s data=%s",
             request.node,
+            ns,
             request.job,
             json.dumps({"pods": pods, "mounts": mounts}, ensure_ascii=False),
         )
