@@ -19,11 +19,14 @@
 
 # pylint: disable=redefined-outer-name  # pytest fixtures are injected by parameter name
 
+import logging
+
 import pytest
 from agent_core import query_api
 from agent_core.datasources.query_context import QueryContext
 from agent_core.datasources.gateway import SourceReadResult
 from agent_core.query_schemas import JobQuery
+from agent_core.tools import task_status as task_status_module
 from agent_core.tools.task_status import task_status
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -112,16 +115,37 @@ def test_acjob_conditions_normalize_to_the_public_status(conditions, expected):
     assert result.status == ("partial" if expected == "unknown" else "ok")
 
 
+# Local snapshot of the Volcano JobPhase enum (volcano.sh/apis batch/v1alpha1/job.go,
+# v1.9/v1.12/v1.15). This guard keeps the mapping and this snapshot in sync; it cannot
+# see upstream additions. An unmapped phase is logged as SOURCE_INVALID and falls back
+# to unknown at runtime, which is the upstream-drift signal.
+OFFICIAL_VCJOB_PHASES = {
+    "Pending",
+    "Aborting",
+    "Aborted",
+    "Running",
+    "Restarting",
+    "Completing",
+    "Completed",
+    "Terminating",
+    "Terminated",
+    "Failed",
+}
+
+
 @pytest.mark.parametrize(
     "phase,expected",
     [
+        ("Pending", "pending"),
+        ("Running", "running"),
+        ("Restarting", "running"),
+        ("Aborting", "running"),
+        ("Completing", "completed"),
         ("Completed", "completed"),
         ("Failed", "failed"),
         ("Aborted", "failed"),
-        ("Running", "running"),
-        ("Pending", "pending"),
-        ("Enqueued", "pending"),
-        ("InPlaceRestarting", "unknown"),
+        ("Terminating", "failed"),
+        ("Terminated", "failed"),
     ],
 )
 def test_vcjob_phase_normalizes_to_the_public_status(phase, expected):
@@ -129,7 +153,34 @@ def test_vcjob_phase_normalizes_to_the_public_status(phase, expected):
 
     assert result.data.job_type == "vcjob"
     assert result.data.status == expected
-    assert result.status == ("partial" if expected == "unknown" else "ok")
+    assert result.status == "ok"
+
+
+def test_unrecognized_vcjob_phase_stays_unknown():
+    result, _ = run(objects={("jobs", "train-a"): vcjob(phase="NotAJobPhase")})
+
+    assert result.data.status == "unknown"
+    assert result.status == "partial"
+
+
+def test_unmapped_vcjob_phase_is_logged(caplog):
+    with caplog.at_level(logging.WARNING):
+        result, _ = run(objects={("jobs", "train-a"): vcjob(phase="NotAJobPhase")})
+
+    assert result.data.status == "unknown"
+    assert result.status == "partial"
+    assert "SOURCE_INVALID" in caplog.text
+    assert "unmapped Volcano Job phase 'NotAJobPhase'" in caplog.text
+
+
+def test_vcjob_phase_map_stays_in_sync_with_local_snapshot():
+    assert set(task_status_module._VCJOB_PHASES) == OFFICIAL_VCJOB_PHASES
+    assert set(task_status_module._VCJOB_PHASES.values()) <= {
+        "pending",
+        "running",
+        "completed",
+        "failed",
+    }
 
 
 def test_pods_are_matched_by_controller_uid_deduplicated_and_sorted():
