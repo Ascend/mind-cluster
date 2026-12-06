@@ -58,14 +58,25 @@ _TASK_OBJECTS = (
 # AscendJob conditions: only status=True is meaningful; terminal wins over active.
 _ACJOB_TERMINAL = (("Failed", "failed"), ("Succeeded", "completed"))
 _ACJOB_ACTIVE = (("Running", "running"), ("Restarting", "running"), ("Created", "pending"))
-# Volcano Job state.phase.
+# Volcano Job state.phase -> public status, source: volcano.sh/apis
+# batch/v1alpha1/job.go (v1.9/v1.12/v1.15 share the same enum). One-way transitional
+# phases follow their destination (Completing->Completed, Terminating->Terminated);
+# phases whose destination can diverge stay non-terminal (Aborting may resume to
+# Restarting, Restarting goes to Pending or Failed). Aborted is stable but resumable:
+# it maps to failed because the job is currently aborted; an explicit resume moves it
+# to Restarting and the next query reports running. Completed/Failed/Terminated are
+# finished states and cannot be resumed.
 _VCJOB_PHASES = {
+    "Pending": "pending",
+    "Running": "running",
+    "Restarting": "running",
+    "Aborting": "running",
+    "Completing": "completed",
     "Completed": "completed",
     "Failed": "failed",
     "Aborted": "failed",
-    "Running": "running",
-    "Pending": "pending",
-    "Enqueued": "pending",
+    "Terminating": "failed",
+    "Terminated": "failed",
 }
 _POD_PHASES = {
     "Running": "running",
@@ -130,6 +141,10 @@ def _acjob_status(obj: Dict[str, Any]) -> str:
 
 def _vcjob_status(obj: Dict[str, Any]) -> str:
     phase = ((obj.get("status") or {}).get("state") or {}).get("phase")
+    if phase and phase not in _VCJOB_PHASES:
+        metadata = obj.get("metadata") or {}
+        message = f"unmapped Volcano Job phase {phase!r} for {metadata.get('namespace', '')}/{metadata.get('name', '')}"
+        log_source_issue(TOOL, "vcjob", "invalid", None, message)
     return _VCJOB_PHASES.get(phase, "unknown")
 
 
