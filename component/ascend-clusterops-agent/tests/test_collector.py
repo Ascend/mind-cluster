@@ -972,6 +972,41 @@ def test_trigger_collect_spawns_async(monkeypatch):
     assert captured["req"].job == "job-x"
 
 
+def test_trigger_collect_same_job_name_in_different_namespace(monkeypatch):
+    """Same job name in another namespace is a different unit of work: both are accepted on
+    one node, and only an exact (node, ns, job) repeat is rejected as a duplicate.
+    """
+    import threading
+
+    release = threading.Event()
+    started = threading.Event()
+
+    def fake_run(req):
+        started.set()
+        release.wait(5)
+
+    monkeypatch.setattr(collector.collector_client, "run_and_upload", fake_run)
+    servicer = collector.CollectorServicer()
+
+    def _req(ns, uid):
+        return diag_pb2.CollectRequest(node="node-a", job="job-x", pods=[diag_pb2.PodRef(ns=ns, name="p", pod_uid=uid)])
+
+    try:
+        assert servicer.TriggerCollect(_req("ns-a", "u1"), _Ctx()).accepted is True
+        assert started.wait(5)
+        assert servicer.TriggerCollect(_req("ns-b", "u2"), _Ctx()).accepted is True
+        dup = servicer.TriggerCollect(_req("ns-a", "u3"), _Ctx())
+        assert dup.accepted is False
+        assert "duplicate" in dup.message
+    finally:
+        release.set()
+        for _ in range(100):
+            with collector._COLLECT_LOCK:  # pylint: disable=protected-access
+                if not collector._active_collects:  # pylint: disable=protected-access
+                    break
+            time.sleep(0.02)
+
+
 def test_run_and_upload_reports_failure(tmp_path, monkeypatch):
     """parse failure -> the background thread reports the error (nothing is written to disk)."""
     captured = {}
@@ -1054,6 +1089,33 @@ def test_run_and_upload_reports_upload_failure(tmp_path, monkeypatch):
 # upload path E2E: collector.upload_result -> agent.upload.UploaderServicer
 # (real loopback gRPC, tar.gz stored and extracted, JobTracker aggregates)
 # --------------------------------------------------------------------------- #
+def test_job_tracker_isolates_same_job_name_across_namespaces():
+    """JobTracker keys by (namespace, name): the same name in two namespaces keeps separate
+    expected node sets and reported results instead of overwriting each other.
+    """
+    from agent_core.jobs import JobTracker
+
+    t = JobTracker()
+    t.register("ns-a", "job-x", ["n1"])
+    t.register("ns-b", "job-x", ["n2"])
+    assert t.get("ns-a", "job-x")["expected"] == {"n1"}
+    assert t.get("ns-b", "job-x")["expected"] == {"n2"}
+
+    t.complete("ns-a", "job-x", "n1", {"ok": True})
+    assert t.get("ns-a", "job-x")["results"] == {"n1": {"ok": True}}
+    assert t.get("ns-b", "job-x")["results"] == {}
+    assert t.wait("ns-b", "job-x", timeout=0) == {}
+
+    # 字符串拼接键会把这两组名字混为同一个键，元组键必须互不可见
+    t.register("team-a", "job-1", ["n3"])
+    t.register("team", "a-job-1", ["n4"])
+    t.complete("team", "a-job-1", "n4", {"ok": False})
+    assert t.get("team-a", "job-1")["expected"] == {"n3"}
+    assert t.get("team-a", "job-1")["results"] == {}
+    assert t.get("team", "a-job-1")["expected"] == {"n4"}
+    assert t.get("team", "a-job-1")["results"] == {"n4": {"ok": False}}
+
+
 def _start_upload_server(tmp_path, monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
 
@@ -1073,7 +1135,7 @@ def test_upload_result_end_to_end(tmp_path, monkeypatch):
     from agent_core.jobs import tracker
 
     job, node = "job-e2e", "node-a"
-    tracker.register(job, [node])
+    tracker.register("testns", job, [node])
     from agent_core.tools import diagnosis as tools
 
     tools._active_diags[("testns", job)] = time.time()
@@ -1090,7 +1152,7 @@ def test_upload_result_end_to_end(tmp_path, monkeypatch):
             {"node": node, "job": job, "namespace": "testns", "host_ip": "10.0.0.5"}, buf.read()
         )
         assert ok is True
-        st = tracker.get(job)
+        st = tracker.get("testns", job)
         res = st["results"][node]
         assert res["ok"] is True
         worker = Path(res["worker_dir"])
@@ -1108,14 +1170,14 @@ def test_upload_failure_records_error(tmp_path, monkeypatch):
     from agent_core.jobs import tracker
 
     job, node = "job-fail", "node-b"
-    tracker.register(job, [node])
+    tracker.register("default", job, [node])
     from agent_core.tools import diagnosis as tools
 
     tools._active_diags[("default", job)] = time.time()
     server = _start_upload_server(tmp_path, monkeypatch)
     try:
         collector.collector_client.upload_failure({"node": node, "job": job}, "parse boom")
-        res = tracker.get(job)["results"][node]
+        res = tracker.get("default", job)["results"][node]
         assert res["ok"] is False
         assert "parse boom" in res["error"]
     finally:

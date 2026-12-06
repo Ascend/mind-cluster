@@ -169,9 +169,11 @@ def _group_by_node(pods: list[dict]) -> dict[str, list[dict]]:
     return by_node
 
 
-def dispatch_collect(job: str, pods: list[dict]) -> list[dict]:
+def dispatch_collect(job: str, pods: list[dict], namespace: str = "default") -> list[dict]:
     """Dispatch asynchronously: group -> concurrent TriggerCollect (short-lived) -> JobTracker aggregates reported results.
 
+    The tracker keys by (namespace, job): a same-named task in another namespace is
+    aggregated independently, so concurrent diagnoses never mix up their nodes/results.
     Nodes that fail to trigger or time out without reporting are filled in as ok=False,
     so the caller's barrier always gets a complete result.
     Returns [node->result] aligned with the node order.
@@ -179,14 +181,14 @@ def dispatch_collect(job: str, pods: list[dict]) -> list[dict]:
     by_node = _group_by_node(pods)
     nodes = list(by_node)
     if not nodes:
-        logger.warning("job=%s has no valid nodes (pods not scheduled / no node)", job)
+        logger.warning("job=%s ns=%s has no valid nodes (pods not scheduled / no node)", job, namespace)
         return []
     # node name -> host ip map (from the pod list): fills host_ip into failure
     # records for nodes that never uploaded (trigger failed / timed out)
     node_ips = {p["node"]: p["host_ip"] for p in pods if p.get("node") and p.get("host_ip")}
     v1 = K8s.core()
-    logger.info("dispatching collect: job=%s nodes=%d pods=%d", job, len(nodes), len(pods))
-    tracker.register(job, nodes)
+    logger.info("dispatching collect: job=%s ns=%s nodes=%d pods=%d", job, namespace, len(nodes), len(pods))
+    tracker.register(namespace, job, nodes)
     # The 10-min timeout starts when the collect request is sent: start diag at deadline, ignore nodes not uploaded.
     deadline = time.monotonic() + COLLECT_TIMEOUT
 
@@ -194,15 +196,16 @@ def dispatch_collect(job: str, pods: list[dict]) -> list[dict]:
         res = _trigger_node(v1, node, job, by_node[node])
         if not res["ok"]:  # trigger failed immediately: record the final result, stop waiting for upload
             res["host_ip"] = node_ips.get(node)
-            tracker.complete(job, node, res)
+            tracker.complete(namespace, job, node, res)
 
     with ThreadPoolExecutor(max_workers=min(64, len(nodes))) as ex:
         list(ex.map(trigger, nodes))
 
-    results = tracker.wait(job, timeout=max(0.0, deadline - time.monotonic()))
+    results = tracker.wait(namespace, job, timeout=max(0.0, deadline - time.monotonic()))
     for node in nodes:
         if node not in results:  # timed out without upload
             tracker.complete(
+                namespace,
                 job,
                 node,
                 {
@@ -214,7 +217,7 @@ def dispatch_collect(job: str, pods: list[dict]) -> list[dict]:
                     "worker_dir": None,
                 },
             )
-    final = tracker.get(job)
+    final = tracker.get(namespace, job)
     results = final["results"] if final else {}
     ok_nodes = [n for n in nodes if results.get(n, {}).get("ok")]
     failed_nodes = [n for n in nodes if not results.get(n, {}).get("ok")]
@@ -366,7 +369,7 @@ def diagnose(job: str, namespace: str = "default") -> dict:
             "pods": [],
             "_status": "failed",
         }
-    collected = dispatch_collect(job, pods)
+    collected = dispatch_collect(job, pods, namespace)
     ok = [c for c in collected if c.get("ok")]
     if not ok:
         logger.warning("diagnosis failed: job=%s ns=%s no node collected successfully", job, namespace)

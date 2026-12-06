@@ -107,9 +107,12 @@ class UploaderServicer(diag_pb2_grpc.UploaderServicer):
             return diag_pb2.UploadAck(received=False)
 
         if not first.ok:
-            logger.warning("upload failed: job=%s node=%s error=%s", first.job, first.node, first.error)
+            logger.warning("upload failed: job=%s ns=%s node=%s error=%s", first.job, ns, first.node, first.error)
             tracker.complete(
-                first.job, first.node, _result(first.node, False, first.host_ip, error=first.error or "collect failed")
+                ns,
+                first.job,
+                first.node,
+                _result(first.node, False, first.host_ip, error=first.error or "collect failed"),
             )
             return diag_pb2.UploadAck(received=True)
 
@@ -142,6 +145,7 @@ class UploaderServicer(diag_pb2_grpc.UploaderServicer):
                 tar_path,
             )
             tracker.complete(
+                ns,
                 first.job,
                 first.node,
                 _result(

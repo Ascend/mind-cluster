@@ -132,13 +132,13 @@ def test_dispatch_collect_body_no_host_paths(monkeypatch):
 
     monkeypatch.setattr(tools, "_trigger_node", fake_trigger)
     monkeypatch.setattr(k8s.K8s, "core", classmethod(lambda cls: SimpleNamespace))
-    monkeypatch.setattr(tools.tracker, "wait", lambda job, timeout: {})  # do not wait for real uploads
+    monkeypatch.setattr(tools.tracker, "wait", lambda namespace, name, timeout: {})  # do not wait for real uploads
     pods = [
         {"pod_name": "p0", "pod_uid": "u0", "node": "n0", "rank": "0", "namespace": "default"},
         {"pod_name": "p1", "pod_uid": "u1", "node": "n0", "rank": "1", "namespace": "default"},
         {"pod_name": "p2", "pod_uid": "u2", "node": "n1", "rank": "0", "namespace": "default"},
     ]
-    tools.dispatch_collect("job-x", pods)
+    tools.dispatch_collect("job-x", pods, "default")
     assert set(captured) == {"n0", "n1"}
     assert all(v["job"] == "job-x" for v in captured.values())
     n0 = captured["n0"]["refs"]
@@ -221,7 +221,9 @@ def test_diagnose_all_collect_fail(monkeypatch):
         ],
     )
     monkeypatch.setattr(
-        tools, "dispatch_collect", lambda job, pods: [{"ok": False, "node": "n", "error": "boom", "worker_dir": None}]
+        tools,
+        "dispatch_collect",
+        lambda job, pods, namespace="default": [{"ok": False, "node": "n", "error": "boom", "worker_dir": None}],
     )
     r = tools.diagnose(job="x")
     assert "all node collections failed" in r["error"]
@@ -241,7 +243,7 @@ def test_diagnose_ok(monkeypatch, tmp_path):
     monkeypatch.setattr(
         tools,
         "dispatch_collect",
-        lambda job, pods: [
+        lambda job, pods, namespace="default": [
             {
                 "ok": True,
                 "node": "n",
@@ -278,7 +280,7 @@ def test_diagnose_partial_collect_warns_nodes(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(
         tools,
         "dispatch_collect",
-        lambda job, pods: [
+        lambda job, pods, namespace="default": [
             {"ok": True, "node": "n1", "host_ip": "10.0.0.1", "error": None, "worker_dir": str(worker_dir)},
             {
                 "ok": False,
@@ -318,7 +320,7 @@ def test_diagnose_empty_collect_warns_nodes(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(
         tools,
         "dispatch_collect",
-        lambda job, pods: [
+        lambda job, pods, namespace="default": [
             {"ok": True, "node": "n1", "host_ip": "10.0.0.1", "error": None, "worker_dir": str(worker_dir)},
             {"ok": True, "node": "n2", "host_ip": "10.0.0.2", "error": None, "worker_dir": str(empty_dir)},
         ],
@@ -354,7 +356,7 @@ def test_diagnose_incomplete_and_empty_merge_single_note(monkeypatch, tmp_path):
     monkeypatch.setattr(
         tools,
         "dispatch_collect",
-        lambda job, pods: [
+        lambda job, pods, namespace="default": [
             {"ok": True, "node": "n1", "host_ip": "10.0.0.1", "error": None, "worker_dir": str(worker_dir)},
             {
                 "ok": False,
