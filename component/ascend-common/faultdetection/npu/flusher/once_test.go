@@ -69,7 +69,7 @@ func TestOnceFlushLandsAndStashes(t *testing.T) {
 func TestOnceFlushOwnsEveryPlane(t *testing.T) {
 	dev := newDevice()
 	pendings := NewPendingRevokes()
-	codes := []int64{testDropCode, testPortCode, npu.UBPortDownCode}
+	codes := []int64{testDropCode, testPortCode, testUBCode}
 
 	events := make([]common.FaultEvent, 0, len(codes))
 	for i, code := range codes {
