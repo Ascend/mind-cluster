@@ -205,6 +205,15 @@
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>
 </tr>
+<tr id="row_recover_grace_over_time_1"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_recover_grace_over_time_1"><a name="p_recover_grace_over_time_1"></a><a name="p_recover_grace_over_time_1"></a>huawei.com/recover.grace-over-time</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置任务故障重调度的优雅删除超时时长，单位为秒。任务进入故障重调度流程后，超过该时长仍未完成重调度时触发强制删除。该注解可配置在PodGroup或Pod上；未配置时使用volcano-scheduler-configmap中的grace-over-time。</p>
+</td>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>取值范围为[2, 3600]。</li></ul><p>优先读取PodGroup注解，PodGroup未配置时读取Pod注解（与其他作业级注解的合并规则一致）；均未配置时使用volcano-scheduler-configmap中的grace-over-time，默认值为900。注解取值非法或超出范围时按未配置处理，继续回退。</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
+</td>
+</tr>
 <tr id="row_silent_tolerance_1"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_silent_tolerance_1"><a name="p_silent_tolerance_1"></a><a name="p_silent_tolerance_1"></a>huawei.com/silent.unhealthy-tolerance.after-time</p>
 </td>
 <td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>静默故障芯片退避容忍时长，单位为秒。</p>
@@ -489,6 +498,15 @@
 <td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置分布式Ascend910/Ascend950任务在调度时忽略参数面网络不健康NPU。仅对huawei.com/Ascend910和huawei.com/npu资源类型生效。</p>
 </td>
 <td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>“ignore”：忽略参数面网络不健康NPU，允许调度到网络不健康NPU。</li><li>不设置或其他值：过滤参数面网络不健康NPU，不允许调度到网络不健康NPU。</li></ul><p>默认不设置，即过滤网络不健康NPU。</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
+</td>
+</tr>
+<tr id="row_recover_grace_over_time_2"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p_recover_grace_over_time_2"><a name="p_recover_grace_over_time_2"></a><a name="p_recover_grace_over_time_2"></a>huawei.com/recover.grace-over-time</p>
+</td>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置任务故障重调度的优雅删除超时时长，单位为秒。任务进入故障重调度流程后，超过该时长仍未完成重调度时触发强制删除。该注解可配置在PodGroup或Pod上；未配置时使用volcano-scheduler-configmap中的grace-over-time。</p>
+</td>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>取值范围为[2, 3600]。</li></ul><p>优先读取PodGroup注解，PodGroup未配置时读取Pod注解（与其他作业级注解的合并规则一致）；均未配置时使用volcano-scheduler-configmap中的grace-over-time，默认值为900。注解取值非法或超出范围时按未配置处理，继续回退。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>

@@ -1,5 +1,5 @@
 /*
-Copyright(C)2020-2022. Huawei Technologies Co.,Ltd. All rights reserved.
+Copyright(C)2020-2026. Huawei Technologies Co.,Ltd. All rights reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -342,12 +342,20 @@ func (reScheduler *ReScheduler) GetNeedForceDeleteDelayingNPUJobs(
 func (reScheduler *ReScheduler) isDelayingJobTimeout(fJob *FaultJob) bool {
 	nowTime := time.Now().Unix()
 	createTime := fJob.UpdateTime
-	klog.V(util.LogDebugLev).Infof("isDelayingJobTimeOut now: %v create: %v.", nowTime, createTime)
-	if nowTime-createTime > reScheduler.GraceDeleteTime {
-		klog.V(util.LogInfoLev).Infof("Time out: %v > %v", nowTime-createTime, reScheduler.GraceDeleteTime)
+	graceOverTime := reScheduler.getGraceOverTime(fJob)
+	klog.V(util.LogDebugLev).Infof("isDelayingJobTimeOut now: %v create: %v grace: %v.",
+		nowTime, createTime, graceOverTime)
+	if nowTime-createTime > graceOverTime {
+		klog.V(util.LogInfoLev).Infof("Time out: %v > %v", nowTime-createTime, graceOverTime)
 		return true
 	}
 	return false
+}
+
+// isFaultJobCacheExpired reports whether the cached fault job has exceeded the
+// retention window maxIntervalTime plus the job's grace over time.
+func (reScheduler *ReScheduler) isFaultJobCacheExpired(faultJob *FaultJob, nowTime int64) bool {
+	return nowTime-faultJob.UpdateTime > maxIntervalTime+reScheduler.getGraceOverTime(faultJob)
 }
 
 // synCacheFaultJobWithSession Synchronise FaultJobs in cache by updating the information using current session
@@ -358,8 +366,9 @@ func (reScheduler *ReScheduler) synCacheFaultJobWithSession(ssn *framework.Sessi
 	nowTime := time.Now().Unix()
 	for jobId, faultJob := range reScheduler.FaultJobs {
 		// 1. cache Jobs exceeded max waiting time should be deleted and treated as normal new jobs
-		if nowTime-faultJob.UpdateTime > maxIntervalTime+reScheduler.GraceDeleteTime {
-			klog.V(util.LogWarningLev).Infof("rescheduling: delete %s from CM for overTime %v => %v.",
+		if reScheduler.isFaultJobCacheExpired(faultJob, nowTime) {
+			klog.V(util.LogWarningLev).Infof(
+				"rescheduling: delete %s from CM for overTime %v => %v.",
 				faultJob.JobName, nowTime, faultJob.UpdateTime)
 			continue
 		}
