@@ -97,3 +97,45 @@ func TestDcmiResetWakesWithoutEnqueue(t *testing.T) {
 		t.Errorf("unexpected recovery events: %+v", events)
 	}
 }
+
+func TestDcmiResetOpensAllDiffSourcesInOneCycle(t *testing.T) {
+	const chipCode = 0x80e3a201
+	sub := &fakeSubscriber{}
+	source := NewDcmiEventSource(sub, nil, nil)
+	codes := &fakeCodes{codes: map[string][]int64{}}
+	ports := &fakeUBPorts{}
+	planes := &fakeUBPlanes{
+		hyperPlane: map[int64]bool{npu.UBPortDownCode: true},
+		parameter:  map[int64]bool{npu.UboePortDownCode: true},
+	}
+	sources := []subscribe.EventSource{
+		source, NewDiffSource(source, codes, planes), NewUBDiffSource(source, codes, ports, planes),
+		NewUboeSource(source, codes, ports, planes),
+	}
+	devices := map[string]*common.DeviceStatus{"0": newDiffDevice("0"), "1": newDiffDevice("1")}
+	drain := func() []common.FaultEvent {
+		cycle := &common.CycleData{}
+		for _, collector := range sources {
+			cycle.EventStream = append(cycle.EventStream, collector.DrainFaultEvents(cycle, devices)...)
+		}
+		return cycle.EventStream
+	}
+	if events := drain(); len(events) != 0 {
+		t.Fatalf("unexpected startup events: %v", events)
+	}
+	wanted := []int64{chipCode, npu.UBPortDownCode, npu.UboePortDownCode}
+	codes.codes["0"], codes.codes["1"] = wanted, wanted
+	sub.feed(common.FaultEvent{ID: "0", Code: npu.FormatFaultCode(npu.ResetFinishFaultCode)})
+	events := drain()
+	if len(events) != len(wanted) {
+		t.Fatalf("one reset got %v; want exactly three diff events", events)
+	}
+	for i, event := range events {
+		if event.ID != "0" || event.Code != npu.FormatFaultCode(wanted[i]) || event.Assertion != common.AssertionOccur {
+			t.Errorf("unexpected diff event: %+v", event)
+		}
+	}
+	if events := drain(); len(events) != 0 {
+		t.Errorf("reset remained active the next cycle: %v", events)
+	}
+}

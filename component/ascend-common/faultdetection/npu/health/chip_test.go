@@ -19,6 +19,7 @@ import (
 	"testing"
 
 	"ascend-common/faultdetection/common"
+	"ascend-common/faultdetection/framework/flush"
 	"ascend-common/faultdetection/npu"
 	"ascend-common/faultdetection/npu/config"
 	"ascend-common/faultdetection/npu/snapshot"
@@ -53,24 +54,68 @@ func fault(code int64, level string) common.FaultRecord {
 	return common.FaultRecord{Code: npu.FormatFaultCode(code), RescheduleLevel: level}
 }
 
-func TestChipRuleByPlane(t *testing.T) {
+func TestSeverityFallbackFeedsTheCorrespondingHealthDimension(t *testing.T) {
 	cfg := config.Empty().Current()
-	chip := NewChipRule()
+	chip, network := NewChipRule(), NewNetworkRule()
+	for _, tc := range []struct {
+		code        int64
+		chipDown    bool
+		networkDown bool
+	}{
+		{code: testChipCode, chipDown: true},
+		{code: npu.UboePortDownCode, networkDown: true},
+	} {
+		device := deviceWithFaults()
+		flush.Land(device, common.FaultEvent{Code: npu.FormatFaultCode(tc.code), Severity: npu.SeverityMinor}, cfg)
+		checkHealth(t, "chip with Minor fault", chip.HealthyState(projectDevice(t, device, cfg), cfg).State, false)
+		checkHealth(t, "network with Minor fault", network.HealthyState(projectDevice(t, device, cfg), cfg).State, false)
+
+		flush.Land(device, common.FaultEvent{Code: npu.FormatFaultCode(tc.code), Severity: "Major"}, cfg)
+		checkHealth(t, "chip with Major fault", chip.HealthyState(projectDevice(t, device, cfg), cfg).State, tc.chipDown)
+		checkHealth(t, "network with Major fault", network.HealthyState(projectDevice(t, device, cfg), cfg).State, tc.networkDown)
+	}
+}
+
+func TestHealthRulesByPlane(t *testing.T) {
+	cfg := config.Empty().Current()
+	chip, network := NewChipRule(), NewNetworkRule()
+	if chip.Name() != "npu/chip-health" || chip.Dimension() != "chip" {
+		t.Errorf("chip rule name/dimension = %s/%s", chip.Name(), chip.Dimension())
+	}
+	if network.Name() != "npu/network-health" || network.Dimension() != "network" {
+		t.Errorf("network rule name/dimension = %s/%s", network.Name(), network.Dimension())
+	}
+
+	chipFault := fault(testChipCode, "RestartNPU")
+	ubFault := fault(npu.UBPortDownCode, "RestartNPU")
+	networkFault := fault(npu.UboePortDownCode, "SeparateNPU")
 	tests := []struct {
-		name      string
-		records   []common.FaultRecord
-		unhealthy bool
+		name        string
+		records     []common.FaultRecord
+		chipDown    bool
+		networkDown bool
 	}{
 		{name: "empty"},
-		{name: "chip only", records: []common.FaultRecord{fault(testChipCode, "RestartNPU")}, unhealthy: true},
-		{name: "UB only", records: []common.FaultRecord{fault(npu.UBPortDownCode, "RestartNPU")}, unhealthy: true},
-		{name: "parameter plane", records: []common.FaultRecord{fault(npu.UboePortDownCode, "SeparateNPU")}},
-		{name: "chip sub-health", records: []common.FaultRecord{fault(testChipCode, "SubHealthFault")}},
+		{name: "chip only", records: []common.FaultRecord{chipFault}, chipDown: true},
+		{name: "UB only", records: []common.FaultRecord{ubFault}, chipDown: true},
+		{name: "UBoE only", records: []common.FaultRecord{networkFault}, networkDown: true},
+		{
+			name: "unmapped code belongs to chip", chipDown: true,
+			records: []common.FaultRecord{fault(0xDEADBEEF, "RestartNPU")},
+		},
+		{
+			name: "worst level in each plane wins", chipDown: true, networkDown: true,
+			records: []common.FaultRecord{
+				fault(testChipCode, "SubHealthFault"), ubFault,
+				fault(npu.UboePortDownCode, "NotHandleFault"), networkFault,
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			device := deviceWithFaults(tt.records...)
-			checkHealth(t, "chip", chip.HealthyState(projectDevice(t, device, cfg), cfg).State, tt.unhealthy)
+			checkHealth(t, "chip", chip.HealthyState(projectDevice(t, device, cfg), cfg).State, tt.chipDown)
+			checkHealth(t, "network", network.HealthyState(projectDevice(t, device, cfg), cfg).State, tt.networkDown)
 		})
 	}
 }
