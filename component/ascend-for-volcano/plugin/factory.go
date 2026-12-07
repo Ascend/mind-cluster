@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -272,10 +273,11 @@ func (sHandle *ScheduleHandler) initStaticParameters(configs map[string]string) 
 		sHandle.FrameAttr.UseClusterD = getUseClusterDConfig(configs)
 		sHandle.FrameAttr.ForceEnqueue = getForceEnqueueConfig(configs)
 		sHandle.FrameAttr.SelfMaintainAvailCard = getSelfMaintainAvailCard(configs)
-		klog.V(util.LogInfoLev).Info("param nslbVersion, sharedTorNum, useClusterInfoManager and self-maintain-mount-card " +
+		klog.V(util.LogInfoLev).Info("param nslbVersion, sharedTorNum, useClusterInfoManager, forceEnqueue and self-maintain-mount-card " +
 			"init success. can not change them and it will not be changed during normal operation of the volcano")
-		klog.V(util.LogInfoLev).Infof("init static parameters, nslbversion is <%v>, SharedTorNum <%v>, UseClusterD"+
-			" is <%v>", sHandle.FrameAttr.NslbVersion, sHandle.FrameAttr.SharedTorNum, sHandle.FrameAttr.UseClusterD)
+		klog.V(util.LogInfoLev).Infof("init static parameters, nslbVersion <%v>, sharedTorNum <%v>, useClusterD <%v>, "+
+			"forceEnqueue <%v>, selfMaintainAvailCard <%v>", sHandle.FrameAttr.NslbVersion, sHandle.FrameAttr.SharedTorNum,
+			sHandle.FrameAttr.UseClusterD, sHandle.FrameAttr.ForceEnqueue, sHandle.FrameAttr.SelfMaintainAvailCard)
 	})
 }
 
@@ -285,6 +287,14 @@ func (sHandle *ScheduleHandler) initDynamicParameters(configs map[string]string)
 		klog.V(util.LogInfoLev).Infof("InitCache failed: %s.", util.ArgumentError)
 		return
 	}
+	oldSuperPodSize := sHandle.FrameAttr.SuperPodSize
+	oldReservePodSize := sHandle.FrameAttr.ReservePodSize
+	oldGraceDeleteTime := sHandle.FrameAttr.GraceDeleteTime
+	oldPresetVirtualDevice := sHandle.FrameAttr.PresetVirtualDevice
+	oldResourceLevelsInfo := sHandle.FrameAttr.ResourceLevelsInfo
+	oldPreferPreviousNode := sHandle.FrameAttr.PreferPreviousNode
+	oldSchedulerDowngradeTimeout := sHandle.FrameAttr.SchedulerDowngradeTimeout
+
 	sHandle.FrameAttr.SuperPodSize = getSizeOfSuperPod(configs)
 	sHandle.FrameAttr.ReservePodSize = getReserveNodes(configs, sHandle.FrameAttr.SuperPodSize)
 	sHandle.FrameAttr.GraceDeleteTime = getGraceDeleteTime(configs)
@@ -292,6 +302,20 @@ func (sHandle *ScheduleHandler) initDynamicParameters(configs map[string]string)
 	sHandle.FrameAttr.ResourceLevelsInfo = initResourceLevels(configs)
 	sHandle.FrameAttr.PreferPreviousNode = getPreferPreviousNodeConfig(configs)
 	sHandle.FrameAttr.SchedulerDowngradeTimeout = getSchedulerDowngradeTimeout(configs)
+
+	if sHandle.FrameAttr.SuperPodSize != oldSuperPodSize ||
+		sHandle.FrameAttr.ReservePodSize != oldReservePodSize ||
+		sHandle.FrameAttr.GraceDeleteTime != oldGraceDeleteTime ||
+		sHandle.FrameAttr.PresetVirtualDevice != oldPresetVirtualDevice ||
+		!reflect.DeepEqual(sHandle.FrameAttr.ResourceLevelsInfo, oldResourceLevelsInfo) ||
+		sHandle.FrameAttr.PreferPreviousNode != oldPreferPreviousNode ||
+		sHandle.FrameAttr.SchedulerDowngradeTimeout != oldSchedulerDowngradeTimeout {
+		klog.V(util.LogInfoLev).Infof("init dynamic parameters, superPodSize <%v>, reservePodSize <%v>, "+
+			"graceDeleteTime <%v>, presetVirtualDevice <%v>, resourceLevelsInfo <%v>, preferPreviousNode <%v>, "+
+			"schedulerDowngradeTimeout <%v>", sHandle.FrameAttr.SuperPodSize, sHandle.FrameAttr.ReservePodSize,
+			sHandle.FrameAttr.GraceDeleteTime, sHandle.FrameAttr.PresetVirtualDevice, sHandle.FrameAttr.ResourceLevelsInfo,
+			sHandle.FrameAttr.PreferPreviousNode, sHandle.FrameAttr.SchedulerDowngradeTimeout)
+	}
 }
 
 // initStaticParameters
@@ -889,6 +913,9 @@ func (sHandle *ScheduleHandler) isFaultPod(task *api.TaskInfo, job SchedulerJob)
 // first, then falling back to the task's index in the job.  Deployment-type
 // tasks may not have the annotation set yet at scoring time.
 func (sHandle *ScheduleHandler) resolveRankIndex(task *api.TaskInfo, vcJob SchedulerJob) string {
+	if task == nil || task.Pod == nil {
+		return ""
+	}
 	if rankIndex, ok := task.Pod.Annotations[PodRankIndexKey]; ok && rankIndex != "" {
 		return rankIndex
 	}
@@ -899,7 +926,7 @@ func (sHandle *ScheduleHandler) resolveRankIndex(task *api.TaskInfo, vcJob Sched
 }
 
 func (sHandle *ScheduleHandler) obtainTaskRankId(task *api.TaskInfo) (int, error) {
-	if task == nil {
+	if task == nil || task.Pod == nil {
 		klog.V(util.LogDebugLev).Infof("obtainTaskRankId failed: %s.", util.ArgumentError)
 		return 0, errors.New(util.ArgumentError)
 	}

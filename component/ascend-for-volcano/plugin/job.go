@@ -143,8 +143,8 @@ func getTaskSelectors(task *api.TaskInfo) map[string]string {
 
 // getTaskLabels get task's Labels.
 func getTaskLabels(task *api.TaskInfo) map[string]string {
-	if task == nil {
-		klog.V(util.LogErrorLev).Infof("getTaskLabels task nil.")
+	if task == nil || task.Pod == nil {
+		klog.V(util.LogErrorLev).Infof("getTaskLabels: task or pod is nil.")
 		return nil
 	}
 	return task.Pod.Labels
@@ -158,6 +158,9 @@ func getJobSelectorFromVcJob(job *api.JobInfo) map[string]string {
 	}
 	var jobLabel = make(map[string]string, util.MapInitNum)
 	for _, task := range job.Tasks {
+		if task.Pod == nil {
+			continue
+		}
 		taskSelectors := task.Pod.Spec.NodeSelector
 		for k, v := range taskSelectors {
 			label, ok := jobLabel[k]
@@ -294,6 +297,9 @@ func InitJobNPUTasks(vcJob *api.JobInfo) map[api.TaskID]util.NPUTask {
 	usedRanks := make(map[string]bool)
 	terminatingPodNum := 0
 	for taskID, taskInf := range vcJob.Tasks {
+		if taskInf == nil || taskInf.Pod == nil {
+			continue
+		}
 		initNormalJobIndex(taskInf, usedRanks)
 		name, num := util.GetNPURequestFromTask(taskInf)
 		resultMap[taskID] = util.NPUTask{
@@ -342,7 +348,7 @@ func (sJob *SchedulerJob) initSelfPluginByJobInfo(sHandle *ScheduleHandler) {
 
 // initNormalJobIndex init job's task index.
 func initNormalJobIndex(taskInf *api.TaskInfo, usedRanks map[string]bool) {
-	if usedRanks == nil {
+	if usedRanks == nil || taskInf == nil || taskInf.Pod == nil {
 		return
 	}
 	if taskInf.Pod.Annotations == nil {
@@ -899,6 +905,8 @@ func GetAffinityBlocks(annotation map[string]string) (map[string]int, error) {
 
 // UpdateJobPendingMessage update job pending message
 func (sJob *SchedulerJob) UpdateJobPendingMessage(message, nodeName string) {
+	sJob.Lock()
+	defer sJob.Unlock()
 	if _, ok := sJob.Reason[message]; !ok {
 		sJob.Reason[message] = make(sets.String)
 	}
@@ -1105,7 +1113,7 @@ func (sHandle *ScheduleHandler) SetJobPendingReason(vcJob *api.JobInfo, reason i
 			reasonTmp += nodeErrors.Error()
 		}
 		if sJob, ok := sHandle.Jobs[vcJob.UID]; ok {
-			sHandle.recordJobPendingMessage(sJob)
+			sHandle.recordJobPendingMessage(&sJob)
 		}
 	default:
 		return fmt.Errorf("assert reason(%T) failed", reason)
@@ -1143,7 +1151,9 @@ func (sHandle *ScheduleHandler) updatePodGroupPendingReason(job *api.JobInfo, re
 }
 
 // recordJobPendingMessage record the job pending message to log
-func (sHandle *ScheduleHandler) recordJobPendingMessage(vcJob SchedulerJob) {
+func (sHandle *ScheduleHandler) recordJobPendingMessage(vcJob *SchedulerJob) {
+	vcJob.Lock()
+	defer vcJob.Unlock()
 	if util.MakeDataHash(sHandle.PendingMessage[vcJob.Name]) == util.MakeDataHash(vcJob.Reason) {
 		return
 	}

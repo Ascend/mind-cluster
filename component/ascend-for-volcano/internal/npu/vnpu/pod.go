@@ -25,7 +25,7 @@ import (
 func getNamespaceEvents(ssn *framework.Session, namespace string) (*v1.EventList, error) {
 	events, err := ssn.KubeClient().CoreV1().Events(namespace).List(context.TODO(), metav1.ListOptions{})
 	if err != nil {
-		klog.V(util.LogDebugLev).Infof("getNamespaceEvents get error:%s.", err)
+		klog.V(util.LogErrorLev).Infof("getNamespaceEvents get error:%s.", err)
 		return nil, err
 	}
 	if len(events.Items) < 1 {

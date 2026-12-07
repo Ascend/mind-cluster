@@ -228,7 +228,7 @@ func (n *NPUNode) buildPhyIdToDeviceIdMap() error {
 	deviceInfoMap := make(map[string]*util.NpuBaseInfo)
 	err := json.Unmarshal([]byte(n.BaseDeviceInfo), &deviceInfoMap)
 	if err != nil {
-		klog.Infof("buildPhyIdToDeviceIdMap unmarshal err, origin value: %v", n.BaseDeviceInfo)
+		klog.V(util.LogErrorLev).Infof("buildPhyIdToDeviceIdMap unmarshal err, origin value: %v", n.BaseDeviceInfo)
 		return fmt.Errorf("unmarshal annotation baseDeviceInfos failed")
 	}
 	n.PhyIDToDeviceIDMap = make(map[int32]int32)
