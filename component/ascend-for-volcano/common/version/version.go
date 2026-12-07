@@ -18,6 +18,10 @@ package version
 import (
 	"encoding/json"
 	"runtime"
+
+	"k8s.io/klog/v2"
+
+	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/common/util"
 )
 
 var (
@@ -72,7 +76,11 @@ type Info struct {
 
 // ToJSON serializes version information to JSON string
 func ToJSON(i any) string {
-	b, _ := json.Marshal(i)
+	b, err := json.Marshal(i)
+	if err != nil {
+		klog.V(util.LogErrorLev).Infof("json marshal err: %v", err)
+		return ""
+	}
 	return string(b)
 }
 

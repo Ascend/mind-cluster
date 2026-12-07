@@ -1388,14 +1388,11 @@ func TestRecordJobPendingMessage(t *testing.T) {
 				Name: "123",
 			},
 		},
-		UnscheduledReason: UnscheduledReason{
-			Reason: PendingReason{
-				"2": sets.NewString("npu fault"),
-			},
-		},
+		UnscheduledReason: newUnscheduledReason(),
 	}
+	vcJob.Reason["2"] = sets.NewString("npu fault")
 	t.Run("test RecordJobPendingMessage", func(t *testing.T) {
-		sjob.recordJobPendingMessage(vcJob)
+		sjob.recordJobPendingMessage(&vcJob)
 		if !reflect.DeepEqual(sjob.PendingMessage[vcJob.Name], vcJob.Reason) {
 			t.Errorf("test RecordJobPendingMessage failed , expected: %v, result: %v", vcJob.Reason, sjob.PendingMessage[vcJob.Name])
 		}

@@ -279,7 +279,7 @@ func getNetworkUnhealthyNPUKey(reqNPUName string) string {
 func jobPipelined(obj interface{}, tp *huaweiNPUPlugin) int {
 	ji, ok := obj.(*api.JobInfo)
 	if !ok {
-		klog.V(util.LogErrorLev).Info("obj assertion failed.")
+		klog.V(util.LogErrorLev).Infof("obj assertion failed: %T", obj)
 		return util.Reject
 	}
 
@@ -441,7 +441,7 @@ func addReclaimableFn(ssn *framework.Session, tp *huaweiNPUPlugin) {
 func jobReady(obj interface{}, tp *huaweiNPUPlugin) bool {
 	ji, ok := obj.(*api.JobInfo)
 	if !ok {
-		klog.V(util.LogErrorLev).Info("obj assertion failed.")
+		klog.V(util.LogErrorLev).Infof("obj assertion failed: %T", obj)
 		return false
 	}
 	if util.IsDRAJob(ji) {

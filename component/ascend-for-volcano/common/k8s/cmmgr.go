@@ -94,7 +94,7 @@ func getDataFromCM[T any](cmData *v1.ConfigMap, key string) (T, error) {
 		return result, nil
 	}
 	if err := json.Unmarshal([]byte(data), &result); err != nil {
-		klog.V(util.LogInfoLev).Infof("failed to unmarshal data from configmap: %v", util.SafePrint(err))
+		klog.V(util.LogErrorLev).Infof("failed to unmarshal data from configmap: %v", util.SafePrint(err))
 		return result, err
 	}
 	return result, nil

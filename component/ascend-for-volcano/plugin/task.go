@@ -101,6 +101,12 @@ func (sHandle ScheduleHandler) isTaskNeedNPUAllocated(task *api.TaskInfo) bool {
 // job's task count. The value derives only from the fixed job shape, so the write
 // is idempotent on the running-restore path too.
 func (sHandle ScheduleHandler) markDistributionMode(task *api.TaskInfo, vcJob SchedulerJob) {
+	if task.Pod == nil {
+		return
+	}
+	if task.Pod.Annotations == nil {
+		task.Pod.Annotations = make(map[string]string)
+	}
 	if vcJob.NPUTaskNum > 1 {
 		task.Pod.Annotations[util.DistributedJobKey] = util.DistributedJobValue
 	} else {

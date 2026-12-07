@@ -114,9 +114,14 @@ func buildNode(data interface{}, depth int, seen map[int]struct{}) (*ChipNode, b
 			return nil, false
 		}
 		if allGroups {
-			sz := len(v[0].([]interface{}))
+			first, ok := v[0].([]interface{})
+			if !ok {
+				return nil, false
+			}
+			sz := len(first)
 			for i := 1; i < len(v); i++ {
-				if len(v[i].([]interface{})) != sz {
+				group, ok := v[i].([]interface{})
+				if !ok || len(group) != sz {
 					return nil, false
 				}
 			}

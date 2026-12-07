@@ -178,8 +178,12 @@ func (pq inferServicePQ) Swap(i, j int) {
 }
 
 func (pq *inferServicePQ) Push(x interface{}) {
+	item, ok := x.(*inferServicePQItem)
+	if !ok {
+		klog.V(util.LogErrorLev).Infof("push to infer service PQ failed: unexpected type %T", x)
+		return
+	}
 	n := len(*pq)
-	item := x.(*inferServicePQItem)
 	item.index = n
 	*pq = append(*pq, item)
 }
@@ -232,7 +236,14 @@ func (tp *chip8node8ra64sp) selectNodesForInferService(
 	for i := 0; i < spBlockCount; i++ {
 		var item *inferServicePQItem
 		for pq.Len() > 0 {
-			item = heap.Pop(pq).(*inferServicePQItem)
+			raw := heap.Pop(pq)
+			popped, ok := raw.(*inferServicePQItem)
+			if !ok {
+				klog.V(util.LogErrorLev).Infof("infer service: heap.Pop returned unexpected type %T", raw)
+				item = nil
+				continue
+			}
+			item = popped
 			sp, ok := superPodMap[item.superPodID]
 			if !ok || len(sp) < tp.spBlock {
 				klog.V(util.LogDebugLev).Infof("infer service: skip PQ item superPodID=%d, rackID=%d, sp not found or insufficient, spLen=%d",
@@ -498,7 +509,12 @@ func (tp *chip8node8ra64sp) selectInferServiceSPForPodLevel(unReadyID []string,
 func (tp *chip8node8ra64sp) popValidInferServiceSPItem(pq *inferServicePQ,
 	superPodMap map[int32]superPod) *inferServicePQItem {
 	for pq.Len() > 0 {
-		item := heap.Pop(pq).(*inferServicePQItem)
+		raw := heap.Pop(pq)
+		item, ok := raw.(*inferServicePQItem)
+		if !ok {
+			klog.V(util.LogErrorLev).Infof("infer service pod-level: heap.Pop returned unexpected type %T", raw)
+			continue
+		}
 		sp, ok := superPodMap[item.superPodID]
 		if !ok || len(sp) < tp.spBlock {
 			klog.V(util.LogInfoLev).Infof("infer service pod-level: skip superPodID=%d, freeNodes=%d", item.superPodID, len(sp))
