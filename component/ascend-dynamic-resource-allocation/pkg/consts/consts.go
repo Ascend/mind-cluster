@@ -38,6 +38,39 @@ const (
 	AICoreNum  = "aiCoreNum"
 	AICpuNum   = "aiCpuNum"
 	MemorySize = "memory"
+	// AttrChipHealth is the device attribute carrying the chip-dimension
+	// health conclusion (Healthy / Unhealthy); DeviceClass CEL filters on
+	// it (e.g. npu-chip-healthy.huawei.com).
+	AttrChipHealth = "chipHealth"
+	// AttrNetworkHealth is the device attribute carrying the
+	// network-dimension health conclusion (Healthy / Unhealthy);
+	// DeviceClass CEL filters on it (e.g. npu-all-healthy.huawei.com).
+	AttrNetworkHealth = "networkHealth"
+	// HealthDimensionChip is the chip health-dimension key of the fault
+	// frame report.
+	HealthDimensionChip = "chip"
+	// HealthDimensionNetwork is the network health-dimension key of the
+	// fault frame report.
+	HealthDimensionNetwork = "network"
+	// FaultTypeCard is the chip or UB hyper-plane fault classification
+	// carried by the fault-detail annotation.
+	FaultTypeCard = "CardUnhealthy"
+	// FaultTypeNetwork is the parameter-plane fault classification carried
+	// by the fault-detail annotation.
+	FaultTypeNetwork = "CardNetworkUnhealthy"
+	// AttrFaultInfo names the fault information attribute.
+	AttrFaultInfo = "faultInfo"
+)
+
+// Node annotation related constants.
+const (
+	// AnnotationNpuUnhealthy is the node annotation carrying the
+	// comma-joined device names whose chip health dimension concluded
+	// Unhealthy (huawei.com/npu.unhealthy = "npu-2,npu-4"); an empty
+	// value overwrites a stale list away.
+	AnnotationNpuUnhealthy = "huawei.com/npu.unhealthy"
+	// AnnotationNpuFault carries active fault details grouped by device and fault type.
+	AnnotationNpuFault = "huawei.com/npu.Fault"
 )
 
 // Path and Environment related constants.

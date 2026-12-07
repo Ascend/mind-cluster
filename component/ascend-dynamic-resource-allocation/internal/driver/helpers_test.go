@@ -95,7 +95,7 @@ func newDriverWithFake(gen *fakeGeneration) (*AscendDraDriver, *plugin.AscendDra
 	adp := &plugin.AscendDraPlugin{
 		ResourcePublisher: &plugin.ResourcePublisher{Helper: &kubeletplugin.Helper{}},
 	}
-	return NewAscendDraDriver(cfg, gen, adp, nil), adp
+	return NewAscendDraDriver(cfg, gen, adp, nil, nil), adp
 }
 
 // pluginMethodPatches holds the boundary-method patches the driver tests

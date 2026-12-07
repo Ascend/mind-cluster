@@ -21,6 +21,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -158,6 +159,47 @@ func TestAddAnnotation_PatchPayload(t *testing.T) {
 			t.Errorf("patch %q = %v, want %v", k, got, want)
 		}
 	}
+}
+
+// TestAddOrPatch verifies AddOrPatch sends the same add-or-replace JSON
+// patch document (JSON Pointer escaping included) and retries on failure.
+func TestAddOrPatch(t *testing.T) {
+	const nodeName = "ut-node"
+
+	t.Run("patch payload with key escaping", func(t *testing.T) {
+		client, actions := newFakeClientK8s(nodeName, nil)
+		if err := client.AddOrPatch("huawei.com/npu.unhealthy", "npu-2,npu-4"); err != nil {
+			t.Fatalf("AddOrPatch() error = %v, want nil", err)
+		}
+		if got := len(*actions); got != 1 {
+			t.Fatalf("got %d patch actions, want 1", got)
+		}
+		var patch []map[string]interface{}
+		if err := json.Unmarshal((*actions)[0].GetPatch(), &patch); err != nil {
+			t.Fatalf("Unmarshal patch %s error = %v", (*actions)[0].GetPatch(), err)
+		}
+		wantPatch := map[string]interface{}{
+			"op":    "add",
+			"path":  "/metadata/annotations/huawei.com~1npu.unhealthy",
+			"value": "npu-2,npu-4",
+		}
+		if len(patch) != 1 || !reflect.DeepEqual(patch[0], wantPatch) {
+			t.Errorf("patch document = %v, want %v", patch, wantPatch)
+		}
+	})
+
+	t.Run("retries until retryTime exhausted", func(t *testing.T) {
+		client, actions := newFakeClientK8s(nodeName, []error{
+			errors.New("err 1"), errors.New("err 2"), errors.New("err 3"),
+		})
+		err := client.AddOrPatch("huawei.com/npu.unhealthy", "")
+		if err == nil || !strings.Contains(err.Error(), "err 3") {
+			t.Errorf("AddOrPatch() error = %v, want containing %q", err, "err 3")
+		}
+		if got := len(*actions); got != retryTime {
+			t.Errorf("AddOrPatch() made %d patch attempts, want %d", got, retryTime)
+		}
+	})
 }
 
 // TestNewClientK8s verifies ClientK8s creation from a kubeconfig file and

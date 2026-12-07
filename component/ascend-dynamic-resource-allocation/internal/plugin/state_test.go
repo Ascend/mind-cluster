@@ -215,6 +215,33 @@ func TestDeviceState_Prepare_PersistsAcrossRestart(t *testing.T) {
 		t.Errorf("Prepare() after restart = %v, want checkpointed devices",
 			preparedDeviceSummaries(second))
 	}
+	if _, ok := state2.preparedDeviceNames(claim.Status.Allocation.Devices.Results[0].Pool)["Ascend910-3"]; !ok {
+		t.Fatal("device occupancy was not recovered from the checkpoint")
+	}
+}
+
+func TestPreparedDeviceNamesKeepsDeviceUntilLastClaimIsReleased(t *testing.T) {
+	state := newTestDeviceState(t, &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=0"}})
+	for _, uid := range []string{"claim-one", "claim-two"} {
+		if _, err := state.Prepare(multiDeviceClaim(uid, "ascend910-0")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := state.Unprepare("claim-one"); err != nil {
+		t.Fatal(err)
+	}
+	if got := state.preparedDeviceNames("pool-a"); len(got) != 1 {
+		t.Fatalf("prepared devices after first release = %v", got)
+	}
+	if got := state.preparedDeviceNames("another-pool"); len(got) != 0 {
+		t.Fatalf("prepared devices from another pool = %v", got)
+	}
+	if err := state.Unprepare("claim-two"); err != nil {
+		t.Fatal(err)
+	}
+	if got := state.preparedDeviceNames("pool-a"); len(got) != 0 {
+		t.Fatalf("prepared devices after final release = %v", got)
+	}
 }
 
 // TestDeviceState_Prepare_MultipleDevices verifies a claim with several
