@@ -205,6 +205,8 @@ component_ascend-dynamic-resource-allocation() {
     add_helm_meta clusterrolebinding ascend-dra-driver-role-binding
     add_helm_meta daemonset ascend-dra-driver-kubeletplugin kube-system
     add_helm_meta deviceclass npu.huawei.com
+    add_helm_meta deviceclass npu-chip-healthy.huawei.com
+    add_helm_meta deviceclass npu-all-healthy.huawei.com
     add_helm_meta deviceclass static-vnpu.huawei.com
     add_helm_meta deviceclass dynamic-vnpu.huawei.com
     add_helm_meta deviceclass npu.ext.huawei.com
