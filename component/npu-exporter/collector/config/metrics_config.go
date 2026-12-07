@@ -158,13 +158,13 @@ func loadConfiguration() {
 		logger.Warnf("load config from file %s failed, use default config", PresetConfigPath)
 		presetConfigs = defaultPresetConfigs
 	} else {
-		initConfiguration(fileBytes, &presetConfigs, defaultPresetConfigs)
+		initConfiguration(fileBytes, &presetConfigs, defaultPresetConfigs, PresetConfigPath)
 	}
 	if fileBytes := loadFromFile(PluginConfigPath); fileBytes == nil {
 		logger.Warnf("load config from file %s failed, use default config", PluginConfigPath)
 		pluginConfigs = defaultPluginConfigs
 	} else {
-		initConfiguration(fileBytes, &pluginConfigs, defaultPluginConfigs)
+		initConfiguration(fileBytes, &pluginConfigs, defaultPluginConfigs, PluginConfigPath)
 	}
 }
 
@@ -179,9 +179,10 @@ func loadFromFile(filePath string) []byte {
 	return fileBytes
 }
 
-func initConfiguration(fileBytes []byte, configs *[]MetricsGroupConfig, defaultConfigs []MetricsGroupConfig) {
+func initConfiguration(fileBytes []byte, configs *[]MetricsGroupConfig, defaultConfigs []MetricsGroupConfig,
+	configPath string) {
 	if err := json.Unmarshal(fileBytes, configs); err != nil {
-		logger.Errorf("unmarshal config byte failed: %v, use default config", err)
+		logger.Errorf("unmarshal config byte failed, configPath: %v, err: %v, use default config", configPath, err)
 		*configs = defaultConfigs
 		return
 	}

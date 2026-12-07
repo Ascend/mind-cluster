@@ -318,7 +318,8 @@ func npuChipInfoInitAtFirstTime(n *NpuCollector) {
 			begin := time.Now()
 			npuInfo := getNPUChipList(n.Dmgr)
 			if err := n.cache.Set(npuListCacheKey, npuInfo, -1); err != nil {
-				logger.Error(err)
+				logger.Errorf("set npu chip list to cache failed, cacheKey: %v, chip count: %v, err: %v",
+					npuListCacheKey, len(npuInfo), err)
 			} else {
 				logger.Infof(UpdateCachePattern+", collect time cost: %v", npuListCacheKey, time.Since(begin))
 			}
@@ -345,7 +346,8 @@ func InitCardInfo(group *sync.WaitGroup, ctx context.Context, n *NpuCollector) {
 				begin := time.Now()
 				npuInfo := getNPUChipList(n.Dmgr)
 				if err := n.cache.Set(npuListCacheKey, npuInfo, -1); err != nil {
-					logger.Error(err)
+					logger.Errorf("set npu chip list to cache failed, cacheKey: %v, chip count: %v, err: %v",
+						npuListCacheKey, len(npuInfo), err)
 				} else {
 					logger.Infof(UpdateCachePattern+", collect time cost: %v", npuListCacheKey, time.Since(begin))
 				}

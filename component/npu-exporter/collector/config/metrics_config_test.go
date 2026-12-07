@@ -66,7 +66,7 @@ func TestInitConfiguration(t *testing.T) {
 	for _, tt := range tests {
 		convey.Convey(tt.name, t, func() {
 			configs := make([]MetricsGroupConfig, 0)
-			initConfiguration(tt.fileBytes, &configs, tt.defaultCfg)
+			initConfiguration(tt.fileBytes, &configs, tt.defaultCfg, PresetConfigPath)
 			convey.So(len(configs), convey.ShouldEqual, tt.expectedLen)
 			if len(configs) > 0 {
 				convey.So(configs[0].MetricsGroup, convey.ShouldEqual, tt.expectedGroup)
@@ -200,8 +200,10 @@ func TestRegister(t *testing.T) {
 		patches.ApplyMethodReturn(&metrics.RoceCollector{}, "IsParallel", true)
 		patches.ApplyMethodReturn(&metrics.OpticalCollector{}, "IsParallel", true)
 		patches.ApplyFunc(loadConfiguration, func() {
-			initConfiguration(loadFromFile("../../build/metricConfiguration.json"), &presetConfigs, defaultPresetConfigs)
-			initConfiguration(loadFromFile("../../build/pluginConfiguration.json"), &pluginConfigs, defaultPluginConfigs)
+			initConfiguration(loadFromFile("../../build/metricConfiguration.json"), &presetConfigs,
+				defaultPresetConfigs, PresetConfigPath)
+			initConfiguration(loadFromFile("../../build/pluginConfiguration.json"), &pluginConfigs,
+				defaultPluginConfigs, PluginConfigPath)
 		})
 		patches.ApplyFunc(common.InitNpuDevNetPortInfos, func(n *common.NpuCollector) {})
 		Register(n)

@@ -141,7 +141,8 @@ func (c *VnpuCollector) UpdateTelegraf(ch chan<- colcommon.TelegrafMetric, n *co
 
 func getPodDisplayInfo(chip *colcommon.HuaWeiAIChip, containerName []string) []string {
 	if len(containerName) != colcommon.ContainerNameLen {
-		logger.Errorf("container name length %v is not %v", len(containerName), colcommon.ContainerNameLen)
+		logger.Errorf("container name length %v is not %v, container name: %v", len(containerName),
+			colcommon.ContainerNameLen, containerName)
 		return nil
 	}
 	chipInfo := common.DeepCopyChipInfo(chip.ChipInfo)

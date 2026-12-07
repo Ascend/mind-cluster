@@ -185,14 +185,14 @@ func GetInfoFromCache[T any](n *NpuCollector, cacheKey string) map[int32]T {
 	res := make(map[int32]T)
 	obj, err := n.cache.Get(cacheKey)
 	if err != nil {
-		logger.Warn("cache not found, please wait for rebuild")
+		logger.Warnf("cache(%v) not found, please wait for rebuild, err: %v", cacheKey, err)
 		return res
 	}
 
 	if data, ok := obj.(map[int32]T); ok {
 		return data
 	}
-	logger.Error("cache type mismatch")
+	logger.Errorf("cache(%v) type mismatch, expected type: %T, actual type: %T", cacheKey, res, obj)
 	return res
 }
 

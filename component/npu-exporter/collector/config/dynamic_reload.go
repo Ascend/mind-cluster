@@ -79,7 +79,7 @@ func runReloadLoop(ctx context.Context, n *common.NpuCollector, w *fsnotify.Watc
 			if !ok {
 				return
 			}
-			logger.Errorf("config watcher error: %v", err)
+			logger.Errorf("config watcher error, configPath: %v, err: %v", configDir, err)
 		case <-timerCh(reloadTimer):
 			reloadTimer = nil
 			logger.Infof("reloading metrics/plugin config")
