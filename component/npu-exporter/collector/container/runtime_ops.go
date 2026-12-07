@@ -320,6 +320,11 @@ func (operator *RuntimeOperatorTool) GetContainerInfoByID(ctx context.Context, i
 			hwlog.RunLog.Error("get call OCI get method failed")
 			return v1.Spec{}, err
 		}
+		if resp == nil || resp.Container == nil || resp.Container.Spec == nil ||
+			resp.Container.Spec.Value == nil {
+			hwlog.RunLog.Errorf("container spec is nil in OCI response, containerID: %s", id)
+			return v1.Spec{}, errors.New("container spec is empty in OCI response")
+		}
 		if err = json.Unmarshal(resp.Container.Spec.Value, &s); err != nil {
 			hwlog.RunLog.Error("unmarshal OCI response failed")
 			return v1.Spec{}, err
@@ -345,6 +350,10 @@ func (operator *RuntimeOperatorTool) GetIsulaContainerInfoByID(ctx context.Conte
 		if err != nil {
 			hwlog.RunLog.Error("call isula OCI Inspect method failed")
 			return containerJsonInfo, err
+		}
+		if resp == nil {
+			hwlog.RunLog.Errorf("isula inspect response is nil, containerID: %s", id)
+			return containerJsonInfo, errors.New("isula inspect response is nil")
 		}
 		if err = json.Unmarshal([]byte(resp.ContainerJSON), &containerJsonInfo); err != nil {
 			logger.Errorf("unmarshal err: %v", err)
@@ -469,7 +478,7 @@ func getContainersByIsulad(ctx context.Context, client isula.RuntimeServiceClien
 	request := genIsulaRequest()
 	r, err := client.ListContainers(ctx, request)
 	if err != nil {
-		hwlog.RunLog.Error(err)
+		hwlog.RunLog.Errorf("call isula ListContainers failed, err: %v", err)
 		return nil, err
 	}
 	for _, container := range r.Containers {

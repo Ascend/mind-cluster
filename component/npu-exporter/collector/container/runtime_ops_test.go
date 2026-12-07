@@ -751,6 +751,51 @@ func TestRuntimeOperatorToolGetIsulaContainerInfoByID(t *testing.T) {
 			convey.So(err, convey.ShouldNotBeNil)
 			convey.So(containerInfo, convey.ShouldResemble, isula.ContainerJson{})
 		})
+		convey.Convey("should return error when Inspect returns nil response", func() {
+			operator := &RuntimeOperatorTool{
+				client: &mockIsulaContainerServiceClient{},
+				conn:   &grpc.ClientConn{},
+			}
+			patches := gomonkey.ApplyFuncReturn(utils.IsNil, false)
+			defer patches.Reset()
+			containerInfo, err := operator.GetIsulaContainerInfoByID(context.Background(), testContainerID)
+			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(err.Error(), convey.ShouldEqual, "isula inspect response is nil")
+			convey.So(containerInfo, convey.ShouldResemble, isula.ContainerJson{})
+		})
+		convey.Convey("should return error when Inspect returns empty container json", func() {
+			operator := &RuntimeOperatorTool{
+				client: &mockIsulaContainerServiceClient{
+					inspectFunc: func(context.Context, *isula.InspectContainerRequest,
+						...grpc.CallOption) (*isula.InspectContainerResponse, error) {
+						return &isula.InspectContainerResponse{ContainerJSON: ""}, nil
+					},
+				},
+				conn: &grpc.ClientConn{},
+			}
+			patches := gomonkey.ApplyFuncReturn(utils.IsNil, false)
+			defer patches.Reset()
+			containerInfo, err := operator.GetIsulaContainerInfoByID(context.Background(), testContainerID)
+			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(containerInfo, convey.ShouldResemble, isula.ContainerJson{})
+		})
+		convey.Convey("should parse container json when Inspect succeeds", func() {
+			operator := &RuntimeOperatorTool{
+				client: &mockIsulaContainerServiceClient{
+					inspectFunc: func(context.Context, *isula.InspectContainerRequest,
+						...grpc.CallOption) (*isula.InspectContainerResponse, error) {
+						return &isula.InspectContainerResponse{ContainerJSON: `{"State":{"Pid":2000}}`}, nil
+					},
+				},
+				conn: &grpc.ClientConn{},
+			}
+			patches := gomonkey.ApplyFuncReturn(utils.IsNil, false)
+			defer patches.Reset()
+			containerInfo, err := operator.GetIsulaContainerInfoByID(context.Background(), testContainerID)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(containerInfo.State, convey.ShouldNotBeNil)
+			convey.So(containerInfo.State.Pid, convey.ShouldEqual, 2000)
+		})
 
 	})
 }
@@ -800,10 +845,16 @@ func (m *mockTasksClient) ListPids(ctx context.Context, in *v1.ListPidsRequest,
 }
 
 // mockIsulaContainerServiceClient implements isula.ContainerServiceClient for testing.
-type mockIsulaContainerServiceClient struct{}
+type mockIsulaContainerServiceClient struct {
+	inspectFunc func(ctx context.Context, in *isula.InspectContainerRequest,
+		opts ...grpc.CallOption) (*isula.InspectContainerResponse, error)
+}
 
 func (m *mockIsulaContainerServiceClient) Inspect(ctx context.Context, in *isula.InspectContainerRequest,
 	opts ...grpc.CallOption) (*isula.InspectContainerResponse, error) {
+	if m.inspectFunc != nil {
+		return m.inspectFunc(ctx, in, opts...)
+	}
 	return nil, nil
 }
 

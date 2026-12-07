@@ -40,7 +40,8 @@ func StartContainerInfoCollect(ctx context.Context, cancelFunc context.CancelFun
 			select {
 			case result := <-n.devicesParser.RecvResult():
 				if err := n.cache.Set(containersDevicesCacheKey, result, n.cacheTime); err != nil {
-					logger.Error(err)
+					logger.Errorf("set container devices info to cache failed, cacheKey: %v, container count: %v, "+
+						"err: %v", containersDevicesCacheKey, len(result), err)
 				}
 				logger.Infof(UpdateCachePattern, containersDevicesCacheKey)
 				retryCount = 0

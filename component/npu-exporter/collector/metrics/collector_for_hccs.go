@@ -194,7 +194,7 @@ func (c *HccsCollector) PreCollect(n *colcommon.NpuCollector, chipList []colcomm
 	// If still failed after retries, set to nil and log error
 	if !success {
 		logger.Errorf("get hccs statistic info failed after trying both subCmd(5) and subCmd(3) with 3 retries, "+
-			"err1: %v, err2: %v", err1, err2)
+			"logicID: %v, err1: %v, err2: %v", chipOne.LogicID, err1, err2)
 		c.realGetStatisticInfoFunc = nil
 	}
 

@@ -240,7 +240,8 @@ func probeUbDcmi(n *colcommon.NpuCollector) (bool, time.Duration) {
 		elapsed := time.Since(start)
 		logger.Infof("[probeUbDcmi] GetPortPktStatsInfo latency: %v", elapsed)
 		if err != nil {
-			logger.Errorf("[probeUbDcmi] GetPortPktStatsInfo failed: %v", err)
+			logger.Errorf("[probeUbDcmi] GetPortPktStatsInfo failed, logicID: %v, udie: %v, port: %v, err: %v",
+				logicIDs[0], udie, ports[0].PortID, err)
 			return false, elapsed
 		}
 		return true, elapsed

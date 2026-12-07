@@ -75,7 +75,8 @@ func (c *NodeBaseCollector) UpdatePrometheus(ch chan<- prometheus.Metric, n *com
 	}
 	cache, ok := nodeBaseInfo.(nodeBaseInfoCache)
 	if !ok {
-		logger.Error("cache type mismatch")
+		logger.Errorf("cache type mismatch, cacheKey: %v, expected type: %T, actual type: %T",
+			common.GetCacheKey(c), nodeBaseInfoCache{}, nodeBaseInfo)
 		return
 	}
 	doUpdateMetric(ch, cache.timestamp, 1, []string{cache.exporterVersion, cache.driverVersion, cache.dcmiVersion},
@@ -92,7 +93,8 @@ func (c *NodeBaseCollector) UpdateTelegraf(ch chan<- common.TelegrafMetric, n *c
 	}
 	cache, ok := nodeBaseInfo.(nodeBaseInfoCache)
 	if !ok {
-		logger.Error("cache type mismatch")
+		logger.Errorf("cache type mismatch, cacheKey: %v, expected type: %T, actual type: %T",
+			common.GetCacheKey(c), nodeBaseInfoCache{}, nodeBaseInfo)
 		return
 	}
 

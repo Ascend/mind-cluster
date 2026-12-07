@@ -57,7 +57,8 @@ func GetConnection(endPoint string) (*grpc.ClientConn, error) {
 		utils.MaskPrefix(strings.TrimPrefix(endPoint, unixPrefix+"://")), defaultTimeout)
 	addr, dialer, err := getAddressAndDialer(endPoint)
 	if err != nil {
-		hwlog.RunLog.Error(err)
+		hwlog.RunLog.Errorf("get address and dialer failed, endpoint: %s, err: %v",
+			utils.MaskPrefix(strings.TrimPrefix(endPoint, unixPrefix+"://")), err)
 		return nil, err
 	}
 	ctx, cancelFn := context.WithTimeout(context.Background(), defaultTimeout)

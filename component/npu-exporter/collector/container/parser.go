@@ -258,7 +258,7 @@ func (dp *DevicesParser) getDevicesWithoutAscendRuntime(spec v1.Spec, c *CommonC
 			deviceInfo.Devices = devicesIDs
 			return deviceInfo, nil
 		} else {
-			logger.Errorf("makeUpDeviceInfo failed: %s", err)
+			logger.Errorf("makeUpDeviceInfo failed, containerID: %s, err: %v", c.Id, err)
 		}
 		return DevicesInfo{}, err
 	}
@@ -279,7 +279,7 @@ func (dp *DevicesParser) getDevicesWithAscendRuntime(ascendDevEnv string, c *Com
 
 	deviceInfo, err := makeUpDeviceInfo(c)
 	if err != nil {
-		hwlog.RunLog.Error(err)
+		hwlog.RunLog.Errorf("makeUpDeviceInfo failed, containerID: %s, err: %v", c.Id, err)
 		return DevicesInfo{}, err
 	}
 	deviceInfo.Devices = devicesIDs
@@ -397,7 +397,7 @@ func (dp *DevicesParser) getDevWithoutAscendRuntimeInIsula(containerInfo isula.C
 
 	deviceInfo, err = makeUpDeviceInfo(c)
 	if err != nil {
-		hwlog.RunLog.Error(err)
+		hwlog.RunLog.Errorf("makeUpDeviceInfo failed, containerID: %s, err: %v", c.Id, err)
 		return DevicesInfo{}, err
 	}
 	deviceInfo.Devices = devicesIDs
@@ -448,6 +448,7 @@ func (dp *DevicesParser) collect(ctx context.Context, r <-chan DevicesInfo, ct i
 		return nil, nil
 	}
 
+	totalCt := ct
 	results := make(map[string]DevicesInfo, ct)
 	for {
 		select {
@@ -462,7 +463,7 @@ func (dp *DevicesParser) collect(ctx context.Context, r <-chan DevicesInfo, ct i
 				return results, nil
 			}
 		case <-ctx.Done():
-			hwlog.RunLog.Error("ctx is timeout")
+			hwlog.RunLog.Errorf("ctx is timeout, completed ct: %d, pending ct: %d", totalCt-ct, ct)
 			dp.err <- ErrFromContext
 			return nil, nil
 		}
@@ -555,7 +556,7 @@ func getNPUMajorID() ([]string, error) {
 	defer func() {
 		err = f.Close()
 		if err != nil {
-			hwlog.RunLog.Error(err)
+			hwlog.RunLog.Errorf("close file failed, path: %s, err: %v", path, err)
 		}
 	}()
 	s := bufio.NewScanner(f)
