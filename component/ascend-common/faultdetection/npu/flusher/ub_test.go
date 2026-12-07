@@ -20,8 +20,11 @@ import (
 	"testing"
 
 	"ascend-common/faultdetection/common"
+	"ascend-common/faultdetection/framework"
+	fwcollect "ascend-common/faultdetection/framework/collect"
 	"ascend-common/faultdetection/npu"
 	"ascend-common/faultdetection/npu/adapter"
+	"ascend-common/faultdetection/npu/collect"
 )
 
 // The hyper-plane test vocabulary: the built-in UB port-down code routes
@@ -151,5 +154,75 @@ func TestUBFlushDefersRecoverBeforeOccur(t *testing.T) {
 	}
 	if len(pendings.Events()) != 1 {
 		t.Fatalf("pending events = %d, want 1", len(pendings.Events()))
+	}
+}
+
+type healthySubscription struct{}
+
+func (healthySubscription) SubscribeFailed() bool { return false }
+
+func TestNPUCollectAndFlushShareCycleQueries(t *testing.T) {
+	ctx := context.Background()
+	dev := newDevice()
+	devices := devicesOf(dev)
+	cfg := testCfg()
+	subs := healthySubscription{}
+	codes := &countingReader{fakeReader: fakeReader{codes: []int64{testDropCode}}}
+	ports := &fakeUBPortReader{
+		down:        map[string]int{dev.ID: 2},
+		bondingDown: map[string]int{dev.ID: 1},
+	}
+	chip := NewBaseChipFlush(cfg, codes, nil)
+	ub := NewUBHyperPlaneFlush(cfg, ports, nil, nil)
+	uboe := NewUboeFlush(cfg, nil)
+
+	initial := cycleOf(dropEvent(common.AssertionOccur, 1000), ubEvent(common.AssertionOccur, 1000))
+	if err := chip.Flush(ctx, devices, initial); err != nil {
+		t.Fatalf("initial chip flush: %v", err)
+	}
+	if err := ub.Flush(ctx, devices, initial); err != nil {
+		t.Fatalf("initial UB flush: %v", err)
+	}
+
+	cycle := cycleOf()
+	for _, source := range []fwcollect.EventSource{
+		collect.NewDiffSource(subs, codes, cfg),
+		collect.NewUBDiffSource(subs, codes, ports, cfg),
+		collect.NewUboeSource(subs, codes, ports, cfg),
+	} {
+		fwcollect.NewSourceCollector(source).Collect(ctx, cycle, devices)
+	}
+	if len(cycle.EventStream) != 1 || cycle.EventStream[0].Code != npu.FormatFaultCode(npu.UboePortDownCode) ||
+		cycle.EventStream[0].Assertion != common.AssertionOccur {
+		t.Fatalf("collect events = %+v, want one UBoE occur", cycle.EventStream)
+	}
+	if codes.queries != 1 || ports.reads != 1 {
+		t.Fatalf("reads after collect = %d codes, %d ports, want 1 each", codes.queries, ports.reads)
+	}
+
+	// The Flush stage must still see the values collected earlier this cycle.
+	codes.codes = nil
+	ports.down[dev.ID] = 0
+	ports.bondingDown[dev.ID] = 0
+	cycle.EventStream = append(cycle.EventStream, dropEvent(common.AssertionRecover, 2000),
+		ubEvent(common.AssertionRecover, 2000))
+
+	for _, flusher := range []framework.Flusher{chip, ub, uboe} {
+		if err := flusher.Flush(ctx, devices, cycle); err != nil {
+			t.Fatalf("%s: %v", flusher.Name(), err)
+		}
+	}
+	if codes.queries != 1 || ports.reads != 1 {
+		t.Fatalf("reads after flush = %d codes, %d ports, want 1 each", codes.queries, ports.reads)
+	}
+
+	for _, code := range []int64{testDropCode, testUBCode} {
+		if len(dev.Faults[npu.FormatFaultCode(code)]) != 1 {
+			t.Errorf("fault %x must be retained using the collected result", code)
+		}
+	}
+	records := dev.Faults[npu.FormatFaultCode(npu.UboePortDownCode)]
+	if len(records) != 1 {
+		t.Fatalf("UBoE records = %d, want 1", len(records))
 	}
 }

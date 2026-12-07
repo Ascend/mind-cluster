@@ -275,7 +275,8 @@ func TestDiffUnhealthyCadence(t *testing.T) {
 		}
 		dev := newDiffDevice("0")
 		landRecords(dev, 0x80E3A201)
-		dev.LastHealth = map[string]string{health.DimensionChip: common.HealthHealthy}
+		dev.LastHealth = map[string]string{health.DimensionChip: common.HealthHealthy,
+			health.DimensionNetwork: common.HealthUnhealthy}
 		drain(dev) // Run the independent initial diff.
 		convey.So(stale.unhealthySince, convey.ShouldBeEmpty)
 
