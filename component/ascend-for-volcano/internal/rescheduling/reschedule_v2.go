@@ -57,16 +57,16 @@ func (reScheduler *ReScheduler) singlePodReschedulingUpgradeFor910A5(jobInfo *ap
 
 	fJob.PendingSessionNum++
 
-	if reScheduler.processPendingRules(jobInfo, fJob) {
+	if reScheduler.processPendingRules(fJob) {
 		return
 	}
 
-	_, ok := jobInfo.PodGroup.Annotations[util.RackAnnoKey]
+	_, ok := fJob.Annotations[util.RackAnnoKey]
 	if fJob.PendingSessionNum == tpPendingTimes && ok {
 		fJob.DeleteExecutedFlag = false
 	}
 
-	_, ok = jobInfo.PodGroup.Annotations[util.SuperPodAnnoKey]
+	_, ok = fJob.Annotations[util.SuperPodAnnoKey]
 	if fJob.PendingSessionNum == util.SpPendingTimes && ok {
 		fJob.DeleteExecutedFlag = false
 	}
@@ -76,7 +76,7 @@ func (reScheduler *ReScheduler) singlePodReschedulingUpgradeFor910A5(jobInfo *ap
 	}
 }
 
-func (reScheduler *ReScheduler) processPendingRules(jobInfo *api.JobInfo, fJob *FaultJob) bool {
+func (reScheduler *ReScheduler) processPendingRules(fJob *FaultJob) bool {
 	if sJob := reScheduler.Jobs[fJob.JobUID]; fJob.IsProcessReschedulePause(&sJob) && !fJob.ProcessPauseReset {
 		fJob.ProcessPauseReset = true
 		fJob.PendingSessionNum = 1
@@ -89,7 +89,7 @@ func (reScheduler *ReScheduler) processPendingRules(jobInfo *api.JobInfo, fJob *
 		return false
 	}
 
-	_, ok := jobInfo.PodGroup.Annotations[util.RackAnnoKey]
+	_, ok := fJob.Annotations[util.RackAnnoKey]
 	if fJob.PendingSessionNum == tpPendingTimes && ok {
 		fJob.DeleteExecutedFlag = false
 	}

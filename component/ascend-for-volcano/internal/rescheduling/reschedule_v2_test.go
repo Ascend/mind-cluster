@@ -65,8 +65,7 @@ func buildSinglePodReschedulingUpgradeFor910A5Test2() SinglePodReschedulingUpgra
 			PodGroup: &api.PodGroup{
 				PodGroup: scheduling.PodGroup{
 					ObjectMeta: v1.ObjectMeta{
-						Labels:      map[string]string{util.SinglePodTag: util.EnableFunc},
-						Annotations: map[string]string{util.SuperPodAnnoKey: "8"},
+						Labels: map[string]string{util.SinglePodTag: util.EnableFunc},
 					},
 				},
 			},
@@ -74,6 +73,7 @@ func buildSinglePodReschedulingUpgradeFor910A5Test2() SinglePodReschedulingUpgra
 		fJob: &FaultJob{
 			PendingSessionNum: util.SpPendingTimes,
 			JobUID:            "job2",
+			Annotations:       map[string]string{util.SuperPodAnnoKey: "8"},
 		},
 		reScheduler: &ReScheduler{
 			Jobs: map[api.JobID]plugin.SchedulerJob{

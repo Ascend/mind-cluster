@@ -964,10 +964,10 @@ func rebuildScheduledSuperPods(sJob plugin.SchedulerJob, env plugin.ScheduleEnv)
 	if sJob.IsMultiLevelJob() {
 		return reBuildMultiLevelSchedulingCache(sJob, env)
 	}
-	return reNormalJobSchedulingCache(sJob)
+	return reNormalJobSchedulingCache(sJob, env)
 }
 
-func reNormalJobSchedulingCache(sJob plugin.SchedulerJob) map[string][]plugin.SuperNode {
+func reNormalJobSchedulingCache(sJob plugin.SchedulerJob, env plugin.ScheduleEnv) map[string][]plugin.SuperNode {
 	superPods := map[string][]plugin.SuperNode{}
 	for _, task := range sJob.Tasks {
 		if task.Annotation == nil || task.NodeName == "" {
@@ -987,12 +987,13 @@ func reNormalJobSchedulingCache(sJob plugin.SchedulerJob) map[string][]plugin.Su
 				task.Name, util.SafePrint(err))
 			continue
 		}
+		rackID := getNodeRackID(task.NodeName, env)
 		superNodes, ok := superPods[logicSpId]
 		if !ok {
-			superPods[logicSpId] = []plugin.SuperNode{{SuperPodID: int32(superPodID), Name: task.NodeName}}
+			superPods[logicSpId] = []plugin.SuperNode{{SuperPodID: int32(superPodID), Name: task.NodeName, RackID: rackID}}
 		} else {
 			superPods[logicSpId] = append(superNodes,
-				plugin.SuperNode{SuperPodID: int32(superPodID), Name: task.NodeName})
+				plugin.SuperNode{SuperPodID: int32(superPodID), Name: task.NodeName, RackID: rackID})
 		}
 	}
 	klog.V(util.LogWarningLev).Infof("rebuild scheduled super pod, %v.", string(util.MarshalData(superPods)))
@@ -1076,4 +1077,12 @@ func getNodeTopoTreeName(nodeName string, env plugin.ScheduleEnv) (string, error
 		treeName = util.DefaultTopoTree
 	}
 	return treeName, nil
+}
+
+func getNodeRackID(nodeName string, env plugin.ScheduleEnv) int32 {
+	node, ok := env.Nodes[nodeName]
+	if !ok {
+		return -1
+	}
+	return node.RackID
 }

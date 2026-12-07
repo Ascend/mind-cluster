@@ -1475,6 +1475,40 @@ func TestReBuildMultiLevelSchedulingCache_HotSwitchOriginPodIncluded(t *testing.
 	}
 }
 
+func TestReNormalJobSchedulingCacheRackID(t *testing.T) {
+	sJob := plugin.SchedulerJob{
+		SchedulerJobAttr: util.SchedulerJobAttr{
+			NPUJob: &util.NPUJob{
+				Tasks: map[api.TaskID]util.NPUTask{
+					"t0": {Name: "pod0", NodeName: "node0", Annotation: map[string]string{
+						util.SuperPodRankKey: "0", util.SuperPodIdKey: "1"}},
+					"t1": {Name: "pod1", NodeName: "node1", Annotation: map[string]string{
+						util.SuperPodRankKey: "0", util.SuperPodIdKey: "1"}},
+				},
+			},
+		},
+	}
+	env := plugin.ScheduleEnv{
+		ClusterCache: plugin.ClusterCache{
+			Nodes: map[string]plugin.NPUNode{
+				"node0": {CommonNode: plugin.CommonNode{Name: "node0", RackID: 1}},
+				"node1": {CommonNode: plugin.CommonNode{Name: "node1", RackID: 1}},
+			},
+		},
+	}
+
+	superPods := reNormalJobSchedulingCache(sJob, env)
+	nodes, ok := superPods["0"]
+	if !ok || len(nodes) != 2 {
+		t.Fatalf("reNormalJobSchedulingCache() should return 2 nodes in group 0, got %v", superPods)
+	}
+	for _, node := range nodes {
+		if node.RackID != 1 {
+			t.Errorf("reNormalJobSchedulingCache() node %s RackID = %d, want 1", node.Name, node.RackID)
+		}
+	}
+}
+
 func TestIsDealFaultByExternal(t *testing.T) {
 	t.Run("01-return true when ProcessRecoverExternalModeKey exists", func(t *testing.T) {
 		fJob := &FaultJob{
