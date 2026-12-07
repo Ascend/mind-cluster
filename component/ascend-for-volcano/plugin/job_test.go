@@ -139,6 +139,13 @@ func TestGetJobAnnotationFromJobInfo(t *testing.T) {
 				},
 			}}, want: map[string]string{util.ScheduleModeAnnoKey: "soft"},
 		},
+		{
+			name: "08-getJobAnnotationFromJobInfo fallback reschedule grace over time from task pod annotation",
+			args: args{job: &api.JobInfo{Tasks: map[api.TaskID]*api.TaskInfo{
+				"task1": {Pod: &v1.Pod{ObjectMeta: metav1.ObjectMeta{
+					Annotations: map[string]string{util.RescheduleGraceOverTimeAnnoKey: "120"}}}}},
+			}}, want: map[string]string{util.RescheduleGraceOverTimeAnnoKey: "120"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

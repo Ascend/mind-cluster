@@ -1,5 +1,5 @@
 /*
-Copyright(C)2020-2022. Huawei Technologies Co.,Ltd. All rights reserved.
+Copyright(C)2020-2026. Huawei Technologies Co.,Ltd. All rights reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -1220,6 +1220,22 @@ func TestIsDelayingJobTimeout(t *testing.T) {
 			t.Errorf("isDelayingJobTimeout() res = %v, wantRes is false", res)
 		}
 	})
+	t.Run("03-isDelayingJobTimeout() job annotation shortens the grace time", func(t *testing.T) {
+		fJob := &FaultJob{UpdateTime: time.Now().Unix() - 10,
+			Annotations: map[string]string{util.RescheduleGraceOverTimeAnnoKey: "2"}}
+		if res := reScheduler.isDelayingJobTimeout(fJob); !res {
+			t.Errorf("isDelayingJobTimeout() res = %v, wantRes is true", res)
+		}
+	})
+	t.Run("04-isDelayingJobTimeout() job annotation overrides a short global grace time", func(t *testing.T) {
+		shortGlobalReScheduler := fakeTestTTReScheduler(TestReScheduler{})
+		shortGlobalReScheduler.GraceDeleteTime = 5
+		fJob := &FaultJob{UpdateTime: time.Now().Unix() - 10,
+			Annotations: map[string]string{util.RescheduleGraceOverTimeAnnoKey: "900"}}
+		if res := shortGlobalReScheduler.isDelayingJobTimeout(fJob); res {
+			t.Errorf("isDelayingJobTimeout() res = %v, wantRes is false", res)
+		}
+	})
 }
 
 func TestRestartNeedForceDeleteJobs(t *testing.T) {
@@ -2237,14 +2253,14 @@ func TestCheckSubHealthyFault(t *testing.T) {
 	patches := gomonkey.ApplyFuncReturn(cache.SessionElapsed, int64(shElapsedSeconds), true)
 	defer patches.Reset()
 	cases := []struct {
-		name       string
-		strategy   string
-		cardSub    bool
-		switchSub  bool
-		rdma       bool
-		dpuSub     bool
-		afterTime  int64
-		wantErr    string
+		name      string
+		strategy  string
+		cardSub   bool
+		switchSub bool
+		rdma      bool
+		dpuSub    bool
+		afterTime int64
+		wantErr   string
 	}{
 		{"should reject when the strategy is not ignore and the node has card sub-healthy fault",
 			util.SubHealthyForceExit, true, false, false, false, cnfWithholdSeconds,

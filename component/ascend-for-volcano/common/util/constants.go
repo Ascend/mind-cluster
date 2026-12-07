@@ -1,5 +1,5 @@
 /*
-Copyright(C) 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+Copyright(C) 2025-2026. Huawei Technologies Co.,Ltd. All rights reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -120,6 +120,17 @@ const (
 	SchedulerDowngradedLevelAnnoKey = "huawei.com/scheduler.downgrade.effected-config"
 	// DefaultDowngradedFactor npu number downgrade factor
 	DefaultDowngradedFactor = 2
+)
+
+// constants for rescheduling grace delete
+const (
+	// RescheduleGraceOverTimeAnnoKey key of the job level grace delete timeout
+	// annotation in seconds. Like other job-level annotations it is merged by
+	// getJobAnnotationFromJobInfo: the PodGroup annotation wins and the pod
+	// annotation is the fallback. When the job does not configure it, the
+	// plugin-level grace-over-time from the volcano-scheduler-configmap is used.
+	// Only values in [2, 3600] are accepted.
+	RescheduleGraceOverTimeAnnoKey = "huawei.com/recover.grace-over-time"
 )
 
 // constants for fault-node tolerance backoff
