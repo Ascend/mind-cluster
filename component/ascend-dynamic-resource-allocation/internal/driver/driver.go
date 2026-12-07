@@ -28,6 +28,7 @@ import (
 	"ascend-common/common-utils/hwlog"
 	ver "ascend-common/common-utils/version"
 	"ascend-common/devmanager"
+	"ascend-common/faultdetection/common"
 	"ascend-dynamic-resource-allocation/internal/device"
 	draFlags "ascend-dynamic-resource-allocation/internal/flags"
 	"ascend-dynamic-resource-allocation/internal/kubeclient"
@@ -35,23 +36,14 @@ import (
 	"ascend-dynamic-resource-allocation/pkg/consts"
 )
 
-// DraGenerationInterface converges everything that touches the device manager
-// or varies by chip generation. The driver holds no dmgr: all device-level
-// work (enumeration, per-device assembly, published attributes) lives here.
-// Adding a generation means implementing this interface; driver common code
-// never branches on devType.
+// DraGenerationInterface provides device discovery, ResourceSlice attributes and mount IDs.
 type DraGenerationInterface interface {
 	// SetDmgr hands the device manager to the generation. Called once by the
 	// factory; the generation owns dmgr from then on.
 	SetDmgr(devmanager.DeviceInterface)
-	// ListNpuDevices enumerates and assembles every NPU device on the node.
-	// Each generation picks its own enumeration scheme (e.g. GetDeviceList +
-	// per-id BuildNpuDevice for 910, a different scheme for a future super-
-	// pod generation). The driver only sees the resulting device list.
+	// ListNpuDevices returns the generation-specific devices discovered on the node.
 	ListNpuDevices() ([]device.NpuDevice, error)
-	// DeviceAttributes returns the attributes published on the
-	// ResourceSlice for a device. Centralising this here keeps publish
-	// logic free of generation-specific attribute names.
+	// DeviceAttributes returns the device attributes to publish in ResourceSlice.
 	DeviceAttributes(dev device.NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceAttribute
 	// DeviceCapacity returns consumable capacity for devices which support dynamic slicing.
 	DeviceCapacity(dev device.NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceCapacity
@@ -65,21 +57,14 @@ type DraGenerationInterface interface {
 	PhyIDToMountID(phyID int32) (int32, error)
 }
 
-// DraDriverInterface is the lifecycle surface every concrete driver fills.
-// Construction is done through NewAscendDraDriver; the setter-based
-// DraDriverSettingInterface is gone because its only reason for existing was
-// multi-step construction, which a constructor collapses.
+// DraDriverInterface provides the driver lifecycle and version reporting.
 type DraDriverInterface interface {
 	Start(ctx context.Context) error
 	Stop()
 	ReportVersion()
 }
 
-// AscendDraDriver is the single shared driver skeleton. It wires a generation
-// (device knowledge) to an AscendDraPlugin (Kubernetes protocol adapter) and
-// drives the Start sequence. It deliberately holds no dmgr: the generation
-// owns device access, the plugin owns k8s access, and the driver only
-// orchestrates.
+// AscendDraDriver coordinates device discovery, plugin registration and resource publication.
 type AscendDraDriver struct {
 	generation      DraGenerationInterface
 	ascendDraPlugin *plugin.AscendDraPlugin
@@ -87,24 +72,37 @@ type AscendDraDriver struct {
 	kubeClient      *kubeclient.ClientK8s
 	groupDevice     map[string][]*device.NpuDevice
 	allInfo         device.NpuAllInfo
+	// publisher is the shared DRA publish transport: the startup publish
+	// and the fault module both send through it
+	publisher *resourcePublisher
+	// fault is the fault feature module when a device manager is wired;
+	// nil means publishing stays one-shot with the default Healthy
+	// attributes
+	fault *faultModule
 }
 
-// NewAscendDraDriver is the only construction path. Replaces the previous
-// SetDmgr/SetAscendDraPlugin/SetProductTypes setters: those existed only to
-// let autoSetDraDriver build the struct in pieces, which a constructor does
-// in one shot.
+// NewAscendDraDriver creates the driver. A nil device manager disables fault detection.
 func NewAscendDraDriver(
 	draConfig *draFlags.DRAConfig,
 	generation DraGenerationInterface,
 	ascendDraPlugin *plugin.AscendDraPlugin,
 	kubeClient *kubeclient.ClientK8s,
+	dmgr devmanager.DeviceInterface,
 ) *AscendDraDriver {
-	return &AscendDraDriver{
+	d := &AscendDraDriver{
 		draConfig:       draConfig,
 		generation:      generation,
 		ascendDraPlugin: ascendDraPlugin,
 		kubeClient:      kubeClient,
+		publisher:       newResourcePublisher(ascendDraPlugin.PublishResources, kubeClient),
 	}
+	if dmgr != nil {
+		d.fault = newFaultModule(dmgr, d.publisher, generation,
+			draConfig.DraOption.NodeName,
+			draConfig.DraOption.PresetVirtualDevice)
+		d.fault.preparedDeviceNames = ascendDraPlugin.PreparedDeviceNames
+	}
+	return d
 }
 
 func (d *AscendDraDriver) startService(ctx context.Context) error {
@@ -115,7 +113,7 @@ func (d *AscendDraDriver) startService(ctx context.Context) error {
 func (d *AscendDraDriver) publishResources(ctx context.Context) error {
 	hwlog.RunLog.Info("publishing ResourceSlice")
 	resources := d.buildDriverResources()
-	if err := d.ascendDraPlugin.PublishResources(ctx, resources); err != nil {
+	if err := d.publisher.PublishSlice(ctx, resources); err != nil {
 		return err
 	}
 	hwlog.RunLog.Infof("ResourceSlice publication requested, pool=%s, deviceCount=%d",
@@ -123,11 +121,7 @@ func (d *AscendDraDriver) publishResources(ctx context.Context) error {
 	return nil
 }
 
-// buildDriverResources maps the discovered devices into the ResourceSlice
-// contents. The per-device attributes come from the generation, so this
-// function stays generation-agnostic: a future generation that exposes extra
-// attributes (e.g. super-pod topology) only has to return them from
-// DeviceAttributes instead of editing this code.
+// buildDriverResources builds the startup ResourceSlice with both health dimensions set to Healthy.
 func (d *AscendDraDriver) buildDriverResources() resourceslice.DriverResources {
 	devices := make([]resourceapi.Device, 0, len(d.allInfo.AllDevs))
 	for _, dev := range d.allInfo.AllDevs {
@@ -140,6 +134,10 @@ func (d *AscendDraDriver) buildDriverResources() resourceslice.DriverResources {
 			Attributes: d.generation.DeviceAttributes(*dev),
 			Capacity:   capacity,
 		}
+		published.Attributes[resourceapi.QualifiedName(consts.AttrChipHealth)] =
+			resourceapi.DeviceAttribute{StringValue: ptr.To(common.HealthHealthy)}
+		published.Attributes[resourceapi.QualifiedName(consts.AttrNetworkHealth)] =
+			resourceapi.DeviceAttribute{StringValue: ptr.To(common.HealthHealthy)}
 		if len(capacity) > 0 {
 			published.AllowMultipleAllocations = ptr.To(true)
 			if published.Attributes == nil {
@@ -162,9 +160,8 @@ func (d *AscendDraDriver) buildDriverResources() resourceslice.DriverResources {
 	}
 }
 
-// Start runs the driver startup sequence: pull devices, register service,
-// publish ResourceSlice. healthz is started in main before AutoInit so the
-// kubelet liveness probe passes during slow device-manager init.
+// Start discovers devices, registers the kubelet plugin and publishes the initial
+// ResourceSlice before starting fault detection.
 func (d *AscendDraDriver) Start(ctx context.Context) error {
 	hwlog.RunLog.Info("starting ascend dra driver")
 	// The plugin constructor loaded durable ownership before startup.
@@ -182,6 +179,10 @@ func (d *AscendDraDriver) Start(ctx context.Context) error {
 	// Publish the reconciled resourceslice.
 	if err := d.publishResources(ctx); err != nil {
 		return err
+	}
+	// Start consuming fault frames after the initial ResourceSlice is published.
+	if d.fault != nil {
+		d.fault.Start(ctx, d.allInfo.AllDevs)
 	}
 	hwlog.RunLog.Info("ascend dra driver started")
 	return nil
@@ -205,8 +206,7 @@ func (d *AscendDraDriver) ReportVersion() {
 	}
 }
 
-// pullNPUInfo is generation-agnostic: ask the generation for the device list,
-// then classify and stash. No dmgr call, no per-generation branch.
+// pullNPUInfo discovers devices and builds the driver inventory.
 func (d *AscendDraDriver) pullNPUInfo() error {
 	hwlog.RunLog.Info("pulling NPU info from generation")
 	devs, err := d.generation.ListNpuDevices()
@@ -263,8 +263,7 @@ func NewAscendDraManager(
 	return &adm, nil
 }
 
-// autoSetDraDriver wires a concrete generation to the shared driver. dmgr is
-// handed to the generation and never crosses into the driver.
+// autoSetDraDriver selects and initializes the device generation and driver.
 func (adm *AscendDraManager) autoSetDraDriver(
 	cancel context.CancelCauseFunc,
 	dmgr devmanager.DeviceInterface,
@@ -308,7 +307,12 @@ func (adm *AscendDraManager) autoSetDraDriver(
 	if err != nil {
 		hwlog.RunLog.Errorf("create k8s client for node operations failed: %v", err)
 	}
-	adm.draDriver = NewAscendDraDriver(draConfig, generation, ascendDraPlugin, kubeClient)
+	// The fault feature is wired by handing the device manager to the
+	// fault module, which owns the whole fault-detection library start
+	// (domain, code path, degraded start) inside; nil dmgr keeps the
+	// publishing one-shot with default Healthy attributes.
+	adm.draDriver = NewAscendDraDriver(draConfig, generation, ascendDraPlugin,
+		kubeClient, dmgr)
 	return nil
 }
 

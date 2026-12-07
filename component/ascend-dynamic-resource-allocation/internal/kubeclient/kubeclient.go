@@ -23,9 +23,10 @@ import (
 	"strings"
 	"time"
 
+	coreclientset "k8s.io/client-go/kubernetes"
+
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	patchType "k8s.io/apimachinery/pkg/types"
-	coreclientset "k8s.io/client-go/kubernetes"
 
 	"ascend-common/common-utils/hwlog"
 	ver "ascend-common/common-utils/version"
@@ -33,7 +34,7 @@ import (
 	draFlags "ascend-dynamic-resource-allocation/internal/flags"
 )
 
-// retryTime is the retry count for patching the annotation onto the node.
+// retryTime is the retry count for patching annotations onto the node.
 const retryTime = 3
 
 // ClientK8s wraps the core k8s clientset with the node name and implements
@@ -52,8 +53,10 @@ func NewClientK8s(config *draFlags.KubeClientConfig, nodeName string) (*ClientK8
 	return &ClientK8s{ClientSet: clientSets.Core, NodeName: nodeName}, nil
 }
 
-// AddAnnotation patches the annotation onto the node with retries.
-func (c *ClientK8s) AddAnnotation(key, value string) error {
+// annotationPatch builds one RFC 6902 JSON Patch operation for the given
+// annotation key and value; the '/' inside the key is escaped per the JSON
+// Pointer syntax.
+func annotationPatch(key, value string) ([]byte, error) {
 	escapedKey := strings.ReplaceAll(key, "~", "~0")
 	escapedKey = strings.ReplaceAll(escapedKey, "/", "~1")
 	patchMap := map[string]string{
@@ -61,22 +64,39 @@ func (c *ClientK8s) AddAnnotation(key, value string) error {
 		"path":  common.PathForAnnotations + escapedKey,
 		"value": value,
 	}
-	patchMapByte, err := json.Marshal([]interface{}{patchMap})
+	data, err := json.Marshal([]interface{}{patchMap})
 	if err != nil {
-		hwlog.RunLog.Errorf("marshal patchMap failed, err is %v", err)
+		hwlog.RunLog.Errorf("marshal annotation patch failed, err is %v", err)
+		return nil, err
+	}
+	return data, nil
+}
+
+// AddOrPatch adds or replaces the annotation on the node with retries.
+// The JSON Patch "add" operation is add-or-replace for an object member:
+// a missing annotation key is created, an existing key is overwritten.
+func (c *ClientK8s) AddOrPatch(key, value string) error {
+	data, err := annotationPatch(key, value)
+	if err != nil {
 		return err
 	}
 	for i := 0; i < retryTime; i++ {
 		_, err = c.ClientSet.CoreV1().Nodes().Patch(context.TODO(), c.NodeName,
-			patchType.JSONPatchType, patchMapByte, metav1.PatchOptions{})
+			patchType.JSONPatchType, data, metav1.PatchOptions{})
 		if err != nil {
-			hwlog.RunLog.Errorf("patch node annotation failed, err is %v", err)
+			hwlog.RunLog.Errorf("patch node annotation %s failed, err is %v", key, err)
 			time.Sleep(time.Second)
 			continue
 		}
 		break
 	}
 	return err
+}
+
+// AddAnnotation adds the annotation onto the node; the version reporter
+// (ver.AnnotationAdder) writes through this method.
+func (c *ClientK8s) AddAnnotation(key, value string) error {
+	return c.AddOrPatch(key, value)
 }
 
 // ReportVersion reports the component version to the node annotation

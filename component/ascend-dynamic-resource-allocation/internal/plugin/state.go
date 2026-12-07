@@ -56,9 +56,8 @@ type PreparedDevice struct {
 	TemplateName  string `json:"templateName,omitempty"`
 }
 
-// DeviceNames returns the CDI-facing identity of every prepared device. A
-// dynamic vNPU uses its created-device name, which CdiSpecManager later scopes
-// to the claim; physical and static devices use the scheduler allocation name.
+// DeviceNames returns CDI device names. Dynamic vNPUs use their created-device name.
+// Physical and static devices use the allocation name.
 func (pds PreparedDevices) DeviceNames() []string {
 	names := make([]string, 0, len(pds))
 	for _, pd := range pds {
@@ -79,6 +78,23 @@ type DeviceState struct {
 	checkpoint         *Checkpoint
 	draOption          *flags.DRAOption
 	dynamicVNPUManager DynamicVNPUInterface
+}
+
+func (s *DeviceState) preparedDeviceNames(pool string) map[string]struct{} {
+	s.Lock()
+	defer s.Unlock()
+	if s.checkpoint == nil || s.checkpoint.V1 == nil {
+		return nil
+	}
+	names := make(map[string]struct{})
+	for _, devices := range s.checkpoint.V1.PreparedClaims {
+		for _, prepared := range devices {
+			if prepared != nil && prepared.PoolName == pool {
+				names[prepared.DeviceName] = struct{}{}
+			}
+		}
+	}
+	return names
 }
 
 // NewDeviceState creates or reuses the checkpoint-backed device state.

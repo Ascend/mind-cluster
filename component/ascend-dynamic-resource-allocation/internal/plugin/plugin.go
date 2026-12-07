@@ -40,6 +40,14 @@ type AscendDraPlugin struct {
 	cancelCtx func(error)
 }
 
+// PreparedDeviceNames returns the devices with a persisted claim in the pool.
+func (adp *AscendDraPlugin) PreparedDeviceNames(pool string) map[string]struct{} {
+	if adp.state == nil {
+		return nil
+	}
+	return adp.state.preparedDeviceNames(pool)
+}
+
 // SetDynamicVNPUManager enables claim-scoped hard slicing on supported hardware.
 func (adp *AscendDraPlugin) SetDynamicVNPUManager(manager DynamicVNPUInterface) {
 	if adp.state != nil {

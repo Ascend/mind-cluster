@@ -25,9 +25,7 @@ import (
 	"ascend-common/common-utils/hwlog"
 )
 
-// Ascend950Generation embeds AscendCommonGeneration for the shared dmgr field
-// and SetDmgr; only 950-specific logic lives here. Only logic/physical id and
-// dev type are meaningful; CardID/DeviceID/IP stay zero-valued (no sentinel).
+// Ascend950Generation implements discovery and resource attributes for Ascend950 devices.
 type Ascend950Generation struct {
 	AscendCommonGeneration
 }
@@ -56,8 +54,7 @@ func (g *Ascend950Generation) ListNpuDevices() ([]NpuDevice, error) {
 	return devs, nil
 }
 
-// buildNpuDevice for 950: only logic/physical id and dev type are meaningful.
-// Private: the driver never calls this, only ListNpuDevices does.
+// buildNpuDevice looks up the physical ID and uses it in the published device name.
 func (g *Ascend950Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
 	phyID, err := g.dmgr.GetPhysicIDFromLogicID(logicID)
 	if err != nil {
@@ -65,7 +62,6 @@ func (g *Ascend950Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
 	}
 	return NpuDevice{
 		DevType: g.dmgr.GetDevType(),
-		// DeviceName follows the unified "<NPUNamePrefix>-<phyID>" convention across all generations.
 		DeviceName: fmt.Sprintf("%s-%d", consts.NPUNamePrefix, phyID),
 		LogicID:    logicID,
 		PhyID:      phyID,
@@ -88,10 +84,8 @@ func (g *Ascend950Generation) DeviceCapacity(_ NpuDevice) map[resourceapi.Qualif
 	return nil
 }
 
-// PhyIDToMountID queries the device manager on every call so a 950 (A5) node
-// picks up the latest phyID->logicID mapping even if device state changes after
-// driver startup. On A5 the device node is keyed by logicID, so the mount ID is
-// the logicID returned here.
+// PhyIDToMountID queries the current physical-to-logic mapping. Ascend950 device
+// nodes use logic IDs.
 func (g *Ascend950Generation) PhyIDToMountID(phyID int32) (int32, error) {
 	return g.dmgr.GetLogicIDFromPhysicID(phyID)
 }

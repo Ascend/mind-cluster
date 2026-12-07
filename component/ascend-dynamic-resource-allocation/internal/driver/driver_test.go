@@ -181,18 +181,20 @@ var autoSetDriverCases = []autoSetDriverCase{
 // =============================================================================
 
 // TestNewAscendDraDriver verifies the constructor wires its arguments
-// directly into the struct fields.
+// directly into the struct fields, and that a nil device manager leaves the
+// fault feature unassembled (one-shot publishing with default Healthy).
 func TestNewAscendDraDriver(t *testing.T) {
 	Convey("NewAscendDraDriver stores its arguments verbatim", t, func() {
 		cfg := &draFlags.DRAConfig{DraOption: &draFlags.DRAOption{NodeName: "n1"}}
 		gen := &fakeGeneration{devType: "Ascend910"}
 		adp := &plugin.AscendDraPlugin{}
 		kubeClient := &kubeclient.ClientK8s{NodeName: "n1"}
-		d := NewAscendDraDriver(cfg, gen, adp, kubeClient)
+		d := NewAscendDraDriver(cfg, gen, adp, kubeClient, nil)
 		So(d.draConfig, ShouldEqual, cfg)
 		So(d.generation, ShouldEqual, gen)
 		So(d.ascendDraPlugin, ShouldEqual, adp)
 		So(d.kubeClient, ShouldEqual, kubeClient)
+		So(d.fault, ShouldBeNil)
 	})
 }
 
@@ -202,7 +204,7 @@ func TestNewAscendDraDriver(t *testing.T) {
 func TestAscendDraDriver_ReportVersion(t *testing.T) {
 	newDriver := func(kubeClient *kubeclient.ClientK8s) *AscendDraDriver {
 		cfg := &draFlags.DRAConfig{DraOption: &draFlags.DRAOption{NodeName: "n1"}}
-		return NewAscendDraDriver(cfg, &fakeGeneration{devType: "Ascend910"}, &plugin.AscendDraPlugin{}, kubeClient)
+		return NewAscendDraDriver(cfg, &fakeGeneration{devType: "Ascend910"}, &plugin.AscendDraPlugin{}, kubeClient, nil)
 	}
 
 	Convey("AscendDraDriver.ReportVersion", t, func() {
