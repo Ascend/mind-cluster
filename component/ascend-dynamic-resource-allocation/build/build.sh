@@ -80,6 +80,9 @@ function mv_file() {
     cp "${TOP_DIR}/build/agreement.txt"   "${TOP_DIR}"/output
     sed -i "s/Ascend Dynamic Resource Allocation Version .*/Ascend Dynamic Resource Allocation Version ${build_version}/" \
         "${TOP_DIR}"/output/agreement.txt
+    # the fault code table ships with the image (the DP layout: /usr/local/faultCode.json);
+    # the single source of truth stays with the faultdetection library
+    cp "${TOP_DIR}/../ascend-common/faultdetection/npu/config/data/faultCode.json"   "${TOP_DIR}"/output
 }
 
 function change_mod() {

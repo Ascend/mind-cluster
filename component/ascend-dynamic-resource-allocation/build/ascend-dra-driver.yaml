@@ -195,6 +195,34 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: DeviceClass
 metadata:
+  name: npu-chip-healthy.huawei.com
+spec:
+  selectors:
+  - cel:
+      expression: >-
+        device.driver == 'npu.huawei.com' &&
+        device.attributes['npu.huawei.com'].deviceKind == 'physical-npu' &&
+        'chipHealth' in device.attributes['npu.huawei.com'] &&
+        device.attributes['npu.huawei.com'].chipHealth == 'Healthy'
+---
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: npu-all-healthy.huawei.com
+spec:
+  selectors:
+  - cel:
+      expression: >-
+        device.driver == 'npu.huawei.com' &&
+        device.attributes['npu.huawei.com'].deviceKind == 'physical-npu' &&
+        'chipHealth' in device.attributes['npu.huawei.com'] &&
+        device.attributes['npu.huawei.com'].chipHealth == 'Healthy' &&
+        'networkHealth' in device.attributes['npu.huawei.com'] &&
+        device.attributes['npu.huawei.com'].networkHealth == 'Healthy'
+---
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
   name: static-vnpu.huawei.com
 spec:
   selectors:
