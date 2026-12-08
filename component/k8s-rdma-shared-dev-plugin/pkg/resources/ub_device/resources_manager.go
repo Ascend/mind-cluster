@@ -228,9 +228,9 @@ func (rm *ubResourceManager) GetDevices() []types.Device {
 // InitServers initializes the resource servers for UB devices
 func (rm *ubResourceManager) InitServers() error {
 	hcaNames := make([]string, 0)
+	devices := rm.GetDevices()
 	for _, config := range rm.GetConfigList() {
 		hwlog.RunLog.Infof("UB Resource Config: %+v\n", config)
-		devices := rm.GetDevices()
 		filteredDevices := rm.GetFilteredDevices(devices, &config.Selectors)
 		hwlog.RunLog.Infof("UB resource %s: total devices=%d, filtered devices=%d", config.ResourceName,
 			len(devices), len(filteredDevices))
@@ -358,8 +358,8 @@ func (rm *ubResourceManager) runPeriodicUpdate(interval time.Duration, stopChan 
 			resourceServers := rm.GetResourceServers()
 			configList := rm.GetConfigList()
 			hcaNames := make([]string, 0)
+			devices := rm.GetDevices()
 			for index, rs := range resourceServers {
-				devices := rm.GetDevices()
 				filteredDevices := rm.GetFilteredDevices(devices, &configList[index].Selectors)
 				rs.UpdateDevices(filteredDevices)
 				for _, dev := range filteredDevices {

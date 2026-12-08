@@ -802,12 +802,12 @@ func TestInitServersEmptyDevices(t *testing.T) {
 		Selectors:      types.Selectors{Vendors: []string{"19e5"}},
 	}
 
-	patches := gomonkey.ApplyMethodFunc(rm, "GetConfigList",
-		func(_ *ubResourceManager) []*types.UserConfig {
+	patches := gomonkey.ApplyMethodFunc(rm.CoreResourceManager, "GetConfigList",
+		func() []*types.UserConfig {
 			return []*types.UserConfig{testConfig}
 		})
 	patches.ApplyMethodFunc(rm, "GetDevices",
-		func(_ *ubResourceManager) []types.Device { return []types.Device{} })
+		func() []types.Device { return []types.Device{} })
 	patches.ApplyFunc(core.GetFilteredDevices,
 		func(devices []types.Device, selectors *types.Selectors) []types.Device {
 			return []types.Device{}
@@ -928,7 +928,7 @@ func TestRunPeriodicUpdateStop(t *testing.T) {
 	done := make(chan struct{})
 
 	patches := gomonkey.ApplyMethodFunc(rm, "DiscoverHostDevices",
-		func(_ *ubResourceManager) error { return nil })
+		func() error { return nil })
 	defer patches.Reset()
 
 	convey.Convey("When stop signal is sent", t, func() {

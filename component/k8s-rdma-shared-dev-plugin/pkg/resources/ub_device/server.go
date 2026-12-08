@@ -590,9 +590,10 @@ func (rs *ubResourceServer) MarkDevicesUnhealthy(hcaNames []string) int {
 
 	select {
 	case rs.health <- &pluginapi.Device{}:
-		hwlog.RunLog.Warnf("ListAndWatch refresh signaled for %d device state changes", changed)
+		hwlog.RunLog.Warnf("ListAndWatch refresh signaled for %s: %d device state changes", rs.resourceName, changed)
 	default:
-		hwlog.RunLog.Warn("Health channel full, batched state already visible to next ListAndWatch refresh")
+		hwlog.RunLog.Warnf("Health channel full for %s, batched state already visible to next ListAndWatch refresh",
+			rs.resourceName)
 	}
 	return changed
 }

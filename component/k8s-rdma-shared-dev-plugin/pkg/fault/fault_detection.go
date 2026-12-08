@@ -112,12 +112,14 @@ func LoadFaultConfig() (*FaultConfigList, error) {
 func runShellCommand(cmd string) (string, string) {
 	output, err := exec.Command("bash", "-c", cmd).CombinedOutput()
 	if err != nil {
+		hwlog.RunLog.Warnf("fault check command failed: %v, cmd: %s, output: %s", err, cmd, output)
 		return "false", fmt.Sprintf("command failed: %v, output: %s", err, output)
 	}
 
 	trimmedOutput := strings.TrimSpace(string(output))
 	parts := strings.SplitN(trimmedOutput, ":", 2)
 	if len(parts) < 2 {
+		hwlog.RunLog.Warnf("fault check command output format invalid: %s", trimmedOutput)
 		return "false", fmt.Sprintf("invalid output format: %s", trimmedOutput)
 	}
 
@@ -143,6 +145,9 @@ func RunFaultChecks(config *FaultConfigList, hcas []string) []FaultResult {
 				hca = hcas[0]
 			}
 			result, details := runCheck(fault, hca)
+			// execution failures are logged at warn level in runShellCommand / runCheck
+			hwlog.RunLog.Debugf("fault check %s on HCA %s finished, result=%s, details=%s",
+				fault.Name, hca, result, details)
 			results = append(results, FaultResult{
 				Fault:   fault,
 				Hca:     "",
@@ -154,6 +159,8 @@ func RunFaultChecks(config *FaultConfigList, hcas []string) []FaultResult {
 
 		for _, hca := range hcas {
 			result, details := runCheck(fault, hca)
+			hwlog.RunLog.Debugf("fault check %s on HCA %s finished, result=%s, details=%s",
+				fault.Name, hca, result, details)
 			results = append(results, FaultResult{
 				Fault:   fault,
 				Hca:     hca,
@@ -169,6 +176,7 @@ func RunFaultChecks(config *FaultConfigList, hcas []string) []FaultResult {
 func runCheck(fault FaultConfig, hca string) (string, string) {
 	checkFunc, exists := checkFuncMap[fault.CheckMethod]
 	if !exists {
+		hwlog.RunLog.Warnf("fault check method %s not found (fault: %s)", fault.CheckMethod, fault.Name)
 		return "false", fmt.Sprintf("check method %s not found", fault.CheckMethod)
 	}
 	return checkFunc(hca)
@@ -365,7 +373,7 @@ func isEthPortDown(ifName string) bool {
 	carrierPath := filepath.Join(common.SysClassNet, ifName, "carrier")
 	carrierState, err := utils.ReadLimitBytesWithSymlink(carrierPath, readLimitBytes, validateSysfsPath)
 	if err != nil {
-		hwlog.RunLog.Debugf("Read carrier state for %s failed, carrier error", ifName)
+		hwlog.RunLog.Debugf("Read carrier state for %s failed: %v", ifName, err)
 		return true
 	}
 	// carrier state 0 mearns phy link down
@@ -424,7 +432,8 @@ func StartFaultDetection(ctx context.Context, getHcaList func() []string, redisc
 			select {
 			case faultResultChan <- dpuCfg:
 			default:
-				hwlog.RunLog.Warn("Fault result channel full, dropping oldest result")
+				hwlog.RunLog.Warnf("Fault result channel full, dropping oldest result, current batch has %d fault results",
+					len(results))
 				select {
 				case <-faultResultChan:
 				default:
