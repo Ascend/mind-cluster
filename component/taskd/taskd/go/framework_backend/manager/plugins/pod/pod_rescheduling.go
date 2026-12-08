@@ -352,7 +352,9 @@ func (pod *PodReschedulingPlugin) checkResetConfig() bool {
 }
 
 func (pod *PodReschedulingPlugin) getCmRetryTims() (int, error) {
-	configBytes, err := commonutils.LoadFile(constant.ResetConfigPath)
+	configBytes, err := commonutils.LoadFileWithSymlink(constant.ResetConfigPath, func(realPath string) bool {
+		return true
+	})
 	if err != nil {
 		return 0, err
 	}
