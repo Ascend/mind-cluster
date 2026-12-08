@@ -414,9 +414,13 @@ Ascend Dynamic Resource Allocation是昇腾NPU的Kubernetes动态资源分配DRA
 **组件功能<a name="section1112014512117"></a>**
 
 - 基于K8s的DRA机制，将昇腾芯片的设备属性信息上报至集群，支持按芯片属性选择资源。
+- 在<term>Ascend 950PR&950DT系列产品</term>上检测NPU硬件故障，将芯片和网络的健康状态作为独立属性上报至ResourceSlice，并通过节点注解（Node annotation）上报故障明细。调度器可通过DeviceClass按健康状态筛选物理整卡。
 - 通过实现DRA机制的PrepareResourceClaims接口，接收调度器的芯片分配结果，完成昇腾芯片的分配。
 - 通过实现DRA机制的UnprepareResourceClaims接口，在任务结束后完成昇腾芯片的释放。
 - 通过CDI机制，将分配到的昇腾芯片设备注入到业务容器中。
+
+> [!NOTE]
+> Ascend DRA的NPU故障检测、故障上报及按健康状态筛选物理整卡当前为概念验证（POC）特性。
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 

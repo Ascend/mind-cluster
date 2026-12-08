@@ -55,5 +55,9 @@ MindCluster集群调度组件支持通过以下方式使用Ascend DRA组件：
 
 [部署DRA组件并运行Prepare/Unprepare验证](./01_deploying_dra_and_running_task.md)：通过部署DRA组件并下发引用ResourceClaim的任务，验证完整的设备分配与释放流程。
 
+申请NPU物理整卡时，可通过`npu-chip-healthy.huawei.com`筛选芯片健康的整卡，或通过`npu-all-healthy.huawei.com`筛选芯片和网络均健康的整卡。配置方法见[配置ResourceClaimTemplate](./01_deploying_dra_and_running_task.md#section_claim_template_config)。
+
 > [!NOTE]
+> Ascend DRA通过健康DeviceClass筛选物理整卡当前为概念验证（POC）特性。
+>
 > 关于Ascend DRA组件上报的ResourceSlice格式与健康检查接口的详细说明，请参见[Ascend Dynamic Resource Allocation](../../06_api/17_ascend_dynamic_resource_allocation.md)。

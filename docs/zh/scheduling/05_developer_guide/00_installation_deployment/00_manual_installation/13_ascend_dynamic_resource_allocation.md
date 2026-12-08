@@ -81,7 +81,7 @@
 
 2. <a name="li2093514717dra01"></a>将Ascend Dynamic Resource Allocation软件包解压目录下的YAML文件（ascend-dra-driver-v<i>{version}</i>.yaml），拷贝到K8s管理节点上任意目录。
 
-3. 如不修改组件启动参数，可跳过本步骤。否则，根据实际情况修改YAML文件中DRA驱动的启动参数，启动参数位于DaemonSet的“command”行，如下所示。启动参数请参见[表3](#table20426115dra02)，可执行<b>./ascend-dra -h</b>查看参数说明。
+3. 根据需要修改DRA驱动的启动参数。启动参数位于DaemonSet的“command”行，如下所示。启动参数请参见[表3](#table20426115dra02)，也可执行<b>./ascend-dra -h</b>查看。
 
     ```yaml
     ...
@@ -94,7 +94,39 @@
     ...
     ```
 
-4. 在管理节点的YAML所在路径，执行以下命令，启动DRA驱动。
+4. <a name="section_dra_fault_code_configmap"></a>（可选）通过ConfigMap挂载自定义故障码表。
+
+    > [!NOTE]
+    > Ascend DRA的故障检测当前为概念验证（POC）特性。使用镜像内置故障码表时，可跳过本步骤。
+
+   Ascend DRA镜像内置`/usr/local/faultCode.json`。自定义故障码表的文件格式和分组示例请参见[使用faultCode.json配置故障级别](../../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#zh-cn_topic_0000001951258609_section112139052513)。
+
+   按以下步骤将配置文件挂载到DRA驱动。在DRA驱动所在命名空间创建ConfigMap，并将本地文件路径`./faultCode.json`替换为实际路径。以下命令以默认命名空间`kube-system`为例。
+
+    ```shell
+    kubectl -n kube-system create configmap dra-fault-code --from-file=faultCode.json=./faultCode.json
+    ```
+
+   在DaemonSet的`spec.template.spec.volumes`中追加以下卷。
+
+    ```yaml
+    - name: dra-fault-code
+      configMap:
+        name: dra-fault-code
+    ```
+
+   在`plugin`容器的`volumeMounts`中追加以下单文件挂载。
+
+    ```yaml
+    - name: dra-fault-code
+      mountPath: /usr/local/faultCode.json
+      subPath: faultCode.json
+      readOnly: true
+    ```
+
+   DRA启动故障检测时读取一次故障码表。更新ConfigMap后需要重启DRA Pod。同一故障码只可配置一次。故障码表中的故障码按字符串匹配，忽略字母大小写，保留前导零。文件读取或校验失败时，DRA记录错误，故障检测继续运行，所有故障码按未收录处理。判定规则请参见[节点故障注解](../../../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_node_fault_annotations)。
+
+5. 在管理节点的YAML所在路径，执行以下命令，启动DRA驱动。
 
     ```shell
     kubectl apply -f ascend-dra-driver-v{version}.yaml
@@ -108,6 +140,8 @@
     clusterrolebinding.rbac.authorization.k8s.io/ascend-dra-driver-role-binding created
     daemonset.apps/ascend-dra-driver-kubeletplugin created
     deviceclass.resource.k8s.io/npu.huawei.com created
+    deviceclass.resource.k8s.io/npu-chip-healthy.huawei.com created
+    deviceclass.resource.k8s.io/npu-all-healthy.huawei.com created
     deviceclass.resource.k8s.io/static-vnpu.huawei.com created
     deviceclass.resource.k8s.io/dynamic-vnpu.huawei.com created
     deviceclass.resource.k8s.io/npu.ext.huawei.com created
@@ -115,7 +149,7 @@
     validatingadmissionpolicybinding.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
     ```
 
-5. 执行以下命令，查看组件是否启动成功。
+6. 执行以下命令，查看组件是否启动成功。
 
     ```shell
     kubectl get pod -n kube-system
@@ -128,7 +162,7 @@
     ascend-dra-driver-kubeletplugin-5m2xv       1/1     Running   0          74s
     ```
 
-6. 执行以下命令，验证NPU资源是否上报成功。
+7. 执行以下命令，验证NPU资源是否上报成功。
 
     ```shell
     kubectl get deviceclass
@@ -138,15 +172,20 @@
     回显示例如下，能查询到[表2](#table_dra_deviceclass_list)中的全部DeviceClass，且每个计算节点存在对应的ResourceSlice，表示资源上报成功。
 
     ```output
-    NAME                       AGE
-    npu.huawei.com             2m
-    static-vnpu.huawei.com     2m
-    dynamic-vnpu.huawei.com    2m
-    npu.ext.huawei.com         2m
+    NAME                          AGE
+    npu.huawei.com                2m
+    npu-chip-healthy.huawei.com    2m
+    npu-all-healthy.huawei.com     2m
+    static-vnpu.huawei.com        2m
+    dynamic-vnpu.huawei.com       2m
+    npu.ext.huawei.com            2m
 
     NAME                                  POOLNAME     DEVICECOUNT   AGE
-    npu.huawei.com-node1-1a2b3c           node1        8             2m
+    00000-npu.huawei.com-node1-1a2b3      node1        8             2m
     ```
+
+    > [!NOTE]
+    > 按设备健康状态筛选物理整卡的两个DeviceClass当前为概念验证（POC）特性。
 
     **表 2**  DeviceClass说明
 
@@ -155,9 +194,11 @@
     | DeviceClass | 说明 |
     |--|--|
     | npu.huawei.com | 选择全部未切分的物理整卡，供ResourceClaim引用。无扩展资源名。 |
+    | npu-chip-healthy.huawei.com | 选择`chipHealth`为`Healthy`的物理整卡，供ResourceClaim引用。 |
+    | npu-all-healthy.huawei.com | 选择`chipHealth`和`networkHealth`均为`Healthy`的物理整卡，供ResourceClaim引用。 |
     | static-vnpu.huawei.com | 选择预先创建的静态vNPU。无扩展资源名。 |
     | dynamic-vnpu.huawei.com | 选择支持动态硬切分的物理卡，由ResourceClaim指定模板与容量。无扩展资源名。 |
-    | npu.ext.huawei.com | 选择Ascend 950PR&950DT系列未切分的物理整卡，扩展资源名为`huawei.com/npu`。 |
+    | npu.ext.huawei.com | 选择<term>Ascend 950PR&950DT系列产品</term>未切分的物理整卡，扩展资源名为`huawei.com/npu`。 |
 
 >[!NOTE]
 >

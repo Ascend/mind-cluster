@@ -43,7 +43,16 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
     </pre>
 
     > [!NOTE]
-    > `deviceClassName`取值为`npu.huawei.com`，该DeviceClass由`ascend-dra-driver.yaml`部署时自动创建，其选择器匹配driver为`npu.huawei.com`的未切分的物理整卡。申请虚拟卡时改为`static-vnpu.huawei.com`或`dynamic-vnpu.huawei.com`。如果只需申请整卡而不想创建模板，请参见[方案二](#section_scheme_extended_resource)。
+    > `deviceClassName`取值为`npu.huawei.com`，该DeviceClass由`ascend-dra-driver.yaml`部署时自动创建，其选择器匹配driver为`npu.huawei.com`的未切分的物理整卡。申请虚拟卡时改为`static-vnpu.huawei.com`或`dynamic-vnpu.huawei.com`。仅按整卡类型申请时，也可使用[方案二](#section_scheme_extended_resource)。
+    >
+    > 通过健康DeviceClass筛选物理整卡当前为概念验证（POC）特性。
+
+    需要按健康状态筛选整卡时，按下表替换模板中`spec.spec.devices.requests[].exactly.deviceClassName`的值。
+
+    | DeviceClass | 物理整卡的筛选条件 |
+    | --- | --- |
+    | `npu-chip-healthy.huawei.com` | 筛选芯片健康的物理整卡，即`chipHealth`为`Healthy`。网络不健康的整卡也可匹配。 |
+    | `npu-all-healthy.huawei.com` | 筛选芯片和网络均健康的物理整卡，即`chipHealth`和`networkHealth`均为`Healthy`。 |
 
 2. 创建模板：
 
@@ -284,6 +293,9 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 不创建ResourceClaim，直接在Pod的`resources.requests`与`resources.limits`中配置扩展资源名申请未切分的物理整卡。kube-scheduler按DeviceClass的`extendedResourceName`匹配设备，自动合成ResourceClaim并完成分配，分配结果记录在`pod.status.extendedResourceClaimStatus`中。
 
 该方式只支持申请未切分的物理整卡。`resources.requests`与`resources.limits`必须同时配置且数值相等，取值`1`表示申请一张未切分的物理整卡。`static-vnpu.huawei.com`与`dynamic-vnpu.huawei.com`没有`extendedResourceName`，虚拟卡不能使用这种方式申请，请改用[方案一](#section_scheme_claim_template)。
+
+> [!NOTE]
+> 需要验证按健康状态筛选物理整卡的POC特性时，请通过[方案一](#section_claim_template_config)选择健康DeviceClass。
 
 ### 配置YAML文件<a name="section_extended_config"></a>
 
