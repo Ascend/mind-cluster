@@ -8,10 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/agiledragon/gomonkey/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
@@ -218,18 +221,20 @@ func TestPodReschedulingPlugin_CheckExitStrategy(t *testing.T) {
 	assert.True(t, plugin.faultAgentStatus[common.AgentRole+"1"])
 }
 
-func TestPodReschedulingPlugin_CheckResetConfig(t *testing.T) {
+func TestPodReschedulingPlugin_CheckResetConfig_Symlink(t *testing.T) {
 	plugin := &PodReschedulingPlugin{
 		oldRetryTimes: 3,
 	}
 
-	configData := api.ResetCmInfo{RetryTime: 5}
-	configBytes, err := json.Marshal(configData)
-	if err != nil {
-		hwlog.RunLog.Errorf("marshal reset config failed, err: %v", err)
-		return
-	}
-	mock := gomonkey.ApplyFuncReturn(utils.LoadFile, configBytes, nil)
+	dir := t.TempDir()
+	link := filepath.Join(dir, "reset.json")
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "target.json"), []byte(`{"RetryTime":5}`), 0600))
+	require.NoError(t, os.Symlink("target.json", link))
+
+	mock := gomonkey.ApplyFunc(filepath.Abs, func(path string) (string, error) {
+		assert.Equal(t, constant.ResetConfigPath, path)
+		return link, nil
+	})
 	defer mock.Reset()
 
 	result := plugin.checkResetConfig()
@@ -245,7 +250,7 @@ func TestPodReschedulingPlugin_CheckResetConfig_FileError(t *testing.T) {
 		return
 	}
 
-	mock := gomonkey.ApplyFuncReturn(utils.LoadFile, nil, errors.New("file not found"))
+	mock := gomonkey.ApplyFuncReturn(utils.LoadFileWithSymlink, nil, errors.New("file not found"))
 	defer mock.Reset()
 
 	result := plugin.checkResetConfig()
@@ -259,7 +264,7 @@ func TestPodReschedulingPlugin_CheckResetConfig_UnmarshalError(t *testing.T) {
 		return
 	}
 
-	mock := gomonkey.ApplyFuncReturn(utils.LoadFile, []byte("invalid json"), nil)
+	mock := gomonkey.ApplyFuncReturn(utils.LoadFileWithSymlink, []byte("invalid json"), nil)
 	defer mock.Reset()
 
 	result := plugin.checkResetConfig()
@@ -279,7 +284,7 @@ func TestPodReschedulingPlugin_CheckResetConfig_NegativeRetryTime(t *testing.T) 
 		hwlog.RunLog.Errorf("marshal reset config failed, err: %v", err)
 		return
 	}
-	mock := gomonkey.ApplyFuncReturn(utils.LoadFile, configBytes, nil)
+	mock := gomonkey.ApplyFuncReturn(utils.LoadFileWithSymlink, configBytes, nil)
 	defer mock.Reset()
 
 	result := plugin.checkResetConfig()
@@ -361,7 +366,7 @@ func TestPodReschedulingPlugin_Handle_GetCmRetryTimsError(t *testing.T) {
 		exitNum:          0,
 	}
 
-	mock := gomonkey.ApplyFuncReturn(utils.LoadFile, nil, errors.New("mock file not found"))
+	mock := gomonkey.ApplyFuncReturn(utils.LoadFileWithSymlink, nil, errors.New("mock file not found"))
 	defer mock.Reset()
 
 	result, err := plugin.Handle()
