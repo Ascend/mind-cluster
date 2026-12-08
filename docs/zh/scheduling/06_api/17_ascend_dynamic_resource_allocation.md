@@ -1,6 +1,6 @@
 # Ascend Dynamic Resource Allocation<a name="ZH-CN_TOPIC_0000002511426dra"></a>
 
-Ascend Dynamic Resource Allocation（简称Ascend DRA）组件基于K8s动态资源分配（Dynamic Resource Allocation）机制，以kubelet插件方式运行在每个计算节点上，负责枚举本节点NPU设备、向API Server上报ResourceSlice、并在kubelet驱动下完成ResourceClaim的Prepare/Unprepare。本文说明其健康检查接口与上报的ResourceSlice格式。
+Ascend Dynamic Resource Allocation（简称Ascend DRA）组件基于K8s动态资源分配（Dynamic Resource Allocation）机制，以kubelet插件方式运行在每个计算节点上，负责枚举本节点NPU设备、向API Server上报ResourceSlice、并在kubelet驱动下完成ResourceClaim的Prepare/Unprepare。本文说明其健康检查接口、ResourceSlice格式和节点故障注解。
 
 ## 健康检查<a name="section_dra_healthz"></a>
 
@@ -62,19 +62,27 @@ livenessProbe:
 
 Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k8s.io/v1）要求组装`DriverResources`，经kubelet插件Helper发布为集群中的ResourceSlice对象。每个节点对应一个Pool，Pool名称为本节点NodeName；每个Pool内包含一个Slice，Slice中包含本节点全部NPU设备。
 
+> [!NOTE]
+> Ascend DRA上报芯片和网络健康属性及通过健康DeviceClass筛选整卡当前为概念验证（POC）特性。
+
+首次上报的芯片和网络健康属性均为`Healthy`。对于部署<term>Ascend 950PR&950DT系列产品</term>的节点，DRA启动故障检测时立即执行首轮检测。后续检测由故障事件订阅通知提前触发，或在上一轮检测结束5秒后触发。DRA按检测结果更新这两项属性。设备故障时仍保留在设备列表中，健康筛选由DeviceClass执行。
+
+表4说明ResourceSlice对象的通用字段。每个ResourceSlice本身是一个Slice对象，设备及其属性直接位于`spec.devices`下。健康筛选使用的`chipHealth`和`networkHealth`见[表5](#table_dra_device_attributes)。
+
 **表4** ResourceSlice对象字段说明
 
 <a name="table_dra_resourceslice"></a>
 
 | 名称 | 含义 | 说明 |
 |--|--|--|
-| spec.nodeName | 上报该ResourceSlice的节点名称 | 取自DRA启动参数--node-name或环境变量NODE_NAME。 |
+| spec.nodeName | 上报该ResourceSlice的节点名称 | 取自DRA容器的环境变量`NODE_NAME`。 |
 | spec.driver | DRA驱动名称 | 固定值 `npu.huawei.com`。 |
 | spec.pool.name | 资源池名称 | 等于本节点NodeName，每个节点独占一个Pool。 |
-| spec.pool.generation | 资源池代际 | 由kubelet Helper维护，每次更新递增。 |
-| spec.slices[].devices[] | 设备列表 | 本节点枚举到的全部NPU设备，每张卡一个Device对象。 |
-| spec.slices[].devices[].name | 设备名称 | 格式为 `npu-<phyID>`，全小写。例如 `npu-0`、`npu-12`。 |
-| spec.slices[].devices[].attributes | 设备属性 | 设备属性集合，详细说明见[表5](#table_dra_device_attributes)。 |
+| spec.pool.generation | 资源池代际 | 由kubelet插件Helper维护。单个Slice的设备属性更新可以沿用当前代际。 |
+| spec.pool.resourceSliceCount | Slice数量 | 当前资源池包含的Slice数量为1。 |
+| spec.devices | 设备列表 | 本节点枚举到的NPU设备。 |
+| spec.devices[].name | 设备名称 | 物理整卡名称格式为`npu-<phyID>`，例如`npu-0`、`npu-12`。 |
+| spec.devices[].attributes | 设备属性 | 设备属性集合，详细说明见[表5](#table_dra_device_attributes)。 |
 
 **表5** 设备属性（Device.attributes）说明
 
@@ -85,9 +93,11 @@ Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k
 | type | string | 设备类型 | 固定值 `npu`。 |
 | physicId | int | 设备物理ID | 取自设备管理器GetPhysicIDFromLogicID的返回值，与DeviceName后缀一致。 |
 | chipName | string | 芯片名称 | 取自设备管理器GetChipInfo的返回值。获取失败时为空字符串，但属性仍会上报。 |
+| deviceKind | string | 设备形态 | 未切分的物理整卡为`physical-npu`。 |
+| chipHealth | string | 芯片健康状态 | 按芯片面和UB超平面的最高有效故障级别判定。无这两类故障，或最高级别为`NotHandleFault`、`SubHealthFault`时，显示`Healthy`。最高级别为`PreSeparateNPU`时，设备有已完成Prepare的分配则显示`Healthy`，释放后显示`Unhealthy`。其他级别显示`Unhealthy`。 |
+| networkHealth | string | 网络健康状态 | 按参数面的最高有效故障级别判定。无参数面故障或最高级别为`NotHandleFault`时，显示`Healthy`。其他级别显示`Unhealthy`。 |
 
-> [!NOTE]
-> 当前Ascend950芯片代际上报的属性集合为type、physicId、chipName三项。新增芯片代际如需扩展属性，在对应代际的DeviceAttributes方法中返回即可，不影响上报链路。
+DeviceClass通过`device.attributes['npu.huawei.com']`访问这些属性。`npu-chip-healthy.huawei.com`用于筛选芯片健康的物理整卡，`npu-all-healthy.huawei.com`用于筛选芯片和网络均健康的物理整卡。
 
 **ResourceSlice示例：**
 
@@ -97,26 +107,85 @@ Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: node-alpha-<suffix>
+  name: 00000-npu.huawei.com-node-alpha-1a2b3
 spec:
   nodeName: node-alpha
   driver: npu.huawei.com
   pool:
     name: node-alpha
     generation: 1
-  slices:
-  - devices:
-    - name: npu-0
-      attributes:
-        type: "npu"
-        physicId: 0
-        chipName: "Ascend950..."
-    - name: npu-1
-      attributes:
-        type: "npu"
-        physicId: 1
-        chipName: "Ascend950..."
+    resourceSliceCount: 1
+  devices:
+  - name: npu-0
+    attributes:
+      type: {string: npu}
+      physicId: {int: 0}
+      chipName: {string: Ascend950DT}
+      deviceKind: {string: physical-npu}
+      chipHealth: {string: Healthy}
+      networkHealth: {string: Healthy}
+  - name: npu-1
+    attributes:
+      type: {string: npu}
+      physicId: {int: 1}
+      chipName: {string: Ascend950DT}
+      deviceKind: {string: physical-npu}
+      chipHealth: {string: Healthy}
+      networkHealth: {string: Unhealthy}
 ```
 
 > [!NOTE]
 > 集群中同时部署了ValidatingAdmissionPolicy，限制每个DRA Pod只能修改本节点对应的ResourceSlice，防止跨节点误写。详见部署文件ascend-dra-driver.yaml中的resourceslices-policy-ascend-dra-driver。
+
+## 节点故障注解<a name="section_dra_node_fault_annotations"></a>
+
+> [!NOTE]
+> Ascend DRA通过节点注解上报故障明细当前为概念验证（POC）特性。
+
+DRA通过Node对象的`metadata.annotations`发布故障明细。ResourceSlice中的设备健康属性用于调度筛选，节点注解用于查看故障码和故障级别。
+
+| 注解键 | 值及说明 |
+|--|--|
+| `huawei.com/npu.unhealthy` | 芯片健康状态为`Unhealthy`的设备名列表，使用英文逗号（`,`）分隔。没有这类设备时写入空字符串。 |
+| `huawei.com/npu.fault` | 值为JSON数组格式的字符串。每个设备按故障类型分组，每组一条明细。没有活跃故障时写入`[]`。 |
+
+故障明细字段如下。
+
+| 字段 | 类型 | 说明 |
+|--|--|--|
+| `fault_type` | string | 参数面故障为`CardNetworkUnhealthy`，芯片面和UB超平面故障为`CardUnhealthy`。缺少平面信息时归入`CardUnhealthy`。 |
+| `device_name` | string | 与ResourceSlice中的`spec.devices[].name`一致。物理整卡使用`npu-<phyID>`。 |
+| `fault_level` | string | 该设备的最高有效重调度级别。`CardUnhealthy`取芯片面和UB超平面故障中的最高级别，`CardNetworkUnhealthy`取参数面故障中的最高级别。 |
+| `fault_code` | string | 此组故障码以英文逗号（`,`）分隔。故障码使用大写十六进制，省略`0x`前缀，不足8位时补前导零。同一设备的同一故障类型下，每个故障码只列出一次。 |
+| `fault_time_and_level_map` | object | 键为单个故障码，值包含该码的`fault_time`和`fault_level`，分别表示首次发生时间（Unix毫秒时间戳）和有效重调度级别。 |
+
+以下是`huawei.com/npu.fault`解码后的示例。`npu-1`同时有参数面和芯片面故障，参数面组中的两个故障码保留各自的级别。
+
+```json
+[
+  {
+    "fault_type": "CardNetworkUnhealthy",
+    "device_name": "npu-1",
+    "fault_level": "PreSeparateNPU",
+    "fault_code": "110001024,81078607",
+    "fault_time_and_level_map": {
+      "110001024": {"fault_time": 1730000000000, "fault_level": "PreSeparateNPU"},
+      "81078607": {"fault_time": 1730000000000, "fault_level": "NotHandleFault"}
+    }
+  },
+  {
+    "fault_type": "CardUnhealthy",
+    "device_name": "npu-1",
+    "fault_level": "SubHealthFault",
+    "fault_code": "81B18605",
+    "fault_time_and_level_map": {
+      "81B18605": {"fault_time": 1730000001000, "fault_level": "SubHealthFault"}
+    }
+  }
+]
+```
+
+DRA先确定单个故障码的重调度级别，再汇总对应维度的最高有效级别。参数面故障码若配置到重启类级别，加载故障码表时会降为`NotHandleFault`。故障码未收录时，驱动上报的原始故障严重度为`Suggestion`或`Minor`的故障判为`NotHandleFault`，其余判为`SeparateNPU`。故障码表加载失败时，DRA记录错误，所有故障码按未收录处理。
+
+> [!NOTE]
+> ResourceSlice由后台控制器写入，节点注解单独写入，两者短时间内可能对应不同故障版本。排查时按节点和设备名分别读取两类对象。`huawei.com/npu.fault`的完整JSON值超过128 KiB时，DRA记录错误并保留该注解的上一次值。

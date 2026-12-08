@@ -853,6 +853,9 @@
 
 使用K8s动态资源分配（Dynamic Resource Allocation，DRA）机制申请NPU资源的用户，才需要安装Ascend Dynamic Resource Allocation组件（以下简称DRA驱动）。请在任意节点执行以下步骤验证DRA驱动的安装状态。
 
+> [!NOTE]
+> 以下涉及的健康DeviceClass、设备健康属性及节点故障注解属于Ascend DRA的概念验证（POC）特性。
+
 **操作步骤<a name="section-dra-confirm-status"></a>**
 
 1. 通过如下命令查看K8s集群中DRA驱动的Pod，需要满足Pod的STATUS为Running，READY为1/1。如果集群中有多个计算节点安装了DRA驱动，每一个节点都需要确认。
@@ -893,22 +896,34 @@
     ...
     ```
 
-3. 执行以下命令，验证NPU资源是否上报成功。若能查询到名为“npu.huawei.com”的DeviceClass，且每个计算节点存在对应的ResourceSlice，表示资源上报成功，组件运行正常。
+3. 执行以下命令，确认默认整卡类、两个健康整卡类，以及各计算节点对应的ResourceSlice。
 
     ```shell
-    kubectl get deviceclass npu.huawei.com
-    kubectl get resourceslices
+    kubectl get deviceclass npu.huawei.com npu-chip-healthy.huawei.com npu-all-healthy.huawei.com
+    kubectl get resourceslices --field-selector spec.driver=npu.huawei.com
     ```
 
    回显示例如下，节点上芯片个数请以实际为准。
 
     ```output
-    NAME            AGE
-    npu.huawei.com  2m
+    NAME                          AGE
+    npu.huawei.com                2m
+    npu-chip-healthy.huawei.com   2m
+    npu-all-healthy.huawei.com    2m
 
-    NAME                                  POOLNAME     DEVICECOUNT   AGE
-    npu.huawei.com-node1-1a2b3c           node1        8             2m
+    NAME                                   POOLNAME   DEVICECOUNT   AGE
+    00000-npu.huawei.com-node1-1a2b3       node1      8             2m
     ```
+
+4. 对于部署<term>Ascend 950PR&950DT系列产品</term>的节点，查看该节点的ResourceSlice与节点故障明细。将命令中的`node1`和ResourceSlice名称替换为实际值。
+
+    ```shell
+    kubectl get resourceslice 00000-npu.huawei.com-node1-1a2b3 -o yaml
+    kubectl get node node1 -o 'go-template={{index .metadata.annotations "huawei.com/npu.unhealthy"}}{{"\n"}}'
+    kubectl get node node1 -o 'go-template={{index .metadata.annotations "huawei.com/npu.fault"}}{{"\n"}}'
+    ```
+
+   在ResourceSlice的`spec.devices`中按`name`定位设备，查看`attributes.chipHealth.string`和`attributes.networkHealth.string`。首次上报的两项属性均为`Healthy`，故障检测启动后按结果更新。`huawei.com/npu.unhealthy`列出芯片不健康的设备。`huawei.com/npu.fault`为故障明细数组，可按`device_name`和`fault_type`定位同一张卡的故障组。两类对象异步更新。注解字段说明请参见[节点故障注解](../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_node_fault_annotations)。
 <!-- end id7 -->
 
 ## Agent Core<a name="ZH-CN_TOPIC_0000002524428761"></a>

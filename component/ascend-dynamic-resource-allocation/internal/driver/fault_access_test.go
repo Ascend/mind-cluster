@@ -659,7 +659,7 @@ func TestPublishNodeFaults(t *testing.T) {
 			`[{"device_name":"npu-2","fault_code":"04D3E4C0"}]`)
 		convey.So(ann.value[consts.AnnotationNpuUnhealthy],
 			convey.ShouldEqual, "npu-2,npu-4")
-		convey.So(ann.value[consts.AnnotationNpuFault],
+		convey.So(ann.value["huawei.com/npu.fault"],
 			convey.ShouldEqual, `[{"device_name":"npu-2","fault_code":"04D3E4C0"}]`)
 	})
 

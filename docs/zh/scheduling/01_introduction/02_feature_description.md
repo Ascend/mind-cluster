@@ -56,6 +56,11 @@ DPU资源监测所需组件：DPU Exporter
 
 故障检测能力用于获取集群和训练或推理业务的故障状态，供断点续训、芯片故障恢复、重调度等下游特性根据检测结果进行故障处理。当前，故障检测特性主要提供昇腾硬件故障、训练业务故障和其他故障发送方提供的故障的检测能力。
 
+Ascend DRA支持检测<term>Ascend 950PR&950DT系列产品</term>的NPU硬件故障，通过ResourceSlice上报芯片和网络的健康状态，通过节点注解上报故障明细。申请物理整卡时，`npu-chip-healthy.huawei.com`要求芯片健康，允许网络异常；`npu-all-healthy.huawei.com`要求芯片和网络均健康。
+
+> [!NOTE]
+> 本节所述Ascend DRA的故障检测、故障上报及按健康状态筛选物理整卡当前为概念验证（POC）特性。
+
 **所需组件<a name="section_fault_detection_components"></a>**
 
 不同故障类型所需组件不同，详细说明请参见[故障检测特性指南](../04_usage/04_fault_detection_and_diagnosis/00_feature_description.md)。
@@ -64,6 +69,7 @@ DPU资源监测所需组件：DPU Exporter
 
 1. 安装组件请参见[安装部署](../03_installation_guide/02_installation/00_helm_installation.md)章节进行操作。
 2. 特性使用指导请参见[故障检测特性指南](../04_usage/04_fault_detection_and_diagnosis/00_feature_description.md)章节进行操作。
+3. Ascend DRA的健康属性和故障明细格式请参见[Ascend Dynamic Resource Allocation API参考](../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_resourceslice)。
 <!-- end id4 -->
 
 <!-- npu="950,A3,910b,910,310p" id5 -->

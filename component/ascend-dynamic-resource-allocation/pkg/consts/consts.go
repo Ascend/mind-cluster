@@ -70,7 +70,7 @@ const (
 	// value overwrites a stale list away.
 	AnnotationNpuUnhealthy = "huawei.com/npu.unhealthy"
 	// AnnotationNpuFault carries active fault details grouped by device and fault type.
-	AnnotationNpuFault = "huawei.com/npu.Fault"
+	AnnotationNpuFault = "huawei.com/npu.fault"
 )
 
 // Path and Environment related constants.

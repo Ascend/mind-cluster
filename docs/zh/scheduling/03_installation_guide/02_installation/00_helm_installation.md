@@ -306,6 +306,13 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
        pullPolicy: "IfNotPresent"                                            # Ascend Dynamic Resource Allocation组件镜像拉取策略，请根据实际情况修改
    ```
 
+> [!NOTE]
+> Ascend DRA的故障检测及按健康状态筛选物理整卡当前为概念验证（POC）特性。
+
+启用Ascend Dynamic Resource Allocation后，Helm随组件创建两个DeviceClass。`npu-chip-healthy.huawei.com`用于筛选芯片健康的物理整卡，`npu-all-healthy.huawei.com`用于筛选芯片和网络均健康的物理整卡。安装Ascend DRA后，请参见[组件状态确认](../03_confirming_status.md#ZH-CN_TOPIC_0000002511426342)，检查两个DeviceClass是否已创建以及ResourceSlice是否已上报。
+
+Helm安装使用Ascend DRA镜像内置的故障码表。DRA启动故障检测时，从`/usr/local/faultCode.json`读取一次故障码表。如需挂载自定义故障码表，请参见手动安装中的[通过ConfigMap挂载故障码表](../../05_developer_guide/00_installation_deployment/00_manual_installation/13_ascend_dynamic_resource_allocation.md#section_dra_fault_code_configmap)。自定义故障码表的文件格式和分组示例请参见[使用faultCode.json配置故障级别](../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#zh-cn_topic_0000001951258609_section112139052513)。
+
 ## 参数说明
 
 **表 1** CRD的可配置参数说明
