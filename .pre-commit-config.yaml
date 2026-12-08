@@ -29,9 +29,11 @@ repos:
       - id: ruff-check
         args: ["--config", "pre-commit/pyproject.toml", "--output-format", "github", "--fix"]
         types: [python]
+        exclude: _pb2(_grpc)?\.py$
       - id: ruff-format
         args: ["--config", "pre-commit/pyproject.toml"]
         types: [python]
+        exclude: _pb2(_grpc)?\.py$
 
   # pylint：指定 pre-commit/pyproject.toml
   - repo: https://gitcode.com/gh_mirrors/pyl/pylint
@@ -41,6 +43,7 @@ repos:
         name: pylint (Python code quality check)
         types: [python]
         args: ["--rcfile=pre-commit/pyproject.toml"]
+        exclude: _pb2(_grpc)?\.py$
         verbose: false
 
   # Bandit：指定 pre-commit/pyproject.toml
