@@ -210,10 +210,10 @@ TRAIN_CALL_FAULT_ENTITY_ATTR = {
     "module": "Python",
     "cause_zh": zh_lb.traceback_cause,
     "description_zh": zh_lb.traceback_description,
-    "suggestion_zh": f"{zh_lb.traceback_former_suggestion}\n{zh_lb.traceback_latter_suggestion}",
+    "suggestion_zh": [zh_lb.traceback_former_suggestion, zh_lb.traceback_latter_suggestion],
     "cause_en": en_lb.traceback_cause,
     "description_en": en_lb.traceback_description,
-    "suggestion_en": f"{en_lb.traceback_former_suggestion}\n{en_lb.traceback_latter_suggestion}",
+    "suggestion_en": [en_lb.traceback_former_suggestion, en_lb.traceback_latter_suggestion],
 }
 
 # default max time and min time
