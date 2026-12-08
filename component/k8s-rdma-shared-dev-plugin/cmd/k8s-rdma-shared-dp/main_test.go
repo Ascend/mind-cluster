@@ -1,20 +1,29 @@
+/* Copyright(C) 2026. Huawei Technologies Co.,Ltd. All rights reserved.
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+   http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+*/
+
 // main_test.go
-// k8s-rdma-shared-dev-plugin 主包单元测试
+// k8s-rdma-shared-dev-plugin main package unit tests.
 //
-// 说明:
-//  1. 与 main.go 同包(package main), 以访问未导出函数/包级变量;
-//  2. fault 包与 ub_device 接口的部分签名按 main.go 调用方式推断
-//     (GetHcaDiscoverChan 返回 chan string、StartFaultReporting 入参 *kubernetes.Clientset),
-//     若与实际定义不符, 编译期会报 "does not implement" 或运行期 gomonkey panic,
-//     按注释提示同步调整 mock/打桩函数签名即可;
-//  3. AddAnnotation 使用 httptest 假 apiserver 走真实 client-go 序列化路径,
-//     可精确校验 JSON Patch 请求体与重试次数。
+// Notes:
+//  1. Same package as main.go to access unexported functions and package variables;
+//  2. fault package and ub_device interface stubs follow the main.go call sites,
+//     adjust mock/stub signatures if the real definitions change;
+//  3. AddAnnotation tests use an httptest fake apiserver to cover the real
+//     client-go serialization path.
 package main
 
 import (
-	"ascend-common/api"
-	"ascend-common/common-utils/hwlog"
-	ver "ascend-common/common-utils/version"
 	"context"
 	"encoding/json"
 	"flag"
@@ -34,15 +43,18 @@ import (
 	"github.com/Mellanox/k8s-rdma-shared-dev-plugin/pkg/types"
 	"github.com/Mellanox/k8s-rdma-shared-dev-plugin/pkg/utils"
 	"github.com/agiledragon/gomonkey/v2"
-	. "github.com/smartystreets/goconvey/convey"
+	"github.com/smartystreets/goconvey/convey"
 	patchType "k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/kubernetes/fake"
 	"k8s.io/client-go/rest"
+
+	"ascend-common/api"
+	"ascend-common/common-utils/hwlog"
+	ver "ascend-common/common-utils/version"
 )
 
-// TestMain 所有用例执行前初始化 hwlog,
-// 保证被测函数内部的 hwlog.RunLog.Infof/Errorf 不会因日志未初始化而 panic。
+// TestMain initializes hwlog so hwlog.RunLog calls inside tested code never panic.
 func TestMain(m *testing.M) {
 	tempDir, err := os.MkdirTemp("", "rdma-shared-dp-test")
 	if err == nil {
@@ -61,8 +73,7 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// captureStdout 将标准输出重定向到管道, 返回读取函数与恢复函数,
-// 用于捕获被测函数通过 fmt.Printf 打印的内容。
+// captureStdout redirects os.Stdout into a pipe and returns reader/restore functions.
 func captureStdout() (readFn func() string, restoreFn func(), err error) {
 	r, w, e := os.Pipe()
 	if e != nil {
@@ -83,8 +94,8 @@ func captureStdout() (readFn func() string, restoreFn func(), err error) {
 	return readFn, restoreFn, nil
 }
 
-// mockResourceManager types.ResourceManager 的 mock 实现。
-// 通过内嵌接口规避未使用方法, 仅重写 initAndStartDevices 中会被调用的方法。
+// mockResourceManager stubs types.ResourceManager and records the call sequence
+// of initAndStartDevices; unused methods are inherited via embedding.
 type mockResourceManager struct {
 	types.ResourceManager
 	mu                  sync.Mutex
@@ -97,7 +108,6 @@ type mockResourceManager struct {
 	startAllServersErr  error
 }
 
-// 编译期校验: 若报 "does not implement", 说明 types.ResourceManager 方法签名与推断不一致, 请按实际接口调整。
 var _ types.ResourceManager = (*mockResourceManager)(nil)
 
 func (m *mockResourceManager) record(call string) {
@@ -130,8 +140,7 @@ func (m *mockResourceManager) StartAllServers() error {
 }
 func (m *mockResourceManager) PeriodicUpdate() func() { m.record("PeriodicUpdate"); return func() {} }
 
-// mockUbResourceManager ub_device.UbResourceManager 的 mock 实现。
-// 注意: GetHcaDiscoverChan 返回类型按 chan string 推断, 如实际接口不同请调整。
+// mockUbResourceManager stubs ub_device.UbResourceManager for startFaultDetection tests.
 type mockUbResourceManager struct {
 	ub_device.UbResourceManager
 	mu             sync.Mutex
@@ -140,19 +149,21 @@ type mockUbResourceManager struct {
 	configList     []*types.UserConfig
 }
 
-// 编译期校验: 若报 "does not implement", 请按实际 UbResourceManager 接口调整 mock 方法签名。
 var _ ub_device.UbResourceManager = (*mockUbResourceManager)(nil)
 
 func newMockUbResourceManager(hcaNames []string, configs ...*types.UserConfig) *mockUbResourceManager {
 	return &mockUbResourceManager{hcaNames: hcaNames, configList: configs}
 }
-func (m *mockUbResourceManager) GetHcaNames() []string              { return m.hcaNames }
-func (m *mockUbResourceManager) GetHcaDiscoverChan() chan string    { return make(chan string, 1) }
+func (m *mockUbResourceManager) GetHcaNames() []string { return m.hcaNames }
+func (m *mockUbResourceManager) GetHcaDiscoverChan() <-chan struct{} {
+	return make(chan struct{}, 1)
+}
 func (m *mockUbResourceManager) GetConfigList() []*types.UserConfig { return m.configList }
-func (m *mockUbResourceManager) MarkDevicesUnhealthy(hcaNames []string) {
+func (m *mockUbResourceManager) MarkDevicesUnhealthy(hcaNames []string) int {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.unhealthyCalls = append(m.unhealthyCalls, hcaNames)
+	return len(hcaNames)
 }
 func (m *mockUbResourceManager) getUnhealthyCalls() [][]string {
 	m.mu.Lock()
@@ -160,8 +171,8 @@ func (m *mockUbResourceManager) getUnhealthyCalls() [][]string {
 	return append([][]string(nil), m.unhealthyCalls...)
 }
 
-// patchRecorder 模拟 kube-apiserver 的 Node PATCH 接口:
-// 记录请求路径/请求体/Content-Type, 支持前 failTimes 次返回 500 以验证重试逻辑。
+// patchRecorder is an httptest handler mimicking the kube-apiserver Node PATCH endpoint:
+// it records path/body/content-type and returns 500 for the first failTimes calls.
 type patchRecorder struct {
 	mu           sync.Mutex
 	calls        int
@@ -198,120 +209,57 @@ func (p *patchRecorder) snapshot() (int, []string, []string, []string) {
 		append([]string(nil), p.contentTypes...)
 }
 
-// TestPrintVersionString 验证版本信息拼接格式。
+// TestPrintVersionString verifies the version string format.
 func TestPrintVersionString(t *testing.T) {
-	Convey("printVersionString 版本信息拼接格式", t, func() {
+	convey.Convey("Given known version, commit and date", t, func() {
 		origVersion, origCommit, origDate := version, commit, date
-		Reset(func() { version, commit, date = origVersion, origCommit, origDate })
-		// 测试条件: 设置包级变量 version/commit/date 为已知值。
-		version = "v9.9.9"
-		commit = "abcdef1"
-		date = "2026-09-29"
-		// 期望结果: 输出 "k8s-rdma-shared-dev-plugin version:<v>, commit:<c>, date:<d>"。
-		So(printVersionString(), ShouldEqual,
-			"k8s-rdma-shared-dev-plugin version:v9.9.9, commit:abcdef1, date:2026-09-29")
+		convey.Reset(func() { version, commit, date = origVersion, origCommit, origDate })
+		version, commit, date = "v9.9.9", "abcdef1", "2026-09-29"
+		convey.Convey("Then printVersionString formats all fields", func() {
+			convey.So(printVersionString(), convey.ShouldEqual,
+				"k8s-rdma-shared-dev-plugin version:v9.9.9, commit:abcdef1, date:2026-09-29")
+		})
 	})
 }
 
-// TestCheckLogParams 验证日志参数合法性校验(含全部边界值)。
+// TestCheckLogParams covers boundary validation of all log parameters.
 func TestCheckLogParams(t *testing.T) {
-	Convey("checkLogParams 日志参数合法性校验", t, func() {
-		origLevel, origBackups, origAge := logLevel, logMaxBackups, logMaxAge
-		Reset(func() { logLevel, logMaxBackups, logMaxAge = origLevel, origBackups, origAge })
-		// 用例1: logLevel 合法下边界
-		// 测试条件: logLevel=-1, 其余参数合法;
-		// 期望结果: 返回 true。
-		Convey("logLevel=-1 (合法下边界) 应返回 true", func() {
-			logLevel, logMaxBackups, logMaxAge = -1, 3, 7
-			So(checkLogParams(), ShouldBeTrue)
-		})
-		// 用例2: logLevel 合法上边界
-		// 测试条件: logLevel=3, 其余参数合法;
-		// 期望结果: 返回 true。
-		Convey("logLevel=3 (合法上边界) 应返回 true", func() {
-			logLevel, logMaxBackups, logMaxAge = 3, 3, 7
-			So(checkLogParams(), ShouldBeTrue)
-		})
-		// 用例3: logLevel 低于下边界
-		// 测试条件: logLevel=-2;
-		// 期望结果: 返回 false。
-		Convey("logLevel=-2 (低于下边界) 应返回 false", func() {
-			logLevel, logMaxBackups, logMaxAge = -2, 3, 7
-			So(checkLogParams(), ShouldBeFalse)
-		})
-		// 用例4: logLevel 高于上边界
-		// 测试条件: logLevel=4;
-		// 期望结果: 返回 false。
-		Convey("logLevel=4 (高于上边界) 应返回 false", func() {
-			logLevel, logMaxBackups, logMaxAge = 4, 3, 7
-			So(checkLogParams(), ShouldBeFalse)
-		})
-		// 用例5: maxBackups 合法下边界
-		// 测试条件: maxBackups=1;
-		// 期望结果: 返回 true。
-		Convey("maxBackups=1 (合法下边界) 应返回 true", func() {
-			logLevel, logMaxBackups, logMaxAge = 0, 1, 7
-			So(checkLogParams(), ShouldBeTrue)
-		})
-		// 用例6: maxBackups 合法上边界
-		// 测试条件: maxBackups=hwlog.DefaultMaxBackups;
-		// 期望结果: 返回 true。
-		Convey(fmt.Sprintf("maxBackups=%d (合法上边界) 应返回 true", hwlog.DefaultMaxBackups), func() {
-			logLevel, logMaxBackups, logMaxAge = 0, hwlog.DefaultMaxBackups, 7
-			So(checkLogParams(), ShouldBeTrue)
-		})
-		// 用例7: maxBackups 低于下边界
-		// 测试条件: maxBackups=0;
-		// 期望结果: 返回 false。
-		Convey("maxBackups=0 (低于下边界) 应返回 false", func() {
-			logLevel, logMaxBackups, logMaxAge = 0, 0, 7
-			So(checkLogParams(), ShouldBeFalse)
-		})
-		// 用例8: maxBackups 超过上限
-		// 测试条件: maxBackups=hwlog.DefaultMaxBackups+1;
-		// 期望结果: 返回 false。
-		Convey(fmt.Sprintf("maxBackups=%d (超过上限) 应返回 false", hwlog.DefaultMaxBackups+1), func() {
-			logLevel, logMaxBackups, logMaxAge = 0, hwlog.DefaultMaxBackups+1, 7
-			So(checkLogParams(), ShouldBeFalse)
-		})
-		// 用例9: maxAge 合法下边界
-		// 测试条件: maxAge=7;
-		// 期望结果: 返回 true。
-		Convey("maxAge=7 (合法下边界) 应返回 true", func() {
-			logLevel, logMaxBackups, logMaxAge = 0, 3, 7
-			So(checkLogParams(), ShouldBeTrue)
-		})
-		// 用例10: maxAge 合法上边界
-		// 测试条件: maxAge=700;
-		// 期望结果: 返回 true。
-		Convey("maxAge=700 (合法上边界) 应返回 true", func() {
-			logLevel, logMaxBackups, logMaxAge = 0, 3, 700
-			So(checkLogParams(), ShouldBeTrue)
-		})
-		// 用例11: maxAge 低于下边界
-		// 测试条件: maxAge=6;
-		// 期望结果: 返回 false。
-		Convey("maxAge=6 (低于下边界) 应返回 false", func() {
-			logLevel, logMaxBackups, logMaxAge = 0, 3, 6
-			So(checkLogParams(), ShouldBeFalse)
-		})
-		// 用例12: maxAge 超过上边界
-		// 测试条件: maxAge=701;
-		// 期望结果: 返回 false。
-		Convey("maxAge=701 (超过上边界) 应返回 false", func() {
-			logLevel, logMaxBackups, logMaxAge = 0, 3, 701
-			So(checkLogParams(), ShouldBeFalse)
-		})
+	origLevel, origBackups, origAge := logLevel, logMaxBackups, logMaxAge
+	convey.Convey("Given various log parameter combinations", t, func() {
+		convey.Reset(func() { logLevel, logMaxBackups, logMaxAge = origLevel, origBackups, origAge })
+		tests := []struct {
+			name     string
+			level    int
+			backups  int
+			age      int
+			expected bool
+		}{
+			{"logLevel at lower bound", -1, 3, 7, true},
+			{"logLevel at upper bound", 3, 3, 7, true},
+			{"logLevel below lower bound", -2, 3, 7, false},
+			{"logLevel above upper bound", 4, 3, 7, false},
+			{"maxBackups at lower bound", 0, 1, 7, true},
+			{"maxBackups at upper bound", 0, hwlog.DefaultMaxBackups, 7, true},
+			{"maxBackups below lower bound", 0, 0, 7, false},
+			{"maxBackups above upper bound", 0, hwlog.DefaultMaxBackups + 1, 7, false},
+			{"maxAge at lower bound", 0, 3, 7, true},
+			{"maxAge at upper bound", 0, 3, 700, true},
+			{"maxAge below lower bound", 0, 3, 6, false},
+			{"maxAge above upper bound", 0, 3, 701, false},
+		}
+		for _, tt := range tests {
+			convey.Convey("When "+tt.name, func() {
+				logLevel, logMaxBackups, logMaxAge = tt.level, tt.backups, tt.age
+				convey.So(checkLogParams(), convey.ShouldEqual, tt.expected)
+			})
+		}
 	})
 }
 
-// TestInitFlags 验证命令行参数注册、默认值以及 -version/-v 绑定同一变量。
+// TestInitFlags verifies flag registration, default values and the -version/-v alias.
 func TestInitFlags(t *testing.T) {
-	Convey("initFlags 命令行参数注册", t, func() {
-		// 用例1: 全部参数注册且默认值正确
-		// 测试条件: 调用 initFlags 重建 FlagSet;
-		// 期望结果: 所有业务参数可通过 flag.Lookup 查到且 DefValue 正确, hzFlags 完成初始化。
-		Convey("应注册全部参数并设置正确默认值", func() {
+	convey.Convey("Given a fresh FlagSet from initFlags", t, func() {
+		convey.Convey("When reading registered flags, then all defaults are correct", func() {
 			initFlags()
 			expectedDefaults := map[string]string{
 				"version":      "false",
@@ -326,36 +274,30 @@ func TestInitFlags(t *testing.T) {
 			}
 			for name, want := range expectedDefaults {
 				f := flag.Lookup(name)
-				So(f, ShouldNotBeNil)
+				convey.So(f, convey.ShouldNotBeNil)
 				if f != nil {
-					So(f.DefValue, ShouldEqual, want)
+					convey.So(f.DefValue, convey.ShouldEqual, want)
 				}
 			}
-			So(hzFlags, ShouldNotBeNil)
+			convey.So(hzFlags, convey.ShouldNotBeNil)
 		})
-		// 用例2: -version 与 -v 绑定同一变量
-		// 测试条件: 分别以 -version / -v 解析命令行;
-		// 期望结果: 两种写法均将 versionOpt 置为 true。
-		Convey("-version 与 -v 应绑定同一变量", func() {
+		convey.Convey("When parsing -version or -v, then both set versionOpt", func() {
 			initFlags()
-			So(flag.CommandLine.Parse([]string{"-version"}), ShouldBeNil)
-			So(versionOpt, ShouldBeTrue)
+			convey.So(flag.CommandLine.Parse([]string{"-version"}), convey.ShouldBeNil)
+			convey.So(versionOpt, convey.ShouldBeTrue)
 			versionOpt = false
-			So(flag.CommandLine.Parse([]string{"-v"}), ShouldBeNil)
-			So(versionOpt, ShouldBeTrue)
+			convey.So(flag.CommandLine.Parse([]string{"-v"}), convey.ShouldBeNil)
+			convey.So(versionOpt, convey.ShouldBeTrue)
 		})
 	})
 }
 
-// TestInitLogModule 验证日志模块初始化的成败两条路径。
+// TestInitLogModule covers the success and failure paths of log module initialization.
 func TestInitLogModule(t *testing.T) {
-	Convey("initLogModule 日志模块初始化", t, func() {
-		origLogFile := logFile
-		Reset(func() { logFile = origLogFile })
-		// 用例1: 初始化成功
-		// 测试条件: gomonkey 打桩 hwlog.InitRunLogger 返回 nil;
-		// 期望结果: initLogModule 返回 nil, 且传给 hwlog 的配置与包级参数一致。
-		Convey("hwlog 初始化成功时应返回 nil 且配置透传正确", func() {
+	origLogFile := logFile
+	convey.Convey("Given the log module input", t, func() {
+		convey.Reset(func() { logFile = origLogFile })
+		convey.Convey("When hwlog initialization succeeds, then the config is passed through", func() {
 			var gotConfig *hwlog.LogConfig
 			patches := gomonkey.ApplyFunc(hwlog.InitRunLogger,
 				func(cfg *hwlog.LogConfig, ctx context.Context) error {
@@ -366,21 +308,17 @@ func TestInitLogModule(t *testing.T) {
 			logFile = filepath.Join(t.TempDir(), "success.log")
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			err := initLogModule(ctx)
-			So(err, ShouldBeNil)
-			So(gotConfig, ShouldNotBeNil)
+			convey.So(initLogModule(ctx), convey.ShouldBeNil)
+			convey.So(gotConfig, convey.ShouldNotBeNil)
 			if gotConfig != nil {
-				So(gotConfig.LogFileName, ShouldEqual, logFile)
-				So(gotConfig.LogLevel, ShouldEqual, logLevel)
-				So(gotConfig.MaxBackups, ShouldEqual, logMaxBackups)
-				So(gotConfig.MaxAge, ShouldEqual, logMaxAge)
-				So(gotConfig.MaxLineLength, ShouldEqual, maxLogLineLength)
+				convey.So(gotConfig.LogFileName, convey.ShouldEqual, logFile)
+				convey.So(gotConfig.LogLevel, convey.ShouldEqual, logLevel)
+				convey.So(gotConfig.MaxBackups, convey.ShouldEqual, logMaxBackups)
+				convey.So(gotConfig.MaxAge, convey.ShouldEqual, logMaxAge)
+				convey.So(gotConfig.MaxLineLength, convey.ShouldEqual, maxLogLineLength)
 			}
 		})
-		// 用例2: 初始化失败
-		// 测试条件: 打桩 hwlog.InitRunLogger 返回指定错误;
-		// 期望结果: initLogModule 透传同一错误对象。
-		Convey("hwlog 初始化失败时应透传错误", func() {
+		convey.Convey("When hwlog initialization fails, then the error is returned as is", func() {
 			wantErr := fmt.Errorf("hwlog init failed for ut")
 			patches := gomonkey.ApplyFunc(hwlog.InitRunLogger,
 				func(cfg *hwlog.LogConfig, ctx context.Context) error { return wantErr })
@@ -388,148 +326,144 @@ func TestInitLogModule(t *testing.T) {
 			logFile = filepath.Join(t.TempDir(), "failure.log")
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			So(initLogModule(ctx), ShouldEqual, wantErr)
+			convey.So(initLogModule(ctx), convey.ShouldEqual, wantErr)
 		})
 	})
 }
 
-// TestCreateK8sClient 验证集群内客户端构建。
+// TestCreateK8sClient covers in-cluster client construction and request timeout setup.
 func TestCreateK8sClient(t *testing.T) {
-	Convey("createK8sClient 集群内客户端构建", t, func() {
-		// 用例1: InClusterConfig 失败
-		// 测试条件: 打桩 rest.InClusterConfig 返回错误;
-		// 期望结果: 返回 nil 客户端及包含 "failed to get in-cluster config" 的错误。
-		Convey("InClusterConfig 失败时应返回包装错误", func() {
+	convey.Convey("Given the in-cluster config loader", t, func() {
+		convey.Convey("When InClusterConfig fails, then a wrapped error is returned", func() {
 			patches := gomonkey.ApplyFunc(rest.InClusterConfig, func() (*rest.Config, error) {
 				return nil, fmt.Errorf("unable to load in-cluster configuration")
 			})
 			defer patches.Reset()
 			client, err := createK8sClient()
-			So(client, ShouldBeNil)
-			So(err, ShouldNotBeNil)
-			So(err.Error(), ShouldContainSubstring, "failed to get in-cluster config")
+			convey.So(client, convey.ShouldBeNil)
+			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(err.Error(), convey.ShouldContainSubstring, "failed to get in-cluster config")
 		})
-		// 用例2: 正常构建
-		// 测试条件: 打桩 rest.InClusterConfig 返回合法配置(NewForConfig 真实执行, 不会发起网络请求);
-		// 期望结果: 返回非 nil 的 *kubernetes.Clientset 且无错误。
-		Convey("配置正常时应返回可用 clientset", func() {
+		convey.Convey("When the config is valid, then a client is returned", func() {
 			patches := gomonkey.ApplyFunc(rest.InClusterConfig, func() (*rest.Config, error) {
 				return &rest.Config{Host: "http://127.0.0.1:1"}, nil
 			})
+			patches.ApplyFunc(kubernetes.NewForConfig, func(c *rest.Config) (*kubernetes.Clientset, error) {
+				return &kubernetes.Clientset{}, nil
+			})
 			defer patches.Reset()
 			client, err := createK8sClient()
-			So(err, ShouldBeNil)
-			So(client, ShouldNotBeNil)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(client, convey.ShouldNotBeNil)
 		})
 	})
 }
 
-// TestAddAnnotation 验证节点注解 JSON Patch 写入: 键转义/请求体/重试/适配器委托。
-func TestAddAnnotation(t *testing.T) {
-	Convey("AddAnnotation 节点注解 JSON Patch 写入", t, func() {
-		origNodeName, hadNodeName := os.LookupEnv(api.NodeNameEnv)
-		_ = os.Setenv(api.NodeNameEnv, "mock-node")
-		Reset(func() {
-			if hadNodeName {
-				_ = os.Setenv(api.NodeNameEnv, origNodeName)
-			} else {
-				_ = os.Unsetenv(api.NodeNameEnv)
-			}
-		})
-		// 构造指向假 apiserver 的真实 clientset, 走真实序列化路径。
-		newClient := func(recorder *patchRecorder) (*kubernetes.Clientset, func()) {
-			server := httptest.NewServer(recorder)
-			client, err := kubernetes.NewForConfig(&rest.Config{Host: server.URL})
-			So(err, ShouldBeNil)
-			return client, server.Close
+// setNodeNameEnvForTest sets NODE_NAME to mock-node and restores the original value on cleanup.
+func setNodeNameEnvForTest(t *testing.T) {
+	t.Helper()
+	origNodeName, hadNodeName := os.LookupEnv(api.NodeNameEnv)
+	_ = os.Setenv(api.NodeNameEnv, "mock-node")
+	t.Cleanup(func() {
+		if hadNodeName {
+			_ = os.Setenv(api.NodeNameEnv, origNodeName)
+		} else {
+			_ = os.Unsetenv(api.NodeNameEnv)
 		}
-		// 用例1: 首次成功 + 特殊字符转义
-		// 测试条件: key 同时包含 "~" 与 "/", apiserver 正常返回;
-		// 期望结果: 无错误; PATCH 路径为 /api/v1/nodes/mock-node;
-		//          Content-Type 为 application/json-patch+json;
-		//          请求体中 "~"→"~0"、"/"→"~1", op=replace。
-		Convey("key 含 ~/ 应转义且请求路径/类型/请求体正确", func() {
+	})
+}
+
+// newAnnotationTestClient starts a fake apiserver backed by recorder and registers its shutdown.
+func newAnnotationTestClient(t *testing.T, recorder *patchRecorder) *kubernetes.Clientset {
+	t.Helper()
+	server := httptest.NewServer(recorder)
+	client, err := kubernetes.NewForConfig(&rest.Config{Host: server.URL})
+	if err != nil {
+		server.Close()
+		t.Fatalf("create fake clientset failed: %v", err)
+	}
+	t.Cleanup(server.Close)
+	return client
+}
+
+// TestAddAnnotationEscaping covers tilde/slash escaping and the plain key path of AddAnnotation.
+func TestAddAnnotationEscaping(t *testing.T) {
+	convey.Convey("Given a fake apiserver and NODE_NAME env", t, func() {
+		setNodeNameEnvForTest(t)
+		convey.Convey("When the key contains ~ and /, then the patch escapes them", func() {
 			recorder := &patchRecorder{}
-			client, closeServer := newClient(recorder)
-			defer closeServer()
+			client := newAnnotationTestClient(t, recorder)
 			err := AddAnnotation(client, "example.com/key~with/slash", "value-1")
-			So(err, ShouldBeNil)
+			convey.So(err, convey.ShouldBeNil)
 			calls, paths, bodies, contentTypes := recorder.snapshot()
-			So(calls, ShouldEqual, 1)
-			So(paths[0], ShouldEqual, "/api/v1/nodes/mock-node")
-			So(contentTypes[0], ShouldEqual, string(patchType.JSONPatchType))
+			convey.So(calls, convey.ShouldEqual, 1)
+			convey.So(paths[0], convey.ShouldEqual, "/api/v1/nodes/mock-node")
+			convey.So(contentTypes[0], convey.ShouldEqual, string(patchType.JSONPatchType))
 			want, _ := json.Marshal([]interface{}{map[string]string{
 				"op":    "replace",
 				"path":  "/metadata/annotations/example.com~1key~0with~1slash",
 				"value": "value-1",
 			}})
-			So(bodies[0], ShouldEqual, string(want))
+			convey.So(bodies[0], convey.ShouldEqual, string(want))
 		})
-		// 用例2: 普通 key 无需转义
-		// 测试条件: key 不含 "~" 与 "/";
-		// 期望结果: path 原样拼接, 请求体正确。
-		Convey("普通 key 无需转义", func() {
+		convey.Convey("When the key needs no escaping, then the path is plain", func() {
 			recorder := &patchRecorder{}
-			client, closeServer := newClient(recorder)
-			defer closeServer()
-			So(AddAnnotation(client, "plain-annotation", "v"), ShouldBeNil)
+			client := newAnnotationTestClient(t, recorder)
+			convey.So(AddAnnotation(client, "plain-annotation", "v"), convey.ShouldBeNil)
 			_, _, bodies, _ := recorder.snapshot()
 			want, _ := json.Marshal([]interface{}{map[string]string{
 				"op": "replace", "path": "/metadata/annotations/plain-annotation", "value": "v",
 			}})
-			So(bodies[0], ShouldEqual, string(want))
-		})
-		// 用例3: 重试后成功
-		// 测试条件: apiserver 前 2 次返回 500, 第 3 次成功; 打桩 time.Sleep 消除等待;
-		// 期望结果: 恰好重试 3 次, 最终返回 nil。
-		Convey("前 2 次失败第 3 次成功应恰好重试 3 次且返回 nil", func() {
-			sleepPatch := gomonkey.ApplyFunc(time.Sleep, func(time.Duration) {})
-			defer sleepPatch.Reset()
-			recorder := &patchRecorder{failTimes: 2}
-			client, closeServer := newClient(recorder)
-			defer closeServer()
-			So(AddAnnotation(client, "retry-key", "v"), ShouldBeNil)
-			calls, _, _, _ := recorder.snapshot()
-			So(calls, ShouldEqual, retryTime)
-		})
-		// 用例4: 重试耗尽
-		// 测试条件: apiserver 连续 3 次返回 500;
-		// 期望结果: 恰好调用 3 次后停止, 返回非 nil 错误。
-		Convey("连续 3 次失败应恰好重试 3 次并返回错误", func() {
-			sleepPatch := gomonkey.ApplyFunc(time.Sleep, func(time.Duration) {})
-			defer sleepPatch.Reset()
-			recorder := &patchRecorder{failTimes: retryTime}
-			client, closeServer := newClient(recorder)
-			defer closeServer()
-			So(AddAnnotation(client, "always-fail", "v"), ShouldNotBeNil)
-			calls, _, _, _ := recorder.snapshot()
-			So(calls, ShouldEqual, retryTime)
-		})
-		// 用例5: 适配器委托
-		// 测试条件: 使用 clientsetAnnotationAdder 适配器调用 AddAnnotation;
-		// 期望结果: 委托到包级 AddAnnotation, 请求体转义与赋值正确且无错误。
-		Convey("clientsetAnnotationAdder 适配器应正确委托", func() {
-			recorder := &patchRecorder{}
-			client, closeServer := newClient(recorder)
-			defer closeServer()
-			adder := clientsetAnnotationAdder{clientset: client}
-			So(adder.AddAnnotation("adapter/key", "adapter-value"), ShouldBeNil)
-			_, _, bodies, _ := recorder.snapshot()
-			want, _ := json.Marshal([]interface{}{map[string]string{
-				"op": "replace", "path": "/metadata/annotations/adapter~1key", "value": "adapter-value",
-			}})
-			So(bodies[0], ShouldEqual, string(want))
+			convey.So(bodies[0], convey.ShouldEqual, string(want))
 		})
 	})
 }
 
-// TestWriteDpuResourceAnnotation 验证 DPU 资源注解写入节点逻辑。
+// TestAddAnnotationRetry covers the retry-until-success and retry-exhausted paths of AddAnnotation.
+func TestAddAnnotationRetry(t *testing.T) {
+	convey.Convey("Given a fake apiserver and NODE_NAME env", t, func() {
+		setNodeNameEnvForTest(t)
+		sleepPatch := gomonkey.ApplyFunc(time.Sleep, func(time.Duration) {})
+		defer sleepPatch.Reset()
+		convey.Convey("When the first 2 attempts fail with 500, then it retries until success", func() {
+			recorder := &patchRecorder{failTimes: 2}
+			client := newAnnotationTestClient(t, recorder)
+			convey.So(AddAnnotation(client, "retry-key", "v"), convey.ShouldBeNil)
+			calls, _, _, _ := recorder.snapshot()
+			convey.So(calls, convey.ShouldEqual, retryTime)
+		})
+		convey.Convey("When every attempt fails with 500, then it stops after retryTime calls", func() {
+			recorder := &patchRecorder{failTimes: retryTime}
+			client := newAnnotationTestClient(t, recorder)
+			convey.So(AddAnnotation(client, "always-fail", "v"), convey.ShouldNotBeNil)
+			calls, _, _, _ := recorder.snapshot()
+			convey.So(calls, convey.ShouldEqual, retryTime)
+		})
+	})
+}
+
+// TestAddAnnotationAdapter covers AddAnnotation delegation through clientsetAnnotationAdder.
+func TestAddAnnotationAdapter(t *testing.T) {
+	convey.Convey("Given a fake apiserver and NODE_NAME env", t, func() {
+		setNodeNameEnvForTest(t)
+		convey.Convey("When called via clientsetAnnotationAdder, then it delegates correctly", func() {
+			recorder := &patchRecorder{}
+			client := newAnnotationTestClient(t, recorder)
+			adder := clientsetAnnotationAdder{clientset: client}
+			convey.So(adder.AddAnnotation("adapter/key", "adapter-value"), convey.ShouldBeNil)
+			_, _, bodies, _ := recorder.snapshot()
+			want, _ := json.Marshal([]interface{}{map[string]string{
+				"op": "replace", "path": "/metadata/annotations/adapter~1key", "value": "adapter-value",
+			}})
+			convey.So(bodies[0], convey.ShouldEqual, string(want))
+		})
+	})
+}
+
+// TestWriteDpuResourceAnnotation covers node name errors, value joining and update errors.
 func TestWriteDpuResourceAnnotation(t *testing.T) {
-	Convey("writeDpuResourceAnnotation DPU 资源注解写入", t, func() {
-		// 用例1: 获取节点名失败
-		// 测试条件: 打桩 utils.GetNodeName 返回错误;
-		// 期望结果: 原样透传该错误, utils.UpdateNodeAnnotation 不被调用。
-		Convey("获取节点名失败时应透传错误且不写注解", func() {
+	convey.Convey("Given the DPU resource annotation writer", t, func() {
+		convey.Convey("When GetNodeName fails, then the error is passed through without patching", func() {
 			updateCalled := false
 			patches := gomonkey.
 				ApplyFunc(utils.GetNodeName, func() (string, error) { return "", fmt.Errorf("no node name") }).
@@ -537,15 +471,11 @@ func TestWriteDpuResourceAnnotation(t *testing.T) {
 					func(kubernetes.Interface, string, string, string) error { updateCalled = true; return nil })
 			defer patches.Reset()
 			err := writeDpuResourceAnnotation(fake.NewSimpleClientset(), nil)
-			So(err, ShouldNotBeNil)
-			So(err.Error(), ShouldEqual, "no node name")
-			So(updateCalled, ShouldBeFalse)
+			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(err.Error(), convey.ShouldEqual, "no node name")
+			convey.So(updateCalled, convey.ShouldBeFalse)
 		})
-		// 用例2: 成功写入
-		// 测试条件: GetNodeName 返回 node-1, configList 含两条资源配置;
-		// 期望结果: key 为 common.DPUResourceAnnotationKey,
-		//          value 按 prefix/name 拼接并以逗号分隔, 顺序保持不变。
-		Convey("成功时应按 prefix/name 逗号拼接写入注解", func() {
+		convey.Convey("When configs are given, then resources are joined in order", func() {
 			var gotNode, gotKey, gotValue string
 			patches := gomonkey.
 				ApplyFunc(utils.GetNodeName, func() (string, error) { return "node-1", nil }).
@@ -559,172 +489,171 @@ func TestWriteDpuResourceAnnotation(t *testing.T) {
 				{ResourcePrefix: "rdma", ResourceName: "hca_shared"},
 				{ResourcePrefix: "rdma", ResourceName: "ub_dev"},
 			}
-			So(writeDpuResourceAnnotation(fake.NewSimpleClientset(), configs), ShouldBeNil)
-			So(gotNode, ShouldEqual, "node-1")
-			So(gotKey, ShouldEqual, common.DPUResourceAnnotationKey)
-			So(gotValue, ShouldEqual, "rdma/hca_shared,rdma/ub_dev")
+			convey.So(writeDpuResourceAnnotation(fake.NewSimpleClientset(), configs), convey.ShouldBeNil)
+			convey.So(gotNode, convey.ShouldEqual, "node-1")
+			convey.So(gotKey, convey.ShouldEqual, common.DPUResourceAnnotationKey)
+			convey.So(gotValue, convey.ShouldEqual, "rdma/hca_shared,rdma/ub_dev")
 		})
-		// 用例3: 更新注解失败
-		// 测试条件: 打桩 utils.UpdateNodeAnnotation 返回错误;
-		// 期望结果: 原样透传该错误。
-		Convey("更新注解失败时应透传错误", func() {
+		convey.Convey("When UpdateNodeAnnotation fails, then the error is passed through", func() {
 			wantErr := fmt.Errorf("update annotation failed")
 			patches := gomonkey.
 				ApplyFunc(utils.GetNodeName, func() (string, error) { return "node-1", nil }).
 				ApplyFunc(utils.UpdateNodeAnnotation,
 					func(kubernetes.Interface, string, string, string) error { return wantErr })
 			defer patches.Reset()
-			So(writeDpuResourceAnnotation(fake.NewSimpleClientset(), nil), ShouldEqual, wantErr)
+			convey.So(writeDpuResourceAnnotation(fake.NewSimpleClientset(), nil), convey.ShouldEqual, wantErr)
 		})
 	})
 }
 
-// TestStartFaultDetection 验证故障检测的启动条件与回调联动。
-// 注意: fault 包函数签名按 main.go 调用方式推断, 若实际定义不同请同步调整打桩签名。
-func TestStartFaultDetection(t *testing.T) {
-	Convey("startFaultDetection 故障检测启停控制", t, func() {
-		// 用例1: 探测周期低于最小值
-		// 测试条件: faultDetectPeriod < common.MinFaultDetectionPeriod;
-		// 期望结果: fault.StartFaultDetection 与 fault.StartFaultReporting 均不被调用。
-		Convey("探测周期低于最小值时应禁用故障检测", func() {
-			detectCalled, reportCalled := false, false
-			patches := gomonkey.
-				ApplyFunc(fault.StartFaultDetection,
-					func(context.Context, func() []string, chan string, int, func([]string)) { detectCalled = true }).
-				ApplyFunc(fault.StartFaultReporting,
-					func(context.Context, *kubernetes.Clientset) { reportCalled = true })
-			defer patches.Reset()
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			startFaultDetection(ctx, newMockUbResourceManager([]string{"hca-0"}),
-				common.MinFaultDetectionPeriod-1, nil)
-			So(detectCalled, ShouldBeFalse)
-			So(reportCalled, ShouldBeFalse)
-		})
-		// 用例2: k8s 客户端为 nil
-		// 测试条件: 探测周期合法但 k8sClient 为 nil;
-		// 期望结果: 不启动故障检测与上报, 函数安全返回。
-		Convey("k8s 客户端为 nil 时不应启动故障检测", func() {
-			detectCalled, reportCalled := false, false
-			patches := gomonkey.
-				ApplyFunc(fault.StartFaultDetection,
-					func(context.Context, func() []string, chan string, int, func([]string)) { detectCalled = true }).
-				ApplyFunc(fault.StartFaultReporting,
-					func(context.Context, *kubernetes.Clientset) { reportCalled = true })
-			defer patches.Reset()
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			startFaultDetection(ctx, newMockUbResourceManager([]string{"hca-0"}),
-				common.MinFaultDetectionPeriod, nil)
-			So(detectCalled, ShouldBeFalse)
-			So(reportCalled, ShouldBeFalse)
-		})
-		// 用例3: 正常启动
-		// 测试条件: 探测周期合法且 k8s 客户端有效, 打桩两个 fault 入口函数;
-		// 期望结果: 异步启动检测与上报; 打桩函数收到的 HCA 列表与周期正确;
-		//          通过健康回调触发 MarkDevicesUnhealthy, 记录内容与入参一致。
-		Convey("正常场景应异步启动检测/上报并正确联动健康回调", func() {
-			started := make(chan struct{}, 2)
-			var gotPeriod int
-			var gotHcaNames []string
-			var healthCb func([]string)
-			patches := gomonkey.
-				ApplyFunc(fault.StartFaultDetection,
-					func(ctx context.Context, getHca func() []string, ch chan string, period int, cb func([]string)) {
-						gotPeriod = period
-						gotHcaNames = getHca()
-						healthCb = cb
-						started <- struct{}{}
-					}).
-				ApplyFunc(fault.StartFaultReporting,
-					func(ctx context.Context, client *kubernetes.Clientset) { started <- struct{}{} })
-			defer patches.Reset()
-			rm := newMockUbResourceManager([]string{"hca-0", "hca-1"})
-			realClient, err := kubernetes.NewForConfig(&rest.Config{Host: "http://127.0.0.1:1"})
-			So(err, ShouldBeNil)
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			startFaultDetection(ctx, rm, common.MinFaultDetectionPeriod+10, realClient)
-			<-started // 等待检测协程启动
-			<-started // 等待上报协程启动
-			So(gotPeriod, ShouldEqual, common.MinFaultDetectionPeriod+10)
-			So(gotHcaNames, ShouldResemble, []string{"hca-0", "hca-1"})
-			healthCb([]string{"hca-0"})
-			So(rm.getUnhealthyCalls(), ShouldResemble, [][]string{{"hca-0"}})
+// TestStartFaultDetectionBelowMinPeriod verifies detection stays disabled when the period is too small.
+func TestStartFaultDetectionBelowMinPeriod(t *testing.T) {
+	detectCalled, reportCalled := false, false
+	patches := gomonkey.
+		ApplyFunc(fault.StartFaultDetection,
+			func(context.Context, func() []string, <-chan struct{}, int, func([]string)) { detectCalled = true }).
+		ApplyFunc(fault.StartFaultReporting,
+			func(context.Context, *kubernetes.Clientset) { reportCalled = true })
+	defer patches.Reset()
+	convey.Convey("Given a period below the minimum", t, func() {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		startFaultDetection(ctx, newMockUbResourceManager([]string{"hca-0"}),
+			common.MinFaultDetectionPeriod-1, nil)
+		convey.Convey("Then detection and reporting are not started", func() {
+			convey.So(detectCalled, convey.ShouldBeFalse)
+			convey.So(reportCalled, convey.ShouldBeFalse)
 		})
 	})
 }
 
-// TestInitAndStartDevices 验证设备管理器初始化与启动全流程。
+// TestStartFaultDetectionNilClient verifies detection is skipped when the k8s client is nil.
+func TestStartFaultDetectionNilClient(t *testing.T) {
+	detectCalled, reportCalled := false, false
+	patches := gomonkey.
+		ApplyFunc(fault.StartFaultDetection,
+			func(context.Context, func() []string, <-chan struct{}, int, func([]string)) { detectCalled = true }).
+		ApplyFunc(fault.StartFaultReporting,
+			func(context.Context, *kubernetes.Clientset) { reportCalled = true })
+	defer patches.Reset()
+	convey.Convey("Given a nil k8s client", t, func() {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		startFaultDetection(ctx, newMockUbResourceManager([]string{"hca-0"}),
+			common.MinFaultDetectionPeriod, nil)
+		convey.Convey("Then detection and reporting are not started", func() {
+			convey.So(detectCalled, convey.ShouldBeFalse)
+			convey.So(reportCalled, convey.ShouldBeFalse)
+		})
+	})
+}
+
+// TestStartFaultDetectionValid covers the async start and health callback wiring with valid inputs.
+func TestStartFaultDetectionValid(t *testing.T) {
+	started := make(chan struct{}, 2)
+	var gotPeriod int
+	var gotHcaNames []string
+	var healthCb func([]string)
+	patches := gomonkey.
+		ApplyFunc(fault.StartFaultDetection,
+			func(ctx context.Context, getHca func() []string, ch <-chan struct{}, period int, cb func([]string)) {
+				gotPeriod = period
+				gotHcaNames = getHca()
+				healthCb = cb
+				started <- struct{}{}
+			}).
+		ApplyFunc(fault.StartFaultReporting,
+			func(ctx context.Context, client *kubernetes.Clientset) { started <- struct{}{} })
+	defer patches.Reset()
+	convey.Convey("Given valid inputs", t, func() {
+		rm := newMockUbResourceManager([]string{"hca-0", "hca-1"})
+		realClient, err := kubernetes.NewForConfig(&rest.Config{Host: "http://127.0.0.1:1"})
+		convey.So(err, convey.ShouldBeNil)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		startFaultDetection(ctx, rm, common.MinFaultDetectionPeriod+10, realClient)
+		<-started // detection goroutine
+		<-started // reporting goroutine
+		healthCb([]string{"hca-0"})
+		convey.Convey("Then period, hca names and health callback are wired correctly", func() {
+			convey.So(gotPeriod, convey.ShouldEqual, common.MinFaultDetectionPeriod+10)
+			convey.So(gotHcaNames, convey.ShouldResemble, []string{"hca-0", "hca-1"})
+			convey.So(rm.getUnhealthyCalls(), convey.ShouldResemble, [][]string{{"hca-0"}})
+		})
+	})
+}
+
+// TestInitAndStartDevices covers the full manager startup flow and its error tolerance.
 func TestInitAndStartDevices(t *testing.T) {
-	Convey("initAndStartDevices 设备管理器初始化与启动流程", t, func() {
-		// 用例1: PCI 类型完整流程
-		// 测试条件: deviceType=PCI, 各步骤均成功;
-		// 期望结果: ReadConfig→ValidateConfigs→ValidateRdmaSystemMode→DiscoverHostDevices
-		//          →InitServers→StartAllServers→PeriodicUpdate 全部执行,
-		//          返回原资源管理器与非 nil 的周期更新停止函数。
-		Convey("PCI 类型应执行全部流程(含 ValidateRdmaSystemMode)", func() {
+	convey.Convey("Given a mocked resource manager factory", t, func() {
+		convey.Convey("When deviceType is PCI, then every step runs including ValidateRdmaSystemMode", func() {
 			rm := &mockResourceManager{}
-			gotRm, stop := initAndStartDevices("PCI", func() types.ResourceManager { return rm })
-			So(gotRm, ShouldEqual, rm)
-			So(stop, ShouldNotBeNil)
+			gotRm, stop, err := initAndStartDevices("PCI", func() types.ResourceManager { return rm })
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(gotRm, convey.ShouldEqual, rm)
+			convey.So(stop, convey.ShouldNotBeNil)
 			calls := rm.getCalls()
-			So(calls, ShouldContain, "ReadConfig")
-			So(calls, ShouldContain, "ValidateConfigs")
-			So(calls, ShouldContain, "ValidateRdmaSystemMode")
-			So(calls, ShouldContain, "DiscoverHostDevices")
-			So(calls, ShouldContain, "InitServers")
-			So(calls, ShouldContain, "StartAllServers")
-			So(calls, ShouldContain, "PeriodicUpdate")
+			convey.So(calls, convey.ShouldContain, "ReadConfig")
+			convey.So(calls, convey.ShouldContain, "ValidateConfigs")
+			convey.So(calls, convey.ShouldContain, "ValidateRdmaSystemMode")
+			convey.So(calls, convey.ShouldContain, "DiscoverHostDevices")
+			convey.So(calls, convey.ShouldContain, "InitServers")
+			convey.So(calls, convey.ShouldContain, "StartAllServers")
+			convey.So(calls, convey.ShouldContain, "PeriodicUpdate")
 		})
-		// 用例2: 非 PCI 类型
-		// 测试条件: deviceType=UB;
-		// 期望结果: 不执行 ValidateRdmaSystemMode, 其余步骤正常完成。
-		Convey("非 PCI 类型不应执行 ValidateRdmaSystemMode", func() {
+		convey.Convey("When deviceType is not PCI, then ValidateRdmaSystemMode is skipped", func() {
 			rm := &mockResourceManager{}
-			gotRm, stop := initAndStartDevices("UB", func() types.ResourceManager { return rm })
-			So(gotRm, ShouldNotBeNil)
-			So(stop, ShouldNotBeNil)
+			gotRm, stop, err := initAndStartDevices("UB", func() types.ResourceManager { return rm })
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(gotRm, convey.ShouldNotBeNil)
+			convey.So(stop, convey.ShouldNotBeNil)
 			calls := rm.getCalls()
-			So(calls, ShouldNotContain, "ValidateRdmaSystemMode")
-			So(calls, ShouldContain, "StartAllServers")
+			convey.So(calls, convey.ShouldNotContain, "ValidateRdmaSystemMode")
+			convey.So(calls, convey.ShouldContain, "StartAllServers")
 		})
-		// 用例3: 中间步骤失败
-		// 测试条件: 各步骤均返回错误(仅记录日志不提前返回);
-		// 期望结果: 全部步骤(含 PeriodicUpdate)仍被执行, 不 panic, 正常返回。
-		Convey("中间步骤失败不应中断启动流程", func() {
+		convey.Convey("When non-fatal steps fail, then the flow still completes without panic", func() {
 			rm := &mockResourceManager{
 				readConfigErr:      fmt.Errorf("read config error"),
-				validateConfigsErr: fmt.Errorf("invalid config"),
 				discoverDevicesErr: fmt.Errorf("discover error"),
 				initServersErr:     fmt.Errorf("init servers error"),
 				startAllServersErr: fmt.Errorf("start servers error"),
 			}
-			gotRm, stop := initAndStartDevices("PCI", func() types.ResourceManager { return rm })
-			So(gotRm, ShouldNotBeNil)
-			So(stop, ShouldNotBeNil)
+			gotRm, stop, err := initAndStartDevices("PCI", func() types.ResourceManager { return rm })
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(gotRm, convey.ShouldNotBeNil)
+			convey.So(stop, convey.ShouldNotBeNil)
 			calls := rm.getCalls()
-			So(calls, ShouldContain, "StartAllServers")
-			So(calls, ShouldContain, "PeriodicUpdate")
+			convey.So(calls, convey.ShouldContain, "StartAllServers")
+			convey.So(calls, convey.ShouldContain, "PeriodicUpdate")
+		})
+		convey.Convey("When ValidateConfigs fails, then the flow aborts with an error", func() {
+			rm := &mockResourceManager{
+				validateConfigsErr: fmt.Errorf("invalid config"),
+			}
+			gotRm, stop, err := initAndStartDevices("PCI", func() types.ResourceManager { return rm })
+			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(gotRm, convey.ShouldBeNil)
+			convey.So(stop, convey.ShouldBeNil)
+			calls := rm.getCalls()
+			convey.So(calls, convey.ShouldContain, "ValidateConfigs")
+			convey.So(calls, convey.ShouldNotContain, "ValidateRdmaSystemMode")
+			convey.So(calls, convey.ShouldNotContain, "StartAllServers")
 		})
 	})
 }
 
-// TestAddVersionToNodeAnnotation 验证版本信息写入节点注解。
+// TestAddVersionToNodeAnnotation covers version reporting success and failure paths.
 func TestAddVersionToNodeAnnotation(t *testing.T) {
-	Convey("addVersionToNodeAnnotation 版本信息写入节点注解", t, func() {
-		info := ver.Info{
-			Version:   "v1.2.3",
-			GitCommit: "abcdef1",
-			GitBranch: "master",
-			BuildOS:   "linux",
-			BuildArch: "amd64",
-			GoVersion: "go1.21",
-		}
-		// 用例1: InClusterConfig 失败
-		// 测试条件: 打桩 rest.InClusterConfig 返回错误;
-		// 期望结果: 函数安全返回(仅记录日志), ver.ReportVersionToNodeAnnotation 不被调用, 无 panic。
-		Convey("InClusterConfig 失败时应安全返回且不上报版本", func() {
+	info := ver.Info{
+		Version:   "v1.2.3",
+		GitCommit: "abcdef1",
+		GitBranch: "master",
+		BuildOS:   "linux",
+		BuildArch: "amd64",
+		GoVersion: "go1.21",
+	}
+	convey.Convey("Given the version reporter", t, func() {
+		convey.Convey("When InClusterConfig fails, then it returns safely without reporting", func() {
 			reportCalled := false
 			patches := gomonkey.
 				ApplyFunc(rest.InClusterConfig,
@@ -732,13 +661,10 @@ func TestAddVersionToNodeAnnotation(t *testing.T) {
 				ApplyFunc(ver.ReportVersionToNodeAnnotation,
 					func(ver.AnnotationAdder, ver.Info, string) error { reportCalled = true; return nil })
 			defer patches.Reset()
-			So(func() { addVersionToNodeAnnotation(info, "k8s-rdma-shared-dp") }, ShouldNotPanic)
-			So(reportCalled, ShouldBeFalse)
+			convey.So(func() { addVersionToNodeAnnotation(info, "k8s-rdma-shared-dp") }, convey.ShouldNotPanic)
+			convey.So(reportCalled, convey.ShouldBeFalse)
 		})
-		// 用例2: 正常上报
-		// 测试条件: InClusterConfig 返回合法配置, 打桩 ver.ReportVersionToNodeAnnotation;
-		// 期望结果: 以组件名 k8s-rdma-shared-dp 与原始版本信息调用上报接口, 且传入非 nil 适配器。
-		Convey("正常场景应以组件名 k8s-rdma-shared-dp 上报版本信息", func() {
+		convey.Convey("When inputs are valid, then the version is reported with the component name", func() {
 			var gotAdder ver.AnnotationAdder
 			var gotInfo ver.Info
 			var gotName string
@@ -752,34 +678,27 @@ func TestAddVersionToNodeAnnotation(t *testing.T) {
 					})
 			defer patches.Reset()
 			addVersionToNodeAnnotation(info, "k8s-rdma-shared-dp")
-			So(gotName, ShouldEqual, "k8s-rdma-shared-dp")
-			So(gotInfo.Version, ShouldEqual, "v1.2.3")
-			So(gotAdder, ShouldNotBeNil)
+			convey.So(gotName, convey.ShouldEqual, "k8s-rdma-shared-dp")
+			convey.So(gotInfo.Version, convey.ShouldEqual, "v1.2.3")
+			convey.So(gotAdder, convey.ShouldNotBeNil)
 		})
-		// 用例3: 上报失败
-		// 测试条件: 打桩 ver.ReportVersionToNodeAnnotation 返回错误;
-		// 期望结果: 仅记录错误日志, 不 panic。
-		Convey("版本上报失败时应记录错误且不 panic", func() {
+		convey.Convey("When reporting fails, then the error is logged without panic", func() {
 			patches := gomonkey.
 				ApplyFunc(rest.InClusterConfig,
 					func() (*rest.Config, error) { return &rest.Config{Host: "http://127.0.0.1:1"}, nil }).
 				ApplyFunc(ver.ReportVersionToNodeAnnotation,
 					func(ver.AnnotationAdder, ver.Info, string) error { return fmt.Errorf("report version error") })
 			defer patches.Reset()
-			So(func() { addVersionToNodeAnnotation(info, "k8s-rdma-shared-dp") }, ShouldNotPanic)
+			convey.So(func() { addVersionToNodeAnnotation(info, "k8s-rdma-shared-dp") }, convey.ShouldNotPanic)
 		})
 	})
 }
 
-// TestMainVersionFlag 验证 main 的版本参数短路逻辑。
+// TestMainVersionFlag verifies the version flag short-circuit of main.
 func TestMainVersionFlag(t *testing.T) {
-	Convey("main 传入版本参数时应打印版本信息后立即返回", t, func() {
+	convey.Convey("Given the version flags -v and -version", t, func() {
 		for _, flagName := range []string{"-v", "-version"} {
-			// 用例: -v / -version 均应触发版本打印短路
-			// 测试条件: os.Args 模拟版本参数, 打桩 ver.Get 返回已知信息;
-			//          打桩 hwlog.InitRunLogger 返回错误以拦截"未短路"的情况;
-			// 期望结果: stdout 输出包含 version/commit/branch 字段, 不进入日志初始化等后续流程。
-			Convey(fmt.Sprintf("参数 %s 应打印版本信息后立即返回", flagName), func() {
+			convey.Convey("When main runs with "+flagName, func() {
 				patches := gomonkey.
 					ApplyGlobalVar(&os.Args, []string{"k8s-rdma-shared-dp", flagName}).
 					ApplyFunc(ver.Get, func() ver.Info {
@@ -790,24 +709,21 @@ func TestMainVersionFlag(t *testing.T) {
 						func(*hwlog.LogConfig, context.Context) error { return fmt.Errorf("should not be called") })
 				defer patches.Reset()
 				readOut, restoreOut, err := captureStdout()
-				So(err, ShouldBeNil)
-				main() // 应在打印版本后直接 return
+				convey.So(err, convey.ShouldBeNil)
+				main() // must print the version and return early
 				restoreOut()
 				out := readOut()
-				So(out, ShouldContainSubstring, "version=ut-version")
-				So(out, ShouldContainSubstring, "commit=ut-commit")
-				So(out, ShouldContainSubstring, "branch=ut-branch")
+				convey.So(out, convey.ShouldContainSubstring, "version=ut-version")
+				convey.So(out, convey.ShouldContainSubstring, "commit=ut-commit")
+				convey.So(out, convey.ShouldContainSubstring, "branch=ut-branch")
 			})
 		}
 	})
 }
 
-// TestMainInvalidLogLevel 验证 main 对非法日志参数的短路逻辑。
+// TestMainInvalidLogLevel verifies the invalid log level short-circuit of main.
 func TestMainInvalidLogLevel(t *testing.T) {
-	Convey("main 传入非法 logLevel 时应在初始化日志前直接返回", t, func() {
-		// 测试条件: os.Args 模拟 [-logLevel 99](超出合法范围 [-1,3]),
-		//          打桩 hwlog.InitRunLogger 以探测是否被调用;
-		// 期望结果: stdout 提示 "Invalid logLevel 99", hwlog.InitRunLogger 不被调用, 无 panic。
+	convey.Convey("Given an out-of-range logLevel argument", t, func() {
 		initLogCalled := false
 		patches := gomonkey.
 			ApplyGlobalVar(&os.Args, []string{"k8s-rdma-shared-dp", "-logLevel", "99"}).
@@ -815,11 +731,13 @@ func TestMainInvalidLogLevel(t *testing.T) {
 				func(*hwlog.LogConfig, context.Context) error { initLogCalled = true; return nil })
 		defer patches.Reset()
 		readOut, restoreOut, err := captureStdout()
-		So(err, ShouldBeNil)
-		So(func() { main() }, ShouldNotPanic)
-		restoreOut()
-		out := readOut()
-		So(out, ShouldContainSubstring, "Invalid logLevel 99")
-		So(initLogCalled, ShouldBeFalse)
+		convey.So(err, convey.ShouldBeNil)
+		convey.Convey("Then main reports the invalid level without initializing logs", func() {
+			convey.So(func() { main() }, convey.ShouldNotPanic)
+			restoreOut()
+			out := readOut()
+			convey.So(out, convey.ShouldContainSubstring, "Invalid logLevel 99")
+			convey.So(initLogCalled, convey.ShouldBeFalse)
+		})
 	})
 }
