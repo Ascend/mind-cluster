@@ -110,3 +110,4 @@ flowchart TD
 1. 本插件为 CNI 网络插件，需通过 CNI 配置（如 NAD/Multus）加载，非独立部署组件。
 2. 插件仅支持 Linux 操作系统，依赖 netlink 与网络命名空间（netns）能力。
 3. UB 模式下，`runtimeConfig.deviceID` 由 kubelet/Multus 依据 device-plugin 的资源分配结果注入。
+4. NAD配置中的`HWAddr`, `DPDKMode`, `KernelPath`,`PCIAddr` 字段在UB模式下不支持，非UB模式下未验证。如果使用PCIE网卡，建议使用原生的host-device-cni

@@ -50,69 +50,6 @@ func newFakeUBBus(t *testing.T, devs map[string]string) string {
 	return root
 }
 
-// TestGetUBDeviceIDsNADDevice verifies the NAD device priority over runtimeConfig.deviceID.
-func TestGetUBDeviceIDsNADDevice(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	sysBusUb = newFakeUBBus(t, map[string]string{"00015": "eth0"})
-	cfg := &NetConf{UBMode: true, Device: "eth0", RuntimeConfig: struct {
-		DeviceID string `json:"deviceID,omitempty"`
-	}{DeviceID: "ignored"}}
-	ids, err := getUBDeviceIDs(&skel.CmdArgs{}, cfg)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(ids) != 1 || ids[0] != "00015" {
-		t.Fatalf("expected [00015], got %v", ids)
-	}
-}
-
-// TestGetUBDeviceIDsNADUnresolvable verifies the error for an unresolvable NAD device.
-func TestGetUBDeviceIDsNADUnresolvable(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	sysBusUb = t.TempDir()
-	cfg := &NetConf{UBMode: true, Device: "does-not-exist0"}
-	_, err := getUBDeviceIDs(&skel.CmdArgs{}, cfg)
-	if err == nil {
-		t.Fatal("expected an error for an unresolvable NAD device")
-	}
-	if !strings.Contains(err.Error(), "cannot resolve UB device from config device") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
-// TestGetUBDeviceIDsRuntimeConfigFallback verifies the fallback to runtimeConfig.deviceID.
-func TestGetUBDeviceIDsRuntimeConfigFallback(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	sysBusUb = newFakeUBBus(t, map[string]string{"00015": "eth0"})
-	cfg := &NetConf{UBMode: true, RuntimeConfig: struct {
-		DeviceID string `json:"deviceID,omitempty"`
-	}{DeviceID: "000abc"}}
-	ids, err := getUBDeviceIDs(&skel.CmdArgs{}, cfg)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(ids) != 1 || ids[0] != "000abc" {
-		t.Fatalf("expected [000abc], got %v", ids)
-	}
-}
-
-// TestGetUBDeviceIDsNoDevice verifies the error when no device is configured.
-func TestGetUBDeviceIDsNoDevice(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	cfg := &NetConf{UBMode: true}
-	_, err := getUBDeviceIDs(&skel.CmdArgs{}, cfg)
-	if err == nil {
-		t.Fatal("expected an error when no device is configured")
-	}
-	if !strings.Contains(err.Error(), "no allocated DPU devices found") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
 // TestUbDeviceIDFromNAD verifies device resolution and the empty-config case.
 func TestUbDeviceIDFromNAD(t *testing.T) {
 	orig := sysBusUb
@@ -463,8 +400,8 @@ func TestCmdAddLoadConfError(t *testing.T) {
 func TestCmdAddUBNoDevice(t *testing.T) {
 	args := &skel.CmdArgs{StdinData: []byte(`{"cniVersion":"0.3.1","name":"ub","type":"ub-host-device","ubMode":true}`)}
 	err := cmdAdd(args)
-	if err == nil || !strings.Contains(err.Error(), "no allocated DPU devices") {
-		t.Fatalf("expected no-device error, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "failed to open netns") {
+		t.Fatalf("expected failed to open netns error, got %v", err)
 	}
 }
 
@@ -1240,5 +1177,178 @@ func TestIsKernelDerivedRoute(t *testing.T) {
 		if got := isKernelDerivedRoute(tc.route); got != tc.want {
 			t.Errorf("%s: isKernelDerivedRoute = %v, want %v", tc.name, got, tc.want)
 		}
+	}
+}
+
+// patchEmptyHostAddrs 固定 host 地址/规则列表为空，避免依赖真实网卡。
+func patchEmptyHostAddrs(p *gomonkey.Patches) {
+	p.ApplyFunc(netlink.AddrList, func(netlink.Link, int) ([]netlink.Addr, error) { return nil, nil })
+	p.ApplyFunc(netlink.RuleList, func(int) ([]netlink.Rule, error) { return nil, nil })
+}
+
+// TestListHostAddrsRulesAndRoutes 校验规则匹配、表去重与路由收集。
+func TestListHostAddrsRulesAndRoutes(t *testing.T) {
+	src := &net.IPNet{IP: net.IPv4(10, 0, 0, 0), Mask: net.CIDRMask(24, 32)}
+	addr := &net.IPNet{IP: net.IPv4(10, 0, 0, 5), Mask: net.CIDRMask(24, 32)}
+	ll := &net.IPNet{IP: net.IPv4(169, 254, 1, 1), Mask: net.CIDRMask(16, 32)}
+	other := &net.IPNet{IP: net.IPv4(192, 168, 0, 0), Mask: net.CIDRMask(24, 32)}
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(netlink.AddrList, func(netlink.Link, int) ([]netlink.Addr, error) {
+		return []netlink.Addr{{IPNet: addr}, {IPNet: ll}, {IPNet: nil}}, nil
+	})
+	p.ApplyFunc(netlink.RuleList, func(int) ([]netlink.Rule, error) {
+		return []netlink.Rule{
+			{Src: nil, Table: 100, Family: netlink.FAMILY_V4},
+			{Src: src, Table: unix.RT_TABLE_UNSPEC, Family: netlink.FAMILY_V4},
+			{Src: src, Table: 100, Family: netlink.FAMILY_V4},
+			{Src: src, Table: 100, Family: netlink.FAMILY_V4},
+			{Src: other, Table: 200, Family: netlink.FAMILY_V4},
+			{Src: src, Table: 300, Family: 0},
+		}, nil
+	})
+	var families []int
+	p.ApplyFunc(netlink.RouteListFiltered, func(f int, _ *netlink.Route, _ uint64) ([]netlink.Route, error) {
+		families = append(families, f)
+		return []netlink.Route{{Table: f}}, nil
+	})
+	ha, err := listHostAddrs(&netlink.Dummy{LinkAttrs: netlink.LinkAttrs{Name: "eth0"}})
+	if err != nil || len(ha.rules) != 3 || len(ha.routes) != 2 {
+		t.Fatalf("unexpected result: rules=%d routes=%d err=%v", len(ha.rules), len(ha.routes), err)
+	}
+	if len(families) != 2 || families[0] != netlink.FAMILY_V4 || families[1] != netlink.FAMILY_ALL {
+		t.Fatalf("unexpected families: %v", families)
+	}
+}
+
+// TestApplyHostAddrsSuccess 校验地址/规则/路由回放及跳过逻辑。
+func TestApplyHostAddrsSuccess(t *testing.T) {
+	dummy := &netlink.Dummy{LinkAttrs: netlink.LinkAttrs{Name: "eth0", Index: 7}}
+	existing := &netlink.Rule{Priority: 50, Table: 100, Family: netlink.FAMILY_V4}
+	addedRule := &netlink.Rule{Priority: 100, Table: 300, Family: netlink.FAMILY_V4}
+	ll := &net.IPNet{IP: net.IPv4(169, 254, 1, 1), Mask: net.CIDRMask(16, 32)}
+	ok := &net.IPNet{IP: net.IPv4(10, 0, 0, 5), Mask: net.CIDRMask(24, 32)}
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(netlinksafe.LinkByName, func(string) (netlink.Link, error) { return dummy, nil })
+	p.ApplyFunc(netlink.RuleList, func(int) ([]netlink.Rule, error) { return []netlink.Rule{*existing}, nil })
+	var addrs, rules int
+	var routes []netlink.Route
+	p.ApplyFunc(netlink.AddrAdd, func(netlink.Link, *netlink.Addr) error { addrs++; return nil })
+	p.ApplyFunc(netlink.RuleAdd, func(*netlink.Rule) error { rules++; return nil })
+	p.ApplyFunc(netlink.RouteAdd, func(r *netlink.Route) error { routes = append(routes, *r); return nil })
+	ha := &hostAddrs{
+		addrs:  []netlink.Addr{{IPNet: ll}, {IPNet: ok}},
+		rules:  []*netlink.Rule{existing, addedRule},
+		routes: []netlink.Route{{Protocol: unix.RTPROT_KERNEL}, {Dst: ok, Protocol: unix.RTPROT_STATIC}},
+	}
+	if err := applyHostAddrs(&fakeNetNS{}, "eth0", ha); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if addrs != 1 || rules != 1 || len(routes) != 1 || routes[0].LinkIndex != 7 {
+		t.Fatalf("unexpected replay: addrs=%d rules=%d routes=%+v", addrs, rules, routes)
+	}
+}
+
+// TestApplyHostAddrsErrors 校验地址与规则回放的失败分支。
+func TestApplyHostAddrsErrors(t *testing.T) {
+	dummy := &netlink.Dummy{LinkAttrs: netlink.LinkAttrs{Name: "eth0"}}
+	addr := netlink.Addr{IPNet: &net.IPNet{IP: net.IPv4(10, 0, 0, 5), Mask: net.CIDRMask(24, 32)}}
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(netlinksafe.LinkByName, func(string) (netlink.Link, error) { return dummy, nil })
+	p.ApplyFunc(netlink.AddrAdd, func(netlink.Link, *netlink.Addr) error { return io.EOF })
+	if err := applyHostAddrs(&fakeNetNS{}, "eth0", &hostAddrs{addrs: []netlink.Addr{addr}}); err == nil {
+		t.Fatal("expected an addr add error")
+	}
+	p.ApplyFunc(netlink.RuleList, func(int) ([]netlink.Rule, error) { return nil, io.EOF })
+	if err := applyHostAddrs(&fakeNetNS{}, "eth0", &hostAddrs{}); err == nil {
+		t.Fatal("expected a rule list error")
+	}
+}
+
+// TestCmdDelUBSuccessInherit 校验继承 host IP 的 UB DEL 完整流程。
+func TestCmdDelUBSuccessInherit(t *testing.T) {
+	dummy := &netlink.Dummy{LinkAttrs: netlink.LinkAttrs{Name: "net1", Alias: "eth0"}}
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(ns.GetNS, func(string) (ns.NetNS, error) { return &fakeNetNS{}, nil })
+	p.ApplyFunc(ns.GetCurrentNS, func() (ns.NetNS, error) { return &fakeNetNS{}, nil })
+	p.ApplyFunc(netlinksafe.LinkByName, func(string) (netlink.Link, error) { return dummy, nil })
+	patchEmptyHostAddrs(p)
+	p.ApplyFunc(ns.TempNetNS, func() (ns.NetNS, error) { return &fakeNetNS{}, nil })
+	p.ApplyFunc(netlink.LinkSetNsFd, func(netlink.Link, int) error { return nil })
+	p.ApplyFunc(netlink.LinkSetName, func(netlink.Link, string) error { return nil })
+	p.ApplyFunc(netlink.LinkSetAlias, func(netlink.Link, string) error { return nil })
+	p.ApplyFunc(netlink.LinkSetUp, func(netlink.Link) error { return nil })
+	args := &skel.CmdArgs{IfName: "net1", Netns: "/fake/netns", StdinData: []byte(
+		`{"cniVersion":"0.3.1","name":"ub","type":"ub-host-device","ubMode":true,"device":"eth0","inheritHostIP":true}`)}
+	if err := cmdDelUB(args, &NetConf{UBMode: true, InheritHostIP: true}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+// TestSetupUBDeviceInheritSuccess 校验由 deviceID 解析网卡并继承 host IP 的流程。
+func TestSetupUBDeviceInheritSuccess(t *testing.T) {
+	orig := sysBusUb
+	t.Cleanup(func() { sysBusUb = orig })
+	sysBusUb = newFakeUBBus(t, map[string]string{"00015": "ens0f0"})
+	dummy := &netlink.Dummy{LinkAttrs: netlink.LinkAttrs{Name: "net1",
+		HardwareAddr: net.HardwareAddr{0x02, 0, 0, 0, 0, 1}}}
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(netlinksafe.LinkByName, func(string) (netlink.Link, error) { return dummy, nil })
+	p.ApplyFunc(netlink.AddrList, func(netlink.Link, int) ([]netlink.Addr, error) {
+		return []netlink.Addr{{IPNet: &net.IPNet{IP: net.IPv4(10, 0, 0, 5), Mask: net.CIDRMask(24, 32)}}}, nil
+	})
+	p.ApplyFunc(netlink.RuleList, func(int) ([]netlink.Rule, error) { return nil, nil })
+	p.ApplyFunc(netlink.AddrAdd, func(netlink.Link, *netlink.Addr) error { return nil })
+	p.ApplyFunc(ns.TempNetNS, func() (ns.NetNS, error) { return &fakeNetNS{}, nil })
+	p.ApplyFunc(netlink.LinkSetNsFd, func(netlink.Link, int) error { return nil })
+	p.ApplyFunc(netlink.LinkSetName, func(netlink.Link, string) error { return nil })
+	p.ApplyFunc(netlink.LinkSetAlias, func(netlink.Link, string) error { return nil })
+	p.ApplyFunc(netlink.LinkSetUp, func(netlink.Link) error { return nil })
+	result := &current.Result{}
+	cfg := &NetConf{InheritHostIP: true}
+	if err := setupUBDevice(cfg, &skel.CmdArgs{IfName: "net1"}, &fakeNetNS{}, "00015", result); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(result.Interfaces) != 1 || len(result.IPs) != 1 {
+		t.Fatalf("unexpected result: ifaces=%d ips=%d", len(result.Interfaces), len(result.IPs))
+	}
+}
+
+// TestLinkMoveSuccessPaths 校验重命名/移出/拉起等成功路径。
+func TestLinkMoveSuccessPaths(t *testing.T) {
+	dummy := &netlink.Dummy{LinkAttrs: netlink.LinkAttrs{Name: "eth0", Alias: "eth0"}}
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(netlinksafe.LinkByName, func(string) (netlink.Link, error) { return dummy, nil })
+	p.ApplyFunc(netlink.LinkSetNsFd, func(netlink.Link, int) error { return nil })
+	p.ApplyFunc(netlink.LinkSetName, func(netlink.Link, string) error { return nil })
+	p.ApplyFunc(netlink.LinkSetAlias, func(netlink.Link, string) error { return nil })
+	p.ApplyFunc(netlink.LinkSetUp, func(netlink.Link) error { return nil })
+	if _, err := renameAndMoveInTempNS(&fakeNetNS{}, &fakeNetNS{}, &fakeNetNS{}, "eth0", "net1"); err != nil {
+		t.Fatalf("unexpected rename/move error: %v", err)
+	}
+	if err := moveLinkOutToHost(&fakeNetNS{}, &fakeNetNS{}, "net1"); err != nil {
+		t.Fatalf("unexpected move-out error: %v", err)
+	}
+	if _, err := bringLinkUp(&fakeNetNS{}, &fakeNetNS{}, "net1"); err != nil {
+		t.Fatalf("unexpected bring-up error: %v", err)
+	}
+}
+
+// TestRunIPAMMissingIPs 校验 IPAM 未返回 IP 时的报错。
+func TestRunIPAMMissingIPs(t *testing.T) {
+	p := gomonkey.NewPatches()
+	defer p.Reset()
+	p.ApplyFunc(ipam.ExecAdd, func(string, []byte) (types.Result, error) {
+		return &current.Result{CNIVersion: "1.0.0"}, nil
+	})
+	cfg := &NetConf{}
+	cfg.IPAM.Type = "host-local"
+	if _, err := runIPAM(cfg, &skel.CmdArgs{StdinData: []byte(`{}`)}, nil); err == nil {
+		t.Fatal("expected a missing-IPs error")
 	}
 }
