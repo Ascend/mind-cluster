@@ -24,13 +24,13 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"github.com/vishvananda/netlink"
 	"golang.org/x/sys/unix"
 
 	ver "ascend-common/common-utils/version"
+
 	"github.com/containernetworking/cni/pkg/skel"
 	"github.com/containernetworking/cni/pkg/types"
 	current "github.com/containernetworking/cni/pkg/types/100"
@@ -42,9 +42,7 @@ import (
 	bv "github.com/containernetworking/plugins/pkg/utils/buildversion"
 )
 
-const (
-	pluginName = "ub-host-device"
-)
+const pluginName = "ub-host-device"
 
 var (
 	sysBusPCI       = "/sys/bus/pci/devices"
@@ -77,13 +75,6 @@ type NetConf struct {
 	auxDevice string `json:"-"` // Auxiliary device name as appears on Auxiliary bus (/sys/bus/auxiliary)
 }
 
-func init() {
-	// this ensures that main runs only on main thread (thread group leader).
-	// since namespace ops (unshare, setns) are done for a single thread, we
-	// must ensure that the goroutine does not jump from OS thread to thread
-	runtime.LockOSThread()
-}
-
 // handleDeviceID updates netconf fields with DeviceID runtime config
 func handleDeviceID(netconf *NetConf) error {
 	deviceID := netconf.RuntimeConfig.DeviceID
@@ -91,7 +82,7 @@ func handleDeviceID(netconf *NetConf) error {
 		return nil
 	}
 
-	// UB mode consumes deviceID as a fallback in getUBDeviceIDs.
+	// UB bus id will not found in pciemode consumes deviceID as a fallback in getUBDeviceIDs.
 	if netconf.UBMode {
 		return nil
 	}
@@ -146,6 +137,7 @@ func cmdAdd(args *skel.CmdArgs) error {
 	if err != nil {
 		return err
 	}
+
 	if cfg.UBMode {
 		return cmdAddUB(args, cfg)
 	}
@@ -314,31 +306,80 @@ func getHostLink(deviceID string) (netlink.Link, error) {
 	return netlinksafe.LinkByName(ifName)
 }
 
-// hostAddrs captures a host interface's IPs/routes to re-apply in the container.
+// hostAddrs captures a host interface's IPs together with the policy rules
+// sourced from those IPs and the routes stored in each rule's table.
 type hostAddrs struct {
 	addrs  []netlink.Addr
+	rules  []*netlink.Rule
 	routes []netlink.Route
 }
 
-// listHostAddrs reads the addresses/routes of the host interface before the move.
+// listHostAddrs reads the addresses of the host interface before the move,
+// then collects the policy rules whose source covers one of those addresses
+// and the routes of every matched rule's table. These are the rules/routes
+// that implement source-based routing for the interface and must follow it
+// into the container.
 func listHostAddrs(link netlink.Link) (*hostAddrs, error) {
 	addrs, err := netlink.AddrList(link, netlink.FAMILY_ALL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list addrs of %q: %v", link.Attrs().Name, err)
 	}
-	routes, err := netlink.RouteList(link, netlink.FAMILY_ALL)
+	rules, err := netlink.RuleList(netlink.FAMILY_ALL)
 	if err != nil {
-		return nil, fmt.Errorf("failed to list routes of %q: %v", link.Attrs().Name, err)
+		return nil, fmt.Errorf("failed to list rules for %q: %v", link.Attrs().Name, err)
 	}
-	return &hostAddrs{addrs: addrs, routes: routes}, nil
+
+	ha := &hostAddrs{addrs: addrs}
+	seenTable := make(map[[2]int]bool)
+	for i := range rules {
+		rule := &rules[i]
+		if rule.Src == nil || rule.Table == unix.RT_TABLE_UNSPEC {
+			continue
+		}
+		matched := false
+		for j := range addrs {
+			// Link-local addrs are kernel-derived and never configured, so they
+			// cannot be the source of a rule to replay.
+			if addrs[j].IPNet == nil || addrs[j].IP.IsLinkLocalUnicast() {
+				continue
+			}
+			if rule.Src.Contains(addrs[j].IP) {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			continue
+		}
+		ha.rules = append(ha.rules, rule)
+		// Route tables are independent per address family, so list only the
+		// family of the rule to avoid copying the other family's table.
+		family := rule.Family
+		if family != netlink.FAMILY_V4 && family != netlink.FAMILY_V6 {
+			family = netlink.FAMILY_ALL
+		}
+		key := [2]int{family, rule.Table}
+		if seenTable[key] {
+			continue
+		}
+		seenTable[key] = true
+		routes, err := netlink.RouteListFiltered(family, &netlink.Route{Table: rule.Table}, netlink.RT_FILTER_TABLE)
+		if err != nil {
+			return nil, fmt.Errorf("failed to list routes of table %d for %q: %v", rule.Table, link.Attrs().Name, err)
+		}
+		ha.routes = append(ha.routes, routes...)
+	}
+	return ha, nil
 }
 
-// applyHostAddrs re-applies the captured host addresses inside the container.
-func applyHostAddrs(containerNs ns.NetNS, ifName string, ha *hostAddrs) error {
-	return containerNs.Do(func(_ ns.NetNS) error {
+// applyHostAddrs applies the captured host addresses, policy rules and routes
+// inside the target namespace. Rules are installed before the routes of their
+// tables; rules that already exist are left untouched.
+func applyHostAddrs(targetNs ns.NetNS, ifName string, ha *hostAddrs) error {
+	return targetNs.Do(func(_ ns.NetNS) error {
 		link, err := netlinksafe.LinkByName(ifName)
 		if err != nil {
-			return fmt.Errorf("failed to find %q in container ns: %v", ifName, err)
+			return fmt.Errorf("failed to find %q in target ns: %v", ifName, err)
 		}
 		for i := range ha.addrs {
 			// Link-local addrs are re-derived from the NIC MAC by the kernel when
@@ -347,7 +388,26 @@ func applyHostAddrs(containerNs ns.NetNS, ifName string, ha *hostAddrs) error {
 				continue
 			}
 			if err := netlink.AddrAdd(link, &ha.addrs[i]); err != nil && !os.IsExist(err) {
-				return fmt.Errorf("failed to add addr %s to %q: %v", ha.addrs[i].IPNet, ifName, err)
+				return fmt.Errorf("[%s]failed to add addr %q: %v", ifName, ha.addrs[i].IPNet, err)
+			}
+		}
+		// Rules must exist before their table routes are added. On rollback the
+		// rules usually still exist in the host ns (moving a link does not remove
+		// policy rules), so skip those instead of re-adding them.
+		existing, err := netlink.RuleList(netlink.FAMILY_ALL)
+		if err != nil {
+			return fmt.Errorf("failed to list existing rules in %q: %v", ifName, err)
+		}
+		existingKeys := make(map[string]struct{}, len(existing))
+		for i := range existing {
+			existingKeys[ruleIdentity(&existing[i])] = struct{}{}
+		}
+		for _, rule := range ha.rules {
+			if _, ok := existingKeys[ruleIdentity(rule)]; ok {
+				continue
+			}
+			if err := netlink.RuleAdd(rule); err != nil && !os.IsExist(err) {
+				return fmt.Errorf("failed to add rule %v to %q: %v", rule, ifName, err)
 			}
 		}
 		for i := range ha.routes {
@@ -368,6 +428,12 @@ func applyHostAddrs(containerNs ns.NetNS, ifName string, ha *hostAddrs) error {
 	})
 }
 
+// ruleIdentity builds a stable key for a policy rule so that existing rules
+// can be detected before adding them.
+func ruleIdentity(r *netlink.Rule) string {
+	return fmt.Sprintf("family=%d mark=%d %s", r.Family, r.Mark, r.String())
+}
+
 // isKernelDerivedRoute reports whether the route is recreated by the kernel
 // itself after AddrAdd in the new netns (proto kernel connected routes and
 // link-local autoconf); such routes must not be replayed manually. Routes from
@@ -382,11 +448,6 @@ func isKernelDerivedRoute(r netlink.Route) bool {
 
 // cmdAddUB mounts the UB devices into the container netns.
 func cmdAddUB(args *skel.CmdArgs, cfg *NetConf) error {
-	deviceIDs, err := getUBDeviceIDs(args, cfg)
-	if err != nil {
-		return err
-	}
-
 	containerNs, err := ns.GetNS(args.Netns)
 	if err != nil {
 		return fmt.Errorf("failed to open netns %q: %v", args.Netns, err)
@@ -394,32 +455,12 @@ func cmdAddUB(args *skel.CmdArgs, cfg *NetConf) error {
 	defer containerNs.Close()
 
 	result := &current.Result{}
-	for _, deviceID := range deviceIDs {
-		if err := setupUBDevice(cfg, args, containerNs, deviceID, result); err != nil {
-			return err
-		}
+	if err := setupUBDevice(cfg, args, containerNs, cfg.RuntimeConfig.DeviceID, result); err != nil {
+		return err
 	}
 
 	result.DNS = cfg.DNS
 	return types.PrintResult(result, cfg.CNIVersion)
-}
-
-// getUBDeviceIDs returns the UB devices to mount: NAD "device" first,
-// else runtimeConfig.deviceID.
-func getUBDeviceIDs(_ *skel.CmdArgs, cfg *NetConf) ([]string, error) {
-	// An explicitly configured NAD "device" is authoritative.
-	if id, ok, err := ubDeviceIDFromNAD(cfg); err != nil {
-		return nil, err
-	} else if ok {
-		return []string{id}, nil
-	}
-
-	// Fall back to runtimeConfig.deviceID (a UB address used as-is).
-	if cfg.RuntimeConfig.DeviceID != "" {
-		return []string{cfg.RuntimeConfig.DeviceID}, nil
-	}
-
-	return nil, fmt.Errorf("no allocated DPU devices found for the pod")
 }
 
 // ubDeviceIDFromNAD resolves the NAD "device" (host NIC name) to its UB
@@ -461,9 +502,20 @@ func setupUBDevice(cfg *NetConf, args *skel.CmdArgs, containerNs ns.NetNS, devic
 	if cfg.IPAM.Type == "" && !cfg.InheritHostIP {
 		return fmt.Errorf("ubMode requires either ipam or inheritHostIP")
 	}
-	hostDev, err := getHostLink(deviceID)
+	// cfg.Device 是host上的网卡名称
+	// args.IfName 是容器内的网卡名称
+	// Resolve the host NIC: the NAD "device" takes priority, otherwise fall
+	// back to the sysfs path of the UB device ID.
+	var hostDev netlink.Link
+	devRef := cfg.Device
+	if cfg.Device != "" {
+		hostDev, err = netlinksafe.LinkByName(cfg.Device)
+	} else {
+		devRef = deviceID
+		hostDev, err = getHostLink(deviceID)
+	}
 	if err != nil {
-		return fmt.Errorf("failed to find host device for UB %q: %v", deviceID, err)
+		return fmt.Errorf("failed to find host device for UB %q: %v", devRef, err)
 	}
 
 	var ipamResult *current.Result
@@ -555,6 +607,8 @@ func applyInheritedAddrs(containerNs ns.NetNS, iface *current.Interface, ha *hos
 // cmdDelUB moves the UB interface back to the host netns. ADD renamed the
 // interface to args.IfName, so it is located by that name exactly like the
 // non-UB path; the host name is restored from the alias set at ADD time.
+// Inherited addresses/rules/routes are captured before the move and re-applied
+// on the host device afterwards.
 func cmdDelUB(args *skel.CmdArgs, cfg *NetConf) error {
 	containerNs, err := ns.GetNS(args.Netns)
 	if err != nil {
@@ -570,23 +624,74 @@ func cmdDelUB(args *skel.CmdArgs, cfg *NetConf) error {
 
 	// DEL may be replayed after partial cleanup; a missing interface means
 	// the work is already done, so succeed instead of failing.
+	var ha *hostAddrs
+	var hostDevName string
 	missing := false
 	err = containerNs.Do(func(_ ns.NetNS) error {
-		_, lerr := netlinksafe.LinkByName(args.IfName)
+		link, lerr := netlinksafe.LinkByName(args.IfName)
 		if _, ok := lerr.(netlink.LinkNotFoundError); ok {
 			missing = true
 			return nil
 		}
-		return lerr
+		if lerr != nil {
+			return lerr
+		}
+		if !cfg.InheritHostIP {
+			return nil
+		}
+		// The alias holds the host name recorded by ADD.
+		hostDevName = link.Attrs().Alias
+		if hostDevName == "" {
+			return fmt.Errorf("failed to find original ifname for %q (alias is not set)", args.IfName)
+		}
+		var herr error
+		ha, herr = listHostAddrs(link)
+		return herr
 	})
 	if err != nil {
 		return fmt.Errorf("failed to look up %q in container ns: %v", args.IfName, err)
 	}
 	if missing {
+		// A previous DEL already moved the link back, or the sandbox is being
+		// torn down; the rollback has nothing left to do.
 		return nil
 	}
 
-	return moveLinkOut(containerNs, args.IfName)
+	if err := moveLinkOut(containerNs, args.IfName); err != nil {
+		return err
+	}
+
+	if !cfg.InheritHostIP {
+		return nil
+	}
+
+	// The link is back in the host ns under its original name; replay the
+	// inherited configuration there.
+	hostNs, err := ns.GetCurrentNS()
+	if err != nil {
+		return fmt.Errorf("failed to open host netns: %v", err)
+	}
+	defer hostNs.Close()
+
+	// The kernel clears IFF_UP when the device changes netns, and routes cannot
+	// be installed on a down device ("network is down"), so bring it back up
+	// before replaying the inherited configuration.
+	if err := hostNs.Do(func(_ ns.NetNS) error {
+		link, err := netlinksafe.LinkByName(hostDevName)
+		if err != nil {
+			return fmt.Errorf("failed to find %q in host ns: %v", hostDevName, err)
+		}
+		if err := netlink.LinkSetUp(link); err != nil {
+			return fmt.Errorf("failed to set %q up: %v", hostDevName, err)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if err := applyHostAddrs(hostNs, hostDevName, ha); err != nil {
+		return fmt.Errorf("failed to restore host config on %q: %v", hostDevName, err)
+	}
+	return nil
 }
 
 func moveLinkIn(hostDev netlink.Link, containerNs ns.NetNS, containerIfName string) (netlink.Link, error) {
@@ -920,6 +1025,7 @@ func cmdCheck(args *skel.CmdArgs) error {
 	if err != nil {
 		return err
 	}
+
 	netns, err := ns.GetNS(args.Netns)
 	if err != nil {
 		return fmt.Errorf("failed to open netns %q: %v", args.Netns, err)
