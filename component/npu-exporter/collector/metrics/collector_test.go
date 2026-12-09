@@ -226,6 +226,9 @@ func TestCollectToCache(t *testing.T) {
 		patches.ApplyFuncReturn(hccn.GetNPULinkSpeed, 0, nil)
 		patches.ApplyFuncReturn(hccn.GetNPUOpticalInfo, mockOpticalInfo(), nil)
 		patches.ApplyFuncReturn(hccn.GetNPUStatInfo, mockRoceInfoMap(), nil)
+		patches.ApplyFunc(collectDecodedFailBlockNum, func(logicID int32) []ubDecodedFailBlockNumInfo {
+			return nil
+		})
 		patches.ApplyMethodReturn(n.Dmgr, "GetDeviceFrequency", uint32(0), nil)
 		patches.ApplyMethodReturn(n.Dmgr, "GetDeviceTemperature", int32(0), nil)
 		patches.ApplyMethodReturn(n.Dmgr, "GetDeviceVoltage", float32(0), nil)
@@ -345,6 +348,18 @@ func TestUpdateTelegraf(t *testing.T) {
 
 		t.Logf("TestUpdateTelegraf received len(ch):%v", len(received))
 		convey.So(received, convey.ShouldNotBeEmpty)
+
+		healthMetricCount := 0
+		for i := range received {
+			if _, ok := received[i].Fields["npu_chip_info_health_status"]; ok {
+				healthMetricCount++
+				convey.So(received[i].ExtraLabels["status"], convey.ShouldEqual, colcommon.Healthy)
+			}
+			if received[i].ExtraLabels["status"] != "" {
+				convey.So(received[i].Fields, convey.ShouldHaveLength, 1)
+			}
+		}
+		convey.So(healthMetricCount, convey.ShouldEqual, len(chips))
 	})
 }
 
@@ -545,6 +560,7 @@ func mockChipCache(n *colcommon.NpuCollector, chips []colcommon.HuaWeiAIChip, ca
 	for _, chip := range chips {
 		localCache.Store(chip.PhyId, chipCache{chip: chip, timestamp: time.Now(),
 			HealthStatus:      "Healthy",
+			HealthStatusLabel: colcommon.Healthy,
 			ErrorCodes:        []int64{0},
 			Temperature:       0,
 			Power:             0,
