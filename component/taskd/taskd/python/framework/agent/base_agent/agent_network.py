@@ -194,7 +194,6 @@ def init_message_manager(network_config, msg_queue, logger):
         time_use += 1
         run_log.info("wait get_network_instance")
 
-    msg_manager.register(network_config.pos.server_rank)
     msg_manager.receive_message()
 
 

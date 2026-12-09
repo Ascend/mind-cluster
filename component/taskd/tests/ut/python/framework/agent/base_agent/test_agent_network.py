@@ -17,27 +17,27 @@
 import unittest
 import json
 import ctypes
-import queue
 from unittest.mock import patch, MagicMock, call
 from venv import logger
-from taskd.python.framework.agent.base_agent.agent_network import AgentMessageManager, init_network_client, init_message_manager, get_message_manager
+from taskd.python.framework.agent.base_agent.agent_network import (
+    AgentMessageManager,
+    init_network_client,
+    init_message_manager,
+)
 from taskd.python.framework.common.type import MsgBody, MessageInfo, Position, DEFAULT_BIZTYPE, NetworkConfig
 from taskd.python.toolkit.constants.constants import SEND_RETRY_TIMES
 from taskd.python.toolkit.constants import constants
 
+
 class TestAgentMessageManager(unittest.TestCase):
     @patch('taskd.python.framework.agent.base_agent.agent_network.cython_api')
-    def setUp(self, mock_cython):
+    def setUp(self, mock_cython):  # pylint: disable=arguments-differ
         self.mock_lib = MagicMock()
         mock_cython.lib = self.mock_lib
         self.mock_lib.InitNetwork.return_value = ctypes.c_void_p(1)
         self.mock_queue = MagicMock()
         self.network_config = NetworkConfig(
-            pos=Position(
-                role='test',
-                server_rank='0',
-                process_rank='-1'
-            ),
+            pos=Position(role='test', server_rank='0', process_rank='-1'),
             upstream_addr="127.0.0.1:8080",
             listen_addr='',
             enable_tls=False,
@@ -83,7 +83,7 @@ class TestAgentMessageManager(unittest.TestCase):
 
     @patch('taskd.python.framework.agent.base_agent.agent_network.cython_api')
     @patch('taskd.python.framework.agent.base_agent.agent_network.run_log')
-    def test_init_network_failure(self, mock_log, mock_cython):
+    def test_init_network_func_not_loaded(self, mock_log, mock_cython):
         self.mock_lib = MagicMock()
         mock_cython.lib = self.mock_lib
         self.mock_lib.InitNetwork = None
@@ -116,9 +116,12 @@ class TestAgentMessageManager(unittest.TestCase):
         mock_cython.lib = self.mock_lib
 
         agent = AgentMessageManager(self.network_config, self.mock_queue, self.logger)
-        test_msg = MessageInfo(uuid='test-uuid', biz_type=DEFAULT_BIZTYPE,
-                              dst=Position(role='test', server_rank='0', process_rank='-1'),
-                              body='{}')
+        test_msg = MessageInfo(
+            uuid='test-uuid',
+            biz_type=DEFAULT_BIZTYPE,
+            dst=Position(role='test', server_rank='0', process_rank='-1'),
+            body='{}',
+        )
         self.mock_lib.SyncSendMessage.return_value = 0
 
         agent.send_message(test_msg, 1)
@@ -133,9 +136,12 @@ class TestAgentMessageManager(unittest.TestCase):
         mock_cython.lib = self.mock_lib
 
         agent = AgentMessageManager(self.network_config, self.mock_queue, self.logger)
-        test_msg = MessageInfo(uuid='test-uuid', biz_type=DEFAULT_BIZTYPE,
-                              dst=Position(role='test', server_rank='0', process_rank='-1'),
-                              body='{}')
+        test_msg = MessageInfo(
+            uuid='test-uuid',
+            biz_type=DEFAULT_BIZTYPE,
+            dst=Position(role='test', server_rank='0', process_rank='-1'),
+            body='{}',
+        )
         self.mock_lib.SyncSendMessage.side_effect = [1, 2, 0]
 
         agent.send_message(test_msg)
@@ -152,9 +158,12 @@ class TestAgentMessageManager(unittest.TestCase):
         mock_cython.lib = self.mock_lib
 
         agent = AgentMessageManager(self.network_config, self.mock_queue, self.logger)
-        test_msg = MessageInfo(uuid='test-uuid', biz_type=DEFAULT_BIZTYPE,
-                              dst=Position(role='test', server_rank='0', process_rank='-1'),
-                              body='{}')
+        test_msg = MessageInfo(
+            uuid='test-uuid',
+            biz_type=DEFAULT_BIZTYPE,
+            dst=Position(role='test', server_rank='0', process_rank='-1'),
+            body='{}',
+        )
         self.mock_lib.SyncSendMessage.return_value = 1
 
         agent.send_message(test_msg)
@@ -170,12 +179,7 @@ class TestAgentMessageManager(unittest.TestCase):
         agent = AgentMessageManager(self.network_config, self.mock_queue, self.logger)
         test_msg = {
             "uuid": "test-uuid",
-            "body": json.dumps({
-                "msg_type": "TEST",
-                "code": 200,
-                "message": "OK",
-                "extension": {}
-            })
+            "body": json.dumps({"msg_type": "TEST", "code": 200, "message": "OK", "extension": {}}),
         }
 
         result = agent._parse_msg(json.dumps(test_msg))
@@ -192,12 +196,7 @@ class TestAgentMessageManager(unittest.TestCase):
         agent = AgentMessageManager(self.network_config, self.mock_queue, self.logger)
         test_msg = {
             "uuid": "test-uuid",
-            "body": json.dumps({
-                "msg_type": "TEST",
-                "code": 200,
-                "message": "OK",
-                "extension": {}
-            })
+            "body": json.dumps({"msg_type": "TEST", "code": 200, "message": "OK", "extension": {}}),
         }
 
         result = agent._parse_msg(json.dumps(test_msg))
@@ -227,42 +226,22 @@ class TestAgentMessageManager(unittest.TestCase):
         mock_cython.lib = self.mock_lib
 
         agent = AgentMessageManager(self.network_config, self.mock_queue, self.logger)
-        test_msg = json.dumps({
-            "body": json.dumps({
-                "msg_type": "TEST",
-                "code": 200,
-                "message": "OK",
-                "extension": {}
-            })
-        }).encode('utf-8')
-        exit_msg = json.dumps({
-            "body": json.dumps({
-                "msg_type": "exit",
-                "code": constants.EXITAGENTCODE,
-                "message": "",
-                "extension": {}
-            })
-        }).encode('utf-8')
+        exit_msg = json.dumps(
+            {"body": json.dumps({"msg_type": "exit", "code": constants.EXITAGENTCODE, "message": "", "extension": {}})}
+        ).encode('utf-8')
 
         exit_buffer = ctypes.create_string_buffer(exit_msg)
 
-        self.mock_lib.ReceiveMessageC.side_effect = [
-            exit_buffer,
-            RuntimeError()
-        ]
-        agent._parse_msg = MagicMock(side_effect=[
-            MsgBody(msg_type="exit", code=0, message="", extension={})
-        ])
+        self.mock_lib.ReceiveMessageC.side_effect = [exit_buffer, RuntimeError()]
+        agent._parse_msg = MagicMock(side_effect=[MsgBody(msg_type="exit", code=0, message="", extension={})])
         try:
             agent.receive_message()
         except Exception as e:
-            logger.error(f"receive message failed: {e}")
+            logger.error(f"receive message failed: {e}")  # pylint: disable=logging-fstring-interpolation
             pass
 
         self.assertEqual(self.mock_queue.put.call_count, 1)
-        self.mock_queue.put.assert_has_calls([
-            call(MsgBody(msg_type="exit", code=0, message="", extension={}))
-        ])
+        self.mock_queue.put.assert_has_calls([call(MsgBody(msg_type="exit", code=0, message="", extension={}))])
 
         self.mock_lib.FreeCMemory.assert_any_call(exit_buffer)
 
@@ -295,7 +274,7 @@ class TestAgentNetworkFunctions(unittest.TestCase):
         init_message_manager(network_config, mock_queue, mock_logger)
 
         mock_manager_cls.assert_called_once_with(network_config, mock_queue, mock_logger)
-        mock_manager.register.assert_called_once_with('0')
+        mock_manager.register.assert_not_called()
         mock_manager.receive_message.assert_called_once()
         self.assertEqual(mock_sleep.call_count, 2)
         mock_log.info.assert_any_call('init message manager success')
@@ -315,6 +294,7 @@ class TestAgentNetworkFunctions(unittest.TestCase):
 
         self.assertEqual(mock_sleep.call_count, 61)
         mock_log.error.assert_called_with('init message manager failed')
+
 
 if __name__ == '__main__':
     unittest.main()

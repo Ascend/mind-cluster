@@ -178,6 +178,7 @@ class PtAgent(BaseAgent):
 
     def start_worker(self):
         time_use = 0
+        self.register_to_manager()
         self.send_message_to_manager('STATUS', constants.RESTARTTIMESCODE, str(self.pt_instance._remaining_restarts))
         run_log.info(f"agent {self.node_rank} start worker, restart times is {self.pt_instance._remaining_restarts}")
         while True:
@@ -189,6 +190,7 @@ class PtAgent(BaseAgent):
             except queue.Empty:
                 run_log.debug('msg_queue is empty')
             time.sleep(1)
+            time_use += 1
             if time_use > constants.INIT_TIMEOUT:
                 raise RuntimeError("start_worker timeout")
 

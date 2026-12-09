@@ -152,8 +152,15 @@ const (
 // RequestChanNum message handler chan number
 const RequestChanNum = 100
 
-// MaxMsgQueueLength max length of message queue
+// MaxMsgQueueLength max length of the global message queue
 const MaxMsgQueueLength = 40000
+
+// ProcessShardNum message processing shard number, messages from the same source
+// are routed to one shard and processed in order
+const ProcessShardNum = 100
+
+// ProcessShardBuffer buffer size of each process shard
+const ProcessShardBuffer = 1024
 
 // ManagerProcessInterval task main process interval in ms
 const ManagerProcessInterval = 100

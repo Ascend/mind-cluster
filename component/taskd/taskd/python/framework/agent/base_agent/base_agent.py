@@ -24,7 +24,11 @@ import uuid
 from dataclasses import asdict
 from taskd.python.utils.log import run_log
 from taskd.python.toolkit.fault_checker.fault_check import grace_exit_pids, stop_pids
-from taskd.python.framework.agent.base_agent.agent_network import network_send_message, get_msg_network_instance
+from taskd.python.framework.agent.base_agent.agent_network import (
+    get_message_manager,
+    network_send_message,
+    get_msg_network_instance,
+)
 from taskd.python.framework.common.type import MsgBody, MessageInfo
 from taskd.python.framework.common.utils import get_report_fault_timeout
 from taskd.python.toolkit.constants import constants
@@ -105,6 +109,11 @@ class BaseAgent:
         body_json = json.dumps(asdict(msg_body))
         msg_info = MessageInfo(uuid=str(uuid.uuid4()), biz_type=DEFAULT_MSG_TYPE, dst=DEFAULT_DST, body=body_json)
         network_send_message(msg_info, code)
+
+    def register_to_manager(self):
+        """Register agent to taskd manager, must be called before reporting any business message."""
+        msg_manager = get_message_manager()
+        msg_manager.register(self.network_config.pos.server_rank)
 
     def check_network(self):
         time_cost = 0
