@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/containerd/containerd"
 	"github.com/containerd/containerd/api/services/tasks/v1"
@@ -58,8 +59,10 @@ func IsNotFound(err error) bool {
 }
 
 const (
-	defaultContainerdAddr = "/run/containerd/containerd.sock"
-	dockerContainerdAddr  = "/run/docker/containerd/containerd.sock"
+	defaultContainerdAddr   = "/run/containerd/containerd.sock"
+	dockerContainerdAddr    = "/run/docker/containerd/containerd.sock"
+	initialResubscribeDelay = time.Second
+	maxResubscribeDelay     = 30 * time.Second
 )
 
 type ociClient struct {

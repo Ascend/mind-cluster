@@ -116,29 +116,54 @@ func isScanCanceled(ctx context.Context, err error) bool {
 	return code == codes.Canceled || code == codes.DeadlineExceeded
 }
 
-// WatchContainerEvents watches for container events
+// WatchContainerEvents watches for container events and re-subscribes when the stream ends.
 func (c *containerdClient) WatchContainerEvents(ctx context.Context, handler types.EventHandler) {
-	eventChan, errChan := c.client.EventService().Subscribe(ctx,
-		`topic~="/tasks/start"`,
-		`topic~="/tasks/exit"`,
-	)
-	if eventChan == nil || errChan == nil {
-		hwlog.RunLog.Errorf("failed to subscribe events")
-		return
+	delay := initialResubscribeDelay
+	for {
+		eventChan, errChan := c.client.EventService().Subscribe(ctx,
+			`topic~="/tasks/start"`,
+			`topic~="/tasks/exit"`,
+		)
+		if eventChan == nil || errChan == nil {
+			hwlog.RunLog.Errorf("failed to subscribe events")
+			return
+		}
+		err := c.watchEvents(ctx, eventChan, errChan, handler)
+		if ctx.Err() != nil {
+			return
+		}
+		hwlog.RunLog.Warnf("containerd event stream is terminated: %v, retry in %s", err, delay)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(delay):
+		}
+		delay = min(delay*2, maxResubscribeDelay)
 	}
+}
+
+// watchEvents dispatches events until the subscription ends or the context is cancelled. containerd
+// reports the end of a subscription by sending the last error and closing the error channel, so the
+// error channel has to be read with the ok flag to stop instead of spinning on nil values.
+func (c *containerdClient) watchEvents(ctx context.Context, eventChan <-chan *events.Envelope,
+	errChan <-chan error, handler types.EventHandler) error {
 	for {
 		select {
 		case <-ctx.Done():
 			if err := c.client.Close(); err != nil {
 				hwlog.RunLog.Errorf("failed to close containerd client: %v", err)
 			}
-			return
-		case envelope := <-eventChan:
-			c.handleEvent(envelope, handler)
-		case err := <-errChan:
-			if err != nil {
-				hwlog.RunLog.Warnf("error receiving event: %v", err)
+			return nil
+		case envelope, ok := <-eventChan:
+			if !ok {
+				return errors.New("containerd event channel is closed")
 			}
+			c.handleEvent(envelope, handler)
+		case err, ok := <-errChan:
+			if !ok || err == nil {
+				return errors.New("containerd event subscription is terminated")
+			}
+			return fmt.Errorf("containerd event subscription is terminated: %w", err)
 		}
 	}
 }
