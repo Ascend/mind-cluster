@@ -258,6 +258,38 @@ func TestContainerdClient_WatchContainerEvents03(t *testing.T) {
 	})
 }
 
+// resubscribeTimeout bounds how long WatchContainerEvents may take to re-subscribe after the error
+// channel is closed; a busy loop on nil values would never get there
+const resubscribeTimeout = 3 * time.Second
+
+func TestContainerdClient_WatchContainerEvents04(t *testing.T) {
+	convey.Convey("TestContainerdClient_WatchContainerEvents closed error channel", t, func() {
+		mockClient := &containerdClient{
+			ociClient: &ociClient{client: &containerd.Client{}},
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		mes := &endingEventService{onCall: func(call int) {
+			if call > 1 {
+				cancel()
+			}
+		}}
+		patch := gomonkey.ApplyMethodReturn(mockClient.client, "EventService", mes)
+		defer patch.Reset()
+		done := make(chan struct{})
+		go func() {
+			mockClient.WatchContainerEvents(ctx, func(event types.ContainerEvent) {})
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(resubscribeTimeout):
+			t.Fatal("watch did not stop after the context was cancelled")
+		}
+		convey.So(mes.calls, convey.ShouldBeGreaterThan, 1)
+	})
+}
+
 type mockNamespaceService struct {
 	namespaces.Store
 }
@@ -274,6 +306,24 @@ type mockEventService struct {
 
 func (m *mockEventService) Subscribe(ctx context.Context, filters ...string) (<-chan *events.Envelope, <-chan error) {
 	return m.eventChan, m.errChan
+}
+
+// endingEventService ends every subscription immediately, the way containerd closes the error
+// channel when the event stream is terminated, and counts the subscriptions
+type endingEventService struct {
+	containerd.EventService
+	calls  int
+	onCall func(call int)
+}
+
+func (m *endingEventService) Subscribe(ctx context.Context, filters ...string) (<-chan *events.Envelope, <-chan error) {
+	m.calls++
+	errChan := make(chan error)
+	close(errChan)
+	if m.onCall != nil {
+		m.onCall(m.calls)
+	}
+	return make(chan *events.Envelope), errChan
 }
 
 func TestNewContainerdClient(t *testing.T) {

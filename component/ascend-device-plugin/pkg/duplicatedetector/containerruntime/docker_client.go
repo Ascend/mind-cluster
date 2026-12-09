@@ -18,6 +18,7 @@ package containerruntime
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"github.com/containerd/containerd"
 	"github.com/containerd/containerd/namespaces"
 	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/events"
 	"github.com/docker/docker/api/types/filters"
 	"github.com/docker/docker/client"
 
@@ -128,19 +130,40 @@ func (d *dockerClient) ParseSingleContainer(ctx context.Context, containerID str
 	return info, nil
 }
 
-// WatchContainerEvents watches container events
+// WatchContainerEvents watches container events and re-subscribes when the stream ends.
 func (d *dockerClient) WatchContainerEvents(ctx context.Context, handler dtypes.EventHandler) {
-	filterArgs := filters.NewArgs()
-	filterArgs.Add("type", "container")
-	filterArgs.Add("event", "start")
-	filterArgs.Add("event", "die")
-	eventChan, errChan := d.client.Events(ctx, types.EventsOptions{
-		Filters: filterArgs,
-	})
-	if eventChan == nil || errChan == nil {
-		hwlog.RunLog.Errorf("failed to subscribe events")
-		return
+	delay := initialResubscribeDelay
+	for {
+		filterArgs := filters.NewArgs()
+		filterArgs.Add("type", "container")
+		filterArgs.Add("event", "start")
+		filterArgs.Add("event", "die")
+		eventChan, errChan := d.client.Events(ctx, types.EventsOptions{
+			Filters: filterArgs,
+		})
+		if eventChan == nil || errChan == nil {
+			hwlog.RunLog.Errorf("failed to subscribe events")
+			return
+		}
+		err := d.watchEvents(ctx, eventChan, errChan, handler)
+		if ctx.Err() != nil {
+			return
+		}
+		hwlog.RunLog.Warnf("docker event stream is terminated: %v, retry in %s", err, delay)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(delay):
+		}
+		delay = min(delay*2, maxResubscribeDelay)
 	}
+}
+
+// watchEvents dispatches events until the subscription ends or the context is cancelled. docker
+// reports the end of a stream by sending the last error and closing the error channel, so the error
+// channel has to be read with the ok flag to stop instead of spinning on nil values.
+func (d *dockerClient) watchEvents(ctx context.Context, eventChan <-chan events.Message,
+	errChan <-chan error, handler dtypes.EventHandler) error {
 	for {
 		select {
 		case <-ctx.Done():
@@ -148,32 +171,40 @@ func (d *dockerClient) WatchContainerEvents(ctx context.Context, handler dtypes.
 			if err := d.client.Close(); err != nil {
 				hwlog.RunLog.Errorf("error closing client: %v", err)
 			}
-			return
-		case event := <-eventChan:
-			switch event.Action {
-			case "start":
-				handler(dtypes.ContainerEvent{
-					Type:        dtypes.ContainerEventCreate,
-					ContainerID: event.Actor.ID,
-					Namespace:   dockerNamespace,
-					Timestamp:   time.Now(),
-				})
-
-			case "die":
-				handler(dtypes.ContainerEvent{
-					Type:        dtypes.ContainerEventDestroy,
-					ContainerID: event.Actor.ID,
-					Namespace:   dockerNamespace,
-					Timestamp:   time.Now(),
-				})
-			default:
-				hwlog.RunLog.Warnf("unknown event type: %T", event)
+			return nil
+		case event, ok := <-eventChan:
+			if !ok {
+				return errors.New("docker event channel is closed")
 			}
-
-		case err := <-errChan:
-			if err != nil {
-				hwlog.RunLog.Errorf("error receiving event: %v", err)
+			d.handleEvent(event, handler)
+		case err, ok := <-errChan:
+			if !ok || err == nil {
+				return errors.New("docker event subscription is terminated")
 			}
+			return fmt.Errorf("docker event subscription is terminated: %w", err)
 		}
+	}
+}
+
+// handleEvent dispatches a docker container event to the handler
+func (d *dockerClient) handleEvent(event events.Message, handler dtypes.EventHandler) {
+	switch event.Action {
+	case "start":
+		handler(dtypes.ContainerEvent{
+			Type:        dtypes.ContainerEventCreate,
+			ContainerID: event.Actor.ID,
+			Namespace:   dockerNamespace,
+			Timestamp:   time.Now(),
+		})
+
+	case "die":
+		handler(dtypes.ContainerEvent{
+			Type:        dtypes.ContainerEventDestroy,
+			ContainerID: event.Actor.ID,
+			Namespace:   dockerNamespace,
+			Timestamp:   time.Now(),
+		})
+	default:
+		hwlog.RunLog.Warnf("unknown event type: %T", event)
 	}
 }

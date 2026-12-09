@@ -230,6 +230,43 @@ func TestDockerClient_WatchContainerEvents03(t *testing.T) {
 	})
 }
 
+func TestDockerClient_WatchContainerEvents04(t *testing.T) {
+	convey.Convey("TestDockerClient_WatchContainerEvents closed error channel", t, func() {
+		mockClient := &dockerClient{
+			client:    &client.Client{},
+			ociClient: &ociClient{client: &containerd.Client{}},
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		calls := 0
+		patch := gomonkey.ApplyMethod(mockClient.client, "Events",
+			func(_ *client.Client, _ context.Context, _ types.EventsOptions) (<-chan events.Message, <-chan error) {
+				calls++
+				errChan := make(chan error)
+				close(errChan)
+				if calls > 1 {
+					cancel()
+				}
+				return make(chan events.Message), errChan
+			}).ApplyMethod(mockClient.client, "Close",
+			func(_ *client.Client) error {
+				return nil
+			})
+		defer patch.Reset()
+		done := make(chan struct{})
+		go func() {
+			mockClient.WatchContainerEvents(ctx, func(event dtypes.ContainerEvent) {})
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(resubscribeTimeout):
+			t.Fatal("watch did not stop after the context was cancelled")
+		}
+		convey.So(calls, convey.ShouldBeGreaterThan, 1)
+	})
+}
+
 func TestNewDockerClient(t *testing.T) {
 	convey.Convey("TestNewDockerClient", t, func() {
 		convey.Convey("01-empty cri endpoint will use default", func() {
