@@ -19,6 +19,7 @@ package application
 import (
 	"context"
 	"errors"
+	"hash/fnv"
 	"os"
 	"strconv"
 	"sync"
@@ -147,24 +148,43 @@ func (mhd *MsgHandler) sender(tool *net.NetInstance, ctx context.Context) {
 	}
 }
 
+// process dispatches messages to shard workers, messages from the same source
+// (role + server rank) are routed to one shard and processed in order
 func (mhd *MsgHandler) process(ctx context.Context) {
-	for i := 0; i < constant.RequestChanNum; i++ {
-		go mhd.processOne(ctx)
+	shards := make([]chan storage.BaseMessage, constant.ProcessShardNum)
+	for i := range shards {
+		shards[i] = make(chan storage.BaseMessage, constant.ProcessShardBuffer)
+		go mhd.processShard(ctx, shards[i])
 	}
-}
-
-func (mhd *MsgHandler) processOne(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
+			hwlog.RunLog.Info("dispatching msg exit")
 			return
 		default:
 			msg, err := mhd.MsgQueue.Dequeue()
 			if err != nil {
 				continue
 			}
+			shardIdx := shardIndexOf(msg.Header.Src.Role+msg.Header.Src.ServerRank, len(shards))
+			select {
+			case <-ctx.Done():
+				hwlog.RunLog.Info("dispatching msg exit")
+				return
+			case shards[shardIdx] <- msg:
+			}
+		}
+	}
+}
+
+func (mhd *MsgHandler) processShard(ctx context.Context, ch chan storage.BaseMessage) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case msg := <-ch:
 			hwlog.RunLog.Debugf("dequeue msg: %v", msg)
-			err = mhd.Processor.MsgProcessor(mhd.DataPool, msg)
+			err := mhd.Processor.MsgProcessor(mhd.DataPool, msg)
 			if err != nil {
 				hwlog.RunLog.Error(err)
 			}
@@ -173,6 +193,13 @@ func (mhd *MsgHandler) processOne(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// shardIndexOf maps the source key to a shard index by fnv32 hash
+func shardIndexOf(key string, shardNum int) int {
+	h := fnv.New32a()
+	h.Write([]byte(key))
+	return int(h.Sum32() % uint32(shardNum))
 }
 
 func (mhd *MsgHandler) responseAgentRestartTimes(msg storage.BaseMessage) {
@@ -239,9 +266,9 @@ func (mhd *MsgHandler) shouldStartAgent(msg storage.BaseMessage, mgrInfo *storag
 }
 
 func (mhd *MsgHandler) receiver(tool *net.NetInstance, ctx context.Context) {
-	for i := 0; i < constant.RequestChanNum; i++ {
-		go mhd.receiveGoroutine(tool, ctx)
-	}
+	// single receive goroutine keeps the enqueue order of messages from the
+	// same source, which is the precondition of the shard-based ordering
+	go mhd.receiveGoroutine(tool, ctx)
 }
 
 func (mhd *MsgHandler) receiveGoroutine(tool *net.NetInstance, ctx context.Context) {

@@ -16,6 +16,7 @@
 # ==============================================================================
 import unittest
 import json
+import queue
 import signal
 from unittest.mock import patch, MagicMock, call
 from taskd.python.framework.agent.ms_agent.ms_agent import MsAgent
@@ -209,6 +210,38 @@ class TestMsAgent(unittest.TestCase):
         self.agent._func_map['KILL_WORKER'].assert_called_once_with([constants.KILL_ALL_WORKERS])
         mock_network_send.assert_called_once()
         mock_exit.assert_called_once_with(1)
+
+    @patch.object(MsAgent, 'register_to_manager')
+    @patch.object(MsAgent, 'send_message_to_manager')
+    @patch('taskd.python.framework.agent.ms_agent.ms_agent.time.sleep')
+    def test_start_worker_register_before_restarttimes(self, mock_sleep, mock_send, mock_register):
+        call_order = []
+        mock_register.side_effect = lambda *args, **kwargs: call_order.append('register')
+        mock_send.side_effect = lambda *args, **kwargs: call_order.append('send')
+        mock_msg = MagicMock()
+        mock_msg.code = constants.STARTAGENTCODE
+        start_func = MagicMock()
+        self.agent.msg_queue = queue.Queue()
+        self.agent.msg_queue.put(mock_msg)
+
+        MsAgent.start_worker(self.agent, start_func)
+
+        self.assertEqual(call_order, ['register', 'send'])
+        mock_send.assert_called_once_with('STATUS', constants.RESTARTTIMESCODE, "1")
+        start_func.assert_called_once_with()
+
+    @patch.object(MsAgent, 'register_to_manager')
+    @patch.object(MsAgent, 'send_message_to_manager')
+    @patch('taskd.python.framework.agent.ms_agent.ms_agent.time.sleep')
+    @patch.object(constants, 'INIT_TIMEOUT', 1)
+    def test_start_worker_timeout(self, mock_sleep, mock_send, mock_register):
+        self.agent.msg_queue = queue.Queue()
+
+        with self.assertRaises(RuntimeError):
+            MsAgent.start_worker(self.agent, MagicMock())
+
+        mock_register.assert_called_once()
+        mock_send.assert_called_once()
 
     @patch('taskd.python.framework.agent.ms_agent.ms_agent.signal.signal')
     def test_register_signal_handlers(self, mock_signal):
