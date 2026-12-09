@@ -105,6 +105,22 @@ func LoadFile(filePath string) ([]byte, error) {
 	return ReadLimitBytes(absPath, Size10M)
 }
 
+// LoadFileWithSymlink load file content with symlink
+func LoadFileWithSymlink(filePath string, validateRealPath func(string) bool) ([]byte, error) {
+	if filePath == "" {
+		return nil, nil
+	}
+	absPath, err := filepath.Abs(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("the filePath is invalid: %v", err)
+	}
+	if !IsExist(absPath) {
+		return nil, nil
+	}
+
+	return ReadLimitBytesWithSymlink(absPath, Size10M, validateRealPath)
+}
+
 func closeFile(file *os.File) {
 	if file == nil {
 		return
