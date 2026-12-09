@@ -327,6 +327,10 @@ func addHcclSuperPodIdEnv(pi *podInfo, pod *corev1.PodTemplateSpec, index int) {
 		if !commonutils.IsNPUResourceName(string(name)) {
 			continue
 		}
+		if string(name) == api.HuaweiNPU {
+			hwlog.RunLog.Debugf("pod<%s> request %v, skip set %s", pod.Name, name, hcclSuperPodLogicId)
+			return
+		}
 		chipsPerNode := int(res.Value())
 		spBlock := utils.GetSpBlock(pi.job)
 		superPodId := strconv.Itoa(utils.GetLogicSuperPodId(pi.rank, spBlock, chipsPerNode))
@@ -336,11 +340,7 @@ func addHcclSuperPodIdEnv(pi *podInfo, pod *corev1.PodTemplateSpec, index int) {
 			addEnvValue(pod, hcclSuperPodLogicId, superPodId, index)
 			break
 		}
-		if string(name) == api.HuaweiNPU {
-			addEnvValue(pod, hcclSuperPodLogicId, superPodId, index)
-		} else {
-			addEnvValueForSoftStrategy(pod, hcclSuperPodLogicId, index)
-		}
+		addEnvValueForSoftStrategy(pod, hcclSuperPodLogicId, index)
 		break
 	}
 }

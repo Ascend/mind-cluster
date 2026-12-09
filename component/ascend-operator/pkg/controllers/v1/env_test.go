@@ -208,6 +208,21 @@ func TestSetCommonEnv(t *testing.T) {
 			rc.setCommonEnv(ei, podTemp)
 			convey.So(podTemp.Spec.Containers[0].Env, convey.ShouldResemble, expectEnvs)
 		})
+		convey.Convey("05-pod request A5 npu resource, no hcclSuperPodLogicId env", func() {
+			podTemp.Spec.Containers[0].Resources.Requests = corev1.ResourceList{
+				api.HuaweiNPU: resource.MustParse(chipsPerNode),
+			}
+			expectEnvs := []corev1.EnvVar{
+				fakeRefEnv(api.AscendVisibleDevicesEnv, "metadata.annotations['"+api.HuaweiNPU+"']"),
+				{Name: taskIDEnvKey, Value: fakeTaskID},
+				{Name: mindxServerIPEnv, Value: ""},
+				{Name: mindxServerDomainEnv, Value: mindxDefaultServerDomain},
+				{Name: hostNetwork, Value: fakeHostNetwork},
+				{Name: replicaType, Value: string(v1.ReplicaTypeWorker)},
+			}
+			rc.setCommonEnv(ei, podTemp)
+			convey.So(podTemp.Spec.Containers[0].Env, convey.ShouldResemble, expectEnvs)
+		})
 	})
 }
 
