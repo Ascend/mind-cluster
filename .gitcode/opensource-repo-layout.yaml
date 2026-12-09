@@ -1,0 +1,122 @@
+project: ascend/mind-cluster
+version: 26.3.0
+
+directories:
+  # 构建脚本/工程目录，不参与版权扫描
+  - path: "./.gitcode"
+    type: build
+  - path: "./build"
+    type: build
+  - path: "./helm-deploy-tool/build"
+    type: build
+  - path: "./component/ascend-clusterops-agent/build"
+    type: build
+  - path: "./component/ascend-device-plugin/build"
+    type: build
+  - path: "./component/ascend-docker-runtime/build"
+    type: build
+  - path: "./component/ascend-dynamic-resource-allocation/build"
+    type: build
+  - path: "./component/ascend-faultdiag/build"
+    type: build
+  - path: "./component/ascend-for-volcano/build"
+    type: build
+  - path: "./component/ascend-operator/build"
+    type: build
+  - path: "./component/clusterd/build"
+    type: build
+  - path: "./component/container-manager/build"
+    type: build
+  - path: "./component/dpu-exporter/build"
+    type: build
+  - path: "./component/infer-operator/build"
+    type: build
+  - path: "./component/k8s-rdma-shared-dev-plugin/build"
+    type: build
+  - path: "./component/mindio/build"
+    type: build
+  - path: "./component/mindio/acp/build"
+    type: build
+  - path: "./component/mindio/tft/build"
+    type: build
+  - path: "./component/noded/build"
+    type: build
+  - path: "./component/npu-exporter/build"
+    type: build
+  - path: "./component/taskd/build"
+    type: build
+  - path: "./component/ub-host-device-cni/build"
+    type: build
+
+  # 测试目录，不参与版权扫描
+  - path: "./tests"
+    type: test
+  - path: "./component/ascend-clusterops-agent/tests"
+    type: test
+  - path: "./component/ascend-docker-runtime/cli/test"
+    type: test
+  - path: "./component/ascend-faultdiag/test"
+    type: test
+  - path: "./component/ascend-faultdiag/toolkit_src/ascend_fd_tk/test"
+    type: test
+  - path: "./component/ascend-for-volcano/internal/test"
+    type: test
+  - path: "./component/ascend-for-volcano/test"
+    type: test
+  - path: "./component/taskd/tests"
+    type: test
+
+files:
+  # k8s-rdma-shared-dev-plugin：纯第三方（NVIDIA）版权，原样保留
+  - path: "./component/k8s-rdma-shared-dev-plugin/cmd/k8s-rdma-shared-dp/main.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/cdi/cdi.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/cdi/mocks/cdi.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/core/core_manager.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/core/utils.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/device_selectors.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/netlink_manager.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/pci_net_device.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/rdma_device_spec.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/resources_manager.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/server.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/testing.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/ub_device/server.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/watcher.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/types/types.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/types/mocks/mocks.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/utils/testing.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/utils/utils.go"
+    type: upstream
+
+  # 其他第三方归属文件，原样保留
+  - path: "./component/ascend-common/api/ascend-operator/client/informers/externalversions/internalinterfaces/factory_interfaces.go"
+    type: upstream
+  - path: "./component/ascend-operator/pkg/api/v1/doc.go"
+    type: upstream
+  - path: "./component/ub-host-device-cni/cmd/main.go"
+    type: upstream
+
+  # Kubernetes 衍生文件，保留 Kubernetes 版权行
+  - path: "./component/ascend-device-plugin/pkg/server/podresources_client.go"
+    type: upstream
+  - path: "./component/ascend-device-plugin/pkg/server/podresources_client_test.go"
+    type: upstream
+  - path: "./component/npu-exporter/collector/container/isula/isula_api.pb.go"
+    type: upstream
