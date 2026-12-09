@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"strings"
 	"sync"
 	"time"
 
@@ -149,6 +150,7 @@ func (s *FaultRecoverService) notifyFaultInfoForJob(faultInfo constant.JobFaultI
 		hwlog.RunLog.Infof("get fault info from fault center,jobId:%s,faultDevice=%v", faultInfo.JobId, faultInfo.FaultDevice)
 	}
 	if s.skipHandleSubHealthyFaults(controller, &faultInfo) {
+		s.pruneMissingRetryFaults(faultInfo)
 		hwlog.RunLog.ErrorfWithLimit(constant.SubHealthyState, controller.jobInfo.JobId+"SkipHandleSubHealthy",
 			"jobId=%s skip handle subHealthy faults", faultInfo.JobId)
 		return
@@ -228,6 +230,27 @@ func (s *FaultRecoverService) sendPreExitSignal(controller *EventController,
 		NodeRankIds:    sendPodRanks,
 	}
 	controller.signalEnqueue(signal)
+}
+
+// pruneMissingRetryFaults removes retry-fault (UCE/HCCL) entries from the s.currentFaults
+// when they are no longer present in the latest fault-center snapshot.
+//
+// On the subHealthy-skip path notifyFaultInfoForJob returns early, so s.currentFaults is not
+// refreshed by getAdditionFault. A retry fault that removed during this period would keep
+// its stale key in s.currentFaults, and a later recurrence would be deduplicated away instead
+// of re-triggering FaultOccurEvent. Pruning the missing keys on each skipped snapshot keeps
+// s.currentFaults in sync so recurrences are detected as new faults again.
+func (s *FaultRecoverService) pruneMissingRetryFaults(info constant.JobFaultInfo) {
+	s.lock.Lock()
+	defer s.lock.Unlock()
+	previous := s.currentFaults[info.JobId]
+	for key := range previous {
+		if strings.HasSuffix(key, "_"+constant.UceFaultType) ||
+			strings.HasSuffix(key, "_"+constant.HcclFaultType) {
+			delete(previous, key)
+			hwlog.RunLog.Infof("pruneMissingRetryFaults jobId=%s, delete key=%s", info.JobId, key)
+		}
+	}
 }
 
 func (s *FaultRecoverService) getAdditionFault(jobId string,
