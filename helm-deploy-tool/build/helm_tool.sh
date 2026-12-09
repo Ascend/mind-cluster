@@ -196,6 +196,11 @@ component_k8s-rdma-shared-dev-plugin() {
     add_helm_meta clusterrolebinding rdma-shared-dp-pod-reader-rb
     add_helm_meta clusterrole rdma-shared-dp-node-role
     add_helm_meta clusterrolebinding rdma-shared-dp-node-rb
+    for port in 0 1 2 3; do
+        for func in 0 1 2 3; do
+            add_helm_meta network-attachment-definition ens${port}f${func} default
+        done
+    done
 }
 
 component_ascend-dynamic-resource-allocation() {
