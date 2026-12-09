@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,21 +14,28 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-from taskd.python.cython_api import cython_api
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,f-string-without-interpolation,pointless-statement
 from taskd.python.utils.log import run_log
-from taskd.python.constants.constants import CHECK_STEP_PERIOD, JOB_ID_KEY, DEFAULT_GROUP_DIR, \
-    PROFILING_DIR_MODE, GROUP_INFO_NAME, GROUP_INFO_KEY, GROUP_NAME_KEY, GROUP_RANK_KEY, \
-        GLOBAL_RANKS_KEY, DEFAULT_GROUP, GROUP_BASE_DIR_ENV
-import threading
+from taskd.python.constants.constants import (
+    JOB_ID_KEY,
+    DEFAULT_GROUP_DIR,
+    PROFILING_DIR_MODE,
+    GROUP_INFO_NAME,
+    GROUP_NAME_KEY,
+    GROUP_RANK_KEY,
+    GLOBAL_RANKS_KEY,
+    DEFAULT_GROUP,
+    GROUP_BASE_DIR_ENV,
+)
 import os
 import json
-import time
 
 
 def get_save_path(rank) -> str:
     job_id = os.getenv(JOB_ID_KEY)
     if job_id is None or job_id == "":
-        run_log.error(f"job id is invalid")
+        run_log.error("job id is invalid")
         return ""
     base_dir = os.getenv(GROUP_BASE_DIR_ENV)
     if base_dir is None:
@@ -55,6 +62,7 @@ def get_group_info(rank: int) -> dict:
     try:
         import torch
         from torch.distributed.distributed_c10d import _world as distributed_world
+
         if not torch.distributed.is_available() or not torch.distributed.is_initialized():
             run_log.error(f'distributed is not available or not initialized, rank={rank}')
             return {}
@@ -75,7 +83,7 @@ def get_group_info(rank: int) -> dict:
                 group_info[comm_name] = {
                     GROUP_NAME_KEY: hccl_group.options.hccl_config.get("group_name", ""),
                     GROUP_RANK_KEY: torch.distributed.get_group_rank(group, global_rank),
-                    GLOBAL_RANKS_KEY: torch.distributed.get_process_group_ranks(group)
+                    GLOBAL_RANKS_KEY: torch.distributed.get_process_group_ranks(group),
                 }
         default_group = torch.distributed.distributed_c10d._get_default_group()
         comm_name = default_group._get_backend(torch.device("npu")).get_hccl_comm_name(global_rank, init_comm=False)
@@ -83,7 +91,7 @@ def get_group_info(rank: int) -> dict:
             group_info[comm_name] = {
                 GROUP_NAME_KEY: DEFAULT_GROUP,
                 GROUP_RANK_KEY: torch.distributed.get_group_rank(default_group, global_rank),
-                GLOBAL_RANKS_KEY: torch.distributed.get_process_group_ranks(default_group)
+                GLOBAL_RANKS_KEY: torch.distributed.get_process_group_ranks(default_group),
             }
         return group_info
     except Exception as err:
@@ -94,6 +102,7 @@ def get_group_info(rank: int) -> dict:
 def dump_group_info():
     try:
         import torch
+
         rank = torch.distributed.get_rank()
         run_log.info(f'start dump group info for rank={rank}')
         group_info = get_group_info(rank)
@@ -101,7 +110,7 @@ def dump_group_info():
             run_log.info(f'get group info: {group_info}')
             save_path = get_save_path(rank)
             if save_path == "":
-                run_log.error(f'get save path for group info failed')
+                run_log.error('get save path for group info failed')
                 return
             run_log.info(f'save group info to: {save_path}')
             full_path = os.path.join(save_path, GROUP_INFO_NAME)

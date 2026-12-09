@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation
 import json
 import time
 import queue
@@ -22,31 +24,26 @@ import uuid
 from dataclasses import asdict
 from taskd.python.utils.log import run_log
 from taskd.python.toolkit.fault_checker.fault_check import grace_exit_pids, stop_pids
-from taskd.python.framework.agent.base_agent.agent_network import get_message_manager, network_send_message, \
-    get_msg_network_instance
+from taskd.python.framework.agent.base_agent.agent_network import network_send_message, get_msg_network_instance
 from taskd.python.framework.common.type import MsgBody, MessageInfo
 from taskd.python.framework.common.utils import get_report_fault_timeout
 from taskd.python.toolkit.constants import constants
 
 
-
-DEFAULT_DST = {
-    "role": "Mgr",
-    "server_rank": "0",
-    "process_rank": "-1"
-}
+DEFAULT_DST = {"role": "Mgr", "server_rank": "0", "process_rank": "-1"}
 
 
 DEFAULT_MSG_TYPE = "DEFAULT"
 STATUS_MSG_TYPE = "STATUS"
-        
-    
+
+
 class BaseAgent:
     """
     BaseAgent manages the lifecycle of the training process,
     including monitoring, starting, and stopping the training process.
     At the same time, respond to the manager's message instructions to complete fault recovery.
     """
+
     def __init__(self):
         self.node_rank = -1
         self.local_world_size = 0
@@ -65,7 +62,6 @@ class BaseAgent:
     def check_new_fault(self, fault_ranks: list) -> bool:
         return not sorted(self.local_fault_rank) == sorted(fault_ranks)
 
-
     def initialize_workers(self, msg):
         raise NotImplementedError
 
@@ -79,7 +75,7 @@ class BaseAgent:
         raise NotImplementedError
 
     def handle_message(self):
-        while not self.msg_queue.empty():    
+        while not self.msg_queue.empty():
             try:
                 item = self.msg_queue.get_nowait()
             except queue.Empty:
@@ -94,7 +90,7 @@ class BaseAgent:
             run_log.error(f'grace_exit encountered an exception: {e}')
         finally:
             stop_pids(self.pids)
-            
+
     def send_message_to_manager(self, command, code, report_info, extension: dict = None):
         if isinstance(report_info, str):
             report_json = report_info
@@ -107,14 +103,9 @@ class BaseAgent:
             extension=extension if extension is not None else {},
         )
         body_json = json.dumps(asdict(msg_body))
-        msg_info = MessageInfo(
-            uuid=str(uuid.uuid4()),
-            biz_type=DEFAULT_MSG_TYPE,
-            dst=DEFAULT_DST,
-            body=body_json
-        )
+        msg_info = MessageInfo(uuid=str(uuid.uuid4()), biz_type=DEFAULT_MSG_TYPE, dst=DEFAULT_DST, body=body_json)
         network_send_message(msg_info, code)
-            
+
     def check_network(self):
         time_cost = 0
         while True:
@@ -128,7 +119,7 @@ class BaseAgent:
                 continue
             run_log.info('message manager is ready')
             break
-    
+
     def is_report_timeout(self) -> bool:
         if self.report_fault_time is None:
             return False
