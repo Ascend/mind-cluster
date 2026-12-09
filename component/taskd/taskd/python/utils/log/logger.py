@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=broad-exception-raised,no-member,useless-return
 import datetime
 import logging
 import os
@@ -22,12 +24,25 @@ import sys
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
-from taskd.python.constants.constants import (LOG_DEFAULT_FILE_PATH, LOG_MAX_LINE_LENGTH, LOG_DATE_FORMAT,
-                                              LOG_SIMPLE_FORMAT, LOG_DEFAULT_FILE, LOG_DEFAULT_FILE_NAME,
-                                              LOG_DEFAULT_BACKUP_COUNT, LOG_DEFAULT_MAX_BYTES, LOG_BACKUP_FORMAT,
-                                              LOG_PRIVILEGE, LOG_DIR_PRIVILEGE, LOG_BACKUP_PATTERN, LOG_BAK_PRIVILEGE,
-                                              TASKD_LOG_STDOUT, TASKD_LOG_PATH, TASKD_FILE_LOG_LEVEL,
-                                              TASKD_STD_LOG_LEVEL)
+from taskd.python.constants.constants import (
+    LOG_DEFAULT_FILE_PATH,
+    LOG_MAX_LINE_LENGTH,
+    LOG_DATE_FORMAT,
+    LOG_SIMPLE_FORMAT,
+    LOG_DEFAULT_FILE,
+    LOG_DEFAULT_FILE_NAME,
+    LOG_DEFAULT_BACKUP_COUNT,
+    LOG_DEFAULT_MAX_BYTES,
+    LOG_BACKUP_FORMAT,
+    LOG_PRIVILEGE,
+    LOG_DIR_PRIVILEGE,
+    LOG_BACKUP_PATTERN,
+    LOG_BAK_PRIVILEGE,
+    TASKD_LOG_STDOUT,
+    TASKD_LOG_PATH,
+    TASKD_FILE_LOG_LEVEL,
+    TASKD_STD_LOG_LEVEL,
+)
 from taskd.python.utils.validator import FileValidator, DirectoryValidator
 
 
@@ -46,7 +61,7 @@ class MaxLengthFormatter(logging.Formatter):
         # The repr() function adds quotation marks at the beginning and end of a string; these need to be removed.
         msg = repr(msg)[1:-1]
         if len(msg) > self.max_length:
-            return msg[:self.max_length] + '...'
+            return msg[: self.max_length] + '...'
         return msg
 
 
@@ -56,12 +71,7 @@ class CustomRotatingHandler(RotatingFileHandler):
     '''
 
     def __init__(self, filename, maxBytes=0, backupCount=0, encoding=None, delay=None):
-        super().__init__(
-            filename, maxBytes=maxBytes,
-            backupCount=backupCount,
-            encoding=encoding,
-            delay=delay
-        )
+        super().__init__(filename, maxBytes=maxBytes, backupCount=backupCount, encoding=encoding, delay=delay)
 
     def rotation_filename(self, default_name):
         base, ext = os.path.splitext(self.baseFilename)
@@ -97,12 +107,11 @@ class CustomRotatingHandler(RotatingFileHandler):
                 if match:
                     timestamp_str = match.group(1)
                     # get timestamp str for sort file
-                    timestamp_str = timestamp_str[len(base) + 1:-len(ext)]
+                    timestamp_str = timestamp_str[len(base) + 1 : -len(ext)]
 
                     try:
                         # resolve timestamps in file names
-                        ts = datetime.datetime.strptime(
-                            timestamp_str, LOG_BACKUP_FORMAT)
+                        ts = datetime.datetime.strptime(timestamp_str, LOG_BACKUP_FORMAT)
                         backups.append((filename, ts))
                     except ValueError:
                         continue

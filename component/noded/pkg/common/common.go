@@ -1,9 +1,10 @@
-/* Copyright(C) 2024. Huawei Technologies Co.,Ltd. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd.
+
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-   http://www.apache.org/licenses/LICENSE-2.0
+       http://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -134,12 +135,12 @@ func RevertByteSlice(bytes []byte) []byte {
 func ConvertIntToTwoByteSlice(num int64) []byte {
 	if num <= 0 || num > MaxSixTeenBitIntValue {
 		return []byte{0x00, 0x00}
- 	} 
- 	var result []byte	 
- 	for num > 0 {	 
- 		temp := num % HexByteBase	 
- 		result = append(result, byte(temp))	 
- 		num = num / HexByteBase	 
+ 	}
+ 	var result []byte
+ 	for num > 0 {
+ 		temp := num % HexByteBase
+ 		result = append(result, byte(temp))
+ 		num = num / HexByteBase
 	}
 	length := len(result)
  	for length < TwoByteSliceLength {

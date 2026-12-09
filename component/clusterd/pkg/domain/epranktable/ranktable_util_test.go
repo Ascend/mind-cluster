@@ -1,4 +1,16 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2024-2025. All rights reserved.
+// Copyright 2024-2025 Huawei Technologies Co., Ltd.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //go:build !race
 
@@ -93,15 +105,15 @@ var (
 
 var a3RankTableString = `
 {
-    "status": "completed",         
-    "version": "1.2",              
-    "server_count":"4",            
+    "status": "completed",
+    "version": "1.2",
+    "server_count":"4",
     "server_list": [
         {
-            "server_id": "node_0",     
-            "host_ip":"172.16.0.100",  
+            "server_id": "node_0",
+            "host_ip":"172.16.0.100",
             "device": [
-                {"device_id": "0","super_device_id":"0","device_ip": "192.168.1.6","device_port":"16666","backup_device_ip":"192.168.1.7","backup_device_port":"16667","host_port":"16665","rank_id": "0"}, 
+                {"device_id": "0","super_device_id":"0","device_ip": "192.168.1.6","device_port":"16666","backup_device_ip":"192.168.1.7","backup_device_port":"16667","host_port":"16665","rank_id": "0"},
                 {"device_id": "1","super_device_id":"1","device_ip": "192.168.1.7","device_port":"16666","backup_device_ip":"192.168.1.6","backup_device_port":"16667","host_port":"16666","rank_id": "1"},
                 {"device_id": "2","super_device_id":"2","device_ip": "192.168.1.8","device_port":"16668","backup_device_ip":"192.168.1.9","backup_device_port":"16670","host_port":"16667","rank_id": "2"},
                 {"device_id": "3","super_device_id":"3","device_ip": "192.168.1.9","device_port":"16669","backup_device_ip":"192.168.1.8","backup_device_port":"16667","host_port":"16668","rank_id": "3"}]
@@ -136,9 +148,9 @@ var a3RankTableString = `
     ],
     "super_pod_list": [
         {
-            "super_pod_id": "0",          
-            "server_list": [              
-                {"server_id": "node_0"},  
+            "super_pod_id": "0",
+            "server_list": [
+                {"server_id": "node_0"},
                 {"server_id": "node_1"}]
         },
         {

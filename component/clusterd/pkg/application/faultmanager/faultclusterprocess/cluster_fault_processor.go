@@ -1,9 +1,10 @@
-/* Copyright(C) 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd.
+
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
 
-   http://www.apache.org/licenses/LICENSE-2.0
+       http://www.apache.org/licenses/LICENSE-2.0
 
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
@@ -69,7 +70,7 @@ func (cfp *ClusterFaultProcessor) GatherClusterFaultInfo() *fault.FaultMsgSignal
 	hwlog.RunLog.Infof("%v", time.Now().Sub(cfp.lastUpdateTime))
 	if time.Now().Sub(cfp.lastUpdateTime) < clusterFaultCacheInterval*time.Second {
 		cfp.lock.Unlock()
-		hwlog.RunLog.Infof("cache is whitin %d seconds", clusterFaultCacheInterval)
+		hwlog.RunLog.Infof("cache is within %d seconds", clusterFaultCacheInterval)
 		return cfp.ClusterFaultCache
 	}
 	cfp.lock.Unlock()

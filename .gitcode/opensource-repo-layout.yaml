@@ -72,6 +72,8 @@ files:
     type: upstream
   - path: "./component/k8s-rdma-shared-dev-plugin/pkg/cdi/cdi.go"
     type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/cdi/mocks/cdi.go"
+    type: upstream
   - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/core/core_manager.go"
     type: upstream
   - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/core/utils.go"
@@ -95,6 +97,8 @@ files:
   - path: "./component/k8s-rdma-shared-dev-plugin/pkg/resources/watcher.go"
     type: upstream
   - path: "./component/k8s-rdma-shared-dev-plugin/pkg/types/types.go"
+    type: upstream
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg/types/mocks/mocks.go"
     type: upstream
   - path: "./component/k8s-rdma-shared-dev-plugin/pkg/utils/testing.go"
     type: upstream

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,12 +14,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,broad-exception-raised
 import ctypes
 import json
-import os
 import threading
 import time
-import queue
 import uuid
 
 from dataclasses import asdict
@@ -30,10 +30,11 @@ from taskd.python.toolkit.constants.constants import SEND_RETRY_TIMES
 from taskd.python.toolkit.constants import constants
 
 
-class AgentMessageManager():
+class AgentMessageManager:
     """
     AgentMessageManager transfers message between agent and taskd manager.
     """
+
     instance = None
 
     def __new__(cls, *args, **kwargs):
@@ -59,24 +60,10 @@ class AgentMessageManager():
         """
         Register agent to taskd manager.
         """
-        dst = Position(
-            role="Mgr",
-            server_rank="0",
-            process_rank="-1"
-        )
-        msg_body = MsgBody(
-            msg_type="REGISTER",
-            code=0,
-            message="",
-            extension={}
-        )
+        dst = Position(role="Mgr", server_rank="0", process_rank="-1")
+        msg_body = MsgBody(msg_type="REGISTER", code=0, message="", extension={})
         body_json = json.dumps(asdict(msg_body))
-        msg = MessageInfo(
-            uuid=str(uuid.uuid4()),
-            biz_type=DEFAULT_BIZTYPE,
-            dst=dst,
-            body=body_json
-        )
+        msg = MessageInfo(uuid=str(uuid.uuid4()), biz_type=DEFAULT_BIZTYPE, dst=dst, body=body_json)
         run_log.info(f"agent register: {msg}")
         self.send_message(msg)
 
@@ -150,7 +137,7 @@ class AgentMessageManager():
                 msg_type=msg_body["msg_type"],
                 code=msg_body["code"],
                 message=msg_body["message"],
-                extension=msg_body["extension"]
+                extension=msg_body["extension"],
             )
         except Exception as e:
             run_log.error(f"agent parse message failed, reason: {e}")
@@ -161,7 +148,7 @@ class AgentMessageManager():
     def _init_network(self, network_config, logger):
         """
         Initialize network.
-        """ 
+        """
         run_log.info(f"network config: {network_config}")
         config_json = json.dumps(asdict(network_config)).encode('utf-8')
 
@@ -188,8 +175,10 @@ def init_message_manager(network_config, msg_queue, logger):
     Initialize message manager.
     """
     if network_config is None or msg_queue is None or logger is None:
-        run_log.error(f"network_config/msg_queue/logger  is None, \
-        network_config:{network_config}, msg_queue:{msg_queue}, logger:{logger}")
+        run_log.error(
+            f"network_config/msg_queue/logger  is None, \
+        network_config:{network_config}, msg_queue:{msg_queue}, logger:{logger}"
+        )
         raise Exception("network_config is None")
     msg_manager = AgentMessageManager(network_config, msg_queue, logger)
 

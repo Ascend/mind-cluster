@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,12 +14,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=no-member,use-a-generator,unnecessary-lambda,cell-var-from-loop
 
 import os
 from typing import Callable, Any
 from typing import List, Optional, Tuple
-from taskd.python.constants.constants import (MAX_SIZE, MIN_SIZE, MIN_RANK_SIZE, MAX_RANK_SIZE,
-                                              MAX_FILE_NUMS, MIN_DEVICE_NUM, MAX_DEVICE_NUM, MUSK_PRIVILEGE)
+from taskd.python.constants.constants import (
+    MAX_SIZE,
+    MIN_SIZE,
+    MIN_RANK_SIZE,
+    MAX_RANK_SIZE,
+    MAX_FILE_NUMS,
+    MIN_DEVICE_NUM,
+    MAX_DEVICE_NUM,
+    MUSK_PRIVILEGE,
+)
 
 
 class Validator:
@@ -56,7 +66,7 @@ class Validator:
         if self.is_valid_state is None:
             try:
                 self.check()
-            except Exception as e:
+            except Exception:
                 self.is_valid_state = False
         return self.is_valid_state
 
@@ -161,14 +171,12 @@ class RankSizeValidator(IntValidator):
 
     def check_rank_size_valid(self):
         super().__init__(self.value)
-        self.register_checker(lambda x: MIN_RANK_SIZE <= self.value <= MAX_RANK_SIZE,
-                              "Invalid rank size")
+        self.register_checker(lambda x: MIN_RANK_SIZE <= self.value <= MAX_RANK_SIZE, "Invalid rank size")
         return self
 
     def check_device_num_valid(self):
         super().__init__(self.value)
-        self.register_checker(lambda x: MIN_DEVICE_NUM <= self.value <= MAX_DEVICE_NUM,
-                              "Invalid device num")
+        self.register_checker(lambda x: MIN_DEVICE_NUM <= self.value <= MAX_DEVICE_NUM, "Invalid device num")
         return self
 
 
@@ -185,7 +193,7 @@ class DirectoryValidator(StringValidator):
         if string is None or prefix is None or len(string) < len(prefix):
             return False, string
         if string.startswith(prefix):
-            return True, string[len(prefix):]
+            return True, string[len(prefix) :]
         else:
             return False, string
 
@@ -229,35 +237,40 @@ class DirectoryValidator(StringValidator):
         return self
 
     def check_is_not_none(self):
-        self.register_checker(lambda path: self.value is not None and len(self.value) > 0,
-                              "Invalid directory parameter")
+        self.register_checker(
+            lambda path: self.value is not None and len(self.value) > 0, "Invalid directory parameter"
+        )
         return self
 
     def check_dir_name(self):
         def is_path_valid(path):
-            return not ('..' in self.value or len(self.value) < self.min_len or (
-                len(self.value) > self.max_len if self.max_len is not None else False))
+            return not (
+                '..' in self.value
+                or len(self.value) < self.min_len
+                or (len(self.value) > self.max_len if self.max_len is not None else False)
+            )
 
         self.register_checker(is_path_valid, "the path parameter is invalid")
         return self
 
     def check_not_soft_link(self):
-        self.register_checker(lambda path: os.path.realpath(self.value) == os.path.normpath(self.value),
-                              "soft link or relative path should not be in the path parameter")
+        self.register_checker(
+            lambda path: os.path.realpath(self.value) == os.path.normpath(self.value),
+            "soft link or relative path should not be in the path parameter",
+        )
         return self
 
     def check_dir_file_number(self):
         files = os.listdir(self.value)
-        self.register_checker(lambda path: len(files) <= MAX_FILE_NUMS,
-                              "Too many files in directory")
+        self.register_checker(lambda path: len(files) <= MAX_FILE_NUMS, "Too many files in directory")
         return self
 
     def path_should_exist(self, is_file=True, msg=None):
-        self.register_checker(lambda path: os.path.exists(self.value),
-                              msg if msg else "path parameter does not exist")
+        self.register_checker(lambda path: os.path.exists(self.value), msg if msg else "path parameter does not exist")
         if is_file:
-            self.register_checker(lambda path: os.path.isfile(self.value),
-                                  msg if msg else "path parameter is not a file")
+            self.register_checker(
+                lambda path: os.path.isfile(self.value), msg if msg else "path parameter is not a file"
+            )
         return self
 
     def path_should_not_exist(self):
@@ -291,8 +304,9 @@ class DirectoryValidator(StringValidator):
         stat_info = os.stat(self.value)
         dir_uid = stat_info.st_uid
         dir_gid = stat_info.st_gid
-        self.register_checker(lambda path: process_uid == dir_uid or process_gid == dir_gid,
-                              "Invalid dir user or group.")
+        self.register_checker(
+            lambda path: process_uid == dir_uid or process_gid == dir_gid, "Invalid dir user or group."
+        )
         return self
 
 
@@ -306,13 +320,14 @@ class FileValidator(StringValidator):
         self.register_checker(lambda x: os.path.isfile(x), "type is not file")
 
     def check_file_size(self, max_size=MAX_SIZE, min_size=MIN_SIZE):
-        self.register_checker(lambda path: min_size < os.path.getsize(self.value) <= max_size,
-                              "file size is invalid")
+        self.register_checker(lambda path: min_size < os.path.getsize(self.value) <= max_size, "file size is invalid")
         return self
 
     def check_not_soft_link(self):
-        self.register_checker(lambda path: os.path.realpath(self.value) == self.value,
-                              "soft link or relative path should not be in the path parameter")
+        self.register_checker(
+            lambda path: os.path.realpath(self.value) == self.value,
+            "soft link or relative path should not be in the path parameter",
+        )
         return self
 
     def check_user_group(self):
@@ -321,6 +336,7 @@ class FileValidator(StringValidator):
         stat_info = os.stat(self.value)
         file_uid = stat_info.st_uid
         file_gid = stat_info.st_gid
-        self.register_checker(lambda path: process_uid == file_uid or process_gid == file_gid,
-                              "Invalid file user or group.")
+        self.register_checker(
+            lambda path: process_uid == file_uid or process_gid == file_gid, "Invalid file user or group."
+        )
         return self

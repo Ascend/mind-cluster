@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -23,6 +23,7 @@ class Position:
     """
     Dataclass. Position contains the position of a node.
     """
+
     role: str
     server_rank: str
     process_rank: str
@@ -42,6 +43,7 @@ class NetworkConfig:
     """
     Dataclass. NetworkConfig contains the network config of a node.
     """
+
     pos: Position
     upstream_addr: str
     listen_addr: str
@@ -54,6 +56,7 @@ class MessageInfo:
     """
     Dataclass. Message contains info sent to taskd manager.
     """
+
     uuid: str
     biz_type: str
     dst: Position
@@ -65,6 +68,7 @@ class MsgBody:
     """
     Dataclass. MsgBody contains the body of a message.
     """
+
     msg_type: str
     code: int
     message: str
@@ -76,6 +80,7 @@ class AgentReportInfo:
     """
     Dataclass. AgentReportInfo contains the report info.
     """
+
     fault_ranks: list = field(default_factory=list)
     restart_times: int = -1
 
