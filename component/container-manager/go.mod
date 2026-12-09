@@ -7,7 +7,7 @@ require (
 	github.com/agiledragon/gomonkey/v2 v2.14.0
 	github.com/containerd/containerd v1.7.36
 	github.com/containerd/typeurl/v2 v2.2.0
-	github.com/docker/docker v25.0.16+incompatible
+	github.com/docker/docker v25.0.19-0.20260930191804-250d0dd1b699+incompatible
 	github.com/golang/protobuf v1.5.4
 	github.com/opencontainers/runtime-spec v1.1.0
 	github.com/smartystreets/goconvey v1.6.4
