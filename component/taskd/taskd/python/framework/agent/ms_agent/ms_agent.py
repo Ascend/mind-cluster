@@ -71,6 +71,7 @@ class MsAgent(BaseAgent):
     def start_worker(self, start_worker_func):
         time_use = 0
         run_log.info(f"agent {self.node_rank} start worker")
+        self.register_to_manager()
         self.send_message_to_manager('STATUS', constants.RESTARTTIMESCODE, "1")
         while True:
             try:
@@ -81,6 +82,7 @@ class MsAgent(BaseAgent):
             except queue.Empty:
                 run_log.debug('msg_queue is empty')
             time.sleep(1)
+            time_use += 1
             if time_use > constants.INIT_TIMEOUT:
                 raise RuntimeError("start_worker timeout")
 

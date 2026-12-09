@@ -21,7 +21,7 @@ from unittest.mock import MagicMock, patch, call
 from taskd.python.framework.agent.pt_agent.pt_agent import PtAgent
 from taskd.python.framework.common.type import AgentReportInfo
 from taskd.python.toolkit.constants import constants
-from torch.distributed.elastic.agent.server.api import WorkerState
+
 
 class TestPtAgent(unittest.TestCase):
     def setUp(self):
@@ -36,28 +36,28 @@ class TestPtAgent(unittest.TestCase):
         self.mock_worker_group.spec.monitor_interval = 1
         self.mock_worker_group.spec.role = 'trainer'
         self.mock_worker_group.spec.get_entrypoint_name.return_value = 'test_entrypoint'
-        
+
         self.mock_cls = MagicMock()
         self.mock_cls._worker_group = self.mock_worker_group
         self.network_config = {'host': 'localhost', 'port': 8080}
-        
+
         with patch('taskd.python.framework.agent.pt_agent.pt_agent.WorkerState', create=True) as mock_WorkerState:
             with patch('taskd.python.framework.agent.pt_agent.pt_agent.RunResult', create=True) as mock_RunResult:
                 mock_WorkerState.SUCCEEDED = 'SUCCEEDED'
                 mock_WorkerState.FAILED = 'FAILED'
                 mock_WorkerState.HEALTHY = 'HEALTHY'
                 mock_WorkerState.STOPPED = 'STOPPED'
-                
+
                 self.mock_run_result = MagicMock()
                 self.mock_run_result.state = mock_WorkerState.HEALTHY
                 self.mock_run_result.failures = {}
                 mock_RunResult.return_value = self.mock_run_result
-                
+
                 self.agent = PtAgent(self.mock_cls, self.network_config, self.logger)
                 self.agent._func_map = {
                     'START_ALL_WORKER': MagicMock(),
                     'KILL_WORKER': MagicMock(),
-                    'MONITOR': MagicMock(return_value=self.mock_run_result)
+                    'MONITOR': MagicMock(return_value=self.mock_run_result),
                 }
                 self.agent.msg_queue = queue.Queue()
                 self.agent.start_worker = MagicMock()
@@ -71,9 +71,9 @@ class TestPtAgent(unittest.TestCase):
         with patch('taskd.python.framework.agent.pt_agent.pt_agent.WorkerState') as mock_WorkerState:
             mock_WorkerState.SUCCEEDED = 'SUCCEEDED'
             self.mock_run_result.state = mock_WorkerState.SUCCEEDED
-            
+
             result = self.agent.invoke_run('trainer')
-            
+
             mock_init_net.assert_called_once_with(self.network_config, self.agent.msg_queue, self.logger)
             mock_check_net.assert_called_once()
             mock_send.assert_has_calls([call('KEEP_ALIVE', 0, AgentReportInfo())])
@@ -88,20 +88,21 @@ class TestPtAgent(unittest.TestCase):
     @patch.object(PtAgent, 'handle_message')
     @patch.object(PtAgent, 'update_agent_info')
     @patch.object(PtAgent, 'report_fault_rank')
-    def test_invoke_run_faulty_state(self, mock_report, mock_update_info, mock_handle, mock_send, \
-        mock_check_net, mock_init_net, mock_sleep):
+    def test_invoke_run_faulty_state(
+        self, mock_report, mock_update_info, mock_handle, mock_send, mock_check_net, mock_init_net, mock_sleep
+    ):
         self.mock_run_result.state = 'FAILED'
-        
+
         self.agent._func_map['MONITOR'].side_effect = [self.mock_run_result, Exception('Break loop')]
-        
+
         with self.assertRaises(Exception):
             self.agent.invoke_run('trainer')
-            
+
         mock_report.assert_called_once_with(self.mock_run_result)
 
     def test_update_agent_info(self):
         self.agent.update_agent_info()
-        
+
         self.assertEqual(self.agent.local_rank, [0])
         self.assertEqual(self.agent.pids, {0: 12345})
         self.assertEqual(self.agent.local_fault_rank, [])
@@ -113,12 +114,13 @@ class TestPtAgent(unittest.TestCase):
         mock_time.return_value = 1
         mock_check_new.return_value = True
         self.mock_run_result.failures = {0: 'error'}
-        
+
         self.agent.report_fault_rank(self.mock_run_result)
-        
+
         mock_check_new.assert_called_once_with([0])
-        mock_send.assert_called_once_with('STATUS', constants.REPORT_CODE, AgentReportInfo(fault_ranks=[0]),
-        {"REPORT_FAULT_TIME": "1"})
+        mock_send.assert_called_once_with(
+            'STATUS', constants.REPORT_CODE, AgentReportInfo(fault_ranks=[0]), {"REPORT_FAULT_TIME": "1"}
+        )
         self.assertEqual(self.agent.local_fault_rank, [0])
 
     @patch.object(PtAgent, 'send_message_to_manager')
@@ -126,9 +128,9 @@ class TestPtAgent(unittest.TestCase):
     def test_report_fault_rank_no_new_fault(self, mock_check_new, mock_send):
         mock_check_new.return_value = False
         self.mock_run_result.failures = {0: 'error'}
-        
+
         self.agent.report_fault_rank(self.mock_run_result)
-        
+
         mock_check_new.assert_called_once_with([0])
         mock_send.assert_not_called()
 
@@ -139,7 +141,7 @@ class TestPtAgent(unittest.TestCase):
         mock_check_new.return_value = False
         mock_timeout.return_value = True
         self.mock_run_result.failures = {0: 'error'}
-        
+
         with patch('taskd.python.framework.agent.pt_agent.pt_agent.exit') as mock_exit:
             self.agent.report_fault_rank(self.mock_run_result)
             mock_exit.assert_called_once_with(1)
@@ -148,9 +150,9 @@ class TestPtAgent(unittest.TestCase):
         mock_msg = MagicMock()
         mock_msg.code = constants.STARTAGENTCODE
         mock_msg.message = '3'
-        
+
         self.agent.initialize_workers(mock_msg)
-        
+
         self.assertEqual(self.mock_cls._remaining_restarts, 3)
         self.agent._func_map['START_ALL_WORKER'].assert_called_once_with(self.mock_worker_group)
 
@@ -158,19 +160,21 @@ class TestPtAgent(unittest.TestCase):
         mock_msg = MagicMock()
         mock_msg.msg_type = 'STOP'
         mock_msg.message = json.dumps([1, 2])
-        
+
         mock_pt_instance = MagicMock()
         mock_worker_group = MagicMock()
         mock_pt_instance._worker_group = mock_worker_group
         self.agent.pt_instance = mock_pt_instance
-        
-        with patch('taskd.python.framework.agent.pt_agent.pt_agent.WorkerState') as mock_WorkerState, \
-        patch('taskd.python.framework.agent.pt_agent.pt_agent.get_fault_workers') as mock_get_fault_workers:
+
+        with (
+            patch('taskd.python.framework.agent.pt_agent.pt_agent.WorkerState') as mock_WorkerState,
+            patch('taskd.python.framework.agent.pt_agent.pt_agent.get_fault_workers') as mock_get_fault_workers,
+        ):
             mock_WorkerState.STOPPED = 'STOPPED'
             mock_get_fault_workers.return_value = mock_worker_group
             mock_worker_group.__len__.return_value = 1
             self.agent.stop_workers(mock_msg)
-    
+
             self.agent._func_map['KILL_WORKER'].assert_called_once_with(mock_worker_group)
             self.assertEqual(self.mock_worker_group.state, mock_WorkerState.STOPPED)
 
@@ -178,28 +182,61 @@ class TestPtAgent(unittest.TestCase):
         mock_msg = MagicMock()
         mock_msg.code = constants.RESTARTAGENTCODE
         mock_msg.message = '2'
-        
+
         with patch('taskd.python.framework.agent.pt_agent.pt_agent.WorkerState') as mock_WorkerState:
             mock_WorkerState.STOPPED = 'STOPPED'
             self.agent.restart_workers(mock_msg)
-            
+
             self.assertEqual(self.mock_cls._remaining_restarts, 2)
             self.agent._func_map['KILL_WORKER'].assert_called_once_with(self.mock_worker_group)
             self.assertEqual(self.mock_worker_group.state, mock_WorkerState.STOPPED)
             self.agent._func_map['START_ALL_WORKER'].assert_called_once_with(self.mock_worker_group)
-            
+
     @patch.object(PtAgent, 'send_message_to_manager')
     @patch('taskd.python.framework.agent.pt_agent.pt_agent.exit')
     def test_exit_agent(self, mock_exit, mock_send):
         mock_msg = MagicMock()
         mock_msg.msg_type = 'EXIT'
-        
+
         self.agent.exit_agent(mock_msg)
-        
+
         self.agent._func_map['KILL_WORKER'].assert_called_once_with(self.mock_worker_group)
         mock_send.assert_called_once_with('STATUS', constants.REPORT_CODE, AgentReportInfo())
         mock_exit.assert_called_once_with(1)
 
+    @patch.object(PtAgent, 'register_to_manager')
+    @patch.object(PtAgent, 'send_message_to_manager')
+    @patch('taskd.python.framework.agent.pt_agent.pt_agent.time.sleep')
+    def test_start_worker_register_before_restarttimes(self, mock_sleep, mock_send, mock_register):
+        call_order = []
+        mock_register.side_effect = lambda *args, **kwargs: call_order.append('register')
+        mock_send.side_effect = lambda *args, **kwargs: call_order.append('send')
+        self.mock_cls._remaining_restarts = 3
+        mock_msg = MagicMock()
+        mock_msg.code = constants.STARTAGENTCODE
+        command = MagicMock()
+        self.agent.command_map = {constants.STARTAGENTCODE: command}
+        self.agent.msg_queue.put(mock_msg)
+
+        PtAgent.start_worker(self.agent)
+
+        self.assertEqual(call_order, ['register', 'send'])
+        mock_send.assert_called_once_with('STATUS', constants.RESTARTTIMESCODE, '3')
+        command.assert_called_once_with(mock_msg)
+
+    @patch.object(PtAgent, 'register_to_manager')
+    @patch.object(PtAgent, 'send_message_to_manager')
+    @patch('taskd.python.framework.agent.pt_agent.pt_agent.time.sleep')
+    @patch.object(constants, 'INIT_TIMEOUT', 1)
+    def test_start_worker_timeout(self, mock_sleep, mock_send, mock_register):
+        self.agent.msg_queue = queue.Queue()
+
+        with self.assertRaises(RuntimeError):
+            PtAgent.start_worker(self.agent)
+
+        mock_register.assert_called_once()
+        mock_send.assert_called_once()
+
+
 if __name__ == '__main__':
     unittest.main()
-    

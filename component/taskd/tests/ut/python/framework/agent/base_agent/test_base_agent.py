@@ -17,13 +17,11 @@
 import unittest
 import queue
 import json
-import time
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 import uuid
 
 from taskd.python.framework.agent.base_agent.base_agent import BaseAgent
-from taskd.python.framework.common.type import MsgBody, MessageInfo, AgentReportInfo
-from taskd.python.toolkit.fault_checker.fault_check import grace_exit_pids, stop_pids
+from taskd.python.framework.common.type import MessageInfo, AgentReportInfo
 
 
 class TestBaseAgent(unittest.TestCase):
@@ -31,10 +29,13 @@ class TestBaseAgent(unittest.TestCase):
         class ConcreteAgent(BaseAgent):
             def initialize_workers(self, msg):
                 pass
+
             def stop_workers(self, msg):
                 pass
+
             def exit_agent(self, msg):
                 pass
+
             def restart_workers(self, msg):
                 pass
 
@@ -96,8 +97,10 @@ class TestBaseAgent(unittest.TestCase):
         mock_grace_exit = MagicMock()
         mock_stop = MagicMock()
 
-        with patch('taskd.python.framework.agent.base_agent.base_agent.grace_exit_pids', mock_grace_exit), \
-             patch('taskd.python.framework.agent.base_agent.base_agent.stop_pids', mock_stop):
+        with (
+            patch('taskd.python.framework.agent.base_agent.base_agent.grace_exit_pids', mock_grace_exit),
+            patch('taskd.python.framework.agent.base_agent.base_agent.stop_pids', mock_stop),
+        ):
             self.agent.grace_exit(self.mock_msg)
             mock_info_log.assert_called_once()
             mock_grace_exit.assert_called_once_with({"test_pid": 12345})
@@ -111,8 +114,10 @@ class TestBaseAgent(unittest.TestCase):
         mock_grace_exit = MagicMock(side_effect=test_exception)
         mock_stop = MagicMock()
 
-        with patch('taskd.python.framework.agent.base_agent.base_agent.grace_exit_pids', mock_grace_exit), \
-             patch('taskd.python.framework.agent.base_agent.base_agent.stop_pids', mock_stop):
+        with (
+            patch('taskd.python.framework.agent.base_agent.base_agent.grace_exit_pids', mock_grace_exit),
+            patch('taskd.python.framework.agent.base_agent.base_agent.stop_pids', mock_stop),
+        ):
             self.agent.grace_exit(self.mock_msg)
             mock_error_log.assert_called_once_with('grace_exit encountered an exception: Test exception')
             mock_stop.assert_called_once_with({"test_pid": 12345})
@@ -132,16 +137,24 @@ class TestBaseAgent(unittest.TestCase):
         self.assertIsInstance(sent_msg, MessageInfo)
         self.assertEqual(sent_msg.uuid, '12345678-1234-5678-1234-567812345678')
         self.assertEqual(sent_msg.biz_type, 'DEFAULT')
-        self.assertEqual(sent_msg.dst, {
-            "role": "Mgr",
-            "server_rank": "0",
-            "process_rank": "-1"
-        })
+        self.assertEqual(sent_msg.dst, {"role": "Mgr", "server_rank": "0", "process_rank": "-1"})
 
         body = json.loads(sent_msg.body)
         self.assertEqual(body['msg_type'], 'TEST_CMD')
         self.assertEqual(body['code'], 200)
         self.assertEqual(json.loads(body['message']), {'fault_ranks': [], 'restart_times': 0})
+
+    @patch('taskd.python.framework.agent.base_agent.base_agent.get_message_manager')
+    def test_register_to_manager(self, mock_get_manager):
+        mock_manager = MagicMock()
+        mock_get_manager.return_value = mock_manager
+        self.agent.network_config = MagicMock()
+        self.agent.network_config.pos.server_rank = '0'
+
+        self.agent.register_to_manager()
+
+        mock_get_manager.assert_called_once()
+        mock_manager.register.assert_called_once_with('0')
 
     @patch('taskd.python.utils.log.run_log.info')
     @patch('taskd.python.utils.log.run_log.error')
@@ -165,7 +178,7 @@ class TestBaseAgent(unittest.TestCase):
             self.assertEqual(mock_sleep.call_count, 61)
             mock_error_log.assert_called_once_with('waiting for message manager timeout')
             self.assertIn('initialization message_manager timeout', str(context.exception))
-    
+
     @patch('taskd.python.framework.agent.base_agent.base_agent.get_report_fault_timeout')
     @patch('taskd.python.framework.agent.base_agent.base_agent.time.time')
     def test_is_timeout_exceeded(self, mock_time, mock_get_timeout):
