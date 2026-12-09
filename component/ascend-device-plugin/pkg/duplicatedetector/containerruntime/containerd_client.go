@@ -116,7 +116,10 @@ func isScanCanceled(ctx context.Context, err error) bool {
 	return code == codes.Canceled || code == codes.DeadlineExceeded
 }
 
-// WatchContainerEvents watches for container events
+// WatchContainerEvents watches for container events until the subscription ends or the context is
+// cancelled. containerd reports the end of a subscription by sending the last error and closing the
+// error channel, so the error channel has to be read with the ok flag to stop instead of spinning on
+// nil values.
 func (c *containerdClient) WatchContainerEvents(ctx context.Context, handler types.EventHandler) {
 	eventChan, errChan := c.client.EventService().Subscribe(ctx,
 		`topic~="/tasks/start"`,
@@ -133,12 +136,19 @@ func (c *containerdClient) WatchContainerEvents(ctx context.Context, handler typ
 				hwlog.RunLog.Errorf("failed to close containerd client: %v", err)
 			}
 			return
-		case envelope := <-eventChan:
-			c.handleEvent(envelope, handler)
-		case err := <-errChan:
-			if err != nil {
-				hwlog.RunLog.Warnf("error receiving event: %v", err)
+		case envelope, ok := <-eventChan:
+			if !ok {
+				hwlog.RunLog.Warnf("containerd event channel is closed, stop watching container events")
+				return
 			}
+			c.handleEvent(envelope, handler)
+		case err, ok := <-errChan:
+			if !ok || err == nil {
+				hwlog.RunLog.Warnf("containerd event subscription is closed, stop watching container events")
+				return
+			}
+			hwlog.RunLog.Warnf("containerd event subscription is terminated: %v, stop watching container events", err)
+			return
 		}
 	}
 }
