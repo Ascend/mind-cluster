@@ -7,6 +7,9 @@ function get_version_number() {
         "release_v26.2.0")
             VERSION_NUMBER=26.2.0
             ;;
+        "release_v26.3.0")
+            VERSION_NUMBER=26.3.0
+            ;;
         "branch_v26.1.0")
             VERSION_NUMBER=26.1.0
             ;;
