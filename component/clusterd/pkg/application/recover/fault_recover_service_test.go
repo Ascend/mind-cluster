@@ -74,8 +74,15 @@ func TestNotifyFaultInfoForJob(t *testing.T) {
 				JobId:        mockJob,
 				HealthyState: constant.SubHealthyState,
 			}
+			normalKey := "1_" + constant.NormalFaultType
+			svr.currentFaults[mockJob] = map[string]bool{
+				"1_" + constant.UceFaultType:  true,
+				"2_" + constant.HcclFaultType: true,
+				normalKey:                     true,
+			}
 			svr.notifyFaultInfoForJob(info)
 			convey.So(svr.eventCtl[mockJob].healthState, convey.ShouldBeEmpty)
+			convey.So(svr.currentFaults[mockJob], convey.ShouldResemble, map[string]bool{normalKey: true})
 		})
 		convey.Convey("03-unHealthy fault, should add event", func() {
 			mockJob := fakeJobID1
