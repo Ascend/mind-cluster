@@ -1,17 +1,12 @@
 name: PR-pipeline_mindcluster
 
 on:
-  pull_request_target:
-    branches: [ 'master', 'release_v26.2.0', 'branch_v26.1.0', 'branch_v26.0.0' ]
-    types:
-      - open
-      - update
   pr_comment:
     types: [created]
     keyword: '^compile$'
   pull_request_comment:
     types: [created]
-    branches: [ 'master', 'release_v26.2.0', 'branch_v26.1.0', 'branch_v26.0.0' ]
+    branches: [ '*' ]
     comments: [ '^compile$' ]
   workflow_dispatch:
     inputs:
@@ -23,6 +18,7 @@ on:
         description: 'Test scenario tags'
         required: true
         type: boolean
+
 inputs:
   repo:
     type: string
@@ -67,11 +63,12 @@ env:
   img_presmoke_arm: "swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:SDK_20260112_1"
 
 concurrency:
-  enable: true
-  max: 5
+  max: 20
   exceed-action: QUEUE
+  enable: true
   preemption:
     enable: true
+    events: [mr_id]
 
 stages:
   stage_0:
