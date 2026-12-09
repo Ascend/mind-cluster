@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation
 
 from taskd.python.framework.worker.worker import Worker
 from taskd.python.utils.log import run_log
@@ -30,8 +32,9 @@ def init_taskd_worker(rank_id: int, upper_limit_of_disk_in_mb: int = 5000, frame
     global taskd_worker
     try:
         if not isinstance(rank_id, int) or not isinstance(upper_limit_of_disk_in_mb, int):
-            run_log.error(f"rank_id {rank_id} and upper_limit_of_disk_in_mb {upper_limit_of_disk_in_mb} "
-                          f"should be integers")
+            run_log.error(
+                f"rank_id {rank_id} and upper_limit_of_disk_in_mb {upper_limit_of_disk_in_mb} should be integers"
+            )
             return False
         if rank_id < 0:
             run_log.error(f"rank_id {rank_id} should not less than 0")

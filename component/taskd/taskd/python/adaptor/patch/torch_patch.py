@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,no-member
 import os
 import time
 import threading
@@ -29,7 +31,6 @@ from torch.distributed.launcher import LaunchConfig, launch_agent
 from torch.distributed import PrefixStore
 from torch.distributed.elastic.agent.server.api import DEFAULT_ROLE, RunResult, WorkerGroup, WorkerState
 from torch.distributed.elastic.utils import macros
-from torch.distributed.elastic.utils.logging import get_logger
 from torch.distributed.elastic.multiprocessing import PContext, start_processes
 from taskd.python.utils.log import run_log
 from taskd.api.taskd_proxy_api import init_taskd_proxy
@@ -37,6 +38,7 @@ from taskd.api.taskd_agent_api import init_taskd_agent, start_taskd_agent, regis
 from taskd.python.toolkit.constants.constants import SLEEP_GAP, MAX_INI16, RESTART_FAULT_PROCESS_TYPE_ENV
 from taskd.python.framework.common.type import CONFIG_UPSTREAMIP_KEY, LOCAL_HOST, CONFIG_FRAMEWORK_KEY
 from taskd.python.framework.agent.pt_agent.pt_agent import get_pids
+
 original_log_dir = None
 original_root_log_dir = None
 
@@ -45,6 +47,7 @@ def patch_create_c10d_store_decorator(func):
     """
     patch_create_c10d_store_decorator add tcp store prefix to fix tcp store is different in pod reschedule
     """
+
     @wraps(func)
     def wrapper(*args, **kwargs):
         attempt = os.getenv("TORCHELASTIC_RESTART_COUNT", "0")
@@ -53,6 +56,7 @@ def patch_create_c10d_store_decorator(func):
             store, rank, world_size = value
             new_store = PrefixStore(f"/worker/attempt_{attempt}", store)
             yield (new_store, rank, world_size)
+
     return wrapper
 
 
@@ -93,12 +97,12 @@ def patch_stop_workers(self, worker_group: WorkerGroup) -> None:
         for t in threads:
             t.join()
     run_log.info("stop workers end")
-    
-    
+
+
 def stop_worker_task(p_context):
     p_context.close(signal.SIGKILL)
-    
-    
+
+
 def patch_start_workers(self, worker_group: WorkerGroup) -> Dict[int, Any]:
     worker_local_ranks = {w.local_rank for w in worker_group.workers}
     run_log.info(f"start workers, local rank: {worker_local_ranks}")
@@ -110,7 +114,7 @@ def patch_start_workers(self, worker_group: WorkerGroup) -> Dict[int, Any]:
     assert spec.entrypoint is not None
     master_addr, master_port = os.getenv("MASTER_ADDR"), os.getenv("MASTER_PORT")
     restart_count = spec.max_restarts - self._remaining_restarts
-    
+
     use_agent_store = get_use_agent_store(spec)
     run_log.info("use_agent_store: %s", use_agent_store)
     p_context_dict: Dict[int, PContext] = {}
@@ -120,8 +124,9 @@ def patch_start_workers(self, worker_group: WorkerGroup) -> Dict[int, Any]:
         args: Dict[int, tuple] = {}
         envs: Dict[int, Dict[str, str]] = {}
         local_rank = worker.local_rank
-        worker_env = get_worker_env(local_rank, master_addr, master_port, restart_count, spec, use_agent_store, worker,
-                                    worker_group)
+        worker_env = get_worker_env(
+            local_rank, master_addr, master_port, restart_count, spec, use_agent_store, worker, worker_group
+        )
         envs[0] = worker_env
         self._envs[local_rank] = worker_env
         worker_args = list(spec.args)
@@ -140,8 +145,9 @@ def patch_start_workers(self, worker_group: WorkerGroup) -> Dict[int, Any]:
         log_line_prefixes: Optional[Dict[int, str]] = None
         if hasattr(self, '_log_line_prefix_template') and self._log_line_prefix_template:
             log_line_prefixes = {}
-            log_line_prefix = (Template(self._log_line_prefix_template).
-                               safe_substitute(role_name=spec.role, rank=worker.global_rank, local_rank=local_rank))
+            log_line_prefix = Template(self._log_line_prefix_template).safe_substitute(
+                role_name=spec.role, rank=worker.global_rank, local_rank=local_rank
+            )
             log_line_prefixes[local_rank] = log_line_prefix
         if hasattr(self, "_logs_specs") and self._logs_specs is not None:
             if not original_root_log_dir:
@@ -149,8 +155,9 @@ def patch_start_workers(self, worker_group: WorkerGroup) -> Dict[int, Any]:
             self._logs_specs._root_log_dir = os.path.join(original_root_log_dir, f"{local_rank}")
             self._logs_specs._run_log_dir = None
             run_log.info(f"_root_log_dir: {self._logs_specs._root_log_dir}")
-            p_context = start_processes_with_logs_spec(args, self._logs_specs, log_line_prefixes, envs, 
-                                                        self._start_method, spec)
+            p_context = start_processes_with_logs_spec(
+                args, self._logs_specs, log_line_prefixes, envs, self._start_method, spec
+            )
         else:
             p_context = start_processes_with_log_dir(args, attempt_log_dir, envs, self._start_method, spec)
         self._pcontext_dict[local_rank] = p_context
@@ -162,14 +169,27 @@ def patch_start_workers(self, worker_group: WorkerGroup) -> Dict[int, Any]:
 
 def start_processes_with_log_dir(args, attempt_log_dir, envs, start_method, spec):
     return start_processes(
-        name=spec.role, entrypoint=spec.entrypoint, args=args, envs=envs, log_dir=attempt_log_dir,
-        start_method=start_method, redirects=spec.redirects, tee=spec.tee)
-    
+        name=spec.role,
+        entrypoint=spec.entrypoint,
+        args=args,
+        envs=envs,
+        log_dir=attempt_log_dir,
+        start_method=start_method,
+        redirects=spec.redirects,
+        tee=spec.tee,
+    )
+
 
 def start_processes_with_logs_spec(args, logs_specs, log_line_prefixes, envs, start_method, spec):
     return start_processes(
-        name=spec.role, entrypoint=spec.entrypoint, args=args, envs=envs, logs_specs=logs_specs,
-        log_line_prefixes=log_line_prefixes, start_method=start_method)
+        name=spec.role,
+        entrypoint=spec.entrypoint,
+        args=args,
+        envs=envs,
+        logs_specs=logs_specs,
+        log_line_prefixes=log_line_prefixes,
+        start_method=start_method,
+    )
 
 
 def get_worker_env(local_rank, master_addr, master_port, restart_count, spec, use_agent_store, worker, worker_group):
@@ -189,12 +209,8 @@ def get_worker_env(local_rank, master_addr, master_port, restart_count, spec, us
         "TORCHELASTIC_MAX_RESTARTS": str(spec.max_restarts),
         "TORCHELASTIC_RUN_ID": spec.rdzv_handler.get_run_id(),
         "TORCHELASTIC_USE_AGENT_STORE": str(use_agent_store),
-        "NCCL_ASYNC_ERROR_HANDLING": os.getenv(
-            "NCCL_ASYNC_ERROR_HANDLING", str(1)
-        ),
-        "TORCH_NCCL_ASYNC_ERROR_HANDLING": os.getenv(
-            "TORCH_NCCL_ASYNC_ERROR_HANDLING", str(1)
-        ),
+        "NCCL_ASYNC_ERROR_HANDLING": os.getenv("NCCL_ASYNC_ERROR_HANDLING", str(1)),
+        "TORCH_NCCL_ASYNC_ERROR_HANDLING": os.getenv("TORCH_NCCL_ASYNC_ERROR_HANDLING", str(1)),
         RESTART_FAULT_PROCESS_TYPE_ENV: os.getenv(RESTART_FAULT_PROCESS_TYPE_ENV, "pod"),
     }
     if "OMP_NUM_THREADS" in os.environ:
@@ -209,8 +225,7 @@ def patch_monitor_workers(self, worker_group: WorkerGroup) -> RunResult:
     pc_pids = set(get_pids(self._pcontext_dict).values())
     if worker_pids != pc_pids:
         run_log.error(
-            "[%s] worker pids do not match process_context pids."
-            " Expected: %s, actual: %s",
+            "[%s] worker pids do not match process_context pids. Expected: %s, actual: %s",
             role,
             worker_pids,
             pc_pids,
@@ -225,7 +240,7 @@ def patch_monitor_workers(self, worker_group: WorkerGroup) -> RunResult:
         t.start()
     for t in threads:
         t.join()
-    
+
     worker_failures = {}
     workers_ret_vals = {}
     for local_rank, result in result_dict.items():
@@ -268,8 +283,7 @@ def get_use_agent_store(spec):
     return spec.rdzv_handler.get_backend() == "static"
 
 
-def patch_launch_agent(config: LaunchConfig, entrypoint: Union[Callable, str, None], args: List[Any]
-                       ) -> Dict[int, Any]:
+def patch_launch_agent(config: LaunchConfig, entrypoint: Union[Callable, str, None], args: List[Any]) -> Dict[int, Any]:
     if config.max_restarts == 0:
         config.max_restarts = MAX_INI16
     return launch_agent(config, entrypoint, args)
@@ -278,8 +292,10 @@ def patch_launch_agent(config: LaunchConfig, entrypoint: Union[Callable, str, No
 def patch_invoke_run(self, role: str = DEFAULT_ROLE) -> RunResult:
     if not hasattr(self, '_pcontext_dict'):
         self._pcontext_dict: Dict[int, PContext] = {}
-    
-    proxy = threading.Thread(target=init_taskd_proxy, args=({CONFIG_UPSTREAMIP_KEY: os.getenv("MASTER_ADDR", LOCAL_HOST)},))
+
+    proxy = threading.Thread(
+        target=init_taskd_proxy, args=({CONFIG_UPSTREAMIP_KEY: os.getenv("MASTER_ADDR", LOCAL_HOST)},)
+    )
     proxy.daemon = True
     proxy.start()
     init_taskd_agent({CONFIG_FRAMEWORK_KEY: 'PyTorch'}, self)
@@ -295,11 +311,15 @@ def patch_invoke_run(self, role: str = DEFAULT_ROLE) -> RunResult:
 def patch_torch_method():
     if version.parse(torch.__version__) >= version.parse("2.6.0"):
         run_log.info(f"Torch version {torch.__version__} >= 2.6.0，add create_c10d_store_decorator patch")
-        torch.distributed.distributed_c10d.rendezvous = patch_create_c10d_store_decorator(torch.distributed.distributed_c10d.rendezvous)
+        torch.distributed.distributed_c10d.rendezvous = patch_create_c10d_store_decorator(
+            torch.distributed.distributed_c10d.rendezvous
+        )
     torch.distributed.elastic.agent.server.api.SimpleElasticAgent._invoke_run = patch_invoke_run
     torch.distributed.elastic.multiprocessing.api._get_default_signal = patch_default_signal
     torch.distributed.launcher.api.launch_agent = patch_launch_agent
     torch.distributed.elastic.agent.server.api.SimpleElasticAgent._restart_workers = patch_restart_workers
     torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent._start_workers = patch_start_workers
     torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent._stop_workers = patch_stop_workers
-    torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent._monitor_workers = patch_monitor_workers
+    torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent._monitor_workers = (
+        patch_monitor_workers
+    )

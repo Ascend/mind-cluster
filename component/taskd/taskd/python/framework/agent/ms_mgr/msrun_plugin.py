@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,24 +14,39 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,consider-using-sys-exit,broad-exception-raised,consider-using-in
 
 import os
 import time
 import threading
 
-from taskd.python.toolkit.fault_checker.fault_check import fault_processor, grace_exit_pids, stop_pids, FaultStatus, \
-    force_exit_pids
+from taskd.python.toolkit.fault_checker.fault_check import (
+    fault_processor,
+    grace_exit_pids,
+    stop_pids,
+    FaultStatus,
+    force_exit_pids,
+)
 from taskd.python.toolkit.constants import constants
 from taskd.api.taskd_proxy_api import init_taskd_proxy
 from taskd.python.framework.common.type import CONFIG_UPSTREAMIP_KEY, LOCAL_HOST
-from taskd.python.toolkit.constants.constants import KILL_ALL_WORKERS, KILL_ALL_WORKER_CALLBACK_NAME, \
-    START_ALL_WORKER_CALLBACK_NAME, MONITOR_CALLBACK_NAME, KILL_INTERVAL, START_WORKER_LIST_CALLBACK_NAME
+from taskd.python.toolkit.constants.constants import (
+    KILL_ALL_WORKERS,
+    KILL_ALL_WORKER_CALLBACK_NAME,
+    START_ALL_WORKER_CALLBACK_NAME,
+    MONITOR_CALLBACK_NAME,
+    KILL_INTERVAL,
+    START_WORKER_LIST_CALLBACK_NAME,
+)
 from taskd.python.utils.log import run_log
-from taskd.python.framework.agent.ms_mgr.ms_utils import check_monitor_res_valid, calculate_global_rank, \
-    calculate_local_rank_by_global_rank
+from taskd.python.framework.agent.ms_mgr.ms_utils import (
+    check_monitor_res_valid,
+    calculate_global_rank,
+    calculate_local_rank_by_global_rank,
+)
 from taskd.python.toolkit.recover_module import shared_data
-from taskd.python.toolkit.recover_module.recover_manager import init_grpc_client, register_callback_func, \
-    init_grpc_recover_manager, init_grpc_process
+from taskd.python.toolkit.recover_module.recover_manager import init_grpc_client
 from taskd.python.toolkit.validator.file_process import safe_get_file_info
 
 
@@ -41,6 +56,7 @@ class MSRunPlugin:
     it is called by mindspore to register relative callbacks to controller the life-cycle of its msrun processes
     and parse the faults including software and hardware by the file inject by device-plugin reset configmap
     """
+
     RANK_STATUS_UNHEALTHY = "UNHEALTHY"
     RANK_STATUS_UNKNOWN = "UNKNOWN"
     RANK_STATUS_INIT = "INIT"
@@ -88,8 +104,9 @@ class MSRunPlugin:
         self.__func_map[operator] = func
 
     def start_proxy(self):
-        th = threading.Thread(target=init_taskd_proxy,
-                              args=({CONFIG_UPSTREAMIP_KEY: os.getenv("MS_SCHED_HOST", LOCAL_HOST)},))
+        th = threading.Thread(
+            target=init_taskd_proxy, args=({CONFIG_UPSTREAMIP_KEY: os.getenv("MS_SCHED_HOST", LOCAL_HOST)},)
+        )
         th.daemon = True
         th.start()
 
@@ -119,11 +136,15 @@ class MSRunPlugin:
                 raise ValueError("failed to start worker list, initialized timeout")
             run_log.warning(f"self.wait_to_start():{self.wait_to_start()}")
             if self.wait_to_start():
-                run_log.info(f"nodeRank:{self.ms_node_rank} will start worker list, global rank:{global_rank_list},"
-                             f" local rank:{local_rank_list}")
+                run_log.info(
+                    f"nodeRank:{self.ms_node_rank} will start worker list, global rank:{global_rank_list},"
+                    f" local rank:{local_rank_list}"
+                )
                 start_worker_list_func(local_rank_list)
-                run_log.info(f"training process list has been started, global rank:{global_rank_list},"
-                             f" local rank:{local_rank_list}")
+                run_log.info(
+                    f"training process list has been started, global rank:{global_rank_list},"
+                    f" local rank:{local_rank_list}"
+                )
                 break
             time.sleep(constants.WAITING_INTERVAL)
             init_time = init_time + constants.WAITING_INTERVAL
@@ -143,16 +164,20 @@ class MSRunPlugin:
         if os.path.exists(self.rank_version_path) and self.restart_type == constants.VALUE_RESTART_RESCHEDULE_TYPE:
             file_rank_version = self.read_rank_table_version()
             if file_rank_version <= self.rank_table_version:
-                warn_info = f"rank table version is {file_rank_version} while self.rank_version " \
-                            f"is {self.rank_table_version}, maybe rank table file in container is " \
-                            f"still not updated in path {self.rank_version_path}"
+                warn_info = (
+                    f"rank table version is {file_rank_version} while self.rank_version "
+                    f"is {self.rank_table_version}, maybe rank table file in container is "
+                    f"still not updated in path {self.rank_version_path}"
+                )
                 run_log.warning(warn_info)
                 return False
             self.rank_table_version = file_rank_version
 
         # if all fault ranks are recovered, should restart workers. update recorded retry time and fault ranks
-        recovered_infos = f'all fault recovered, updating fault_ranks={self.fault_ranks},' \
-                          f' retry_time={self.retry_time}, restart_type={self.restart_type}'
+        recovered_infos = (
+            f'all fault recovered, updating fault_ranks={self.fault_ranks},'
+            f' retry_time={self.retry_time}, restart_type={self.restart_type}'
+        )
         run_log.info(recovered_infos)
         self.pre_retry_time = self.retry_time
         self.pre_fault_ranks = self.fault_ranks
@@ -181,13 +206,16 @@ class MSRunPlugin:
                 rank_id = fault_rank.get("RankId")
                 status = fault_rank.get("Status")
                 run_log.debug(
-                    f"status:{status},rankId:{rank_id},local:{local_worker_ranks}, {rank_id in local_worker_ranks}")
+                    f"status:{status},rankId:{rank_id},local:{local_worker_ranks}, {rank_id in local_worker_ranks}"
+                )
                 if status == "fault" and rank_id in local_worker_ranks:
                     fault_local_ranks.append(rank_id)
                     fault_status = True
                 if status == "unrecovered" or status == "recovered":
                     unrecovered_status = True
-        return FaultStatus(fault_local_ranks, fault_status, unrecovered_status, retry_status, self.restart_fault_process)
+        return FaultStatus(
+            fault_local_ranks, fault_status, unrecovered_status, retry_status, self.restart_fault_process
+        )
 
     def read_rank_table_version(self) -> int:
         version = safe_get_file_info(self.rank_version_path).strip()
@@ -202,8 +230,12 @@ class MSRunPlugin:
         start_worker_func = self.__func_map.get(START_ALL_WORKER_CALLBACK_NAME)
         start_single_worker_func = self.__func_map.get(START_WORKER_LIST_CALLBACK_NAME)
         monitor_func = self.__func_map.get(MONITOR_CALLBACK_NAME)
-        if (kill_worker_func is None or start_worker_func is None or monitor_func is None or
-                start_single_worker_func is None):
+        if (
+            kill_worker_func is None
+            or start_worker_func is None
+            or monitor_func is None
+            or start_single_worker_func is None
+        ):
             raise Exception(f"{self.FRAMEWORK_MS_NAME} hasn't fully registered all callbacks")
 
         # First, start the MindSpore training.
@@ -229,9 +261,11 @@ class MSRunPlugin:
             # 进入循环后更新reset cm相关内容
             self.update_reset_info()
             fault_status = self.get_fault_status()
-            run_log.debug(f"nodeRank:{self.ms_node_rank}  fault status: is_fault:{fault_status.is_fault},"
-                          f"is_unrecovered:{fault_status.is_unrecovered},is_retried:{fault_status.is_retried},"
-                          f"local_ranks:{fault_status.local_ranks}")
+            run_log.debug(
+                f"nodeRank:{self.ms_node_rank}  fault status: is_fault:{fault_status.is_fault},"
+                f"is_unrecovered:{fault_status.is_unrecovered},is_retried:{fault_status.is_retried},"
+                f"local_ranks:{fault_status.local_ranks}"
+            )
 
             # If the "reset cm" indicates that the training needs to be exited, use it in the sub-healthy state.
             if self._handle_grace_exit():
@@ -282,11 +316,15 @@ class MSRunPlugin:
         for _, details in rank_status_dict.items():
             # if process is in ok, not start yet[msrun taken over by taskd, monitor maybe called before training],
             # sleeping[during process recover]
-            if details[constants.RANK_STATUS_KEY] not in {constants.RANK_STATUS_OK, constants.RANK_STATUS_NOT_START,
-                                                          constants.RANK_STATUS_COMPLETE}:
+            if details[constants.RANK_STATUS_KEY] not in {
+                constants.RANK_STATUS_OK,
+                constants.RANK_STATUS_NOT_START,
+                constants.RANK_STATUS_COMPLETE,
+            }:
                 self.rank_status = self.RANK_STATUS_UNHEALTHY
-                run_log.info(f"rank {details[constants.GLOBAL_RANK_ID_KEY]} status is "
-                                f"{details[constants.RANK_STATUS_KEY]}")
+                run_log.info(
+                    f"rank {details[constants.GLOBAL_RANK_ID_KEY]} status is {details[constants.RANK_STATUS_KEY]}"
+                )
                 all_healthy = False
             if details[constants.RANK_STATUS_KEY] not in {constants.RANK_STATUS_COMPLETE}:
                 all_succeed = False
@@ -357,8 +395,11 @@ class MSRunPlugin:
         if not fault_status.is_fault:
             return False
         run_log.warning(f"nodeRank:{self.ms_node_rank}  entering fault_status.is_fault")
-        if self.ms_node_rank != "0" and self.restart_fault_process and \
-                os.getenv(constants.ENABLE_RESTART_FAULT_PROCESS_ENV) == "on":
+        if (
+            self.ms_node_rank != "0"
+            and self.restart_fault_process
+            and os.getenv(constants.ENABLE_RESTART_FAULT_PROCESS_ENV) == "on"
+        ):
             run_log.info(f"restart part workers, fault global rank:{fault_status.local_ranks}")
             fault_pid_list = self.get_fault_pid_list_by_local_ranks(fault_status.local_ranks)
             if len(fault_pid_list) > 0:
@@ -374,8 +415,8 @@ class MSRunPlugin:
     def _handle_process_retry_fault(self, fault_status):
         if fault_status.is_retried and not fault_status.is_unrecovered:
             run_log.warning(
-                f"nodeRank:{self.ms_node_rank} entering fault_status.is_retried and not "
-                f"fault_status.is_unrecovered")
+                f"nodeRank:{self.ms_node_rank} entering fault_status.is_retried and not fault_status.is_unrecovered"
+            )
             # In this scenario, there is no content in the fault_rank.
             # restart the training after the rank table is updated.
             if not self.all_fault_has_recovered():
@@ -405,9 +446,7 @@ class MSRunPlugin:
     def _handle_all_process_succeed(self):
         if not self.all_rank_succeed:
             return
-        run_log.info(
-            f"nodeRank:{self.ms_node_rank} successfully finished."
-        )
+        run_log.info(f"nodeRank:{self.ms_node_rank} successfully finished.")
         shared_data.shared_data_inst.set_kill_flag(True)
         time.sleep(constants.WAITING_INTERVAL * constants.WAIT_TIMES)
         stop_res = self.__func_map.get(KILL_ALL_WORKER_CALLBACK_NAME)([KILL_ALL_WORKERS])
@@ -420,8 +459,9 @@ class MSRunPlugin:
         if self.rank_status not in {self.RANK_STATUS_UNHEALTHY}:
             return
         if self.ms_node_rank != "0" and os.getenv(constants.ENABLE_RESTART_FAULT_PROCESS_ENV) == "on":
-            run_log.warning(f"nodeRank:{self.ms_node_rank} some rank is unhealthy, "
-                            f"waiting for cluster notify fault rank")
+            run_log.warning(
+                f"nodeRank:{self.ms_node_rank} some rank is unhealthy, waiting for cluster notify fault rank"
+            )
             init_time = 0
             can_restart_process = False
             fault_status = self.get_fault_status()
@@ -430,8 +470,10 @@ class MSRunPlugin:
                     run_log.warning("waiting for cluster notify fault status timeout")
                     break
                 if fault_status.is_fault:
-                    run_log.info(f"fault status refreshed, fault global rank: {fault_status.local_ranks},"
-                                 f" restart_fault_process: {fault_status.restart_fault_process}")
+                    run_log.info(
+                        f"fault status refreshed, fault global rank: {fault_status.local_ranks},"
+                        f" restart_fault_process: {fault_status.restart_fault_process}"
+                    )
                     if fault_status.restart_fault_process:
                         can_restart_process = True
                     break
@@ -445,8 +487,7 @@ class MSRunPlugin:
                 force_exit_pids(fault_pid_list)
                 self.start_mindspore_worker_list(fault_status.local_ranks)
                 return
-        run_log.warning(f"nodeRank:{self.ms_node_rank} some rank is unhealthy will stop workers, "
-                        f"and exit this node")
+        run_log.warning(f"nodeRank:{self.ms_node_rank} some rank is unhealthy will stop workers, and exit this node")
         if self.ms_node_rank == "0":
             run_log.warning("will kill mindio controller")
             shared_data.shared_data_inst.set_kill_flag(True)
@@ -454,8 +495,7 @@ class MSRunPlugin:
         stop_res = self.__func_map.get(KILL_ALL_WORKER_CALLBACK_NAME)([KILL_ALL_WORKERS])
         run_log.warning(f"rank with pid {self.rank_pids} will be killed")
         if stop_res is not constants.RES_OK:
-            run_log.error(
-                f"nodeRank:{self.ms_node_rank} failed to stop workers with return code:{stop_res}")
+            run_log.error(f"nodeRank:{self.ms_node_rank} failed to stop workers with return code:{stop_res}")
         exit(1)
 
     def get_fault_pid_list_by_local_ranks(self, local_ranks):

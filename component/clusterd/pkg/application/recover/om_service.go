@@ -1,4 +1,16 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2024-2024. All rights reserved.
+// Copyright 2024 Huawei Technologies Co., Ltd.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 // Package recover a series of service function
 // om is operation manager
@@ -33,16 +45,16 @@ func (s *FaultRecoverService) SwitchNicTrack(ctx context.Context, nics *pb.Switc
 	}
 	ctl, _ := s.getController(nics.JobID)
 	if !ctl.canDoSwitchingNic() {
-		hwlog.RunLog.Errorf("jobId=%s nic is swtiching, or job recovering", nics.JobID)
+		hwlog.RunLog.Errorf("jobId=%s nic is switching, or job recovering", nics.JobID)
 		return &pb.Status{
 			Code: int32(common.OMIsRunning),
-			Info: fmt.Sprintf("jobId=%s nic is swtiching, or job recovering", nics.JobID),
+			Info: fmt.Sprintf("jobId=%s nic is switching, or job recovering", nics.JobID),
 		}, nil
 	}
 	globalSwitchRankIDs, globalOps := s.getGlobalRankIDAndOp(nics)
 	ctl.setSwitchNicParam(globalSwitchRankIDs, globalOps)
 	ctl.addEvent(common.StartSwitchNic)
-	hwlog.RunLog.Infof("jobId=%s nic swtich: %v, %v", nics.JobID, globalSwitchRankIDs, globalOps)
+	hwlog.RunLog.Infof("jobId=%s nic switch: %v, %v", nics.JobID, globalSwitchRankIDs, globalOps)
 	return &pb.Status{Code: int32(common.OK), Info: "switching operation was successfully distributed"}, nil
 }
 
@@ -58,7 +70,7 @@ func (s *FaultRecoverService) SubscribeSwitchNicSignal(req *pb.SwitchNicRequest,
 		return fmt.Errorf("jobId=%s not registed", req.JobID)
 	}
 	if !controller.isSwitchingNic() {
-		return fmt.Errorf("jobId=%s is not swtiching nic", req.JobID)
+		return fmt.Errorf("jobId=%s is not switching nic", req.JobID)
 	}
 	controller.listenSwitchNicChannel(stream)
 	return nil
@@ -92,7 +104,7 @@ func (s *FaultRecoverService) ReplySwitchNicResult(ctx context.Context, res *pb.
 			Info: fmt.Sprintf("jobId=%s not registed", res.JobId)}, nil
 	}
 	controller.setSwitchNicResult(res)
-	hwlog.RunLog.Infof("jobId=%s nic swtich result: %v", res.JobId, res.Result)
+	hwlog.RunLog.Infof("jobId=%s nic switch result: %v", res.JobId, res.Result)
 	return &pb.Status{Code: int32(common.OK), Info: "reply success"}, nil
 }
 

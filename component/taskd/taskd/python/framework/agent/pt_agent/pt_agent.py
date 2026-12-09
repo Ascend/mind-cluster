@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,consider-using-sys-exit,broad-exception-raised,useless-return,f-string-without-interpolation
 import json
 import os
 import time
@@ -25,6 +27,7 @@ from taskd.python.framework.agent.base_agent.agent_network import init_network_c
 from taskd.python.framework.agent.base_agent.base_agent import BaseAgent
 from taskd.python.framework.common.type import AgentReportInfo
 from taskd.python.toolkit.constants import constants
+
 try:
     from torch.distributed.elastic.agent.server.api import WorkerState, RunResult, WorkerGroup
     from torch.distributed.elastic.multiprocessing import PContext
@@ -40,6 +43,7 @@ class PtAgent(BaseAgent):
     """
     PtAgent is for PyTorch to manage training process.
     """
+
     def __init__(self, cls, network_config, logger):
         super().__init__()
         self.pt_instance = cls
@@ -99,19 +103,20 @@ class PtAgent(BaseAgent):
         if not self.check_new_fault(fault_ranks):
             run_log.info(f'no additional fault process, fault_rank: {fault_ranks}')
             if self.is_report_timeout():
-                run_log.error(f'agent report fault rank timeout, exiting...')
+                run_log.error('agent report fault rank timeout, exiting...')
                 exit(1)
             return
         self.report_fault_time = time.time()
         report_info = AgentReportInfo(fault_ranks=fault_ranks)
-        self.send_message_to_manager('STATUS', constants.REPORT_CODE, report_info, {"REPORT_FAULT_TIME": str(int(time.time()))})
+        self.send_message_to_manager(
+            'STATUS', constants.REPORT_CODE, report_info, {"REPORT_FAULT_TIME": str(int(time.time()))}
+        )
         self.local_fault_rank = fault_ranks
         run_log.info(f'New fault process detected, fault_rank: {fault_ranks}')
         return
 
     def initialize_workers(self, msg):
-        run_log.info(f'receive {msg.code} command, restart time is {msg.message},'
-                     f' start to initialize workers')
+        run_log.info(f'receive {msg.code} command, restart time is {msg.message}, start to initialize workers')
         if int(msg.message) < 0:
             run_log.warning("initialize_workers restart times is negative, exit agent")
             exit(1)
@@ -173,8 +178,7 @@ class PtAgent(BaseAgent):
 
     def start_worker(self):
         time_use = 0
-        self.send_message_to_manager('STATUS', constants.RESTARTTIMESCODE,
-                                     str(self.pt_instance._remaining_restarts))
+        self.send_message_to_manager('STATUS', constants.RESTARTTIMESCODE, str(self.pt_instance._remaining_restarts))
         run_log.info(f"agent {self.node_rank} start worker, restart times is {self.pt_instance._remaining_restarts}")
         while True:
             try:

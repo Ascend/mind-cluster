@@ -91,6 +91,9 @@ disable = [
   "broad-except",
   "bare-except",
 
+  # 跨文件重复代码为历史存量，不阻断提交
+  "duplicate-code",
+
   # 导入相关
   "wrong-import-order",
   "wrong-import-position",

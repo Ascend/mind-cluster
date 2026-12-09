@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,10 +14,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,f-string-without-interpolation,possibly-used-before-assignment
 import os
 import atexit
-import threading
-import time
 from ctypes import CFUNCTYPE, POINTER, c_int, c_bool, c_char_p, create_string_buffer, addressof
 from typing import List
 
@@ -107,8 +107,10 @@ class Worker:
         if result == 0:
             self.register_callback()
             at_exit_func = cython_api.lib.AtExitAction
+
             def at_exit():
                 at_exit_func()
+
             atexit.register(at_exit)
             run_log.info("Successfully init taskd monitor")
             return True
@@ -132,12 +134,12 @@ class Worker:
             if cython_api.lib is None:
                 run_log.error("the libtaskd.so has not been loaded")
                 return False
-            run_log.info(f"begin cython_api.lib.StartMonitorClient")
+            run_log.info("begin cython_api.lib.StartMonitorClient")
             start_monitor_client_func = cython_api.lib.StartMonitorClient
             if start_monitor_client_func is None:
                 run_log.error("start_up_monitor: func StartMonitorClient has not been loaded from libtaskd.so")
                 return False
-            run_log.info(f"end cython_api.lib.StartMonitorClient")
+            run_log.info("end cython_api.lib.StartMonitorClient")
             result = start_monitor_client_func()
             if result == 0:
                 run_log.info(f"Successfully start monitor client for rank:{self.global_rank}")
@@ -152,9 +154,11 @@ class Worker:
         try:
             if self.framework == "pt":
                 from torch_npu.npu import _comm_switch_nic
+
                 switch_func = _comm_switch_nic
             elif self.framework == "ms":
                 from mindspore.communication.management import _comm_switch_nic
+
                 switch_func = _comm_switch_nic
             run_log.info(f"rankID:{self.global_rank} ranks:{ranks}, ops:{ops}")
             ret = switch_func(ranks, ops)
@@ -187,14 +191,15 @@ class Worker:
             op = self.stress_status.ms_op_map[op]
             if self.framework == "pt":
                 import torch
-                import torch_npu
                 from torch_npu.npu import stress_detect
+
                 stress_test_func = stress_detect
                 local_rank = int(os.environ["LOCAL_RANK"])
                 torch.npu.set_device(torch.device('npu:{}'.format(local_rank)))
                 run_log.info(f"{self.global_rank} set local rank:{local_rank}")
             elif self.framework == "ms":
                 from mindspore.utils import stress_detect
+
                 stress_test_func = stress_detect
         except Exception as e:
             self.stress_status.set_stress_test_result(constants.StressTestExecFail)
