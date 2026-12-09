@@ -258,6 +258,38 @@ func TestContainerdClient_WatchContainerEvents03(t *testing.T) {
 	})
 }
 
+// watchStopTimeout bounds how long a watch may take to stop after the subscription ends; a busy
+// loop on nil values would never stop
+const watchStopTimeout = 3 * time.Second
+
+// stopsWithin reports whether the watch started by start returns within watchStopTimeout
+func stopsWithin(start func()) bool {
+	done := make(chan struct{})
+	go func() {
+		start()
+		close(done)
+	}()
+	select {
+	case <-done:
+		return true
+	case <-time.After(watchStopTimeout):
+		return false
+	}
+}
+
+func TestContainerdClient_WatchContainerEvents04(t *testing.T) {
+	mockClient := &containerdClient{ociClient: &ociClient{client: &containerd.Client{}}}
+	errChan := make(chan error)
+	close(errChan)
+	patch := gomonkey.ApplyMethodReturn(mockClient.client, "EventService",
+		&mockEventService{eventChan: make(chan *events.Envelope), errChan: errChan})
+	defer patch.Reset()
+	handler := func(event types.ContainerEvent) {}
+	if !stopsWithin(func() { mockClient.WatchContainerEvents(context.Background(), handler) }) {
+		t.Fatal("watch did not stop after the error channel was closed")
+	}
+}
+
 type mockNamespaceService struct {
 	namespaces.Store
 }

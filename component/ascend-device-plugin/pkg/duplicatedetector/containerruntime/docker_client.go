@@ -25,6 +25,7 @@ import (
 	"github.com/containerd/containerd"
 	"github.com/containerd/containerd/namespaces"
 	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/events"
 	"github.com/docker/docker/api/types/filters"
 	"github.com/docker/docker/client"
 
@@ -128,7 +129,10 @@ func (d *dockerClient) ParseSingleContainer(ctx context.Context, containerID str
 	return info, nil
 }
 
-// WatchContainerEvents watches container events
+// WatchContainerEvents watches container events until the subscription ends or the context is
+// cancelled. docker reports the end of a stream by sending the last error and closing the error
+// channel, so the error channel has to be read with the ok flag to stop instead of spinning on nil
+// values.
 func (d *dockerClient) WatchContainerEvents(ctx context.Context, handler dtypes.EventHandler) {
 	filterArgs := filters.NewArgs()
 	filterArgs.Add("type", "container")
@@ -149,31 +153,42 @@ func (d *dockerClient) WatchContainerEvents(ctx context.Context, handler dtypes.
 				hwlog.RunLog.Errorf("error closing client: %v", err)
 			}
 			return
-		case event := <-eventChan:
-			switch event.Action {
-			case "start":
-				handler(dtypes.ContainerEvent{
-					Type:        dtypes.ContainerEventCreate,
-					ContainerID: event.Actor.ID,
-					Namespace:   dockerNamespace,
-					Timestamp:   time.Now(),
-				})
-
-			case "die":
-				handler(dtypes.ContainerEvent{
-					Type:        dtypes.ContainerEventDestroy,
-					ContainerID: event.Actor.ID,
-					Namespace:   dockerNamespace,
-					Timestamp:   time.Now(),
-				})
-			default:
-				hwlog.RunLog.Warnf("unknown event type: %T", event)
+		case event, ok := <-eventChan:
+			if !ok {
+				hwlog.RunLog.Warnf("docker event channel is closed, stop watching container events")
+				return
 			}
-
-		case err := <-errChan:
-			if err != nil {
-				hwlog.RunLog.Errorf("error receiving event: %v", err)
+			d.handleEvent(event, handler)
+		case err, ok := <-errChan:
+			if !ok || err == nil {
+				hwlog.RunLog.Warnf("docker event subscription is closed, stop watching container events")
+				return
 			}
+			hwlog.RunLog.Warnf("docker event subscription is terminated: %v, stop watching container events", err)
+			return
 		}
+	}
+}
+
+// handleEvent dispatches a docker container event to the handler
+func (d *dockerClient) handleEvent(event events.Message, handler dtypes.EventHandler) {
+	switch event.Action {
+	case "start":
+		handler(dtypes.ContainerEvent{
+			Type:        dtypes.ContainerEventCreate,
+			ContainerID: event.Actor.ID,
+			Namespace:   dockerNamespace,
+			Timestamp:   time.Now(),
+		})
+
+	case "die":
+		handler(dtypes.ContainerEvent{
+			Type:        dtypes.ContainerEventDestroy,
+			ContainerID: event.Actor.ID,
+			Namespace:   dockerNamespace,
+			Timestamp:   time.Now(),
+		})
+	default:
+		hwlog.RunLog.Warnf("unknown event type: %T", event)
 	}
 }

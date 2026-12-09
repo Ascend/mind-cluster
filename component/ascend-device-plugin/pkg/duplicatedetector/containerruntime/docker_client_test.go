@@ -230,6 +230,21 @@ func TestDockerClient_WatchContainerEvents03(t *testing.T) {
 	})
 }
 
+func TestDockerClient_WatchContainerEvents04(t *testing.T) {
+	mockClient := &dockerClient{client: &client.Client{}}
+	errChan := make(chan error)
+	close(errChan)
+	patch := gomonkey.ApplyMethod(mockClient.client, "Events",
+		func(_ *client.Client, _ context.Context, _ types.EventsOptions) (<-chan events.Message, <-chan error) {
+			return make(chan events.Message), errChan
+		})
+	defer patch.Reset()
+	handler := func(event dtypes.ContainerEvent) {}
+	if !stopsWithin(func() { mockClient.WatchContainerEvents(context.Background(), handler) }) {
+		t.Fatal("watch did not stop after the error channel was closed")
+	}
+}
+
 func TestNewDockerClient(t *testing.T) {
 	convey.Convey("TestNewDockerClient", t, func() {
 		convey.Convey("01-empty cri endpoint will use default", func() {
