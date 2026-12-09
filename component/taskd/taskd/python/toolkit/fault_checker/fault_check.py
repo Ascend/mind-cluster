@@ -1,6 +1,21 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,consider-using-in
 import os
 import json
 import shutil
@@ -9,8 +24,7 @@ import time
 
 from taskd.python.toolkit.config.path import TORCH_EXTENSIONS_CACHE_DIR
 from taskd.python.toolkit.constants import constants
-from taskd.python.toolkit.constants.constants import (WATCHDOG_ENV, WATCHDOG_ON,
-                                                      WATCHDOG_OFF, ENABLE_RANKTABLE_ENV)
+from taskd.python.toolkit.constants.constants import WATCHDOG_ENV, WATCHDOG_ON, WATCHDOG_OFF, ENABLE_RANKTABLE_ENV
 from taskd.python.toolkit.validator.file_process import safe_get_file_info
 from taskd.python.utils.log import run_log
 
@@ -89,8 +103,15 @@ def stop_pids(pids):
 
 
 class ResetCmData:
-    def __init__(self, fault_ranks, retry_time, grace_exit, restart_type, fault_flush: bool = False,
-                 restart_fault_process: bool = False):
+    def __init__(
+        self,
+        fault_ranks,
+        retry_time,
+        grace_exit,
+        restart_type,
+        fault_flush: bool = False,
+        restart_fault_process: bool = False,
+    ):
         self.fault_ranks = fault_ranks
         self.retry_time = retry_time
         self.grace_exit = grace_exit
@@ -100,8 +121,14 @@ class ResetCmData:
 
 
 class FaultStatus:
-    def __init__(self, fault_ranks: list, fault_status: bool, unrecovered_status: bool, retry_status: bool,
-                 restart_fault_process: bool):
+    def __init__(
+        self,
+        fault_ranks: list,
+        fault_status: bool,
+        unrecovered_status: bool,
+        retry_status: bool,
+        restart_fault_process: bool,
+    ):
         self.local_ranks = fault_ranks
         self.is_fault = fault_status
         self.is_unrecovered = unrecovered_status
@@ -127,9 +154,11 @@ class FaultProcessor:
     @staticmethod
     def check_watchdog():
         if os.environ.get(WATCHDOG_ENV, WATCHDOG_ON) == WATCHDOG_ON:
-            run_log.warning("The watchdog features may cause process-level recovery to fail."
-                            "It is recommended to be turned off. "
-                            f"Please set the environment variable {WATCHDOG_ENV}={WATCHDOG_OFF}")
+            run_log.warning(
+                "The watchdog features may cause process-level recovery to fail."
+                "It is recommended to be turned off. "
+                f"Please set the environment variable {WATCHDOG_ENV}={WATCHDOG_OFF}"
+            )
 
     @staticmethod
     def _get_rank_id(fault_ranks: dict) -> int:
@@ -178,24 +207,31 @@ class FaultProcessor:
         # of rank table version, only vcjob depends on ranktable version, acjob will not have such file
         run_log.info(f"ranktable version exist:{os.path.exists(self.rank_version_path)}")
         run_log.info(f"self.restart_type: {self.restart_type}")
-        if os.getenv(ENABLE_RANKTABLE_ENV) != "" and os.path.exists(self.rank_version_path) \
-                and self.restart_type == constants.VALUE_RESTART_RESCHEDULE_TYPE:
+        if (
+            os.getenv(ENABLE_RANKTABLE_ENV) != ""
+            and os.path.exists(self.rank_version_path)
+            and self.restart_type == constants.VALUE_RESTART_RESCHEDULE_TYPE
+        ):
             file_rank_version = self.read_rank_table_version()
             run_log.info(f"file_rank_version:{file_rank_version}")
             run_log.info(f"self.rank_table_version:{self.rank_table_version}")
             file_rank_version = self.read_rank_table_version()
             if file_rank_version <= self.rank_table_version:
-                warn_info = f"rank table version is {file_rank_version} while self.rank_version " \
-                            f"is {self.rank_table_version}, maybe rank table file in container is " \
-                            f"still not updated in path {self.rank_version_path}"
+                warn_info = (
+                    f"rank table version is {file_rank_version} while self.rank_version "
+                    f"is {self.rank_table_version}, maybe rank table file in container is "
+                    f"still not updated in path {self.rank_version_path}"
+                )
                 run_log.warning(warn_info)
                 return False
             self.rank_table_version = file_rank_version
 
         # if all fault ranks are recovered, torch fault_checker will restart workers. update recorded retry time and
         # fault ranks
-        recovered_infos = f'all fault recovered, updating fault_ranks={self.fault_ranks},' \
-                          f' retry_time={self.retry_time}, restart_type={self.restart_type}'
+        recovered_infos = (
+            f'all fault recovered, updating fault_ranks={self.fault_ranks},'
+            f' retry_time={self.retry_time}, restart_type={self.restart_type}'
+        )
         run_log.warning(recovered_infos)
         self.pre_retry_time = self.retry_time
         self.pre_fault_ranks = self.fault_ranks
@@ -223,7 +259,9 @@ class FaultProcessor:
                     fault_status = True
                 if status == constants.VALUE_UNRECOVERED or status == constants.VALUE_RECOVERED:
                     unrecovered_status = True
-        return FaultStatus(fault_local_ranks, fault_status, unrecovered_status, retry_status, self.restart_fault_process)
+        return FaultStatus(
+            fault_local_ranks, fault_status, unrecovered_status, retry_status, self.restart_fault_process
+        )
 
     def update_fault_info(self):
         self.pre_retry_time = self.retry_time
@@ -245,11 +283,13 @@ class FaultProcessor:
         restart_type = ""
         fault_flush = False
         restart_fault_process = False
-        if constants.KEY_FAULT_FLUSH in file_content.keys() \
-                and isinstance(file_content[constants.KEY_FAULT_FLUSH], bool):
+        if constants.KEY_FAULT_FLUSH in file_content.keys() and isinstance(
+            file_content[constants.KEY_FAULT_FLUSH], bool
+        ):
             fault_flush = file_content[constants.KEY_FAULT_FLUSH]
-        if constants.KEY_RESTART_FAULT_PROCESS in file_content.keys() \
-                and isinstance(file_content[constants.KEY_RESTART_FAULT_PROCESS], bool):
+        if constants.KEY_RESTART_FAULT_PROCESS in file_content.keys() and isinstance(
+            file_content[constants.KEY_RESTART_FAULT_PROCESS], bool
+        ):
             restart_fault_process = file_content[constants.KEY_RESTART_FAULT_PROCESS]
         if constants.KEY_RANK_LIST in file_content.keys() and isinstance(file_content[constants.KEY_RANK_LIST], list):
             fault_ranks = []
@@ -260,13 +300,16 @@ class FaultProcessor:
             retry_time = file_content[constants.KEY_RETRY_TIME]
         if constants.KEY_GRACE_EXIT in file_content.keys() and isinstance(file_content[constants.KEY_GRACE_EXIT], int):
             grace_exit = file_content[constants.KEY_GRACE_EXIT]
-        if (constants.KEY_RESTART_TYPE in file_content.keys() and
-                isinstance(file_content[constants.KEY_RESTART_TYPE], str)):
+        if constants.KEY_RESTART_TYPE in file_content.keys() and isinstance(
+            file_content[constants.KEY_RESTART_TYPE], str
+        ):
             restart_type = file_content[constants.KEY_RESTART_TYPE]
         fault_ranks.sort(key=self._get_rank_id)
-        cm_infos = f'get reset config from file, retry_time={retry_time}, restart_type={restart_type},' \
-                   f' grace_exit={grace_exit}, fault_flush={fault_flush}, fault_ranks={fault_ranks},' \
-                   f' restart_fault_process={restart_fault_process}'
+        cm_infos = (
+            f'get reset config from file, retry_time={retry_time}, restart_type={restart_type},'
+            f' grace_exit={grace_exit}, fault_flush={fault_flush}, fault_ranks={fault_ranks},'
+            f' restart_fault_process={restart_fault_process}'
+        )
         run_log.debug(cm_infos)
         return ResetCmData(fault_ranks, retry_time, grace_exit, restart_type, fault_flush, restart_fault_process)
 

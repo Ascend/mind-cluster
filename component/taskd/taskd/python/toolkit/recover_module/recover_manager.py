@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,18 +14,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# f-string logging and exit() are used widely in the whole repository, keep them for consistency
+# pylint: disable=logging-fstring-interpolation,broad-exception-raised,consider-using-with,useless-return,simplifiable-if-statement,no-else-break,deprecated-method,unnecessary-dunder-call,no-member
 import os
 import time
 import threading
 from abc import ABC, abstractmethod
-from typing import Optional, List
 
 import grpc
 from taskd.python.toolkit.constants import constants
 from taskd.python.toolkit.recover_module.pb import recover_pb2 as pb
 from taskd.python.toolkit.recover_module.pb import recover_pb2_grpc as service
 from taskd.python.utils.log import run_log
-from taskd.python.toolkit.validator.file_process import safe_get_file_info
 from taskd.python.toolkit.recover_module import shared_data
 
 MAX_CONNECT_GAP = 10
@@ -33,12 +33,18 @@ BASE_CONNECT_GAP = 1
 
 import_flag = True
 try:
-    from mindio_ttp.controller_ttp import (tft_init_controller, tft_start_controller,
-                                           tft_notify_controller_dump, tft_notify_controller_stop_train,
-                                           tft_register_mindx_callback, tft_notify_controller_on_global_rank,
-                                           tft_notify_controller_change_strategy, tft_destroy_controller,
-                                           tft_query_high_availability_switch, tft_notify_controller_prepare_action,
-                                           )
+    from mindio_ttp.controller_ttp import (
+        tft_init_controller,
+        tft_start_controller,
+        tft_notify_controller_dump,
+        tft_notify_controller_stop_train,
+        tft_register_mindx_callback,
+        tft_notify_controller_on_global_rank,
+        tft_notify_controller_change_strategy,
+        tft_destroy_controller,
+        tft_query_high_availability_switch,
+        tft_notify_controller_prepare_action,
+    )
 except ImportError:
     run_log.warning("mindio not found, process-rescheduling checkpoint-saving DO NOT work!")
     import_flag = False
@@ -69,6 +75,7 @@ class DLRecoverManager(RecoverManager):
     """
     DLRecoverManager is a realization of RecoverManager.
     """
+
     instance = None
 
     def __new__(cls, *args, **kwargs):
@@ -162,11 +169,13 @@ class DLRecoverManager(RecoverManager):
                     self.register_event.set()
                     i = 1
                 self.__listen_signal()
-            except RuntimeError as e:
+            except RuntimeError:
                 continue
             except Exception as e:
-                info = (f"{self.client_info.role} subscribe signal for error: {e.__str__()}, "
-                        f"task id is: {self.client_info.jobId}, retry it after a few second")
+                info = (
+                    f"{self.client_info.role} subscribe signal for error: {e.__str__()}, "
+                    f"task id is: {self.client_info.jobId}, retry it after a few second"
+                )
                 run_log.warning(info)
                 self.register_event.clear()
             time.sleep(min(MAX_CONNECT_GAP, i * BASE_CONNECT_GAP))
@@ -195,7 +204,7 @@ class DLRecoverManager(RecoverManager):
             (constants.GRPC_KEEPALIVE_TIME_MS, 3 * 1000),
             (constants.GRPC_KEEPALIVE_TIMEOUT_MS, 1 * 1000),
             (constants.GRPC_KEEPALIVE_PERMIT_WITHOUT_CALLS, 1),
-            (constants.GRPC_MAX_PINGS_WITHOUT_DATA, 1)
+            (constants.GRPC_MAX_PINGS_WITHOUT_DATA, 1),
         ]
         self.grpc_channel = grpc.insecure_channel(self.server_addr, options)
         self.grpc_stub = service.RecoverStub(self.grpc_channel)
@@ -215,8 +224,10 @@ class DLRecoverManager(RecoverManager):
             self.__signal_pipe_line(signal)
 
     def __signal_pipe_line(self, signal: pb.ProcessManageSignal):
-        info = (f"jobId={signal.jobId}, event_id={signal.uuid}, signal_type={signal.signalType}, "
-                f"actions={signal.actions}, faultRanks={signal.faultRanks}, changeStrategy={signal.changeStrategy}")
+        info = (
+            f"jobId={signal.jobId}, event_id={signal.uuid}, signal_type={signal.signalType}, "
+            f"actions={signal.actions}, faultRanks={signal.faultRanks}, changeStrategy={signal.changeStrategy}"
+        )
         run_log.debug(f"__signal_pipe_line receive signal: {info}")
         if signal.signalType == "killMaster":
             run_log.info("killMaster signal received, set kill flag")
@@ -230,8 +241,7 @@ class DLRecoverManager(RecoverManager):
             run_log.info("signal actions length is 0")
             return
         if signal.jobId != self.client_info.jobId:
-            run_log.info(
-                f"discard signal cause client_jobId={self.client_info.jobId}, but signal_jobId={signal.jobId}")
+            run_log.info(f"discard signal cause client_jobId={self.client_info.jobId}, but signal_jobId={signal.jobId}")
             return
         fault_rank_dict = {}
         for item in signal.faultRanks:
@@ -288,7 +298,7 @@ class CallBackFuncs:
             constants.REPORT_FAULT_RANKS_CALLBACK: report_process_fault,
             constants.STOP_COMPLETE_CALLBACK: report_stop_complete,
             constants.REPORT_STRATEGIES_CALLBACK: report_recover_strategy,
-            constants.REPORT_RESULT_CALLBACK: report_recover_status
+            constants.REPORT_RESULT_CALLBACK: report_recover_status,
         }
 
 
@@ -330,14 +340,18 @@ def init_mindio_controller(frame: str = "pytorch"):
     server_addr = os.getenv("POD_IP")
     ttp_port = os.getenv("TTP_PORT")
     if server_addr is None or ttp_port is None:
-        run_log.error(f"start_mindio_controller failed,"
-                      f" server_addr(POD_IP): {server_addr}, ttp_port(TTP_PORT):{ttp_port}"
-                      f" if POD_IP/TTP_PORT is None, please add environment variables in yaml"
-                      f" by referring to the document.")
+        run_log.error(
+            f"start_mindio_controller failed,"
+            f" server_addr(POD_IP): {server_addr}, ttp_port(TTP_PORT):{ttp_port}"
+            f" if POD_IP/TTP_PORT is None, please add environment variables in yaml"
+            f" by referring to the document."
+        )
         raise ValueError
 
-    run_log.info(f"init mindio controller info: world_size:{int(world_size)}, process_recover:{process_recover}"
-                 f"start mindio controller info: server_addr:{server_addr}, ttp_port:{int(ttp_port)}")
+    run_log.info(
+        f"init mindio controller info: world_size:{int(world_size)}, process_recover:{process_recover}"
+        f"start mindio controller info: server_addr:{server_addr}, ttp_port:{int(ttp_port)}"
+    )
     try:
         tft_init_controller(constants.MINDX_START_CONTROLLER_RANK, int(world_size), False, process_recover)
         tft_start_controller(server_addr, int(ttp_port), False, "")
@@ -392,8 +406,9 @@ def init_grpc_process(frame: str = "pytorch"):
                 break
             else:
                 register_retry_times = register_retry_times + 1
-                run_log.warning(f"recover_manager.register failed rsp.code:  {rsp.code}, "
-                                f"retry times: {register_retry_times}")
+                run_log.warning(
+                    f"recover_manager.register failed rsp.code:  {rsp.code}, retry times: {register_retry_times}"
+                )
                 time.sleep(constants.SLEEP_GAP)
         except Exception as e:
             register_retry_times = register_retry_times + 1
@@ -411,7 +426,7 @@ def init_grpc_recover_manager() -> DLRecoverManager:
         raise ValueError
     use_local_proxy = os.getenv(constants.LOCAL_PROXY_ENABLE)
     if use_local_proxy == "on":
-        run_log.info(f"recover grpc use loca proxy, job_id={job_id}")
+        run_log.info(f"recover grpc use local proxy, job_id={job_id}")
         server_addr = constants.LOCAL_PROXY_IP
     server_addr = server_addr + ":" + constants.GRPC_SERVER_PORT
     client_info = pb.ClientInfo(jobId=job_id, role="master agent")
@@ -431,8 +446,10 @@ def get_recover_manager_instance() -> DLRecoverManager:
 
 def report_stop_complete(code: int, msg: str, fault_ranks: dict) -> int:
     recover_mgr = get_recover_manager_instance()
-    info = (f"call ReportStopComplete, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
-            f"server={recover_mgr.server_addr}, fault_ranks={fault_ranks}")
+    info = (
+        f"call ReportStopComplete, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
+        f"server={recover_mgr.server_addr}, fault_ranks={fault_ranks}"
+    )
     run_log.info(info)
     request = pb.StopCompleteRequest()
     request.jobId = recover_mgr.client_info.jobId
@@ -454,8 +471,10 @@ def report_stop_complete(code: int, msg: str, fault_ranks: dict) -> int:
 
 def report_recover_strategy(fault_ranks: dict, strategy_list: list) -> int:
     recover_mgr = get_recover_manager_instance()
-    info = (f"call ReportRecoverStrategy, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
-            f"server={recover_mgr.server_addr}, fault_ranks={fault_ranks}, strategy_list={strategy_list}")
+    info = (
+        f"call ReportRecoverStrategy, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
+        f"server={recover_mgr.server_addr}, fault_ranks={fault_ranks}, strategy_list={strategy_list}"
+    )
     run_log.info(info)
     request = pb.RecoverStrategyRequest()
     request.jobId = recover_mgr.client_info.jobId
@@ -477,8 +496,10 @@ def report_recover_strategy(fault_ranks: dict, strategy_list: list) -> int:
 
 def report_recover_status(code: int, msg: str, fault_ranks: dict, strategy: str) -> int:
     recover_mgr = get_recover_manager_instance()
-    info = (f"call ReportRecoverStatus, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
-            f"server={recover_mgr.server_addr}")
+    info = (
+        f"call ReportRecoverStatus, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
+        f"server={recover_mgr.server_addr}"
+    )
     run_log.info(info)
     request = pb.RecoverStatusRequest()
     request.jobId = recover_mgr.client_info.jobId
@@ -498,8 +519,10 @@ def report_recover_status(code: int, msg: str, fault_ranks: dict, strategy: str)
 
 def report_process_fault(fault_ranks: dict, fault_codes: dict = None) -> int:
     recover_mgr = get_recover_manager_instance()
-    info = (f"call ReportProcessFault, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
-            f"server={recover_mgr.server_addr}, fault_ranks={fault_ranks}")
+    info = (
+        f"call ReportProcessFault, role={recover_mgr.client_info.role}, jobId={recover_mgr.client_info.jobId}, "
+        f"server={recover_mgr.server_addr}, fault_ranks={fault_ranks}"
+    )
     run_log.info(info)
     request = pb.ProcessFaultRequest()
     request.jobId = recover_mgr.client_info.jobId
