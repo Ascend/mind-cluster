@@ -22,7 +22,7 @@ https://<节点IP>:30443/ui/
 kubectl clusterops --create-llm-config
 ```
 
-详细参数、环境变量方式与注意事项见[配置和清除LLM](./04_configuring_llm.md)。配置成功后页面左下角状态角标显示「LLM: 就绪」，即可开始对话。
+详细参数、环境变量方式与注意事项见[配置和清除LLM](./04_configuring_llm.md)。配置成功后刷新页面左下角状态角标显示「LLM: 就绪」，即可开始对话。
 
 ## 对话中的工具调用<a name="sectionwebuitoolcard"></a>
 
