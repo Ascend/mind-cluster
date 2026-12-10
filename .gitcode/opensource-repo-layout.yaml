@@ -2,79 +2,177 @@ project: ascend/mind-cluster
 version: 26.3.0
 
 directories:
-  # 构建脚本/工程目录，不参与版权扫描
-  - path: "./.gitcode"
-    type: build
-  - path: "./build"
-    type: build
-  - path: "./helm-deploy-tool/build"
-    type: build
-  - path: "./component/ascend-clusterops-agent/build"
-    type: build
-  - path: "./component/ascend-device-plugin/build"
-    type: build
-  - path: "./component/ascend-docker-runtime/build"
-    type: build
-  - path: "./component/ascend-dynamic-resource-allocation/build"
-    type: build
-  - path: "./component/ascend-faultdiag/build"
-    type: build
-  - path: "./component/ascend-for-volcano/build"
-    type: build
-  - path: "./component/ascend-operator/build"
-    type: build
-  - path: "./component/clusterd/build"
-    type: build
-  - path: "./component/container-manager/build"
-    type: build
-  - path: "./component/dpu-exporter/build"
-    type: build
-  - path: "./component/infer-operator/build"
-    type: build
-  - path: "./component/k8s-rdma-shared-dev-plugin/build"
-    type: build
-  - path: "./component/mindio/build"
-    type: build
-  - path: "./component/mindio/acp/build"
-    type: build
-  - path: "./component/mindio/tft/build"
-    type: build
-  - path: "./component/noded/build"
-    type: build
-  - path: "./component/npu-exporter/build"
-    type: build
-  - path: "./component/taskd/build"
-    type: build
-  - path: "./component/ub-host-device-cni/build"
-    type: build
+  # component/ascend-common
+  - path: "./component/ascend-common/api"
+    type: source
+  - path: "./component/ascend-common/cdi"
+    type: source
+  - path: "./component/ascend-common/common-utils"
+    type: source
+  - path: "./component/ascend-common/devmanager"
+    type: source
+  - path: "./component/ascend-common/enpumanager"
+    type: source
+  - path: "./component/ascend-common/faultdetection"
+    type: source
+  - path: "./component/ascend-common/rdma"
+    type: source
 
-  # 测试目录，不参与版权扫描
-  - path: "./tests"
-    type: test
-  - path: "./component/ascend-clusterops-agent/tests"
-    type: test
+  # component/ascend-device-plugin
+  - path: "./component/ascend-device-plugin/pkg"
+    type: source
+
+  # component/ascend-docker-runtime
+  - path: "./component/ascend-docker-runtime/cli"
+    type: source
+  - path: "./component/ascend-docker-runtime/destroy"
+    type: source
+  - path: "./component/ascend-docker-runtime/hook"
+    type: source
+  - path: "./component/ascend-docker-runtime/install"
+    type: source
+  - path: "./component/ascend-docker-runtime/mindxcheckutils"
+    type: source
+  - path: "./component/ascend-docker-runtime/runtime"
+    type: source
   - path: "./component/ascend-docker-runtime/cli/test"
     type: test
-  - path: "./component/ascend-faultdiag/test"
-    type: test
-  - path: "./component/ascend-faultdiag/toolkit_src/ascend_fd_tk/test"
-    type: test
+
+  # component/ascend-dynamic-resource-allocation
+  - path: "./component/ascend-dynamic-resource-allocation/internal"
+    type: source
+  - path: "./component/ascend-dynamic-resource-allocation/pkg"
+    type: source
+
+  # component/ascend-for-volcano
+  - path: "./component/ascend-for-volcano/common"
+    type: source
+  - path: "./component/ascend-for-volcano/config"
+    type: source
+  - path: "./component/ascend-for-volcano/internal"
+    type: source
+  - path: "./component/ascend-for-volcano/plugin"
+    type: source
   - path: "./component/ascend-for-volcano/internal/test"
     type: test
-  - path: "./component/ascend-for-volcano/test"
-    type: test
-  - path: "./component/mindio/acp/scripts"
-    type: test
-  - path: "./component/mindio/acp/test"
-    type: test
+
+  # component/ascend-operator
+  - path: "./component/ascend-operator/pkg"
+    type: source
+
+  # component/clusterd
+  - path: "./component/clusterd/pkg"
+    type: source
+
+  # component/container-manager
+  - path: "./component/container-manager/pkg"
+    type: source
+
+  # component/dpu-exporter
+  - path: "./component/dpu-exporter/cmd"
+    type: source
+  - path: "./component/dpu-exporter/pkg"
+    type: source
+  - path: "./component/dpu-exporter/utils"
+    type: source
+  - path: "./component/dpu-exporter/versions"
+    type: source
+
+  # component/infer-operator
+  - path: "./component/infer-operator/pkg"
+    type: source
+
+  # component/k8s-rdma-shared-dev-plugin
+  - path: "./component/k8s-rdma-shared-dev-plugin/cmd"
+    type: source
+  - path: "./component/k8s-rdma-shared-dev-plugin/pkg"
+    type: source
+
+  # component/mindio
+  - path: "./component/mindio/acp/python_whl"
+    type: source
+  - path: "./component/mindio/acp/src"
+    type: source
+  - path: "./component/mindio/tft/src"
+    type: source
   - path: "./component/mindio/acp/python_whl/mindio_acp/tests"
     type: test
-  - path: "./component/mindio/tft/test"
-    type: test
-  - path: "./component/taskd/tests"
+
+  # component/noded
+  - path: "./component/noded/pkg"
+    type: source
+
+  # component/npu-exporter
+  - path: "./component/npu-exporter/cmd"
+    type: source
+  - path: "./component/npu-exporter/collector"
+    type: source
+  - path: "./component/npu-exporter/platforms"
+    type: source
+  - path: "./component/npu-exporter/plugins"
+    type: source
+  - path: "./component/npu-exporter/utils"
+    type: source
+  - path: "./component/npu-exporter/versions"
+    type: source
+  - path: "./component/npu-exporter/collector/testdata"
     type: test
 
+  # component/taskd
+  - path: "./component/taskd/taskd"
+    type: source
+  - path: "./component/taskd/taskd/go/LICENSES"
+    type: third_party
+
+  # component/ub-host-device-cni
+  - path: "./component/ub-host-device-cni/cmd"
+    type: source
+
 files:
+  # 组件根目录下的入口文件：目录规则只能覆盖整棵子树，无法只覆盖根目录的散落文件，
+  - path: "./component/ascend-device-plugin/main.go"
+    type: source
+  - path: "./component/ascend-dynamic-resource-allocation/main.go"
+    type: source
+  - path: "./component/ascend-for-volcano/npu.go"
+    type: source
+  - path: "./component/ascend-for-volcano/npu_simulate.go"
+    type: source
+  - path: "./component/ascend-for-volcano/npu_simulate_pre_v115.go"
+    type: source
+  - path: "./component/ascend-for-volcano/npu_test.go"
+    type: source
+  - path: "./component/ascend-for-volcano/type.go"
+    type: source
+  - path: "./component/ascend-operator/main.go"
+    type: source
+  - path: "./component/clusterd/main.go"
+    type: source
+  - path: "./component/container-manager/main.go"
+    type: source
+  - path: "./component/infer-operator/main.go"
+    type: source
+  - path: "./component/noded/main.go"
+    type: source
+  - path: "./component/noded/main_test.go"
+    type: source
+  - path: "./component/taskd/setup.py"
+    type: source
+
+  # source 目录内的 Markdown 资料
+  - path: "./component/ascend-common/api/ascend-operator/README.md"
+    type: readme
+  - path: "./component/mindio/acp/python_whl/mindio_acp/README.md"
+    type: readme
+  - path: "./component/mindio/acp/src/memfs/bmm/README.md"
+    type: readme
+  - path: "./component/mindio/acp/src/sdk/memfs/python_sdk/README.md"
+    type: readme
+  - path: "./component/npu-exporter/platforms/inputs/npu/README.md"
+    type: readme
+  - path: "./component/npu-exporter/plugins/README.md"
+    type: readme
+
   # k8s-rdma-shared-dev-plugin：纯第三方（NVIDIA）版权，原样保留
   - path: "./component/k8s-rdma-shared-dev-plugin/cmd/k8s-rdma-shared-dp/main.go"
     type: upstream
