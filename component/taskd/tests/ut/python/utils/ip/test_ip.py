@@ -25,12 +25,6 @@ class TestPreHandleIp(unittest.TestCase):
     Test pre_handle_ip function
     """
 
-    def setUp(self):
-        super().setUp()
-
-    def tearDown(self):
-        super().tearDown()
-
     def test_should_return_unchanged_when_address_already_has_brackets(self):
         test_cases = [
             "[2001:0db8:85a3:0000:0000:8a2e:0370:7334]",
@@ -42,8 +36,7 @@ class TestPreHandleIp(unittest.TestCase):
             with self.subTest(address=address):
                 result, err = pre_handle_ip(address)
                 self.assertIsNone(err, f"Expected no error for {address}")
-                self.assertEqual(result, address,
-                                 f"Expected {address} to be unchanged")
+                self.assertEqual(result, address, f"Expected {address} to be unchanged")
 
     def test_should_add_brackets_when_address_is_valid_ipv6(self):
         test_cases = [
@@ -60,8 +53,7 @@ class TestPreHandleIp(unittest.TestCase):
             with self.subTest(address=address):
                 result, err = pre_handle_ip(address)
                 self.assertIsNone(err, f"Expected no error for {address}")
-                self.assertEqual(result, expected,
-                                 f"Expected {address} to be wrapped with brackets")
+                self.assertEqual(result, expected, f"Expected {address} to be wrapped with brackets")
 
     def test_should_return_unchanged_when_address_is_valid_ipv4(self):
         test_cases = [
@@ -75,16 +67,20 @@ class TestPreHandleIp(unittest.TestCase):
             with self.subTest(address=address):
                 result, err = pre_handle_ip(address)
                 self.assertIsNone(err, f"Expected no error for {address}")
-                self.assertEqual(result, address,
-                                 f"Expected {address} to be unchanged")
+                self.assertEqual(result, address, f"Expected {address} to be unchanged")
 
     def test_should_return_error_when_address_is_empty_string(self):
         result, err = pre_handle_ip("")
         self.assertIsNotNone(err, "Expected error for empty string")
         self.assertEqual(result, "")
 
-    def test_should_return_error_when_address_is_invalid_format(self):
+    def test_should_pass_through_when_address_is_not_ip(self):
+        # Non-IP strings (hostnames/domains or malformed IPs) are returned
+        # unchanged; domain validation is delegated to the Go side.
         test_cases = [
+            "localhost",
+            "service-name.default.svc.cluster.local",
+            "example.com",
             "not an ip address",
             "192.168.1",
             "2001:db8:85a3::8a2e:370:7334:extra",
@@ -96,8 +92,8 @@ class TestPreHandleIp(unittest.TestCase):
         for address in test_cases:
             with self.subTest(address=address):
                 result, err = pre_handle_ip(address)
-                self.assertIsNotNone(err, f"Expected error for invalid address: {address}")
-                self.assertEqual(result, "")
+                self.assertIsNone(err, f"Expected no error for {address}")
+                self.assertEqual(result, address)
 
 
 if __name__ == "__main__":
