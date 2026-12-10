@@ -33,8 +33,11 @@ type HuaWeiAIChip struct {
 	DeviceID int32 `json:"device_id"`
 	// the chip logic ID
 	LogicID int32 `json:"logic_id"`
-	// VDieID the vdie id
+	// VDieID the vdie id, deprecated on A5 (left empty), will be removed in a later version
 	VDieID string `json:"vdie_id"`
+	// UUID the unique identifier of the chip, can be used as the NPU UUID.
+	// A2/A3 generations fill it with the VDie ID, A5 generation fills it with the DDie ID.
+	UUID string `json:"uuid"`
 	// MainBoardId main board id , used to distinguish between A900A3SuperPod and A9000A3SuperPod
 	MainBoardId uint32
 	// ChipInfo the chip info
