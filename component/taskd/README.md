@@ -33,7 +33,7 @@
   - **进程级重调度**：TaskD收到ClusterD的save_and_exit信号后，通知MindIO保存Checkpoint并退出训练进程，随后在本Pod内原地重启训练进程（告知MindIO重启类型为worker），由MindIO加载Checkpoint恢复训练。
   - **Pod级重调度**：TaskD通知MindIO保存Checkpoint后退出训练进程（告知MindIO重启类型为pod），Pod重建完成后，由MindIO在新Pod内加载Checkpoint恢复训练。
   - **Job级重调度**：整个Job重建、全部Pod重新拉起，TaskD在新实例中重新初始化MindIO Controller，由MindIO加载最近保存的Checkpoint恢复训练。
-- **MindSpore**：TaskD通过MSRunPlugin注册到MindSpore的msrun启动器，接管msrun训练进程的生命周期管理，并结合ClusterD注入的故障信息完成MindSpore场景的进程级重调度与优雅容错。
+- **MindSpore**：TaskD通过MSRunPlugin注册到MindSpore的msrun启动器，接管msrun训练进程的生命周期管理，并结合ClusterD注入的故障信息完成MindSpore场景的进程级重调度。
 - **PyTorch**：TaskD运行于PyTorch训练进程中，通过对torchrun弹性Agent（torch.distributed.elastic）打补丁的方式接管训练进程的启动、退出与信号处理，在PyTorch场景提供进程管理与故障恢复能力。
 - **CANN**：TaskD Worker在训练进程内通过dlopen动态加载CANN的MSPTI性能分析接口库（libmspti.so），基于其Activity订阅与缓冲回调机制实现训练轻量级profiling数据的采集、落盘与磁盘限额管理；MSPTI库缺失时自动降级，不影响训练与故障恢复主流程。
 

@@ -413,14 +413,15 @@
 
         ```shell
         python preprocess_data.py \
-            --input /data/atlas_dls/public/dataset/deepseek4-alpaca/train-00000-of-00001-a09b74b3ef9c3b56.parquet \ # 数据集文件路径
-            --tokenizer-name-or-path /data/atlas_dls/public/dataset/DeepSeek-V4-Flash \ # 开源模型权重文件目录
+            --input /data/atlas_dls/public/dataset/deepseek4-alpaca/train-00000-of-00001-a09b74b3ef9c3b56.parquet \
+            --tokenizer-name-or-path /data/atlas_dls/public/dataset/DeepSeek-V4-Flash \
             --tokenizer-type PretrainedFromHF \
             --handler-name GeneralPretrainHandler \
-            --output-prefix /data/atlas_dls/public/dataset/deepseek4-alpaca/alpaca \ # 会生成alpaca_text_document.bin和.idx文件
+            --output-prefix /data/atlas_dls/public/dataset/deepseek4-alpaca/alpaca \
             --json-keys text \
             --workers 4 \
             --log-interval 1000
+        # input: 数据集文件路径, tokenizer-name-or-path: 开源模型权重文件目录, output-prefix: 生成alpaca_text_document.bin和.idx文件
         ```
 
         >[!NOTE]
