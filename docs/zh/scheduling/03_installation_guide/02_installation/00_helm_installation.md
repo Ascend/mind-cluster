@@ -182,8 +182,8 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
    重新安装前执行如下命令卸载相关资源。
 
     ```bash
-    helm uninstall mindcluster-crds # 卸载CRD
     helm uninstall mindcluster      # 卸载应用组件
+    helm uninstall mindcluster-crds # 卸载CRD
     ```
 
 ## 默认配置
