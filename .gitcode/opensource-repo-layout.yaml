@@ -63,6 +63,14 @@ directories:
     type: test
   - path: "./component/ascend-for-volcano/test"
     type: test
+  - path: "./component/mindio/acp/scripts"
+    type: test
+  - path: "./component/mindio/acp/test"
+    type: test
+  - path: "./component/mindio/acp/python_whl/mindio_acp/tests"
+    type: test
+  - path: "./component/mindio/tft/test"
+    type: test
   - path: "./component/taskd/tests"
     type: test
 
@@ -111,6 +119,16 @@ files:
   - path: "./component/ascend-operator/pkg/api/v1/doc.go"
     type: upstream
   - path: "./component/ub-host-device-cni/cmd/main.go"
+    type: upstream
+
+  # mindio：Megatron / fairseq 衍生文件，保留上游版权行
+  - path: "./component/mindio/acp/python_whl/mindio_acp/mindio_acp/acc_checkpoint/megatron/load_checkpoint_patch.py"
+    type: upstream
+  - path: "./component/mindio/acp/python_whl/mindio_acp/mindio_acp/acc_checkpoint/megatron/load_optimizer_patch.py"
+    type: upstream
+  - path: "./component/mindio/acp/python_whl/mindio_acp/mindio_acp/acc_checkpoint/megatron/save_checkpoint_patch.py"
+    type: upstream
+  - path: "./component/mindio/acp/python_whl/mindio_acp/mindio_acp/acc_io/serialization.py"
     type: upstream
 
   # Kubernetes 衍生文件，保留 Kubernetes 版权行
