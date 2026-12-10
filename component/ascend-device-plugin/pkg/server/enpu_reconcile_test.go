@@ -20,6 +20,7 @@ import (
 	"errors"
 	"reflect"
 	"testing"
+	"time"
 
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -132,5 +133,64 @@ func TestReconcileEmptyActiveCache(t *testing.T) {
 	}
 	if !reflect.DeepEqual(client.released, []string{"old"}) {
 		t.Fatalf("unexpected releases: %v", client.released)
+	}
+}
+
+type reconcileNotifyClient struct {
+	reconcileClientStub
+	calls chan time.Time
+}
+
+func (c *reconcileNotifyClient) ListAllocations(context.Context) ([]enpumanager.Allocation, error) {
+	c.calls <- time.Now()
+	return nil, nil
+}
+
+func TestReconcilePeriodicallyWaitsForFirstTick(t *testing.T) {
+	client := &reconcileNotifyClient{calls: make(chan time.Time, 1)}
+	m := &softShareManager{client: client}
+	m.seen.Store(true)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	started := time.Now()
+	go func() {
+		defer close(done)
+		m.reconcilePeriodically(ctx, nil)
+	}()
+	defer func() {
+		cancel()
+		<-done
+	}()
+
+	select {
+	case called := <-client.calls:
+		if elapsed := called.Sub(started); elapsed < 30*time.Second {
+			t.Fatalf("first reconciliation ran after %s, want at least 30s", elapsed)
+		}
+	case <-time.After(40 * time.Second):
+		t.Fatal("reconciliation did not run after the first interval")
+	}
+}
+
+func TestReconcilePeriodicallyStopsDuringInitialWait(t *testing.T) {
+	client := &reconcileClientStub{}
+	m := &softShareManager{client: client}
+	m.seen.Store(true)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		m.reconcilePeriodically(ctx, nil)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("reconcilePeriodically did not stop after cancellation")
+	}
+	if client.listCalls != 0 {
+		t.Fatalf("list allocations called %d times after cancellation", client.listCalls)
 	}
 }
