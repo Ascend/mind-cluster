@@ -141,7 +141,7 @@ func geenContainerInfos(chip *colcommon.HuaWeiAIChip, containerMap map[int32][]c
 func collectCardLabelValue(chip *colcommon.HuaWeiAIChip, namespaceValue, podNameValue, containerName string) []string {
 
 	return []string{strconv.FormatInt(int64(chip.PhyId), colcommon.Base), common.GetNpuName(chip.ChipInfo), chip.VDieID,
-		chip.PCIeBusInfo, namespaceValue, podNameValue, containerName}
+		chip.PCIeBusInfo, chip.UUID, namespaceValue, podNameValue, containerName}
 }
 
 func getContainerNameArray(devInfo container.DevicesInfo) []string {

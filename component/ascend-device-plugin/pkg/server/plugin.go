@@ -40,8 +40,8 @@ import (
 	"Ascend-device-plugin/pkg/next/devicefactory/customname"
 	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
+	"ascend-common/devmanager"
 	npuCommon "ascend-common/devmanager/common"
-	"ascend-common/devmanager/dcmi"
 )
 
 type softShareDevAnnotations struct {
@@ -1088,10 +1088,7 @@ func (ps *PluginServer) getNPUInfoConfigDirFromPod(pod *v1.Pod, devices []string
 		hwlog.RunLog.Errorf("get logic id failed, physical id: %d err: %v", physicalID, err)
 		return ""
 	}
-	dieType := dcmi.VDIE
-	if ps.deviceType == api.NPULowerCase {
-		dieType = dcmi.DDIE
-	}
+	dieType := devmanager.GetDieTypeByDevType(ps.deviceType)
 	dieId, err := ps.manager.GetDmgr().GetDieID(logicID, dieType)
 	if err != nil {
 		hwlog.RunLog.Errorf("get die id failed, logic id: %d err: %v", logicID, err)
@@ -1292,10 +1289,7 @@ func (ps *PluginServer) getDieIDFromPhysicID(physicID int) (string, error) {
 		hwlog.RunLog.Errorf("get logic id from physicID id: %d failed, err: %v", physicID, err)
 		return "", err
 	}
-	dieType := dcmi.VDIE
-	if ps.deviceType == api.NPULowerCase {
-		dieType = dcmi.DDIE
-	}
+	dieType := devmanager.GetDieTypeByDevType(ps.deviceType)
 	dieId, err := ps.manager.GetDmgr().GetDieID(logicID, dieType)
 	if err != nil {
 		hwlog.RunLog.Errorf("get die id from logic id: %d failed, err: %v", logicID, err)

@@ -23,6 +23,7 @@ const (
 	npuID       = "id"
 	modelName   = "model_name"
 	npuUUID     = "vdie_id"
+	uuid        = "uuid"
 	npuPCIEInfo = "pcie_bus_info"
 	namespace   = "namespace"
 	podName     = "pod_name"

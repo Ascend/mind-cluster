@@ -1751,11 +1751,7 @@ func (hdm *HwDevManager) getDieIDAnnotations() map[dcmi.DieType]map[string]strin
 		dcmi.DDIE: make(map[string]string),
 	}
 
-	isA5 := common.ParamOption.RealCardType == api.Ascend910A5
-	dieType := dcmi.VDIE
-	if isA5 {
-		dieType = dcmi.DDIE
-	}
+	dieType := devmanager.GetDieTypeByDevType(common.ParamOption.RealCardType)
 
 	for _, dev := range hdm.allInfo.AllDevs {
 		dieID := hdm.getDieID(dev.LogicID, dieType)

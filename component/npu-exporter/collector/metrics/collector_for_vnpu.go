@@ -154,6 +154,7 @@ func getPodDisplayInfo(chip *colcommon.HuaWeiAIChip, containerName []string) []s
 		common.GetNpuName(chipInfo),
 		strconv.Itoa(int(vDevActivityInfo.VDevID)),
 		strconv.FormatFloat(vDevActivityInfo.VDevAiCore, 'f', colcommon.DecimalPlaces, colcommon.BitSize),
+		chip.UUID,
 		containerName[colcommon.NameSpaceIdx],
 		containerName[colcommon.PodNameIdx],
 		containerName[colcommon.ConNameIdx],

@@ -708,7 +708,7 @@ func TestBuildProcessCardLabel(t *testing.T) {
 }
 
 func TestUpdateProcessInfoForPrometheusNoProcess(t *testing.T) {
-	cardLabel := []string{"0", "npu", "die", "pcie", "ns", "pod", "container"}
+	cardLabel := []string{"0", "npu", "die", "pcie", "uuid", "ns", "pod", "container"}
 
 	convey.Convey("TestUpdateProcessInfoForPrometheusNoProcess", t, func() {
 		convey.Convey("should report zero process info with the default container ID", func() {
@@ -729,11 +729,12 @@ func TestUpdateProcessInfoForPrometheusNoProcess(t *testing.T) {
 				}
 			}
 
-			convey.So(labels, convey.ShouldHaveLength, 9)
+			convey.So(labels, convey.ShouldHaveLength, 10)
 			convey.So(labels["id"], convey.ShouldEqual, "0")
 			convey.So(labels["model_name"], convey.ShouldEqual, "npu")
 			convey.So(labels["vdie_id"], convey.ShouldEqual, "die")
 			convey.So(labels["pcie_bus_info"], convey.ShouldEqual, "pcie")
+			convey.So(labels["uuid"], convey.ShouldEqual, "uuid")
 			convey.So(labels["namespace"], convey.ShouldEqual, "ns")
 			convey.So(labels["pod_name"], convey.ShouldEqual, "pod")
 			convey.So(labels["container_name"], convey.ShouldEqual, "ns1_pod1_container1")
@@ -759,11 +760,12 @@ func TestUpdateProcessInfoForPrometheusNoProcess(t *testing.T) {
 				}
 			}
 
-			convey.So(labels, convey.ShouldHaveLength, 9)
+			convey.So(labels, convey.ShouldHaveLength, 10)
 			convey.So(labels["id"], convey.ShouldEqual, "0")
 			convey.So(labels["model_name"], convey.ShouldEqual, "npu")
 			convey.So(labels["vdie_id"], convey.ShouldEqual, "die")
 			convey.So(labels["pcie_bus_info"], convey.ShouldEqual, "pcie")
+			convey.So(labels["uuid"], convey.ShouldEqual, "uuid")
 			convey.So(labels["namespace"], convey.ShouldEqual, "ns")
 			convey.So(labels["pod_name"], convey.ShouldEqual, "pod")
 			convey.So(labels["container_name"], convey.ShouldEqual, "")
@@ -775,7 +777,7 @@ func TestUpdateProcessInfoForPrometheusNoProcess(t *testing.T) {
 }
 
 func TestUpdateContainerInfo(t *testing.T) {
-	cardLabel := []string{"0", "npu", "die", "pcie", "ns", "pod", "container"}
+	cardLabel := []string{"0", "npu", "die", "pcie", "uuid", "ns", "pod", "container"}
 
 	convey.Convey("TestUpdateContainerInfo", t, func() {
 		convey.Convey("should report a single metric for one container", func() {

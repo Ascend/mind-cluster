@@ -176,14 +176,14 @@ func TestVnpuCollectorUpdateTelegraf(t *testing.T) {
 }
 
 func TestGetPodDisplayInfo(t *testing.T) {
-	const num8 = 8
+	const num9 = 9
 	convey.Convey("TestGetPodDisplayInfo", t, func() {
 		chip := createValidVnpuChip()
 		convey.Convey("valid container information", func() {
 			containerNames := []string{"namespace", "pod-name", "container-name"}
 			labels := getPodDisplayInfo(&chip, containerNames)
-			convey.Convey("should return 8 metrics", func() {
-				convey.So(len(labels), convey.ShouldEqual, num8)
+			convey.Convey("should return 9 metrics", func() {
+				convey.So(len(labels), convey.ShouldEqual, num9)
 				convey.So(labels[len(labels)-1], convey.ShouldEqual, "true")
 			})
 		})
