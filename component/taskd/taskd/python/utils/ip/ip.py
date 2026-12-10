@@ -32,5 +32,7 @@ def pre_handle_ip(address: str) -> Tuple[str, Optional[Exception]]:
         if ip.version == IPVERSION_6:
             return f"[{ip_str}]", None
         return ip_str, None
-    except ValueError as e:
-        return "", ValueError(f"invalid IP address: {address}")
+    except ValueError:
+        # Not a literal IP. Pass it through as a hostname/domain; the Go
+        # side (utils.IsHostValid -> CheckDomain) validates domains.
+        return ip_str, None
