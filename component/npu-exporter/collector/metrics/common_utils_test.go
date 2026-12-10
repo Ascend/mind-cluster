@@ -126,6 +126,7 @@ func TestCardLabel(t *testing.T) {
 			DeviceID:    0,
 			ChipInfo:    &common.ChipInfo{Name: "1", Type: "1", Version: "1"},
 			VDieID:      "die1",
+			UUID:        "die1",
 			PCIeBusInfo: "0000:00:01.0",
 		}
 
@@ -134,6 +135,7 @@ func TestCardLabel(t *testing.T) {
 			"1-1-1",
 			"die1",
 			"0000:00:01.0",
+			"die1",
 			"test-ns",
 			"test-pod",
 			"test-container",
@@ -238,10 +240,10 @@ func TestGeenGeneralCardLabel(t *testing.T) {
 				0: {{ID: "c1", Name: "test-ns_test-pod_test-container", Devices: []int{0}}},
 			}
 			labels := geenGeneralCardLabel(chip, containerMap)
-			convey.So(labels, convey.ShouldHaveLength, 7)
-			convey.So(labels[4], convey.ShouldEqual, "test-ns")
-			convey.So(labels[5], convey.ShouldEqual, "test-pod")
-			convey.So(labels[6], convey.ShouldEqual, "test-container")
+			convey.So(labels, convey.ShouldHaveLength, 8)
+			convey.So(labels[5], convey.ShouldEqual, "test-ns")
+			convey.So(labels[6], convey.ShouldEqual, "test-pod")
+			convey.So(labels[7], convey.ShouldEqual, "test-container")
 		})
 
 		convey.Convey("should show description labels when one card multiple containers", func() {
@@ -259,10 +261,10 @@ func TestGeenGeneralCardLabel(t *testing.T) {
 				},
 			}
 			labels := geenGeneralCardLabel(chip, containerMap)
-			convey.So(labels, convey.ShouldHaveLength, 7)
-			convey.So(labels[4], convey.ShouldEqual, colcommon.NotDisplayedForMultiPod)
+			convey.So(labels, convey.ShouldHaveLength, 8)
 			convey.So(labels[5], convey.ShouldEqual, colcommon.NotDisplayedForMultiPod)
 			convey.So(labels[6], convey.ShouldEqual, colcommon.NotDisplayedForMultiPod)
+			convey.So(labels[7], convey.ShouldEqual, colcommon.NotDisplayedForMultiPod)
 		})
 
 		convey.Convey("should return empty container labels when no container", func() {
@@ -275,10 +277,10 @@ func TestGeenGeneralCardLabel(t *testing.T) {
 			}
 			containerMap := map[int32][]container.DevicesInfo{}
 			labels := geenGeneralCardLabel(chip, containerMap)
-			convey.So(labels, convey.ShouldHaveLength, 7)
-			convey.So(labels[4], convey.ShouldEqual, "")
+			convey.So(labels, convey.ShouldHaveLength, 8)
 			convey.So(labels[5], convey.ShouldEqual, "")
 			convey.So(labels[6], convey.ShouldEqual, "")
+			convey.So(labels[7], convey.ShouldEqual, "")
 		})
 	})
 }

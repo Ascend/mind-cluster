@@ -39,17 +39,17 @@ machine_unknown_npu_nums 1
 machine_card_nums 8
 # HELP npu_chip_info_aicore_current_freq the npu ai core current frequency, unit is 'MHz'
 # TYPE npu_chip_info_aicore_current_freq gauge
-npu_chip_info_aicore_current_freq{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 1000 1723621883587
-npu_chip_info_aicore_current_freq{container_name="",id="1",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DB:00.0",pod_name="",vdie_id="185011D4-21E04718-93B2ED94-14CC040A-BF102003"} 1000 1723621883932
-npu_chip_info_aicore_current_freq{container_name="",id="2",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B2:00.0",pod_name="",vdie_id="185011D4-20C02418-59D4ED94-14CC040A-F9102003"} 1000 1723621884277
-npu_chip_info_aicore_current_freq{container_name="",id="3",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3E:00.0",pod_name="",vdie_id="185011D4-21502C18-0464ED94-14CC040A-6E102003"} 1000 1723621884682
-npu_chip_info_aicore_current_freq{container_name="",id="4",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:60:00.0",pod_name="",vdie_id="185011D4-21A02418-64946D94-14CC040A-F8102003"} 1000 1723621885026
-npu_chip_info_aicore_current_freq{container_name="",id="5",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DA:00.0",pod_name="",vdie_id="185011DC-21F02B18-C4B66D94-14CC040A-57102003"} 1000 1723621885385
-npu_chip_info_aicore_current_freq{container_name="",id="6",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B1:00.0",pod_name="",vdie_id="185011D4-20602118-14646D94-14CC040A-8A102003"} 1000 1723621885784
-npu_chip_info_aicore_current_freq{container_name="",id="7",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3D:00.0",pod_name="",vdie_id="185011D4-21504C18-10656D94-14CC040A-6B102003"} 1000 1723621886131
+npu_chip_info_aicore_current_freq{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",uuid="185011D4-21104518-A0C4ED94-14CC040A-56102003",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 1000 1723621883587
+npu_chip_info_aicore_current_freq{container_name="",id="1",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DB:00.0",pod_name="",uuid="185011D4-21E04718-93B2ED94-14CC040A-BF102003",vdie_id="185011D4-21E04718-93B2ED94-14CC040A-BF102003"} 1000 1723621883932
+npu_chip_info_aicore_current_freq{container_name="",id="2",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B2:00.0",pod_name="",uuid="185011D4-20C02418-59D4ED94-14CC040A-F9102003",vdie_id="185011D4-20C02418-59D4ED94-14CC040A-F9102003"} 1000 1723621884277
+npu_chip_info_aicore_current_freq{container_name="",id="3",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3E:00.0",pod_name="",uuid="185011D4-21502C18-0464ED94-14CC040A-6E102003",vdie_id="185011D4-21502C18-0464ED94-14CC040A-6E102003"} 1000 1723621884682
+npu_chip_info_aicore_current_freq{container_name="",id="4",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:60:00.0",pod_name="",uuid="185011D4-21A02418-64946D94-14CC040A-F8102003",vdie_id="185011D4-21A02418-64946D94-14CC040A-F8102003"} 1000 1723621885026
+npu_chip_info_aicore_current_freq{container_name="",id="5",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DA:00.0",pod_name="",uuid="185011DC-21F02B18-C4B66D94-14CC040A-57102003",vdie_id="185011DC-21F02B18-C4B66D94-14CC040A-57102003"} 1000 1723621885385
+npu_chip_info_aicore_current_freq{container_name="",id="6",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B1:00.0",pod_name="",uuid="185011D4-20602118-14646D94-14CC040A-8A102003",vdie_id="185011D4-20602118-14646D94-14CC040A-8A102003"} 1000 1723621885784
+npu_chip_info_aicore_current_freq{container_name="",id="7",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3D:00.0",pod_name="",uuid="185011D4-21504C18-10656D94-14CC040A-6B102003",vdie_id="185011D4-21504C18-10656D94-14CC040A-6B102003"} 1000 1723621886131
 # HELP npu_chip_info_bandwidth_rx the npu interface receive speed, unit is 'MB/s'
 # TYPE npu_chip_info_bandwidth_rx gauge
-npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 0 1723621883587
+npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",uuid="185011D4-21104518-A0C4ED94-14CC040A-56102003",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 0 1723621883587
 ...
 ```
 
@@ -2728,9 +2728,14 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p175458386311"><a name="p175458386311"></a><a name="p175458386311"></a>string</p>
 </td>
 </tr>
-<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID</p>
+<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538"><a name="p173531633538"></a><a name="p173531633538"></a>string</p>
+</td>
+</tr>
+<tr id="row1235318335319uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515uu"><a name="p1829345012515uu"></a><a name="p1829345012515uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538uu"><a name="p173531633538uu"></a><a name="p173531633538uu"></a>string</p>
 </td>
 </tr>
 <tr id="row3907925453"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p610614317312"><a name="p610614317312"></a><a name="p610614317312"></a>标签2</p>
@@ -2770,9 +2775,14 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p189075251752"><a name="p189075251752"></a><a name="p189075251752"></a>string</p>
 </td>
 </tr>
-<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id：<span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID</p>
+<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id：<span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735"><a name="p110615431735"></a><a name="p110615431735"></a>string</p>
+</td>
+</tr>
+<tr id="row1510613431434uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337uu"><a name="p41063431337uu"></a><a name="p41063431337uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735uu"><a name="p110615431735uu"></a><a name="p110615431735uu"></a>string</p>
 </td>
 </tr>
 <tr id="row18906135864"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><div class="p" id="p191091814162910"><a name="p191091814162910"></a><a name="p191091814162910"></a>process_id:<a name="ul8109141402915"></a><a name="ul8109141402915"></a><ul id="ul8109141402915"><li><span id="ph4109014172916"><a name="ph4109014172916"></a><a name="ph4109014172916"></a>NPU Exporter</span>是特权容器下root用户启动的，查询到的PID是进程在宿主机上的PID</li><li>宿主机场景下启动，查询到的PID是进程在宿主机上的PID</li><li>其他容器场景，查询到的PID是进程在当前容器内的PID</li></ul>
@@ -2855,9 +2865,14 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p53720552037"><a name="p53720552037"></a><a name="p53720552037"></a>string</p>
 </td>
 </tr>
-<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id：<span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID</p>
+<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id：<span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310"><a name="p173738556310"></a><a name="p173738556310"></a>string</p>
+</td>
+</tr>
+<tr id="row42181701639uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231uu"><a name="p2372955231uu"></a><a name="p2372955231uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310uu"><a name="p173738556310uu"></a><a name="p173738556310uu"></a>string</p>
 </td>
 </tr>
 <tr id="row221813016314"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><div class="p" id="p243419475489"><a name="p243419475489"></a><a name="p243419475489"></a>pcie_bw_type：向远端写PCIe带宽的统计值<a name="ul16373185519314"></a><a name="ul16373185519314"></a><ul id="ul16373185519314"><li>minPcieBw：最小值</li><li>maxPcieBw：最大值</li><li>avgPcieBw：平均值</li></ul>
@@ -2908,9 +2923,14 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p109311556343"><a name="p109311556343"></a><a name="p109311556343"></a>string</p>
 </td>
 </tr>
-<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID</p>
+<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417"><a name="p693218593417"></a><a name="p693218593417"></a>string</p>
+</td>
+</tr>
+<tr id="row14170441549uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311uu"><a name="p1467093319311uu"></a><a name="p1467093319311uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417uu"><a name="p693218593417uu"></a><a name="p693218593417uu"></a>string</p>
 </td>
 </tr>
 <tr id="row11396133454012"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p127054914110"><a name="p127054914110"></a><a name="p127054914110"></a>标签6</p>
@@ -2950,9 +2970,14 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p12706159184120"><a name="p12706159184120"></a><a name="p12706159184120"></a>string</p>
 </td>
 </tr>
-<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID</p>
+<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412"><a name="p137061791412"></a><a name="p137061791412"></a>string</p>
+</td>
+</tr>
+<tr id="row204371949104015uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416uu"><a name="p1170617912416uu"></a><a name="p1170617912416uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412uu"><a name="p137061791412uu"></a><a name="p137061791412uu"></a>string</p>
 </td>
 </tr>
 <tr><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签7</p>
@@ -2992,7 +3017,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
@@ -3039,7 +3069,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>

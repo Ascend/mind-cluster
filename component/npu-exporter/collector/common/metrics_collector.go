@@ -30,7 +30,7 @@ import (
 
 var (
 	// CardLabel general card label
-	CardLabel = []string{npuID, modelName, npuUUID, npuPCIEInfo, namespace, podName, cntrName}
+	CardLabel = []string{npuID, modelName, npuUUID, npuPCIEInfo, uuid, namespace, podName, cntrName}
 
 	noNeedToPrintUpdateLog = map[string]bool{
 		"NetworkCollector":          true,

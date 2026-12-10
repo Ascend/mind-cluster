@@ -865,3 +865,21 @@ func TestDeviceManagerGetNodeTopo(t *testing.T) {
 		convey.So(mgr.GetNodeTopo(), convey.ShouldBeEmpty)
 	})
 }
+
+func TestGetDieTypeByDevType(t *testing.T) {
+	convey.Convey("TestGetDieTypeByDevType", t, func() {
+		convey.Convey("should use DDIE for Ascend 950DT hardware type (Ascend910A5)", func() {
+			convey.So(GetDieTypeByDevType(api.Ascend910A5), convey.ShouldEqual, dcmi.DDIE)
+		})
+		convey.Convey("should use DDIE for device-plugin resource name (npu)", func() {
+			convey.So(GetDieTypeByDevType(api.NPULowerCase), convey.ShouldEqual, dcmi.DDIE)
+		})
+		convey.Convey("should use VDIE for other device types", func() {
+			convey.So(GetDieTypeByDevType(api.Ascend910B), convey.ShouldEqual, dcmi.VDIE)
+			convey.So(GetDieTypeByDevType(api.Ascend310P), convey.ShouldEqual, dcmi.VDIE)
+		})
+		convey.Convey("should use VDIE when dev type is empty", func() {
+			convey.So(GetDieTypeByDevType(""), convey.ShouldEqual, dcmi.VDIE)
+		})
+	})
+}

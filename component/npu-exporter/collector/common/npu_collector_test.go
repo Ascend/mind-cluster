@@ -33,6 +33,7 @@ import (
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/devmanager"
 	"ascend-common/devmanager/common"
+	"ascend-common/devmanager/dcmi"
 	"huawei.com/npu-exporter/v6/collector/container"
 	"huawei.com/npu-exporter/v6/collector/container/isula"
 	"huawei.com/npu-exporter/v6/collector/container/v1"
@@ -800,5 +801,42 @@ func TestSetChainsAndGetChainsSnapshot(t *testing.T) {
 		convey.So(single, convey.ShouldBeNil)
 		convey.So(multi, convey.ShouldBeNil)
 		convey.So(plugin, convey.ShouldBeNil)
+	})
+}
+
+// dieTypeRecorderMock embeds DeviceManagerMock to satisfy DeviceInterface and records
+// the die type passed to GetDieID.
+type dieTypeRecorderMock struct {
+	*devmanager.DeviceManagerMock
+	gotDieType dcmi.DieType
+}
+
+func (m *dieTypeRecorderMock) GetDieID(_ int32, dieType dcmi.DieType) (string, error) {
+	m.gotDieType = dieType
+	return "ABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890123", nil
+}
+
+func TestSetDieID(t *testing.T) {
+	convey.Convey("TestSetDieID", t, func() {
+		convey.Convey("should fill UUID with DDIE and leave vdie_id empty on Ascend 950DT (A5)", func() {
+			dmgr := &dieTypeRecorderMock{
+				DeviceManagerMock: &devmanager.DeviceManagerMock{DevType: api.Ascend910A5},
+			}
+			chip := &HuaWeiAIChip{LogicID: 0}
+			setDieID(chip, dmgr)
+			convey.So(dmgr.gotDieType, convey.ShouldEqual, dcmi.DDIE)
+			convey.So(chip.UUID, convey.ShouldNotEqual, "")
+			convey.So(chip.VDieID, convey.ShouldEqual, "")
+		})
+		convey.Convey("should fill UUID and vdie_id with VDIE on other device types", func() {
+			dmgr := &dieTypeRecorderMock{
+				DeviceManagerMock: &devmanager.DeviceManagerMock{DevType: api.Ascend910B},
+			}
+			chip := &HuaWeiAIChip{LogicID: 0}
+			setDieID(chip, dmgr)
+			convey.So(dmgr.gotDieType, convey.ShouldEqual, dcmi.VDIE)
+			convey.So(chip.UUID, convey.ShouldNotEqual, "")
+			convey.So(chip.VDieID, convey.ShouldNotEqual, "")
+		})
 	})
 }

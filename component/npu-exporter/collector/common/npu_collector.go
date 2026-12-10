@@ -382,7 +382,7 @@ func getNPUChipList(dmgr devmanager.DeviceInterface) (npuInfo []HuaWeiAIChip) {
 		setPhyId(&chip, dmgr, deviceID)
 		setChipInfo(&chip, dmgr, deviceID)
 		setBoardInfo(&chip, dmgr, deviceID)
-		setVdieID(&chip, dmgr)
+		setDieID(&chip, dmgr)
 		assemblevNPUInfo(dmgr, logicID, &chip)
 		setPCIeBusInfo(logicID, dmgr, &chip)
 		setElabelInfo(&chip, dmgr)
@@ -414,13 +414,20 @@ func setBoardInfo(chip *HuaWeiAIChip, dmgr devmanager.DeviceInterface, deviceID 
 	chip.BoardInfo = &boardInfo
 }
 
-func setVdieID(chip *HuaWeiAIChip, dmgr devmanager.DeviceInterface) {
-	vdieID, err := dmgr.GetDieID(chip.LogicID, dcmi.VDIE)
+// setDieID fills the chip UUID with the die ID of the type supported by the chip.
+// A2/A3 generations use VDIE and also keep the deprecated vdie_id label for compatibility;
+// A5 generation (950DT) uses DDIE and leaves vdie_id empty (to be removed in a later version).
+func setDieID(chip *HuaWeiAIChip, dmgr devmanager.DeviceInterface) {
+	dieType := devmanager.GetDieTypeByDevType(dmgr.GetDevType())
+	dieID, err := dmgr.GetDieID(chip.LogicID, dieType)
 	if err != nil {
-		logger.Debugf("get vdie ID of logicID: %v failed: %v", chip.LogicID, err)
+		logger.Debugf("get die ID(type %v) of logicID: %v failed: %v", dieType, chip.LogicID, err)
 		return
 	}
-	chip.VDieID = vdieID
+	chip.UUID = dieID
+	if dieType == dcmi.VDIE {
+		chip.VDieID = dieID
+	}
 }
 
 func setPhyId(chip *HuaWeiAIChip, dmgr devmanager.DeviceInterface, deviceID int32) {

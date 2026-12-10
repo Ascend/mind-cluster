@@ -258,7 +258,7 @@ func TestCollectUtilCommon(t *testing.T) {
 }
 
 func TestUpdateContainerUtilization(t *testing.T) {
-	cardLabel := []string{"0", "npu", "die", "pcie", "ns", "pod", "container"}
+	cardLabel := []string{"0", "npu", "die", "pcie", "uuid", "ns", "pod", "container"}
 
 	convey.Convey("TestUpdateContainerUtilization", t, func() {
 		convey.Convey("should report a single metric when container name splits into 3 parts", func() {
