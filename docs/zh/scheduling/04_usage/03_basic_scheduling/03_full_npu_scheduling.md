@@ -917,6 +917,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
 - 使用Ascend Job的用户，请参考[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)。
 - 使用Volcano Job的用户，请参考[vcjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#vcjob)。
+- 配置调度策略，请参考[huawei.com/schedule_policy配置说明](../../06_api/15_yaml_configuration.md#schedule_policy)。
 
 #### 配置YAML<a name="ZH-CN_TOPIC_0000002511347101"></a>
 
