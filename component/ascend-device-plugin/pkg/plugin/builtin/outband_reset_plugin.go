@@ -60,6 +60,9 @@ func (p *OutBandResetPlugin) CustomReset(ctx context.Context, deviceList []plugi
 	hwlog.RunLog.Infof("custom reset error: %v, continue out band reset", resetErr)
 	var lastErr error
 	for _, dev := range deviceList {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if err := p.resetDeviceOutBand(dev.LogicID); err != nil {
 			lastErr = err
 			hwlog.RunLog.Errorf("out band reset failed for logicID %d: %v", dev.LogicID, err)

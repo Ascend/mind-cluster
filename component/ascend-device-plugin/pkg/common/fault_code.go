@@ -126,7 +126,9 @@ const (
 )
 
 var (
-	faultTypeCode = FaultTypeCode{}
+	// faultTypeCode and its slices are immutable after publication.
+	faultTypeCode     = FaultTypeCode{}
+	faultTypeCodeLock sync.RWMutex
 	// NotHandleFaultCodes contains all fault code that believed to be not handled
 	NotHandleFaultCodes = make([]string, 0, GeneralMapSize)
 	// SubHealthFaultCodes contains all fault code that believed to be SubHealth
@@ -146,7 +148,7 @@ var (
 	// recoverNetworkFaultMap network recover fault event info cache
 	recoverNetworkFaultMap = make(map[int32][]int64, GeneralMapSize)
 	// recoverFaultFrequencyMap frequency fault info cache
-	recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
+	recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
 	// devFaultInfoMap save the subscribe interface return fault
 	devFaultInfoMap = make(map[int32][]common.DevFaultInfo, GeneralMapSize)
 	// devFaultInfoMapLock operate devFaultInfoMap lock
@@ -185,6 +187,7 @@ var (
 	// faultDurationMapLock is the lock of faultDurationMap
 	faultDurationMapLock sync.RWMutex
 	faultSeverityMap     = make(map[int64]int8, common.MaxErrorCodeCount)
+	faultSeverityMapLock sync.RWMutex
 	// faultCodeFormatMap caches the correct hex string format for each fault code, loaded from config
 	faultCodeFormatMap             = make(map[int64]string, common.MaxErrorCodeCount)
 	faultCodeFormatMapLock         sync.RWMutex
@@ -664,7 +667,7 @@ func LoadFaultCode(faultCodeBytes []byte) error {
 	registerFaultCodeFormats(fileInfo.SubHealthFaultCodes)
 	registerFaultCodeFormats(fileInfo.SubHealthFaultNetworkCodes)
 
-	faultTypeCode = FaultTypeCode{
+	newFaultTypeCode := FaultTypeCode{
 		NotHandleFaultCodes:        StringTool.HexStringToInt(fileInfo.NotHandleFaultCodes),
 		RestartRequestCodes:        StringTool.HexStringToInt(fileInfo.RestartRequestCodes),
 		RestartBusinessCodes:       StringTool.HexStringToInt(fileInfo.RestartBusinessCodes),
@@ -681,13 +684,16 @@ func LoadFaultCode(faultCodeBytes []byte) error {
 
 	// It is not clear whether the current network fault is separated from the chip fault. The network fault configured
 	// in chip fault is temporarily mapped to network processing policy for processing.
-	mappingChipFaultToNetworkFaultCodesSupport()
-	mappingChipFaultToNetworkFaultCodesNotSupport()
+	mappingChipFaultToNetworkFaultCodesSupport(&newFaultTypeCode)
+	mappingChipFaultToNetworkFaultCodesNotSupport(&newFaultTypeCode)
 
+	faultTypeCodeLock.Lock()
+	faultTypeCode = newFaultTypeCode
+	faultTypeCodeLock.Unlock()
 	return nil
 }
 
-func mappingChipFaultToNetworkFaultCodesSupport() {
+func mappingChipFaultToNetworkFaultCodesSupport(faultTypeCode *FaultTypeCode) {
 	for _, faultCode := range faultTypeCode.NotHandleFaultCodes {
 		if NetworkFaultCodes.Has(faultCode) {
 			faultTypeCode.NotHandleFaultNetworkCodes = append(faultTypeCode.NotHandleFaultNetworkCodes, faultCode)
@@ -713,7 +719,7 @@ func mappingChipFaultToNetworkFaultCodesSupport() {
 	}
 }
 
-func mappingChipFaultToNetworkFaultCodesNotSupport() {
+func mappingChipFaultToNetworkFaultCodesNotSupport(faultTypeCode *FaultTypeCode) {
 	for _, faultCode := range faultTypeCode.RestartRequestCodes {
 		if NetworkFaultCodes.Has(faultCode) {
 			hwlog.RunLog.Warnf(networkFaultConfigureFailedMsg, faultCode, RestartRequest)
@@ -901,7 +907,6 @@ func buildFaultDurationCustomization(customization []FaultDurationCustomization,
 func loadFaultDurationCustomization(customization []FaultDurationCustomization) {
 	faultDurationMap = buildFaultDurationCustomization(customization, faultDurationMap)
 }
-
 
 func setAutofillReasonReleaseTime() {
 	faultFrequencyMapLock.Lock()
@@ -1172,19 +1177,17 @@ func GetNetworkFaultTypeByCode(faultCodes []int64) string {
 	if len(faultCodes) == 0 {
 		return NormalNetwork
 	}
-	if len(faultTypeCode.NotHandleFaultCodes) == 0 && len(faultTypeCode.PreSeparateNPUNetworkCodes) == 0 {
-		if err := LoadFaultCodeFromFile(); err != nil {
-			return PreSeparateNPU
-		}
-	}
+	faultTypeCodeLock.RLock()
+	currentFaultTypeCode := faultTypeCode
+	faultTypeCodeLock.RUnlock()
 	switch {
-	case Int64Tool.SameElement(faultTypeCode.SeparateNPUNetworkCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.SeparateNPUNetworkCodes, faultCodes):
 		return SeparateNPU
-	case Int64Tool.SameElement(faultTypeCode.PreSeparateNPUNetworkCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.PreSeparateNPUNetworkCodes, faultCodes):
 		return PreSeparateNPU
-	case Int64Tool.SameElement(faultTypeCode.SubHealthFaultNetworkCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.SubHealthFaultNetworkCodes, faultCodes):
 		return SubHealthFault
-	case Int64Tool.SameElement(faultTypeCode.NotHandleFaultNetworkCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.NotHandleFaultNetworkCodes, faultCodes):
 		return NotHandleFault
 	default:
 		hwlog.RunLog.Debugf("not record fault code : %x, use default type PreSeparateNPU", faultCodes)
@@ -1238,22 +1241,25 @@ func GetFaultTypeByCode(faultCodes []int64) string {
 	if len(faultCodes) == 0 {
 		return NormalNPU
 	}
+	faultTypeCodeLock.RLock()
+	currentFaultTypeCode := faultTypeCode
+	faultTypeCodeLock.RUnlock()
 	switch {
-	case Int64Tool.SameElement(faultTypeCode.SeparateNPUCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.SeparateNPUCodes, faultCodes):
 		return SeparateNPU
-	case Int64Tool.SameElement(faultTypeCode.PreSeparateNPUCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.PreSeparateNPUCodes, faultCodes):
 		return PreSeparateNPU
-	case Int64Tool.SameElement(faultTypeCode.RestartNPUCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.RestartNPUCodes, faultCodes):
 		return RestartNPU
-	case Int64Tool.SameElement(faultTypeCode.FreeRestartNPUCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.FreeRestartNPUCodes, faultCodes):
 		return FreeRestartNPU
-	case Int64Tool.SameElement(faultTypeCode.RestartBusinessCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.RestartBusinessCodes, faultCodes):
 		return RestartBusiness
-	case Int64Tool.SameElement(faultTypeCode.RestartRequestCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.RestartRequestCodes, faultCodes):
 		return RestartRequest
-	case Int64Tool.SameElement(faultTypeCode.SubHealthFaultCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.SubHealthFaultCodes, faultCodes):
 		return SubHealthFault
-	case Int64Tool.SameElement(faultTypeCode.NotHandleFaultCodes, faultCodes):
+	case Int64Tool.SameElement(currentFaultTypeCode.NotHandleFaultCodes, faultCodes):
 		return NotHandleFault
 	default:
 		faultType := getFaultTypeBySeverity(faultCodes)
@@ -1268,9 +1274,9 @@ func GetFaultTypeFromFaultFrequency(logicId int32, mode string) string {
 	if mode != ChipFaultMode && mode != NetworkFaultMode {
 		return NormalNPU
 	}
-	faultTypes := make([]string, 0, len(faultFrequencyMap))
 	faultFrequencyMapLock.Lock()
 	defer faultFrequencyMapLock.Unlock()
+	faultTypes := make([]string, 0, len(faultFrequencyMap))
 	for eventId, frequencyCache := range faultFrequencyMap {
 		num, err := strconv.ParseInt(eventId, Hex, 0)
 		if err != nil {
@@ -1319,7 +1325,10 @@ func handleFrequencyFault(logicId int32, frequencyCache *FaultFrequencyCache, ev
 			SaveManuallyFaultInfo(logicId)
 		}
 		faultTypes = append(faultTypes, frequencyCache.FaultHandling)
-		recoverFaultFrequencyMap[logicId] = eventId
+		if recoverFaultFrequencyMap[logicId] == nil {
+			recoverFaultFrequencyMap[logicId] = sets.NewString()
+		}
+		recoverFaultFrequencyMap[logicId].Insert(eventId)
 		InsertUpgradeFaultCache(LogicId(logicId), lastFaultTime, eventId,
 			frequencyCache.FaultHandling, FrequencyUpgradeType)
 	} else {
@@ -1332,7 +1341,10 @@ func handleFrequencyFault(logicId int32, frequencyCache *FaultFrequencyCache, ev
 			if CheckUpgradeFaultCache(LogicId(logicId), eventId, frequencyCache.FaultHandling, FrequencyUpgradeType) {
 				InsertUpgradeFaultCache(LogicId(logicId), lastFaultTime, eventId,
 					frequencyCache.FaultHandling, FrequencyUpgradeType)
-				recoverFaultFrequencyMap[logicId] = eventId
+				if recoverFaultFrequencyMap[logicId] == nil {
+					recoverFaultFrequencyMap[logicId] = sets.NewString()
+				}
+				recoverFaultFrequencyMap[logicId].Insert(eventId)
 			}
 		}
 	}
@@ -1387,7 +1399,9 @@ func GetFaultTypeFromFaultDuration(logicId int32, mode string) string {
 
 func getFaultTypeBySeverity(faultCodes []int64) string {
 	for _, code := range faultCodes {
+		faultSeverityMapLock.RLock()
 		severity, ok := faultSeverityMap[code]
+		faultSeverityMapLock.RUnlock()
 		if !ok {
 			hwlog.RunLog.Warnf("detect unknown fault code and no match severity: %d", code)
 			return SeparateNPU
@@ -1977,16 +1991,37 @@ func delOnceRecoverFaultTime(device *NpuDevice, eventId int64) {
 // DelOnceFrequencyFault clear all the fault occurrence time in cache when frequency
 // fault detected at the end of each cycle
 func DelOnceFrequencyFault() {
-	for logicId, eventId := range recoverFaultFrequencyMap {
-		frequencyCache, ok := faultFrequencyMap[eventId]
-		if !ok {
-			hwlog.RunLog.Warnf("eventId %v is not exist in faultFrequencyMap %v", eventId, faultFrequencyMap)
-			return
-		}
-		frequencyCache.Frequency[logicId] = make([]int64, 0, frequencyCache.Times)
-		hwlog.RunLog.Infof("logic id %v frequency cache is successfully cleared", logicId)
+	type clearResult struct {
+		logicId int32
+		eventId string
+		cleared bool
 	}
-	recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
+	var results []clearResult
+
+	func() {
+		faultFrequencyMapLock.Lock()
+		defer faultFrequencyMapLock.Unlock()
+		for logicId, eventIds := range recoverFaultFrequencyMap {
+			for eventId := range eventIds {
+				frequencyCache, ok := faultFrequencyMap[eventId]
+				if !ok {
+					results = append(results, clearResult{eventId: eventId})
+					continue
+				}
+				frequencyCache.Frequency[logicId] = make([]int64, 0, frequencyCache.Times)
+				results = append(results, clearResult{logicId: logicId, cleared: true})
+			}
+		}
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+	}()
+
+	for _, result := range results {
+		if !result.cleared {
+			hwlog.RunLog.Warnf("eventId %v is not exist in faultFrequencyMap", result.eventId)
+			continue
+		}
+		hwlog.RunLog.Infof("logic id %v frequency cache is successfully cleared", result.logicId)
+	}
 }
 
 // DoSaveDevFaultInfo according to assertion whether delay 1s to save dev fault info
@@ -2009,7 +2044,9 @@ func DoSaveDevFaultInfo(devFaultInfo common.DevFaultInfo, enableDelay bool) {
 		SetDeviceInit(devFaultInfo.LogicID)
 		return
 	}
+	faultSeverityMapLock.Lock()
 	faultSeverityMap[devFaultInfo.EventID] = devFaultInfo.Severity
+	faultSeverityMapLock.Unlock()
 	if devFaultInfo.Assertion == common.FaultRecover && enableDelay {
 		hwlog.RunLog.Debugf("save recover fault info should delay 1s")
 		time.Sleep(time.Second)
