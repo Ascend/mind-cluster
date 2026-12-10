@@ -31,8 +31,10 @@ import tempfile
 import unittest
 
 from ascend_fd.pkg.parse.knowledge_graph.parser.bmc_parser import BMCAppDumpParser, BMCRTOSDumpParser
+from ascend_fd.pkg.parse.knowledge_graph.parser.cann_log_parser import CANNPlogParser
 from ascend_fd.pkg.parse.knowledge_graph.parser.file_parser import EventStorage
 from ascend_fd.pkg.parse.knowledge_graph.parser.npu_device_parse import NpuHistoryLogParser
+from ascend_fd.pkg.parse.knowledge_graph.utils.package_parser import PackageParser
 from ascend_fd.utils.constant.str_const import NPU_BOARD_STARTS_ZERO
 from ascend_fd.utils.constant.dev_log_const import (
     PRECHECK_BBOX_OS_OOM_EXCEPTION,
@@ -576,6 +578,27 @@ class TestPowerEventNpuDevice(unittest.TestCase):
         self.assertEqual(1, len(events))
         self.assertEqual("0x8F180200", events[0]["event_code"])
         self.assertEqual("15", events[0]["source_device"])
+
+
+class TestSdkParserOrder(unittest.TestCase):
+    """SDK 主解析器须按 DEFAULT_PRIMARY_PARSERS 依赖顺序执行：
+    无论 log_items 入参顺序如何，BMCRTOSDumpParser（写入 npu_board_starts_zero）
+    必须排在 BMCAppDumpParser（读取该标记）之前
+    """
+
+    def _init_sdk_primary(self, order):
+        package_parser = PackageParser.init_sdk_package_parser(None, set(order), None)
+        return [type(p).__name__ for p in package_parser.primary_parsers]
+
+    def test_primary_order_independent_of_input(self):
+        # 入参顺序：AppDump 在前（会复现 bug 的顺序）
+        out_a = self._init_sdk_primary([BMCAppDumpParser, BMCRTOSDumpParser, CANNPlogParser])
+        # 正确顺序
+        out_b = self._init_sdk_primary([CANNPlogParser, BMCRTOSDumpParser, BMCAppDumpParser])
+        self.assertEqual(out_a, out_b, "primary 顺序不应随 SDK 入参顺序变化")
+        # RTOSDump 必须在 BMC 各 parser 之前、在 CANN plog 之后
+        self.assertLess(out_a.index("BMCRTOSDumpParser"), out_a.index("BMCAppDumpParser"))
+        self.assertLess(out_a.index("CANNPlogParser"), out_a.index("BMCRTOSDumpParser"))
 
 
 if __name__ == "__main__":
