@@ -28,6 +28,7 @@ import (
 
 	"github.com/agiledragon/gomonkey/v2"
 	"github.com/smartystreets/goconvey/convey"
+	"golang.org/x/time/rate"
 	"k8s.io/apimachinery/pkg/util/sets"
 
 	"ascend-common/common-utils/utils"
@@ -78,7 +79,7 @@ func TestMappingChipFaultToNetworkFaultCodesNotSupport(t *testing.T) {
 				RestartRequestCodes: []int64{2164753923},
 			})
 			defer mockFaultTypeCode.Reset()
-			mappingChipFaultToNetworkFaultCodesNotSupport()
+			mappingChipFaultToNetworkFaultCodesNotSupport(&faultTypeCode)
 			convey.So(faultTypeCode.NotHandleFaultNetworkCodes, convey.ShouldResemble, []int64{2164753923})
 		})
 		convey.Convey("02-RestartBusinessCodes has networkFaultCodes, NotHandleFaultNetworkCodes should be updated", func() {
@@ -86,7 +87,7 @@ func TestMappingChipFaultToNetworkFaultCodesNotSupport(t *testing.T) {
 				RestartBusinessCodes: []int64{2164753923},
 			})
 			defer mockFaultTypeCode.Reset()
-			mappingChipFaultToNetworkFaultCodesNotSupport()
+			mappingChipFaultToNetworkFaultCodesNotSupport(&faultTypeCode)
 			convey.So(faultTypeCode.NotHandleFaultNetworkCodes, convey.ShouldResemble, []int64{2164753923})
 		})
 		convey.Convey("RestartNPUCodes has networkFaultCodes, NotHandleFaultNetworkCodes should be updated", func() {
@@ -94,7 +95,7 @@ func TestMappingChipFaultToNetworkFaultCodesNotSupport(t *testing.T) {
 				RestartNPUCodes: []int64{2164753923},
 			})
 			defer mockFaultTypeCode.Reset()
-			mappingChipFaultToNetworkFaultCodesNotSupport()
+			mappingChipFaultToNetworkFaultCodesNotSupport(&faultTypeCode)
 			convey.So(faultTypeCode.NotHandleFaultNetworkCodes, convey.ShouldResemble, []int64{2164753923})
 		})
 		convey.Convey("FreeRestartNPUCodes has networkFaultCodes, NotHandleFaultNetworkCodes should be updated", func() {
@@ -102,7 +103,7 @@ func TestMappingChipFaultToNetworkFaultCodesNotSupport(t *testing.T) {
 				FreeRestartNPUCodes: []int64{2164753923},
 			})
 			defer mockFaultTypeCode.Reset()
-			mappingChipFaultToNetworkFaultCodesNotSupport()
+			mappingChipFaultToNetworkFaultCodesNotSupport(&faultTypeCode)
 			convey.So(faultTypeCode.NotHandleFaultNetworkCodes, convey.ShouldResemble, []int64{2164753923})
 		})
 	})
@@ -930,8 +931,8 @@ func TestDelOnceFrequencyFault(t *testing.T) {
 			faultFrequencyMap = map[string]*FaultFrequencyCache{
 				eventId: faultFrequencyCache,
 			}
-			recoverFaultFrequencyMap = map[int32]string{
-				logicId: eventId,
+			recoverFaultFrequencyMap = map[int32]sets.String{
+				logicId: sets.NewString(eventId),
 			}
 			DelOnceFrequencyFault()
 			convey.So(len(faultFrequencyMap[eventId].Frequency[logicId]), convey.ShouldEqual, result)
@@ -1016,14 +1017,53 @@ func TestGetNetworkFaultTypeByCode(t *testing.T) {
 			defer mockFaultTypeCode.Reset()
 			convey.So(GetNetworkFaultTypeByCode(subHealthFaultCodes), convey.ShouldEqual, SubHealthFault)
 		})
-		convey.Convey("read json failed", func() {
+		convey.Convey("empty rules use the default fault type", func() {
 			mockFaultTypeCode := gomonkey.ApplyGlobalVar(&faultTypeCode, FaultTypeCode{})
 			defer mockFaultTypeCode.Reset()
-			mockLoadFile := gomonkey.ApplyFuncReturn(utils.LoadFile, nil, errors.New("failed"))
-			defer mockLoadFile.Reset()
 			convey.So(GetNetworkFaultTypeByCode(faultCodes), convey.ShouldEqual, PreSeparateNPU)
 		})
 	})
+}
+
+func TestNetworkFaultTypeUsesLoadedRulesWithoutReadingFile(t *testing.T) {
+	faultTypeCodeLock.Lock()
+	oldFaultTypeCode := faultTypeCode
+	faultTypeCodeLock.Unlock()
+	t.Cleanup(func() {
+		faultTypeCodeLock.Lock()
+		faultTypeCode = oldFaultTypeCode
+		faultTypeCodeLock.Unlock()
+	})
+
+	faultCodeFormatMapLock.Lock()
+	oldFormatMap := faultCodeFormatMap
+	faultCodeFormatMap = make(map[int64]string)
+	faultCodeFormatMapLock.Unlock()
+	t.Cleanup(func() {
+		faultCodeFormatMapLock.Lock()
+		faultCodeFormatMap = oldFormatMap
+		faultCodeFormatMapLock.Unlock()
+	})
+
+	if err := LoadFaultCode([]byte(`{"SeparateNPUNetworkCodes":["81078603"]}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := LoadFaultCode([]byte("{")); err == nil {
+		t.Fatal("invalid fault configuration unexpectedly succeeded")
+	}
+	loadCalls := 0
+	patch := gomonkey.ApplyFunc(utils.LoadFile, func(string) ([]byte, error) {
+		loadCalls++
+		return nil, errors.New("unexpected file read")
+	})
+	defer patch.Reset()
+
+	if got := GetNetworkFaultTypeByCode([]int64{LinkDownFaultCode}); got != SeparateNPU {
+		t.Fatalf("network fault type = %s, want %s", got, SeparateNPU)
+	}
+	if loadCalls != 0 {
+		t.Fatalf("network fault classification read the local file %d times", loadCalls)
+	}
 }
 
 // TestDevFaultInfoBasedTimeAscendLen for test DevFaultInfoBasedTimeAscend.Len
@@ -1655,7 +1695,6 @@ func TestDeleteManuallyFaultInfo(t *testing.T) {
 	})
 }
 
-
 // TestValidateFaultFrequencyCustomizationPart1 for test validateFaultFrequencyCustomization
 func TestValidateFaultFrequencyCustomizationPart1(t *testing.T) {
 	convey.Convey("test validateFaultFrequencyCustomization success", t, func() {
@@ -2001,8 +2040,8 @@ func TestEscalationModeBaseline(t *testing.T) {
 		linkDownCodeStr := FormatFaultCodeHex(LinkDownFaultCode)
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			linkDownCodeStr: {
@@ -2063,8 +2102,8 @@ func TestEscalationModeIndependentOccur(t *testing.T) {
 		linkDownCodeStr := FormatFaultCodeHex(LinkDownFaultCode)
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			linkDownCodeStr: {
@@ -2107,8 +2146,8 @@ func TestEscalationModeIndependentTimeout(t *testing.T) {
 		linkDownCodeStr := FormatFaultCodeHex(LinkDownFaultCode)
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			linkDownCodeStr: {
@@ -2159,8 +2198,8 @@ func TestEscalationModeFreqOnlyDefaultIndependent(t *testing.T) {
 		faultCode := "80C98000"
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			strings.ToLower(faultCode): {
@@ -2198,8 +2237,8 @@ func TestEscalationModeIndependentEscalationChain(t *testing.T) {
 		faultCode := "80C98000"
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			strings.ToLower(faultCode): {
@@ -2248,8 +2287,8 @@ func TestEscalationModeIndependentRecover(t *testing.T) {
 		faultCode := "80C98000"
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			strings.ToLower(faultCode): {
@@ -2302,8 +2341,8 @@ func TestEscalationModeIndependentContinuousCounting(t *testing.T) {
 		faultCode := "80C98000"
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			strings.ToLower(faultCode): {
@@ -2342,8 +2381,8 @@ func TestLoadFaultCustomizationPublishesConsistentMode(t *testing.T) {
 	convey.Convey("reload publishes duration config + derived mode atomically", t, func() {
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		logicID := int32(0)
 		linkDownCodeStr := FormatFaultCodeHex(LinkDownFaultCode) // 81078603: freq + duration
@@ -2356,10 +2395,10 @@ func TestLoadFaultCustomizationPublishesConsistentMode(t *testing.T) {
 				LastFaultTime:        map[int32]int64{logicID: 50 * SecondMagnification},
 				LastFaultRecoverTime: map[int32]int64{},
 				FaultFrequency: FaultFrequency{
-					TimeWindow:        86400,
-					Times:             2,
-					FaultHandling:     PreSeparateNPU,
-					EscalationMode:    ModeCombined,
+					TimeWindow:     86400,
+					Times:          2,
+					FaultHandling:  PreSeparateNPU,
+					EscalationMode: ModeCombined,
 				},
 			},
 			freqOnlyCode: {
@@ -2367,10 +2406,10 @@ func TestLoadFaultCustomizationPublishesConsistentMode(t *testing.T) {
 				LastFaultTime:        map[int32]int64{},
 				LastFaultRecoverTime: map[int32]int64{},
 				FaultFrequency: FaultFrequency{
-					TimeWindow:        86400,
-					Times:             2,
-					FaultHandling:     ManuallySeparateNPU,
-					EscalationMode:    ModeIndependent,
+					TimeWindow:     86400,
+					Times:          2,
+					FaultHandling:  ManuallySeparateNPU,
+					EscalationMode: ModeIndependent,
 				},
 			},
 		}
@@ -2378,8 +2417,8 @@ func TestLoadFaultCustomizationPublishesConsistentMode(t *testing.T) {
 			linkDownCodeStr: {
 				Duration: map[int32]FaultDurationData{logicID: {
 					TimeoutStatus:     true,
-					FaultAlarmTime:     50 * SecondMagnification,
-					FaultDurationTime:  40 * SecondMagnification,
+					FaultAlarmTime:    50 * SecondMagnification,
+					FaultDurationTime: 40 * SecondMagnification,
 				}},
 				FaultDuration: FaultDuration{FaultTimeout: 30, RecoverTimeout: 60, FaultHandling: PreSeparateNPU},
 			},
@@ -2419,8 +2458,8 @@ func TestLoadFaultCustomizationReloadModeSwitch(t *testing.T) {
 		linkDownCodeStr := FormatFaultCodeHex(LinkDownFaultCode)
 		ResetFaultCustomizationCache()
 		defer ResetFaultCustomizationCache()
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
-		defer func() { recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize) }()
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
+		defer func() { recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize) }()
 
 		independentCfg := `{
   "FaultFrequency": [
@@ -2808,10 +2847,10 @@ func TestGetFaultTypeFromFaultFrequency(t *testing.T) {
 			},
 		}
 		manuallySeparateNpuMap = make(map[int32]ManuallyFaultInfo, GeneralMapSize)
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
 		convey.So(GetFaultTypeFromFaultFrequency(logicId, ChipFaultMode), convey.ShouldEqual, ManuallySeparateNPU)
 		convey.So(manuallySeparateNpuMap[logicId].FirstHandle, convey.ShouldEqual, true)
-		convey.So(recoverFaultFrequencyMap[logicId], convey.ShouldEqual, strings.ToLower("80E18005"))
+		convey.So(recoverFaultFrequencyMap[logicId].Has(strings.ToLower("80E18005")), convey.ShouldBeTrue)
 		ResetFaultCustomizationCache()
 	})
 }
@@ -2843,7 +2882,7 @@ func TestGetFaultTypeFromFaultFrequencyMultiMatch(t *testing.T) {
 			},
 		}
 		manuallySeparateNpuMap = make(map[int32]ManuallyFaultInfo, GeneralMapSize)
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
 		convey.So(GetFaultTypeFromFaultFrequency(logicId, ChipFaultMode), convey.ShouldEqual, ManuallySeparateNPU)
 		convey.So(manuallySeparateNpuMap[logicId].FirstHandle, convey.ShouldEqual, true)
 		ResetFaultCustomizationCache()
@@ -2943,10 +2982,10 @@ func TestGetFaultType(t *testing.T) {
 			},
 		}
 		manuallySeparateNpuMap = make(map[int32]ManuallyFaultInfo, GeneralMapSize)
-		recoverFaultFrequencyMap = make(map[int32]string, GeneralMapSize)
+		recoverFaultFrequencyMap = make(map[int32]sets.String, GeneralMapSize)
 		convey.So(GetFaultType(faultCodes, logicId), convey.ShouldEqual, ManuallySeparateNPU)
 		convey.So(manuallySeparateNpuMap[logicId].FirstHandle, convey.ShouldEqual, true)
-		convey.So(recoverFaultFrequencyMap[logicId], convey.ShouldEqual, strings.ToLower(faultCode))
+		convey.So(recoverFaultFrequencyMap[logicId].Has(strings.ToLower(faultCode)), convey.ShouldBeTrue)
 	})
 }
 
@@ -2992,7 +3031,7 @@ func TestGetNetworkFaultType(t *testing.T) {
 				},
 			}).
 			ApplyGlobalVar(&faultFrequencyMap, map[string]*FaultFrequencyCache{}).
-			ApplyGlobalVar(&recoverFaultFrequencyMap, map[int32]string{})
+			ApplyGlobalVar(&recoverFaultFrequencyMap, map[int32]sets.String{})
 
 		defer mockFaultVar.Reset()
 		convey.So(GetNetworkFaultType(faultCodes, logicId), convey.ShouldEqual, PreSeparateNPU)
@@ -3556,4 +3595,250 @@ func TestLoadFaultCodeRegistersFormat(t *testing.T) {
 			convey.So(faultCodeFormatMap[0x80C98008], convey.ShouldEqual, "80c98008")
 		})
 	})
+}
+
+// TestDelOnceFrequencyFaultClearsAllCodes checks that every pending code for a device is cleared.
+func TestDelOnceFrequencyFaultClearsAllCodes(t *testing.T) {
+	faultFrequencyMapLock.Lock()
+	oldFrequencyMap := faultFrequencyMap
+	oldRecoverMap := recoverFaultFrequencyMap
+	defer func() {
+		faultFrequencyMapLock.Lock()
+		faultFrequencyMap = oldFrequencyMap
+		recoverFaultFrequencyMap = oldRecoverMap
+		faultFrequencyMapLock.Unlock()
+	}()
+	const logicID int32 = 42
+	faultFrequencyMap = map[string]*FaultFrequencyCache{
+		"first":  {Frequency: map[int32][]int64{logicID: {1, 2}}},
+		"second": {Frequency: map[int32][]int64{logicID: {3, 4}}},
+	}
+	recoverFaultFrequencyMap = map[int32]sets.String{
+		logicID: sets.NewString("first", "second", "removed"),
+	}
+	faultFrequencyMapLock.Unlock()
+
+	DelOnceFrequencyFault()
+
+	faultFrequencyMapLock.RLock()
+	defer faultFrequencyMapLock.RUnlock()
+	for _, code := range []string{"first", "second"} {
+		if got := len(faultFrequencyMap[code].Frequency[logicID]); got != 0 {
+			t.Errorf("frequency for %s has %d entries, want 0", code, got)
+		}
+	}
+	if len(recoverFaultFrequencyMap) != 0 {
+		t.Error("pending frequency faults were not cleared")
+	}
+}
+
+// TestFaultTypeConcurrentReloadAndRead verifies readers see a complete old or new rule set.
+func TestFaultTypeConcurrentReloadAndRead(t *testing.T) {
+	faultCodeFormatMapLock.Lock()
+	oldFormatMap := faultCodeFormatMap
+	faultCodeFormatMap = make(map[int64]string)
+	faultCodeFormatMapLock.Unlock()
+	defer func() {
+		faultCodeFormatMapLock.Lock()
+		faultCodeFormatMap = oldFormatMap
+		faultCodeFormatMapLock.Unlock()
+	}()
+	faultTypeCodeLock.Lock()
+	oldFaultTypeCode := faultTypeCode
+	faultTypeCodeLock.Unlock()
+	defer func() {
+		faultTypeCodeLock.Lock()
+		faultTypeCode = oldFaultTypeCode
+		faultTypeCodeLock.Unlock()
+	}()
+	first := []byte(`{"SeparateNPUCodes":["80C98008"]}`)
+	second := []byte(`{"PreSeparateNPUCodes":["80C98008"]}`)
+	if err := LoadFaultCode(first); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 100; i++ {
+			if err := LoadFaultCode(second); err != nil {
+				t.Error(err)
+			}
+			if err := LoadFaultCode(first); err != nil {
+				t.Error(err)
+			}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 200; i++ {
+			got := GetFaultTypeByCode([]int64{0x80C98008})
+			if got != SeparateNPU && got != PreSeparateNPU {
+				t.Errorf("unexpected fault type during reload: %s", got)
+			}
+		}
+	}()
+	wg.Wait()
+}
+
+// TestFaultSeverityConcurrentCallbackAndClassification exercises the callback and severity fallback together.
+func TestFaultSeverityConcurrentCallbackAndClassification(t *testing.T) {
+	const eventID int64 = 0x7eff0011
+	oldUpdateTriggerChan := updateTriggerChan
+	updateTriggerChan = make(chan struct{}, 1)
+	defer func() { updateTriggerChan = oldUpdateTriggerChan }()
+	oldLimiter := limiter
+	limiter = rate.NewLimiter(rate.Inf, 1000)
+	faultSeverityMapLock.Lock()
+	oldSeverity, hadSeverity := faultSeverityMap[eventID]
+	faultSeverityMap[eventID] = FaultSeverityMinor
+	faultSeverityMapLock.Unlock()
+	devFaultInfoMapLock.Lock()
+	oldFaultInfoMap := devFaultInfoMap
+	devFaultInfoMap = make(map[int32][]common.DevFaultInfo)
+	devFaultInfoMapLock.Unlock()
+	defer func() {
+		limiter = oldLimiter
+		faultSeverityMapLock.Lock()
+		if hadSeverity {
+			faultSeverityMap[eventID] = oldSeverity
+		} else {
+			delete(faultSeverityMap, eventID)
+		}
+		faultSeverityMapLock.Unlock()
+		devFaultInfoMapLock.Lock()
+		devFaultInfoMap = oldFaultInfoMap
+		devFaultInfoMapLock.Unlock()
+	}()
+
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 100; i++ {
+			DoSaveDevFaultInfo(common.DevFaultInfo{EventID: eventID, Severity: FaultSeverityMinor}, false)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 100; i++ {
+			if got := getFaultTypeBySeverity([]int64{eventID}); got != NotHandleFault {
+				t.Errorf("severity classification = %s, want %s", got, NotHandleFault)
+			}
+		}
+	}()
+	close(start)
+	wg.Wait()
+}
+
+// TestNetworkFaultTypeConcurrentReloadAndRead checks network classifications during configuration updates.
+func TestNetworkFaultTypeConcurrentReloadAndRead(t *testing.T) {
+	faultCodeFormatMapLock.Lock()
+	oldFormatMap := faultCodeFormatMap
+	faultCodeFormatMap = make(map[int64]string)
+	faultCodeFormatMapLock.Unlock()
+	defer func() {
+		faultCodeFormatMapLock.Lock()
+		faultCodeFormatMap = oldFormatMap
+		faultCodeFormatMapLock.Unlock()
+	}()
+	faultTypeCodeLock.Lock()
+	oldFaultTypeCode := faultTypeCode
+	faultTypeCodeLock.Unlock()
+	defer func() {
+		faultTypeCodeLock.Lock()
+		faultTypeCode = oldFaultTypeCode
+		faultTypeCodeLock.Unlock()
+	}()
+	first := []byte(`{"NotHandleFaultCodes":["1"],"SeparateNPUNetworkCodes":["81078603"]}`)
+	second := []byte(`{"NotHandleFaultCodes":["1"],"PreSeparateNPUNetworkCodes":["81078603"]}`)
+	if err := LoadFaultCode(first); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 100; i++ {
+			if err := LoadFaultCode(second); err != nil {
+				t.Error(err)
+			}
+			if err := LoadFaultCode(first); err != nil {
+				t.Error(err)
+			}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 200; i++ {
+			got := GetNetworkFaultTypeByCode([]int64{LinkDownFaultCode})
+			if got != SeparateNPU && got != PreSeparateNPU {
+				t.Errorf("unexpected network fault type during reload: %s", got)
+			}
+		}
+	}()
+	close(start)
+	wg.Wait()
+}
+
+// TestNetworkFaultTypeConcurrentMappedReload verifies mapped network rules are published together.
+func TestNetworkFaultTypeConcurrentMappedReload(t *testing.T) {
+	faultCodeFormatMapLock.Lock()
+	oldFormatMap := faultCodeFormatMap
+	faultCodeFormatMap = make(map[int64]string)
+	faultCodeFormatMapLock.Unlock()
+	t.Cleanup(func() {
+		faultCodeFormatMapLock.Lock()
+		faultCodeFormatMap = oldFormatMap
+		faultCodeFormatMapLock.Unlock()
+	})
+
+	faultTypeCodeLock.Lock()
+	oldFaultTypeCode := faultTypeCode
+	faultTypeCodeLock.Unlock()
+	t.Cleanup(func() {
+		faultTypeCodeLock.Lock()
+		faultTypeCode = oldFaultTypeCode
+		faultTypeCodeLock.Unlock()
+	})
+
+	separate := []byte(`{"SeparateNPUCodes":["81078603"]}`)
+	notHandle := []byte(`{"NotHandleFaultCodes":["81078603"]}`)
+	if err := LoadFaultCode(separate); err != nil {
+		t.Fatal(err)
+	}
+
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 200; i++ {
+			if err := LoadFaultCode(notHandle); err != nil {
+				t.Error(err)
+			}
+			if err := LoadFaultCode(separate); err != nil {
+				t.Error(err)
+			}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		for i := 0; i < 400; i++ {
+			got := GetNetworkFaultTypeByCode([]int64{LinkDownFaultCode})
+			if got != SeparateNPU && got != NotHandleFault {
+				t.Errorf("network fault type during mapped reload = %s", got)
+			}
+		}
+	}()
+	close(start)
+	wg.Wait()
 }

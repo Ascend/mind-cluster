@@ -20,6 +20,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/agiledragon/gomonkey/v2"
@@ -191,4 +195,57 @@ func TestInitSwitchDev(t *testing.T) {
 			convey.So(err.Error(), convey.ShouldContainSubstring, SwitchLibName)
 		})
 	})
+}
+
+// TestMissingSwitchFunctions checks missing symbols in an isolated process.
+func TestMissingSwitchFunctions(t *testing.T) {
+	const subprocessEnv = "ASCEND_TEST_SWITCH_MISSING_FUNCTIONS"
+	if os.Getenv(subprocessEnv) == "1" {
+		if _, err := GetSwitchFaults(); err == nil || !strings.Contains(err.Error(), "-99998") {
+			t.Fatalf("GetSwitchFaults() error = %v, want missing function error", err)
+		}
+		if err := NewSwitchDevManager().SubscribeSwitchFaults(); err == nil || !strings.Contains(err.Error(), "-99998") {
+			t.Fatalf("SubscribeSwitchFaults() error = %v, want missing function error", err)
+		}
+		return
+	}
+
+	cmd := exec.Command(os.Args[0], "-test.run=^TestMissingSwitchFunctions$")
+	cmd.Env = append(os.Environ(), subprocessEnv+"=1")
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("test missing switch functions in subprocess: %v: %s", err, output)
+	}
+}
+
+// TestMissingSwitchInitSymbol isolates the process-wide driver state in a subprocess.
+func TestMissingSwitchInitSymbol(t *testing.T) {
+	const libraryEnv = "ASCEND_TEST_SWITCH_LIBRARY"
+	if libraryPath := os.Getenv(libraryEnv); libraryPath != "" {
+		patch := gomonkey.ApplyFuncReturn(utils.GetDriverLibPath, libraryPath, nil)
+		defer patch.Reset()
+		err := NewSwitchDevManager().InitSwitchDev()
+		if !errors.Is(err, ErrSwitchLibInitFailed) || !strings.Contains(err.Error(), "-99998") {
+			t.Fatalf("InitSwitchDev() error = %v, want missing init function error", err)
+		}
+		return
+	}
+
+	cc, err := exec.LookPath("cc")
+	if err != nil {
+		t.Skip("C compiler is required for the mock switch library")
+	}
+	dir := t.TempDir()
+	source := filepath.Join(dir, "mock.c")
+	library := filepath.Join(dir, "liblingqu-dcmi.so")
+	if err := os.WriteFile(source, []byte("int mock_switch_symbol(void) { return 0; }\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if output, err := exec.Command(cc, "-shared", "-fPIC", "-o", library, source).CombinedOutput(); err != nil {
+		t.Fatalf("compile mock switch library: %v: %s", err, output)
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=^TestMissingSwitchInitSymbol$")
+	cmd.Env = append(os.Environ(), libraryEnv+"="+library)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("test missing init symbol in subprocess: %v: %s", err, output)
+	}
 }

@@ -60,9 +60,8 @@ func (ki *ClientK8s) initPodInformer() {
 			ki.FlushPodCacheNextQuerying()
 		}
 	})
-	factory.Start(make(chan struct{}))
-
 	ki.PodInformer = podInformer
+	factory.Start(make(chan struct{}))
 }
 
 func checkPod(obj interface{}) bool {
