@@ -27,18 +27,21 @@ import (
 // managerReconcileInterval controls periodic orphan-allocation cleanup.
 const managerReconcileInterval = 30 * time.Second
 
-// reconcilePeriodically runs immediately and then reconciles until the context is canceled.
+// reconcilePeriodically waits for the first interval before reconciling until the context is canceled.
 func (m *softShareManager) reconcilePeriodically(ctx context.Context, kubeClient *kubeclient.ClientK8s) {
 	ticker := time.NewTicker(managerReconcileInterval)
 	defer ticker.Stop()
 	for {
-		if err := m.reconcileAllocations(ctx, kubeClient); err != nil && ctx.Err() == nil {
-			hwlog.RunLog.Warnf("reconcile enpu-manager allocations: %v", err)
-		}
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
+		}
+		if ctx.Err() != nil {
+			return
+		}
+		if err := m.reconcileAllocations(ctx, kubeClient); err != nil && ctx.Err() == nil {
+			hwlog.RunLog.Warnf("reconcile enpu-manager allocations: %v", err)
 		}
 	}
 }

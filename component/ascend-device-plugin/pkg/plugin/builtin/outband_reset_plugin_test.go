@@ -126,6 +126,37 @@ func TestOutBandResetPlugin_CustomReset_A3BootTimeout(t *testing.T) {
 	})
 }
 
+func TestOutBandResetPlugin_CustomResetStopsAfterCancellation(t *testing.T) {
+	p := NewOutBandResetPlugin(&devmanager.DeviceManagerMock{})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	devices := []plugin.ResetDevice{
+		{LogicID: 0, CardType: api.Ascend910A3},
+		{LogicID: 1, CardType: api.Ascend910A3},
+	}
+
+	var resetIDs []int32
+	resetPatch := gomonkey.ApplyPrivateMethod(p, "resetDeviceOutBand",
+		func(_ *OutBandResetPlugin, logicID int32) error {
+			resetIDs = append(resetIDs, logicID)
+			return nil
+		})
+	defer resetPatch.Reset()
+	waitPatch := gomonkey.ApplyPrivateMethod(p, "waitRingResetComplete",
+		func(_ *OutBandResetPlugin, ctx context.Context, _ []plugin.ResetDevice) error {
+			cancel()
+			return ctx.Err()
+		})
+	defer waitPatch.Reset()
+
+	if err := p.CustomReset(ctx, devices, outBandTestErr); !errors.Is(err, context.Canceled) {
+		t.Fatalf("CustomReset error = %v, want context.Canceled", err)
+	}
+	if len(resetIDs) != 1 || resetIDs[0] != devices[0].LogicID {
+		t.Fatalf("reset devices = %v, want only device %d", resetIDs, devices[0].LogicID)
+	}
+}
+
 func TestOutBandResetPlugin_resetDeviceOutBand(t *testing.T) {
 	convey.Convey("test OutBandResetPlugin resetDeviceOutBand", t, func() {
 		p := NewOutBandResetPlugin(&devmanager.DeviceManagerMock{})

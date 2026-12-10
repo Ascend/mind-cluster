@@ -46,17 +46,18 @@ import (
     static void *dcmiHandle;
     #define SO_NOT_FOUND  -99999
     #define FUNCTION_NOT_FOUND  -99998
+    #define CALL_FUNC(name, ...) if (name##_func == NULL) { return FUNCTION_NOT_FOUND; } return name##_func(__VA_ARGS__);
     #define SUCCESS  0
     #define ERROR_UNKNOWN  -99997
     // dcmi
     static int (*lq_dcmi_init_func)();
     static int dcmi_init_lq(){
-		return lq_dcmi_init_func();
+		CALL_FUNC(lq_dcmi_init)
 	}
 
 	static int (*lq_dcmi_get_fault_info_func)(unsigned int listLen, unsigned int *eventListLen, struct LqDcmiEvent *eventList);
 	static int lq_dcmi_get_fault_info(unsigned int listLen, unsigned int *eventListLen, struct LqDcmiEvent *eventList){
-		return lq_dcmi_get_fault_info_func(listLen,eventListLen,eventList);
+		CALL_FUNC(lq_dcmi_get_fault_info, listLen, eventListLen, eventList)
 	}
 
 	void goFaultEventHandler(struct LqDcmiEvent *fault_event);
@@ -66,7 +67,7 @@ import (
 
 	static int (*lq_dcmi_subscribe_fault_event_func)(struct lq_dcmi_event_filter filter,LqDcmiFaultEventCallback handler);
 	static int lq_dcmi_subscribe_fault_event(struct lq_dcmi_event_filter filter){
-		return lq_dcmi_subscribe_fault_event_func(filter,event_handler);
+		CALL_FUNC(lq_dcmi_subscribe_fault_event, filter, event_handler)
 	}
 
 	 // load .so files and functions
