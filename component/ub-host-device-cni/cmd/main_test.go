@@ -50,51 +50,6 @@ func newFakeUBBus(t *testing.T, devs map[string]string) string {
 	return root
 }
 
-// TestUbDeviceIDFromNAD verifies device resolution and the empty-config case.
-func TestUbDeviceIDFromNAD(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	sysBusUb = newFakeUBBus(t, map[string]string{"00015": "eth0"})
-	addr, ok, err := ubDeviceIDFromNAD(&NetConf{Device: "eth0"})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if !ok || addr != "00015" {
-		t.Fatalf("expected (00015, true), got (%q, %v)", addr, ok)
-	}
-	addr, ok, err = ubDeviceIDFromNAD(&NetConf{})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if ok || addr != "" {
-		t.Fatalf("expected (\"\", false), got (%q, %v)", addr, ok)
-	}
-}
-
-// TestUbAddressForInterfaceName verifies the interface-to-UB-address lookup.
-func TestUbAddressForInterfaceName(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	sysBusUb = newFakeUBBus(t, map[string]string{
-		"00015": "eth0",
-		"00016": "eth1",
-	})
-	addr, err := ubAddressForInterfaceName("eth1")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if addr != "00016" {
-		t.Fatalf("expected 00016, got %q", addr)
-	}
-	_, err = ubAddressForInterfaceName("eth9")
-	if err == nil {
-		t.Fatal("expected an error for an unknown interface")
-	}
-	if !strings.Contains(err.Error(), "no UB device owns interface") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
 // TestGetUbInterfaceName verifies the UB-address-to-interface lookup and error paths.
 func TestGetUbInterfaceName(t *testing.T) {
 	orig := sysBusUb
@@ -929,41 +884,6 @@ func TestCmdAddUBOpenNetnsError(t *testing.T) {
 	}
 }
 
-// TestUbAddressForInterfaceNameReadDirError verifies the failure for a missing sysfs root.
-func TestUbAddressForInterfaceNameReadDirError(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	sysBusUb = filepath.Join(t.TempDir(), "no-such-dir")
-	if _, err := ubAddressForInterfaceName("eth0"); err == nil {
-		t.Fatal("expected an error when the UB sysfs is missing")
-	}
-}
-
-// TestUbAddressForInterfaceNameSkipNonDir verifies skipping non-directory entries.
-func TestUbAddressForInterfaceNameSkipNonDir(t *testing.T) {
-	orig := sysBusUb
-	t.Cleanup(func() { sysBusUb = orig })
-	root := t.TempDir()
-	sysBusUb = root
-	if err := os.WriteFile(filepath.Join(root, "00099"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	netDir := filepath.Join(root, "00015", "net")
-	if err := os.MkdirAll(netDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(netDir, "eth0"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	addr, err := ubAddressForInterfaceName("eth0")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if addr != "00015" {
-		t.Fatalf("expected 00015, got %q", addr)
-	}
-}
-
 // TestGetLinkPCIVirtioGlob verifies virtio net-dir globbing and fake-link failure.
 func TestGetLinkPCIVirtioGlob(t *testing.T) {
 	orig := sysBusPCI
@@ -1228,6 +1148,7 @@ func TestApplyHostAddrsSuccess(t *testing.T) {
 	addedRule := &netlink.Rule{Priority: 100, Table: 300, Family: netlink.FAMILY_V4}
 	ll := &net.IPNet{IP: net.IPv4(169, 254, 1, 1), Mask: net.CIDRMask(16, 32)}
 	ok := &net.IPNet{IP: net.IPv4(10, 0, 0, 5), Mask: net.CIDRMask(24, 32)}
+	other := &net.IPNet{IP: net.IPv4(192, 168, 0, 0), Mask: net.CIDRMask(24, 32)}
 	p := gomonkey.NewPatches()
 	defer p.Reset()
 	p.ApplyFunc(netlinksafe.LinkByName, func(string) (netlink.Link, error) { return dummy, nil })
@@ -1238,15 +1159,25 @@ func TestApplyHostAddrsSuccess(t *testing.T) {
 	p.ApplyFunc(netlink.RuleAdd, func(*netlink.Rule) error { rules++; return nil })
 	p.ApplyFunc(netlink.RouteAdd, func(r *netlink.Route) error { routes = append(routes, *r); return nil })
 	ha := &hostAddrs{
-		addrs:  []netlink.Addr{{IPNet: ll}, {IPNet: ok}},
-		rules:  []*netlink.Rule{existing, addedRule},
-		routes: []netlink.Route{{Protocol: unix.RTPROT_KERNEL}, {Dst: ok, Protocol: unix.RTPROT_STATIC}},
+		addrs: []netlink.Addr{{IPNet: ll}, {IPNet: ok}},
+		rules: []*netlink.Rule{existing, addedRule},
+		routes: []netlink.Route{
+			// 内核自建路由，回放时跳过。
+			{Protocol: unix.RTPROT_KERNEL},
+			// 属于待迁移网卡（Index=7）的静态路由，需要原样回放。
+			{Dst: ok, Protocol: unix.RTPROT_STATIC, LinkIndex: 7},
+			// 属于其他网卡（Index=9）的路由，不应迁移到本网卡。
+			{Dst: other, Protocol: unix.RTPROT_STATIC, LinkIndex: 9},
+		},
 	}
 	if err := applyHostAddrs(&fakeNetNS{}, "eth0", ha); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if addrs != 1 || rules != 1 || len(routes) != 1 || routes[0].LinkIndex != 7 {
 		t.Fatalf("unexpected replay: addrs=%d rules=%d routes=%+v", addrs, rules, routes)
+	}
+	if routes[0].Dst == nil || !routes[0].Dst.IP.Equal(ok.IP) {
+		t.Fatalf("unexpected replayed route: %+v", routes[0])
 	}
 }
 

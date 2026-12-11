@@ -417,9 +417,12 @@ func applyHostAddrs(targetNs ns.NetNS, ifName string, ha *hostAddrs) error {
 			if isKernelDerivedRoute(ha.routes[i]) {
 				continue
 			}
+			if ha.routes[i].LinkIndex != link.Attrs().Index {
+				// 避免选中非本网卡的路由条目
+				continue
+			}
 			// Point the route at the moved interface and re-add it; EEXIST means
 			// the route is already present, so it can be safely skipped.
-			ha.routes[i].LinkIndex = link.Attrs().Index
 			if err := netlink.RouteAdd(&ha.routes[i]); err != nil && !os.IsExist(err) {
 				return fmt.Errorf("failed to add route %v to %q: %v", ha.routes[i], ifName, err)
 			}
@@ -461,39 +464,6 @@ func cmdAddUB(args *skel.CmdArgs, cfg *NetConf) error {
 
 	result.DNS = cfg.DNS
 	return types.PrintResult(result, cfg.CNIVersion)
-}
-
-// ubDeviceIDFromNAD resolves the NAD "device" (host NIC name) to its UB
-// device address; ok=false when no device is configured (pciBusID is ignored).
-func ubDeviceIDFromNAD(cfg *NetConf) (string, bool, error) {
-	if cfg.Device != "" {
-		addr, err := ubAddressForInterfaceName(cfg.Device)
-		if err != nil {
-			return "", false, fmt.Errorf("cannot resolve UB device from config device %q: %v", cfg.Device, err)
-		}
-		return addr, true, nil
-	}
-	return "", false, nil
-}
-
-// ubAddressForInterfaceName finds the UB device owning a host NIC by
-// scanning /sys/bus/ub/devices.
-func ubAddressForInterfaceName(ifName string) (string, error) {
-	devices, err := os.ReadDir(sysBusUb)
-	if err != nil {
-		return "", fmt.Errorf("failed to read %s: %v", sysBusUb, err)
-	}
-	for _, dev := range devices {
-		netDir := filepath.Join(sysBusUb, dev.Name(), "net")
-		entries, err := os.ReadDir(netDir)
-		if err != nil {
-			continue
-		}
-		if len(entries) > 0 && entries[0].Name() == ifName {
-			return dev.Name(), nil
-		}
-	}
-	return "", fmt.Errorf("no UB device owns interface %q", ifName)
 }
 
 // setupUBDevice mounts one UB device, allocating IPs before the move.
