@@ -9147,7 +9147,10 @@
             },
             "source_file": "TrainLog",
             "regex": {
-                "in": ["RuntimeError:", "trying to initialize the default process group twice!"]
+                "in": [
+                    ["RuntimeError:", "trying to initialize the default process group twice!"],
+                    ["ValueError:", "trying to initialize the default process group twice"]
+                ]
             }
         },
         "AISW_PyTorch_Init_05": {
@@ -9256,7 +9259,11 @@
             },
             "source_file": "TrainLog",
             "regex": {
-                "in": ["Running broadcast on global rank","which does not belong to the given group"]
+                "in": [
+                    ["Running broadcast on global rank","which does not belong to the given group"],
+                    ["ValueError:", "Global rank", "is not part of group"],
+                    ["ValueError:", "Invalid process group specified"]
+                ]
             }
         },
         "AISW_PyTorch_Model_05": {
@@ -9415,7 +9422,10 @@
             },
             "source_file": "TrainLog",
             "regex": {
-                "in": ["RuntimeError: Invalid usage of tensors with different dtypesFound","torch"]
+                "in": [
+                    ["RuntimeError: Invalid usage of tensors with different dtypesFound","torch"],
+                    ["ValueError:","Invalid usage of tensors with different dtypesFound","torch"]
+                ]
             }
         },
         "AISW_PyTorch_Train_04": {
@@ -9436,7 +9446,10 @@
             },
             "source_file": "TrainLog",
             "regex": {
-                "in": ["Invalid function argument. Expected parameter","to be of type","torch"]
+                "in": [
+                    ["Invalid function argument. Expected parameter","to be of type","torch"],
+                    ["Invalid function argument. Expected parameter","torch.Tensor","but got"]
+                ]
             }
         },
         "AISW_PyTorch_Train_05": {
