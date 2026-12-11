@@ -47,6 +47,7 @@ import (
 const (
 	maxRetryTimes        = 24
 	waitTimesForGenerate = 5
+	initRetryInterval    = 15 * time.Second
 )
 
 // Manager is the controller for pingmesh
@@ -72,14 +73,23 @@ type Manager struct {
 
 // NewManager create a new Manager
 func NewManager(config *Config) *Manager {
+	manager, err := newManager(config)
+	if err != nil {
+		hwlog.RunLog.Errorf("new pingmesh manager failed, err: %v", err)
+		return nil
+	}
+	return manager
+}
+
+func newManager(config *Config) (*Manager, error) {
 	if config == nil || config.KubeClient == nil {
 		hwlog.RunLog.Error("pingmesh config or kubeclient is nil")
-		return nil
+		return nil, errors.New("pingmesh config or kubeclient is nil")
 	}
 	devExecutor, err := executor.New()
 	if err != nil {
 		hwlog.RunLog.Errorf("new device manager failed, err: %v", err)
-		return nil
+		return nil, err
 	}
 	c := &Manager{
 		executor:    devExecutor,
@@ -109,7 +119,30 @@ func NewManager(config *Config) *Manager {
 	c.initWatcher(config)
 	c.initHandler(config)
 	c.executor.SetResultHandler(c.handler.Receive)
-	return c
+	return c, nil
+}
+
+// RunWithRetry initializes and starts pingmesh when device information becomes available.
+func RunWithRetry(ctx context.Context, config *Config) {
+	for ctx.Err() == nil {
+		manager, err := newManager(config)
+		if err == nil {
+			if ctx.Err() == nil {
+				manager.Run(ctx)
+			}
+			return
+		}
+		if !errors.Is(err, executor.ErrDeviceInfoUnavailable) {
+			return
+		}
+		timer := time.NewTimer(initRetryInterval)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return
+		case <-timer.C:
+		}
+	}
 }
 
 func (c *Manager) initWatcher(config *Config) {
