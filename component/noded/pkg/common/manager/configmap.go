@@ -51,7 +51,9 @@ func (c *ConfigTools) GetFaultConfig() *common.FaultConfig {
 	}
 	c.configLock.Lock()
 	defer c.configLock.Unlock()
-	return c.config
+	config := &common.FaultConfig{FaultTypeCode: &common.FaultTypeCode{}}
+	common.DeepCopyFaultConfig(config, c.config)
+	return config
 }
 
 // SetFaultConfig set the fault config

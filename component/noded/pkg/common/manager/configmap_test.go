@@ -18,6 +18,7 @@ package manager
 
 import (
 	"context"
+	"sync"
 	"testing"
 
 	"github.com/smartystreets/goconvey/convey"
@@ -66,6 +67,64 @@ func TestSetFaultConfig(t *testing.T) {
 			convey.So(configManager.GetFaultConfig(), convey.ShouldBeNil)
 		})
 	})
+}
+
+func TestGetFaultConfigSnapshot(t *testing.T) {
+	configManager := NewConfigManager()
+	configManager.SetFaultConfig(&common.FaultConfig{FaultTypeCode: &common.FaultTypeCode{
+		NotHandleFaultCodes: []string{"old"}, PreSeparateFaultCodes: []string{"old"},
+		SeparateFaultCodes: []string{"old"},
+	}})
+
+	snapshot := configManager.GetFaultConfig()
+	snapshot.FaultTypeCode.NotHandleFaultCodes[0] = "changed"
+	snapshot.FaultTypeCode.PreSeparateFaultCodes[0] = "changed"
+	snapshot.FaultTypeCode.SeparateFaultCodes[0] = "changed"
+	unchanged := configManager.GetFaultConfig()
+	if unchanged.FaultTypeCode.NotHandleFaultCodes[0] != "old" ||
+		unchanged.FaultTypeCode.PreSeparateFaultCodes[0] != "old" ||
+		unchanged.FaultTypeCode.SeparateFaultCodes[0] != "old" {
+		t.Fatal("modifying a snapshot changed the stored configuration")
+	}
+
+	configManager.SetFaultConfig(&common.FaultConfig{FaultTypeCode: &common.FaultTypeCode{
+		NotHandleFaultCodes: []string{"new"}, PreSeparateFaultCodes: []string{"new"},
+		SeparateFaultCodes: []string{"new"},
+	}})
+	if unchanged.FaultTypeCode.NotHandleFaultCodes[0] != "old" ||
+		unchanged.FaultTypeCode.PreSeparateFaultCodes[0] != "old" ||
+		unchanged.FaultTypeCode.SeparateFaultCodes[0] != "old" {
+		t.Fatal("updating the configuration changed an earlier snapshot")
+	}
+}
+
+func TestGetFaultConfigConcurrentUpdate(t *testing.T) {
+	configManager := NewConfigManager()
+	config := func(code string) *common.FaultConfig {
+		return &common.FaultConfig{FaultTypeCode: &common.FaultTypeCode{
+			NotHandleFaultCodes: []string{code}, PreSeparateFaultCodes: []string{code},
+			SeparateFaultCodes: []string{code},
+		}}
+	}
+	configManager.SetFaultConfig(config("old"))
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 1000; i++ {
+			configManager.SetFaultConfig(config("new"))
+			configManager.SetFaultConfig(config("old"))
+		}
+	}()
+	for i := 0; i < 1000; i++ {
+		snapshot := configManager.GetFaultConfig()
+		code := snapshot.FaultTypeCode.NotHandleFaultCodes[0]
+		if snapshot.FaultTypeCode.PreSeparateFaultCodes[0] != code || snapshot.FaultTypeCode.SeparateFaultCodes[0] != code {
+			t.Error("snapshot contains fault codes from different configurations")
+			break
+		}
+	}
+	wg.Wait()
 }
 
 // FaultConfigEqual judge if fault config is equal

@@ -70,6 +70,7 @@ func TestNew(t *testing.T) {
 			defer patch.Reset()
 			_, err := New()
 			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(errors.Is(err, ErrDeviceInfoUnavailable), convey.ShouldBeFalse)
 		})
 		m := &devmanager.DeviceManager{
 			DevType: common.Ascend910A3,
@@ -77,10 +78,13 @@ func TestNew(t *testing.T) {
 		patch := patchGetDeviceManagerByAutoInit(m, nil)
 		defer patch.Reset()
 		convey.Convey("02-GetChipBaseInfos failed should return error", func() {
-			patch1 := patchGetChipBaseInfos(nil, errors.New("getChipBaseInfos failed"))
+			chipErr := errors.New("getChipBaseInfos failed")
+			patch1 := patchGetChipBaseInfos(nil, chipErr)
 			defer patch1.Reset()
 			_, err := New()
 			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(errors.Is(err, ErrDeviceInfoUnavailable), convey.ShouldBeTrue)
+			convey.So(errors.Is(err, chipErr), convey.ShouldBeTrue)
 		})
 		patch1 := patchGetChipBaseInfos([]*common.ChipBaseInfo{{}}, nil)
 		defer patch1.Reset()
@@ -89,14 +93,18 @@ func TestNew(t *testing.T) {
 			defer patch2.Reset()
 			_, err := New()
 			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(errors.Is(err, ErrDeviceInfoUnavailable), convey.ShouldBeFalse)
 		})
 		patch2 := patchGetHccsPingMeshState(0, nil)
 		defer patch2.Reset()
 		convey.Convey("04-GetSuperPodInfo failed should return error", func() {
-			patch3 := patchGetSuperPodInfo(common.CgoSuperPodInfo{}, errors.New("getSuperPodInfo failed"))
+			superPodErr := errors.New("getSuperPodInfo failed")
+			patch3 := patchGetSuperPodInfo(common.CgoSuperPodInfo{}, superPodErr)
 			defer patch3.Reset()
 			_, err := New()
 			convey.So(err, convey.ShouldNotBeNil)
+			convey.So(errors.Is(err, ErrDeviceInfoUnavailable), convey.ShouldBeTrue)
+			convey.So(errors.Is(err, superPodErr), convey.ShouldBeTrue)
 		})
 		convey.Convey("05-GetSuperPodInfo success should return success", func() {
 			patch3 := patchGetSuperPodInfo(common.CgoSuperPodInfo{}, nil)
