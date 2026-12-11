@@ -18,6 +18,7 @@ package cmreporter
 
 import (
 	"encoding/json"
+	"sync"
 	"time"
 
 	"k8s.io/api/core/v1"
@@ -37,6 +38,7 @@ const (
 
 // ConfigMapReporter report fault device info by config map
 type ConfigMapReporter struct {
+	mu            sync.Mutex
 	client        *kubeclient.ClientK8s
 	nodeInfoCache common.NodeInfoCM
 	reportTime    time.Time
@@ -53,6 +55,9 @@ func NewConfigMapReporter(client *kubeclient.ClientK8s) *ConfigMapReporter {
 
 // Report send fault device info by config map
 func (c *ConfigMapReporter) Report(fcInfo *common.FaultAndConfigInfo) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	faultDevInfo := fcInfo.FaultDevInfo
 	hwlog.RunLog.Debugf("old fault info: %+v, new fault info: %+v", c.nodeInfoCache.NodeInfo, faultDevInfo)
 	hwlog.RunLog.Debugf("last report time: %s", c.reportTime.Format(time.RFC3339))
@@ -61,19 +66,22 @@ func (c *ConfigMapReporter) Report(fcInfo *common.FaultAndConfigInfo) {
 		hwlog.RunLog.Debugf("node fault info is not changed and report time is not reached, no need to report")
 		return
 	}
-	c.nodeInfoCache = common.NodeInfoCM{
+	nodeInfo := common.NodeInfoCM{
 		NodeInfo:  *faultDevInfo,
 		CheckCode: common.MakeDataHash(faultDevInfo),
 	}
 
 	if len(faultDevInfo.FaultDevList) == 0 && faultDevInfo.NodeStatus == common.NodeHealthy {
 		hwlog.RunLog.Info("node has no fault and its status is healthy. If node info cm exists, it will be deleted")
-		c.deleteHealthyCM()
+		if err := c.deleteHealthyCM(); err != nil {
+			return
+		}
+		c.nodeInfoCache = nodeInfo
 		c.reportTime = time.Now()
 		return
 	}
 
-	nodeInfoCM := c.constructNodeInfoCM()
+	nodeInfoCM := c.constructNodeInfoCM(nodeInfo)
 	if nodeInfoCM == nil {
 		return
 	}
@@ -94,14 +102,15 @@ func (c *ConfigMapReporter) Report(fcInfo *common.FaultAndConfigInfo) {
 			"the maximum number of retries (%d) has been reached", retryTime)
 		return
 	}
+	c.nodeInfoCache = nodeInfo
 	c.reportTime = time.Now()
 	hwlog.RunLog.Infof("report node fault info to k8s by configmap success, time is %s",
 		c.reportTime.Format(time.RFC3339))
 	return
 }
 
-func (c *ConfigMapReporter) constructNodeInfoCM() *v1.ConfigMap {
-	data, err := json.Marshal(c.nodeInfoCache)
+func (c *ConfigMapReporter) constructNodeInfoCM(nodeInfo common.NodeInfoCM) *v1.ConfigMap {
+	data, err := json.Marshal(nodeInfo)
 	if err != nil {
 		hwlog.RunLog.Errorf("marshal node info cache failed, error: %v", err)
 		return nil
@@ -140,17 +149,17 @@ func (c *ConfigMapReporter) setOwnerReference(cm *v1.ConfigMap) {
 	}
 }
 
-func (c *ConfigMapReporter) deleteHealthyCM() {
+func (c *ConfigMapReporter) deleteHealthyCM() error {
 	if err := c.client.DeleteConfigMap(api.DLNamespace, c.client.NodeInfoName); err != nil {
 		// delete non-existent cm will be failed, need filter
 		if !errors.IsNotFound(err) {
 			hwlog.RunLog.Errorf("report node fault info to k8s by configmap failed, delete configmap error,"+
 				"specific err: %v", err)
-			return
+			return err
 		}
 		hwlog.RunLog.Debugf("cm[%s] not found, ignore", c.client.NodeInfoName)
 	}
-	return
+	return nil
 }
 
 // Init initialize node info config map

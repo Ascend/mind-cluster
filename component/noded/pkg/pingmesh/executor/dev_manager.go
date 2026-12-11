@@ -20,6 +20,7 @@ Package executor is using for execute hccsping mesh
 package executor
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -32,6 +33,9 @@ import (
 	common2 "nodeD/pkg/common"
 	"nodeD/pkg/pingmesh/types"
 )
+
+// ErrDeviceInfoUnavailable indicates that device information could not be read.
+var ErrDeviceInfoUnavailable = errors.New("pingmesh device information unavailable")
 
 const (
 	notFoundFunctionErrCode = "-99998"
@@ -63,7 +67,7 @@ func New() (*DevManager, error) {
 
 	chips, err := dm.GetChipBaseInfos()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("get chip base info failed: %w: %w", ErrDeviceInfoUnavailable, err)
 	}
 	var superPodId uint32 = 0
 	var serverIndex uint32 = 0
@@ -79,7 +83,7 @@ func New() (*DevManager, error) {
 		}
 		superPodInfo, err := dm.GetSuperPodInfo(chip.LogicID)
 		if err != nil {
-			return nil, fmt.Errorf("deviceManager get cgoSuperPodInfo failed, err: %v", err)
+			return nil, fmt.Errorf("deviceManager get cgoSuperPodInfo failed: %w: %w", ErrDeviceInfoUnavailable, err)
 		}
 		superPodId = superPodInfo.SuperPodId
 		serverIndex = superPodInfo.ServerId
