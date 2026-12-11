@@ -37,7 +37,6 @@ import (
 	"nodeD/pkg/device"
 	"nodeD/pkg/kubeclient"
 	"nodeD/pkg/monitoring"
-	"nodeD/pkg/monitoring/config"
 	"nodeD/pkg/pingmesh"
 	"nodeD/pkg/processmanager"
 	"nodeD/pkg/releaser"
@@ -82,13 +81,11 @@ var (
 		LogFileName:   defaultLogFile,
 		MaxLineLength: maxLineLength,
 	}
-	controller      = &control.ControllerManager{}
-	configManager   = &config.FaultConfigurator{}
-	monitorManager  = &monitoring.MonitorManager{}
-	reportManager   = &reporter.ReportManager{}
-	pingmeshManager *pingmesh.Manager
-	podMonitor      = &snapshot.PodMonitor{}
-	version         bool
+	controller     = &control.ControllerManager{}
+	monitorManager = &monitoring.MonitorManager{}
+	reportManager  = &reporter.ReportManager{}
+	podMonitor     = &snapshot.PodMonitor{}
+	version        bool
 	// BuildVersion build version
 	BuildVersion string
 	// BuildName build name
@@ -150,9 +147,10 @@ func main() {
 	if err := ver.ReportVersionToNodeAnnotation(kubeclient.GetK8sClient(), info, "noded"); err != nil {
 		hwlog.RunLog.Error(err)
 	}
-	if pingmeshManager != nil {
-		go pingmeshManager.Run(ctx)
-	}
+	go pingmesh.RunWithRetry(ctx, &pingmesh.Config{
+		ResultMaxAge: resultMaxAge,
+		KubeClient:   kubeclient.GetK8sClient(),
+	})
 	fdol.StartFDOnline(fdConfigPath, []string{"slowNode"}, "node")
 	signalCatch(cancel)
 }
@@ -269,10 +267,6 @@ func createWorkers() error {
 	controller = control.NewControlManager(clientK8s)
 	monitorManager = monitoring.NewMonitorManager(clientK8s)
 	reportManager = reporter.NewReporterManager(clientK8s)
-	pingmeshManager = pingmesh.NewManager(&pingmesh.Config{
-		ResultMaxAge: resultMaxAge,
-		KubeClient:   clientK8s,
-	})
 	releaser.InitReleaser()
 	configmap.GetCmWatcher().Init()
 	// build the connections between workers
@@ -317,7 +311,6 @@ func signalCatch(cancel context.CancelFunc) {
 		}
 		hwlog.RunLog.Infof("receive system signal: %s, NodeD shutting down", sig.String())
 		cancel()
-		configManager.Stop()
 		monitorManager.Stop()
 		podMonitor.Stop()
 	}
