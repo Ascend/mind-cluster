@@ -884,7 +884,7 @@
 
     ```output
     root@ubuntu:~# kubectl logs -n kube-system ascend-dra-driver-kubeletplugin-5m2xv
-    [INFO]     2026/08/30 10:20:15.123456 1       hwlog/api.go:158    ascend-dra.log's logger init success
+    [INFO]     2026/08/30 10:20:15.123456 1       hwlog/api.go:158    npu-kubelet-plugin.log's logger init success
     [INFO]     2026/08/30 10:20:15.123567 1       main.go:44    init log module successfully.
     [INFO]     2026/08/30 10:20:15.124001 1       main.go:50    validate dra option successfully.
     [INFO]     2026/08/30 10:20:15.130221 1       main.go:57    auto-init device manager successfully.

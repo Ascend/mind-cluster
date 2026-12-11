@@ -24,6 +24,8 @@ const (
 	DriverPluginCheckpointFile = "checkpoint.json"
 	// DriverName is the DRA driver name registered with kubelet.
 	DriverName = "npu.huawei.com"
+	// DefaultNPULogFile is the default log file path of the NPU kubelet plugin.
+	DefaultNPULogFile = "/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log"
 	// DefaultCDIRoot is the default directory where CDI spec files are generated.
 	DefaultCDIRoot = "/var/run/cdi"
 	// NPUNamePrefix is the unified prefix for DeviceName across all generations.

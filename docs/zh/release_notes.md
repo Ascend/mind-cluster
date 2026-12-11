@@ -469,6 +469,7 @@ NPU Exporter部分hccn_tool命令接口调整为基于DCMI接口实现，优化�
 - NPU Exporter部分hccn_tool命令接口调整为基于DCMI接口实现，优化调度耗时。
 - 未申请NPU的Pod无需配置skip标识即可正常调度（调度行为调整）。
 - Volcano支持任务调度忽略RoCE网络健康状态。
+- Ascend DRA 端侧二进制由 `ascend-dra` 更名为 `npu-kubelet-plugin`，容器名同步调整为 `npu-kubelet-plugin`，默认日志文件改为 `/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log`。
 - 其他兼容性问题请参见[MindCluster组件兼容性问题公告](https://gitcode.com/Ascend/mind-cluster/issues/588)。
 
 ### 已解决的问题
@@ -491,6 +492,7 @@ NPU Exporter部分hccn_tool命令接口调整为基于DCMI接口实现，优化�
 - Infer Operator组件从26.1.0之前版本升级到26.1.0及之后版本时，需删除日志目录重新创建为root权限或修改日志目录及日志文件的权限为root。
 - Ascend Device Plugin组件从26.1.1之前版本升级到26.2.0及之后版本时，需删除linkdownTimeout启动参数。
 - ascend-for-volcano组件从26.3.0之前版本升级到26.3.0及之后版本后，默认在10s内不允许调度亚健康资源，在无冗余场景下，可能会导致任务调度延迟10s；在Pod级重调度场景，可能会降级为Job级重调度。
+- Ascend DRA 从 26.3.0 之前版本升级到 26.3.0 及之后版本时，端侧二进制名、容器名和默认日志文件发生变化；依赖旧二进制名、`kubectl logs -c plugin` 或旧日志路径的脚本需同步调整。
 
 ## 版本配套文档
 
