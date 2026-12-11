@@ -81,16 +81,16 @@
 
 2. <a name="li2093514717dra01"></a>将Ascend Dynamic Resource Allocation软件包解压目录下的YAML文件（ascend-dra-driver-v<i>{version}</i>.yaml），拷贝到K8s管理节点上任意目录。
 
-3. 根据需要修改DRA驱动的启动参数。启动参数位于DaemonSet的“command”行，如下所示。启动参数请参见[表3](#table20426115dra02)，也可执行<b>./ascend-dra -h</b>查看。
+3. 根据需要修改DRA驱动的启动参数。启动参数位于DaemonSet的“command”行，如下所示。启动参数请参见[表3](#table20426115dra02)，也可执行<b>./npu-kubelet-plugin -h</b>查看。
 
     ```yaml
     ...
           containers:
-          - name: plugin
+          - name: npu-kubelet-plugin
             securityContext:
               privileged: true
             image: ascend-dra:v26.2.0
-            command: ["/bin/bash", "-c", "exec ascend-dra --enable-healthz=true --healthz-address=11258"]
+            command: ["/bin/bash", "-c", "exec npu-kubelet-plugin --enable-healthz=true --healthz-address=11258"]
     ...
     ```
 
@@ -289,7 +289,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="10%" headers="mcps1.2.5.1.2 "><p id="p0414dra240068"><a name="p0414dra240068"></a><a name="p0414dra240068"></a>string</p>
 </td>
-<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="p0414dra240069"><a name="p0414dra240069"></a><a name="p0414dra240069"></a>/var/log/mindx-dl/ascend-dra/ascend-dra.log</p>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="p0414dra240069"><a name="p0414dra240069"></a><a name="p0414dra240069"></a>/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log</p>
 </td>
 <td class="cellrowborder" valign="top" width="35%" headers="mcps1.2.5.1.4 "><p id="p0414dra240070"><a name="p0414dra240070"></a><a name="p0414dra240070"></a>日志文件路径。单个日志文件超过20MB时会触发自动转储功能，文件大小上限不支持修改。</p>
 </td>
@@ -365,7 +365,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="p0414dra240101"><a name="p0414dra240101"></a><a name="p0414dra240101"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="35%" headers="mcps1.2.5.1.4 "><p id="p0414dra240102"><a name="p0414dra240102"></a><a name="p0414dra240102"></a>查询当前Ascend DRA的版本号与commit ID等详细信息，该参数为标志位，无需跟值。使用示例：./ascend-dra -version或./ascend-dra -v。</p>
+<td class="cellrowborder" valign="top" width="35%" headers="mcps1.2.5.1.4 "><p id="p0414dra240102"><a name="p0414dra240102"></a><a name="p0414dra240102"></a>查询当前Ascend DRA的版本号与commit ID等详细信息，该参数为标志位，无需跟值。使用示例：./npu-kubelet-plugin -version或./npu-kubelet-plugin -v。</p>
 </td>
 </tr>
 </tbody>

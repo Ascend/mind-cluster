@@ -125,7 +125,7 @@ flowchart TB
 
     示例：源码放在 /home/mind-cluster/component/ascend-dynamic-resource-allocation 目录下。
 
-2. 执行以下命令，进入构建目录，执行构建脚本，在"output"目录下生成二进制 ascend-dra、yaml 文件和 Dockerfile。
+2. 执行以下命令，进入构建目录，执行构建脚本，在"output"目录下生成二进制 npu-kubelet-plugin、yaml 文件和 Dockerfile。
 
     ```shell
     cd /home/mind-cluster/component/ascend-dynamic-resource-allocation/build/
@@ -142,7 +142,7 @@ flowchart TB
     ```text
     drwxr-xr-x 2 root root     4096 Sep 28 19:12 ./
     drwxr-xr-x 9 root root     4096 Sep 28 19:09 ../
-    -r-x------ 1 root root 43524664 Sep 28 19:09 ascend-dra
+    -r-x------ 1 root root 43524664 Sep 28 19:09 npu-kubelet-plugin
     -r-------- 1 root root   372080 Sep 28 19:09 ascend-dra-driver-v<version>.yaml
     -r-------- 1 root root      482 Sep 28 19:12 Dockerfile
     -r-------- 1 root root      482 Sep 28 19:12 Dockerfile.openeuler
