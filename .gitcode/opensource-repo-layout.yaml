@@ -128,6 +128,47 @@ directories:
   - path: "./component/ub-host-device-cni/cmd"
     type: source
 
+  # --------------- ascend-clusterops-agent ---------------
+  # 业务源码
+  - path: "./component/ascend-clusterops-agent"
+    type: source
+  # 构建脚本/工程目录
+  - path: "./component/ascend-clusterops-agent/build"
+    type: build
+  # 测试目录
+  - path: "./component/ascend-clusterops-agent/tests"
+    type: test
+
+  # --------------- ascend-faultdiag ---------------
+  # 业务源码
+  - path: "./component/ascend-faultdiag/src"
+    type: source
+  - path: "./component/ascend-faultdiag/toolkit_src"
+    type: source
+  # 构建脚本/工程目录
+  - path: "./component/ascend-faultdiag/build"
+    type: build
+  - path: "./component/ascend-faultdiag/platform"
+    type: scripts
+  - path: "./component/ascend-faultdiag/scripts"
+    type: scripts
+  # 测试目录
+  - path: "./component/ascend-faultdiag/test"
+    type: test
+  - path: "./component/ascend-faultdiag/toolkit_src/ascend_fd_tk/test"
+    type: test
+  # 文档
+  - path: "./component/ascend-faultdiag/toolkit_src/doc"
+    type: docs
+
+  # --------------- ascend-faultdiag-online ---------------
+  # 业务源码
+  - path: "./component/ascend-faultdiag-online"
+    type: source
+  # 上游版权声明
+  - path: "./component/ascend-faultdiag-online/LICENSES"
+    type: upstream
+
 files:
   # 组件根目录下的入口文件：目录规则只能覆盖整棵子树，无法只覆盖根目录的散落文件，
   - path: "./component/ascend-device-plugin/main.go"
@@ -236,3 +277,39 @@ files:
     type: upstream
   - path: "./component/npu-exporter/collector/container/isula/isula_api.pb.go"
     type: upstream
+
+  # --------------- ascend-clusterops-agent ---------------
+  - path: "./component/ascend-clusterops-agent/.gitignore"
+    type: notice
+  - path: "./component/ascend-clusterops-agent/README.md"
+    type: readme
+  - path: "./component/ascend-clusterops-agent/requirements.txt"
+    type: notice
+
+  # --------------- ascend-faultdiag ---------------
+  - path: "./component/ascend-faultdiag/.gitignore"
+    type: notice
+  - path: "./component/ascend-faultdiag/README.md"
+    type: readme
+  - path: "./component/ascend-faultdiag/src/MANIFEST.in"
+    type: notice
+  - path: "./component/ascend-faultdiag/src/requirements.txt"
+    type: notice
+  - path: "./component/ascend-faultdiag/toolkit_src/ascend_fd_tk/conn.ini"
+    type: notice
+  - path: "./component/ascend-faultdiag/toolkit_src/.gitattributes"
+    type: notice
+  - path: "./component/ascend-faultdiag/toolkit_src/ascend_faultdiag_toolkit.spec"
+    type: notice
+  - path: "./component/ascend-faultdiag/toolkit_src/build_cli_exe.bat"
+    type: notice
+  - path: "./component/ascend-faultdiag/toolkit_src/README.md"
+    type: readme
+  - path: "./component/ascend-faultdiag/toolkit_src/requirements.txt"
+    type: notice
+
+  # --------------- ascend-faultdiag-online ---------------
+  - path: "./component/ascend-faultdiag-online/go.mod"
+    type: notice
+  - path: "./component/ascend-faultdiag-online/go.sum"
+    type: notice
