@@ -172,7 +172,7 @@ func overrideArgs() []string {
 // hwLoggingDefaultChecks builds HWLoggingConfig default-value assertions.
 func hwLoggingDefaultChecks(cfg *DRAConfig) []flagCheck {
 	return []flagCheck{
-		{"logFile default", cfg.HwLogConfig.hwLogConfig.LogFileName, api.DefaultLogFile},
+		{"logFile default", cfg.HwLogConfig.hwLogConfig.LogFileName, consts.DefaultNPULogFile},
 		{"logLevel default", cfg.HwLogConfig.hwLogConfig.LogLevel, consts.DefaultLogLevel},
 		{"maxAge default", cfg.HwLogConfig.hwLogConfig.MaxAge, consts.DefaultLogMaxAge},
 		{"maxBackups default", cfg.HwLogConfig.hwLogConfig.MaxBackups, hwlog.DefaultBackups},

@@ -21,7 +21,6 @@ import (
 	"flag"
 	"fmt"
 
-	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
 	"ascend-dynamic-resource-allocation/pkg/consts"
 )
@@ -35,7 +34,7 @@ type HWLoggingConfig struct {
 func (l *HWLoggingConfig) RegisterFlags() {
 	flag.StringVar(&l.hwLogConfig.LogFileName,
 		"logFile",
-		api.DefaultLogFile,
+		consts.DefaultNPULogFile,
 		"The log file path, if the file size exceeds 20MB, will be rotate.")
 
 	flag.IntVar(&l.hwLogConfig.LogLevel,

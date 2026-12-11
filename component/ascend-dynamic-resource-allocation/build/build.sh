@@ -32,7 +32,7 @@ GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
 GO_VERSION=$(go version | awk '{print $3}')
 os_type=$(arch)
 
-dra_name="ascend-dra"
+dra_name="npu-kubelet-plugin"
 build_type=build
 
 if [ "$1" == "ci" ] || [ "$2" == "ci" ]; then
@@ -63,10 +63,10 @@ function build_plugin() {
         -X ascend-common/common-utils/version.GoVersion=${GO_VERSION} \
         -buildid none \
         -s" \
-        -o ascend-dra  ${TOP_DIR}
+        -o npu-kubelet-plugin  ${TOP_DIR}
     ls "${dra_name}"
     if [ $? -ne 0 ]; then
-        echo "fail to find ascend-dra"
+        echo "fail to find ${dra_name}"
         exit 1
     fi
 }

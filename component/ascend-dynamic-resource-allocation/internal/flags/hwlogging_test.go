@@ -24,7 +24,6 @@ import (
 	"strings"
 	"testing"
 
-	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
 	"ascend-dynamic-resource-allocation/pkg/consts"
 )
@@ -66,7 +65,7 @@ func TestHWLoggingConfig_RegisterFlagsDefaults(t *testing.T) {
 // loggingDefaultChecks builds HWLoggingConfig default-value assertions.
 func loggingDefaultChecks(lg *HWLoggingConfig) []flagCheck {
 	return []flagCheck{
-		{"logFile default", lg.hwLogConfig.LogFileName, api.DefaultLogFile},
+		{"logFile default", lg.hwLogConfig.LogFileName, consts.DefaultNPULogFile},
 		{"logLevel default", lg.hwLogConfig.LogLevel, consts.DefaultLogLevel},
 		{"maxAge default", lg.hwLogConfig.MaxAge, consts.DefaultLogMaxAge},
 		{"maxBackups default", lg.hwLogConfig.MaxBackups, hwlog.DefaultBackups},
