@@ -285,6 +285,8 @@ files:
     type: readme
   - path: "./component/ascend-clusterops-agent/requirements.txt"
     type: notice
+  - path: "./component/ascend-clusterops-agent/agent-core/skills/README.md"
+    type: readme
 
   # --------------- ascend-faultdiag ---------------
   - path: "./component/ascend-faultdiag/.gitignore"
