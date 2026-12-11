@@ -262,7 +262,9 @@ const (
 
 // ascend-dynamic-resource-allocation
 const (
-	// DefaultLogFile is the default log file path.
+	// DefaultLogFile is the legacy default log file path of the DRA component.
+	// Deprecated: the NPU DRA plugin uses its own default log path; this
+	// constant is retained for API compatibility.
 	DefaultLogFile = "/var/log/mindx-dl/ascend-dra/ascend-dra.log"
 	// DefaultCDIProviderDir is the default CDI provider config directory.
 	DefaultCDIProviderDir = ""
