@@ -18,7 +18,6 @@ import logging
 from typing import List
 
 from presmoke.tools.node_client import K8sNode
-from presmoke.tools.component_deploy.version_compatibility import K8S_VOLCANO
 from presmoke.set_env import ipv4_address, username, password
 
 
@@ -54,13 +53,6 @@ class K8sDistributedManage:
             if node.node_name == node_name:
                 return node
         return None
-
-    def get_volcano_version(self):
-        k8s = self.master.exec_command("kubelet version")
-        for k8s_version, volcano_version in K8S_VOLCANO.items():
-            if k8s_version in k8s:
-                return volcano_version
-        raise RuntimeError("get volcano version failed")
 
     def get_task_nodes_ip_list(self, task_name):
         cmd = "kubectl get pods -A -owide | grep %s | awk '{print $8}'" % task_name

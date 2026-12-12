@@ -19,6 +19,7 @@ import re
 import time
 
 from presmoke.tools.component_deploy.base_deployer import Installer
+from presmoke.tools.component_deploy.version_compatibility import VOLCANO_K8S_RANGE
 
 VOLCANO_YAML_RE = re.compile(r'^volcano-v(\d+)\.(\d+)\.(\d+)\.yaml$')
 
@@ -46,7 +47,10 @@ class VolcanoInstaller(Installer):
     def get_yaml_path(self):
         """pick the volcano deployment yaml for the cluster k8s version.
 
-        New k8s picks the newest volcano version; old k8s the oldest; prefer openeuler variant.
+        Pick the newest volcano version whose k8s compatibility range covers
+        the cluster k8s version (see VOLCANO_K8S_RANGE), preferring the
+        openeuler variant. Raise if no available volcano version supports the
+        k8s version.
         """
         yaml_files = []
         for root, _, files in os.walk(self.extract_dir):
@@ -66,9 +70,26 @@ class VolcanoInstaller(Installer):
             relative_dir = os.path.relpath(os.path.dirname(path), self.extract_dir)
             return 'openeuler' in [part.lower() for part in relative_dir.split(os.sep)]
 
-        yaml_files.sort(key=version_of)
-        target_version = version_of(yaml_files[-1]) if self.use_new_k8s else version_of(yaml_files[0])
-        same_version_files = [path for path in yaml_files if version_of(path) == target_version]
+        k8s_version = self.get_k8s_version()
+        # The compatibility matrix is keyed by major.minor; drop the patch part so
+        # the upper bound is checked correctly (e.g. 1.32.1 still fits 1.32).
+        k8s_major_minor = k8s_version[:2]
+        candidates = []
+        for path in yaml_files:
+            volcano_version = version_of(path)
+            k8s_range = VOLCANO_K8S_RANGE.get(volcano_version)
+            if k8s_range is None:
+                self.module.logger.warning('volcano %s has no k8s compatibility info, skip it', volcano_version)
+                continue
+            min_k8s, max_k8s = k8s_range
+            if min_k8s <= k8s_major_minor <= max_k8s:
+                candidates.append(path)
+        if not candidates:
+            raise RuntimeError('no volcano yaml compatible with k8s {} in {}'.format(k8s_version, self.extract_dir))
+
+        candidates.sort(key=version_of)
+        target_version = version_of(candidates[-1])
+        same_version_files = [path for path in candidates if version_of(path) == target_version]
         openeuler_files = [path for path in same_version_files if is_openeuler_variant(path)]
         if openeuler_files:
             return openeuler_files[0]
