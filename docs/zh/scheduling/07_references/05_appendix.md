@@ -856,12 +856,12 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 </td>
 <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p91009109512"><a name="p91009109512"></a><a name="p91009109512"></a>单机场景</p>
 </td>
-<td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p91009109513"><a name="p91009109513"></a><a name="p91009109513"></a>可申请NPU的数目为1、2、3、4、5、6、7、8、9、10、11、12、13、14、15、16。若任务YAML中的sp-block字段配置了逻辑超节点大小，则sp-block参数取值需与申请NPU的数目保持一致。</p>
+<td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p91009109513"><a name="p91009109513"></a><a name="p91009109513"></a>可申请NPU的数目由huawei.com/schedule.mode决定：为soft（缺省值）时，可申请NPU的数目为1、2、3、4、5、6、7、8、9、10、11、12、13、14、15、16；为hard时，仅支持申请NPU的数目为1~8和16。若任务YAML中的sp-block字段配置了逻辑超节点大小，则sp-block参数取值需与申请NPU的数目保持一致。</p><p>任务YAML的调度策略配置示例，请参见<a href="../04_usage/03_basic_scheduling/03_full_npu_scheduling.md#选择yaml示例">整卡调度-选择YAML示例</a>。</p>
 </td>
 </tr>
 <tr id="row91009109512"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p91009109514"><a name="p91009109514"></a><a name="p91009109514"></a>分布式场景</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p91009109515"><a name="p91009109515"></a><a name="p91009109515"></a>分布式任务每个节点固定申请16卡，即可申请NPU的数目为16N。N表示节点个数。若为逻辑超节点亲和任务，即任务YAML中的sp-block字段配置了逻辑超节点大小，则sp-block参数取值需为16或16的倍数，且能被任务所需总卡数整除，且不能大于物理超节点大小。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p91009109515"><a name="p91009109515"></a><a name="p91009109515"></a>配置huawei.com/schedule_policy为chip8-node16-sp时，分布式任务每个节点固定申请16卡，即可申请NPU的数目为16N。N表示节点个数。若为逻辑超节点亲和任务，即任务YAML中的sp-block字段配置了逻辑超节点大小，则sp-block参数取值需为16或16的倍数，且能被任务所需总卡数整除，且不能大于物理超节点大小。</p><p>未配置huawei.com/schedule_policy时，默认采用芯片亲和性调度策略：huawei.com/schedule.mode为soft（缺省值）时，节点NPU数量足够即可调度；huawei.com/schedule.mode为hard时，仅支持申请NPU的数目为1~8和16。</p><p>任务YAML的调度策略配置示例，请参见<a href="../04_usage/03_basic_scheduling/03_full_npu_scheduling.md#选择yaml示例">整卡调度-选择YAML示例</a>。</p>
 </td>
 </tr>
 <tr id="row22120464408"><td class="cellrowborder" colspan="3" valign="top" headers="mcps1.2.4.1.1 mcps1.2.4.1.2 mcps1.2.4.1.3 "><p id="p1889218054115"><a name="p1889218054115"></a><a name="p1889218054115"></a>注：</p>

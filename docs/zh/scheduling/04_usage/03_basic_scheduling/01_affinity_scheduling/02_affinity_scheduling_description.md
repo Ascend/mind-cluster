@@ -36,6 +36,10 @@
 |<p>Atlas 650E服务器</p><p>Atlas 650服务器</p>|每个服务器内8个昇腾AI处理器通过UBC形成8P mesh，服务器间通过PCIe互联。|<p>单机任务调度，必须将任务调度到某个服务器中。</p><p>若任务需要的昇腾AI处理器数量为单数时，使用单个昇腾AI处理器的部分，将优先调度到剩余昇腾AI处理器数量为1的服务器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |<p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p>|每个服务器内8个昇腾AI处理器通过HCCS互联组成mesh全连接，服务器间通过5808交换机互联，每个交换机下最多连接16个服务器，最多128个昇腾AI处理器。|<p>单机任务可申请昇腾AI处理器的数量为1-8，需要优先占满整个节点；分布式任务每个节点固定为8个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源（优先级依次为：优先占满节点、优先剩余保留节点、优先占满超节点）。|
 |Atlas 950 SuperPoD液冷超节点|每个Atlas 950 SuperPoD液冷超节点内8个昇腾AI处理器通过HCCS互联组成mesh全连接，构成1D-FullMesh中的X轴。机架内8个OS共64个昇腾AI处理器通过LRS实现2D全互联，构成2D-FullMesh中的Y轴。机架间通过LRS输出UB x128 IO用于Z轴连接，形成3D-FullMesh中的Z轴。|<p>单机任务可申请昇腾AI处理器的数量为1-8，需要优先占满整个节点；分布式任务每个节点固定为8个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源（优先级依次为：优先占满节点、优先剩余保留节点、优先占满超节点）。|
+|Atlas 950 SuperPoD Flex液冷超节点|每个Atlas 950 SuperPoD Flex液冷超节点内，单节点共16个昇腾AI处理器，每8个昇腾AI处理器通过UBC形成1个8P mesh（单节点共2个8P mesh）；8P mesh间及服务器间通过5808交换机互联。|<p>单机任务可申请昇腾AI处理器的数量由huawei.com/schedule.mode决定：为soft（缺省值）时支持1-16；为hard时仅支持申请1-8和16。</p><p>分布式任务：配置huawei.com/schedule_policy为chip8-node16-sp时，每个节点固定为16个昇腾AI处理器；未配置huawei.com/schedule_policy时，默认采用芯片亲和性调度策略，huawei.com/schedule.mode为soft（缺省值）时处理器数量足够即可调度，为hard时仅支持申请1-8和16个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
+
+>[!NOTE]
+>任务YAML的调度策略配置示例，请参见整卡调度中的[选择YAML示例](../03_full_npu_scheduling.md#选择yaml示例)。
 
 ## 基于节点的亲和性调度<a name="section1144182323712"></a>
 
@@ -43,7 +47,7 @@
 
 - 采用RoCE连接的产品：Atlas 800T A2训练服务器、Atlas 800I A2推理服务器、A200I A2 Box异构组件、Atlas 200T A2 Box16异构子框、Atlas 200I A2 Box16异构子框、Atlas 800训练服务器（型号：9000）和Atlas 800训练服务器（型号：9010）
 - 采用RoCE连接单层连接的产品：Atlas 800I A2推理服务器、A200I A2 Box异构组件
-- 采用灵衢+RoCE连接的产品：Atlas 900 A3 SuperPoD超节点、Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 950 SuperPoD液冷超节点
+- 采用灵衢+RoCE连接的产品：Atlas 900 A3 SuperPoD超节点、Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 950 SuperPoD液冷超节点、Atlas 950 SuperPoD Flex液冷超节点
 
 **图 2** 节点间网络<a name="fig1728811518184"></a>
 
