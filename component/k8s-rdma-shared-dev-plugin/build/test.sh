@@ -19,7 +19,8 @@ set -e
 
 function filter_cov_by_tested_pkgs() {
   local tested_pkgs
-  tested_pkgs=$(go list -buildvcs=false -f '{{if .TestGoFiles}}{{.ImportPath}}{{end}}' "${TOP_DIR}"/pkg/...)
+  tested_pkgs=$(go list -buildvcs=false -f '{{if .TestGoFiles}}{{.ImportPath}}{{end}}' \
+      "${TOP_DIR}"/pkg/... "${TOP_DIR}"/cmd/...)
   if [[ -z "$tested_pkgs" ]]; then
     echo "no test files found under pkg/"
     exit 0
@@ -38,7 +39,8 @@ function filter_cov_by_tested_pkgs() {
 
 function execute_test() {
   if ! gotestsum --junitfile unit-tests.xml --jsonfile test.jsonl \
-    -- -mod=mod -count=1 -gcflags=all=-l -v -coverprofile cov.out "${TOP_DIR}"/pkg/...; then
+    -- -mod=mod -count=1 -gcflags=all=-l -v -coverprofile cov.out \
+        "${TOP_DIR}"/pkg/... "${TOP_DIR}"/cmd/...; then
     echo '****** go test cases error! ******'
     exit 1
   fi

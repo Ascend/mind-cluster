@@ -171,6 +171,7 @@ func (crm *coreResourceManager) useDefaultConfig() error {
 		},
 	}
 	crm.configList = []*types.UserConfig{defaultConfig}
+	hwlog.RunLog.Infof("using default configuration: %+v", crm.configList)
 	return nil
 }
 
