@@ -54,13 +54,16 @@ class Installer:
         self.images = dict()
         self.facts = dict()
 
-    def is_new_k8s_version(self):
+    def get_k8s_version(self):
+        """return the cluster k8s version as a tuple, e.g. (1, 28, 15)"""
         ret = self.module.execute_command('kubelet --version')
         if 'Kubernetes' not in ret['stdout']:
             raise RuntimeError('failed to get kubelet version, ret:{}'.format(ret['stdout']))
         version = re.search(r'(?<=v)\d+\.\d+(\.\d+)?', ret['stdout']).group()
-        version_tuple = tuple(map(int, version.split('.')))
-        return version_tuple > (1, 19, 16)
+        return tuple(int(part) for part in version.split('.'))
+
+    def is_new_k8s_version(self):
+        return self.get_k8s_version() > (1, 19, 16)
 
     def get_yaml_path(self):
         """pick the right yaml file and return file path"""

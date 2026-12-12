@@ -14,15 +14,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-K8S_VOLCANO = {
-    "v1.16": "volcano-v1.4.0",
-    "v1.17": "volcano-v1.7.0",
-    "v1.18": "volcano-v1.7.0",
-    "v1.19": "volcano-v1.7.0",
-    "v1.20": "volcano-v1.7.0",
-    "v1.21": "volcano-v1.7.0",
-    "v1.22": "volcano-v1.7.0",
-    "v1.23": "volcano-v1.9.0",
-    "v1.24": "volcano-v1.7.0",
-    "v1.25": "volcano-v1.7.0",
+# Volcano Kubernetes compatibility matrix:
+#   v1.9.0 : k8s 1.21 - 1.29 (release docs: 00_obtaining_software_packages.md)
+#   v1.12.0: k8s 1.21 - 1.32 (official README: volcano-sh/volcano)
+#   v1.15.0: k8s 1.24 - 1.35 (official README: volcano-sh/volcano)
+# Key: volcano version tuple; value: (min k8s, max k8s) major.minor tuples.
+# Selection: use the latest volcano version whose k8s range covers the cluster k8s version
+# (see deploy_volcano.get_yaml_path).
+VOLCANO_K8S_RANGE = {
+    (1, 9, 0): ((1, 21), (1, 29)),
+    (1, 12, 0): ((1, 21), (1, 32)),
+    (1, 15, 0): ((1, 24), (1, 35)),
 }

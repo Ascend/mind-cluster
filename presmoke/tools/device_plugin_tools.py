@@ -19,8 +19,6 @@ import time
 
 from presmoke.tools.kubernetes_tools import K8sTool
 
-volcano_prefix = "volcano-v1.9.0"
-
 
 class MindClusterHandler:
     @staticmethod
