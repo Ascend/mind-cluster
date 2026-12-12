@@ -17,7 +17,7 @@
     回显示例如下：
 
     ```output
-    noded                               v26.2.0              ef801847acd2        29 minutes ago      133MB
+    noded                               v26.3.0              ef801847acd2        29 minutes ago      133MB
     ```
 
     - 是，执行[步骤2](#li26221447455)。
