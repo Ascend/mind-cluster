@@ -469,7 +469,8 @@ func (ctl *EventController) handleWaitStressTestFinish() (string, common.RespCod
 	cm, err := common.RetryWriteResetCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace, nil, false,
 		constant.NotifyFaultFlushingOperation)
 	if err != nil {
-		hwlog.RunLog.Errorf("notify agent faultFlushing error, err=%v", err)
+		hwlog.RunLog.Errorf("jobId=%s notify agent faultFlushing failed, code=%d, err=%v",
+			ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 	} else {
 		hwlog.RunLog.Infof("write configmap FaultFlushing success, %s", cm.Data[constant.ResetInfoCMDataKey])
 	}
@@ -514,7 +515,8 @@ func (ctl *EventController) waitStressTestDone(ctx context.Context, rch chan *pb
 	case req := <-rch:
 		if _, err := common.RetryWriteResetCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace, nil,
 			false, constant.ClearOperation); err != nil {
-			hwlog.RunLog.Errorf("notify agent faultFlushing error, err=%v", err)
+			hwlog.RunLog.Errorf("jobId=%s clear reset configmap failed, code=%d, err=%v",
+				ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 		}
 		ok, msg := ctl.parseStressTestResult(req)
 		if !ok {

@@ -43,7 +43,12 @@ func (s *FaultRecoverService) SwitchNicTrack(ctx context.Context, nics *pb.Switc
 			Info: msg,
 		}, nil
 	}
-	ctl, _ := s.getController(nics.JobID)
+	ctl, exist := s.getController(nics.JobID)
+	if !exist {
+		msg := fmt.Sprintf("jobId=%s is not registered", nics.JobID)
+		hwlog.RunLog.Error(msg)
+		return &pb.Status{Code: int32(common.UnRegistry), Info: msg}, nil
+	}
 	if !ctl.canDoSwitchingNic() {
 		hwlog.RunLog.Errorf("jobId=%s nic is switching, or job recovering", nics.JobID)
 		return &pb.Status{

@@ -174,14 +174,16 @@ func sendWithTimeout[T signalType](stream grpcServerStreamType[T], data T) error
 }
 
 // SaveData save data to sendChan
-func (c *ConfigPublisher[T]) SaveData(jobId string, data T) bool {
-	saved := true
+func (c *ConfigPublisher[T]) SaveData(jobId string, data T) (saved bool) {
+	// GetSentChan exposes the channel, so callers can close it independently of Stop.
 	defer func() {
 		if r := recover(); r != nil {
 			saved = false
 			hwlog.RunLog.Errorf("panic occurred when saving %s, jobId=%s err=%v", c.dataType, c.jobId, r)
 		}
 	}()
+	c.lock.RLock()
+	defer c.lock.RUnlock()
 	if len(c.sendChan) >= chanBufferSize {
 		hwlog.RunLog.Warnf("sendChan is full, do not send %s jobId=%s", c.dataType, c.jobId)
 		return false
@@ -189,8 +191,13 @@ func (c *ConfigPublisher[T]) SaveData(jobId string, data T) bool {
 	if c.isChanClosed {
 		return false
 	}
-	c.sendChan <- &jobDataForChan[T]{jobId: jobId, data: data}
-	return saved
+	select {
+	case c.sendChan <- &jobDataForChan[T]{jobId: jobId, data: data}:
+		return true
+	default:
+		hwlog.RunLog.Warnf("sendChan is full, do not send %s jobId=%s", c.dataType, c.jobId)
+		return false
+	}
 }
 
 func (c *ConfigPublisher[T]) Stop() {
@@ -237,9 +244,9 @@ func (c *ConfigPublisher[T]) GetSentData(jobId string) T {
 
 // GetAllSentJobIdList get all sent job id list
 func (c *ConfigPublisher[T]) GetAllSentJobIdList() []string {
-	jobIdList := make([]string, 0, len(c.sentData))
 	c.lock.RLock()
 	defer c.lock.RUnlock()
+	jobIdList := make([]string, 0, len(c.sentData))
 	for jobId, _ := range c.sentData {
 		jobIdList = append(jobIdList, jobId)
 	}
@@ -248,8 +255,8 @@ func (c *ConfigPublisher[T]) GetAllSentJobIdList() []string {
 
 // ClearDeletedJobIdList clear job key that already be deleted
 func (c *ConfigPublisher[T]) ClearDeletedJobIdList(jobKeyList []string) {
-	c.lock.RLock()
-	defer c.lock.RUnlock()
+	c.lock.Lock()
+	defer c.lock.Unlock()
 	for _, jobId := range jobKeyList {
 		delete(c.sentData, jobId)
 	}

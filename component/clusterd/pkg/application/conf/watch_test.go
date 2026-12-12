@@ -101,7 +101,7 @@ func testTryLoadErrGetCm() {
 	convey.So(conf.GetManualEnabled(), convey.ShouldBeFalse)
 	convey.So(conf.GetSeparateWindow(), convey.ShouldEqual, 0)
 	convey.So(conf.GetSeparateThreshold(), convey.ShouldEqual, 0)
-	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, 0)
+	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, conf.NotRelease)
 }
 
 func TestLoadGlobalConfig(t *testing.T) {
@@ -121,7 +121,7 @@ func testLoadNilData() {
 	convey.So(conf.GetManualEnabled(), convey.ShouldBeFalse)
 	convey.So(conf.GetSeparateWindow(), convey.ShouldEqual, 0)
 	convey.So(conf.GetSeparateThreshold(), convey.ShouldEqual, 0)
-	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, 0)
+	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, conf.NotRelease)
 }
 
 func testLoadNotExistKey() {
@@ -132,7 +132,7 @@ func testLoadNotExistKey() {
 	convey.So(conf.GetManualEnabled(), convey.ShouldBeFalse)
 	convey.So(conf.GetSeparateWindow(), convey.ShouldEqual, 0)
 	convey.So(conf.GetSeparateThreshold(), convey.ShouldEqual, 0)
-	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, 0)
+	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, conf.NotRelease)
 }
 
 func testLoadUnmarshalErr() {
@@ -143,7 +143,7 @@ func testLoadUnmarshalErr() {
 	convey.So(conf.GetManualEnabled(), convey.ShouldBeFalse)
 	convey.So(conf.GetSeparateWindow(), convey.ShouldEqual, 0)
 	convey.So(conf.GetSeparateThreshold(), convey.ShouldEqual, 0)
-	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, 0)
+	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, conf.NotRelease)
 }
 
 func testLoadCheckErr() {
@@ -154,7 +154,7 @@ func testLoadCheckErr() {
 	convey.So(conf.GetManualEnabled(), convey.ShouldBeFalse)
 	convey.So(conf.GetSeparateWindow(), convey.ShouldEqual, 0)
 	convey.So(conf.GetSeparateThreshold(), convey.ShouldEqual, 0)
-	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, 0)
+	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, conf.NotRelease)
 }
 
 func testNilEnabled() {
@@ -176,7 +176,7 @@ func testNilWindow() {
 	convey.So(conf.GetManualEnabled(), convey.ShouldBeFalse)
 	convey.So(conf.GetSeparateWindow(), convey.ShouldEqual, 0)
 	convey.So(conf.GetSeparateThreshold(), convey.ShouldEqual, 0)
-	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, 0)
+	convey.So(conf.GetReleaseDuration(), convey.ShouldEqual, conf.NotRelease)
 }
 
 func resetGlobalConfig() {

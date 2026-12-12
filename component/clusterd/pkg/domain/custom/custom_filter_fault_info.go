@@ -185,6 +185,8 @@ func splitValueWithComma(value string) []string {
 
 // JudgeFilterFaultAnnosByJobKey judge whether job should filter fault code or level
 func JudgeFilterFaultAnnosByJobKey(jobKey string) bool {
+	CustomFault.rwMutex.RLock()
+	defer CustomFault.rwMutex.RUnlock()
 	return len(CustomFault.jobFilterCodes[jobKey]) > 0 || len(CustomFault.jobFilterLevels[jobKey]) > 0
 }
 

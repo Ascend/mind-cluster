@@ -82,7 +82,7 @@ func writeConfigToFile(rasConfig *constant.CathelperConf, filePath string) error
 	}
 
 	var file *os.File = nil
-	defer func(file *os.File) {
+	defer func() {
 		if file == nil {
 			return
 		}
@@ -90,7 +90,7 @@ func writeConfigToFile(rasConfig *constant.CathelperConf, filePath string) error
 		if errClose != nil {
 			hwlog.RunLog.Errorf("close file failed, err: %v", errClose)
 		}
-	}(file)
+	}()
 	for i := startIndex; i <= confFileRetryTime; i++ {
 		var err error
 		file, err = os.OpenFile(filePath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, defaultPerm)
