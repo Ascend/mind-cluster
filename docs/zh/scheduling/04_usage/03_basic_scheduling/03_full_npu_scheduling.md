@@ -603,8 +603,36 @@ deploy任务原理图如[图4](#fig06571541566)所示。
                 <p>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
             </td>
         </tr>
+        <tr>
+            <td class="cellrowborder" rowspan="1" valign="top" width="8.799999999999999%" headers="mcps1.2.7.1.1 "><p>Volcano Job</p></td>
+            <td class="cellrowborder" rowspan="1" valign="top" width="15%" headers="mcps1.2.7.1.2 "><p>Atlas 950 SuperPoD液冷超节点</p><p>Atlas 950 SuperPoD Flex液冷超节点</p><p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p><p>Atlas 350加速卡</p></td>
+            <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>PyTorch</p></td>
+            <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>atlas_950_pytorch_vcjob.yaml</p></td>
+            <td class="cellrowborder" rowspan="2" valign="top" width="10.280000000000001%" headers="mcps1.2.7.1.5 "><p>示例默认为单机8卡任务。</p></td>
+            <td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 ">
+                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+            </td>
+        </tr>
+        <tr>
+            <td class="cellrowborder" rowspan="1" valign="top" width="8.799999999999999%" headers="mcps1.2.7.1.1 "><p>Deployment</p></td>
+            <td class="cellrowborder" rowspan="1" valign="top" width="15%" headers="mcps1.2.7.1.2 "><p>Atlas 950 SuperPoD液冷超节点</p><p>Atlas 950 SuperPoD Flex液冷超节点</p><p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p><p>Atlas 350加速卡</p></td>
+            <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>PyTorch</p></td>
+            <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>atlas_950_pytorch_deployment.yaml</p></td>
+        </tr>
     </tbody>
 </table>
+
+>[!NOTE]
+>目前提供的YAML示例均以Atlas 950 SuperPoD液冷超节点为参考编写。若任务部署在Atlas 950 SuperPoD Flex液冷超节点上，请按照如下说明配置：
+>
+> - 若需按逻辑超节点调度，请在任务YAML中配置`huawei.com/schedule_policy`为chip8-node16-sp。chip8-node16-sp即逻辑超节点，每个逻辑超节点固定包含16个昇腾AI处理器（即1个计算节点），任务按逻辑超节点整体调度，无需配置ra-block。可选配置sp-block字段，指定每个逻辑超节点中的昇腾AI处理器数量：
+>
+>    - 分布式场景下，sp-block需为16的整数倍，且能整除任务申请的昇腾AI处理器总数。原因在于逻辑超节点固定为16卡（1个计算节点），任务需划分为整数个逻辑超节点。
+>
+>    - 单机场景下，任务仅1个计算节点，逻辑超节点即整个任务，sp-block无实际意义，可以不用配置。
+>
+>
+> - 若无需按逻辑超节点调度，则不需要配置`huawei.com/schedule_policy`，可通过`huawei.com/schedule.mode`声明调度策略：为soft（缺省值）时，处理器数量足够即可调度，支持申请1~16个昇腾AI处理器；为hard时，芯片需集中在互联拓扑紧密的组合内（1~8卡分布在1个8P mesh内，16卡为整节点），仅支持申请1~8和16个昇腾AI处理器。
 <!-- end id8 -->
 
 <!-- npu="950,A3,910b,310p" id15 -->
