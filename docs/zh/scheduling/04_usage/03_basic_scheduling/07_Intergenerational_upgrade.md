@@ -52,7 +52,7 @@
 <tr>
 <td>（可选）huawei.com/schedule_policy</td>
 <td>该字段取值需要参考实际的硬件型号与芯片布局：<ul><li>Atlas 350加速卡，单节点8卡，卡间无UB互联：chip1-node8</li><li>Atlas 350加速卡，单节点8卡，每4卡UB互联：chip4-node8</li><li>Atlas 350加速卡，单节点16卡，卡间无UB互联：chip1-node16</li><li>Atlas 350加速卡，单节点16卡，每4卡UB互联：chip4-node16</li><li>Atlas 650E服务器、Atlas 650服务器：chip8-node8</li><li>Atlas 850E风冷超节点、Atlas 850风冷超节点：chip8-node8-sp</li><li>Atlas 950 SuperPoD液冷超节点：chip8-node8-ra64-sp</li><li>Atlas 950 SuperPoD Flex液冷超节点：chip8-node16-sp</li></ul>关于该字段的详细说明请参见<a href="../../06_api/01_volcano.md#podgroup">参数说明</a>中表3对huawei.com/schedule_policy字段的说明</td>
-<td>配置任务需要调度的AI芯片布局形态，使用Volcano调度时可选配置该字段。Volcano会根据该字段选择合适的调度策略。</td>
+<td>配置任务需要调度的AI芯片布局形态，使用Volcano调度时可选配置该字段。Volcano会根据该字段选择合适的调度策略。<p>任务YAML的调度策略配置示例，请参见整卡调度中的<a href="./03_full_npu_scheduling.md#选择yaml示例">选择YAML示例</a>。</p></td>
 </tr>
 <tr>
 <td>（可选）sp-block</td>
