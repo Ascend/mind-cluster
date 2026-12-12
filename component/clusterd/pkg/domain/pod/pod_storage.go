@@ -141,7 +141,11 @@ func GetPodsByNodeName(nodeName string) (map[string]v1.Pod, bool) {
 		hwlog.RunLog.Debugf("node %s is not exist in pod storage", nodeName)
 		return map[string]v1.Pod{}, false
 	}
-	return pods, true
+	result := make(map[string]v1.Pod, len(pods))
+	for podKey, podInfo := range pods {
+		result[podKey] = *podInfo.DeepCopy()
+	}
+	return result, true
 }
 
 // GetPodByJobIdAndPodName get pod by jobId and pod name

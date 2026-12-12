@@ -134,6 +134,15 @@ func TestGetPodsByNodeName(t *testing.T) {
 			convey.So(exist, convey.ShouldBeTrue)
 			convey.So(len(pods), convey.ShouldEqual, 1)
 		})
+		convey.Convey("changes to returned pods leave cached pods intact", func() {
+			SavePod(podDemo1)
+			defer DeletePod(podDemo1)
+			pods, _ := GetPodsByNodeName(nodeName1)
+			pods[podUid1].Annotations[api.PodRankIndexAnno] = errorPodRankIndexKey
+			delete(pods, podUid1)
+			cached, _ := GetPodsByNodeName(nodeName1)
+			convey.So(cached[podUid1].Annotations[api.PodRankIndexAnno], convey.ShouldEqual, defaultPodRankIndexKey)
+		})
 		convey.Convey("the pod does not exist on node", func() {
 			SavePod(podDemo1)
 			defer DeletePod(podDemo1)
