@@ -71,7 +71,7 @@
 1. <a name="li1471945063444_helm_download"></a>下载并解压部署工具。
 
     ```bash
-    # 请用户自行将命令中的{version}替换为对应版本号，如26.2.0
+    # 请用户自行将命令中的{version}替换为对应版本号，如26.3.0
     wget https://gitcode.com/Ascend/mind-cluster/releases/download/v{version}/Ascend-helm-deploy-tool_{version}_linux.zip
     unzip Ascend-helm-deploy-tool_{version}_linux.zip
     ```
@@ -195,7 +195,7 @@
 1. 下载并解压部署工具。
 
     ```bash
-    # 请用户自行将命令中的{version}替换为对应版本号，如26.2.0
+    # 请用户自行将命令中的{version}替换为对应版本号，如26.3.0
     wget https://gitcode.com/Ascend/mind-cluster/releases/download/v{version}/Ascend-helm-deploy-tool_{version}_linux.zip
     unzip Ascend-helm-deploy-tool_{version}_linux.zip
     ```
@@ -312,7 +312,7 @@
       ```output
       REVISION  UPDATED                   STATUS      CHART                                APP VERSION  DESCRIPTION
       1         2026-03-24 15:30:00.000   superseded  mindcluster-deploy-tool-26.1.0       26.1.0       Install complete
-      2         2026-03-25 10:00:00.000   deployed    mindcluster-deploy-tool-26.2.0       26.2.0       Upgrade complete
+      2         2026-03-25 10:00:00.000   deployed    mindcluster-deploy-tool-26.3.0       26.3.0       Upgrade complete
       ```
 
     - 查看组件CRD的Release实例的升级历史：
@@ -326,7 +326,7 @@
       ```output
       REVISION  UPDATED                   STATUS      CHART                                   APP VERSION  DESCRIPTION
       1         2026-03-24 15:30:00.000   superseded  mindcluster-crds-deploy-tool-26.1.0     26.1.0       Install complete
-      2         2026-03-25 10:00:00.000   deployed    mindcluster-crds-deploy-tool-26.2.0     26.2.0       Upgrade complete
+      2         2026-03-25 10:00:00.000   deployed    mindcluster-crds-deploy-tool-26.3.0     26.3.0       Upgrade complete
       ```
 
     >[!NOTE]

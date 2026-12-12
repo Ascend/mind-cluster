@@ -19,7 +19,7 @@
     回显示例如下：
 
     ```output
-    ascend-clusterops-agent       v26.2.0              c532e9d0889c        About an hour ago         698MB
+    ascend-clusterops-agent       v26.3.0              c532e9d0889c        About an hour ago         698MB
     ```
 
     - 是，执行[步骤2](#li4121412112711)。

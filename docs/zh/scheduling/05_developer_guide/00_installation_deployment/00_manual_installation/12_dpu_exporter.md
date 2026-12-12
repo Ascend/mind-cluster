@@ -100,7 +100,7 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
         回显示例如下。
 
         ```output
-        dpu-exporter                         v26.2.0              20185c45f1bc        About an hour ago         90.1MB
+        dpu-exporter                         v26.3.0              20185c45f1bc        About an hour ago         90.1MB
         ```
 
     - **Containerd场景**：执行如下命令。
@@ -118,7 +118,7 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
 6. 在管理节点的YAML所在路径，执行以下命令，启动DPU Exporter。
 
     ```shell
-    kubectl apply -f dpu-exporter-v26.2.0.yaml
+    kubectl apply -f dpu-exporter-v26.3.0.yaml
     ```
 
     回显示例如下：
@@ -131,7 +131,7 @@ DPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
     ```
 
     >[!NOTE]
-    >启动DPU Exporter时，若出现报错"Error from server (NotFound): error when creating "dpu-exporter-v26.2.0.yaml":namespaces "dpu-exporter" not found"，说明DPU Exporter的命名空间未创建成功，需执行以下命令手动创建。
+    >启动DPU Exporter时，若出现报错"Error from server (NotFound): error when creating "dpu-exporter-v26.3.0.yaml":namespaces "dpu-exporter" not found"，说明DPU Exporter的命名空间未创建成功，需执行以下命令手动创建。
     >
     >```shell
     >kubectl create ns dpu-exporter
@@ -391,7 +391,7 @@ kubectl edit cm -n dpu-exporter dpu-exporter-config
 或修改YAML中的配置值后直接重新部署：
 
 ```bash
-kubectl apply -f dpu-exporter-v26.2.0.yaml
+kubectl apply -f dpu-exporter-v26.3.0.yaml
 ```
 
 >[!NOTICE]
