@@ -62,6 +62,15 @@
 |RoCE连接单层连接|通过Leaf单层连接|单层交换机亲和性调度|-|使用单层组网即可满足参数面互联要求，大大降低组网成本。|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |灵衢总线设备+RoCE|通过Spine-Leaf全局互联，通过灵衢总线设备网络形成多个超节点|逻辑超节点亲和性调度|根据任务的切分策略，获取网络通信需求高的网络亲和单元。保证每一个网络亲和单元都是分布在一个灵衢总线设备网络下。|-|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 
+<!-- npu="950,A3" id5 -->
+## 亲和性调度约束<a name="section_affinity_scheduling_constraints"></a>
+
+使用超节点调度策略（`huawei.com/schedule_policy`取值以`-sp`结尾）或多级调度策略（`multilevel`）时，任务的配置还需满足以下约束：
+
+- 同一PodGroup下的所有Pod必须配置一致的调度约束，不能存在差异。调度约束包括调度策略`huawei.com/schedule_policy`、逻辑超节点大小`sp-block`、逻辑框大小`ra-block`，以及多级调度的层级拓扑约束`huawei.com/affinity-config`。各Pod的调度约束不一致时，任务无法按配置的超节点或多级拓扑完成调度。
+- 任务调度最小副本数（`huawei.com/schedule_minAvailable`）必须等于任务副本数。超节点调度策略和多级调度策略按任务的完整副本数规划拓扑，最小副本数小于任务副本数时，可能出现部分Pod已按拓扑调度、后续Pod不再满足亲和性约束的情况。
+<!-- end id5 -->
+
 <!-- npu="950,A3" id1 -->
 ## 亲和性自动降级<a name="section_affinity_auto_downgrade"></a>
 
@@ -93,7 +102,7 @@
 - 本功能仅支持在MindCluster 26.3.0及以上版本中使用。
 - 仅使用超节点调度策略（`huawei.com/schedule_policy`配置为`chip2-node16-sp`、`chip2-node8-sp`、`chip8-node8-sp`或`chip8-node8-ra64-sp`）以及多级调度策略（`multilevel`）的任务生效，其他调度策略即使配置降级窗口也不会降级。
 - 降级特性默认开启。可通过Volcano启动参数或任务注解`huawei.com/scheduler.downgrade.timeout`配置降级窗口并关闭降级开关，任务级别配置优先于全局配置。开启后与job级重调度、Pod级重调度及进程级恢复兼容。
-- 任务调度最小副本数（`huawei.com/schedule_minAvailable`）需要等于任务副本数。
+- 任务调度最小副本数（`huawei.com/schedule_minAvailable`）需要等于任务副本数，参见[亲和性调度约束](#section_affinity_scheduling_constraints)。
 
 **配置降级窗口<a name="section_downgrade_config"></a>**
 
