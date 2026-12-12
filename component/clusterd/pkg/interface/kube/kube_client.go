@@ -386,6 +386,7 @@ func runRecoverFaultJobInfoCmTask(jobId string, nodeName string) {
 		if _, updateErr := UpdateConfigMap(cm); updateErr != nil {
 			hwlog.RunLog.Errorf("update configmap fault-job-info err:%v", updateErr)
 			time.Sleep(time.Second)
+			continue
 		}
 		hwlog.RunLog.Infof("delete jobId:%s from configmap fault-job-info success", jobId)
 		refreshCMIds.Delete(jobId)

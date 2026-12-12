@@ -51,6 +51,21 @@ func TestSwitchNicErrorParam(t *testing.T) {
 	})
 }
 
+func TestSwitchNicControllerMissing(t *testing.T) {
+	s := fakeService()
+	patches := gomonkey.NewPatches()
+	defer patches.Reset()
+	patches.ApplyPrivateMethod(s, "checkNicsParam", func(_ *FaultRecoverService, _ *pb.SwitchNics) (bool, string) {
+		return true, ""
+	})
+	res, err := s.SwitchNicTrack(context.Background(), &pb.SwitchNics{JobID: "missing-job"})
+	assert.NoError(t, err)
+	if assert.NotNil(t, res) {
+		assert.Equal(t, int32(common.UnRegistry), res.Code)
+		assert.Contains(t, res.Info, "missing-job")
+	}
+}
+
 func TestSwitchNicCanNotDoSwitch(t *testing.T) {
 	patches := gomonkey.NewPatches()
 	ctx := context.Background()

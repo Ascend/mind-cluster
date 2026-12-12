@@ -23,6 +23,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -68,7 +69,7 @@ var (
 	cmPingMeshCMFuncs = map[string][]func(constant.ConfigPingMesh, constant.ConfigPingMesh, string){}
 	// reschedule reason configmap deal func
 	cmRescheduleReasonFuncs = map[string][]func(*v1.ConfigMap, *v1.ConfigMap, string){}
-	indexers                = make(map[schema.GroupVersionKind]cache.Indexer)
+	indexers                sync.Map
 )
 
 // PodGVK pod groupVersionKind
@@ -91,11 +92,17 @@ func AcJobGVK() schema.GroupVersionKind {
 	return ascendv1.SchemeGroupVersion.WithKind("AscendJob")
 }
 
+func getIndexer(gvk schema.GroupVersionKind) (cache.Indexer, bool) {
+	value, _ := indexers.Load(gvk)
+	indexer, ok := value.(cache.Indexer)
+	return indexer, ok
+}
+
 // ListObjects list objects from informer indexer
 func ListObjects(gvks ...schema.GroupVersionKind) map[schema.GroupVersionKind][]interface{} {
 	objects := make(map[schema.GroupVersionKind][]interface{})
 	for _, gvk := range gvks {
-		indexer, ok := indexers[gvk]
+		indexer, ok := getIndexer(gvk)
 		if !ok {
 			hwlog.RunLog.Warnf("get informer %s failed", gvk)
 			continue
@@ -108,7 +115,7 @@ func ListObjects(gvks ...schema.GroupVersionKind) map[schema.GroupVersionKind][]
 
 // GetObject get object from informer indexer
 func GetObject(gvk schema.GroupVersionKind, name string) (interface{}, error) {
-	if indexer, ok := indexers[gvk]; ok {
+	if indexer, ok := getIndexer(gvk); ok {
 		item, exist, err := indexer.GetByKey(name)
 		if err != nil {
 			return nil, err
@@ -279,6 +286,14 @@ func GetNodeFromIndexer(name string) (*v1.Node, error) {
 var podInformer cache.SharedIndexInformer
 var nodeInformer cache.SharedIndexInformer
 
+func unwrapDeletedObject(obj interface{}) interface{} {
+	deleteNotice, ok := obj.(cache.DeletedFinalStateUnknown)
+	if ok {
+		return deleteNotice.Obj
+	}
+	return obj
+}
+
 // InitPodAndNodeInformer init pod informer
 func InitPodAndNodeInformer() {
 	hwlog.RunLog.Info("start to init pod and node informer")
@@ -294,10 +309,10 @@ func InitPodAndNodeInformer() {
 			}
 		},
 		DeleteFunc: func(obj interface{}) {
-			podHandler(nil, obj, constant.DeleteOperator)
+			podHandler(nil, unwrapDeletedObject(obj), constant.DeleteOperator)
 		},
 	})
-	indexers[PodGVK()] = podInformer.GetIndexer()
+	indexers.Store(PodGVK(), podInformer.GetIndexer())
 
 	nodeInformer = factory.Core().V1().Nodes().Informer()
 	nodeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
@@ -310,11 +325,11 @@ func InitPodAndNodeInformer() {
 			}
 		},
 		DeleteFunc: func(obj interface{}) {
-			nodeHandler(nil, obj, constant.DeleteOperator)
+			nodeHandler(nil, unwrapDeletedObject(obj), constant.DeleteOperator)
 		},
 	},
 	)
-	indexers[v1.SchemeGroupVersion.WithKind("Node")] = nodeInformer.GetIndexer()
+	indexers.Store(v1.SchemeGroupVersion.WithKind("Node"), nodeInformer.GetIndexer())
 	factory.Start(informerCh)
 	factory.WaitForCacheSync(wait.NeverStop)
 	initClusterDevice()
@@ -934,7 +949,7 @@ func InitACJobInformer() {
 			acJobHandler(nil, obj, constant.DeleteOperator)
 		},
 	})
-	indexers[AcJobGVK()] = acJobInformer.GetIndexer()
+	indexers.Store(AcJobGVK(), acJobInformer.GetIndexer())
 	factory.Start(wait.NeverStop)
 	factory.WaitForCacheSync(wait.NeverStop)
 }
@@ -987,7 +1002,7 @@ func InitVCJobInformer() {
 			vcJobHandler(nil, obj, constant.DeleteOperator)
 		},
 	})
-	indexers[VcJobGVK()] = vcJobInformer.Informer().GetIndexer()
+	indexers.Store(VcJobGVK(), vcJobInformer.Informer().GetIndexer())
 	factory.Start(wait.NeverStop)
 	factory.WaitForCacheSync(wait.NeverStop)
 }
@@ -1043,7 +1058,7 @@ func InitPodGroupInformer() {
 			podGroupHandler(nil, obj, constant.DeleteOperator)
 		},
 	})
-	indexers[PodGroupGVK()] = PodGroupInformer.GetIndexer()
+	indexers.Store(PodGroupGVK(), PodGroupInformer.GetIndexer())
 	factory.Start(wait.NeverStop)
 }
 

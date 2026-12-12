@@ -60,12 +60,13 @@ func (c *OutputMgr) JobOutput(ctx context.Context) {
 			if version == lastVersion {
 				continue
 			}
-			lastVersion = version
 			cmData := c.buildCmData(curJobStatistic)
 			err := kube.UpdateOrCreateConfigMap(statistics.JobStcCMName, api.DLNamespace, cmData, nil)
 			if err != nil {
 				hwlog.RunLog.Errorf("update or create cm err:%v", err)
+				continue
 			}
+			lastVersion = version
 		}
 	}
 }

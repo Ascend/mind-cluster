@@ -238,7 +238,8 @@ func (ctl *EventController) reset(stop bool) {
 	cm, err := common.RetryWriteResetCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace,
 		nil, false, constant.ClearOperation)
 	if err != nil {
-		hwlog.RunLog.Errorf("clear reset configmap error, err=%v", err)
+		hwlog.RunLog.Errorf("jobId=%s clear reset configmap failed, code=%d, err=%v",
+			ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 	} else {
 		hwlog.RunLog.Infof("clear reset configmap success, %s", cm.Data[constant.ResetInfoCMDataKey])
 	}
@@ -694,7 +695,8 @@ func (ctl *EventController) handleNotifyWaitFaultFlushing() (string, common.Resp
 	cm, err := common.RetryWriteResetCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace, nil, false,
 		constant.NotifyFaultFlushingOperation)
 	if err != nil {
-		hwlog.RunLog.Errorf("notify agent faultFlushing error, err=%v", err)
+		hwlog.RunLog.Errorf("jobId=%s notify agent faultFlushing failed, code=%d, err=%v",
+			ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 		return common.NotifyFailEvent, common.OperateConfigMapError, nil
 	}
 	hwlog.RunLog.Infof("write configmap FaultFlushing success, %s", cm.Data[constant.ResetInfoCMDataKey])
@@ -705,7 +707,8 @@ func (ctl *EventController) handleFaultClear() (string, common.RespCode, error) 
 	cm, err := common.RetryWriteResetCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace, nil, false,
 		constant.ClearOperation)
 	if err != nil {
-		hwlog.RunLog.Errorf("clear reset configmap error, err=%v", err)
+		hwlog.RunLog.Errorf("jobId=%s clear reset configmap failed, code=%d, err=%v",
+			ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 		return common.ClearConfigMapFaultFailEvent, common.OperateConfigMapError, nil
 	}
 	hwlog.RunLog.Infof("clear reset configmap success, %s", cm.Data[constant.ResetInfoCMDataKey])
@@ -918,7 +921,8 @@ func (ctl *EventController) notifyFaultForRetryFaultCasePlatFormMode(signal *pb.
 		cm, err := common.RetryWriteResetCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace,
 			allFaultRanks, ctl.restartFaultProcess, constant.NotifyFaultListOperation)
 		if err != nil {
-			hwlog.RunLog.Errorf("notify agent faultList error, err=%v", err)
+			hwlog.RunLog.Errorf("jobId=%s notify agent faultList failed, code=%d, err=%v",
+				ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 			return common.NotifyFailEvent, common.OperateConfigMapError, nil
 		}
 		signal.FaultRanks = normalFaults
@@ -977,7 +981,8 @@ func (ctl *EventController) notifyFaultForNormalFaultCase(uceFaults, normalFault
 	cm, err := common.WriteResetInfoToCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace,
 		allFaultRanks, ctl.restartFaultProcess, constant.NotifyFaultListOperation)
 	if err != nil {
-		hwlog.RunLog.Errorf("notify agent faultList error, err=%v", err)
+		hwlog.RunLog.Errorf("jobId=%s notify agent faultList failed, code=%d, err=%v",
+			ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 		return common.NotifyFailEvent, common.OperateConfigMapError, nil
 	}
 	hwlog.RunLog.Infof("write configmap faultList success, %s", cm.Data[constant.ResetInfoCMDataKey])
@@ -1312,7 +1317,8 @@ func (ctl *EventController) handleRestartFaultProcess(signal *pb.ProcessManageSi
 		cm, err := common.WriteResetInfoToCM(ctl.jobInfo.JobName, ctl.jobInfo.Namespace,
 			allFaultRanks, ctl.restartFaultProcess, constant.NotifyFaultListOperation)
 		if err != nil {
-			hwlog.RunLog.Errorf("notify agent faultList error, err=%v", err)
+			hwlog.RunLog.Errorf("jobId=%s notify agent faultList failed, code=%d, err=%v",
+				ctl.jobInfo.JobId, common.OperateConfigMapError, err)
 			return common.NotifyFailEvent, common.OperateConfigMapError, nil
 		}
 		hwlog.RunLog.Infof("write configmap faultList success, %s", cm.Data[constant.ResetInfoCMDataKey])

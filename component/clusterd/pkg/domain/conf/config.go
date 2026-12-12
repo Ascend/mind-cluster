@@ -92,7 +92,7 @@ func SetManualSeparatePolicy(policy ManuallySeparatePolicy) {
 
 // IsReleaseEnable check manually separate release enable
 func IsReleaseEnable() bool {
-	return config.ManuallySeparatePolicy.Release.FaultFreeHours != NotRelease
+	return config.ManuallySeparatePolicy.Release.FaultFreeHours >= MinFaultFreeHours
 }
 
 // Check manually separate policy config
