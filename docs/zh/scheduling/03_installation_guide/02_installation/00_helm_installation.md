@@ -313,6 +313,18 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
 Helm安装使用Ascend DRA镜像内置的故障码表。DRA启动故障检测时，从`/usr/local/faultCode.json`读取一次故障码表。如需挂载自定义故障码表，请参见手动安装中的[通过ConfigMap挂载故障码表](../../05_developer_guide/00_installation_deployment/00_manual_installation/13_ascend_dynamic_resource_allocation.md#section_dra_fault_code_configmap)。自定义故障码表的文件格式和分组示例请参见[使用faultCode.json配置故障级别](../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#zh-cn_topic_0000001951258609_section112139052513)。
 
+>[!NOTE]
+>若K8s安装时通过`--root-dir`参数（或kubelet配置文件中的`rootDirectory`字段）自定义了kubelet根目录，kubelet会将Pod资源socket放置于`<kubelet根目录>/pod-resources`目录，默认挂载的`/var/lib/kubelet/pod-resources`下将找不到该socket。Helm部署工具暂未开放该目录的配置项，使用Helm安装后，需手动修改Ascend Device Plugin的DaemonSet：将`pod-resource`卷的`hostPath`改为`<kubelet根目录>/pod-resources`，`mountPath`保持`/var/lib/kubelet/pod-resources`不变。`device-plugin`卷默认为`/var/lib/kubelet/device-plugins`，不受`--root-dir`影响，无需修改。
+>
+>以kubelet根目录`/data/kubelet`为例，执行`kubectl -n kube-system edit daemonset ascend-device-plugin-daemonset`（Atlas 200I SoC A1核心板对应的DaemonSet名称为`ascend-device-plugin3-daemonset-310p-1usoc`），修改示例如下：
+>
+>```yaml
+>volumes:
+>  - name: pod-resource
+>    hostPath:
+>      path: /data/kubelet/pod-resources
+>```
+
 ## 参数说明
 
 **表 1** CRD的可配置参数说明
