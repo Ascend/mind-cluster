@@ -223,7 +223,7 @@
                      -logLevel=0" ]
     ...</pre>
 
-7. （可选）如需更改kubelet的默认端口，则需要修改Ascend Device Plugin组件的启动YAML。示例如下。
+7. （可选）如需适配kubelet的默认端口或kubelet根目录，则需要修改Ascend Device Plugin组件的启动YAML。示例如下。
 
     <pre codetype="yaml">
       env:
@@ -242,6 +242,21 @@
          hostPath:
            path: /var/lib/kubelet/device-plugins
     ...</pre>
+
+    若K8s安装时通过`--root-dir`参数（或kubelet配置文件中的`rootDirectory`字段）自定义了kubelet根目录，kubelet会将Pod资源socket放置于`<kubelet根目录>/pod-resources`目录，此时需同步修改YAML中`pod-resource`卷的`hostPath`，`volumeMounts`中的`mountPath`保持不变。以kubelet根目录`/data/kubelet`为例：
+
+    <pre codetype="yaml">
+    <strong>volumes:
+       - name: pod-resource
+         hostPath:
+           path: /data/kubelet/pod-resources # 需要根据kubelet的实际安装路径配置
+    volumeMounts:
+       - name: pod-resource
+         mountPath: /var/lib/kubelet/pod-resources</strong> # 容器内路径，不需要修改
+    ...</pre>
+
+    >[!NOTE]
+    >`device-plugin`卷对应kubelet的设备插件目录，默认为`/var/lib/kubelet/device-plugins`，不受`--root-dir`影响，通常无需修改；仅当该目录被单独自定义时，才需同步修改其`hostPath`。
 
 8. （可选）如果未安装Ascend Docker Runtime，则需手动挂载docker或者containerd的sock文件，根据运行时类型，示例分别如下：
 
