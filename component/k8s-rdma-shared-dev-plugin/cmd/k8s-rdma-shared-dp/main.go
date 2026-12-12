@@ -270,9 +270,13 @@ func main() {
 
 	// Initialize and start PCI device manager if enabled
 	if enablePci {
-		rm, stopPeriodicUpdate = initAndStartDevices("PCI", func() types.ResourceManager {
+		var err error
+		rm, stopPeriodicUpdate, err = initAndStartDevices("PCI", func() types.ResourceManager {
 			return resources.NewResourceManager(configFilePath, useCdi)
 		})
+		if err != nil {
+			os.Exit(1)
+		}
 	}
 
 	// Initialize and start UB device manager if enabled
@@ -294,9 +298,12 @@ func main() {
 		}
 		utils.InitNpuNicMapping(ctx, dcMgr)
 
-		rm, stopPeriodicUpdate = initAndStartDevices("UB", func() types.ResourceManager {
+		rm, stopPeriodicUpdate, err = initAndStartDevices("UB", func() types.ResourceManager {
 			return ub_device.NewUbResourceManager(configFilePath, useCdi, ubExclMode)
 		})
+		if err != nil {
+			os.Exit(1)
+		}
 
 		if ubRm, ok := rm.(ub_device.UbResourceManager); ok {
 			if k8sClient != nil {
@@ -337,7 +344,8 @@ func main() {
 	}
 }
 
-func initAndStartDevices(deviceType string, createRm func() types.ResourceManager) (types.ResourceManager, func()) {
+func initAndStartDevices(deviceType string, createRm func() types.ResourceManager) (types.ResourceManager,
+	func(), error) {
 	hwlog.RunLog.Infof("Initializing %s device resource manager", deviceType)
 	rm := createRm()
 
@@ -347,11 +355,13 @@ func initAndStartDevices(deviceType string, createRm func() types.ResourceManage
 
 	if err := rm.ValidateConfigs(); err != nil {
 		hwlog.RunLog.Errorf("Exiting.. one or more invalid %s configuration(s) given: %v", deviceType, err)
+		return nil, nil, err
 	}
 
 	if deviceType == "PCI" {
 		if err := rm.ValidateRdmaSystemMode(); err != nil {
 			hwlog.RunLog.Errorf("Exiting.. can not change RDMA system mode: %v", err)
+			return nil, nil, err
 		}
 	}
 
@@ -367,7 +377,7 @@ func initAndStartDevices(deviceType string, createRm func() types.ResourceManage
 		hwlog.RunLog.Errorf("Error: starting %s resource servers %v\n", deviceType, err.Error())
 	}
 
-	return rm, rm.PeriodicUpdate()
+	return rm, rm.PeriodicUpdate(), nil
 }
 
 func createK8sClient() (*kubernetes.Clientset, error) {
