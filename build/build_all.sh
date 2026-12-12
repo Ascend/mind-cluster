@@ -31,7 +31,7 @@ TOP_DIR=$(realpath "${CUR_DIR}"/..)
 
 # Read version number
 VER_FILE="${CUR_DIR}"/service_config.ini
-version="26.2.0"
+version="26.3.0"
 if [ -f "$VER_FILE" ]; then
     line=$(sed -n '1p' "$VER_FILE" 2>&1)
     version=${line#*=}
