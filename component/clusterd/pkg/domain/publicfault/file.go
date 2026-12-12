@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"sync"
 
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/common-utils/utils"
@@ -30,6 +31,7 @@ var (
 	PubFaultResource []string
 	// PubFaultCodeCfg public fault code configuration
 	PubFaultCodeCfg pubFaultCodeCache
+	pubFaultCodeMu  sync.RWMutex
 )
 
 type pubFaultCfgFromFile struct {
@@ -78,31 +80,26 @@ func LoadPubFaultCfgFromFile(filePath string) error {
 
 	PubFaultResource = util.RemoveDuplicates(pubFaultCfgFile.Resource)
 
-	resetPubFaultCodeCache()
-	// if one fault code corresponds to multiple fault levels, the most severe one will be dealt with
-	for _, code := range util.RemoveDuplicates(pubFaultCfgFile.FaultCode.SeparateNPUCodes) {
-		PubFaultCodeCfg.SeparateNPUCodes[code] = struct{}{}
+	codes := pubFaultCfgFile.FaultCode
+	next := pubFaultCodeCache{
+		SeparateNPUCodes:    makeFaultCodeSet(codes.SeparateNPUCodes),
+		PreSeparateNPUCodes: makeFaultCodeSet(codes.PreSeparateNPUCodes),
+		SubHealthFaultCodes: makeFaultCodeSet(codes.SubHealthFaultCodes),
+		NotHandleFaultCodes: makeFaultCodeSet(codes.NotHandleFaultCodes),
+		SilentFaultCodes:    makeFaultCodeSet(codes.SilentFaultCodes),
 	}
-	for _, code := range util.RemoveDuplicates(pubFaultCfgFile.FaultCode.PreSeparateNPUCodes) {
-		PubFaultCodeCfg.PreSeparateNPUCodes[code] = struct{}{}
-	}
-	for _, code := range util.RemoveDuplicates(pubFaultCfgFile.FaultCode.SubHealthFaultCodes) {
-		PubFaultCodeCfg.SubHealthFaultCodes[code] = struct{}{}
-	}
-	for _, code := range util.RemoveDuplicates(pubFaultCfgFile.FaultCode.NotHandleFaultCodes) {
-		PubFaultCodeCfg.NotHandleFaultCodes[code] = struct{}{}
-	}
-	for _, code := range util.RemoveDuplicates(pubFaultCfgFile.FaultCode.SilentFaultCodes) {
-		PubFaultCodeCfg.SilentFaultCodes[code] = struct{}{}
-	}
+	pubFaultCodeMu.Lock()
+	PubFaultCodeCfg = next
+	pubFaultCodeMu.Unlock()
 	hwlog.RunLog.Infof("load fault config from <%s> success", filepath.Base(filePath))
 	return nil
 }
 
-func resetPubFaultCodeCache() {
-	PubFaultCodeCfg.SeparateNPUCodes = make(map[string]struct{})
-	PubFaultCodeCfg.SubHealthFaultCodes = make(map[string]struct{})
-	PubFaultCodeCfg.NotHandleFaultCodes = make(map[string]struct{})
-	PubFaultCodeCfg.PreSeparateNPUCodes = make(map[string]struct{})
-	PubFaultCodeCfg.SilentFaultCodes = make(map[string]struct{})
+func makeFaultCodeSet(codes []string) map[string]struct{} {
+	uniqueCodes := util.RemoveDuplicates(codes)
+	result := make(map[string]struct{}, len(uniqueCodes))
+	for _, code := range uniqueCodes {
+		result[code] = struct{}{}
+	}
+	return result
 }

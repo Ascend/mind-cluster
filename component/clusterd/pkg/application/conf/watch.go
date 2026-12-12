@@ -99,9 +99,9 @@ func loadSilentConfig(cm *v1.ConfigMap) {
 			conf.NormalizeSilentFault(&sp)
 			changed = conf.SilentFaultDetectChanged(sp)
 			conf.SetSilentFaultPolicy(sp)
+			hwlog.RunLog.Info("load silent fault policy config success")
 		}
 	}
-	hwlog.RunLog.Info("load silent fault policy config success")
 	// turn off silent fault: clear all silent-side data (detection cache + result cache + silent-level entries of all sources in the public fault cache)
 	if !conf.GetSilentFaultEnabled() {
 		hwlog.RunLog.Info("silent fault switch is off, clean all silent fault data: reset caches + delete silent entries in public fault cache + rewrite cm")

@@ -68,6 +68,9 @@ func DeepCopy(pubFaultInfo *api.PubFaultInfo) *api.PubFaultInfo {
 // GetFaultLevelByCode get fault level by fault code
 // if one fault code corresponds to multiple fault levels, the most severe one will be dealt with
 func GetFaultLevelByCode(faultCode string) string {
+	pubFaultCodeMu.RLock()
+	defer pubFaultCodeMu.RUnlock()
+
 	_, ok := PubFaultCodeCfg.SeparateNPUCodes[faultCode]
 	if ok {
 		return constant.SeparateNPU

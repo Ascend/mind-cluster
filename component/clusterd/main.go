@@ -101,7 +101,6 @@ func startInformer(ctx context.Context) {
 	addSilentFaultFunc()
 	kube.AddNodeFunc(constant.PingMesh, pingmesh.NodeCollector)
 	kube.InitCMInformer()
-	kube.InitPubFaultCMInformer()
 	kube.InitPodAndNodeInformer()
 	kube.InitPodGroupInformer()
 	go kube.InitACJobInformer()
@@ -109,6 +108,7 @@ func startInformer(ctx context.Context) {
 	go pingmesh.TickerCheckSuperPodDevice(ctx)
 	// specific functions requires after informer
 	addFuncAfterInformer()
+	kube.InitPubFaultCMInformer()
 
 	// generate global ranktable message handler
 	go epranktable.GetEpGlobalRankTableManager().ConsumerForQueue()

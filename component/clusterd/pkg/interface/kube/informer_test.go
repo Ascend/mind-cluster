@@ -26,7 +26,6 @@ import (
 	"github.com/smartystreets/goconvey/convey"
 	"k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/tools/cache"
 	"volcano.sh/apis/pkg/apis/batch/v1alpha1"
@@ -540,14 +539,14 @@ func TestCmPubFaultHandler(t *testing.T) {
 func TestListObjects(t *testing.T) {
 	convey.Convey("Test ListObjects", t, func() {
 		convey.Convey("with no indexers", func() {
-			indexers = make(map[schema.GroupVersionKind]cache.Indexer)
+			indexers.Delete(PodGVK())
 			result := ListObjects(PodGVK())
 			convey.So(len(result), convey.ShouldEqual, 0)
 		})
 		convey.Convey("with valid indexer", func() {
-			indexers = make(map[schema.GroupVersionKind]cache.Indexer)
+			indexers.Delete(PodGVK())
 			mockIndexer := &mockIndexer{items: []interface{}{&v1.Pod{ObjectMeta: metav1.ObjectMeta{Name: "test-pod"}}}}
-			indexers[PodGVK()] = mockIndexer
+			indexers.Store(PodGVK(), mockIndexer)
 			result := ListObjects(PodGVK())
 			convey.So(len(result), convey.ShouldEqual, 1)
 		})
@@ -557,26 +556,26 @@ func TestListObjects(t *testing.T) {
 func TestGetObject(t *testing.T) {
 	convey.Convey("Test GetObject", t, func() {
 		convey.Convey("with no indexers", func() {
-			indexers = make(map[schema.GroupVersionKind]cache.Indexer)
+			indexers.Delete(PodGVK())
 			_, err := GetObject(PodGVK(), "test-pod")
 			convey.So(err, convey.ShouldNotBeNil)
 			convey.So(err.Error(), convey.ShouldResemble, "gvk /v1, Kind=Pod not found")
 		})
 		convey.Convey("with key not exist", func() {
-			indexers = make(map[schema.GroupVersionKind]cache.Indexer)
+			indexers.Delete(PodGVK())
 			mockIndexer := &mockIndexer{items: []interface{}{}}
-			indexers[PodGVK()] = mockIndexer
+			indexers.Store(PodGVK(), mockIndexer)
 			_, err := GetObject(PodGVK(), "test-pod")
 			convey.So(err, convey.ShouldNotBeNil)
 			convey.So(err.Error(), convey.ShouldResemble, "get /v1, Kind=Pod test-pod failed")
 		})
 		convey.Convey("with valid key", func() {
-			indexers = make(map[schema.GroupVersionKind]cache.Indexer)
+			indexers.Delete(PodGVK())
 			testPod := &v1.Pod{ObjectMeta: metav1.ObjectMeta{Name: "test-pod", Namespace: "default"}}
 			mockIndexer := &mockIndexer{items: []interface{}{testPod}, keyFunc: func(obj interface{}) (string, error) {
 				return "default/test-pod", nil
 			}}
-			indexers[PodGVK()] = mockIndexer
+			indexers.Store(PodGVK(), mockIndexer)
 			result, err := GetObject(PodGVK(), "default/test-pod")
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(result, convey.ShouldNotBeNil)
