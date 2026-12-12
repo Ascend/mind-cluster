@@ -19,7 +19,7 @@
     回显示例如下：
 
     ```output
-    ascend-operator                      v26.2.0              c532e9d0889c        About an hour ago         137MB
+    ascend-operator                      v26.3.0              c532e9d0889c        About an hour ago         137MB
     ```
 
     - 是，执行[步骤2](#li19793191914420)。

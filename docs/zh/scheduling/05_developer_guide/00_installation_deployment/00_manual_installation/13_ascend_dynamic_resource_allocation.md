@@ -73,7 +73,7 @@
     回显示例如下：
 
     ```output
-    ascend-dra                         v26.2.0              29eec79eb693        About an hour ago   105MB
+    ascend-dra                         v26.3.0              29eec79eb693        About an hour ago   105MB
     ```
 
     - 是，执行[步骤2](#li2093514717dra01)。
@@ -89,7 +89,7 @@
           - name: npu-kubelet-plugin
             securityContext:
               privileged: true
-            image: ascend-dra:v26.2.0
+            image: ascend-dra:v26.3.0
             command: ["/bin/bash", "-c", "exec npu-kubelet-plugin --enable-healthz=true --healthz-address=11258"]
     ...
     ```
