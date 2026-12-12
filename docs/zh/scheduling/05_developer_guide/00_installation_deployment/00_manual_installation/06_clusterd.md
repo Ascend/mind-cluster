@@ -19,7 +19,7 @@
     回显示例如下：
 
     ```output
-    clusterd                   v26.2.0              c532e9d0889c        About an hour ago         126MB
+    clusterd                   v26.3.0              c532e9d0889c        About an hour ago         126MB
     ```
 
     - 是，执行[步骤2](#li615118054419)。

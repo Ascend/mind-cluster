@@ -110,7 +110,7 @@
   | 60s        | sio, hbm, hccs, pcie, vnpu, roce, optical, network, ub |
   | 86400s(一天) | nodeBase                                               |
 
-### 26.2.0兼容性说明
+### 26.3.0兼容性说明
 
 - 指标组拆分：将原`network`指标组拆分为`network_bandwidth`和`network_link`两个指标组。
     - `network_bandwidth`：包含带宽类指标（如`npu_chip_info_bandwidth_tx`、`npu_chip_info_bandwidth_rx`等），默认采集周期为60s。
@@ -226,7 +226,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
         回显示例如下。
 
         ```output
-        npu-exporter                         v26.2.0              20185c45f1bc        About an hour ago         90.1MB
+        npu-exporter                         v26.3.0              20185c45f1bc        About an hour ago         90.1MB
         ```
 
     - **Containerd场景**：执行如下命令。
@@ -238,7 +238,7 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
         回显示例如下。
 
         ```output
-        docker.io/library/npu-exporter:v26.2.0                                                         application/vnd.docker.distribution.manifest.v2+json      sha256:38fd69ee9f5753e73a55a216d039f6ed4ea8a5de15c0e6b3bb503022db470c7b 91.5 MiB  linux/arm64
+        docker.io/library/npu-exporter:v26.3.0                                                         application/vnd.docker.distribution.manifest.v2+json      sha256:38fd69ee9f5753e73a55a216d039f6ed4ea8a5de15c0e6b3bb503022db470c7b 91.5 MiB  linux/arm64
         ```
 
     - **CRI-O场景**：在部署节点上使用crictl查看CRI-O镜像存储中的镜像。通用YAML使用`imagePullPolicy: Never`，需确保每个部署节点已具备与YAML中名称和版本一致的NPU Exporter镜像。
