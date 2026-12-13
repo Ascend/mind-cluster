@@ -652,6 +652,10 @@ bash /job/code/scripts/msrun_launcher.sh "python run_mindformer.py --config conf
 </tbody>
 </table>
 
+>[!NOTE]
+>
+>若需要使用DPU任务调度，请参考[DPU调度](../../../03_basic_scheduling/06_dpu_scheduling.md)，按需修改任务YAML。
+
 ## 下发任务<a name="ZH-CN_TOPIC_0000002479226548-mindspore"></a>
 
 示例YAML中，任务部署在default命名空间下。本章节以MindSpore框架为例，下发训练任务。
