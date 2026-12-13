@@ -30,33 +30,33 @@ jobs:
 
           # 全部候选包，与 OBS 桶 version_snapshot/latest/mind-cluster/ 下保持一致
           ALL_PACKAGES=(
-            Ascend-mindxdl-infer-operator_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-noded_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-npu-exporter_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-infer-operator_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-device-plugin_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-npu-exporter_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-k8s-rdma-shared-dev-plugin_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-k8s-rdma-shared-dev-plugin_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-faultdiag_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-noded_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-ascend-operator_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-taskd_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-device-plugin_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-volcano_26.2.0_linux-x86_64.zip
-            Ascend-docker-runtime_26.2.0_linux-aarch64.run
-            Ascend-mindxdl-mindio_26.2.0_linux-aarch64.zip
-            Ascend-helm-deploy-tool_26.2.0_linux.zip
-            Ascend-mindxdl-volcano_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-ascend-operator_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-clusterd_26.2.0_linux-aarch64.zip
-            Ascend-mindxdl-container-manager_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-clusterd_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-taskd_26.2.0_linux-x86_64.zip
-            Ascend-docker-runtime_26.2.0_linux-x86_64.run
-            Ascend-mindxdl-mindio_26.2.0_linux-x86_64.zip
-            Ascend-mindxdl-container-manager_26.2.0_linux-aarch64.zip
+            Ascend-mindxdl-infer-operator_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-noded_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-npu-exporter_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-infer-operator_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-device-plugin_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-npu-exporter_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-k8s-rdma-shared-dev-plugin_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-k8s-rdma-shared-dev-plugin_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-faultdiag_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-noded_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-ascend-operator_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-taskd_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-device-plugin_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-volcano_26.3.0_linux-x86_64.zip
+            Ascend-docker-runtime_26.3.0_linux-aarch64.run
+            Ascend-mindxdl-mindio_26.3.0_linux-aarch64.zip
+            Ascend-helm-deploy-tool_26.3.0_linux.zip
+            Ascend-mindxdl-volcano_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-ascend-operator_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-clusterd_26.3.0_linux-aarch64.zip
+            Ascend-mindxdl-container-manager_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-clusterd_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-taskd_26.3.0_linux-x86_64.zip
+            Ascend-docker-runtime_26.3.0_linux-x86_64.run
+            Ascend-mindxdl-mindio_26.3.0_linux-x86_64.zip
+            Ascend-mindxdl-container-manager_26.3.0_linux-aarch64.zip
           )
 
           # 过滤：x86 跳过 aarch64 包、arm 跳过 x86_64 包；无架构标识的包（如 helm 工具）始终保留
