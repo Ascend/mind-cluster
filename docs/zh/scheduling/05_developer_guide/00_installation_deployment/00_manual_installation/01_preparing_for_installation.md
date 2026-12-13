@@ -22,7 +22,7 @@
      usermod -a -G HwHiAiUser hwMindX
      ```
 
-- 使用环境中已有用户：需执行 <code>usermod -a -G HwHiAiUser <i>{your_username}</i></code>，并修改对应组件的Dockerfile和YAML文件，将Dockerfile里`useradd`命令中的UID替换为已有用户的UID，将组件YAML文件initContainer命令中的`chown 9000:9000`修改为对应的UID:GID。
+- 使用环境中已有用户：需执行 <code>usermod -a -G HwHiAiUser <i>{your_username}</i></code>，并修改对应组件的Dockerfile和YAML文件：openEuler版需将Dockerfile里`groupadd`命令中的GID与`useradd`命令中的UID分别替换为已有用户的实际GID和UID（如`groupadd -g 9000 hwMindX`与`useradd -u 9000 -g hwMindX`需同步修改）；alpine版使用`adduser`命令，需将`adduser -u 9000`中的UID替换为已有用户的实际UID（busybox `adduser`会自动创建同名组，GID默认与UID一致，无需单独修改）；同时将组件YAML文件initContainer命令中的`chown 9000:9000`修改为对应的UID:GID。
 
 >[!NOTE]
 >
@@ -32,7 +32,7 @@
 >- HwHiAiUser是驱动或CANN软件包所需的软件运行用户。
 >- 执行**getent passwd**命令，查看所有物理机（存储节点、管理节点、计算节点）和容器内，HwHiAiUser的UID和GID是否一致，且都为1000。如果被占用可能会导致服务不可用，可以参见[用户UID或GID被占用](https://gitcode.com/Ascend/mind-cluster/issues/337)章节进行处理。
 >- 如果不在宿主机上创建用户，Dockerfile会默认在容器内创建UID为9000的用户，容器内进程以该UID运行并映射到宿主机，需确保宿主机上该UID未被其他用户占用。
->- 针对容器启动用户为hwMindX的组件，组件的YAML文件中如果有`runAsUser`、`runAsGroup`、`fsGroup`等字段，请确保已将其值修改为实际使用的UID和GID。`runAsUser`需指定为实际使用的UID，`runAsGroup`、`fsGroup`需指定为实际使用的GID。
+>- 针对容器启动用户为hwMindX的组件，主容器（业务容器）及Pod级securityContext中的`runAsUser`、`runAsGroup`、`fsGroup`等字段，请确保已将其值修改为实际使用的UID和GID。`runAsUser`需指定为实际使用的UID，`runAsGroup`、`fsGroup`需指定为实际使用的GID。**initContainer中的`runAsUser: 0`（root）保持不变**，因为initContainer需要以root权限创建日志目录并执行`chown`命令；如需修改启动用户，仅需将initContainer命令中的`chown 9000:9000`修改为实际使用的UID:GID（参见上文"使用环境中已有用户"）。
 
 **表 1**  组件用户说明
 
