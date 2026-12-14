@@ -119,7 +119,10 @@ fi
 cd ${PROJ_DIR}
 
 VER_FILE="${PROJ_DIR}"/service_config.ini
-build_version="26.2.0"
+if [ ! -f "$VER_FILE" ]; then
+  VER_FILE="${PROJ_DIR}"/../service_config.ini
+fi
+build_version="26.3.0"
 if [ -f "$VER_FILE" ]; then
   line=$(sed -n '1p' "$VER_FILE" 2>&1)
   temp=${line#*=}

@@ -20,7 +20,7 @@ CUR_DIR=$(dirname $(readlink -f $0))
 TOP_DIR=$(realpath "${CUR_DIR}"/..)
 export GO111MODULE="on"
 VER_FILE="${TOP_DIR}"/service_config.ini
-build_version="v26.2.0"
+build_version="v26.3.0"
 if [ -f "$VER_FILE" ]; then
   line=$(sed -n '1p' "$VER_FILE" 2>&1)
   #cut the chars after ':' and add char 'v', the final example is v6.0.0
@@ -67,6 +67,7 @@ function mv_file() {
   cp "${TOP_DIR}"/build/config.json "${TOP_DIR}"/output/
   sed -i "s/dpu-exporter:.*/dpu-exporter:${build_version}/" "${TOP_DIR}"/output/dpu-exporter-"${build_version}".yaml
   cp "${TOP_DIR}"/build/agreement.txt "${TOP_DIR}"/output/
+  sed -i "s/DPU Exporter Version .*/DPU Exporter Version ${build_version}/" "${TOP_DIR}"/output/agreement.txt
   cp "${TOP_DIR}"/build/${DOCKER_FILE_NAME} "${TOP_DIR}"/output
   cp "${TOP_DIR}"/build/${DOCKER_FILE_NAME}.openeuler "${TOP_DIR}"/output
   chmod 400 "${TOP_DIR}"/output/*
