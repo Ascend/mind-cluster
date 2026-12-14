@@ -1203,10 +1203,12 @@ def test_upload_rejects_non_active_job(tmp_path, monkeypatch):
 
 
 def test_upload_rejects_path_traversal(tmp_path, monkeypatch):
+    from agent_core.jobs import tracker
     from agent_core.tools import diagnosis as tools
     from diagproto import diag_pb2_grpc
 
     job, node = "job-trav", "node-d"
+    tracker.register("testns", job, [node])
     tools._active_diags[("testns", job)] = time.time()
     server = _start_upload_server(tmp_path, monkeypatch)
     try:
@@ -1227,5 +1229,91 @@ def test_upload_rejects_path_traversal(tmp_path, monkeypatch):
                 )
         assert exc.value.code() == grpc.StatusCode.INTERNAL
         assert not (tmp_path.parent / "evil.txt").exists()
+    finally:
+        server.stop(0)
+
+
+def test_upload_rejects_traversal_node_without_side_effects(tmp_path, monkeypatch):
+    """node is interpolated into worker-{node}, which is rmtree'd, re-created and extracted into.
+    A traversal node must be rejected before any filesystem side effect happens.
+    """
+    from agent_core.jobs import tracker
+    from agent_core.tools import diagnosis as tools
+    from diagproto import diag_pb2_grpc
+
+    job = "job-trav-node"
+    node = "../../../../escaped"
+    # 把穿越串登记为 expected 节点，让准入放行：这样唯一的拒绝来源只能是 _NAME_RE 白名单，
+    # 白名单一旦被删/改坏，本用例立刻失败（否则会被准入拦截掩盖掉）。
+    tracker.register("testns", job, [node])
+    tools._active_diags[("testns", job)] = time.time()
+    server = _start_upload_server(tmp_path, monkeypatch)
+    try:
+        with pytest.raises(grpc.RpcError) as exc:
+            with grpc.insecure_channel(collector.collector_client.agent_addr) as ch:
+                diag_pb2_grpc.UploaderStub(ch).UploadResult(
+                    collector.collector_client._upload_stream(
+                        {"node": node, "job": job, "namespace": "testns", "ok": True},
+                        b"data",
+                    ),
+                    timeout=5,
+                )
+        assert exc.value.code() == grpc.StatusCode.INVALID_ARGUMENT
+        assert "invalid node" in exc.value.details()
+        # 校验发生在 mkdir/rmtree 之前：不应留下任何目录
+        assert not list(tmp_path.rglob("*"))
+        assert not (tmp_path.parent / "escaped").exists()
+    finally:
+        server.stop(0)
+
+
+def test_upload_rejects_traversal_job_and_invalid_host_ip(tmp_path, monkeypatch):
+    """job 参与目录名与 tar 文件名，host_ip 参与 tar 文件名，两者都不能带路径分隔符。"""
+    from agent_core.tools import diagnosis as tools
+    from diagproto import diag_pb2_grpc
+
+    job = "job-bad-name"
+    tools._active_diags[("testns", job)] = time.time()
+    server = _start_upload_server(tmp_path, monkeypatch)
+    try:
+        for fields, expected_detail in (
+            ({"job": "../../etc", "host_ip": "10.0.0.9"}, "invalid job"),
+            ({"job": job, "host_ip": "../../evil"}, "invalid host_ip"),
+            ({"job": job, "namespace": "../..", "host_ip": ""}, "invalid namespace"),
+        ):
+            with pytest.raises(grpc.RpcError) as exc:
+                with grpc.insecure_channel(collector.collector_client.agent_addr) as ch:
+                    diag_pb2_grpc.UploaderStub(ch).UploadResult(
+                        collector.collector_client._upload_stream({"node": "node-e", "ok": True, **fields}, b"data"),
+                        timeout=5,
+                    )
+            assert exc.value.code() == grpc.StatusCode.INVALID_ARGUMENT
+            assert expected_detail in exc.value.details()
+        assert not list(tmp_path.rglob("*"))
+    finally:
+        server.stop(0)
+
+
+def test_upload_rejects_node_not_dispatched(tmp_path, monkeypatch):
+    """node 必须是本次诊断派发过采集的节点：用另一个合法名字冒充也拒绝，且不落盘。"""
+    from agent_core.jobs import tracker
+    from agent_core.tools import diagnosis as tools
+    from diagproto import diag_pb2_grpc
+
+    job = "job-node-scope"
+    tracker.register("testns", job, ["node-expected"])
+    tools._active_diags[("testns", job)] = time.time()
+    server = _start_upload_server(tmp_path, monkeypatch)
+    try:
+        with pytest.raises(grpc.RpcError) as exc:
+            with grpc.insecure_channel(collector.collector_client.agent_addr) as ch:
+                diag_pb2_grpc.UploaderStub(ch).UploadResult(
+                    collector.collector_client._upload_stream(
+                        {"node": "node-other", "job": job, "namespace": "testns"}, b"data"
+                    ),
+                    timeout=5,
+                )
+        assert exc.value.code() == grpc.StatusCode.INVALID_ARGUMENT
+        assert not list(tmp_path.rglob("*"))
     finally:
         server.stop(0)
