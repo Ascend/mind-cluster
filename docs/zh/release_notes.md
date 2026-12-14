@@ -373,102 +373,93 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **MindCluster集群调度组件**
 
-**1、断点续训与故障恢复**
+**1、训练高可用**
 
-- Atlas 950 SuperPoD液冷超节点支持DPU故障触发断点续训。
-- Atlas 950 SuperPoD液冷超节点支持DPU亚健康可配置策略主动触发断点续训。
-- Atlas 900 A3 SuperPoD超节点支持RL场景实例级恢复。
-- Atlas 950 SuperPoD液冷超节点支持UB网络故障进程级在线恢复。
+- Atlas 950 SuperPoD液冷超节点，参数面使用 DPU 网卡设备时，支持进程级重调度。
+- Atlas 950 SuperPoD Flex液冷超节点， 参数面使用 UBG 网络通信时，支持进程级重调度和进程级在线恢复。
+- Atlas 950 SuperPoD液冷超节点 和 Atlas 950 SuperPoD Flex液冷超节点，支持 RL 实例级恢复。
 
 **2、推理高可用**
 
-- 支持弹性伸缩复合指标定义。
-- 支持弹性扩缩容时使能容器快照。
-- 支持推理任务缩卡、缩Pod恢复。
+- 支持感知 DPU 故障，并基于 DPU 故障做推理任务的恢复。
+- 推理 EP 分离部署场景下支持 Pod 级重调度。
+- 推理 EP 分离部署场景下支持 DP 级扩容恢复。
+- 推理 EP 分离部署场景下，针对 HBM 多 bit UCE 故障，支持原地快速恢复。
+- 业务故障场景下，支持通过容器快照恢复推理业务。
+- Infer Operator 实例回收能力优化，支持优先回收故障实例。
 
-**3、可靠性与健壮性**
+**3、故障发现**
 
-- 完成Atlas 950 SuperPoD Flex液冷超节点的Job重调度、Pod重调度、进程级重调度、进程级在线恢复可靠性能力验证。
-- 完成Atlas 950 SuperPoD Flex液冷超节点的降lane等亚健康故障主动隔离节点可靠性能力验证。
-- 支持Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 350加速卡双机一体机自愈型故障100%自愈。
+- 支持通过首报错节点，预测静默故障节点。
 
 **4、调度**
 
-- K8s资源调度支持PD实例异构。
-- 未申请NPU的Pod无需配置skip标识即可正常调度。
-- 支持Kubernetes 1.36版本kube-scheduler与worker节点组件。
-- 支持Volcano 1.15版本。
-- job-summary中的ranktable支持<term>Ascend 950PR&950DT系列产品</term>。
-- 支持节点内的通用亲和性调度与跨迭代混合调度。
-- 支持Atlas 950 SuperPoD Flex液冷超节点亲和性调度。
-- 亲和性调度支持Pod类型。
-- 提供硬件基础能力标签。
-- Infer Operator支持自动配置实例亲和性。
-- Infer Operator支持MetaService拉起。
-- 支持任务调度忽略RoCE网络健康状态。
+- 重调度策略为 external-force、external-grace、external-force-pod-failed 时，支持故障 Pod 优先不调度回原节点。
+- 支持退避调度。若资源长时间未调度成功，自动降低网络带宽要求。
+- 针对有亚健康故障的设备，不优先调度。
 
 **5、设备管理**
 
-- NPU Exporter组件部分hccn_tool命令修改为DCMI接口，优化调度耗时。
-- 支持组件对外版本信息输出。
+- 支持 DRA 方式管理 NPU 资源，兼容 DRA Extended Resource 特性。
+- 支持从驱动获取 NPU 与 DPU 网卡设备的亲和关系。
+- 故障升级策略，支持时长升级策略、频率升级策略分开配置
+- 使用非主机网络的容器，支持挂载 DPU 网卡及其 eth 设备
 
-**6、Ascend Docker Runtime**
+**6、容器化**
 
-- 支持CRI-O。
-- 支持挂载UB驱动用户态文件。
+- 支持 CDI 方式挂载 NPU 的字符设备及驱动文件。
+- Ascend Docker Runtime 支持挂载 DPU 的字符设备及驱动文件。
+- Ascend Docker Runtime 新增 `driver/version.info`、`/etc/ascend_install.info` 默认挂载路径
+- Ascend Docker Runtime 支持自定义容器内映射路径
 
-**7、可观测性**
+**7、指标监控**
 
-- DPU Exporter支持1825指标采集。
-- NPU Exporter支持上报可用芯片数量。
-- Ascend Device Plugin支持上报设备NUMA信息。
-- <term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>支持vNPU硬切分的利用率指标展示。
-- 支持<term>Ascend 950PR&950DT系列产品</term>的NPU利用率新指标接口。
+- DPU-Exporter 新增部分 DPU 相关指标。
+- 基于 vCANN-RT 的虚拟化实例后，支持查询各实例的利用率信息。
 
-**8、机型适配**
+**8、新机型适配**
 
-适配Atlas 950 SuperPoD Flex液冷超节点。
+- Container Manager 适配 Atlas 650E 服务器（4 模组）。
 
-**9、架构优化**
+**9、易用性**
 
-- 完成MindCluster内部组件解耦。
-- 消减三方依赖。
+- 构建 OS 切换为 OpenEuler。
 
 **10、资料**
 
-优化断点续训和故障检测相关资料。
+- 950 代际资料的名称规范统一为风冷超节点 / 液冷超节点。
 
 **MindCluster Ascend FaultDiag故障诊断**
 
 **1、日志诊断工具**
 
-- 基于CQE error status错误类型并结合日志细化、增强UB链路故障诊断能力。
-- 新增支持Atlas 950 SuperPoD Flex液冷超节点故障诊断。
+- 新增支持 Ascend 950PR & 950DT 系列产品掉卡故障模式库、首节点定界逻辑。
+- 增量更新推理场景故障模式库。
+- 适配新 UB 维测日志，兼容事前 / 事后采集，部分维测信息可仅事后采集一次。
 
-**2、链路诊断工具**
+**2、K8s集群运维Agent组件**
 
-- 新增支持<term>Ascend 950PR&950DT系列产品</term>光链路故障诊断。
-- 故障阈值支持通过配置文件修改，并可按光模块类型、指标设置不同阈值。
-
-**3、K8s集群运维Agent组件**
-
-支持根据用户指令收集K8s集群中失败的昇腾训练/推理任务日志并执行故障诊断；支持接入模型API，优化诊断报告。
+- 新增 Web UI 交互界面。
+- 新增支持查询集群故障设备、隔离卡、集群资源信息、任务状态。
 
 ### 关键特性变更
 
-本版本继承MindCluster 26.1.0及其之前发布版本的部分特性。主要变更如下：
+本版本继承MindCluster 26.2.0及其之前发布版本的部分特性。主要变更如下：
 
-NPU Exporter部分hccn_tool命令接口调整为基于DCMI接口实现，优化调度耗时。
+1. 26.3.0 版本正式发布昇腾 DRA 特性，DRA 相关组件命名与 26.2.0 版本存在差异，请使用正式发布版本。
+2. 26.3.0 版本 Ascend Docker Runtime 将会自动挂载 `/usr/local/Ascend/driver/version.info` 和 `/etc/ascend_install.info` 文件，文件不存在时自动跳过挂载。
+3. 26.3.0 版本 Infer Operator 在触发实例缩容时，不再按实例编号进行缩容，优先缩容故障的、未调度成功的实例。
+4. 26.3.0 版本 Ascend for Volcano 自动开启了退避调度，资源不足场景下，将会使用网络带宽较低资源拉起任务。若不想降低任务的网络带宽要求，请在任务上配置不允许退避调度。
 
 ### 业务接口变更
 
-- Ascend Docker Runtime新增支持CRI-O。
-- Ascend Device Plugin新增上报设备NUMA信息。
-- Ascend Device Plugin移除启动参数linkdownTimeout。
-- NPU Exporter新增上报可用芯片数量。
-- NPU Exporter部分hccn_tool命令接口调整为基于DCMI接口实现，优化调度耗时。
-- 未申请NPU的Pod无需配置skip标识即可正常调度（调度行为调整）。
-- Volcano支持任务调度忽略RoCE网络健康状态。
+- ClusterD 新增静默故障配置接口，默认开启，基于业务故障首报错节点，识别并上报静默故障
+- Ascend for Volcano支持网络亲和的退避调度，在 Ascend for Volcano的启动参数上，新增全局的退避调度开启按钮，退避周期配置。
+- Ascend for Volcano支持网络亲和的退避调度，在任务的配置上，新增任务级别的退避调度开启按钮，退避周期配置。
+- Ascend for Volcano支持亚健康故障的退避调度，在任务的配置上，新增任务级别的亚健康故障退避周期配置。
+- Ascend Docker Runtime 默认挂载配置文件，新增 `/usr/local/Ascend/driver/version.info` 和 `/etc/ascend_install.info` 两个默认挂载文件。
+- Ascend Docker Runtime 默认挂载配置文件，支持配置默认挂载文件，映射到容器中的路径，不再强制要求默认挂载文件在宿主机和容器内的路径一致。
+- NPU-Exporter 新增 vCANN-RT 的虚拟化后的实例利用率指标。
 - Ascend DRA 端侧二进制由 `ascend-dra` 更名为 `npu-kubelet-plugin`，容器名同步调整为 `npu-kubelet-plugin`，默认日志文件改为 `/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log`。
 - 其他兼容性问题请参见[MindCluster组件兼容性问题公告](https://gitcode.com/Ascend/mind-cluster/issues/588)。
 
