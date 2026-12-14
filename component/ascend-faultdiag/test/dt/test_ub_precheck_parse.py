@@ -863,3 +863,91 @@ class TestLcneSaverCollectSnapshoot(unittest.TestCase):
             self.assertTrue(os.path.isfile(snap_list[0]))
             self.assertTrue(saver.get_cpdt_checkcc_log().endswith("cpdt_checkcc.log"))
             self.assertTrue(os.path.isfile(saver.get_cpdt_checkcc_log()))
+
+
+class TestLcneSaverCollectLogZip(unittest.TestCase):
+    """LCNELogSaver 收集 log.zip 内 log.log 的场景"""
+
+    @staticmethod
+    def _make_log_zip(slot_dir, content="May 27 2025 11:25:00 warning line"):
+        zip_path = os.path.join(slot_dir, "log.zip")
+        with zipfile.ZipFile(zip_path, "w") as zip_file:
+            zip_file.writestr("log.log", content)
+        return zip_path
+
+    @staticmethod
+    def _bus_log_flat(saver):
+        return [path for paths in saver.get_bus_log_dict().values() for path in paths]
+
+    def test_filter_log_collects_log_from_log_zip(self):
+        from ascend_fd.pkg.parse.parser_saver import LCNELogSaver
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            slot_dir = os.path.join(tmp_dir, "log", "slot_034")
+            os.makedirs(slot_dir)
+            self._make_log_zip(slot_dir)
+            saver = LCNELogSaver()
+            saver.filter_log(tmp_dir)
+
+            lcne_list = saver.get_lcne_log_list()
+            self.assertEqual(len(lcne_list), 1)
+            self.assertEqual(lcne_list[0], os.path.join(slot_dir, "log.log"))
+            self.assertTrue(os.path.isfile(lcne_list[0]))
+            # log.zip 仍进 bus 通道，不受影响
+            self.assertTrue(any(os.path.basename(p) == "log.zip" for p in self._bus_log_flat(saver)))
+
+    def test_filter_log_refreshes_stale_flat_log_from_zip(self):
+        """旧 flat log.log 与新内容 log.zip 并存时，以 zip 内容覆盖旧文件，不静默使用旧数据"""
+        from ascend_fd.pkg.parse.parser_saver import LCNELogSaver
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            slot_dir = os.path.join(tmp_dir, "log", "slot_034")
+            os.makedirs(slot_dir)
+            self._make_log_zip(slot_dir, content="NEW_LOG_LINE")
+            flat_log = os.path.join(slot_dir, "log.log")
+            with open(flat_log, "w", encoding="utf-8") as file:
+                file.write("OLD_LOG_LINE")
+            saver = LCNELogSaver()
+            saver.filter_log(tmp_dir)
+
+            lcne_list = saver.get_lcne_log_list()
+            self.assertEqual(len(lcne_list), 1)
+            self.assertEqual(lcne_list[0], flat_log)
+            with open(flat_log, "r", encoding="utf-8") as file:
+                self.assertEqual(file.read(), "NEW_LOG_LINE")
+
+    def test_filter_log_warns_when_log_zip_lacks_log_log(self):
+        """log.zip 内没有 log.log 时明确告警，且不静默收集任何内容"""
+        from ascend_fd.pkg.parse.parser_saver import LCNELogSaver
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            slot_dir = os.path.join(tmp_dir, "log", "slot_034")
+            os.makedirs(slot_dir)
+            with zipfile.ZipFile(os.path.join(slot_dir, "log.zip"), "w") as zip_file:
+                zip_file.writestr("other.log", "no log.log inside")
+            with self.assertLogs("FAULT_DIAG", level="WARNING") as log_capture:
+                saver = LCNELogSaver()
+                saver.filter_log(tmp_dir)
+
+            self.assertEqual(saver.get_lcne_log_list(), [])
+            self.assertTrue(
+                any("No log.log found in" in message and "log.zip" in message for message in log_capture.output)
+            )
+
+    def test_filter_log_no_duplicate_across_two_rounds(self):
+        """同一 saver 连续两轮收集（模拟二次诊断），log.log 在列表中只出现一次且内容未被改写"""
+        from ascend_fd.pkg.parse.parser_saver import LCNELogSaver
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            slot_dir = os.path.join(tmp_dir, "log", "slot_034")
+            os.makedirs(slot_dir)
+            self._make_log_zip(slot_dir)
+            saver = LCNELogSaver()
+            saver.filter_log(tmp_dir)
+            saver.filter_log(tmp_dir)
+
+            lcne_list = saver.get_lcne_log_list()
+            self.assertEqual(len(lcne_list), 1)
+            self.assertEqual(lcne_list[0], os.path.join(slot_dir, "log.log"))
+            with open(os.path.join(slot_dir, "log.log"), "r", encoding="utf-8") as file:
+                self.assertEqual(file.read(), "May 27 2025 11:25:00 warning line")
