@@ -45,7 +45,7 @@ func (operator *RuntimeOperatorTool) getCrioContainerInfo(ctx context.Context, i
 	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
 
-	if operator.criVersion != criVersionV1alpha2 {
+	if operator.getCriVersion() != criVersionV1alpha2 {
 		resp, err := criv1.NewRuntimeServiceClient(operator.criConn).ContainerStatus(ctx,
 			&criv1.ContainerStatusRequest{ContainerId: id, Verbose: true})
 		if err == nil {
