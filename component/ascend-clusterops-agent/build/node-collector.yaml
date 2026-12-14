@@ -188,3 +188,26 @@ spec:
   ports:
   - port: 9720
     targetPort: 9720
+---
+# --- node-collector 入站网络策略 (只做 Ingress) ---
+# 9720 只允许 agent-core 下发 TriggerCollect (9720 自身无鉴权, 靠本条策略收窄来源)。
+# podSelector 不带 namespaceSelector 表示同命名空间 (mindx-dl) 内的 Pod。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: node-collector
+  namespace: mindx-dl
+spec:
+  podSelector:
+    matchLabels:
+      app: node-collector
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: agent-core
+    ports:
+    - port: 9720
+      protocol: TCP
