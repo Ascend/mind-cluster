@@ -173,6 +173,7 @@ TResult Processor::Initialize(int32_t rank, int32_t worldSize, bool enableLocalC
     }
 
     rank_ = rank;
+    trainReady_.store(false);
     worldSize_ = worldSize;
     localCopySwitch_ = enableLocalCopy;
     arfSwitch_ = enableArf;
@@ -507,6 +508,18 @@ void Processor::ReportBeforeDestroy()
                          ", run_status: " << int32_t(trainStatus_.run_status));
 }
 
+TResult Processor::ReportTrainReady()
+{
+    if (rank_ != 0 || !IsStartupHeartbeatGuardEnabled()) {
+        return TTP_OK;
+    }
+    TTP_ASSERT_RETURN(ProcessorIsRunning(), TTP_ERROR);
+    if (!trainReady_.exchange(true)) {
+        TTP_LOG_INFO("rank:0 marked training ready, subsequent heartbeats will carry the ready flag");
+    }
+    return TTP_OK;
+}
+
 TResult Processor::HeartbeatSend()
 {
     HeartBeatMsg hbMsg;
@@ -520,7 +533,8 @@ TResult Processor::HeartbeatSend()
         }
         hbMsg.repairId = repairId_;
 
-        auto result = newClient_->Send(TTP_MSG_OP_HEARTBEAT_SEND,
+        const auto op = trainReady_.load() ? TTP_MSG_OP_HEARTBEAT_READY : TTP_MSG_OP_HEARTBEAT_SEND;
+        auto result = newClient_->Send(op,
             reinterpret_cast<uint8_t *>(&hbMsg), sizeof(HeartBeatMsg));
         if (result == ACC_OK) {
             return TTP_OK;

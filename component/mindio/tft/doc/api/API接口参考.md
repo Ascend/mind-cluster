@@ -70,6 +70,8 @@
 
 - **[tft\_set\_dp\_group\_info](tft_set_dp_group_info.md)**
 
+- **[tft\_report\_train\_ready](tft_report_train_ready.md)**
+
 - **[tft\_report\_load\_ckpt\_step](tft_report_load_ckpt_step.md)**
 
 - **[tft\_register\_decrypt\_handler](tft_register_decrypt_handler.md)**

@@ -344,6 +344,11 @@ static int SetUpdating(int64_t backupStep)
     return Processor::GetInstance()->BeginUpdating(backupStep);
 }
 
+static int ReportTrainReady()
+{
+    return Processor::GetInstance()->ReportTrainReady();
+}
+
 static int ReportLoadCkptStep(int64_t loadCkptStep)
 {
     return Processor::GetInstance()->ReportLoadCkptStep(loadCkptStep);
