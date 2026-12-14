@@ -568,7 +568,7 @@ func TestRuntimeOperatorToolGetContainers(t *testing.T) {
 			containers, err := operator.GetContainers(context.Background())
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(containers, convey.ShouldHaveLength, 1)
-			convey.So(operator.criVersion, convey.ShouldEqual, criVersionV1)
+			convey.So(operator.getCriVersion(), convey.ShouldEqual, criVersionV1)
 		})
 
 		convey.Convey("should cache v1alpha2 version after fallback", func() {
@@ -598,7 +598,7 @@ func TestRuntimeOperatorToolGetContainers(t *testing.T) {
 			containers, err := operator.GetContainers(context.Background())
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(containers, convey.ShouldHaveLength, 1)
-			convey.So(operator.criVersion, convey.ShouldEqual, criVersionV1alpha2)
+			convey.So(operator.getCriVersion(), convey.ShouldEqual, criVersionV1alpha2)
 		})
 
 	})

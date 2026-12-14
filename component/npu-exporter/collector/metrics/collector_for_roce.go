@@ -273,5 +273,4 @@ func updateStatInfoOfRoCE(ch chan<- prometheus.Metric, ts time.Time, statInfo *c
 	doUpdateMetric(ch, ts, statInfo.RoceVerificationErrNum, cardLabel, descRoceVerificationErrNum)
 	doUpdateMetric(ch, ts, statInfo.RoceQpStatusErrNum, cardLabel, descRoceQpStatusErrNum)
 	doUpdateMetric(ch, ts, statInfo.RoceEcnDBNum, cardLabel, descRxECNNum)
-	doUpdateMetric(ch, ts, statInfo.RoceEcnDBNum, cardLabel, descRxECNNum)
 }

@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"syscall"
 
 	"ascend-common/common-utils/hwlog"
@@ -117,6 +118,21 @@ type RuntimeOperatorTool struct {
 	UseOciBackup bool
 	// criVersion caches the actual CRI version detected at runtime
 	criVersion string
+	// criVersionAtomic is the lock-free cache of the CRI version detected at runtime.
+	criVersionAtomic atomic.Value
+}
+
+// getCriVersion returns the cached CRI version.
+func (operator *RuntimeOperatorTool) getCriVersion() string {
+	if version, ok := operator.criVersionAtomic.Load().(string); ok {
+		return version
+	}
+	return operator.criVersion
+}
+
+// setCriVersion caches the CRI version detected at runtime
+func (operator *RuntimeOperatorTool) setCriVersion(version string) {
+	operator.criVersionAtomic.Store(version)
 }
 
 // Init initializes container runtime operator
@@ -266,7 +282,7 @@ func (operator *RuntimeOperatorTool) GetContainers(ctx context.Context) ([]*Comm
 
 func (operator *RuntimeOperatorTool) getContainerdContainers(ctx context.Context,
 	client v1alpha2.RuntimeServiceClient) ([]*CommonContainer, error) {
-	if operator.criVersion == criVersionV1alpha2 {
+	if operator.getCriVersion() == criVersionV1alpha2 {
 		return getContainersByContainerdV1alpha2(ctx, client)
 	}
 
@@ -274,11 +290,11 @@ func (operator *RuntimeOperatorTool) getContainerdContainers(ctx context.Context
 	containers, err := getContainersByContainerdV1(ctx, v1Client)
 	if isUnimplementedError(err, criV1) {
 		logger.Infof("CRI v1 not supported, falling back to v1alpha2")
-		operator.criVersion = criVersionV1alpha2
+		operator.setCriVersion(criVersionV1alpha2)
 		return getContainersByContainerdV1alpha2(ctx, client)
 	}
-	if err == nil && operator.criVersion == "" {
-		operator.criVersion = criVersionV1
+	if err == nil && operator.getCriVersion() == "" {
+		operator.setCriVersion(criVersionV1)
 	}
 	return containers, err
 }
