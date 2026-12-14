@@ -54,7 +54,7 @@
 
 ## 2. Go 1.26（重点：dnf 版本不满足）
 
-本仓库各组件 go.mod 要求 **go 1.26**，但 openEuler dnf 仓库当前仅提供 golang 1.21.4，**无法直接用 dnf 安装满足版本的 Go**，需手动安装官方发行版：
+目前只有 `clusterd`、`taskd`（及其公共库 `ascend-common`、`ascend-faultdiag-online`）的 go.mod 是 `go 1.21`，其余组件均为 **go 1.26**。但 openEuler dnf 仓库当前仅提供 golang 1.21.4，**无法直接用 dnf 安装满足版本的 Go**，需手动安装官方发行版：
 
     wget https://mirrors.aliyun.com/golang/go1.26.4.linux-amd64.tar.gz
     tar -C /usr/local -xzf go1.26.4.linux-amd64.tar.gz
@@ -66,6 +66,8 @@
     export GOSUMDB=off
     export GOTOOLCHAIN=local                    # 已装 1.26.x，禁止 go 再自动下载工具链
 
+> 注：`clusterd`、`taskd` 当前需指定 `GOTOOLCHAIN="go1.21.13"`（其 build.sh / test.sh 内已设置），首次构建会下载对应的 go 工具链，此时需将 `GOSUMDB` 配置为 `sum.golang.google.cn` 才能完成构建。
+>
 > 注：build_all.sh / 各组件 build.sh 内部已使用 `go build -mod=mod`，构建阶段无需额外设置；`-mod=mod` 主要在手动执行单元测试时需要（见下）。
 
 ## 3. Python 组件依赖（ascend-faultdiag、taskd）
