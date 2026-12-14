@@ -84,7 +84,10 @@ package plugins
     if (dcmiHandle == NULL) {
      return SUCCESS;
     }
-    return (dlclose(dcmiHandle) ? ERROR_UNKNOWN : SUCCESS);
+    void *handle = dcmiHandle;
+    dcmiHandle = NULL;
+    dcmi_get_device_health_func = NULL;
+    return (dlclose(handle) ? ERROR_UNKNOWN : SUCCESS);
    }
 */
 import "C"

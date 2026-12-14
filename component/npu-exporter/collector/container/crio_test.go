@@ -179,8 +179,8 @@ func TestCrioListAndStatus(t *testing.T) {
 			if alphaOnly {
 				version = criVersionV1alpha2
 			}
-			if op.criVersion != version {
-				t.Fatalf("version=%s", op.criVersion)
+			if op.getCriVersion() != version {
+				t.Fatalf("version=%s", op.getCriVersion())
 			}
 			if _, err := op.GetContainerInfoByID(context.Background(), containers[0].Id); err != nil {
 				t.Fatal(err)
