@@ -936,6 +936,8 @@ def tft_exception_handler(func: Callable):
         if mindio_export_function_version not in ["MindSpeed", "MindSpeed-LLM"]:
             args = list(args)
         save_handler.set_model_config(args)
+        if rank_ == 0 and os.getenv("TTP_ENABLE_STARTUP_HEARTBEAT_GUARD") == "1":
+            tft_report_train_ready()
         memory_allocated_before = 0
         max_memory_allocated_before = 0
         memory_reserved_before = 0
@@ -1221,6 +1223,13 @@ def tft_end_updating_os(step: int):
     if ret != RET_OK:
         ttp_logger.LOGGER.error(f"notify end to updating os failed, error num:{ret}")
         raise Exception(f"notify end to updating os failed, error num:{ret}")
+
+
+def tft_report_train_ready():
+    """Let global rank 0 announce training readiness on subsequent heartbeats."""
+    ret = ttp_c2python_api.report_train_ready()
+    if ret != RET_OK:
+        raise RuntimeError(f"report training readiness failed, error num:{ret}")
 
 
 def tft_report_load_ckpt_step(step: int):
