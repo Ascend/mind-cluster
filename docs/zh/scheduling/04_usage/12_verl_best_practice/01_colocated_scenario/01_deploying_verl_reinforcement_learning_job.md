@@ -107,8 +107,6 @@
             metadata:
               labels:
                 ring-controller.atlas: ascend-910b
-              annotations:
-                huawei.com/skip-ascend-plugin: enabled
             spec:
               terminationGracePeriodSeconds: 0
               automountServiceAccountToken: false
