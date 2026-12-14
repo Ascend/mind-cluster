@@ -35,18 +35,21 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_conn_config /home/user/conn.ini auto_collect
-# 其他日志输出...
-收集完成，若完成全部收集请进行诊断/巡检
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> auto_collect
+auto_collect
+```
+
+回显示例如下：
+
+```output
 收集完成，若完成全部收集请进行诊断/巡检
 ```

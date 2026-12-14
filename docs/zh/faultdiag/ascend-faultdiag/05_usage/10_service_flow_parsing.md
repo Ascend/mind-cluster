@@ -1,15 +1,15 @@
 # 业务日志清洗（SDK）
 
-通过 ascend-fd 的 Python SDK 接口，可以对业务日志进行清洗处理，提取关键信息。
+通过ascend-fd的Python SDK接口，可以对业务日志进行清洗处理，提取关键信息。
 
 ## 适用场景
 
-- 用户在自己的 Python 程序中集成日志清洗功能。
+- 用户在自己的Python程序中集成日志清洗功能。
 - 需要对业务日志进行程序化处理。
 
 ## 操作步骤
 
-1. 导入 SDK
+1. 导入SDK
 
     ```python
     from ascend_fd import parse_fault_type
@@ -23,4 +23,4 @@
 
 ## 入参和返回值说明
 
-业务日志清洗入参和返回值，请阅读 [SDK 接口参考](../06_api/09_sdk_api.md)中的 [parse_fault_type](../06_api/09_sdk_api.md#parse_fault_type) 接口定义。
+业务日志清洗入参和返回值，请参见[SDK接口参考](../06_api/09_sdk_api.md)中的[parse_fault_type](../06_api/09_sdk_api.md#parse_fault_type) 接口定义。

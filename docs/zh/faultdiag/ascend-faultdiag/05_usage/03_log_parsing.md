@@ -64,11 +64,11 @@ ascend-fd parse \
 
 ### 清洗参数详细说明
 
-清洗的详细参数说明，请阅读[parse详细参数说明](../06_api/02_command_parse.md#参数说明)。
+清洗的详细参数说明请参见[parse详细参数说明](../06_api/02_command_parse.md#参数说明)。
 
 ### 清洗输出结果
 
-清洗输出结果请阅读[parse清洗输出结果说明](../06_api/02_command_parse.md#清洗输出结果)。
+清洗输出结果请参见[parse清洗输出结果说明](../06_api/02_command_parse.md#清洗输出结果)。
 
 ## 多节点故障诊断
 

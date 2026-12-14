@@ -4,7 +4,7 @@
 
 启动巡检诊断，使用 `auto_collect` 收集后产生的中间数据进行批量规则检查，适用于客户定制化巡检场景，按预定义规则对清洗后的设备数据进行健康检查。
 
-巡检特性是 beta 特性，不建议在正式环境中使用。
+巡检特性是beta特性，不建议在正式环境中使用。
 
 ## 命令格式
 
@@ -27,18 +27,21 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_conn_config /home/user/conn.ini auto_collect auto_inspection default
-# 其他日志输出...
-诊断完成
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> auto_inspection default
+auto_inspection default
+```
+
+回显示例如下：
+
+```output
 诊断完成
 ```

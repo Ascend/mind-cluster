@@ -67,13 +67,13 @@
 
 2. 将日志文件放入采集目录
 
-    - 通过以下命令获取示例日志，该日志为训练前后收集的对应环境检查日志，具体请参考[日志采集](../05_usage/02_log_collection.md)。
+    - 通过以下命令获取示例日志，该日志为训练前后收集的对应环境检查日志，具体请参见[日志采集](../05_usage/02_log_collection.md)。
 
     ```shell
     wget https://raw.gitcode.com/Ascend/mind-cluster/blobs/d58f9ef2e4c1930ba720353d452ebdcdb3ee2aad/environment_check.zip
     ```
 
-    - 解压到`/tmp/faultdiag_demo/log_dir`目录
+    - 解压到`/tmp/faultdiag_demo/log_dir`目录。
 
     ```shell
     unzip environment_check.zip -d /tmp/faultdiag_demo/log_dir
@@ -104,7 +104,7 @@
 
     > [!NOTE]
     >
-    > - 具体的命令请查询[parse命令（日志清洗）](../06_api/02_command_parse.md)。
+    > - 具体的命令请参见[parse命令（日志清洗）](../06_api/02_command_parse.md)。
     > - `ROOT_CLUSTER failed`由于无plog（CANN 应用类日志）文件，根因数据不能清洗，该告警可以忽略。
 
 ## 步骤4：故障诊断
@@ -123,12 +123,13 @@
 
     > [!NOTE]
     >
-    > 具体的命令请查询 [diag命令（集群故障诊断）](../06_api/03_command_diag.md)。
+    > 具体的命令请参见[diag命令（集群故障诊断）](../06_api/03_command_diag.md)。
 
     诊断完成后，终端会输出诊断报告：
 
     <!-- markdownlint-disable-next-line MD033 -->
-    ```text
+
+    ```output
     The diag job starts. Please wait. Job id: [20260701033838010337_09257e70-b5e9-452d-9bb6-bb32aa32507c], run log file is [ascend_faultdiag_848424.log].
     +---------------------------------------------------------------------------------------------------------------------------------------+
     |                                                      Ascend-fd Fault-Diag Report                                                      |

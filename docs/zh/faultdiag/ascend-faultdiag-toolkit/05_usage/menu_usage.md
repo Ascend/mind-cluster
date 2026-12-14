@@ -5,7 +5,7 @@
 - [日志清洗](./03_log_parse.md)
 - [故障诊断](./04_fault_diagnosis.md)
 - [故障巡检](./05_fault_inspection.md)
-- [诊断 / 巡检报告说明](./06_fault_analysis_report.md)
+- [诊断/巡检报告说明](./06_fault_analysis_report.md)
 - [在线诊断](./07_online_diagnosis.md)
 - [离线诊断](./08_offline_diagnosis.md)
 - [分批诊断](./09_batch_diagnosis.md)
