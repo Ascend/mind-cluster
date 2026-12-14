@@ -1,6 +1,6 @@
 # 诊断项参考
 
-诊断项按设备类型分类，每个诊断项均明确了其在线命令来源和离线日志路径。同一设备可能涉及多个诊断项，每个诊断项对应一个或多个在线命令与离线日志。工具内置诊断项覆盖主机、BMC、交换机、HCCS 及通用维度。
+诊断项按设备类型分类，每个诊断项均明确了其在线命令来源和离线日志路径。同一设备可能涉及多个诊断项，每个诊断项对应一个或多个在线命令与离线日志。工具内置诊断项覆盖主机、BMC、交换机、HCCS及通用维度。
 
 ## 诊断项索引
 
@@ -54,24 +54,24 @@
 </tr>
 <tr>
 <td>光模块SNR LANE间差值检测</td>
-<td>检查不同lane间的SNR差值是否超过阈值</td>
+<td>检查不同LANE间的SNR差值是否超过阈值</td>
 <td>光模块SNR LANE间差值异常：LANE0与LANE3差值为4.2dB</td>
 </tr>
 <tr>
 <td>光模块Los检测</td>
-<td>检查Rx Los、Tx Los状态值是否大于 0</td>
+<td>检查Rx Los、Tx Los状态值是否大于0</td>
 <td>光模块Rx Los指标异常，状态：1</td>
 </tr>
 <tr>
 <td>光模块LoL检测</td>
-<td>检查Rx LoL、Tx LoL状态值是否大于 0</td>
+<td>检查Rx LoL、Tx LoL状态值是否大于0</td>
 <td>光模块Rx LoL指标异常，状态：1</td>
 </tr>
 <tr>
 <td>光模块uncorr_cw_cnt检测</td>
 <td rowspan="2"><code>msnpureport</code> 自动采集</td>
 <td rowspan="2">V1-V3: <code>msnpureport</code> 报告目录下的时间戳子目录</td>
-<td>检查连续 3 次 uncorr_cw_cnt 是否大于 10</td>
+<td>检查连续3次uncorr_cw_cnt是否大于10</td>
 <td>连续3次出现uncorr_cw_cnt > 10，发生时间：2025-10-01-14:30:00.123456，2025-10-01-14:30:01.234567，2025-10-01-14:30:02.345678</td>
 </tr>
 <tr>
@@ -95,7 +95,7 @@
 </tr>
 <tr>
 <td>光模块CDR SNR LANE间差值检测</td>
-<td>检查CDR不同lane间的Host SNR/Media SNR差值是否超过阈值</td>
+<td>检查CDR不同LANE间的Host SNR/Media SNR差值是否超过阈值</td>
 <td>CDR SNR LANE间差值异常：LANE0与LANE3差值为4.2dB</td>
 </tr>
 <tr>
@@ -149,7 +149,7 @@
 <td>双端光模块光功率检测</td>
 <td rowspan="3"><code>hccn_tool -i {chip_phy_id} -optical -g</code>（主机）、<code>dis optical-module interface {interface}</code>（交换机）、<code>hccn_tool -i {chip_phy_id} -lldp -g</code>（主机）</td>
 <td rowspan="3">主机：V1: <code>hccn_tool.log</code><br>V2: <code>hccn_log/optical.log</code><br>V3: <code>optical.log</code>；交换机：<code>switch_cli_output.txt</code></td>
-<td>通过LLDP信息获取对端端口，对双端光模块 TX/RX 功率进行对比分析</td>
+<td>通过LLDP信息获取对端端口，对双端光模块TX/RX功率进行对比分析</td>
 <td>光模块光功率异常：本端RX功率-18.5dBm低于阈值-15dBm，对端交换机TX功率-12.0dBm正常</td>
 </tr>
 <tr>
@@ -166,12 +166,12 @@
 </table>
 
 >[!NOTE]
-> Host日志V1/V2/V3版本详情请参考[host离线日志采集](../05_usage/02_log_collection.md#host-offline-log)。
+> Host日志V1/V2/V3版本详情请参见[Host离线日志采集](../05_usage/02_log_collection.md#host-offline-log)。
 
 <!-- npu="950" id1 -->
 ### <term>Ascend 950PR&950DT系列产品</term>主机侧额外诊断
 
-<term>Ascend 950PR&950DT系列产品</term>的主机侧诊断项与<term>Atlas A3系列产品</term>对应项的诊断逻辑一致，但<term>Ascend 950PR&950DT系列产品</term>新增网卡（NIC）SFP lane 级诊断。
+<term>Ascend 950PR&950DT系列产品</term>的主机侧诊断项与<term>Atlas A3系列产品</term>对应项的诊断逻辑一致，但<term>Ascend 950PR&950DT系列产品</term>新增网卡（NIC）SFP Lane级诊断。
 
 <table>
 <thead>
@@ -196,37 +196,37 @@
 </tr>
 <tr>
 <td>光模块Los检测</td>
-<td>检查 TxFault / TxLos / RxLos Flag 各 lane 状态值是否为 Normal</td>
+<td>检查 TxFault / TxLos / RxLos Flag 各Lane状态值是否为 Normal</td>
 <td>光模块 TxLos Flag 指标状态异常：Lane1：0x1</td>
 </tr>
 <tr>
 <td>光模块LoL检测</td>
-<td>检查 TxLol / RxLol Flag 各 lane 状态值是否为 Normal（LPO 光模块不支持 Lol 标志，自动跳过检查）</td>
+<td>检查 TxLol / RxLol Flag 各Lane状态值是否为 Normal（LPO 光模块不支持 Lol 标志，自动跳过检查）</td>
 <td>光模块 RxLol Flag 指标状态异常：Lane1：0x1</td>
 </tr>
 <tr>
 <td>光模块偏置电流检测</td>
-<td>检查各 lane 的 Bias 值是否超出阈值范围</td>
+<td>检查各Lane的 Bias 值是否超出阈值范围</td>
 <td>光模块Bias异常：Lane1 偏置电流78mA低于阈值90mA</td>
 </tr>
 <tr>
 <td>光模块光功率检测</td>
-<td>检查各 lane 的 TxPower / RxPower 值是否超出阈值范围</td>
+<td>检查各Lane的 TxPower / RxPower 值是否超出阈值范围</td>
 <td>光模块光功率异常：Lane1 RX功率-18.5dBm低于阈值-15dBm</td>
 </tr>
 <tr>
 <td>光模块Host SNR检测</td>
-<td>检查各 lane 的 Host SNR 值是否低于阈值</td>
+<td>检查各Lane的 Host SNR 值是否低于阈值</td>
 <td>光模块Host SNR异常：Lane1 Host SNR值7.2dB低于阈值8.0dB</td>
 </tr>
 <tr>
 <td>光模块Media SNR检测</td>
-<td>检查各 lane 的 Media SNR 值是否低于阈值</td>
+<td>检查各Lane的 Media SNR 值是否低于阈值</td>
 <td>光模块Media SNR异常：Lane1 Media SNR值7.2dB低于阈值8.0dB</td>
 </tr>
 <tr>
 <td>光模块SNR LANE间差值检测</td>
-<td>检查各 lane 间 Host SNR / Media SNR 差值是否超过阈值</td>
+<td>检查各LANE间 Host SNR / Media SNR 差值是否超过阈值</td>
 <td>光模块SNR LANE间差值异常：Lane0与Lane3 Host SNR差值为4.2dB</td>
 </tr>
 <tr>
@@ -238,27 +238,27 @@
 <tr>
 <td>NIC光模块Los检测</td>
 <td rowspan="5"><code>hinicadm5 sfp -i {card_name} -p {port_id}</code></td>
-<td>检查网卡端口各 lane 的 TxLos / RxLos 状态值是否非 0</td>
+<td>检查网卡端口各Lane的 TxLos / RxLos 状态值是否非 0</td>
 <td>网卡端口 Lane1 TxLos 异常：实际值 0x1（正常值 0）</td>
 </tr>
 <tr>
 <td>NIC光模块LoL检测</td>
-<td>检查网卡端口各 lane 的 TxCdrLol / RxCdrLol 状态值是否非 0</td>
+<td>检查网卡端口各Lane的 TxCdrLol / RxCdrLol 状态值是否非 0</td>
 <td>网卡端口 Lane1 RxCdrLol 异常：实际值 0x1（正常值 0）</td>
 </tr>
 <tr>
 <td>NIC光模块光功率检测</td>
-<td>检查网卡端口各 lane 的 TxPower / RxPower 值是否超出阈值范围</td>
+<td>检查网卡端口各Lane的 TxPower / RxPower 值是否超出阈值范围</td>
 <td>网卡端口 tx_power 异常：Lane1 RX功率-18.5dBm低于阈值-15dBm</td>
 </tr>
 <tr>
 <td>NIC光模块偏置电流检测</td>
-<td>检查网卡端口各 lane 的 Bias 值是否超出阈值范围</td>
+<td>检查网卡端口各Lane的 Bias 值是否超出阈值范围</td>
 <td>网卡端口 bias 异常：Lane1 偏置电流78mA低于阈值90mA</td>
 </tr>
 <tr>
 <td>NIC光模块SNR检测</td>
-<td>检查网卡端口各 lane 的 Host SNR / Media SNR 值是否低于阈值</td>
+<td>检查网卡端口各Lane的 Host SNR / Media SNR 值是否低于阈值</td>
 <td>网卡端口 host_snr 异常：Lane1 Host SNR值7.2dB低于阈值8.0dB</td>
 </tr>
 </tbody>
@@ -279,10 +279,10 @@
 </thead>
 <tbody>
 <tr>
-<td>BMC告警故障码检测</td>
+<td>BMC告警码检测</td>
 <td><code>ipmcget -d sel -v list</code></td>
 <td><code>dump_info/AppDump/event/sel.txt</code></td>
-<td>解析 BMC SEL 日志中的事件代码，按错误码与关键字匹配异常描述并输出处置建议</td>
+<td>解析BMC SEL日志中的告警代码，按告警码与关键字匹配异常描述并输出处置建议</td>
 <td>详见下方告警码详情列表</td>
 </tr>
 <tr>
@@ -293,23 +293,23 @@
 <td>NPU存在linkdown，记录时间2025-10-01 14:30:00，可能为闪断或硬件故障</td>
 </tr>
 <tr>
-<td>BMC光模块Lane级光功率检测</td>
+<td>BMC光模块lane级光功率检测</td>
 <td>按 lane 检查 TX/RX 光功率是否超出阈值范围</td>
 <td>lane0: RX功率-18.5dBm低于阈值-15dBm</td>
 </tr>
 <tr>
-<td>BMC光模块Lane级偏置电流检测</td>
+<td>BMC光模块lane级偏置电流检测</td>
 <td>按 lane 检查偏置电流是否超出阈值范围</td>
 <td>lane1: 偏置电流78mA低于阈值90mA</td>
 </tr>
 <tr>
-<td>BMC光模块Lane级SNR检测</td>
+<td>BMC光模块lane级SNR检测</td>
 <td>按 lane 检查 Host SNR / Media SNR 是否低于阈值</td>
 <td>lane0: Host SNR值7.2dB低于阈值8.0dB</td>
 </tr>
 <tr>
-<td>BMC光模块Lane级Los状态检测</td>
-<td>按 lane 检查 Tx Los / Rx Los 状态值是否大于 0</td>
+<td>BMC光模块lane级Los状态检测</td>
+<td>按 lane 检查 Tx Los / Rx Los 状态值是否大于0</td>
 <td>Tx los值0x1大于0</td>
 </tr>
 <tr>
@@ -329,13 +329,13 @@
 
 ### 告警码详情
 
-下表列出工具识别的主要 BMC 告警码及其处置建议。同一错误码可能根据事件描述关键字（如电压链路标识）进一步细分为多种故障。
+下表列出工具识别的主要BMC告警码及其处置建议。同一告警码可能根据异常描述关键字（如电压链路标识）进一步细分为多种故障。
 
 <table>
 <thead>
 <tr>
-<th>事件类别</th>
-<th>事件码</th>
+<th>告警类别</th>
+<th>告警码</th>
 <th>异常描述</th>
 <th>处置建议</th>
 </tr>
@@ -498,7 +498,7 @@
 <td>端口10GE1/0/1 CRC快速增长告警统计次数1500，阈值1000，对端设备SWITCH-02，对端端口10GE1/0/2</td>
 </tr>
 <tr>
-<td>交换机端口降Lane检测</td>
+<td>交换机端口降lane检测</td>
 <td>解析错误码 <code>0xF10509</code> 的告警信息，识别发生降 lane 的端口及其对端端口信息</td>
 <td>端口10GE1/0/1发生降lane，对端端口信息：10GE1/0/2</td>
 </tr>
@@ -545,7 +545,7 @@
 <td>光模块SNR LANE间差值检测</td>
 <td><code>dis optical-module interface {interface}</code></td>
 <td><code>switch_cli_output.txt</code>、<code>diag_info.txt</code></td>
-<td>检查同端口不同 lane 间的 Host SNR / Media SNR 差值是否超过阈值，优先排查 SNR 异常的 lane</td>
+<td>检查同端口不同 LANE 间的 Host SNR / Media SNR 差值是否超过阈值，优先排查 SNR 异常的 lane</td>
 <td>光模块SNR LANE间差值异常：LANE0与LANE3差值为4.2dB</td>
 </tr>
 <tr>
@@ -596,7 +596,7 @@
 <td>交换芯片：0，端口：24，存在CDR失锁</td>
 </tr>
 <tr>
-<td>HCCS Serdes电源故障检测</td>
+<td>HCCS SerDes电源故障检测</td>
 <td>hilink_type 取值为 1，电源故障码 <code>csr119_data</code> 是否以 <code>0x380</code> 开头</td>
 <td>交换芯片：0，端口：24，存在电源故障，故障码：0x3802</td>
 </tr>
@@ -618,42 +618,42 @@
 <td>HCCS RP TX超时检测（超时统计）</td>
 <td rowspan="8"><code>display hccs proxy response statistics</code>、<code>display hccs proxy response detail interface {interface}</code></td>
 <td rowspan="8"><code>switch_cli_output.txt</code>、<code>diag_info.txt</code></td>
-<td>解析 RP TX 超时统计，输出超时次数</td>
+<td>解析 RP TX超时统计，输出超时次数</td>
 <td>HCCS RP TX超时，超时次数：3</td>
 </tr>
 <tr>
 <td>HCCS RP TX超时检测（本端端口长期down）</td>
-<td>发生 RP TX 超时且本端端口长期 down，判定本端端口故障</td>
+<td>发生 RP TX超时且本端端口长期 down，判定本端端口故障</td>
 <td>交换机端口长期down</td>
 </tr>
 <tr>
 <td>HCCS RP TX超时检测（本端端口闪断）</td>
-<td>发生 RP TX 超时且本端端口闪断，判定本端端口故障</td>
+<td>发生 RP TX超时且本端端口闪断，判定本端端口故障</td>
 <td>交换机端口闪断</td>
 </tr>
 <tr>
 <td>HCCS RP TX超时检测（本端RP窝包）</td>
-<td>发生 RP TX 超时且本端端口 RP 方向窝包，判定本端端口故障</td>
+<td>发生 RP TX超时且本端端口RP方向窝包，判定本端端口故障</td>
 <td>rp窝包</td>
 </tr>
 <tr>
-<td>HCCS RP TX超时检测（本端VOQ窝包）</td>
-<td>发生 RP TX 超时且本端端口 VOQ 窝包，判定本端端口故障</td>
+<td>HCCS RP TX超时检测（本端voq窝包）</td>
+<td>发生 RP TX超时且本端端口voq窝包，判定本端端口故障</td>
 <td>voq窝包</td>
 </tr>
 <tr>
 <td>HCCS RP TX超时检测（对端LP方向路由miss）</td>
-<td>发生 RP TX 超时且对端端口 LP 方向路由 miss，判定对端端口故障</td>
+<td>发生 RP TX超时且对端端口LP方向路由miss，判定对端端口故障</td>
 <td>lp方向路由miss</td>
 </tr>
 <tr>
 <td>HCCS RP TX超时检测（对端LP窝包）</td>
-<td>发生 RP TX 超时且对端端口 LP 窝包，判定对端端口故障</td>
+<td>发生 RP TX超时且对端端口LP窝包，判定对端端口故障</td>
 <td>lp窝包</td>
 </tr>
 <tr>
-<td>HCCS RP TX超时检测（对端VOQ窝包）</td>
-<td>发生 RP TX 超时且对端端口 VOQ 窝包，判定对端端口故障</td>
+<td>HCCS RP TX超时检测（对端voq窝包）</td>
+<td>发生 RP TX超时且对端端口voq窝包，判定对端端口故障</td>
 <td>voq窝包</td>
 </tr>
 <tr>
@@ -703,21 +703,21 @@
 <td>主机侧端口Lane间功率差检测</td>
 <td><code>hccn_tool -i {chip_phy_id} -optical -g</code></td>
 <td><code>hccn_log/optical.log</code></td>
-<td>计算同一端口不同 lane 间 TX/RX 功率的最大值与最小值差值，判断是否超过阈值（3dB），异常时建议排查光模块、检查端口</td>
+<td>计算同一端口不同 Lane 间 TX/RX 功率的最大值与最小值差值，判断是否超过阈值（3dB），异常时建议排查光模块、检查端口</td>
 <td>TX端口Lane最大值和最小值差值大于3dB，实际最大值lane0：-12.0dBm，最小值lane3：-16.0dBm</td>
 </tr>
 <tr>
 <td>交换机侧端口Lane间功率差检测</td>
 <td><code>dis optical-module interface {interface}</code></td>
 <td><code>switch_cli_output.txt</code>、<code>diag_info.txt</code></td>
-<td>计算同一端口不同 lane 间 TX/RX 功率的最大值与最小值差值，判断是否超过阈值（3dB）。交换机侧阈值按端口速率选取：800G 端口使用 800G 光模块阈值，其余端口使用默认阈值</td>
+<td>计算同一端口不同 Lane 间 TX/RX 功率的最大值与最小值差值，判断是否超过阈值（3dB）。交换机侧阈值按端口速率选取：800G 端口使用 800G 光模块阈值，其余端口使用默认阈值</td>
 <td>交换机端口10GE1/0/1 TX端口Lane最大值和最小值差值大于3dB，实际最大值lane0：-12.0dBm，最小值lane3：-16.0dBm</td>
 </tr>
 <tr>
 <td>BMC侧端口Lane间功率差检测</td>
 <td><code>ipmcget -t sensor -d list</code></td>
 <td><code>dump_info/AppDump/sensor/sensor_info.txt</code></td>
-<td>计算同一端口不同 lane 间 TX/RX 功率的最大值与最小值差值，判断是否超过阈值（3dB），异常时建议排查光模块、检查端口</td>
+<td>计算同一端口不同 Lane 间 TX/RX 功率的最大值与最小值差值，判断是否超过阈值（3dB），异常时建议排查光模块、检查端口</td>
 <td>BMC NPU0端口 TX端口Lane最大值和最小值差值大于3dB，实际最大值lane0：-12.0dBm，最小值lane3：-16.0dBm</td>
 </tr>
 </tbody>

@@ -1,4 +1,4 @@
-# parse 命令（日志清洗）
+# parse命令（日志清洗）
 
 ## 功能说明
 
@@ -94,5 +94,5 @@ ascend-fd parse --process_log /tmp/cann_log --train_log /tmp/train_log -o /tmp/p
 
 ## 注意事项
 
-- 清洗前，请确保输出目录有 5GB 以上的可用磁盘空间。
-- ascend-fd 运行错误码请查阅[组件错误码](../07_references/04_appendix.md#组件错误码)。
+- 清洗前，请确保输出目录有5GB以上的可用磁盘空间。
+- ascend-fd运行错误码请参见[组件错误码](../07_references/04_appendix.md#组件错误码)。

@@ -21,15 +21,15 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk clear
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> clear
+clear
 ```

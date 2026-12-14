@@ -5,7 +5,7 @@
 设置配置文件目录路径，工具会自动扫描该目录下的配置文件并加载。当前支持加载机房位置配置文件 `LLD.xlsx`（包含灵衢L1/L2网络对应关系），用于在诊断报告中关联机柜、机房等位置维度信息；同时支持加载阈值配置文件 `threshold_config.json` 覆盖默认诊断阈值。
 
 >[!NOTE]
->若未配置`set_config_dir`，工具仍可工作，但不会进行机房位置维度的关联分析、故障阈值按默认值配置。
+>若未配置`set_config_dir`，工具仍可工作，但不会进行机房位置维度的关联分析，故障阈值按默认值配置。
 
 ## 命令格式
 
@@ -68,8 +68,8 @@
 | `SNR_LANE_DIFF_DB` | 光模块各lane间SNR的最大差值            | dB |
 | `POWER_LANE_DIFF_DB` | 光模块各lane间光功率的最大差值              | dBm |
 | `HCCN_LINK_DOWN_CNT` | 24小时内HCCN链路down次数           | 次 |
-| `TX_POWER_MW` | host侧光模块发射光功率（mW 口径）             | mW |
-| `RX_POWER_MW` | host侧光模块接收光功率（mW 口径）             | mW |
+| `TX_POWER_MW` | 主机侧光模块发射光功率（mW 口径）             | mW |
+| `RX_POWER_MW` | 主机侧光模块接收光功率（mW 口径）             | mW |
 | `TX_POWER_DBM` | switch侧光模块发射光功率（dBm 口径）          | dBm |
 | `RX_POWER_DBM` | switch侧光模块接收光功率（dBm 口径）            | dBm |
 | `TX_BIAS_MA` | 光模块发射偏置电流                        | mA |
@@ -108,18 +108,21 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_config_dir /home/user/config set_conn_config /home/user/conn.ini auto_collect_diag
-设置成功，配置目录：/home/user/config
-# 其他日志输出...
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> set_config_dir /home/user/config
+set_config_dir /home/user/config
+```
+
+回显示例如下：
+
+```output
 设置成功，配置目录：/home/user/config
 ```

@@ -19,7 +19,7 @@
 
 ## 支持的日志类型
 
-日志详情请参考 [host 离线日志采集](../../05_usage/02_log_collection.md#host-offline-log)。
+日志详情请参见[Host离线日志采集](../../05_usage/02_log_collection.md#host-offline-log)。
 
 ## 输出说明
 
@@ -28,18 +28,21 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_host_dump_log /data/host_logs auto_collect_diag
-设置成功
-# 其他日志输出...
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> set_host_dump_log /data/host_logs
+set_host_dump_log /data/host_logs
+```
+
+回显示例如下：
+
+```output
 设置成功
 ```

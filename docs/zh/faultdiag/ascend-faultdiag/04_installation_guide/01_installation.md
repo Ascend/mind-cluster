@@ -31,7 +31,7 @@ ascend-fd支持通过Whl包安装和使用MindCluster Ascend Deployer安装，�
 >
 > - `{version}`为软件包版本号，请根据需要修改，如26.2.0。
 > - `{arch}`为软件包架构，分为x86_64和aarch64，请根据实际需要修改，可通过`arch`命令查看。
-> - 为防止软件包在传递过程中或存储期间被恶意篡改，建议校验软件包的SUM值。如需对软件包进行SUM值校验，请参考[软件包SUM值校验](#软件包sum值校验步骤)。
+> - 为防止软件包在传递过程中或存储期间被恶意篡改，建议校验软件包的SUM值。如需对软件包进行SUM值校验，请参见[软件包SUM值校验](#软件包sum值校验步骤)。
 
 **方式二：通过源码编译Whl包**
 
@@ -104,13 +104,13 @@ ascend-fd支持通过Whl包安装和使用MindCluster Ascend Deployer安装，�
 - 运行日志默认目录：`$HOME/.ascend_faultdiag/RUN_LOG/`。
 - 操作日志默认文件：`$HOME/.ascend_faultdiag/ascend_faultdiag_operation.log`。
 - 日志文件大小不超过10MB，超过后自动转储到另一个日志文件。
-- 如需修改日志存放路径，可设置环境变量`ASCEND_FD_HOME_PATH`，请参考[环境变量](../07_references/01_common_operations.md)。
+- 如需修改日志存放路径，可设置环境变量`ASCEND_FD_HOME_PATH`，详情请参见[环境变量](../07_references/01_common_operations.md)。
 
 ### 使用MindCluster Ascend Deployer安装
 
 MindCluster Ascend Deployer支持7.1.RC1及以上版本的ascend-fd组件安装。
 
-单台或多台设备批量安装MindCluster Ascend FaultDiag组件，请参见《MindCluster Ascend Deployer 用户指南》中的“[安装昇腾软件](https://gitcode.com/Ascend/ascend-deployer/blob/dev/docs/zh/05_installation_and_upgrade/02_install_softwares.md)”章节。
+单台或多台设备批量安装ascend-fd组件，请参见《MindCluster Ascend Deployer 用户指南》中的“[安装昇腾软件](https://gitcode.com/Ascend/ascend-deployer/blob/dev/docs/zh/05_installation_and_upgrade/02_install_softwares.md)”章节。
 
 ## 参考
 

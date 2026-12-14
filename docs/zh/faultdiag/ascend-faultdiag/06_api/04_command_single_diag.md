@@ -1,4 +1,4 @@
-# single-diag 命令（单机故障诊断）
+# single-diag命令（单机故障诊断）
 
 ## 功能说明
 
@@ -52,5 +52,5 @@ ascend-fd single-diag --process_log {采集目录}/process_log -o /tmp/diag_out
 - 单机诊断默认返回故障事件分析结果。
 - 如果诊断出故障，状态码为具体故障码；未诊断出故障时，状态码为 `NORMAL_OR_UNSUPPORTED`。
 - 单机诊断会扫描节点中所有有效日志的故障事件。
-- ascend-fd 运行错误码请查阅[组件错误码](../07_references/04_appendix.md#组件错误码)。
-- 单机诊断结果可参考 [基础诊断](03_command_diag.md#基础诊断)。
+- ascend-fd 运行错误码请参见[组件错误码](../07_references/04_appendix.md#组件错误码)。
+- 单机诊断结果请参见[基础诊断](03_command_diag.md#基础诊断)。

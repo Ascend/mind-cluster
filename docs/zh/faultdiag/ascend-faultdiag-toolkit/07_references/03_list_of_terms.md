@@ -1,5 +1,7 @@
 # 术语表
 
+本章节介绍ascend-fd-tk的术语定义。
+
 | 术语              | 说明 |
 |-----------------|------|
 | AIV             | NPU 算子执行 / 总线访问相关的故障类型，触发后可能导致 NPU 热复位 |
@@ -29,8 +31,8 @@
 | SPOD            | Single Port Of Death，NPU 故障端口定位信息 |
 | TX LoL / RX LoL | 发送 / 接收失锁（Loss of Lock） |
 | TX Los / RX Los | 发送 / 接收信号丢失（Loss of Signal） |
-| uncorr_cw_cnt   | uncorrectable codeword count，不可纠正码字数 |
+| uncorr_cw_cnt   | Uncorrectable Codeword Count，不可纠正码字数 |
 | VRP             | Versatile Routing Platform，华为通用路由平台操作系统，交换机需运行 VRP 以支持工具采集命令 |
 
 >[!NOTE]
-> 更多术语请参考[昇腾术语表](https://www.hiascend.com/document/detail/zh/Glossary/gls/gls_0001.html)。
+> 更多术语请参见[昇腾术语表](https://www.hiascend.com/document/detail/zh/Glossary/gls/gls_0001.html)。
