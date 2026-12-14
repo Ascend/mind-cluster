@@ -17,6 +17,8 @@
 #ifndef OCK_TTP_UTILS_H
 #define OCK_TTP_UTILS_H
 
+#include <cstdlib>
+#include <string_view>
 #include <map>
 #include <set>
 #include <vector>
@@ -135,6 +137,12 @@ inline uint32_t GetEnvValue2Uint32(const char* envName, uint32_t minVal, uint32_
     }
 
     return (envValue < minVal || envValue > maxVal) ? defaultVal : envValue;
+}
+
+inline bool IsStartupHeartbeatGuardEnabled()
+{
+    const char *value = std::getenv("TTP_ENABLE_STARTUP_HEARTBEAT_GUARD");
+    return value != nullptr && std::string_view(value) == "1";
 }
 
 inline bool GetMsEnv(const char *envName)

@@ -48,6 +48,82 @@ void ControllerBaseTest::TearDownTestCase()
     MindXEngine::GetInstance(true);
 }
 
+TEST_F(ControllerBaseTest, only_rank_zero_can_report_training_ready_when_enabled)
+{
+    constexpr auto env = "TTP_ENABLE_STARTUP_HEARTBEAT_GUARD";
+    const char *value = std::getenv(env);
+    const bool wasSet = value != nullptr;
+    const std::string previous = wasSet ? value : "";
+    Processor proc;
+    proc.processorStatus_.store(PS_NORMAL);
+    for (const char *disabled : {"0", "invalid", "01"}) {
+        EXPECT_EQ(setenv(env, disabled, 1), 0);
+        EXPECT_EQ(proc.ReportTrainReady(), TTP_OK);
+        EXPECT_FALSE(proc.trainReady_.load());
+    }
+    EXPECT_EQ(setenv(env, "1", 1), 0);
+    proc.rank_ = 1;
+    EXPECT_EQ(proc.ReportTrainReady(), TTP_OK);
+    EXPECT_FALSE(proc.trainReady_.load());
+    proc.rank_ = 0;
+    EXPECT_EQ(proc.ReportTrainReady(), TTP_OK);
+    EXPECT_TRUE(proc.trainReady_.load());
+    EXPECT_EQ(wasSet ? setenv(env, previous.c_str(), 1) : unsetenv(env), 0);
+}
+
+TEST_F(ControllerBaseTest, startup_guard_only_defers_silent_timeouts)
+{
+    Controller controller;
+    auto &status = controller.statusMap_[0];
+    controller.startupHeartbeatGuard_ = true;
+    EXPECT_EQ(controller.CheckTrainStatus(true), TTP_OK);
+    EXPECT_EQ(status.data_aval, TTP_STATUS_NORMAL);
+
+    status.run_status = TTP_STATUS_ABNORMAL;
+    EXPECT_EQ(controller.CheckTrainStatus(true), TTP_ERROR);
+    status.run_status = TTP_STATUS_NORMAL;
+    status.npu_status = TTP_STATUS_HCCL_FAILED;
+    EXPECT_EQ(controller.CheckTrainStatus(true), TTP_ERROR);
+    status.npu_status = TTP_STATUS_NORMAL;
+
+    EXPECT_EQ(controller.CheckTrainStatus(), TTP_ERROR); // recovery checks still detect stale ranks
+    status.data_aval = TTP_STATUS_NORMAL;
+    controller.startupHeartbeatGuard_ = false;
+    EXPECT_EQ(controller.CheckTrainStatus(true), TTP_ERROR);
+}
+
+TEST_F(ControllerBaseTest, ready_heartbeat_starts_timeout_window_once)
+{
+    Controller controller;
+    controller.startupHeartbeatGuard_ = true;
+    controller.statusMap_[0] = {};
+    controller.statusMap_[1] = {};
+    AccTcpLinkComplexPtr link = new AccTcpLinkDefault(-1, "127.0.0.1:8000", AccTcpLinkDefault::NewId());
+    controller.rankLinkMap_[0] = link;
+    AccMsgHeader header(TTP_MSG_OP_HEARTBEAT_READY, sizeof(HeartBeatMsg), 0);
+    HeartBeatMsg hb {};
+    auto buffer = AccDataBuffer::Create(&hb, sizeof(hb));
+    AccTcpRequestContext ctx(header, buffer, link);
+    EXPECT_EQ(controller.HandleHeartBeat(AccTcpRequestContext(header, buffer, nullptr)), TTP_ERROR);
+    static_cast<HeartBeatMsg *>(buffer->DataPtrVoid())->rank = 1;
+    EXPECT_EQ(controller.HandleHeartBeat(ctx), TTP_ERROR);
+    EXPECT_EQ(controller.steadyStartTimeMs_, 0);
+
+    static_cast<HeartBeatMsg *>(buffer->DataPtrVoid())->rank = 0;
+    ASSERT_EQ(controller.HandleHeartBeat(ctx), TTP_OK);
+    EXPECT_GT(controller.steadyStartTimeMs_, 0);
+    EXPECT_EQ(controller.statusMap_[1].lastUpdateTime, 0);
+    EXPECT_EQ(controller.CheckTrainStatus(true), TTP_OK);
+
+    controller.steadyStartTimeMs_ -= 4 * controller.heartbeatIntervalMs_;
+    const auto originalStart = controller.steadyStartTimeMs_;
+    ASSERT_EQ(controller.HandleHeartBeat(ctx), TTP_OK);
+    EXPECT_EQ(controller.steadyStartTimeMs_, originalStart);
+    EXPECT_EQ(controller.CheckTrainStatus(true), TTP_ERROR);
+    EXPECT_EQ(controller.statusMap_[0].data_aval, TTP_STATUS_NORMAL);
+    EXPECT_EQ(controller.statusMap_[1].data_aval, TTP_STATUS_ABNORMAL);
+}
+
 TEST_F(ControllerBaseTest, invalid_param)
 {
     ASSERT_EQ(setenv("TTP_NORMAL_ACTION_TIME_LIMIT", "\0", 1), 0);
@@ -639,7 +715,7 @@ TEST_F(ControllerBaseTest, controller_MindXConfirmStrategy)
     controller1->repairType_ = ControllerRepairType::CRT_RETRY;
     int32_t ret = controller1->MindXConfirmStrategy();
     ASSERT_EQ(ret, TTP_STOP_SERVICE);
-    
+
     controller1->repairType_ = ControllerRepairType::CRT_ARF;
     ret = controller1->MindXConfirmStrategy();
     ASSERT_EQ(ret, TTP_STOP_SERVICE);
