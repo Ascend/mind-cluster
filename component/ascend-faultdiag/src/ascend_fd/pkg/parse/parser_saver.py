@@ -24,6 +24,7 @@ import os
 import re
 import shutil
 import subprocess
+import zipfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Dict, List, Type
@@ -867,7 +868,9 @@ class LCNELogSaver(BaseLogSaver):
                         self.lcne_log_list.append(file_path)
                     continue
                 if file_name.endswith(self.LOG_LOG) or re.fullmatch(self.LOG_PATTERN, file_name):
-                    self.lcne_log_list.append(file_path)
+                    self._add_lcne_log(file_path)
+                elif file_name == self.LOG_ZIP:
+                    self.collect_log_zip_log(file_path)
                 if (
                     file_name == self.LOG_LOG
                     or file_name == self.LOG_ZIP
@@ -917,6 +920,28 @@ class LCNELogSaver(BaseLogSaver):
                 diag_log_path = os.path.join(root, name)
                 if diag_log_path not in self.lcne_log_list:
                     self.lcne_log_list.append(diag_log_path)
+
+    def collect_log_zip_log(self, zip_file_path: str):
+        """
+        Extract log.zip and collect its log.log into lcne_log_list.
+        :param zip_file_path: log.zip file path
+        """
+        if not zip_file_path:
+            return
+        target_log = os.path.join(os.path.dirname(zip_file_path), self.LOG_LOG)
+        try:
+            with zipfile.ZipFile(zip_file_path, "r") as zip_file:
+                for info in zip_file.infolist():
+                    if info.is_dir() or os.path.basename(info.filename) != self.LOG_LOG:
+                        continue
+                    with zip_file.open(info) as src, open(target_log, "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+                    self._add_lcne_log(target_log)
+                    return
+        except Exception as err:
+            fd_logger.error("Failed to extract %s from %s, reason: %s", self.LOG_LOG, zip_file_path, err)
+            return
+        fd_logger.warning("No %s found in %s", self.LOG_LOG, zip_file_path)
 
     def get_cpdt_checkcc_log(self) -> str:
         return self.cpdt_checkcc_log
