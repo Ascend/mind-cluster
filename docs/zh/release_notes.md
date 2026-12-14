@@ -4,19 +4,17 @@
 
 **MindCluster集群调度组件关键特性**
 
-- **断点续训与故障恢复能力增强**：支持DPU故障与DPU亚健康触发断点续训，支持RL场景实例级恢复。Atlas 950 SuperPoD液冷超节点支持UB网络故障进程级在线恢复。
-- **推理高可用增强**：支持弹性伸缩复合指标定义；支持弹性扩缩容时使能容器快照；支持推理任务缩卡、缩Pod恢复。
-- **调度与设备管理**：支持任务调度忽略RoCE网络健康状态；支持节点内的通用亲和性调度与跨迭代混合调度。支持Atlas 950 SuperPoD Flex液冷超节点亲和性调度。
-- **生态版本适配**：支持Kubernetes 1.36版本和Volcano 1.15版本。
-- **运行时能力扩展**：Ascend Docker Runtime新增支持CRI-O，支持挂载UMDK和UB驱动用户态文件。
-- **可观测性增强**：新增DPU Exporter组件，支持1825指标采集；NPU Exporter支持上报可用芯片数量；Ascend Device Plugin支持上报设备NUMA信息。
-- **机型适配**：适配Atlas 950 SuperPoD Flex液冷超节点。
+- **训练高可用增强**：Atlas 950 SuperPoD液冷超节点支持进程级重调度；Atlas 950 SuperPoD Flex液冷超节点支持进程级重调度和进程级在线恢复。
+- **推理高可用增强**：支持基于DPU故障的重调度；业务故障场景下，支持基于容器快照恢复业务；通过外部回收的pod，支持不优先调度。
+- **调度**：支持退避调度，允许任务在资源不足的场景下使用网络带宽稍差的资源。
+- **设备管理**：DRA方式管理NPU资源，兼容DRA Extended Resource特性；支持非主机网络下的DPU设备挂载。
+- **容器化**：支持CDI的方式挂载NPU的驱动文件。
+- **指标监控**：基于vCANN-RT的虚拟化实例后，支持上报各实例的利用率信息
 
 **MindCluster Ascend FaultDiag关键特性**
 
-- **新增K8s集群运维Agent组件**：支持根据用户指令收集K8s集群中失败的昇腾训练/推理任务日志并执行故障诊断；支持接入模型API，优化诊断报告。
-- **集群运维Agent新增四类只读查询**：提供故障设备、隔离卡、集群资源和任务状态查询，统一经`kubectl clusterops tool <name>`调用，返回`status/data/errors`统一信封与固定退出码，便于脚本化取数与核对。
-- **链路诊断工具增强**：新增支持<term>Ascend 950PR&950DT系列产品</term>光链路故障诊断；故障阈值支持通过配置文件修改，并可按光模块类型、指标设置不同阈值。
+- **K8s集群运维Agent组件增强**：新增Web UI交互界面；新增支持查询集群故障设备、隔离卡、集群资源信息、任务状态。
+- **日志诊断工具能力增强**：新增支持Ascend 950PR&950DT系列产品掉卡故障模式库、首节点定界逻辑；增量更新推理场景故障模式库；适配新UB维测日志，兼容事前/事后采集，部分维测信息可仅事后采集一次
 
 ## 版本配套说明
 
@@ -29,7 +27,7 @@
 </tr>
 <tr><th class="firstcol" valign="top" width="25%" id="mcps1.1.3.2.1"><p>产品版本</p>
 </th>
-<td class="cellrowborder" valign="top" width="75%" headers="mcps1.1.3.2.1 "><p>26.2.0</p>
+<td class="cellrowborder" valign="top" width="75%" headers="mcps1.1.3.2.1 "><p>26.3.0</p>
 </td>
 </tr>
 <tr><th class="firstcol" valign="top" width="25%" id="mcps1.1.3.3.1"><p>版本类型</p>
@@ -48,9 +46,9 @@
 
 **表 1** MindCluster软件版本配套表
 
-|MindCluster|CANN| HDK    |MindSpeed-LLM|TorchNPU|
-|--|--|--------|--|--|
-|26.2.0|9.2.0| 26.2.0 |26.2.0|26.2.0|
+| MindCluster | CANN  | HDK    | MindSpeed-LLM | TorchNPU |
+|-------------|-------|--------|---------------|----------|
+| 26.3.0      | 9.3.0 | 26.3.0 | 26.3.0        | 26.3.0   |
 
 ## 版本兼容性说明
 
@@ -70,18 +68,20 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 <thead>
   <tr>
     <th rowspan="2">MindCluster</th>
-    <th colspan="4">CANN版本</th>
+    <th colspan="5">CANN版本</th>
   </tr>
   <tr>
     <th>8.5.X</th>
     <th>9.0.X</th>
     <th>9.1.X</th>
     <th>9.2.X</th>
+    <th>9.3.X</th>
   </tr></thead>
 <tbody>
   <tr>
     <td>7.3.0</td>
     <td>Y</td>
+    <td> </td>
     <td> </td>
     <td> </td>
     <td> </td>
@@ -92,6 +92,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td> </td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.1.0</td>
@@ -99,9 +100,19 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td>Y</td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.2.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td> </td>
+  </tr>
+  <tr>
+    <td>26.3.0</td>
+    <td>Y</td>
     <td>Y</td>
     <td>Y</td>
     <td>Y</td>
@@ -138,6 +149,10 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>26.2.0</td>
     <td>Y</td>
   </tr>
+ <tr>
+    <td>26.3.0</td>
+    <td>Y</td>
+  </tr>
 </tbody>
 </table>
 
@@ -151,18 +166,20 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 <thead>
   <tr>
     <th rowspan="2">MindCluster</th>
-    <th colspan="4">HDK版本</th>
+    <th colspan="5">HDK版本</th>
   </tr>
   <tr>
     <th>25.5.X</th>
     <th>26.0.X</th>
     <th>26.1.X</th>
     <th>26.2.X</th>
+    <th>26.3.X</th>
   </tr></thead>
 <tbody>
   <tr>
     <td>7.3.0</td>
     <td>Y</td>
+    <td> </td>
     <td> </td>
     <td> </td>
     <td> </td>
@@ -173,6 +190,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td> </td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.1.0</td>
@@ -180,9 +198,19 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td>Y</td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.2.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td> </td>
+  </tr>
+  <tr>
+    <td>26.3.0</td>
+    <td>Y</td>
     <td>Y</td>
     <td>Y</td>
     <td>Y</td>
@@ -203,18 +231,20 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 <thead>
   <tr>
     <th rowspan="2">MindCluster</th>
-    <th colspan="4">MindSpeed-LLM版本</th>
+    <th colspan="5">MindSpeed-LLM版本</th>
   </tr>
   <tr>
     <th>2.3.X</th>
     <th>26.0.X</th>
     <th>26.1.X</th>
     <th>26.2.X</th>
+    <th>26.3.X</th>
   </tr></thead>
 <tbody>
   <tr>
     <td>7.3.0</td>
     <td>Y</td>
+    <td> </td>
     <td> </td>
     <td> </td>
     <td> </td>
@@ -225,6 +255,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td> </td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.1.0</td>
@@ -232,9 +263,19 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td>Y</td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.2.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td> </td>
+  </tr>
+  <tr>
+    <td>26.3.0</td>
+    <td>Y</td>
     <td>Y</td>
     <td>Y</td>
     <td>Y</td>
@@ -255,18 +296,20 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 <thead>
   <tr>
     <th rowspan="2">MindCluster</th>
-    <th colspan="4">TorchNPU版本</th>
+    <th colspan="5">TorchNPU版本</th>
   </tr>
   <tr>
     <th>7.3.X</th>
     <th>26.0.X</th>
     <th>26.1.X</th>
     <th>26.2.X</th>
+    <th>26.3.X</th>
   </tr></thead>
 <tbody>
   <tr>
     <td>7.3.0</td>
     <td>Y</td>
+    <td> </td>
     <td> </td>
     <td> </td>
     <td> </td>
@@ -277,6 +320,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td> </td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.1.0</td>
@@ -284,9 +328,19 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
     <td>Y</td>
     <td>Y</td>
     <td> </td>
+    <td> </td>
   </tr>
   <tr>
     <td>26.2.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td> </td>
+  </tr>
+  <tr>
+    <td>26.3.0</td>
+    <td>Y</td>
     <td>Y</td>
     <td>Y</td>
     <td>Y</td>
@@ -375,18 +429,18 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **1、训练高可用**
 
-- Atlas 950 SuperPoD液冷超节点，参数面使用 DPU 网卡设备时，支持进程级重调度。
-- Atlas 950 SuperPoD Flex液冷超节点， 参数面使用 UBG 网络通信时，支持进程级重调度和进程级在线恢复。
-- Atlas 950 SuperPoD液冷超节点 和 Atlas 950 SuperPoD Flex液冷超节点，支持 RL 实例级恢复。
+- Atlas 950 SuperPoD液冷超节点，参数面使用DPU网卡设备时，支持进程级重调度。
+- Atlas 950 SuperPoD Flex液冷超节点， 参数面使用UBG网络通信时，支持进程级重调度和进程级在线恢复。
+- Atlas 950 SuperPoD液冷超节点 和Atlas 950 SuperPoD Flex液冷超节点，支持RL实例级恢复。
 
 **2、推理高可用**
 
-- 支持感知 DPU 故障，并基于 DPU 故障做推理任务的恢复。
-- 推理 EP 分离部署场景下支持 Pod 级重调度。
-- 推理 EP 分离部署场景下支持 DP 级扩容恢复。
-- 推理 EP 分离部署场景下，针对 HBM 多 bit UCE 故障，支持原地快速恢复。
+- 支持感知DPU故障，并基于DPU故障做推理任务的恢复。
+- 推理EP分离部署场景下支持Pod级重调度。
+- 推理EP分离部署场景下支持DP级扩容恢复。
+- 推理EP分离部署场景下，针对HBM多bit UCE故障，支持原地快速恢复。
 - 业务故障场景下，支持通过容器快照恢复推理业务。
-- Infer Operator 实例回收能力优化，支持优先回收故障实例。
+- Infer Operator实例回收能力优化，支持优先回收故障实例。
 
 **3、故障发现**
 
@@ -394,83 +448,88 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **4、调度**
 
-- 重调度策略为 external-force、external-grace、external-force-pod-failed 时，支持故障 Pod 优先不调度回原节点。
+- 重调度策略为`external-force、external-grace、external-force-pod-failed`时，支持故障Pod优先不调度回原节点。
 - 支持退避调度。若资源长时间未调度成功，自动降低网络带宽要求。
 - 针对有亚健康故障的设备，不优先调度。
 
 **5、设备管理**
 
-- 支持 DRA 方式管理 NPU 资源，兼容 DRA Extended Resource 特性。
-- 支持从驱动获取 NPU 与 DPU 网卡设备的亲和关系。
+- 支持DRA方式管理NPU资源，兼容DRA Extended Resource特性。
+- 支持从驱动获取NPU与DPU网卡设备的亲和关系。
 - 故障升级策略，支持时长升级策略、频率升级策略分开配置
-- 使用非主机网络的容器，支持挂载 DPU 网卡及其 eth 设备
+- 使用非主机网络的容器，支持挂载DPU网卡及其eth设备
 
 **6、容器化**
 
-- 支持 CDI 方式挂载 NPU 的字符设备及驱动文件。
-- Ascend Docker Runtime 支持挂载 DPU 的字符设备及驱动文件。
-- Ascend Docker Runtime 新增 `driver/version.info`、`/etc/ascend_install.info` 默认挂载路径
-- Ascend Docker Runtime 支持自定义容器内映射路径
+- 支持CDI方式挂载NPU的字符设备及驱动文件。
+- Ascend Docker Runtime支持挂载DPU的字符设备及驱动文件。
+- Ascend Docker Runtime新增`driver/version.info`、`/etc/ascend_install.info`默认挂载路径
+- Ascend Docker Runtime支持自定义容器内映射路径
 
 **7、指标监控**
 
-- DPU-Exporter 新增部分 DPU 相关指标。
-- 基于 vCANN-RT 的虚拟化实例后，支持查询各实例的利用率信息。
+- DPU-Exporter新增部分DPU相关指标。
+- 基于vCANN-RT的虚拟化实例后，支持查询各实例的利用率信息。
 
 **8、新机型适配**
 
-- Container Manager 适配 Atlas 650E 服务器（4 模组）。
+- Container Manager适配Atlas 650E服务器（4模组）。
 
 **9、易用性**
 
-- 构建 OS 切换为 OpenEuler。
+- 构建OS切换为OpenEuler。
 
 **10、资料**
 
-- 950 代际资料的名称规范统一为风冷超节点 / 液冷超节点。
+- 950 代际资料的名称规范统一为风冷超节点/液冷超节点。
 
 **MindCluster Ascend FaultDiag故障诊断**
 
 **1、日志诊断工具**
 
-- 新增支持 Ascend 950PR & 950DT 系列产品掉卡故障模式库、首节点定界逻辑。
-- 增量更新推理场景故障模式库。
-- 适配新 UB 维测日志，兼容事前 / 事后采集，部分维测信息可仅事后采集一次。
+- 新增支持Ascend 950PR&950DT系列产品掉卡故障识别，涵盖硬件、软件、过温、电源类型的场景。
+- 新增支持Ascend 950PR&950DT系列产品通过Plog实现首节点定界逻辑。
+- UB链路故障部分维测指标支持仅在事后采集，过去事前、事后采集的场景不受影响依然可以使用。
 
 **2、K8s集群运维Agent组件**
 
-- 新增 Web UI 交互界面。
-- 新增支持查询集群故障设备、隔离卡、集群资源信息、任务状态。
+- 新增Web UI交互界面，可通过web网页查询集群信息。
+- 新增支持查询集群故障设备、隔离卡、集群资源信息、任务状态，均可被网页端使用，同时也提供了后台kubectl插件能力。
 
 ### 关键特性变更
 
 本版本继承MindCluster 26.2.0及其之前发布版本的部分特性。主要变更如下：
 
-1. 26.3.0 版本正式发布昇腾 DRA 特性，DRA 相关组件命名与 26.2.0 版本存在差异，请使用正式发布版本。
-2. 26.3.0 版本 Ascend Docker Runtime 将会自动挂载 `/usr/local/Ascend/driver/version.info` 和 `/etc/ascend_install.info` 文件，文件不存在时自动跳过挂载。
-3. 26.3.0 版本 Infer Operator 在触发实例缩容时，不再按实例编号进行缩容，优先缩容故障的、未调度成功的实例。
-4. 26.3.0 版本 Ascend for Volcano 自动开启了退避调度，资源不足场景下，将会使用网络带宽较低资源拉起任务。若不想降低任务的网络带宽要求，请在任务上配置不允许退避调度。
+1. 26.3.0版本正式发布昇腾DRA特性，DRA相关组件命名与26.2.0版本存在差异，请使用正式发布版本。
+2. 26.3.0版本Ascend Docker Runtime将会自动挂载`/usr/local/Ascend/driver/version.info` 和 `/etc/ascend_install.info`文件，文件不存在时自动跳过挂载。
+3. 26.3.0版本Infer Operator在触发实例缩容时，不再按实例编号进行缩容，优先缩容故障的、未调度成功的实例。
+4. 26.3.0版本Ascend for Volcano自动开启了退避调度，资源不足场景下，将会使用网络带宽较低资源拉起任务。若不想降低任务的网络带宽要求，请在任务上配置不允许退避调度。
+5. Ascend DRA上报的ResourceSlice内容变更。
+6. Elastic Agent、优雅容错功能正式日落。
 
 ### 业务接口变更
 
-- ClusterD 新增静默故障配置接口，默认开启，基于业务故障首报错节点，识别并上报静默故障
-- Ascend for Volcano支持网络亲和的退避调度，在 Ascend for Volcano的启动参数上，新增全局的退避调度开启按钮，退避周期配置。
+- ClusterD新增静默故障配置接口，默认开启，基于业务故障首报错节点，识别并上报静默故障
+- Ascend for Volcano支持网络亲和的退避调度，在Ascend for Volcano的启动参数上，新增全局的退避调度开启按钮，退避周期配置。
 - Ascend for Volcano支持网络亲和的退避调度，在任务的配置上，新增任务级别的退避调度开启按钮，退避周期配置。
 - Ascend for Volcano支持亚健康故障的退避调度，在任务的配置上，新增任务级别的亚健康故障退避周期配置。
-- Ascend Docker Runtime 默认挂载配置文件，新增 `/usr/local/Ascend/driver/version.info` 和 `/etc/ascend_install.info` 两个默认挂载文件。
-- Ascend Docker Runtime 默认挂载配置文件，支持配置默认挂载文件，映射到容器中的路径，不再强制要求默认挂载文件在宿主机和容器内的路径一致。
-- NPU-Exporter 新增 vCANN-RT 的虚拟化后的实例利用率指标。
-- Ascend DRA 端侧二进制由 `ascend-dra` 更名为 `npu-kubelet-plugin`，容器名同步调整为 `npu-kubelet-plugin`，默认日志文件改为 `/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log`。
+- Ascend Docker Runtime默认挂载配置文件，新增`/usr/local/Ascend/driver/version.info`和`/etc/ascend_install.info`两个默认挂载文件。
+- Ascend Docker Runtime默认挂载配置文件，支持配置默认挂载文件，映射到容器中的路径，不再强制要求默认挂载文件在宿主机和容器内的路径一致。
+- NPU-Exporter新增vCANN-RT的虚拟化后的实例利用率指标。
+- Ascend DRA端侧二进制由`ascend-dra`更名为`npu-kubelet-plugin`，容器名同步调整为`npu-kubelet-plugin`，默认日志文件改为`/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log`。
+- Ascend DRA上报的ResourceSlice信息，`spec.slices[].devices[]`改为`spec.devices[]`，新增`resourceSliceCount、deviceKind、chipHealth、networkHealth`字段。
+- Pod上的`k8s.v1.cni.cncf.io/device-status`字段删除。
+- NPU-Exporter的指标项，新增标签`uuid`。
+- MindIO的`tft_destroy_controller`方法，从无返回值变为返回`0`成功/`1`失败。
+- Ascend Docker Runtime新增支持DPU设备的挂载，以环境变量`ASCEND_RDMA_DEVICES`为识别条件。
+- external-force-pod-failed重调度策略模式，不再记录首报错节点到`job-reschedule-reason`。
 - 其他兼容性问题请参见[MindCluster组件兼容性问题公告](https://gitcode.com/Ascend/mind-cluster/issues/588)。
 
 ### 已解决的问题
 
-- 旧版本中针对81078603故障码的恢复检测周期为5分钟，本版本优化为带有退避机制的短周期快速检测机制，能够更快速检测恢复事件并消除故障。
-- MindCluster 26.1.0版本以及之前的版本中，Atlas A3系列产品开启算子重执行，在linkdown故障场景下，进程级重调度有概率失败。本版本中已修复，详细请参见[PR 4253](https://gitcode.com/Ascend/mind-cluster/pull/4253)。
-
 ### 遗留问题
 
-进程级重调度特性在多次重调度恢复后，存在PyTorch原生组件gloo的段错误问题，概率约0.00125，详细请参见[issue 188266](https://github.com/pytorch/pytorch/issues/188266)。可以通过配置Job/Pod重调度作为兜底措施。
+无。
 
 ## 升级影响
 
@@ -483,7 +542,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 - Infer Operator组件从26.1.0之前版本升级到26.1.0及之后版本时，需删除日志目录重新创建为root权限或修改日志目录及日志文件的权限为root。
 - Ascend Device Plugin组件从26.1.1之前版本升级到26.2.0及之后版本时，需删除linkdownTimeout启动参数。
 - ascend-for-volcano组件从26.3.0之前版本升级到26.3.0及之后版本后，默认在10s内不允许调度亚健康资源，在无冗余场景下，可能会导致任务调度延迟10s；在Pod级重调度场景，可能会降级为Job级重调度。
-- Ascend DRA 从 26.3.0 之前版本升级到 26.3.0 及之后版本时，端侧二进制名、容器名和默认日志文件发生变化；依赖旧二进制名、`kubectl logs -c plugin` 或旧日志路径的脚本需同步调整。
+- Ascend DRA从26.3.0之前版本升级到26.3.0及之后版本时，端侧二进制名、容器名和默认日志文件发生变化；依赖旧二进制名、`kubectl logs -c plugin`或旧日志路径的脚本需同步调整。
 
 ## 版本配套文档
 
@@ -504,4 +563,4 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 | 文档版本 | 发布日期       | 修改说明 |
 | --- |------------| --- |
-| 01 | 2026-10-15 | 第一次正式发布。 |
+| 01 | 2026-12-14 | 第一次正式发布。 |
