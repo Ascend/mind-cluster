@@ -27,12 +27,15 @@ nothing is written to disk.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import os
+import re
 import shutil
 import tarfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import grpc
 
@@ -90,6 +93,43 @@ def _extractall_safe(tf: tarfile.TarFile, dest) -> None:
     tf.extractall(dest)
 
 
+# Namespace/job/node come from the (unauthenticated) upload stream and are used as path components,
+# so they are validated against an allowlist instead of being trusted.
+_NAME_RE = re.compile(r"^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$")
+
+
+def _reject_upload(context, field: str, value) -> None:
+    logger.warning("reject upload: invalid %s=%r", field, value)
+    context.abort(grpc.StatusCode.INVALID_ARGUMENT, f"invalid {field}")
+
+
+def _checked_name(value: str, field: str, context) -> str:
+    """Validate a k8s-style name (namespace/job/node) before it becomes a path component."""
+    if not _NAME_RE.fullmatch(value or ""):
+        _reject_upload(context, field, value)
+    return value
+
+
+def _checked_host_ip(value: str, context) -> str:
+    """Validate host_ip; empty is allowed because callers fall back to the node name."""
+    if not value:
+        return ""
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        _reject_upload(context, "host_ip", value)
+    return value
+
+
+def _path_under(base, *parts: str, context) -> Path:
+    """Join parts under base and reject anything resolving outside it (defense in depth)."""
+    base_real = os.path.realpath(os.fspath(base))
+    target = os.path.realpath(os.path.join(base_real, *parts))
+    if target != base_real and not target.startswith(base_real + os.sep):
+        _reject_upload(context, "path", "/".join(parts))
+    return Path(target)
+
+
 class UploaderServicer(diag_pb2_grpc.UploaderServicer):
     """Accept collector client-streaming uploads and update the JobTracker in real time."""
 
@@ -100,11 +140,19 @@ class UploaderServicer(diag_pb2_grpc.UploaderServicer):
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "empty upload stream")
             return diag_pb2.UploadAck(received=False)
 
-        ns = first.namespace or "default"
-        if not is_diag_active(first.job, ns):
+        ns = _checked_name(first.namespace or "default", "namespace", context)
+        job = _checked_name(first.job, "job", context)
+        node = _checked_name(first.node, "node", context)
+        host_ip = _checked_host_ip(first.host_ip, context)
+        if not is_diag_active(job, ns):
             logger.warning("reject upload: job=%s ns=%s node=%s not being diagnosed", first.job, ns, first.node)
             context.abort(grpc.StatusCode.PERMISSION_DENIED, f"job={first.job} is not being diagnosed")
             return diag_pb2.UploadAck(received=False)
+        # Only a node this diagnosis dispatched may report; a missing tracker entry is rejected too,
+        # since an upload can only follow TriggerCollect, which is sent after the job is registered.
+        if node not in (tracker.get(ns, job) or {}).get("expected", ()):
+            logger.warning("reject upload: node=%s not expected for job=%s ns=%s", node, job, ns)
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "node not expected for this diagnosis")
 
         if not first.ok:
             logger.warning("upload failed: job=%s ns=%s node=%s error=%s", first.job, ns, first.node, first.error)
@@ -118,13 +166,13 @@ class UploaderServicer(diag_pb2_grpc.UploaderServicer):
 
         day_dir = WORK_ROOT / time.strftime("%Y%m%d")
         day_dir.mkdir(parents=True, exist_ok=True)
-        job_dir = day_dir / f"{ns}_{first.job}"
+        job_dir = day_dir / f"{ns}_{job}"
         job_dir.mkdir(parents=True, exist_ok=True)
-        tar_path = (
-            job_dir / f"parse-result-{ns}-{first.job}-{first.host_ip or first.node}.tar.gz"
+        tar_path = _path_under(
+            job_dir, f"parse-result-{ns}-{job}-{host_ip or node}.tar.gz", context=context
         )  # archive: per uploader host, no collision (node name fallback for empty host_ip)
-        worker_dir = (
-            job_dir / "diag-input" / f"worker-{first.node}"
+        worker_dir = _path_under(
+            job_dir, "diag-input", f"worker-{node}", context=context
         )  # extract straight into diag-input; assemble renames to the host_ip
         try:
             with tar_path.open("wb") as f:
