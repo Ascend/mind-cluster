@@ -1,13 +1,13 @@
 # 快速入门
 
-本章节将指导用户完成 ascend-fd-tk 首次诊断操作，基于离线交换机日志演示链路故障诊断功能。
+本章节将指导用户完成ascend-fd-tk首次诊断操作，基于离线交换机日志演示链路故障诊断功能。
 
 ## 前置条件
 
-- 确保在Linux操作系统上已安装 Python 3.8 及以上版本、对应的 pip3 版本和 unzip 解压工具。
+- 确保在Linux操作系统上已安装Python 3.8及以上版本、对应的pip3版本和unzip解压工具。
 - 确保网络连接正常，安装过程需联网下载三方依赖库。
 
-## 步骤 1：安装工具
+## 步骤1：安装工具
 
 1. 下载ascend-fd-tk软件包：
 
@@ -41,7 +41,7 @@
     MindCluster ascend-faultdiag-toolkit诊断工具版本：26.2.0
     ```
 
-## 步骤 2：清理缓存
+## 步骤2：清理缓存
 
 首次使用或重新诊断前，建议清理缓存以避免上次诊断结果影响本次诊断：
 
@@ -55,9 +55,9 @@ ascend-fd-tk clear_cache
 清理完成
 ```
 
-## 步骤 3：配置数据源（离线模式）并一键诊断
+## 步骤3：配置数据源（离线模式）并一键诊断
 
-以交换机离线日志为例，将[示例日志](../../../resource/switch_logs)放到服务器目录（如 temp 目录）。工具支持自动解压压缩包，无需提前解压。
+以交换机离线日志为例，将[示例日志](../../../resource/switch_logs)放到服务器目录（如temp目录）。工具支持自动解压压缩包，无需提前解压。
 
 1. 获取交换机示例离线日志：
 
@@ -83,17 +83,17 @@ ascend-fd-tk clear_cache
     诊断完成
     ```
 
-## 步骤 4：查看报告
+## 步骤4：查看报告
 
-诊断完成后，报告自动生成至目录：`~/.ascend-faultdiag-toolkit/report/diag_report_{YYYYMMDD_HHMMSS}.xlsx`。报告字段含义与解读方法详见[诊断 / 巡检报告说明](../05_usage/06_fault_analysis_report.md)。
+诊断完成后，报告自动生成至目录：`~/.ascend-faultdiag-toolkit/report/diag_report_{YYYYMMDD_HHMMSS}.xlsx`。报告字段含义与解读方法详见[诊断/巡检报告说明](../05_usage/06_fault_analysis_report.md)。
 
 诊断报告示例展示：
 
-图1 交换机故障分析报告示例
+**图1** 交换机故障分析报告示例
 
 ![交换机故障分析](../../figures/ascend-faultdiag-toolkit/交换机故障分析-case.png)
 
-图2 交换机间端口连接光模块信息报告示例
+**图2** 交换机间端口连接光模块信息报告示例
 
 ![交换机间端口连接光模块信息](../../figures/ascend-faultdiag-toolkit/交换机间端口连接光模块信息-case.png)
 

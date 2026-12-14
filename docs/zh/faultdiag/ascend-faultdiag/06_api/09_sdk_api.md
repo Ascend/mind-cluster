@@ -203,7 +203,7 @@ parse_root_cluster(input_log_list: list) -> Tuple[List, List]
 
 **results示例**
 
-列表每个元素对应一个server的解析结果，key为pid字符串；若输入包含MindIE日志，列表末尾会追加一个MindIE解析结果对象。
+列表每个元素对应一个服务器的解析结果，key为PID字符串；若输入包含MindIE日志，列表末尾会追加一个MindIE解析结果对象。
 
 ```json
 [
@@ -269,7 +269,7 @@ parse_root_cluster(input_log_list: list) -> Tuple[List, List]
 
 | 字段                                               | 类型         | 必返回 | 说明                                                 |
 |----------------------------------------------------|--------------|--------|------------------------------------------------------|
-| `<pid>`                                            | Object       | 是     | 以pid为key的解析结果对象                         |
+| `<pid>`                                            | Object       | 是     | 以PID为key的解析结果对象                         |
 | `<pid>.pid`                                        | String       | 是     | 进程ID                                              |
 | `<pid>.base`                                       | Object       | 是     | plog解析出的设备基本信息                            |
 | `<pid>.base.device_ip`                             | String       | 是     | 设备IP                                              |
@@ -279,7 +279,7 @@ parse_root_cluster(input_log_list: list) -> Tuple[List, List]
 | `<pid>.base.server_id`                             | String       | 是     | 服务器IP                                            |
 | `<pid>.base.root_list`                             | List[String] | 是     | root节点identifier列表                            |
 | `<pid>.base.timeout_param`                         | Object       | 是     | 超时参数                                             |
-| `<pid>.base.rank_info_list`                         | Object      | 是     | rank信息                                           |
+| `<pid>.base.rank_info_list`                         | List      | 是     | rank信息                                           |
 | `<pid>.base.rank_map`                              | Object       | 是     | 通信域信息，key为instance_id                       |
 | `<pid>.base.rank_map.<instance_id>.rank_id`        | String       | 是     | 通信域内的rank ID                                   |
 | `<pid>.base.rank_map.<instance_id>.rank_num`       | Integer      | 是     | 通信域内的rank总数                                 |
@@ -400,7 +400,7 @@ parse_knowledge_graph(input_log_list: list, custom_entity: dict = None) -> Tuple
 
 ##### 请求参数表
 
-| 参数           | 类型 | 是否必选 | 说明                                     |
+| 参数           | 类型 | 必填 | 说明                                     |
 |----------------|------|----------|------------------------------------------|
 | input_log_list | List | 是       | 用户输入的故障日志列表                   |
 | custom_entity  | Dict | 否       | 自定义故障实体，仅本次调用有效，不会落盘 |
@@ -501,7 +501,7 @@ parse_knowledge_graph(input_log_list: list, custom_entity: dict = None) -> Tuple
 > [!NOTE]
 >
 > - 故障码（顶层key）为用户自定义的故障码，不能与当前已支持的故障码相同，已支持故障码可参考[已支持故障](../07_references/04_appendix.md#已支持故障)。
-> - 详细字段定义请参考[自定义故障实体](../06_api/05_command_entity.md#json参数说明)。
+> - 详细字段定义请参见[自定义故障实体](../06_api/05_command_entity.md#json参数说明)。
 
 ##### 返回值表
 
@@ -514,7 +514,7 @@ parse_knowledge_graph(input_log_list: list, custom_entity: dict = None) -> Tuple
 
 > [!NOTE]
 >
-> 列表每个元素对应一个server的清洗结果，包含该server各设备的故障事件分析（root_causes）。
+> 列表每个元素对应一个服务器的清洗结果，包含该服务器各设备的故障事件分析（root_causes）。
 
 ```json
 [

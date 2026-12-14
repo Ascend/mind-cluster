@@ -32,7 +32,7 @@ Host日志即为[采集日志归档目录结构](02_log_collection.md#采集日�
 
     >[!NOTE]
     >
-    > - Host侧日志必须包含dmidecode.txt信息。
+    > - 主机侧日志必须包含dmidecode.txt信息。
     > - 如有多个设备，相应清洗到worker-1、worker-2等目录，也可使用设备IP命名。
 
 2. 清洗完成后的目录结构
@@ -40,16 +40,16 @@ Host日志即为[采集日志归档目录结构](02_log_collection.md#采集日�
     ```text
     超节点清洗结果输出目录/
         ├── bmc
-        |   └── worker-0
-        |       ├── ascend-kg-analyzer.json
-        |       ├── ascend-kg-parser.json
-        |       └── server-info.json
+        │   └── worker-0
+        │       ├── ascend-kg-analyzer.json
+        │       ├── ascend-kg-parser.json
+        │       └── server-info.json
         ├── host
-        |   └── worker-0
-        |       ├── ascend-kg-analyzer.json
-        |       ├── ascend-kg-parser.json
-        |       ├── ascend-rc-parser.json
-        |       └── server-info.json
+        │   └── worker-0
+        │       ├── ascend-kg-analyzer.json
+        │       ├── ascend-kg-parser.json
+        │       ├── ascend-rc-parser.json
+        │       └── server-info.json
         └── lcne
             └── worker-0
                 ├── ascend-kg-analyzer.json
@@ -129,7 +129,7 @@ Host日志即为[采集日志归档目录结构](02_log_collection.md#采集日�
     >[!NOTE]
     >
     > - 示例为假设缺少LCNE日志。
-    > - Host侧日志以--process_log为例，可以直接使用-i把其他收集的日志包括进来（如 device_log、dl_log 等）。
+    > - 主机侧日志以--process_log为例，可以直接使用-i把其他收集的日志包括进来（如device_log、dl_log等）。
     > - 不同设备的清洗结果，应归属于不同的worker下。
     > - 不同的设备，应该对应不同的worker目录（如五台设备，分别对应worker-0至worker-4）。
     > - 示例仅展示三台设备的清洗结果，实际场景中，需要根据设备数量，对应不同的worker目录。

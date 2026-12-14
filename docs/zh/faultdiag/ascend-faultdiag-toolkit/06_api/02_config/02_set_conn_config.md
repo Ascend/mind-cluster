@@ -8,14 +8,14 @@
 
 | 命令格式 | 描述        |
 |---------|-----------|
-| `set_conn_config <文件地址>` | 设置连接文件地址  |
+| `set_conn_config <文件地址>` | 设置设备连接配置文件地址  |
 | `set_conn_config ?` | 查看详情      |
 
 ## 参数说明
 
 | 参数 | 类型 | 是否必填 | 说明 |
 |------|-----|------|------|
-| `<文件地址>` | string | 是 | 连接配置文件的路径。 |
+| `<文件地址>` | string | 是 | 设备连接配置文件的路径。 |
 
 ## 配置文件结构
 
@@ -33,7 +33,7 @@
 10.1.1.4-10.1.1.10 step=2 username="root" password="<your_password>"
 
 [pod_manager]
-# PoDManager为Atlas 950 SuperPoD超节点的设备统一管理入口，登录后会切换到各个槽位号采集信息
+# PoDManager为Atlas 950 SuperPoD液冷超节点的设备统一管理入口，登录后会切换到各个槽位号采集信息
 10.1.1.11 username="root" password="<your_password>"
 
 [config]
@@ -45,7 +45,7 @@ private_key="~/.ssh/your_private_key"
 
 - 工具使用时，需要连接到各个设备上进行命令查询、日志采集等操作。请参考以上 `conn.ini` 配置文件格式，配置集群连接信息。
 - 若支持免密连接，可以不填写密码。
-- 支持密钥方式登录。`private_key` 配置为私钥路径配置，可在每行单独配置，也可以在 `config` 选项框中为集群所有的环境配置。
+- 支持密钥方式登录。`private_key` 配置为私钥路径，可在每行单独配置，也可以在 `config` 选项框中为集群所有的环境配置。
 - 其中 `ip` 支持单 IP 配置，也支持 IP 范围配置（`step` 配置：step 默认为 1；确保用户名和密码相同）。
 - 其中 1620 前台等交换设备也视为交换机，请填写到 `switch` 选项框中。
 - 其中 PoDManager 是 Atlas 950 SuperPoD液冷超节点的设备统一管理入口，请填写到 `pod_manager` 选项框中。配置后工具会登录 PoDManager，按内置槽位表逐槽位切换采集各槽位对应的信息。
@@ -64,18 +64,21 @@ private_key="~/.ssh/your_private_key"
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_conn_config /home/user/conn.ini auto_collect_diag
-设置成功，请尽快删除包含明文密码的配置文件
-# 其他日志输出...
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> set_conn_config /home/user/conn.ini
+set_conn_config /home/user/conn.ini
+```
+
+回显示例如下：
+
+```output
 设置成功，请尽快删除包含明文密码的配置文件
 ```

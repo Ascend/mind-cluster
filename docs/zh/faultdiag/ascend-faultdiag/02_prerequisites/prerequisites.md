@@ -20,7 +20,7 @@ ascend-fd是使用Python开发的工具，安装和使用过程中会用到Pytho
 - **[CANN](https://www.hiascend.com/cann/document)**：CANN（Compute Architecture for Neural Networks）是华为针对AI场景推出的异构计算架构，对上支持多种AI框架，对下服务AI处理器与编程，发挥承上启下的关键作用，是提升昇腾AI处理器计算效率的关键平台。
 - **[HCCL](https://gitcode.com/cann/hccl)**：华为集合通信库（Huawei Collective Communication Library，简称HCCL）是基于昇腾AI处理器的高性能集合通信库，为计算集群提供高性能、高可靠的通信方案。
 - **[MindIE](https://www.hiascend.com/cn/developer/software/mindie)**：MindIE（Mind Inference Engine，昇腾推理引擎）是华为昇腾针对AI全场景业务的推理加速套件。通过分层开放AI能力，支撑用户多样化的AI业务需求，使能百模千态，释放昇腾硬件设备算力。
-- **[AMCT](https://gitcode.com/cann/amct)**：Ascend Model Compression Toolkit，简称 AMCT，是一款昇腾AI处理器亲和的深度学习模型压缩工具包，提供多种模型量化压缩特性。压缩后模型体积变小，部署到昇腾AI处理器可使能低比特运算，提高计算效率，达到性能提升的目标。
+- **[AMCT](https://gitcode.com/cann/amct)**：Ascend Model Compression Toolkit，简称AMCT，是一款昇腾AI处理器亲和的深度学习模型压缩工具包，提供多种模型量化压缩特性。压缩后模型体积变小，部署到昇腾AI处理器可使能低比特运算，提高计算效率，达到性能提升的目标。
 - **LCNE**：灵衢计算网络引擎，支持大规模计算网络的分域集中式拓扑发现、路由管理、转发控制。
 - **BMC**：基板管理控制器，用于监控和管理服务器硬件的控制器，如温度、电压、风扇等。
 - **[vLLM](https://docs.vllm.ai/en/latest/)**：是用于大语言模型（LLM）的推理和服务部署的Python库。

@@ -100,8 +100,8 @@ The diag job is complete.
 
 > [!NOTE]
 >
-> - 更多诊断回显示例请阅读 [diag 使用示例](../06_api/03_command_diag.md#使用示例)。
-> - 更多字段解释请阅读 [diag 诊断结果回显参数说明](../06_api/03_command_diag.md#诊断结果回显参数说明)。
+> - 更多诊断回显示例请参见[diag使用示例](../06_api/03_command_diag.md#使用示例)。
+> - 更多字段解释请参见[diag诊断结果回显参数说明](../06_api/03_command_diag.md#诊断结果回显参数说明)。
 
 ### 诊断结果文件
 
@@ -112,7 +112,7 @@ fault_diag_result/
 └── diag_report.json    # 完整的诊断结果（JSON 格式）
 ```
 
-诊断结果文件 `diag_report.json` 结构请参考[诊断结果输出](../06_api/03_command_diag.md#诊断结果输出)。
+诊断结果文件 `diag_report.json` 结构请参见[诊断结果输出](../06_api/03_command_diag.md#诊断结果输出)。
 
 ## 诊断性能劣化问题
 
@@ -126,5 +126,5 @@ fault_diag_result/
 ## 注意事项
 
 - 诊断出多个故障时，会按照发生时间排序，建议优先排查靠前的故障。
-- 部分故障设备过多时，终端仅展示 16 条，完整信息可在 `diag_report.json` 中查看。
-- ascend-fd 运行错误码请查阅[组件错误码](../07_references/04_appendix.md#组件错误码)。
+- 部分故障设备过多时，终端仅展示16条，完整信息可在 `diag_report.json` 中查看。
+- ascend-fd运行错误码请参见[组件错误码](../07_references/04_appendix.md#组件错误码)。

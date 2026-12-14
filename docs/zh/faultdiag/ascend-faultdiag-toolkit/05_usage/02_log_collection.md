@@ -36,7 +36,7 @@
 | 系统信息 | `dmidecode -s system-serial-number` | 主机SN |
 | NPU类型 | `lspci \| grep 'Device d80' --color=never` | NPU型号识别 |
 | NPU映射 | `npu-smi info -m` | NPU/芯片ID映射 |
-| msnpureport日志 | `msnpureport` | device侧日志导出 |
+| msnpureport日志 | `msnpureport` | Device侧日志导出 |
 | 光模块 | `hccn_tool -i {chip_phy_id} -optical -g` | 光模块功率/SNR/CDR |
 | 光模块DFX配置 | `hccn_tool -i {chip_phy_id} -optical -g dfx_cfg` | 光模块DFX配置 |
 | 链路统计 | `hccn_tool -i {chip_phy_id} -link_stat -g` | 链路层统计（错包、丢包） |
@@ -72,11 +72,11 @@
 
 工具支持3个版本的离线日志结构，版本识别由工具自动完成，无需手动指定，通过以下任意一种[Host日志采集脚本](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/ascend-fd-tk/host_collector)收集日志，收集后获得 `{file_name}.tar.gz`，直接将压缩包放入日志采集目录即可。
 
-- 版本 1：通过执行 `tool_log_collection_out_version_all_<version>.sh` 脚本收集日志。
-- 版本 2：通过执行 `device_log_collect_<version>.sh` 脚本收集日志。
-- 版本 3：通过执行 `link_down_collect_<version>.sh` 脚本收集日志。
+- 版本1：通过执行 `tool_log_collection_out_version_all_<version>.sh` 脚本收集日志。
+- 版本2：通过执行 `device_log_collect_<version>.sh` 脚本收集日志。
+- 版本3：通过执行 `link_down_collect_<version>.sh` 脚本收集日志。
 
-#### 版本 1
+#### 版本1
 
 ```text
 host日志采集目录/
@@ -88,7 +88,7 @@ host日志采集目录/
     └── version_info.log                    # 版本信息
 ```
 
-#### 版本 2
+#### 版本2
 
 ```text
 host日志采集目录/
@@ -104,7 +104,7 @@ host日志采集目录/
         └── pcie.log
 ```
 
-#### 版本 3
+#### 版本3
 
 ```text
 host日志采集目录/
@@ -132,13 +132,18 @@ host日志采集目录/
 | 传感器信息 | `ipmcget -t sensor -d list` | 温度/电压/风扇等传感器 |
 | 健康事件 | `ipmcget -d healthevents` | 当前健康告警 |
 
-此外，工具也提供内置命令 [collect_bmc_dump_info](../06_api/03_collect/collect_bmc_dump_info.md) 用于在线收集BMC dump info日志。该命令通过`ipmcget -d diaginfo`触发BMC一键收集，将`dump_info.tar.gz`下载到`家目录/cache/bmc_dump_cache/`。下载的压缩包解压后包含上表所示数据项，可直接放入BMC日志采集目录用于离线诊断。
+此外，工具也提供内置命令[collect_bmc_dump_info](../06_api/03_collect/collect_bmc_dump_info.md) 用于在线收集BMC dump info日志。该命令通过`ipmcget -d diaginfo`触发BMC一键收集，将`dump_info.tar.gz`下载到`家目录/cache/bmc_dump_cache/`。下载的压缩包解压后包含上表所示数据项，可直接放入BMC日志采集目录用于离线诊断。
 
-非交互式方式BMC日志采集（展示命令与回显）：
+非交互式命令执行BMC日志采集：
 
 ```bash
 # 配置BMC信息（IP/账号密码/密钥/免密）与BMC日志采集
 ascend-fd-tk set_conn_config /home/user/conn.ini collect_bmc_dump_info
+```
+
+回显示例如下：
+
+```output
 收集完成，请查看日志路径{path}
 ```
 
@@ -146,10 +151,10 @@ ascend-fd-tk set_conn_config /home/user/conn.ini collect_bmc_dump_info
 
 ### 离线日志采集
 
-支持通过以下任意一种方式收集 BMC 日志：
+支持通过以下任意一种方式收集BMC日志：
 
-- **方式 1**：通过BMC网页（[登录步骤参考](https://support.huawei.com/enterprise/zh/doc/EDOC1100461433/897d7845?idPath=23710424|251366513|22892968|252309113|261716443)），使用"一键收集"按钮下载日志。
-- **方式 2**：登录BMC平台（[登录步骤参考](https://support.huawei.com/enterprise/zh/doc/EDOC1100461433/81918f5e?idPath=23710424|251366513|22892968|252309113|261716443)），使用`ipmcget -d diaginfo`命令收集日志。
+- **方式1**：通过BMC网页（[登录步骤参考](https://support.huawei.com/enterprise/zh/doc/EDOC1100461433/897d7845?idPath=23710424|251366513|22892968|252309113|261716443)），使用“一键收集”按钮下载日志。
+- **方式2**：登录BMC平台（[登录步骤参考](https://support.huawei.com/enterprise/zh/doc/EDOC1100461433/81918f5e?idPath=23710424|251366513|22892968|252309113|261716443)），使用`ipmcget -d diaginfo`命令收集日志。
 
 BMC日志采集目录结构如下：
 
@@ -210,8 +215,8 @@ bmc日志采集目录/
 交换机离线日志主要需要以下两种日志：
 
 - **CLI输出日志（diag文本日志）**：包含各种交换机命令的执行结果，使用以下任意一种方式收集：
-  - 方式 1：登录交换机后执行 `display diagnostic-information {filename}.txt`。
-  - 方式 2：登录交换机后手动执行关键命令（必须包含`display current-configuration`），将回显的文本保存到`.txt`文件并导出。执行的命令可参考[switch命令](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/ascend-fd-tk/switch_collector)。
+  - 方式1：登录交换机后执行 `display diagnostic-information {filename}.txt`。
+  - 方式2：登录交换机后手动执行关键命令（必须包含`display current-configuration`），将回显的文本保存到`.txt`文件并导出。执行的命令可参考[switch命令](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/ascend-fd-tk/switch_collector)。
 - **诊断日志**：由交换机诊断工具生成的结构化日志（`diagnostic_information.zip`）。登录交换机后执行`collect diagnostic information`，并导出zip包。
 
 将以上方式采集的日志统一压缩到一个压缩包中，直接放入到switch日志采集目录，在清洗日志时会自动解压分析日志信息。

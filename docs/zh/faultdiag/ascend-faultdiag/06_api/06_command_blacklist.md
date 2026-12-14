@@ -19,7 +19,7 @@ ascend-fd blacklist [-h] (-a ADD | -f FILE | -s | -d DELETE [DELETE ...]) [--for
 | -h, --help   | -                     | 否                         | 显示帮助信息                                 |
 | -a, --add    | String/List[String]   | 是（与-f、-s、-d互斥） | 新增包含关键词的屏蔽规则，支持传入多个关键词 |
 | -f, --file   | String                | 是（与-a、-s、-d互斥） | 导入屏蔽规则JSON文件路径                   |
-| -s, --show   | -                     | 是（与-a、-f、-d 互斥） | 查看当前已有的屏蔽规则                       |
+| -s, --show   | -                     | 是（与-a、-f、-d互斥） | 查看当前已有的屏蔽规则                       |
 | -d, --delete | Integer/List[Integer] | 是（与-a、-f、-s互斥） | 删除屏蔽规则，支持传入多个规则序号           |
 | --force      | -                     | 否（只与-d、-f共用）   | 删除或导入（覆盖已有规则）时跳过确认提示     |
 
@@ -105,5 +105,5 @@ ascend-fd blacklist -d 0 --force
 - 最多保存50条屏蔽规则，超出后丢弃最早的规则。
 - 包含 `\` 的关键词需加引号，如 `"ERR\OR"`。
 - 屏蔽规则数据存储在 `$HOME/.ascend_faultdiag/custom-blacklist.json` 文件中。
-- 用户可通过修改 `ASCEND_FD_HOME_PATH` 环境变量来指定屏蔽规则文件路径，请查阅[环境变量](../07_references/01_common_operations.md#环境变量)。
-- ascend-fd 运行错误码请查阅[组件错误码](../07_references/04_appendix.md#组件错误码)。
+- 用户可通过修改 `ASCEND_FD_HOME_PATH` 环境变量来指定屏蔽规则文件路径，详情请参见[环境变量](../07_references/01_common_operations.md#环境变量)。
+- ascend-fd运行错误码请参见[组件错误码](../07_references/04_appendix.md#组件错误码)。
