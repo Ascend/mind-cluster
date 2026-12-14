@@ -418,3 +418,33 @@ spec:
     port: 9743
     targetPort: 9743
     nodePort: 30443
+---
+# --- agent-core 入站网络策略 (只做 Ingress; Egress 面涉及 apiserver/DNS, 暂不收窄) ---
+# 9710: 只允许 node-collector 上报
+# 9743: WebUI HTTPS (NodePort 30443), 由共享 token 认证, 保持对外开放
+# 9700: 不在此放行 —— 集群内 Pod 直连 ClusterIP:9700 被拒绝;
+#       kubectl 插件的 port-forward 由 kubelet 在节点侧发起, 源地址为节点 IP,
+#       按 K8s NetworkPolicy 规范「节点自身流量始终放行」, 插件不受影响。
+#       即 9700 的残留面只剩 port-forward (受 K8s RBAC 管控)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-core
+  namespace: mindx-dl
+spec:
+  podSelector:
+    matchLabels:
+      app: agent-core
+  policyTypes:
+  - Ingress
+  ingress:
+  - from: # node-collector → agent-core 上报 (UploadResult)
+    - podSelector:
+        matchLabels:
+          app: node-collector
+    ports:
+    - port: 9710
+      protocol: TCP
+  - ports: # WebUI HTTPS (token 认证)
+    - port: 9743
+      protocol: TCP
