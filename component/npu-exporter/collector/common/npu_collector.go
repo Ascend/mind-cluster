@@ -166,10 +166,12 @@ func collectPluginMetricsFor(n *NpuCollector, collectors []MetricsCollector) {
 			cur.CollectToCache(n, chipList)
 			resultChan <- struct{}{}
 		}(c)
+		timer := time.NewTimer(maxCollectTimeout)
+		defer timer.Stop()
 		select {
 		case <-resultChan:
 			continue
-		case <-time.After(maxCollectTimeout):
+		case <-timer.C:
 			logger.Errorf("collect timeout for %v", GetCacheKey(c))
 			continue
 		}
@@ -352,9 +354,14 @@ func InitCardInfo(group *sync.WaitGroup, ctx context.Context, n *NpuCollector) {
 				} else {
 					logger.Infof(UpdateCachePattern+", collect time cost: %v", npuListCacheKey, time.Since(begin))
 				}
-				if _, ok := <-ticker.C; !ok {
-					logger.Errorf(tickerFailedPattern, npuListCacheKey)
+				select {
+				case <-ctx.Done():
 					return
+				case _, ok := <-ticker.C:
+					if !ok {
+						logger.Errorf(tickerFailedPattern, npuListCacheKey)
+						return
+					}
 				}
 			}
 		}

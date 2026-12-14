@@ -221,7 +221,7 @@ func NewLimitHandlerV2(handler http.Handler, conf *HandlerConfig) (http.Handler,
 		return nil, fmt.Errorf("IPConCurrency parameter(%s) error,parse to int failed: %v", arr[0], err)
 	}
 	h.ipExpiredTime = time.Duration(arr1 * int64(time.Second) / arr0)
-	h.ipCache = cache.New(DefaultCacheSize)
+	h.ipCache = cache.New(conf.CacheSize)
 	return h, nil
 
 }

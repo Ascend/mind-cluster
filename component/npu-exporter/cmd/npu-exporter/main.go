@@ -228,7 +228,7 @@ func initConfig() *limiter.HandlerConfig {
 		LimitBytes:       limiter.DefaultDataLimit,
 		TotalConCurrency: concurrency,
 		IPConCurrency:    limitIPReq,
-		CacheSize:        limiter.DefaultCacheSize,
+		CacheSize:        cacheSize,
 	}
 	return conf
 }
@@ -253,7 +253,7 @@ func newServerAndListener(conf *limiter.HandlerConfig) (*http.Server, net.Listen
 		logger.Errorf("listen ip and port error: %v", err)
 		return nil, nil
 	}
-	limitLs, err := limiter.LimitListener(ln, limitTotalConn, limitIPConn, limiter.DefaultCacheSize)
+	limitLs, err := limiter.LimitListener(ln, limitTotalConn, limitIPConn, cacheSize)
 	if err != nil {
 		hwlog.RunLog.Error(err)
 		return nil, nil

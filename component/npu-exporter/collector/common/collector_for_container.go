@@ -67,9 +67,14 @@ func StartContainerInfoCollect(ctx context.Context, cancelFunc context.CancelFun
 				return
 			default:
 				collectContainerInfo()
-				if _, ok := <-ticker.C; !ok {
-					logger.Errorf(tickerFailedPattern, containersDevicesCacheKey)
+				select {
+				case <-ctx.Done():
 					return
+				case _, ok := <-ticker.C:
+					if !ok {
+						logger.Errorf(tickerFailedPattern, containersDevicesCacheKey)
+						return
+					}
 				}
 			}
 		}
@@ -85,9 +90,11 @@ func GetContainerNPUInfo(n *NpuCollector) map[int32][]container.DevicesInfo {
 			logger.Warn("containers' devices info not found in cache, rebuilding")
 			resultChan := make(chan container.DevicesInfos, 1)
 			n.devicesParser.FetchAndParse(resultChan)
+			timer := time.NewTimer(time.Second)
+			defer timer.Stop()
 			select {
 			case obj = <-resultChan:
-			case <-time.After(time.Second):
+			case <-timer.C:
 				logger.Warn("rebuild container info cache timeout")
 				return
 			}
