@@ -35,25 +35,33 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_conn_config /home/user/conn.ini auto_collect auto_single_diag 10.1.1.1 5
-# 其他日志输出...
-单链路诊断完成，共发现 2 条故障，诊断结果仅展示该链路
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> auto_single_diag 10.1.1.1 5
+auto_single_diag 10.1.1.1 5
+```
+
+回显示例如下：
+
+```output
 单链路诊断完成，共发现 2 条故障，诊断结果仅展示该链路
 ```
 
 诊断交换机端口链路：
 
 ```bash
->>> auto_single_diag 10.1.1.3 400GE1/0/1:10
+auto_single_diag 10.1.1.3 400GE1/0/1:10
+```
+
+回显示例如下：
+
+```output
 单链路诊断完成，共发现 1 条故障，诊断结果仅展示该链路
 ```

@@ -1,13 +1,13 @@
 # 日志采集
 
-日志采集是使用ascend-fd的第一步。用户需要从各台训练/推理设备上收集日志文件，并按指定结构存放。
+日志采集是使用ascend-fd的第一步。用户需要从各台训练/推理设备上采集日志文件，并按指定结构存放。
 
 ## 采集日志归档目录结构
 
 当前日志分为如下三种类型：
 
-- Host侧日志：process_log、dl_log、device_log等除BMC侧日志和LCNE组件日志以外的所有日志。
-- BMC侧日志：BMC软件上收集的日志。
+- 主机侧日志：process_log、dl_log、device_log等除BMC侧日志和LCNE组件日志以外的所有日志。
+- BMC侧日志：BMC软件上采集的日志。
 - LCNE组件日志：LCNE组件运行时产生的日志。
 
 将所有日志汇总到同一个采集目录下，目录结构如下所示：
@@ -62,8 +62,8 @@
     |-- npu_info_before.txt     # 训练前NPU环境检查
     |-- npu_info_after.txt      # 训练后NPU环境检查
     └── host_metrics_{core_num}.json  # 主机资源监测
-|-- pymotor_vllm_log     # MindIE-Motor/vLLM 日志
-└── bmc_log              # BMC 侧日志
+|-- pymotor_vllm_log     # MindIE-Motor/vLLM日志
+└── bmc_log              # BMC侧日志
     └── dump_info
         |-- AppDump
         |-- DeviceDump
@@ -93,7 +93,7 @@ cp -r $HOME/ascend/log/* {采集目录}/process_log
 ```text
 |--process_log
     |--debug
-        |--plog               # Host侧应用类日志目录
+        |--plog               # 主机侧应用类日志目录
             └──plog-{pid}_{unix时间}.log
         |--device-0           # Device侧应用类日志目录
             └──device-{pid}_{unix时间}.log
@@ -108,7 +108,7 @@ cp -r $HOME/ascend/log/* {采集目录}/process_log
 > [!NOTE]
 >
 > - CANN应用类日志默认存储在`$HOME/ascend/log`目录下，并支持通过环境变量`ASCEND_PROCESS_LOG_PATH`自定义日志存储路径。
-> - 文件说明：由CANN打印的应用类日志，包括Host侧应用类日志`plog-{pid}_{unix时间}.log`和Device侧应用类日志`device-{pid}_{unix时间}.log`两类，更多日志相关信息请参见《CANN 日志参考》中的“[查看日志（Ascend EP）](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/920/maintenref/logreference/docs/zh/log_ref/viewing_logs_ep.md)”章节。
+> - 文件说明：由CANN打印的应用类日志，包括主机侧应用类日志`plog-{pid}_{unix时间}.log`和Device侧应用类日志`device-{pid}_{unix时间}.log`两类，更多日志相关信息请参见《CANN 日志参考》中的“[查看日志（Ascend EP）](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/920/maintenref/logreference/docs/zh/log_ref/viewing_logs_ep.md)”章节。
 
 ### 用户训练/推理日志
 
@@ -117,7 +117,7 @@ cp -r $HOME/ascend/log/* {采集目录}/process_log
 - `rank-(rank_id).log` 或 `rank-(rank_id).txt`
 - `worker-(worker_id).log` 或 `worker-(worker_id).txt`
 
-**图 1**  训练及推理日志示例
+**图1** 训练及推理日志示例
 
 ![训练及推理日志示例：按rank-(rank_id)与worker-(worker_id)命名的每卡训练及推理日志文件列表示例](../../figures/ascend-faultdiag/训练及推理日志示例.png "训练及推理日志示例")
 
@@ -177,7 +177,7 @@ bash npu_info_collect.sh {采集目录}/environment_check/npu_info_after.txt
 
 ### 主机侧日志
 
-训练或推理结束后，主机侧需要收集以下日志：
+训练或推理结束后，主机侧需要采集以下日志：
 
 | 日志说明                     | 命名格式         | 存放路径                   |
 |------------------------------|------------------|----------------------------|
@@ -211,7 +211,7 @@ cp -r /var/log/sysmonitor.log {采集目录}/
 
 #### 系统崩溃时主机侧内核消息日志
 
-主机侧内核消息日志为系统崩溃时保存的Host侧内核消息文件。
+主机侧内核消息日志为系统崩溃时保存的主机侧内核消息文件。
 
 执行以下命令复制日志到采集目录下：
 
@@ -221,7 +221,7 @@ cp -r /var/crash/ {采集目录}/
 
 #### 主机侧硬件信息日志
 
-主机侧包含dmi硬件信息的dmidecode日志。
+主机侧包含DMI硬件信息的dmidecode日志。
 
 执行以下命令采集dmidecode日志到采集目录下：
 
@@ -231,7 +231,7 @@ dmidecode > {采集目录}/dmidecode.txt
 
 ### Device侧日志
 
-- ascend-fd组件在26.2.0及之后版本，增强了Unified Bus（UB）链路诊断能力。日志收集方式与之前版本有差异，差异为在任务启动前、结束后，需要收集Device侧UB统一总线的维测信息。用户可不使用这部分增强能力，继续使用之前版本的日志收集方式。ascend-fd已做兼容，会根据`device_log`目录下的内容自动识别是新的还是之前版本的日志收集方式。之前版本的日志收集方式请参见[26.1.0及之前版本Device侧日志收集](#fd-log-collect-old)，新版本使用的Device侧日志按如下方式收集：
+- ascend-fd组件在26.2.0及之后版本，增强了Unified Bus（UB）链路诊断能力。日志采集方式与之前版本有差异，差异为在任务启动前、结束后，需要采集Device侧UB统一总线的维测信息。用户可不使用这部分增强能力，继续使用之前版本的日志采集方式。ascend-fd已做兼容，会根据`device_log`目录下的内容自动识别是新的还是之前版本的日志采集方式。之前版本的日志采集方式请参见[26.1.0及之前版本Device侧日志采集](#fd-log-collect-old)，新版本使用的Device侧日志按如下方式采集：
 
     1. 创建任务启动前、结束后日志归档目录，新方式要求这两个目录必须同时存在（之前版本无before_task和after_task目录），只要这两个目录存在就一定会识别为新的日志采集方式。
 
@@ -240,40 +240,40 @@ dmidecode > {采集目录}/dmidecode.txt
         mkdir -p {采集目录}/device_log/after_task
         ```
 
-    2. 训练或推理任务结束后，执行以下命令收集Device侧系统类和部分维测信息日志。
+    2. 训练或推理任务结束后，执行以下命令采集Device侧系统类和部分维测信息日志。
 
         ```shell
         msnpureport -f
         ```
 
-    3. 将步骤2中收集到的日志复制到after_task目录。
+    3. 将步骤2中采集到的日志复制到after_task目录。
 
         ```shell
-        cp -r {步骤2收集日志的时间戳目录}/slog {采集目录}/device_log/after_task
-        cp -r {步骤2收集日志的时间戳目录}/hisi_logs {采集目录}/device_log/after_task
+        cp -r {步骤2采集日志的时间戳目录}/slog {采集目录}/device_log/after_task
+        cp -r {步骤2采集日志的时间戳目录}/hisi_logs {采集目录}/device_log/after_task
         ```
 
-    4. 任务前、后的Device侧Unified Bus统一总线的维测信息日志（ub_info目录）需要执行以下命令单独收集。
+    4. 任务前、后的Device侧Unified Bus统一总线的维测信息日志（ub_info目录）需要执行以下命令单独采集。
 
         ```shell
         msnpureport report -t 6
         ```
 
-    5. 将任务前、后收集的Unified Bus统一总线维测信息日志复制到采集目录。
+    5. 将任务前、后采集的Unified Bus统一总线维测信息日志复制到采集目录。
 
         ```shell
         # 任务前的放到before_task目录
-        cp -r {步骤4收集日志的时间戳目录}/ub_info {采集目录}/device_log/before_task
+        cp -r {步骤4采集日志的时间戳目录}/ub_info {采集目录}/device_log/before_task
 
         # 任务后的放到after_task目录
-        cp -r {步骤4收集日志的时间戳目录}/ub_info {采集目录}/device_log/after_task
+        cp -r {步骤4采集日志的时间戳目录}/ub_info {采集目录}/device_log/after_task
         ```
 
 <a id="fd-log-collect-old"></a>
 
-- ascend-fd组件26.1.0及之前版本，使用的Device侧日志可以按如下方式收集：
+- ascend-fd组件26.1.0及之前版本，使用的Device侧日志可以按如下方式采集：
 
-    1. 训练或推理结束后，执行以下命令收集Device侧系统类和部分维测信息日志：
+    1. 训练或推理结束后，执行以下命令采集Device侧系统类和部分维测信息日志：
 
         ```shell
         msnpureport -f
@@ -286,7 +286,7 @@ dmidecode > {采集目录}/dmidecode.txt
         cp -r {时间戳目录}/hisi_logs {采集目录}/device_log
         ```
 
-    3. 可以参考新版本的方法收集UB统一总线的维测信息日志（`ub_info`），放到`{采集目录}/device_log`下，但仅能识别少部分UB链路问题。
+    3. 可以参考新版本的方法采集UB统一总线的维测信息日志（`ub_info`），放到`{采集目录}/device_log`下，但仅能识别少部分UB链路问题。
 
 目录结构：
 
@@ -492,6 +492,7 @@ env | grep "MINDIE_LOG_PATH"
 日志内容样例：
 
 <!-- markdownlint-disable-next-line MD033 -->
+
 ```text
 ……
 INFO:root:status of ranktable is not completed, waiting for file update.
@@ -541,7 +542,7 @@ cp -r ~/ttp_log {采集目录}/dl_log/ttp_log
 
 - PoD形态
 
-   登录PoDManager一键收集UBM日志，需要手动解压所有压缩日志。日志结构如下：
+   登录PoDManager一键采集UBM日志，需要手动解压所有压缩日志。日志结构如下：
 
   ```text
   |--LCNE采集日志
@@ -557,6 +558,7 @@ cp -r ~/ttp_log {采集目录}/dl_log/ttp_log
                       └──...
       └──…
   ```
+
 <!-- end id2 -->
 
 <!-- npu="A3" id3 -->
@@ -588,7 +590,7 @@ MindIE-Motor、Memfabric、Memcache 运行产生的日志。
 
 **MindIE-Motor**
 
-MindIE-Motor 部署完成后，会自动启动 MindIE-Motor、vLLM 和 vLLM-Ascend 日志的收集。
+MindIE-Motor部署完成后，会自动启动MindIE-Motor、vLLM和vLLM-Ascend日志的采集。
 
 要求用户手动将日志复制至`采集目录/pymotor_vllm_log/`下。
 
@@ -604,5 +606,5 @@ cp -r /var/log/memcache_hybrid/ {采集目录}/pymotor_vllm_log/
 
 > [!NOTE]
 >
-> - MindIE-Motor 部署详情请参见[MindIE-Motor 部署](https://gitcode.com/Ascend/MindIE-PyMotor/blob/master/docs/zh/user_guide/deployment/k8s/pd_aggregation_deployment.md#%E6%9F%A5%E7%9C%8B%E9%9B%86%E7%BE%A4%E7%8A%B6%E6%80%81%E4%B8%8E%E6%97%A5%E5%BF%97)。
+> - MindIE-Motor部署详情请参见[MindIE-Motor部署](https://gitcode.com/Ascend/MindIE-PyMotor/blob/master/docs/zh/user_guide/deployment/k8s/pd_aggregation_deployment.md#%E6%9F%A5%E7%9C%8B%E9%9B%86%E7%BE%A4%E7%8A%B6%E6%80%81%E4%B8%8E%E6%97%A5%E5%BF%97)。
 > - 支持诊断日志名格式为 `mindie-motor-controller-*.log`、`mindie-motor-coordinator-*.log`、`vllm-d0-*.log`、`vllm-p0-*.log`，以及以 `mmc` 开头的 `mmc*.log` 日志。

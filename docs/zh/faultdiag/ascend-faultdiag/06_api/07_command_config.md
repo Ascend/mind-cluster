@@ -91,10 +91,10 @@ ascend-fd config -c
 > [!NOTE]
 >
 > - 若用户配置了自定义文件解析规则，即JSON文件中的custom_parse_file字段，可执行命令（`ascend-fd parse --custom_log worker0/ -o <output_dir>`）对自定义的解析文件进行清洗，将会清洗通配符模式（按照示例则为worker0/test_custom/*.log）匹配到的文件。
-> - 清洗自定义日志文件时，只支持--custom_log命令，不支持-i命令。
+> - 清洗自定义日志文件时，只支持`--custom_log`参数，不支持`-i`参数。
 
 ## 注意事项
 
 - 自定义配置数据存储在 `$HOME/.ascend_faultdiag/custom-fd-config.json` 文件中。
-- 用户可通过修改 `ASCEND_FD_HOME_PATH` 环境变量来指定配置文件路径，请查阅[环境变量](../07_references/01_common_operations.md#环境变量)。
-- ascend-fd运行错误码请查阅[组件错误码](../07_references/04_appendix.md#组件错误码)。
+- 用户可通过修改 `ASCEND_FD_HOME_PATH` 环境变量来指定配置文件路径，详情请参见[环境变量](../07_references/01_common_operations.md#环境变量)。
+- ascend-fd运行错误码请参见[组件错误码](../07_references/04_appendix.md#组件错误码)。

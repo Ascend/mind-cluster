@@ -1,4 +1,4 @@
-# API 概述
+# API概述
 
 本文档汇总ascend-fd-tk提供的全部命令及其功能分类，便于快速检索。各命令的详细说明请参见对应章节。
 
@@ -19,16 +19,16 @@
 | 命令 | 功能简述 | 是否需要参数 | 详细说明 |
 |------|----------|--------------|----------|
 | `set_config_dir` | 设置配置文件目录（扫描 `LLD.xlsx`） | 是（目录路径） | [set_config_dir](02_config/01_set_config_dir.md) |
-| `set_conn_config` | 设置设备连接配置（主机 / BMC / 交换机） | 是（配置文件路径） | [set_conn_config](02_config/02_set_conn_config.md) |
-| `set_host_dump_log` | 设置服务器导出日志目录（离线） | 是（目录路径） | [set_host_dump_log](02_config/03_set_host_dump_log.md) |
-| `set_bmc_dump_log` | 设置 BMC 日志目录（离线） | 是（目录路径） | [set_bmc_dump_log](02_config/04_set_bmc_dump_log.md) |
+| `set_conn_config` | 设置设备连接配置（主机/BMC/交换机） | 是（配置文件路径） | [set_conn_config](02_config/02_set_conn_config.md) |
+| `set_host_dump_log` | 设置服务器日志目录（离线） | 是（目录路径） | [set_host_dump_log](02_config/03_set_host_dump_log.md) |
+| `set_bmc_dump_log` | 设置BMC日志目录（离线） | 是（目录路径） | [set_bmc_dump_log](02_config/04_set_bmc_dump_log.md) |
 | `set_switch_dump_log` | 设置交换机命令回显文本目录（离线） | 是（目录路径） | [set_switch_dump_log](02_config/05_set_switch_dump_log.md) |
 
 ### 采集命令
 
 | 命令 | 功能简述 | 是否需要参数 | 详细说明 |
 |------|----------|--------------|----------|
-| `collect_bmc_dump_info` | 在线采集 BMC dump info 日志 | 否 | [collect_bmc_dump_info](03_collect/collect_bmc_dump_info.md) |
+| `collect_bmc_dump_info` | 在线采集BMC dump info日志 | 否 | [collect_bmc_dump_info](03_collect/collect_bmc_dump_info.md) |
 
 ### 清洗和诊断命令
 

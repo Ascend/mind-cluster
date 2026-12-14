@@ -2,24 +2,24 @@
 
 ## 命令功能
 
-设置 BMC 导出日志目录，用于离线分析场景。
+设置BMC导出日志目录，用于离线分析场景。
 
 ## 命令格式
 
 | 命令格式 | 描述            |
 |---------|---------------|
-| `set_bmc_dump_log <目录>` | 设置 BMC 导出日志目录 |
+| `set_bmc_dump_log <目录>` | 设置BMC导出日志目录 |
 | `set_bmc_dump_log ?` | 查看详情          |
 
 ## 参数说明
 
 | 参数 | 类型 | 是否必填 | 说明 |
 |------|-----|------|------|
-| `<目录>` | string | 是 | BMC 日志目录路径。 |
+| `<目录>` | string | 是 | BMC日志目录路径。 |
 
 ## 支持的日志类型
 
-日志详情请参考 [BMC 离线日志采集](../../05_usage/02_log_collection.md#BMC-offline-log)。
+日志详情请参见[BMC离线日志采集](../../05_usage/02_log_collection.md#BMC-offline-log)。
 
 ## 输出说明
 
@@ -28,18 +28,21 @@
 
 ## 示例
 
-非交互式方式（展示命令与回显）：
+**非交互式命令执行**
 
 ```bash
 ascend-fd-tk set_bmc_dump_log /data/bmc_logs auto_collect_diag
-设置成功
-# 其他日志输出...
 ```
 
-交互式方式（展示命令与回显）：
+**交互式命令执行**
 
 ```bash
 ascend-fd-tk
->>> set_bmc_dump_log /data/bmc_logs
+set_bmc_dump_log /data/bmc_logs
+```
+
+回显示例如下：
+
+```output
 设置成功
 ```

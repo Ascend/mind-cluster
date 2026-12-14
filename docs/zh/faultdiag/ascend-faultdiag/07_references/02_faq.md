@@ -56,7 +56,7 @@ ulimit -n 65535
   可按以下方式解决：
   1. 查找ascend-fd：
 
-      ```bash
+      ```shell
       find / -name ascend-fd
       ```
 
@@ -68,7 +68,7 @@ ulimit -n 65535
 
   2. 将步骤1查找到的目录添加到PATH中：
 
-      ```bash
+      ```shell
       export PATH=$PATH:/usr/local/python3.8/bin/
       ```
 

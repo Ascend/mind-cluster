@@ -4,7 +4,7 @@
 
 ## 版本号格式
 
-ascend-fd 版本号格式为 `X.Y.Z`，例如 `26.2.0`。
+ascend-fd版本号格式为 `X.Y.Z`，例如 `26.2.0`。
 
 ## 默认路径汇总
 
@@ -20,7 +20,7 @@ ascend-fd 版本号格式为 `X.Y.Z`，例如 `26.2.0`。
 
 > [!NOTE]
 >
-> 日志文件大小不超过 10MB，超过后自动转储。
+> 日志文件大小不超过10MB，超过后自动转储。
 
 ## 组件错误码
 
@@ -39,4 +39,4 @@ ascend-fd 版本号格式为 `X.Y.Z`，例如 `26.2.0`。
 
 ## 已支持故障
 
-请参考[MindCluster 26.2.0 故障诊断类型](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e848e26bd72843dbafe3cc2e96cb040154c3b3d9/%E6%95%85%E9%9A%9C%E8%AF%8A%E6%96%AD%E7%B1%BB%E5%9E%8B.xlsx)。
+请参见[MindCluster 26.2.0 故障诊断类型](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e848e26bd72843dbafe3cc2e96cb040154c3b3d9/%E6%95%85%E9%9A%9C%E8%AF%8A%E6%96%AD%E7%B1%BB%E5%9E%8B.xlsx)。

@@ -1,4 +1,4 @@
-# MindCluster Ascend FaultDiag Toolkit 用户指南
+# MindCluster Ascend FaultDiag Toolkit用户指南
 
 - [简介](01_introduction/menu_introduction.md)
   - [概述](01_introduction/01_overview.md)
@@ -15,13 +15,13 @@
   - [日志清洗](05_usage/03_log_parse.md)
   - [故障诊断](05_usage/04_fault_diagnosis.md)
   - [故障巡检](05_usage/05_fault_inspection.md)
-  - [诊断 / 巡检报告说明](05_usage/06_fault_analysis_report.md)
+  - [诊断/巡检报告说明](05_usage/06_fault_analysis_report.md)
   - [在线诊断](05_usage/07_online_diagnosis.md)
   - [离线诊断](05_usage/08_offline_diagnosis.md)
   - [分批诊断](05_usage/09_batch_diagnosis.md)
   - [客户定制化巡检](05_usage/10_customized_inspection.md)
-- [API 参考](06_api/menu_api.md)
-  - [API 概述](06_api/01_api_overview.md)
+- [API参考](06_api/menu_api.md)
+  - [API概述](06_api/01_api_overview.md)
   - [基础命令](06_api/01_basic/menu_basic.md)
     - [help](06_api/01_basic/01_help.md)
     - [exit](06_api/01_basic/02_exit.md)
