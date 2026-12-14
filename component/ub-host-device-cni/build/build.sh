@@ -22,7 +22,7 @@ arch=$(arch 2>&1)
 echo "Build Architecture is" "${arch}"
 
 OUTPUT_NAME="ub-host-device"
-build_version="v26.2.0"
+build_version="v26.3.0"
 
 GIT_COMMIT=$(git rev-parse --verify HEAD 2>/dev/null || echo "unknown")
 GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
