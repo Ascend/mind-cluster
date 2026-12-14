@@ -4,6 +4,8 @@
 
 装饰器，对MindSpeed-LLM的train方法进行装饰，捕获训练状态异常以及上报处理，对于用户的其他训练框架，本接口仅提供参考示例功能。
 
+开启高风险开关 `TTP_ENABLE_STARTUP_HEARTBEAT_GUARD=1` 后，全局 rank 0 在首次执行被装饰的训练函数前自动调用 [tft_report_train_ready](tft_report_train_ready.md)。请确保进入装饰器时所有 rank 都已完成启动阶段的初始化。开关默认关闭。
+
 ## 接口格式<a name="zh-cn_topic_0000001975861558_section259611294404"></a>
 
 ```python

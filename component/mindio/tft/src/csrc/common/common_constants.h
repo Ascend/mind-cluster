@@ -106,6 +106,7 @@ enum MsgOpCode : int16_t {
     TTP_MSG_OP_UPGRADE_ROLLBACK_REPLY,
     TTP_MSG_OP_LAUNCH_STORE_SERVER,
     TTP_MSG_OP_LAUNCH_STORE_SERVER_REPLY,
+    TTP_MSG_OP_HEARTBEAT_READY,  // rank 0 has entered training
     TTP_MSG_OP_BUTT,
 };
 
@@ -153,6 +154,7 @@ inline const char *StrMsgOpCode(uint16_t type)
         "TTP_MSG_OP_UPGRADE_ROLLBACK_REPLY",
         "TTP_MSG_OP_LAUNCH_STORE_SERVER",
         "TTP_MSG_OP_LAUNCH_STORE_SERVER_REPLY",
+        "TTP_MSG_OP_HEARTBEAT_READY",
         "TTP_MSG_OP_BUTT",
     };
 

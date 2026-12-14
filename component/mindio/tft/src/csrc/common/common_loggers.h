@@ -16,6 +16,7 @@
 #ifndef OCK_TTP_LOGGERS_H
 #define OCK_TTP_LOGGERS_H
 
+#include <atomic>
 #include <ctime>
 #include <cstring>
 #include <iostream>
@@ -53,7 +54,12 @@ public:
 
     inline void SetLogLevel(LogLevel level)
     {
-        mLogLevel = level;
+        mLogLevel.store(level, std::memory_order_relaxed);
+    }
+
+    inline bool IsLogLevelEnabled(int level) const
+    {
+        return level >= mLogLevel.load(std::memory_order_relaxed);
     }
 
     inline void SetAuditLogLevel(LogLevel level)
@@ -73,12 +79,12 @@ public:
 
     inline void Log(int level, const std::ostringstream &oss)
     {
-        if (mLogFunc != nullptr) {
-            mLogFunc(level, oss.str().c_str());
+        if (auto logFunc = mLogFunc.load(std::memory_order_acquire)) {
+            logFunc(level, oss.str().c_str());
             return;
         }
 
-        if (level < mLogLevel) {
+        if (!IsLogLevelEnabled(level)) {
             return;
         }
 
@@ -146,9 +152,9 @@ private:
 private:
     const std::string mLogLevelDesc[LogLevel::BUTT_LEVEL] = {"debug", "info", "warn", "error"};
 
-    LogLevel mLogLevel = LogLevel::INFO_LEVEL;
+    std::atomic<LogLevel> mLogLevel{LogLevel::INFO_LEVEL};
     LogLevel mAuditLogLevel = LogLevel::INFO_LEVEL;
-    ExternalLog mLogFunc = nullptr;
+    std::atomic<ExternalLog> mLogFunc{nullptr};
     ExternalLog mAuditLogFunc = nullptr;
 };
 
@@ -158,9 +164,14 @@ private:
 #endif
 #define COMMON_OUT_LOG(LEVEL, MODULE, ARGS)                                                       \
     do {                                                                                          \
+        auto *const commonOutLogger = ::ock::ttp::OutLogger::Instance();                          \
+        const int commonLogLevel = (LEVEL);                                                       \
+        if (!commonOutLogger->IsLogLevelEnabled(commonLogLevel)) {                                \
+            break;                                                                                \
+        }                                                                                         \
         std::ostringstream oss;                                                                   \
         oss << "[" << #MODULE << " " << COMMON_FILENAME_SHORT << ":" << __LINE__ << "] " << ARGS; \
-        ock::ttp::OutLogger::Instance()->Log(LEVEL, oss);                                                   \
+        commonOutLogger->Log(commonLogLevel, oss);                                                \
     } while (0)
 
 #define COMMON_LOG_DEBUG(MODULE, ARGS) COMMON_OUT_LOG(LogLevel::DEBUG_LEVEL, MODULE, ARGS)

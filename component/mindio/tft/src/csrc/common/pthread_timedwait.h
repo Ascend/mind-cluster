@@ -42,13 +42,22 @@ public:
 
     int32_t PthreadTimedwaitSecs(long secs)
     {
+        return PthreadTimedwaitMillis(static_cast<int64_t>(secs) * 1000);
+    }
+
+    int32_t PthreadTimedwaitMillis(int64_t millis)
+    {
         struct timespec ts {0, 0};
         int32_t ret = 0;
 
         pthread_mutex_lock(&this->timeCheckerMutex);
         clock_gettime(CLOCK_MONOTONIC, &ts);
 
-        ts.tv_sec += secs;
+        constexpr long nanosPerMillis = 1000000;
+        constexpr long nanosPerSecond = 1000000000;
+        ts.tv_nsec += (millis % 1000) * nanosPerMillis;
+        ts.tv_sec += millis / 1000 + ts.tv_nsec / nanosPerSecond;
+        ts.tv_nsec %= nanosPerSecond;
         while (!this->signalFlag) {    // avoid spurious wakeup
             ret = pthread_cond_timedwait(&this->condTimeChecker, &this->timeCheckerMutex, &ts);
             if (ret == ETIMEDOUT) {    // avoid infinite loop

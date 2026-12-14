@@ -164,7 +164,7 @@ private:
 
     void SelectErrorRanks();
 
-    TResult CheckTrainStatus();
+    TResult CheckTrainStatus(bool normalMonitoring = false);
 
     bool IsBackupToMaster();
 
@@ -241,7 +241,7 @@ private:
 
     TResult DoPause();
 
-    TResult UpdateStatus(HeartBeatMsg *originHeartBeatMsg);
+    TResult UpdateStatus(HeartBeatMsg *originHeartBeatMsg, bool trainReady = false);
 
     TResult HandleCollectionReply(const AccTcpRequestContext &context);
 
@@ -404,6 +404,10 @@ private:
     std::atomic<bool> canRetryCleanFlag_{false};
 
     MindXEvent repairEvent_ = MindXEvent::MINDX_EVENT_BUTT;
+    int64_t heartbeatIntervalMs_;
+    bool startupHeartbeatGuard_ = false;
+    bool startupTimeoutLogged_ = false; // only used by the normal monitoring loop
+    int64_t steadyStartTimeMs_ = 0; // protected by statusMapLock_
     uint32_t waitMindxTimes_ = {0};
     uint32_t waitPauseTimes_ = {0};
     uint32_t waitHcclTime_ = {30};

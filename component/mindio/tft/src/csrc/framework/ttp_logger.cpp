@@ -16,7 +16,7 @@
 
 #include <cstdarg>
 #include <cstdio>
-#include <atomic>
+#include <mutex>
 #include <iostream>
 #include "spdlog/sinks/stdout_sinks.h"
 #include "spdlog/sinks/rotating_file_sink.h"
@@ -30,7 +30,6 @@
 namespace ock {
 namespace ttp {
 
-static bool g_perProc = false;
 static std::shared_ptr<spdlog::logger> gSPDLogger;
 
 constexpr int MIN_LOG_LEVEL = 0;
@@ -89,19 +88,23 @@ int TTPLogger::GetLogLevel()
 
 int TTPLogger::CreateLog()
 {
-    static std::atomic<bool> initState {false};
-    bool inited = false;
-    if (initState.compare_exchange_strong(inited, true)) {
-        const char* logPath = std::getenv("TTP_LOG_PATH");
-        if (logPath == nullptr || std::string(logPath).empty()) {
-            logPath = "logs";
-        }
-        auto path = std::string(logPath) + "/ttp_log.log";
-        auto ret = CreateLogImpl(GetLogLevel() + GAP, path);
-        if (ret != TTP_OK) {
-            std::cerr << "Create TTPLogger instance failed: " << ret << std::endl;
-        }
-        return ret;
+    // Processor and Controller can initialize logging concurrently in the same process.
+    static std::mutex initMutex;
+    std::lock_guard<std::mutex> guard(initMutex);
+    if (gSPDLogger != nullptr) {
+        return TTP_OK;
+    }
+
+    const char* logPath = std::getenv("TTP_LOG_PATH");
+    if (logPath == nullptr || std::string(logPath).empty()) {
+        logPath = "logs";
+    }
+    auto path = std::string(logPath) + "/ttp_log.log";
+    try {
+        return CreateLogImpl(GetLogLevel() + GAP, path);
+    } catch (const spdlog::spdlog_ex &e) {
+        std::cerr << "Create TTPLogger instance failed: " << e.what() << std::endl;
+        return TTP_ERROR;
     }
 }
 
@@ -125,9 +128,9 @@ int TTPLogger::ValidateParams(const std::string &path)
 int TTPLogger::CreateLogImpl(int minLogLevel, std::string path, int rotationFileSize, int rotationFileCount)
 {
     const char* mode = std::getenv("TTP_LOG_MODE");
-    if (mode == nullptr || std::string(mode) != "ONLY_ONE") { // 默认PER_PROC
+    const bool perProc = mode == nullptr || std::string(mode) != "ONLY_ONE";
+    if (perProc) {
         path += "." + std::to_string(syscall(SYS_getpid));
-        g_perProc = true;
     }
     auto ret = ValidateParams(path);
     if (ret != TTP_OK) {
@@ -148,7 +151,11 @@ int TTPLogger::CreateLogImpl(int minLogLevel, std::string path, int rotationFile
     rotationFileSize = GetEnvValue2Uint32("TTP_LOG_SIZE", 1, MFS_LOG_FILE_SIZE, rotationFileSize);
 #endif
 
-    std::string logName = "log:" + path;
+    const std::string logName = "log:" + path;
+    if (auto logger = spdlog::get(logName)) {
+        gSPDLogger = std::move(logger);
+        return TTP_OK;
+    }
     spdlog::file_event_handlers event_handlers{};
     event_handlers.after_open = [](const std::string &filename, std::FILE *) {
         FilePermissionHandler().AfterOpen(filename);
@@ -157,25 +164,21 @@ int TTPLogger::CreateLogImpl(int minLogLevel, std::string path, int rotationFile
         FilePermissionHandler().AfterClose(filename);
     };
 
-    if (g_perProc) { // PER_PROC模式 多线程间安全
-        gSPDLogger = spdlog::rotating_logger_mt(logName, path, rotationFileSize,
+    spdlog::sink_ptr sink;
+    if (perProc) {
+        sink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(path, rotationFileSize,
             rotationFileCount, false, event_handlers);
-    } else { // ONLY_ONE模式 多线程间/多进程间安全
-        auto sink = std::make_shared<RotatingSink>(path, rotationFileSize,
-            rotationFileCount, event_handlers);
-        gSPDLogger = std::make_shared<spdlog::logger>(logName, sink);
-        spdlog::register_logger(gSPDLogger);
+    } else {
+        sink = std::make_shared<RotatingSink>(path, rotationFileSize, rotationFileCount, event_handlers);
     }
 
-    if (gSPDLogger == nullptr) {
-        return TTP_ERROR;
-    }
-
-    gSPDLogger->set_pattern("%Y-%m-%d %H:%M:%S.%f %t %l %v");
+    auto logger = std::make_shared<spdlog::logger>(logName, sink);
+    logger->set_pattern("%Y-%m-%d %H:%M:%S.%f %t %l %v");
+    logger->set_level(static_cast<spdlog::level::level_enum>(minLogLevel));
+    logger->flush_on(spdlog::level::err);
     spdlog::flush_every(std::chrono::seconds(1));
-    gSPDLogger->set_level(static_cast<spdlog::level::level_enum>(minLogLevel));
-    gSPDLogger->flush_on(spdlog::level::err);
-
+    spdlog::register_logger(logger);
+    gSPDLogger = std::move(logger);
     return TTP_OK;
 }
 
