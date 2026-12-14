@@ -61,6 +61,11 @@ public:
      */
     int16_t MsgType() const;
 
+    bool IsFrom(const AccTcpLinkComplexPtr &link) const
+    {
+        return link_ != nullptr && link_ == link;
+    }
+
     /**
      * @brief Get data pointer
      *

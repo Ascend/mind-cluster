@@ -32,7 +32,8 @@ using GroupRecord = std::pair<int32_t, std::vector<int32_t>>;
 
 constexpr uint32_t MAX_MSG_LEN = TTP_MAX_WORLD_SIZE * 8 + 100;
 constexpr uint32_t HEART_BEAT_MAX_LOSS = 3;
-constexpr uint32_t TIME_CHECKER_INTERVAL = 2000;  // unit:ms
+constexpr uint32_t HEARTBEAT_PERIODS = HEART_BEAT_MAX_LOSS + 1;
+constexpr int64_t MILLISECONDS_PER_SECOND = 1000;
 constexpr uint32_t BACKUP_CONTROLLER_NUM = 2;
 constexpr uint32_t SLEEP_FOR_PROCESSOR_CONNECT = 4;
 
@@ -44,6 +45,8 @@ constexpr int32_t UCE_ERROR = 0;
 constexpr int32_t PROCESSES_ERROR = 1;
 constexpr int32_t HCCL_ERROR = 2;
 
+constexpr EnvVarValue HeartbeatIntervalSec = {.minVal = 1, .maxVal = UINT32_MAX / HEARTBEAT_PERIODS,
+    .defaultVal = TTP_SLEEP_TIME};
 constexpr EnvVarValue WaitMindxTime = {.minVal = 1, .maxVal = 3600, .defaultVal = 30};
 constexpr EnvVarValue PortInfo = {.minVal = 1024, .maxVal = 65535, .defaultVal = 6000};
 
@@ -63,7 +66,8 @@ inline int64_t GetNowTime()
                                     << " diff_time : " << (GetNowTime() - ((status).lastUpdateTime))
 
 
-Controller::Controller() : replicaManager_(CreateReplicaManager()) {};
+Controller::Controller() : replicaManager_(CreateReplicaManager()),
+    heartbeatIntervalMs_(HeartbeatIntervalSec.defaultVal * MILLISECONDS_PER_SECOND) {};
 
 ControllerPtr Controller::GetInstance(bool destroy)
 {
@@ -113,6 +117,23 @@ TResult Controller::Initialize(int32_t rank, int32_t worldSize, bool enableLocal
         return TTP_OK;
     }
 
+    const auto intervalSec = GetEnvValue2Uint32("TTP_HEARTBEAT_INTERVAL_SEC", HeartbeatIntervalSec.minVal,
+        HeartbeatIntervalSec.maxVal, HeartbeatIntervalSec.defaultVal);
+    const auto timeoutSec = GetEnvValue2Uint32("TTP_HEARTBEAT_TIMEOUT_SEC", 1, UINT32_MAX,
+        intervalSec * HEARTBEAT_PERIODS);
+    heartbeatIntervalMs_ = timeoutSec * MILLISECONDS_PER_SECOND / HEARTBEAT_PERIODS;
+    TTP_LOG_INFO("[env] heartbeat check interval(ms):" << heartbeatIntervalMs_
+        << ", TTP_HEARTBEAT_TIMEOUT_SEC:" << timeoutSec);
+
+    startupHeartbeatGuard_ = IsStartupHeartbeatGuardEnabled();
+    steadyStartTimeMs_ = 0;
+    startupTimeoutLogged_ = false;
+    if (startupHeartbeatGuard_) {
+        TTP_LOG_WARN("[env] TTP_ENABLE_STARTUP_HEARTBEAT_GUARD=1: high-risk startup heartbeat guard enabled. "
+                     "Normal monitoring defers heartbeat timeouts until rank 0 reports training ready. "
+                     "Network disconnections may go undetected during startup.");
+    }
+
     rankToRename_ = rank;
     rank_ = rank;
     worldSize_ = worldSize;
@@ -159,6 +180,7 @@ TResult Controller::TcpServerInit()
     // add server handler
     auto hbMethod = [this](const AccTcpRequestContext &context) { return HandleHeartBeat(context); };
     mServer_->RegisterNewRequestHandler(TTP_MSG_OP_HEARTBEAT_SEND, hbMethod);
+    mServer_->RegisterNewRequestHandler(TTP_MSG_OP_HEARTBEAT_READY, hbMethod);
     auto registerMethod = [this](const AccTcpRequestContext &context) { return HandleRegister(context); };
     mServer_->RegisterNewRequestHandler(TTP_MSG_OP_REGISTER, registerMethod);
     auto reportMethod = [this](const AccTcpRequestContext &context) { return HandleReportInfo(context); };
@@ -672,13 +694,13 @@ TResult Controller::NormalCallback()
     while (!isStopped_.load()) {
         ret = TTP_OK;
         if (isBackupToMaster_.load() || IsBackupToMaster()) {
-            ret = CheckTrainStatus();
+            ret = CheckTrainStatus(true);
         } else if (isMasterCtrl_.load()) {
             // if mindx is on, no backup controller, skip broadcast
             if (!isAlreadyBrod_.load() && isSupportBackupToMaster_.load()) {
                 isAlreadyBrod_.store(BroadcastCrtlIps() == TTP_OK);
             }
-            ret = CheckTrainStatus();
+            ret = CheckTrainStatus(true);
         }
 
         // 1.先检查是否有Mindx主动通知跳转
@@ -692,13 +714,13 @@ TResult Controller::NormalCallback()
         if (ret == TTP_ERROR) {
 #ifndef UT_ENABLED
             sleep(TTP_SLEEP_TIME);
-            auto againRet = CheckTrainStatus();
+            auto againRet = CheckTrainStatus(true);
             TTP_LOG_WARN("NormalCallback found abnormal, ret: " << ret << ", againRet: " << againRet);
 #endif
             return ret;
         }
 
-        pthreadTimeChecker_.PthreadTimedwaitSecs(TTP_SLEEP_TIME);
+        pthreadTimeChecker_.PthreadTimedwaitMillis(heartbeatIntervalMs_);
     }
 
     if (isStopped_.load()) { // forced exit
@@ -826,8 +848,8 @@ TResult Controller::PauseWait()
 {
     TTP_LOG_INFO("Waiting for MindXCluster notify continue...");
 
-    uint32_t waitTimes = 0;
-    while (waitTimes < waitPauseTimes_) {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(waitPauseTimes_);
+    while (!isStopped_.load() && waitPauseTimes_ > 0) {
         if (repairEvent_ == MindXEvent::MINDX_EVENT_CONTINUE_TRAIN) {
             return TTP_OK;
         }
@@ -845,8 +867,12 @@ TResult Controller::PauseWait()
             break;
         }
 
-        waitTimes += TTP_SLEEP_TIME;
-        pthreadTimeChecker_.PthreadTimedwaitSecs(TTP_SLEEP_TIME);
+        const auto remaining = deadline - std::chrono::steady_clock::now();
+        const int64_t remainingMs = std::chrono::ceil<std::chrono::milliseconds>(remaining).count();
+        if (remainingMs <= 0) {
+            break;
+        }
+        pthreadTimeChecker_.PthreadTimedwaitMillis(std::min(heartbeatIntervalMs_, remainingMs));
     }
 
     auto msg = "Controller do pause wait failed.";
@@ -1372,7 +1398,7 @@ TResult Controller::DowngradeRunning()
                 << static_cast<uint32_t>(repairEvent_));
             return ZitHandleNewFault();
         }
-        pthreadTimeChecker_.PthreadTimedwaitSecs(TTP_SLEEP_TIME);
+        pthreadTimeChecker_.PthreadTimedwaitMillis(heartbeatIntervalMs_);
     }
     if (isStopped_.load()) {
         return TTP_STOP_SERVICE;
@@ -1448,6 +1474,7 @@ TResult Controller::Destroy(bool isInner)
         ExitNotify();
     }
     isStopped_.store(true);
+    pthreadTimeChecker_.PthreadSignal();
     mServer_->Stop();
     isStarted_.store(false);
     isInited_.store(false);
@@ -1567,7 +1594,7 @@ TResult Controller::DoPause()
     return TTP_TIMEOUT;
 }
 
-TResult Controller::UpdateStatus(HeartBeatMsg *originHeartBeatMsg)
+TResult Controller::UpdateStatus(HeartBeatMsg *originHeartBeatMsg, bool trainReady)
 {
     TTP_ASSERT_RETURN(originHeartBeatMsg != nullptr, TTP_ERROR);
     TTP_ASSERT_RETURN(originHeartBeatMsg->JudgeVariableValid(), TTP_ERROR);
@@ -1588,6 +1615,12 @@ TResult Controller::UpdateStatus(HeartBeatMsg *originHeartBeatMsg)
         it->second = originHeartBeatMsg->status;
     }
     it->second.lastUpdateTime = GetNowTime();
+    if (trainReady && startupHeartbeatGuard_ && steadyStartTimeMs_ == 0 && !isHotSwitchRank) {
+        steadyStartTimeMs_ = it->second.lastUpdateTime;
+        TTP_LOG_INFO("rank 0 reported training ready, heartbeat timeout detection started at " << steadyStartTimeMs_
+                     << " ms, check interval(ms):" << heartbeatIntervalMs_
+                     << ", timeout(ms):" << heartbeatIntervalMs_ * HEARTBEAT_PERIODS);
+    }
 
     return TTP_OK;
 }
@@ -1954,7 +1987,18 @@ TResult Controller::HandleHeartBeat(const AccTcpRequestContext &context)
 
     HeartBeatMsg *originHeartBeatMsg = static_cast<HeartBeatMsg *>(context.DataPtr());
     TTP_ASSERT_RETURN(originHeartBeatMsg != nullptr, TTP_ERROR);
-    if (UpdateStatus(originHeartBeatMsg) != TTP_OK) {
+    if (context.MsgType() == TTP_MSG_OP_HEARTBEAT_READY) {
+        TTP_ASSERT_RETURN(originHeartBeatMsg->rank == 0, TTP_ERROR);
+        AutoLock linkLock(linkMapLock_, TYPE_READ);
+        const bool hotSwitch = repairEvent_ == MindXEvent::MINDX_EVENT_HOT_SWITCH &&
+            originHeartBeatMsg->repairId == repairId_;
+        const auto &links = hotSwitch ? rankLinkMapTmp_ : rankLinkMap_;
+        auto it = links.find(0);
+        TTP_ASSERT_RETURN(it != links.end() && context.IsFrom(it->second), TTP_ERROR);
+        if (UpdateStatus(originHeartBeatMsg, true) != TTP_OK) {
+            return TTP_ERROR;
+        }
+    } else if (UpdateStatus(originHeartBeatMsg) != TTP_OK) {
         return TTP_ERROR;
     }
 
@@ -2479,7 +2523,7 @@ TResult Controller::Rename()
     return TTP_OK;
 }
 
-TResult Controller::CheckTrainStatus()
+TResult Controller::CheckTrainStatus(bool normalMonitoring)
 {
     int64_t curTime = GetNowTime();
     bool errorFlag = false;
@@ -2489,6 +2533,12 @@ TResult Controller::CheckTrainStatus()
     int64_t maxStep = 0;
 
     statusMapLock_.LockRead();
+    const bool guarded = normalMonitoring && startupHeartbeatGuard_;
+    const bool checkTimeout = !guarded || steadyStartTimeMs_ != 0;
+    const int64_t startTime = guarded ? steadyStartTimeMs_ : 0;
+    const int64_t timeoutMs = heartbeatIntervalMs_ * HEARTBEAT_PERIODS;
+    int32_t deferredRank = -1;
+    int64_t deferredGapMs = 0;
     for (auto &[rank, status] : statusMap_) {
         if (status.run_status == TTP_STATUS_EXIT) {
             isPorcessorExit_ = true;
@@ -2503,8 +2553,13 @@ TResult Controller::CheckTrainStatus()
             continue;
         }
 
-        if ((curTime - (status.lastUpdateTime)) / TIME_CHECKER_INTERVAL > HEART_BEAT_MAX_LOSS) {
+        const int64_t lastUpdate = std::max(status.lastUpdateTime, startTime);
+        if (checkTimeout && (curTime - lastUpdate) / heartbeatIntervalMs_ > HEART_BEAT_MAX_LOSS) {
             status.data_aval = TTP_STATUS_ABNORMAL;
+        } else if (!checkTimeout && !startupTimeoutLogged_ && curTime - lastUpdate >= timeoutMs) {
+            startupTimeoutLogged_ = true;
+            deferredRank = rank;
+            deferredGapMs = curTime - lastUpdate;
         }
 
         if ((status.run_status != TTP_STATUS_NORMAL) ||
@@ -2523,6 +2578,11 @@ TResult Controller::CheckTrainStatus()
         normalRankNum++;
     }
     statusMapLock_.UnLock();
+
+    if (deferredRank >= 0) {
+        TTP_LOG_INFO("startup heartbeat guard deferred timeout for rank:" << deferredRank
+                     << ", gap(ms):" << deferredGapMs << ", timeout(ms):" << timeoutMs);
+    }
 
     initRankNum += preTrainFinishRankNum;
     bool isReadyForUpgrade = preTrainFinishRankNum > 0 && (preTrainFinishRankNum + normalRankNum == statusMap_.size());
@@ -2565,7 +2625,7 @@ std::pair<int64_t, std::vector<int32_t>> Controller::SelectLockStep()
         step = step > status.step ? step : status.step;
 
         if ((status.run_status != TTP_STATUS_NORMAL) ||
-            ((curTime - status.lastUpdateTime) / TIME_CHECKER_INTERVAL > HEART_BEAT_MAX_LOSS) ||
+            ((curTime - status.lastUpdateTime) / heartbeatIntervalMs_ > HEART_BEAT_MAX_LOSS) ||
             (status.data_aval != TTP_STATUS_NORMAL) ||
             (status.npu_status != TTP_STATUS_NORMAL) ||
             (errorRankMsg_.count(rank))) {
@@ -2587,7 +2647,7 @@ void Controller::SelectErrorRanks()
     AutoLock errorRankLock(errorRankLock_, TYPE_WRITE);
 
     for (auto &[rank, status] : statusMap_) {
-        if ((curTime - status.lastUpdateTime) / TIME_CHECKER_INTERVAL > HEART_BEAT_MAX_LOSS) {
+        if ((curTime - status.lastUpdateTime) / heartbeatIntervalMs_ > HEART_BEAT_MAX_LOSS) {
             status.data_aval = TTP_STATUS_ABNORMAL;
         }
 

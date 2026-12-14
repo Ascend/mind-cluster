@@ -648,6 +648,11 @@ def get_repair_type():
     return _ttp_c2python_api.get_repair_type()
 
 
+def report_train_ready():
+    """Mark rank 0 ready for heartbeat timeout detection."""
+    return _ttp_c2python_api.report_train_ready()
+
+
 def report_load_ckpt_step(load_ckpt_step):
     """report step while load from ckpt"""
     return _ttp_c2python_api.report_load_ckpt_step(load_ckpt_step)

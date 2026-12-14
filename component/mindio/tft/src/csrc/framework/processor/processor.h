@@ -151,6 +151,8 @@ public:
 
     TResult ReportDpInfo(std::vector<int32_t> &dpRankList);
 
+    TResult ReportTrainReady();
+
     TResult ReportLoadCkptStep(int64_t step);
 
     TResult WaitNextAction();
@@ -355,6 +357,7 @@ private:
     AccTlsOption tlsOption_ {};
     PthreadTimedwait replySem_;
     TResult replyRet_ = TTP_OK;
+    std::atomic<bool> trainReady_{false};
     std::atomic<bool> readyToExit_{false};
     uint32_t repairType_ = ControllerRepairType::CRT_BUTT;
 };
