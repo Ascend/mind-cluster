@@ -775,7 +775,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 集群调度提供的Volcano组件是在开源Volcano的基础上新增了关于NPU调度相关的功能，该功能可通过集成集群调度为开发者提供的Ascend-volcano-plugin插件实现。开源[Volcano](https://volcano.sh/docs/v1.9.0/Home/Introduction)框架支持插件机制供用户注册调度插件，实现不同的调度策略。
 
 >[!NOTE]
->Ascend-volcano-plugin目前支持开源Volcano v1.9.0版本，且未对开源Volcano框架做修改。
+>Ascend-volcano-plugin目前支持开源Volcano v1.9.0、v1.12.0和v1.15.0版本，且未对开源Volcano框架做修改。
 
 **操作步骤<a name="section2672154791712"></a>**
 

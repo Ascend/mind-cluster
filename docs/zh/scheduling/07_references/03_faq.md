@@ -20,6 +20,7 @@
 - [Ascend Operator日志打印Failed to watch \*v1alpha1.Job](https://gitcode.com/Ascend/mind-cluster/issues/349)
 - [NPU Exporter检查动态路径失败，日志出现check uid or mode failed](https://gitcode.com/Ascend/mind-cluster/issues/350)
 - [Helm工具安装或升级组件时拉取镜像失败](https://gitcode.com/Ascend/mind-cluster/issues/1013)
+- [安装或升级组件后，回显告警信息](https://gitcode.com/Ascend/mind-cluster/issues/1634)
 
 ## 使用时出现的故障
 
