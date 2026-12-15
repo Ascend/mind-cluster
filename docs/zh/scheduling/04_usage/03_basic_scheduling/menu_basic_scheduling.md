@@ -26,3 +26,6 @@
 - [代际升级适配指导](./07_Intergenerational_upgrade.md)
 <!-- end id3 -->
 - [故障退避容忍的降级调度](./08_fault_tolerance_backoff_scheduling.md)
+<!-- npu="950" id6 -->
+- [容器化网络场景下使用RoCE网卡](./09_roce_nic_in_container_network.md)
+<!-- end id6 -->
