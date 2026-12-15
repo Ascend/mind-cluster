@@ -51,18 +51,18 @@ Tags follow the format below:
 
 | Field     | Example       | Description                              |
 |-----------|---------------|------------------------------------------|
-| `version` | `v26.2.0`     | Version Number of DPU Exporter           |
+| `version` | `v26.3.0`     | Version Number of DPU Exporter           |
 | `os`      | `ubuntu22.04` | Operating System for DPU Exporter Images |
 
-### DPU Exporter Latest Version 26.2.0
+### DPU Exporter Latest Version 26.3.0
 
-The following lists all images of the latest released DPU Exporter 26.2.0. For all historical tags, see
+The following lists all images of the latest released DPU Exporter 26.3.0. For all historical tags, see
 [Supported Tags](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/supported_tags.md).
 
 | Tag                      | Dockerfile                                                                                                                   | Image Content                                      |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|
-| `v26.2.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.2.0/Dockerfile.ubuntu)       | DPU Exporter v26.2.0 (Base Image: Ubuntu 22.04)    |
-| `v26.2.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.2.0/Dockerfile.openeuler) | DPU Exporter v26.2.0 (Base Image: openEuler 24.03) |
+| `v26.3.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.3.0/Dockerfile.ubuntu)       | DPU Exporter v26.3.0 (Base Image: Ubuntu 22.04)    |
+| `v26.3.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.3.0/Dockerfile.openeuler) | DPU Exporter v26.3.0 (Base Image: openEuler 24.03) |
 
 ---
 
@@ -105,7 +105,7 @@ The following lists all images of the latest released DPU Exporter 26.2.0. For a
 
 ### Build Locally (Optional)
 
-Example: build a DPU Exporter image of architecture linux-aarch64, version v26.2.0, based on Ubuntu 22.04.
+Example: build a DPU Exporter image of architecture linux-aarch64, version v26.3.0, based on Ubuntu 22.04.
 
 1. Obtain the build artifacts
 
@@ -121,7 +121,7 @@ Example: build a DPU Exporter image of architecture linux-aarch64, version v26.2
 3. Build the Docker image locally (disable cache to ensure a clean build)
 
    ```bash
-   docker build --no-cache -t dpu-exporter:v26.2.0 ./ -f Dockerfile
+   docker build --no-cache -t dpu-exporter:v26.3.0 ./ -f Dockerfile
    ```
 
 ### Deploy DPU Exporter
