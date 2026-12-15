@@ -209,6 +209,23 @@ func recordDevicePortAddrTypes(r *RankTable, dev common.Dev) {
 	}
 }
 
+// podHasDpuRequest checks whether the pod owns dpu resources. The volcano scheduler
+// records the requested dpu resource names in the pod annotation at bind time, and only
+// allocated pods reach here, so the annotation identifies the real dpu allocation
+// without watching nodes.
+func podHasDpuRequest(pod *corev1.Pod) bool {
+	if pod == nil {
+		return false
+	}
+	names, ok := pod.Annotations[v1.PodAllocatedDpuResourceNameAnno]
+	if !ok || names == "" {
+		hwlog.RunLog.Debugf("pod(%s/%s) has no dpu annotation, dpuRequested=false",
+			pod.Namespace, pod.Name)
+		return false
+	}
+	return true
+}
+
 func addPodInSuperPodScene(pod *corev1.Pod, r *RankTable, instance common.Instance) error {
 	rankIndex, err := strconv.Atoi(pod.Annotations[api.PodRankIndexAnno])
 	if err != nil {
@@ -220,6 +237,7 @@ func addPodInSuperPodScene(pod *corev1.Pod, r *RankTable, instance common.Instan
 	devices := instance.Devices
 	rankFactor := len(devices)
 	podRank := make([]*common.Rank, 0, rankFactor)
+	dpuAllocated := podHasDpuRequest(pod)
 
 	for _, dev := range devices {
 		recordDevicePortAddrTypes(r, dev)
@@ -232,6 +250,7 @@ func addPodInSuperPodScene(pod *corev1.Pod, r *RankTable, instance common.Instan
 			return errTidy
 		}
 		rank.RankID = rankIndex*rankFactor + index
+		rank.DpuAllocated = dpuAllocated
 		podRank = append(podRank, &rank)
 	}
 
@@ -358,6 +377,13 @@ func (r *RankTable) GatherServerList() {
 
 		for _, level := range []int{level2, level3} {
 			if !shouldInclude(level, portAddrType, r.customScaleOutType) {
+				continue
+			}
+			// only the ranks whose pod requested the dpu resource can own level3 entries,
+			// level2 is supplemented regardless of the dpu allocation
+			if level == level3 && !rank.DpuAllocated {
+				hwlog.RunLog.Debugf("rank(%d) has no dpu resource allocated, skip supplementing level %d",
+					rank.RankID, level3)
 				continue
 			}
 
