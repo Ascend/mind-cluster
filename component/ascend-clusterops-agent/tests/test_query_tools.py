@@ -1656,7 +1656,7 @@ def test_node_cm_format_issues_never_become_http_errors(entry, monkeypatch):
     ctx = make_ctx(query, cms=cms, nodes=_npu_nodes("worker-a"))
     monkeypatch.setattr(query_api, "QueryContext", lambda *_args, **_kwargs: ctx)
 
-    response = query_api._run("faulty_device", {})
+    response = query_api._execute_tool("faulty_device", {})
     body = json.loads(response.body)
 
     assert response.status_code == 200
