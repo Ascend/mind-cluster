@@ -758,7 +758,7 @@ deployment.apps/resnetinfer1-1-deploy created
     ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
     ...
-    default          resnetinfer1-2-scpr5                      1/1     Running   0          8s
+    default          resnetinfer1-1-deploy-xxx                      1/1     Running   0          8s
     ...
     ```
 
@@ -803,7 +803,7 @@ deployment.apps/resnetinfer1-1-deploy created
 在管理节点执行以下命令查看推理结果。
 
 ```shell
-kubectl logs -f resnetinfer1-2-scpr5
+kubectl logs -f resnetinfer1-1-deploy-xxx
 ```
 
 回显示例如下，以实际回显为准。
@@ -814,7 +814,7 @@ kubectl logs -f resnetinfer1-2-scpr5
 ```
 
 >[!NOTE]
->_resnetinfer1-2-scpr5_：查看任务进程章节[步骤1](#zh-cn_topic_0000001609093161_zh-cn_topic_0000001609474293_section96791230183711011)中运行的任务名称。
+>_resnetinfer1-1-deploy-xxx_：查看任务进程章节[步骤1](#zh-cn_topic_0000001609093161_zh-cn_topic_0000001609474293_section96791230183711011)中运行的任务名称。
 
 #### 删除任务<a name="ZH-CN_TOPIC_0000002511347065"></a>
 

@@ -87,7 +87,7 @@ metadata:
 
 ### 配置Job级别重调度<a name="ZH-CN_TOPIC_0000002479226580"></a>
 
-Job级别重调度默认开启，用户只需完成制作镜像的步骤及准备任务YAML的步骤即可。Job级别重调度的特性介绍、使用约束、支持的产品型号及原理请参见[Job级别重调度](../01_solutions_principles/01_fault_handling.md#job级别重调度)。
+Job级别重调度的特性介绍、使用约束、支持的产品型号及原理请参见[Job级别重调度](../01_solutions_principles/01_fault_handling.md#job级别重调度)。
 
 **准备任务YAML<a name="zh-cn_topic_0000002098814658_section463203519254"></a>**
 
@@ -583,7 +583,7 @@ context:
         ```
 
 >[!NOTE]
->用户若要测试进程级在线恢复功能，可参考[验证进程级别在线恢复](../03_examples_and_verification/01_pytorch_examples_and_verification.md#验证进程级在线恢复)进行配置。
+>用户若要测试进程级在线恢复功能，可参考[验证进程级在线恢复](../03_examples_and_verification/01_pytorch_examples_and_verification.md#验证进程级在线恢复)进行配置。
 <!-- end id3 -->
 
 <!-- npu="A3" id5 -->
