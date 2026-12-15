@@ -147,7 +147,7 @@ def _elapsed_ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
 
 
-def _run(tool_name: str, payload: Dict[str, Any]) -> JSONResponse:
+def _execute_tool(tool_name: str, payload: Dict[str, Any]) -> JSONResponse:
     timer_started = time.monotonic()
     definition = _lookup(tool_name)
     if definition is None:
@@ -245,4 +245,4 @@ def execute_tool(
             elapsed_ms=_elapsed_ms(timer_started),
             definition=definition,
         )
-    return _run(tool_name, payload)
+    return _execute_tool(tool_name, payload)
