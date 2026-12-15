@@ -94,37 +94,16 @@
     ...
     ```
 
+   <!-- npu="950" id1 -->
 4. <a name="section_dra_fault_code_configmap"></a>（可选）通过ConfigMap挂载自定义故障码表。
 
     > [!NOTE]
     > Ascend DRA的故障检测当前为概念验证（POC）特性。使用镜像内置故障码表时，可跳过本步骤。
 
-   Ascend DRA镜像内置`/usr/local/faultCode.json`。自定义故障码表的文件格式和分组示例请参见[使用faultCode.json配置故障级别](../../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#zh-cn_topic_0000001951258609_section112139052513)。
+   请参见[使用faultCode.json配置Ascend DRA故障级别](../../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#section_dra_chip_faults)，准备故障码表并创建ConfigMap，在DaemonSet的`npu-kubelet-plugin`容器中将码表只读挂载到`/usr/local/faultCode.json`。完成挂载配置后，执行步骤5应用清单。
 
-   按以下步骤将配置文件挂载到DRA驱动。在DRA驱动所在命名空间创建ConfigMap，并将本地文件路径`./faultCode.json`替换为实际路径。以下命令以默认命名空间`kube-system`为例。
-
-    ```shell
-    kubectl -n kube-system create configmap dra-fault-code --from-file=faultCode.json=./faultCode.json
-    ```
-
-   在DaemonSet的`spec.template.spec.volumes`中追加以下卷。
-
-    ```yaml
-    - name: dra-fault-code
-      configMap:
-        name: dra-fault-code
-    ```
-
-   在`plugin`容器的`volumeMounts`中追加以下单文件挂载。
-
-    ```yaml
-    - name: dra-fault-code
-      mountPath: /usr/local/faultCode.json
-      subPath: faultCode.json
-      readOnly: true
-    ```
-
-   DRA启动故障检测时读取一次故障码表。更新ConfigMap后需要重启DRA Pod。同一故障码只可配置一次。故障码表中的故障码按字符串匹配，忽略字母大小写，保留前导零。文件读取或校验失败时，DRA记录错误，故障检测继续运行，所有故障码按未收录处理。判定规则请参见[节点故障注解](../../../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_node_fault_annotations)。
+   Ascend DRA仅在启动故障检测时读取一次故障码表，不支持配置热更新或配置升级。修改已挂载的ConfigMap后，请按[更新与验证](../../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#section_dra_fault_code_verify)中的说明重启DRA Pod并检查加载结果。
+   <!-- end id1 -->
 
 5. 在管理节点的YAML所在路径，执行以下命令，启动DRA驱动。
 
