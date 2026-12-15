@@ -106,17 +106,17 @@ def collect_isolation(ctx: QueryContext) -> IsolationCollection:
 
 def isolated_device(request: IsolationQuery, ctx: QueryContext) -> IsolationQueryResult:
     if is_empty_scope(ctx):
-        return build_result(IsolationQueryResult, TOOL, ctx, IsolationData(), core_ok=True)
+        return build_result(IsolationQueryResult, TOOL, ctx, IsolationData(), executed=True)
     missing = validate_target_nodes(ctx)
     if not ctx.node_scope_known:
-        return build_result(IsolationQueryResult, TOOL, ctx, IsolationData(), core_ok=True, complete=False)
+        return build_result(IsolationQueryResult, TOOL, ctx, IsolationData(), executed=True, complete=False)
     collected = collect_isolation(ctx)
     return build_result(
         IsolationQueryResult,
         TOOL,
         ctx,
         build_isolation_data(collected.nodes),
-        core_ok=True,
+        executed=True,
         complete=collected.complete and not missing,
         errors=missing,
     )

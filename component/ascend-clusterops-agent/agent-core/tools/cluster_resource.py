@@ -138,7 +138,7 @@ def cluster_resource(request: ResourceQuery, ctx: QueryContext) -> ResourceQuery
     issues: List[QueryIssue] = []
 
     if is_empty_scope(ctx):
-        return build_result(ResourceQueryResult, TOOL, ctx, ResourceData(), core_ok=True)
+        return build_result(ResourceQueryResult, TOOL, ctx, ResourceData(), executed=True)
 
     missing_issues = validate_target_nodes(ctx)
     nodes = ctx.requested_nodes
@@ -199,7 +199,7 @@ def cluster_resource(request: ResourceQuery, ctx: QueryContext) -> ResourceQuery
         TOOL,
         ctx,
         data,
-        core_ok=True,
+        executed=True,
         complete=targets_complete and not computation.incomplete and not missing_issues,
         errors=missing_issues,
     )
