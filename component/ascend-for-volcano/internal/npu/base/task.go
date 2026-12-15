@@ -82,6 +82,7 @@ func (tp *NPUHandler) SetNPUTopologyToPodFn(task *api.TaskInfo, top []int, node 
 		task.Name, tmp, topologyStr, topologyRealStr)
 	tp.setDowngradedToPod(task)
 	tp.setRealUsedNpuToPod(task, top, topologyRealStr, node)
+	tp.setDpuResNameToPod(task, node)
 	tp.setRankIndex(task)
 	tp.setSchedulerShareAnnoToPod(task, node)
 }
@@ -136,6 +137,21 @@ func (tp *NPUHandler) setRealUsedNpuToPod(task *api.TaskInfo, top []int, topolog
 		configKey = util.PodNPUDeviceKey
 	}
 	task.Pod.Annotations[configKey] = string(marshedInst)
+}
+
+// setDpuResNameToPod records the dpu resource names requested by the task in the pod
+// annotation, so that other components (e.g. ascend-operator) can tell whether the pod
+// owns dpu resources without watching nodes. The annotation is persisted together with
+// the other bind-time annotations by the volcano bind procedure, without extra
+// apiserver calls.
+func (tp *NPUHandler) setDpuResNameToPod(task *api.TaskInfo, node plugin.NPUNode) {
+	names := util.GetTaskAllocatedDpuResNames(task, node.Annotation)
+	if len(names) == 0 {
+		// the pod may be rescheduled to a node without dpu, clear the stale annotation
+		delete(task.Pod.Annotations, util.PodAllocatedDpuResNameKey)
+		return
+	}
+	task.Pod.Annotations[util.PodAllocatedDpuResNameKey] = strings.Join(names, ",")
 }
 
 func (tp *NPUHandler) isSoftShareDevJob() bool {

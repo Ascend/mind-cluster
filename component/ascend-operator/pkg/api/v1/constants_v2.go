@@ -51,4 +51,9 @@ const (
 	RankAddrTypeEID = "EID"
 	// RankAddrTypeIP the value must be kept in uppercase format
 	RankAddrTypeIP = "IP"
+
+	// PodAllocatedDpuResourceNameAnno is the pod annotation key written by the volcano
+	// scheduler at bind time, whose value is the comma-separated dpu (UB NIC) resource
+	// names requested by the pod among those registered on the node.
+	PodAllocatedDpuResourceNameAnno = "huawei.com/dpu.allocated.resource.name"
 )

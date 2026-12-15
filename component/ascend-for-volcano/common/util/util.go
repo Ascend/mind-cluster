@@ -524,6 +524,30 @@ func IsRdmaTask(nT *api.TaskInfo, nodeAnnotation map[string]string) bool {
 	return false
 }
 
+// GetTaskAllocatedDpuResNames returns the dpu resource names requested by the task among
+// those registered on the node annotation. Different from IsRdmaTask, a partial request is
+// also counted. It returns nil when the task requests none of them.
+func GetTaskAllocatedDpuResNames(nT *api.TaskInfo, nodeAnnotation map[string]string) []string {
+	if nT == nil || nT.Resreq == nil || nodeAnnotation == nil {
+		return nil
+	}
+	rdmaResName, ok := nodeAnnotation[DpuResourceNameKey]
+	if !ok || rdmaResName == "" {
+		return nil
+	}
+	var allocated []string
+	for _, name := range strings.Split(rdmaResName, ",") {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			continue
+		}
+		if _, exist := nT.Resreq.ScalarResources[v1.ResourceName(name)]; exist {
+			allocated = append(allocated, name)
+		}
+	}
+	return allocated
+}
+
 // GetLabelValue reads label value from map, trying keys in priority order (front to back).
 // Returns the label value and a bool indicating whether the value was found.
 func GetLabelValue(labels map[string]string, keys ...string) (string, bool) {
