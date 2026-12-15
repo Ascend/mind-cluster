@@ -1,6 +1,6 @@
 # UB Host Device CNI
 
-UB Host Device CNI以二进制方式安装在各计算节点的CNI插件目录，无需单独部署Pod。容器化网络使用ROCE网卡时需安装该插件。
+UB Host Device CNI以二进制方式安装在各计算节点的CNI插件目录，无需单独部署Pod。容器化网络场景下使用RoCE网卡时需安装该插件。
 
 ## 安装前准备
 
