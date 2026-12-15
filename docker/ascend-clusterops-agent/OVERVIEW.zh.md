@@ -55,18 +55,18 @@ Tag 遵循以下格式：
 
 | 字段   | 示例值    | 说明                             |
 |--------|----------|----------------------------------|
-| `版本` | `v26.2.0` | Ascend ClusterOps Agent 版本号 |
+| `版本` | `v26.3.0` | Ascend ClusterOps Agent 版本号 |
 
 > [!NOTE]
 > 与ClusterD等组件不同，本组件镜像基于统一的python:3.13-slim基础镜像构建（组件whl为纯Python包，不依赖架构），因此Tag中不包含操作系统字段。
 
-### Ascend ClusterOps Agent 最新版本 26.2.0
+### Ascend ClusterOps Agent 最新版本 26.3.0
 
-如下所示是Ascend ClusterOps Agent最新发布的26.2.0版本的所有镜像，历史版本所有Tag请参考[supported_tags.md](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/supported_tags.md)。
+如下所示是Ascend ClusterOps Agent最新发布的26.3.0版本的所有镜像，历史版本所有Tag请参考[supported_tags.md](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/supported_tags.md)。
 
 | Tag       | Dockerfile                                                                                                                              | 镜像内容                                                          |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
-| `v26.2.0` | [Dockerfile](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/v26.2.0/Dockerfile) | Ascend ClusterOps Agent v26.2.0（基础镜像python 3.13-slim） |
+| `v26.3.0` | [Dockerfile](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/v26.3.0/Dockerfile) | Ascend ClusterOps Agent v26.3.0（基础镜像python 3.13-slim） |
 
 ---
 
@@ -109,7 +109,7 @@ Tag 遵循以下格式：
 
 ### 本地构建（可选）
 
-示例场景：构建 linux-aarch64 架构、v26.2.0 版本的Ascend ClusterOps Agent组件镜像。
+示例场景：构建 linux-aarch64 架构、v26.3.0 版本的Ascend ClusterOps Agent组件镜像。
 
 1. 获取Dockerfile
 
@@ -118,7 +118,7 @@ Tag 遵循以下格式：
 2. 本地构建 Docker 镜像（禁用缓存，保证构建纯净度）
 
    ```bash
-   docker build --no-cache -t ascend-clusterops-agent:v26.2.0 ./
+   docker build --no-cache -t ascend-clusterops-agent:v26.3.0 ./
    ```
 
 > [!NOTE]
