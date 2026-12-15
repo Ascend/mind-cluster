@@ -978,7 +978,7 @@ Events:  <none>
 - [验证Job级别重调度](#验证job级别重调度)
 - [验证Pod级别重调度](#验证pod级别重调度)
 - [验证进程级别重调度](#验证进程级别重调度)
-- [验证进程级别在线恢复](#验证进程级别在线恢复)
+- [验证进程级在线恢复](#验证进程级在线恢复)
 
 ### 验证Job级别重调度<a name="验证job级别重调度"></a>
 
@@ -1343,7 +1343,7 @@ Events:  <none>
    {"trjob/process-reschedule-function-ebfbc149-5312-4232-a021-453db0d4ce07":{"JobID":"trjob/process-reschedule-function-ebfbc149-5312-4232-a021-453db0d4ce07","TotalRescheduleTimes":1,"RescheduleRecords":[{"LogFileFormatTime":"I0603 05:16:52","RescheduleTimeStamp":1780435012,"ReasonOfTask":[{"RescheduleReason":"pod-failed","PodName":"process-reschedule-function-worker-0","NodeName":"work-69-115","NodeRankIndex":"1"}]}]}}
    ```
 
-### 验证进程级别在线恢复<a name="验证进程级别在线恢复"></a>
+### 验证进程级在线恢复<a name="验证进程级在线恢复"></a>
 
 本章节通过在训练代码中打桩构造片上内存的UCE故障，指导用户完成进程级在线恢复验证的适配步骤。
 
