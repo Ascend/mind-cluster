@@ -27,8 +27,8 @@ on:
         default: $(echo "${{ atomgit.repository }}" | cut -d '/' -f 2)
 
 jobs:
-  JOB_compile:
-    name: JOB_compile
+  JOB_build:
+    name: JOB_build
     select: selected_by_default
     runs-on: [ self-hosted, "${{ inputs.runs_on_arch }}", cpu=32 ]
     container:
@@ -84,7 +84,7 @@ jobs:
                 cp -fr ${ATOMGIT_WORKSPACE}/tempdir/.gitcode/workflows/scripts ${workflow_path}/
                 rm -fr ${ATOMGIT_WORKSPACE}/tempdir
             fi
-      - name: compile
+      - name: build
         run: |
             echo "new_master分支1"
             # servicename=$(echo "${{ atomgit.repository }}" | cut -d '/' -f 2)
