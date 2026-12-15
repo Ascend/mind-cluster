@@ -1363,6 +1363,54 @@ func TestIsRdmaTask(t *testing.T) {
 	}
 }
 
+func TestGetTaskAllocatedDpuResNames(t *testing.T) {
+	const res1 = "huawei.com/ub_rdma_1"
+	const res2 = "huawei.com/ub_rdma_2"
+	task := func(names ...string) *api.TaskInfo {
+		scalar := make(map[v1.ResourceName]float64)
+		for _, name := range names {
+			scalar[v1.ResourceName(name)] = float64(NPUHexKilo)
+		}
+		return &api.TaskInfo{Resreq: &api.Resource{ScalarResources: scalar}}
+	}
+	multiAnno := map[string]string{DpuResourceNameKey: res1 + "," + res2}
+	tests := []struct {
+		name string
+		task *api.TaskInfo
+		anno map[string]string
+		want []string
+	}{
+		{"nil task", nil, multiAnno, nil},
+		{"nil resreq", &api.TaskInfo{}, multiAnno, nil},
+		{"nil annotation", task(res1), nil, nil},
+		{"empty annotation value", task(res1),
+			map[string]string{DpuResourceNameKey: ""}, nil},
+		{"single match", task(res1),
+			map[string]string{DpuResourceNameKey: res1}, []string{res1}},
+		{"multi-anno matches both", task(res1, res2), multiAnno, []string{res1, res2}},
+		{"multi-anno matches second", task(res2), multiAnno, []string{res2}},
+		{"multi-anno no match", task("other"), multiAnno, nil},
+		{"partial request also counts", task(res1), multiAnno, []string{res1}},
+		{"annotation with blank item", task(res2),
+			map[string]string{DpuResourceNameKey: " ," + res2}, []string{res2}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := GetTaskAllocatedDpuResNames(tt.task, tt.anno)
+			if len(got) != len(tt.want) {
+				t.Errorf("GetTaskAllocatedDpuResNames() = %v, want %v", got, tt.want)
+				return
+			}
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Errorf("GetTaskAllocatedDpuResNames() = %v, want %v", got, tt.want)
+					return
+				}
+			}
+		})
+	}
+}
+
 const (
 	utilLabelKeyNew     = "huawei.com/npu.new"
 	utilLabelKeyOld     = "huawei.com/npu.old"
