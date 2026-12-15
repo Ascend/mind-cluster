@@ -1658,6 +1658,27 @@ DpuInfoCfg:
 
 ## 容器基础镜像集成UMDK安装指导<a name="ZH-CN_TOPIC_0000002516255288"></a>
 
+UMDK是UB（Unified Bus）驱动的用户态文件。在Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，且需要使用UB用户态文件的场景（例如，容器内调用驱动DCMI接口）中，需要为容器提供UMDK。
+
+容器内获取UMDK的方式有以下两种，请根据实际场景选择其中一种，无需同时使用。
+
+- 方式一（推荐）：由Ascend Docker Runtime自动挂载宿主机上的UMDK，容器镜像内无需安装UMDK。具体请参见[使用Ascend Docker Runtime自动挂载UMDK](#section-umdk-auto-mount)。
+- 方式二：构建镜像时安装UMDK软件包，使镜像自带UMDK。适用于未安装Ascend Docker Runtime或业务要求镜像自带UMDK的场景。具体请参见[在容器镜像中安装UMDK](#section-umdk-install-in-image)。
+
+### 使用Ascend Docker Runtime自动挂载UMDK<a name="section-umdk-auto-mount"></a>
+
+Ascend Docker Runtime安装时会自动检测宿主机是否使能UB总线能力，若已使能，在创建容器时Ascend Docker Runtime会将宿主机上的UMDK（UB用户态驱动文件）以只读方式自动挂载到容器中，镜像内无需安装UMDK，且容器内与宿主机上的UMDK版本保持一致，建议优先使用该方式。使用前请确认满足以下条件：
+
+- 宿主机已安装并加载UB驱动，且操作系统为openEuler 24.03 LTS SP4。
+- 节点已安装Ascend Docker Runtime，并将其配置为容器运行时。
+
+满足上述条件后，创建容器时Ascend Docker Runtime会默认挂载“/etc/ascend-docker-runtime.d/ub_driver.list”中的UB驱动相关内容。挂载的详细内容请参见[Ascend Docker Runtime默认挂载内容](./05_appendix.md#ascend-docker-runtime默认挂载内容)。若确认容器内不需要这些文件，可在创建容器时指定环境变量`ASCEND_UB_DRV_MOUNT=False`。
+
+### 在容器镜像中安装UMDK<a name="section-umdk-install-in-image"></a>
+
+>[!NOTE]
+>该方式需要自行维护镜像内的UMDK版本，请确保其与宿主机上的UMDK版本一致，否则可能导致容器内调用失败。
+
 1. 从[华为云镜像仓地址](https://mirrors.huaweicloud.com/ascend/)的archive目录，根据需要下载对应格式的UMDK软件包，以umdk-urma-*.aarch64.rpm.tar.gz为例。当前UMDK软件包仅支持aarch64架构。
 2. 以root用户登录服务器。
 3. 创建/home/umdk目录，将UMDK软件包上传到该目录下。
@@ -1683,7 +1704,7 @@ DpuInfoCfg:
             COPY ./${UMDK_PKG} /tmp
 
             RUN yum update -y && \
-                yum install -y wget unzip shadow libnl3-devel && \
+                yum install -y wget unzip shadow libnl3-devel man-db && \
                 if [ -n "${UMDK_PKG}" ] && [ -f "/tmp/${UMDK_PKG}" ]; then \
                     echo "installing umdk from /tmp/${UMDK_PKG}"; \
                     mkdir /tmp/umdk_pkgs; \
@@ -1707,7 +1728,7 @@ DpuInfoCfg:
            COPY ./${UMDK_PKG} /tmp/
 
            RUN apt update && \
-               apt install -y libnl-3-dev libnl-genl-3-dev && \
+               apt install -y libnl-3-dev libnl-genl-3-dev man-db && \
                if [ -n "${UMDK_PKG}" ] && [ -f "/tmp/${UMDK_PKG}" ]; then \
                    echo "installing umdk from /tmp/${UMDK_PKG}"; \
                    mkdir /tmp/umdk_pkgs; \
