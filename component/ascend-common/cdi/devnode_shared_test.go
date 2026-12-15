@@ -135,6 +135,29 @@ func TestGenerateSharedNodes_Ascend910A5(t *testing.T) {
 	}
 }
 
+func TestGenerateSharedNodes_Ascend960(t *testing.T) {
+	cleanup := setupMocks()
+	defer cleanup()
+
+	nodes, err := GenerateSharedNodes(api.Ascend960, "", "")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	assertDevicesContain(t, nodes,
+		"/dev/davinci_manager",
+		"/dev/hisi_hdc",
+	)
+	if err := assertNoDevice(nodes, "/dev/dvpp_cmdlist"); err != nil {
+		t.Error(err)
+	}
+	if err := assertNoDevice(nodes, "/dev/devmm_svm"); err != nil {
+		t.Error(err)
+	}
+	if len(nodes) != 2 {
+		t.Errorf("got %d nodes, want 2", len(nodes))
+	}
+}
+
 func TestGenerateSharedNodes_Atlas200(t *testing.T) {
 	for _, pt := range []string{Atlas200ISoc, Atlas200} {
 		t.Run(pt, func(t *testing.T) {

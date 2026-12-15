@@ -233,12 +233,12 @@ func (d *DcV2Manager) DcShutDown() {
 
 // DcCreateVDevice dcmi create virtual device
 func (d *DcV2Manager) DcCreateVDevice(deviceID int32, coreNum string) (int32, error) {
-	return -1, fmt.Errorf("create error, ascend 950 not support virtual device")
+	return -1, fmt.Errorf("create error, npu resource device type not support virtual device")
 }
 
 // DcDestroyVDevice dcmi destroy virtual device
 func (d *DcV2Manager) DcDestroyVDevice(deviceID int32, vDevID int32) error {
-	return fmt.Errorf("destroy error, ascend 950 not support virtual device")
+	return fmt.Errorf("destroy error, npu resource device type not support virtual device")
 }
 
 // DcGetChipInfo get the chip info by deviceID

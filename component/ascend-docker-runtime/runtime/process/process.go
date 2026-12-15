@@ -108,6 +108,7 @@ var (
 	// managerDevicesMap maps device types to their corresponding manager devices
 	managerDevicesMap = map[string][]string{
 		Ascend910A5: ascend910A5ManagerDevices,
+		Ascend960:   ascend910A5ManagerDevices,
 	}
 	// ascendDriverLibPaths contains the Ascend driver library paths to be added to LD_LIBRARY_PATH
 	ascendDriverLibPaths = []string{
@@ -130,10 +131,12 @@ const (
 	Ascend310B = api.Ascend310B
 	// Ascend910 ascend 910 chip
 	Ascend910 = api.Ascend910
-	// Ascend910A5 asecnd 910a5 chip
+	// Ascend910A5 ascend 910a5 chip
 	Ascend910A5 = api.Ascend910A5
-	ascend      = api.Ascend
-	npu         = api.NPULowerCase
+	// Ascend960 ascend 960 chip
+	Ascend960 = api.Ascend960
+	ascend    = api.Ascend
+	npu       = api.NPULowerCase
 
 	devicePath           = "/dev/"
 	davinciName          = "davinci"
@@ -173,6 +176,10 @@ func GetDeviceTypeByChipName(chipName string) string {
 	// This uses HasPrefix because A5 chips have specific prefix pattern: Ascend950XX
 	if strings.HasPrefix(chipName, api.Ascend910A5Prefix) {
 		return Ascend910A5
+	}
+	// This uses HasPrefix because 960 chips have specific prefix pattern: Ascend960XX
+	if strings.HasPrefix(chipName, api.Ascend960) {
+		return Ascend960
 	}
 	if strings.Contains(chipName, api.Ascend310No) {
 		return Ascend310
@@ -656,12 +663,12 @@ func addManagerDevice(w dcmi.WorkerInterface, spec *specs.Spec) error {
 		return fmt.Errorf("get chip name error: %v", err)
 	}
 	devType := GetDeviceTypeByChipName(chipName)
-	if devType == Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		hwlog.RunLog.Info("device type is npu")
 	} else {
 		hwlog.RunLog.Infof("device type is: %s", devType)
 	}
-	if devType != "" && devType != Ascend910A5 {
+	if devType != "" && !api.IsNPUResourceDeviceType(devType) {
 		dPath := devicePath + dvppCmdList
 		if err := addDeviceToSpec(spec, dPath, dPath); err != nil {
 			hwlog.RunLog.Warnf("failed to add dvpp_cmdlist to spec : %v", err)

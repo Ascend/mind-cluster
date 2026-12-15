@@ -1874,6 +1874,16 @@ func TestGetDeviceTypeByChipName5(t *testing.T) {
 			chipName: "Ascend950XX",
 			expected: Ascend910A5,
 		},
+		{
+			name:     "Ascend960 chip type",
+			chipName: "Ascend960",
+			expected: Ascend960,
+		},
+		{
+			name:     "Ascend960 chip with suffix",
+			chipName: "Ascend960XX",
+			expected: Ascend960,
+		},
 	}
 
 	for _, tt := range tests {
@@ -1986,13 +1996,18 @@ func TestGetCommonManagerDevices(t *testing.T) {
 			convey.So(len(devices), convey.ShouldEqual, ascend910A5DeviceLen)
 			convey.So(devices[0], convey.ShouldEqual, hisiHdc)
 		})
-		convey.Convey("02-other devices should return both devmm_svm and hisi_hdc", func() {
+		convey.Convey("02-Ascend960 should only return hisi_hdc", func() {
+			devices := getCommonManagerDevices(Ascend960)
+			convey.So(len(devices), convey.ShouldEqual, ascend910A5DeviceLen)
+			convey.So(devices[0], convey.ShouldEqual, hisiHdc)
+		})
+		convey.Convey("03-other devices should return both devmm_svm and hisi_hdc", func() {
 			devices := getCommonManagerDevices(Ascend910)
 			convey.So(len(devices), convey.ShouldEqual, defaultDeviceLen)
 			convey.So(devices, convey.ShouldContain, devmmSvm)
 			convey.So(devices, convey.ShouldContain, hisiHdc)
 		})
-		convey.Convey("03-unknown device type should return default device list", func() {
+		convey.Convey("04-unknown device type should return default device list", func() {
 			devices := getCommonManagerDevices("UnknownDevice")
 			convey.So(len(devices), convey.ShouldEqual, defaultDeviceLen)
 			convey.So(devices, convey.ShouldContain, devmmSvm)

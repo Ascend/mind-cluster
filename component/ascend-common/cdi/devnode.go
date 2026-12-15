@@ -133,8 +133,8 @@ func GenerateSharedNodes(devType, productType, hostFsPrefix string) ([]*cdispec.
 	}
 	devices := []*cdispec.DeviceNode{mgr}
 
-	// dvpp_cmdlist: all types except Ascend910A5
-	if devType != api.Ascend910A5 {
+	// dvpp_cmdlist: all types except npu resource device type (Ascend950/960)
+	if !api.IsNPUResourceDeviceType(devType) {
 		appendDeviceNode(&devices, dvppCmdList, hostFsPrefix)
 	}
 
@@ -147,9 +147,9 @@ func GenerateSharedNodes(devType, productType, hostFsPrefix string) ([]*cdispec.
 
 	// Common manager devices (devmm_svm, hisi_hdc)
 	// Skip: Atlas200 products, Ascend310B
-	// Ascend910A5: hisi_hdc only; others: both
+	// npu resource device type (Ascend950/960): hisi_hdc only; others: both
 	if devType != api.Ascend310B && productType != Atlas200ISoc && productType != Atlas200 {
-		if devType == api.Ascend910A5 {
+		if api.IsNPUResourceDeviceType(devType) {
 			appendDeviceNode(&devices, hisiHdc, hostFsPrefix)
 		} else {
 			appendDeviceNode(&devices, devmmSvm, hostFsPrefix)
