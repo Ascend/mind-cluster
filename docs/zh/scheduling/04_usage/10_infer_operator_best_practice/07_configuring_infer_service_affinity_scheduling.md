@@ -56,7 +56,7 @@ spec:
               app: test-prefill # 用户自定义，需要与下面labels中app配置保持一致
               fault-scheduling: 'grace' # 开启重调度
               fault-retry-times: '10'
-              ring-controller.atlas: ascend-910b # 标识产品类型
+              ring-controller.atlas: ascend-npu # 标识产品类型
             <strong>annotations:</strong>
               <strong>sp-block: "8" # 指定逻辑超节点芯片数量，设置成该实例请求的NPU总数</strong>
               <strong>huawei.com/schedule_policy: chip8-node8-sp # 超节点调度策略，取值以-sp结尾，根据硬件形态设置</strong>
@@ -92,7 +92,7 @@ spec:
               app: test-decode # 用户自定义，需要与下面labels中app配置保持一致
               fault-scheduling: 'grace' # 开启重调度
               fault-retry-times: '10'
-              ring-controller.atlas: ascend-910b # 标识产品类型
+              ring-controller.atlas: ascend-npu # 标识产品类型
             <strong>annotations:</strong>
               <strong>sp-block: "8" # 指定逻辑超节点芯片数量，设置成该实例请求的NPU总数</strong>
               <strong>huawei.com/schedule_policy: chip8-node8-sp # 超节点调度策略，取值以-sp结尾，根据硬件形态设置</strong>
