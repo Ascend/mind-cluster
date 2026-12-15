@@ -17,6 +17,10 @@ Ascend Device Plugin和ClusterD的人工隔离芯片功能，理论上涉及的�
 
 若Ascend Device Plugin和ClusterD对同一张芯片都进行了人工隔离，需要各自解除隔离。Ascend Device Plugin解除隔离的方法请参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)中“手动恢复强制隔离的芯片”步骤；ClusterD解除隔离的方法请参见[（可选）配置芯片故障频率](#可选配置芯片故障频率)中“手动恢复人工隔离的芯片”步骤。
 
+<!-- npu="950" id1 -->
+使用Ascend Dynamic Resource Allocation（Ascend DRA）时，请参见[配置Ascend DRA故障级别](#section_dra_chip_faults)，通过故障码表设置每个故障码对应的级别。
+<!-- end id1 -->
+
 ## Ascend Device Plugin<a name="ZH-CN_TOPIC_0000002511346521_02"></a>
 
 ### 配置文件说明<a name="ZH-CN_TOPIC_0000002511346521"></a>
@@ -496,6 +500,108 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 >- 如果一个故障码同时配置了故障频率和故障超时策略，默认故障升级模式（combined）下，只有当故障超时后，故障才算发生，频次才会增加一次。故障恢复超过RecoverTimeout才算恢复，恢复后再次故障超时才能累积下一次计数。若在FaultFrequency中配置EscalationMode为independent，则每次故障发生直接计频次，时长超时不再增加频次，仅触发时长升级。
 >- 当Ascend Device Plugin从26.0.0之前版本升级到26.0.0及之后版本时，若Ascend Device Plugin的ConfigMap中已经包含了ManuallySeparateNPU键值，则其降级的时间窗为faultCustomization.json中最大的ReleaseTimeWindow值，若没有任何故障码配置ReleaseTimeWindow，则ConfigMap已有的ManuallySeparateNPU不降级。
 >- 在修改/删除mindx-dl-fault-config中的策略后，已升级的故障处理策略也会随配置更新。但是ManuallySeparateNPU策略升级后，删除故障处理策略配置项不会被解除，需要遵循ManuallySeparateNPU的解除方式。并且，其他故障级别配置更新为ManuallySeparateNPU时，配置不生效或者不满足期望。
+
+<!-- npu="950" id2 -->
+## Ascend Dynamic Resource Allocation<a name="section_dra_chip_faults"></a>
+
+> [!NOTE]
+> 本节适用于<term>Ascend 950PR&950DT系列产品</term>。Ascend DRA的故障检测、故障上报及按健康状态筛选物理整卡当前为概念验证（POC）特性。
+
+Ascend DRA根据`faultCode.json`确定故障码对应的故障级别，通过ResourceSlice上报芯片和网络健康状态，通过节点注解上报故障明细。默认使用镜像内置的`/usr/local/faultCode.json`，如无自定义需求，请保留默认配置。
+
+### 使用faultCode.json配置故障级别<a name="section_dra_fault_code_levels"></a>
+
+> [!NOTE]
+>
+> - Ascend DRA仅在启动故障检测时读取一次故障码表，不支持配置热更新。修改已挂载的ConfigMap后，需重启DRA Pod。
+> - Ascend DRA不支持配置升级。升级组件时，如需保留自定义规则，请以新版本的故障码表为基础重新配置并核对挂载。
+> - Ascend DRA不读取Ascend Device Plugin的`mindx-dl-fault-config`和`faultCustomization.json`，不支持按故障频率或持续时长自动升级故障级别。
+
+1. 从与镜像版本一致的[Ascend Dynamic Resource Allocation软件包](../../../05_developer_guide/00_installation_deployment/00_manual_installation/00_obtaining_software_packages.md)中解压出`faultCode.json`，备份后编辑。自定义文件会覆盖整张内置故障码表，请保留其他故障码及其分组。
+
+   对于未收录的故障码，若驱动上报的原始故障严重度为建议（`Suggestion`）或次要（`Minor`），Ascend DRA按`NotHandleFault`处理。其他情况（包括未上报严重度）均按`SeparateNPU`处理。遗漏故障码可能改变ResourceSlice中的芯片或网络健康状态，进而影响按健康状态筛选物理整卡的结果。
+
+   请在[芯片故障码参考文档](../../../07_references/05_appendix.md#芯片故障码参考文档)中查阅“Ascend 950PR&950DT系列产品”对应的资料，确认需要调整的故障码。
+
+   组名区分大小写，组内的故障码为十六进制字符串。下表按故障级别从低到高列出支持的分组。
+
+   | faultCode.json中的分组 | 对应的故障级别 |
+   |---|---|
+   | `NotHandleFaultCodes` | `NotHandleFault` |
+   | `SubHealthFaultCodes` | `SubHealthFault` |
+   | `RestartRequestCodes` | `RestartRequest` |
+   | `RestartBusinessCodes` | `RestartBusiness` |
+   | `FreeRestartNPUCodes` | `FreeRestartNPU` |
+   | `RestartNPUCodes` | `RestartNPU` |
+   | `PreSeparateNPUCodes` | `PreSeparateNPU` |
+   | `SeparateNPUCodes` | `SeparateNPU` |
+
+   例如，将故障码`80E21007`的级别从`NotHandleFault`调整为`SeparateNPU`时，先从`NotHandleFaultCodes`中删除该故障码，再将其加入`SeparateNPUCodes`。以下仅展示修改后的部分内容，请勿用示例替换完整文件。
+
+    ```json
+    {
+        "NotHandleFaultCodes": ["80E38003", "80F78006"],
+        "SeparateNPUCodes": ["80E3A201", "80E21007"]
+    }
+    ```
+
+   - 故障码按字符串匹配，不带`0x`前缀，忽略字母大小写，保留前导零。同一故障码在整个文件中只能出现一次。
+   - 分组用于判定和上报故障级别，Ascend DRA不会根据分组自动重启业务或NPU。参数面故障码配置到重启类分组时，Ascend DRA在加载时将其级别降为`NotHandleFault`。各级别对健康状态的影响请参见[ResourceSlice上报格式](../../../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_resourceslice)。
+
+2. 在管理节点上进入修改后的`faultCode.json`所在目录，在DRA Pod所在的命名空间创建或更新ConfigMap。以下以默认命名空间`kube-system`为例。
+
+    ```shell
+    kubectl -n kube-system create configmap dra-fault-code --from-file=faultCode.json=./faultCode.json --dry-run=client -o yaml | kubectl apply -f -
+    ```
+
+3. 首次使用自定义故障码表时，修改DRA的DaemonSet。若已挂载同名ConfigMap且仅更新了码表内容，请跳过本步骤，按下文说明重启DRA Pod。
+
+   - 手动安装时，在软件包的`ascend-dra-driver-v{version}.yaml`中添加以下挂载配置，随后按安装步骤应用清单。若已通过该清单部署DRA，修改后重新执行`kubectl apply -f ascend-dra-driver-v{version}.yaml`。请将`{version}`替换为实际版本号。
+   - 通过Helm安装后，执行`kubectl -n kube-system edit daemonset ascend-dra-driver-kubeletplugin`，完成以下挂载配置后保存退出。
+
+   在`spec.template.spec.volumes`中追加以下卷。
+
+    ```yaml
+    - name: dra-fault-code
+      configMap:
+        name: dra-fault-code
+    ```
+
+   在`spec.template.spec.containers`中找到`npu-kubelet-plugin`容器，在其`volumeMounts`中追加以下只读挂载。
+
+    ```yaml
+    - name: dra-fault-code
+      mountPath: /usr/local/faultCode.json
+      subPath: faultCode.json
+      readOnly: true
+    ```
+
+### 更新与验证<a name="section_dra_fault_code_verify"></a>
+
+1. 首次添加挂载并应用清单后，DaemonSet会自动创建或更新Pod，请直接执行步骤2。后续仅更新ConfigMap内容时，执行以下命令滚动重启DRA Pod。
+
+    ```shell
+    kubectl -n kube-system rollout restart daemonset/ascend-dra-driver-kubeletplugin
+    ```
+
+2. 等待滚动更新完成，查看各计算节点上的DRA Pod。
+
+    ```shell
+    kubectl -n kube-system rollout status daemonset/ascend-dra-driver-kubeletplugin
+    kubectl -n kube-system get pods -l app.kubernetes.io/name=ascend-dra-driver -o wide
+    ```
+
+3. 将`<dra-pod-name>`替换为实际Pod名称，逐个核对容器内的故障码表与自定义文件是否一致，并检查启动日志。
+
+    ```shell
+    kubectl -n kube-system exec <dra-pod-name> -c npu-kubelet-plugin -- cat /usr/local/faultCode.json
+    kubectl -n kube-system logs <dra-pod-name> -c npu-kubelet-plugin
+    ```
+
+   Ascend DRA会忽略无法识别的分组并记录告警。若日志出现`load fault code file failed, using an empty code table`，请检查文件是否可读、JSON格式是否正确、故障码是否重复，以及有效分组中是否至少有一个故障码。加载失败后，故障检测继续运行，所有故障码按未收录处理，判定规则请参见[节点故障注解](../../../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_node_fault_annotations)。
+
+如需恢复镜像内置的故障码表，请移除DaemonSet中名为`dra-fault-code`的挂载和卷，应用修改并等待Pod滚动更新完成。
+<!-- end id2 -->
 
 ## ClusterD<a name="ZH-CN_TOPIC_0000002511346521_03"></a>
 

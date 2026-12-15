@@ -48,12 +48,32 @@ The traditional Kubernetes Device Plugin mechanism reports extended resources th
   generation (Atlas 910, Atlas 950) independently implements enumeration, attribute reporting, and ID conversion.
   Adding a new chip generation only requires adding a new generation implementation, without modifying common code.
 
-- **Health Check**: Exposes an HTTP `healthz` endpoint (default `:11258`, path `/`) for kubelet liveness probes.
+- **Process Health Check**: Exposes an HTTP `healthz` endpoint (default `:11258`, path `/`) for kubelet liveness probes.
   The service is decoupled from business logic and supports both HTTP and HTTPS, rate-limited to 1 QPS with
   a burst limit of 5.
 
 > [!NOTE]
-> The DRA mechanism currently supports only basic whole-card scheduling based on Kubernetes and Volcano 1.15. Advanced scheduling features such as affinity scheduling and dynamic virtualization are not yet supported.
+> DRA supports basic whole-card scheduling with Kubernetes and Volcano 1.15. Affinity scheduling is not yet supported.
+
+### NPU Hardware Fault Detection (POC)
+
+On Atlas 950PR and 950DT series products, Atlas DRA can detect NPU hardware faults, report fault details, and filter
+physical NPU cards by health status. All three capabilities are proof-of-concept (POC) features in v26.3.0.
+
+The driver reports chip and network health in the `chipHealth` and `networkHealth` attributes of each device in a
+`ResourceSlice`. When requesting a whole physical NPU card, set `deviceClassName` in the `ResourceClaim` to select a filter.
+
+| DeviceClass | Matching criteria |
+|---|---|
+| `npu.huawei.com` | No health filter. |
+| `npu-chip-healthy.huawei.com` | The chip must be healthy. The network can be unhealthy. |
+| `npu-all-healthy.huawei.com` | Both the chip and the network must be healthy. |
+
+The node annotation `huawei.com/npu.unhealthy` lists devices with unhealthy chips. The `huawei.com/npu.fault` annotation
+provides fault codes and severity levels.
+
+The image includes a fault code table at `/usr/local/faultCode.json`. To use a custom table, mount it at that path
+using a ConfigMap. Restart the DRA Pod after updating the table.
 
 ---
 
@@ -61,7 +81,7 @@ The traditional Kubernetes Device Plugin mechanism reports extended resources th
 
 ### Tag Convention
 
-Starting from version v26.2.0, tags follow the format below:
+Atlas DRA image tags include the version and operating system.
 
 ```text
 <version>-<os>
@@ -69,17 +89,17 @@ Starting from version v26.2.0, tags follow the format below:
 
 | Field     | Example         | Description                                 |
 |-----------|-----------------|---------------------------------------------|
-| `version` | `v26.2.0`       | Atlas DRA version number                   |
+| `version` | `v26.3.0`       | Atlas DRA version number                   |
 | `os`      | `ubuntu22.04`   | OS of the Atlas DRA image                  |
 
-### Atlas Dynamic Resource Allocation Latest Version 26.2.0
+### Atlas Dynamic Resource Allocation 26.3.0
 
-The following are all images of the latest released 26.2.0 version of Atlas DRA. For all historical version Tags, please refer to [supported_tags.md](./supported_tags.md).
+The table lists the Atlas DRA v26.3.0 images and their Dockerfiles. For the full list of tags, see [supported_tags.md](./supported_tags.md).
 
 | Tag                      | Dockerfile                                                                                                                                          | Content                                                |
 |--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
-| `v26.2.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.2.0/Dockerfile.ubuntu)        | Atlas DRA v26.2.0 (Base Image: Ubuntu 22.04)          |
-| `v26.2.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.2.0/Dockerfile.openeuler) | Atlas DRA v26.2.0 (Base Image: openEuler 24.03)       |
+| `v26.3.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.3.0/Dockerfile.ubuntu)        | Atlas DRA v26.3.0 (Base Image: Ubuntu 22.04)          |
+| `v26.3.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.3.0/Dockerfile.openeuler) | Atlas DRA v26.3.0 (Base Image: openEuler 24.03)       |
 
 ---
 
@@ -111,7 +131,7 @@ The host machine must have the driver and firmware installed. For details, see t
 
 1. Pull the official image
 
-   Pull the Atlas DRA image from AscendHub, replacing {tag} with the actual version number (the latest version is recommended).
+   Pull the Atlas DRA image from the image registry, replacing {tag} with the actual version number (the latest version is recommended).
 
    ```bash
    docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-dra:{tag}
@@ -127,7 +147,7 @@ The host machine must have the driver and firmware installed. For details, see t
 
 ### Building Locally (Optional)
 
-Example scenario: build an Atlas DRA component image of version v26.2.0 based on Ubuntu 22.04 for the linux-aarch64 architecture.
+This example builds an Atlas DRA v26.3.0 image based on Ubuntu 22.04 on an aarch64 host.
 
 1. Obtain the Dockerfile for the target architecture
 
@@ -136,7 +156,7 @@ Example scenario: build an Atlas DRA component image of version v26.2.0 based on
 2. Build the Docker image locally (disable caching to ensure a clean build)
 
    ```bash
-   docker build --no-cache -t ascend-dra:v26.2.0 ./ -f Dockerfile.ubuntu
+   docker build --no-cache -t ascend-dra:v26.3.0-ubuntu22.04 -f Dockerfile.ubuntu .
    ```
 
 > [!NOTE]
@@ -154,12 +174,13 @@ Example scenario: build an Atlas DRA component image of version v26.2.0 based on
 
 1. Deploy Atlas DRA
 
-   The deployment manifest is a DaemonSet in the `kube-system` namespace, along with a ServiceAccount, ClusterRole,
-   ClusterRoleBinding, `DeviceClass` (`npu.huawei.com`), and `ValidatingAdmissionPolicy`. Before deployment, replace
-   the image `{tag}` in `ascend-dra-driver.yaml` with the actual image version.
+   Extract `ascend-dra-driver-v26.3.0.yaml` from the [v26.3.0 release package](https://gitcode.com/Ascend/mind-cluster/releases/v26.3.0).
+   In the DaemonSet, set `image` for both the init container and the main container to the image you use,
+   for example, `ascend-dra:v26.3.0-ubuntu22.04`. Applying the manifest deploys the driver in the `kube-system`
+   namespace and creates the resources shown below.
 
    ```bash
-   kubectl apply -f ascend-dra-driver.yaml
+   kubectl apply -f ascend-dra-driver-v26.3.0.yaml
    ```
 
    Example output:
@@ -170,6 +191,11 @@ Example scenario: build an Atlas DRA component image of version v26.2.0 based on
    clusterrolebinding.rbac.authorization.k8s.io/ascend-dra-driver-role-binding created
    daemonset.apps/ascend-dra-driver-kubeletplugin created
    deviceclass.resource.k8s.io/npu.huawei.com created
+   deviceclass.resource.k8s.io/npu-chip-healthy.huawei.com created
+   deviceclass.resource.k8s.io/npu-all-healthy.huawei.com created
+   deviceclass.resource.k8s.io/static-vnpu.huawei.com created
+   deviceclass.resource.k8s.io/dynamic-vnpu.huawei.com created
+   deviceclass.resource.k8s.io/npu.ext.huawei.com created
    validatingadmissionpolicy.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
    validatingadmissionpolicybinding.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
    ```
@@ -190,19 +216,24 @@ Example scenario: build an Atlas DRA component image of version v26.2.0 based on
 3. Verify ResourceSlice reporting
 
    ```bash
-   kubectl get deviceclass npu.huawei.com
+   kubectl get deviceclass
    kubectl get resourceslices
    ```
 
-   Expected result: a DeviceClass named `npu.huawei.com` is present, and each compute node has a corresponding
-   ResourceSlice, with the `DEVICECOUNT` column showing the number of discovered NPUs.
+   Verify that all six DeviceClasses listed below exist and that each compute node has a corresponding
+   ResourceSlice. The `DEVICECOUNT` column shows the number of discovered NPUs.
 
    ```text
-   NAME            AGE
-   npu.huawei.com  2m
+   NAME                          AGE
+   npu.huawei.com                2m
+   npu-chip-healthy.huawei.com   2m
+   npu-all-healthy.huawei.com    2m
+   static-vnpu.huawei.com        2m
+   dynamic-vnpu.huawei.com       2m
+   npu.ext.huawei.com            2m
 
    NAME                                  POOLNAME     DEVICECOUNT   AGE
-   npu.huawei.com-node1-1a2b3c           node1        8             2m
+   00000-npu.huawei.com-node1-1a2b3      node1        8             2m
    ```
 
 > For the format of the `ResourceSlice` fields reported by the component, the semantics of device attributes,

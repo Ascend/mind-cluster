@@ -94,8 +94,8 @@ Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k
 | physicId | int | 设备物理ID | 取自设备管理器GetPhysicIDFromLogicID的返回值，与DeviceName后缀一致。 |
 | chipName | string | 芯片名称 | 取自设备管理器GetChipInfo的返回值。获取失败时为空字符串，但属性仍会上报。 |
 | deviceKind | string | 设备形态 | 未切分的物理整卡为`physical-npu`。 |
-| chipHealth | string | 芯片健康状态 | 按芯片面和UB超平面的最高有效故障级别判定。无这两类故障，或最高级别为`NotHandleFault`、`SubHealthFault`时，显示`Healthy`。最高级别为`PreSeparateNPU`时，设备有已完成Prepare的分配则显示`Healthy`，释放后显示`Unhealthy`。其他级别显示`Unhealthy`。 |
-| networkHealth | string | 网络健康状态 | 按参数面的最高有效故障级别判定。无参数面故障或最高级别为`NotHandleFault`时，显示`Healthy`。其他级别显示`Unhealthy`。 |
+| chipHealth | string | 芯片健康状态 | 按芯片面和UB超平面的最高有效故障级别判定。无这两类故障，或最高级别为`NotHandleFault`、`SubHealthFault`时，显示`Healthy`。最高级别为`PreSeparateNPU`时，若设备仍被至少一个已完成Prepare的ResourceClaim占用，则显示`Healthy`，否则显示`Unhealthy`。其他级别显示`Unhealthy`。 |
+| networkHealth | string | 网络健康状态 | 按参数面的最高有效故障级别判定。无参数面故障或最高级别为`NotHandleFault`时，显示`Healthy`。其他级别（包括`SubHealthFault`和`PreSeparateNPU`）均显示`Unhealthy`，不受设备占用状态影响。 |
 
 DeviceClass通过`device.attributes['npu.huawei.com']`访问这些属性。`npu-chip-healthy.huawei.com`用于筛选芯片健康的物理整卡，`npu-all-healthy.huawei.com`用于筛选芯片和网络均健康的物理整卡。
 

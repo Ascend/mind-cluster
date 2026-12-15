@@ -877,13 +877,13 @@
 2. 通过如下命令查看DRA驱动的日志。
 
     ```shell
-    kubectl logs -n kube-system {DRA驱动组件的Pod名字}
+    kubectl logs -n kube-system {DRA驱动组件的Pod名字} -c npu-kubelet-plugin
     ```
 
    回显示例如下，表示组件正常运行。
 
     ```output
-    root@ubuntu:~# kubectl logs -n kube-system ascend-dra-driver-kubeletplugin-5m2xv
+    root@ubuntu:~# kubectl logs -n kube-system ascend-dra-driver-kubeletplugin-5m2xv -c npu-kubelet-plugin
     [INFO]     2026/08/30 10:20:15.123456 1       hwlog/api.go:158    npu-kubelet-plugin.log's logger init success
     [INFO]     2026/08/30 10:20:15.123567 1       main.go:44    init log module successfully.
     [INFO]     2026/08/30 10:20:15.124001 1       main.go:50    validate dra option successfully.
