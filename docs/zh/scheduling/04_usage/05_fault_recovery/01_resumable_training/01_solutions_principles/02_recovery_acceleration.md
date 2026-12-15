@@ -158,6 +158,15 @@ MindIO ACP提供基于内存的周期性CKPT加载的能力。在训练恢复时
 
 Parallel Store多线程建链优化：PyTorch框架创建通信组时，使用TCP Store进行信息交换。随着任务规模变大会影响原生TCP Store的信息处理性能，导致创建通信组时间过长。针对该问题，PyTorch Adapter插件支持使用原生TCP Store的优化版本Parallel Store，详细说明请参见[Parallel Store功能说明](../02_configuration/02_configuring_training_recovery.md#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220)。
 
+Gloo建链优化：可在训练容器中设置以下环境变量，启用Gloo的Rank序列号和Store V2 API优化，加速主机建链：
+
+```bash
+export GLOO_ENABLE_RANK_AS_SEQUENCE_NUMBER=1
+export GLOO_ENABLE_STORE_V2_API=1
+```
+
+相关实现请参见[Gloo PR 407](https://github.com/pytorch/gloo/pull/407)和[Gloo PR 408](https://github.com/pytorch/gloo/pull/408)。
+
 原生HCCL建链性能优化：PyTorch框架在NPU侧交换集合通信信息后进行NPU间连接建链。随任务规模变大，导致建链时间大幅度增加。针对该问题，CANN对原生HCCL建链进行了性能优化，详细说明请参见[原生HCCL建链性能优化功能说明](../02_configuration/02_configuring_training_recovery.md#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911)。
 
 RankTable模式建链优化：集群调度Ascend Operator组件为PyTorch框架提供生成集合通信配置文件（RankTable File，也叫hccl.json文件）功能，可以通过RankTable模式建链，缩短集群通信建链时间，详细说明请参见[集合通信使用RankTable模式建链](../02_configuration/02_configuring_training_recovery.md#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1749892464019)。
