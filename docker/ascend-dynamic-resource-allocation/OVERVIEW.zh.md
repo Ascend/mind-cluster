@@ -43,11 +43,28 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 - **多代际支持**：设备相关逻辑通过 `DraGenerationInterface` 隔离，每代芯片（Ascend 910、Ascend 950）
   独立实现枚举、属性上报和 ID 转换；新增芯片代际只需新增一代实现，无需修改公共代码。
 
-- **健康检查**：暴露 HTTP `healthz` 端点（默认 `:11258`，路径 `/`），供 kubelet liveness 探针使用。
+- **进程健康检查**：暴露 HTTP `healthz` 端点（默认 `:11258`，路径 `/`），供 kubelet liveness 探针使用。
   服务与业务逻辑解耦，支持 HTTP 与 HTTPS，限流 1 QPS、突发上限 5。
 
 > [!NOTE]
-> DRA 机制当前仅支持基于 Kubernetes 和 Volcano 1.15 的基础整卡调度，暂不支持亲和性调度、动态虚拟化等高级调度特性。
+> DRA 支持基于 Kubernetes 和 Volcano 1.15 的基础整卡调度，暂不支持亲和性调度。
+
+### NPU 硬件故障检测（POC）
+
+在 Ascend 950PR 和 950DT 系列产品上，Ascend DRA 可检测 NPU 硬件故障、上报故障信息，并按健康状态筛选物理整卡。
+在 v26.3.0 中，这三项功能均为概念验证（POC）特性。
+
+驱动通过 `ResourceSlice` 的 `chipHealth` 和 `networkHealth` 属性分别上报芯片和网络健康状态。
+申请物理整卡时，在 `ResourceClaim` 中通过 `deviceClassName` 指定筛选条件。
+
+| DeviceClass | 匹配条件 |
+|---|---|
+| `npu.huawei.com` | 不按健康状态筛选。 |
+| `npu-chip-healthy.huawei.com` | 芯片健康，允许网络异常。 |
+| `npu-all-healthy.huawei.com` | 芯片和网络均健康。 |
+
+可通过节点注解 `huawei.com/npu.unhealthy` 查看芯片不健康的设备列表，通过 `huawei.com/npu.fault` 查看故障码和故障级别。
+镜像内置故障码表 `/usr/local/faultCode.json`。如需自定义码表，可通过 ConfigMap 挂载到该路径，更新后需重启 DRA Pod。
 
 ---
 
@@ -55,7 +72,7 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 
 ### Tag 规范
 
-自v26.2.0版本开始 Tag 遵循以下格式：
+Ascend DRA 镜像的 Tag 由版本号和操作系统组成。
 
 ```text
 <版本>-<操作系统>
@@ -63,17 +80,17 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 
 | 字段     | 示例值           | 说明                                     |
 |--------|---------------|----------------------------------------|
-| `版本`   | `v26.2.0`     | Ascend DRA 版本号 |
+| `版本`   | `v26.3.0`     | Ascend DRA 版本号 |
 | `操作系统` | `ubuntu22.04` | Ascend DRA 镜像操作系统                      |
 
-### Ascend Dynamic Resource Allocation 最新版本 26.2.0
+### Ascend Dynamic Resource Allocation 26.3.0
 
-如下所示是Ascend DRA最新发布的26.2.0版本的所有镜像，历史版本所有Tag请参考[supported_tags.md](./supported_tags.md)
+下表列出 Ascend DRA v26.3.0 的镜像及对应的 Dockerfile。完整的 Tag 列表见 [supported_tags.md](./supported_tags.md)。
 
 | Tag                      | Dockerfile                                                                                                                                          | 镜像内容                                                |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
-| `v26.2.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.2.0/Dockerfile.ubuntu)        | Ascend DRA v26.2.0 (基础镜像 Ubuntu 22.04)            |
-| `v26.2.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.2.0/Dockerfile.openeuler)   | Ascend DRA v26.2.0 (基础镜像 openEuler 24.03)         |
+| `v26.3.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.3.0/Dockerfile.ubuntu)        | Ascend DRA v26.3.0 (基础镜像 Ubuntu 22.04)            |
+| `v26.3.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-dynamic-resource-allocation/v26.3.0/Dockerfile.openeuler)   | Ascend DRA v26.3.0 (基础镜像 openEuler 24.03)         |
 
 ---
 
@@ -121,7 +138,7 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 
 ### 本地构建（可选）
 
-示例场景：构建 linux-aarch64 架构、v26.2.0 版本、基于 Ubuntu 22.04 的 Ascend DRA 组件镜像。
+以下示例在 aarch64 环境中基于 Ubuntu 22.04 构建 Ascend DRA v26.3.0 镜像。
 
 1. 获取对应架构的 Dockerfile
 
@@ -130,7 +147,7 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 2. 本地构建 Docker 镜像（禁用缓存，保证构建纯净度）
 
    ```bash
-   docker build --no-cache -t ascend-dra:v26.2.0 ./ -f Dockerfile.ubuntu
+   docker build --no-cache -t ascend-dra:v26.3.0-ubuntu22.04 -f Dockerfile.ubuntu .
    ```
 
 > [!NOTE]
@@ -148,12 +165,12 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 
 1. 部署 Ascend DRA
 
-   部署清单为 `kube-system` 命名空间下的 DaemonSet，并附带 ServiceAccount、ClusterRole、ClusterRoleBinding、
-   `DeviceClass`（`npu.huawei.com`）与 `ValidatingAdmissionPolicy`。部署前需将 `ascend-dra-driver.yaml`
-   内的镜像 `{tag}` 替换为实际使用的镜像版本。
+   从 [v26.3.0 发布包](https://gitcode.com/Ascend/mind-cluster/releases/v26.3.0) 中解压出 `ascend-dra-driver-v26.3.0.yaml`。
+   将 DaemonSet 中初始化容器和主容器的 `image` 都改为实际使用的镜像，例如 `ascend-dra:v26.3.0-ubuntu22.04`。
+   应用清单后，集群会在 `kube-system` 命名空间部署驱动，并创建以下资源。
 
    ```bash
-   kubectl apply -f ascend-dra-driver.yaml
+   kubectl apply -f ascend-dra-driver-v26.3.0.yaml
    ```
 
    回显示例如下：
@@ -164,6 +181,11 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
    clusterrolebinding.rbac.authorization.k8s.io/ascend-dra-driver-role-binding created
    daemonset.apps/ascend-dra-driver-kubeletplugin created
    deviceclass.resource.k8s.io/npu.huawei.com created
+   deviceclass.resource.k8s.io/npu-chip-healthy.huawei.com created
+   deviceclass.resource.k8s.io/npu-all-healthy.huawei.com created
+   deviceclass.resource.k8s.io/static-vnpu.huawei.com created
+   deviceclass.resource.k8s.io/dynamic-vnpu.huawei.com created
+   deviceclass.resource.k8s.io/npu.ext.huawei.com created
    validatingadmissionpolicy.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
    validatingadmissionpolicybinding.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
    ```
@@ -184,19 +206,24 @@ Ascend Dynamic Resource Allocation（Ascend DRA）是 MindCluster 集群调度�
 3. 验证 ResourceSlice 上报
 
    ```bash
-   kubectl get deviceclass npu.huawei.com
+   kubectl get deviceclass
    kubectl get resourceslices
    ```
 
-   预期结果：可查到名为 `npu.huawei.com` 的 DeviceClass，且每个计算节点存在对应的 ResourceSlice，
-   `DEVICECOUNT` 列展示发现的 NPU 数量。
+   确认下列 6 个 DeviceClass 均已创建，且每个计算节点都有对应的 ResourceSlice。
+   `DEVICECOUNT` 列显示发现的 NPU 数量。
 
    ```text
-   NAME            AGE
-   npu.huawei.com  2m
+   NAME                          AGE
+   npu.huawei.com                2m
+   npu-chip-healthy.huawei.com   2m
+   npu-all-healthy.huawei.com    2m
+   static-vnpu.huawei.com        2m
+   dynamic-vnpu.huawei.com       2m
+   npu.ext.huawei.com            2m
 
    NAME                                  POOLNAME     DEVICECOUNT   AGE
-   npu.huawei.com-node1-1a2b3c           node1        8             2m
+   00000-npu.huawei.com-node1-1a2b3      node1        8             2m
    ```
 
 > 关于组件上报的 `ResourceSlice` 字段格式、设备属性语义、健康检查端点行为以及组件启动参数完整列表，
