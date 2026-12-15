@@ -264,7 +264,7 @@ func createTestNodesForCheckSuperPod() map[string]plugin.NPUNode {
 func createTestStrategyForCheckSuperPod(nodes map[string]plugin.NPUNode) *mulSuperPodsStrategy {
 	return &mulSuperPodsStrategy{
 		strategy: &strategy{
-			chip8node8ra64sp: &chip8node8ra64sp{
+			chip8node8ra64sp: &chip8node8ra64sp{rackNodeNum: rackNodeNum,
 				NPUHandler: base.NPUHandler{
 					MaxNodeNPUNum: nodeNPUNum,
 					ScheduleEnv: plugin.ScheduleEnv{
@@ -386,7 +386,7 @@ func createTestNodes() map[string]plugin.NPUNode {
 func createTestMulSuperPodsStrategy(nodes map[string]plugin.NPUNode) *mulSuperPodsStrategy {
 	return &mulSuperPodsStrategy{
 		strategy: &strategy{
-			chip8node8ra64sp: &chip8node8ra64sp{
+			chip8node8ra64sp: &chip8node8ra64sp{rackNodeNum: rackNodeNum,
 				NPUHandler: base.NPUHandler{
 					MaxNodeNPUNum: nodeNPUNum,
 					ScheduleEnv: plugin.ScheduleEnv{

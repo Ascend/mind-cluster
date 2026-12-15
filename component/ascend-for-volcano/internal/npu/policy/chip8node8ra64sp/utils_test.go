@@ -127,3 +127,42 @@ func buildSuperPodsByParams(superPodMap map[int32]int32) map[int32]superPod {
 
 	return result
 }
+
+func TestRA72RackTopology(t *testing.T) {
+	tp := New(SchedulePolicy8Px8Ra72Sp)
+	tp.NPUJob = &util.NPUJob{}
+	tp.Nodes = getNPUNodes(0, rackNodeNum9, 1024, rackNodeNum9)
+	nodes := make([]nodeBaseInfo, 0, rackNodeNum9)
+	for name, node := range tp.Nodes {
+		node.Annotation[util.NPUCardName] = newNodeAnnotation([]int{64, 65, 66, 67, 68, 69, 70, 71})
+		tp.Nodes[name] = node
+		nodes = append(nodes, nodeBaseInfo{name: name})
+	}
+	topology := tp.getRackNPUTop(nodes)
+	for row := range topology {
+		for col, available := range topology[row] {
+			if !available {
+				t.Fatalf("RA72 topology lost NPU at row=%d col=%d", row, col)
+			}
+		}
+	}
+	tp.NPUTaskNum = rackNodeNum9
+	if got := tp.getStrategyNameByNPUTaskNum(); got != RackSchedule {
+		t.Fatalf("nine RA72 tasks should use rack scheduling, got %s", got)
+	}
+	tp.tpBlock = rackNodeNum9
+	if got := tp.getRestRackLenMapId(map[int][]int32{rackNodeNum9: {7}}); got != 7 {
+		t.Fatalf("RA72 recovery did not select a nine-node rack: %d", got)
+	}
+	idle, free := countSPMetrics(map[int32][]nodeBaseInfo{0: nodes}, tp.rackNodeNum)
+	if idle != 1 || free != rackNodeNum9 {
+		t.Fatalf("RA72 rack metrics = (%d,%d), want (1,9)", idle, free)
+	}
+	ra64 := New(SchedulePolicy8Px8Ra64Sp)
+	ra64.NPUJob = &util.NPUJob{}
+	ra64.NPUTaskNum = rackNodeNum9
+	ra64.FrameAttr = setSuperPodSize(128)
+	if got := ra64.getStrategyNameByNPUTaskNum(); got != SuperPodSchedule {
+		t.Fatalf("nine RA64 tasks should retain super-pod scheduling, got %s", got)
+	}
+}

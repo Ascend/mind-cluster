@@ -183,7 +183,7 @@ func (tp *chip8node8ra64sp) getRestRackId(rackIdOrder []int32, superPodWithRackI
 }
 
 func (tp *chip8node8ra64sp) getRestRackLenMapId(restRackLenMap map[int][]int32) int32 {
-	for nodeNumOfRack := tp.tpBlock; nodeNumOfRack <= rackNodeNum; nodeNumOfRack++ {
+	for nodeNumOfRack := tp.tpBlock; nodeNumOfRack <= tp.rackNodeNum; nodeNumOfRack++ {
 		if _, ok := restRackLenMap[nodeNumOfRack]; ok {
 			return restRackLenMap[nodeNumOfRack][0]
 		}

@@ -34,7 +34,8 @@ func is910A5SuperPodJob(schedulerJob *plugin.SchedulerJob) bool {
 	if schedulerJob == nil {
 		return false
 	}
-	return schedulerJob.Annotation[util.SchedulePolicyAnnoKey] == util.Chip8Node8Ra64Sp
+	return schedulerJob.Annotation[util.SchedulePolicyAnnoKey] == util.Chip8Node8Ra64Sp ||
+		schedulerJob.Annotation[util.SchedulePolicyAnnoKey] == util.Chip8Node8Ra72Sp
 }
 
 // GraceDeleteJobFor910A5 grace delete jobs labeled to be deleted gracefully

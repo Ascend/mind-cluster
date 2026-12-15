@@ -1106,3 +1106,30 @@ func TestParseChipTopologyPrunesAllGhosts(t *testing.T) {
 		t.Errorf("ChipTopo = %v, want nil", n.ChipTopo)
 	}
 }
+
+func TestRackPhysicalIDMapInitialization(t *testing.T) {
+	for _, chip := range []string{"Ascend950PR", "Ascend960PR", "Ascend960DT", "Ascend910B"} {
+		for _, labelKey := range []string{util.NPUChipNameLabel, util.ChipTypeKeyDeprecated} {
+			t.Run(chip+labelKey, func(t *testing.T) {
+				node := api.NewNodeInfo(&v1.Node{
+					ObjectMeta: metav1.ObjectMeta{Name: "rack-node", Labels: map[string]string{labelKey: chip},
+						Annotations: map[string]string{util.NPUBaseDevInfosAnnotation: `{"npu-64":{"DeviceID":0},"npu-71":{"DeviceID":7}}`}},
+				})
+				node.Capacity.ScalarResources = map[v1.ResourceName]float64{util.NPUCardName: 8000}
+				n := &NPUNode{}
+				info := k8s.NodeDeviceInfoWithID{NodeDeviceInfo: k8s.NodeDeviceInfo{DeviceList: map[string]string{}}}
+				if err := n.initNPUNodeByNodeInf(node, info, k8s.NodeDNodeInfo{}, k8s.SwitchFaultInfo{},
+					k8s.DpuInfoWithNode{}, nil); err != nil {
+					t.Fatalf("initialize chip %s: %v", chip, err)
+				}
+				if chip == "Ascend910B" {
+					if len(n.PhyIDToDeviceIDMap) != 0 {
+						t.Fatal("older chip unexpectedly created a rack ID map")
+					}
+				} else if !reflect.DeepEqual(n.PhyIDToDeviceIDMap, map[int32]int32{64: 0, 71: 7}) {
+					t.Fatalf("physical ID map=%v, want 64->0 and 71->7", n.PhyIDToDeviceIDMap)
+				}
+			})
+		}
+	}
+}

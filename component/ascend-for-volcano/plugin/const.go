@@ -51,7 +51,7 @@ const (
 	vcTaskIndex  = "VC_TASK_INDEX"
 	cmNameSpace  = "volcano-system"
 
-	defaultSuperPodSize = 128
+	defaultSuperPodSize = 1024
 	defaultReserveNodes = 2
 	// PodRankIndexKey rank index key
 	PodRankIndexKey = "hccl/rankIndex"
@@ -67,6 +67,7 @@ const (
 	NPUResourceNamePre = "npu-"
 
 	Ascend950Prefix = "Ascend950"
+	Ascend960Prefix = "Ascend960"
 	SplitedLength   = 2
 )
 

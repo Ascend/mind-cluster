@@ -123,3 +123,10 @@ func (tp *oneSuperPodStrategy) getStrategyName() strategyKey {
 func (tp *mulSuperPodsStrategy) getStrategyName() strategyKey {
 	return tp.name
 }
+
+func getRackNodeNum(name string) int {
+	if name == SchedulePolicy8Px8Ra72Sp {
+		return rackNodeNum9
+	}
+	return rackNodeNum
+}

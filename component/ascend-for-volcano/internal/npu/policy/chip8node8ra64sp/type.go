@@ -33,6 +33,7 @@ type chip8node8ra64sp struct {
 	inferServiceID         string
 	// the chain to find the next strategy
 	nextStrategyChain map[strategyKey]strategyKey
+	rackNodeNum       int
 }
 
 type strategyKey string
@@ -94,7 +95,7 @@ type jobCheckerFunc func() *api.ValidateResult
 
 type nodeCheckerFunc func(*api.TaskInfo, plugin.NPUNode) error
 
-type rackNpuTopType [rackNodeNum][nodeNPUNum]bool
+type rackNpuTopType [rackNodeNum9][nodeNPUNum]bool
 
 type uBMemParams struct {
 	isUBMemScene bool
@@ -111,4 +112,5 @@ const (
 	superPodAffinity         = "super-pod-affinity"
 	softRequire              = "soft"
 	SchedulePolicy8Px8Ra64Sp = "8p-8-ra64-sp"
+	SchedulePolicy8Px8Ra72Sp = "8p-8-ra72-sp"
 )

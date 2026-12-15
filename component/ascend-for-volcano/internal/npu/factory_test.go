@@ -255,3 +255,14 @@ func TestGet910CardHandlerNameSingleTaskRoutesToChip(t *testing.T) {
 		})
 	}
 }
+
+func TestRA72PolicyRegistration(t *testing.T) {
+	attr := util.SchedulerJobAttr{
+		ComJob: util.ComJob{Annotation: map[string]string{util.SchedulePolicyAnnoKey: util.Chip8Node8Ra72Sp}},
+		NPUJob: &util.NPUJob{ReqNPUName: util.NPUCardName},
+	}
+	handler, ok := InitPolicyHandler(attr, plugin.ScheduleEnv{})
+	if !ok || handler == nil || get910CardHandlerName(attr) != "8p-8-ra72-sp" {
+		t.Fatalf("RA72 policy registration failed: handler=%v ok=%v", handler, ok)
+	}
+}
