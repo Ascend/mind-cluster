@@ -95,11 +95,11 @@ def build_result(
     tool: str,
     ctx: QueryContext,
     data: Any,
-    core_ok: bool = True,
+    executed: bool = True,
     complete: bool = True,
     errors: Optional[Iterable[QueryIssue]] = None,
 ) -> QueryResult:
-    if not core_ok:
+    if not executed:
         status = "error"
     elif complete:
         status = "ok"
@@ -109,7 +109,7 @@ def build_result(
         request_id=ctx.request_id,
         tool=tool,
         status=status,
-        data=data if core_ok else None,
+        data=data if executed else None,
         errors=list(errors or []),
     )
 

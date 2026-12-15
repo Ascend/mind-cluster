@@ -461,17 +461,17 @@ def collect_faults(ctx: QueryContext) -> FaultCollection:
 
 def faulty_device(request: FaultQuery, ctx: QueryContext) -> FaultQueryResult:
     if is_empty_scope(ctx):
-        return build_result(FaultQueryResult, TOOL, ctx, FaultData(), core_ok=True)
+        return build_result(FaultQueryResult, TOOL, ctx, FaultData(), executed=True)
     missing = validate_target_nodes(ctx)
     if not ctx.node_scope_known:
-        return build_result(FaultQueryResult, TOOL, ctx, FaultData(), core_ok=True, complete=False)
+        return build_result(FaultQueryResult, TOOL, ctx, FaultData(), executed=True, complete=False)
     collected = collect_faults(ctx)
     return build_result(
         FaultQueryResult,
         TOOL,
         ctx,
         build_fault_data(collected.nodes),
-        core_ok=True,
+        executed=True,
         complete=collected.device_facts_complete
         and collected.node_health_complete
         and collected.node_faults_complete
