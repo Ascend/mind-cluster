@@ -72,21 +72,21 @@ Tags follow the format below:
 
 | Field     | Example   | Description                          |
 |-----------|-----------|--------------------------------------|
-| `version` | `v26.2.0` | Version Number of Atlas ClusterOps Agent |
+| `version` | `v26.3.0` | Version Number of Atlas ClusterOps Agent |
 
 > [!NOTE]
 > Unlike components such as ClusterD, this image is built on the unified python:3.13-slim base image (the component
 > whls are pure Python packages and architecture-independent), so the tag does not contain an OS field.
 
-### Atlas ClusterOps Agent Latest Version 26.2.0
+### Atlas ClusterOps Agent Latest Version 26.3.0
 
-The following are all images of the latest released 26.2.0 version of Atlas ClusterOps Agent. For all historical
+The following are all images of the latest released 26.3.0 version of Atlas ClusterOps Agent. For all historical
 version Tags, please refer to
 [supported_tags.md](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/supported_tags.md).
 
 | Tag       | Dockerfile                                                                                                                              | Image Content                                                       |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| `v26.2.0` | [Dockerfile](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/v26.2.0/Dockerfile) | Atlas ClusterOps Agent v26.2.0 (Base Image: python 3.13-slim) |
+| `v26.3.0` | [Dockerfile](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/ascend-clusterops-agent/v26.3.0/Dockerfile) | Atlas ClusterOps Agent v26.3.0 (Base Image: python 3.13-slim) |
 
 ---
 
@@ -129,7 +129,7 @@ version Tags, please refer to
 
 ### Build Locally (Optional)
 
-Example: build an Atlas ClusterOps Agent image of architecture linux-aarch64, version v26.2.0.
+Example: build an Atlas ClusterOps Agent image of architecture linux-aarch64, version v26.3.0.
 
 1. Obtain the Dockerfile
 
@@ -140,7 +140,7 @@ Example: build an Atlas ClusterOps Agent image of architecture linux-aarch64, ve
 2. Build the Docker image locally (disable cache to ensure a clean build)
 
    ```bash
-   docker build --no-cache -t ascend-clusterops-agent:v26.2.0 ./
+   docker build --no-cache -t ascend-clusterops-agent:v26.3.0 ./
    ```
 
 > [!NOTE]
