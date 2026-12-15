@@ -26,4 +26,7 @@ type Rank struct {
 	DeviceID  int                `json:"device_id"` // from annotation, relying on devices.device_id field
 	LevelList []api.LevelElement `json:"level_list,omitempty"`
 	Device    Dev                `json:"-"`
+	// DpuAllocated records whether the pod owning this rank requested the dpu resource.
+	// It is internal filtering state and is not serialized into the rank table.
+	DpuAllocated bool `json:"-"`
 }
