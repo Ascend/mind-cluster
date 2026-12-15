@@ -4,17 +4,17 @@ UB Host Device CNI由Multus CNI调用，将宿主机UB网卡移入Pod网络命�
 
 ## 配置文件说明<a name="ZH-CN_TOPIC_config_ub_host_device_cni"></a>
 
-插件通过NetworkAttachmentDefinition（NAD）的`spec.config`接收JSON格式的CNI配置。容器化网络使用ROCE网卡时，使用按网卡名称配置的NAD，每个网络接口对应一个NAD。
+插件通过NetworkAttachmentDefinition（NAD）的`spec.config`接收JSON格式的CNI配置。容器化网络场景下使用RoCE网卡时，使用按网卡名称配置的NAD，每个网络接口对应一个NAD。
 
-NAD的通用字段配置字段的含义请参见上游官方文档：Multus CNI（`https://github.com/k8snetworkplumbingwg/multus-cni`）及host-device CNI（`https://github.com/k8snetworkplumbingwg/host-device-cni`）。
+NAD的配置及使用方法请参见[Multus CNI官方文档](https://github.com/k8snetworkplumbingwg/multus-cni/blob/master/docs/how-to-use.md)。host-device插件的通用配置字段请参见[host-device官方文档](https://www.cni.dev/plugins/current/main/host-device/)。UB Host Device CNI的扩展字段及配置约束请参见[表1](#table_ub_host_device_cni_fields)。
 
-**表 1**  UB Host Device CNI字段约束
+**表 1**  UB Host Device CNI字段约束<a name="table_ub_host_device_cni_fields"></a>
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | spec.config.type | string | CNI插件类型，固定为`ub-host-device`，Multus以此在CNI二进制目录中查找插件。 |
 | spec.config.ubMode | bool | 是否开启UB设备挂载逻辑。开启后只走UB路径，不做PCI归类及DPDK检测。默认值为false。 |
-| spec.config.inheritHostIP | bool | 网卡移入Pod时是否继承宿主机IP及用户态路由，未开启时需配置ipam。不会迁移宿主机的策略路由规则，容器内需单独配置。 |
+| spec.config.inheritHostIP | bool | 是否继承宿主机网卡的IP地址及关联的策略路由。设置为`true`时，插件继承宿主机网卡的IP地址、源地址或源网段匹配该网卡IP地址的策略路由规则，以及对应路由表中属于该网卡的路由条目。设置为`false`时，需配置`ipam`。默认值为`false`。 |
 
 ## UB设备分配来源<a name="ZH-CN_TOPIC_ub_device_source"></a>
 
@@ -72,7 +72,7 @@ Pod通过`k8s.v1.cni.cncf.io/networks`引用NAD，格式为`<NAD名称>@<容器�
 
 UB Host Device CNI会按Multus传入的接口名重命名网卡，此处须通过配置显式指定与宿主机网络设备一致的接口名。
 
-容器化网络使用ROCE网卡的详细指导请参见[容器化网络使用ROCE网卡](../04_usage/00_containerization/05_1825_container_network.md)。
+详细配置步骤请参见[容器化网络场景下使用RoCE网卡](../04_usage/03_basic_scheduling/09_roce_nic_in_container_network.md)。
 
 ### 业务Pod状态检查步骤<a name="ZH-CN_TOPIC_biz_pod_status_check"></a>
 

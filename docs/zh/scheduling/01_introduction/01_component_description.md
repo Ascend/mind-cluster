@@ -321,14 +321,12 @@ Kubernetes需要感知RDMA网络设备资源信息来实现资源调度。为了
 
 >[!NOTE]
 >
-> - 业务容器使用1825 DPU设备时，除了需要组件挂载外，还需要配置用户态驱动，以下两种方式任选其一
->   - 在镜像中安装1825 DPU的OFED驱动
->   - 启动容器后从主机挂载1825 DPU的OFED驱动
-> - 主机网络使用时配置`hostNetwork: true`；容器化网络使用RDMA设备请参见[容器化网络使用RDMA设备](../04_usage/00_containerization/05_1825_container_network.md)。
+> - 业务容器使用1825 DPU设备时，除挂载RDMA字符设备外，还需配置1825 DPU的OFED用户态驱动。配置方法请参见[容器内RDMA设备及驱动配置](../04_usage/03_basic_scheduling/06_dpu_scheduling.md#ZH-CN_TOPIC_dpu_rdma_container_config)。
+> - 使用主机网络时，配置`hostNetwork: true`。使用容器化网络时，请参见[容器化网络场景下使用RoCE网卡](../04_usage/03_basic_scheduling/09_roce_nic_in_container_network.md)。
 
 **工作模式<a name="section15761025111720"></a>**
 
-- **共享模式（默认）**：集群内所有Pod共享节点上的全部RDMA设备，无需为单个Pod分配特定设备。组件根据`rdmaHcaMax`参数创建虚拟设备并上报给kubelet，Pod请求该资源后即可使用任一设备。
+- **共享模式（默认）**：在UB场景下，组件根据节点上实际发现且符合选择器条件的UB设备数量创建虚拟设备并上报给kubelet。申请同一资源的多个Pod可共享该节点上与该资源对应的全部UB设备。
 - **独占模式（beta特性）**：业务Pod申请资源后，组件将kubelet为该Pod分配的RDMA设备挂载到Pod中，单个设备同一时间仅分配给一个Pod。
   - **使能方式**：启动组件时添加`--ub-excl-mode`参数开启独占模式。
 
@@ -364,7 +362,7 @@ Kubernetes通过设备组件（如K8s RDMA Shared Dev Plugin）感知并上报UB
 
 - 基于Host Device CNI适配UB设备，将宿主机UB网卡移入Pod的网络命名空间（netns）。
 - 支持UB模式（ubMode），通过NAD配置的`ubMode`为`true`启动UB模式。
-- 支持通过IPAM插件（如calico-ipam）为挂载的网卡分配IP，或通过`inheritHostIP`沿用宿主机网卡的IP与路由。
+- 支持通过IPAM插件（如calico-ipam）为挂载的网卡分配IP地址，或通过`inheritHostIP`继承宿主机网卡的IP地址及关联的策略路由。
 - 设备删除（DEL）时将容器内的UB网卡移回到宿主机网络命名空间中。
 
 **组件上下游依赖<a name="section4941922192110"></a>**
