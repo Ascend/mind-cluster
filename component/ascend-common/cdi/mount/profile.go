@@ -26,6 +26,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
 )
 
@@ -79,9 +80,9 @@ func DefaultMountProfile() MountProfile {
 		"/usr/bin/urma_ping",
 	}
 
-	// The 950 generation keeps the base driver paths but drops
-	// /var/queue_schedule and adds the HCCL topology path.
-	a950Paths := []string{
+	// The npu resource device generations (950/960) keep the base driver paths
+	// but drop /var/queue_schedule and add the HCCL topology path.
+	npuResourceDevicePaths := []string{
 		"/usr/local/Ascend/driver/lib64",
 		"/usr/local/Ascend/driver/include",
 		"/usr/local/dcmi",
@@ -93,14 +94,18 @@ func DefaultMountProfile() MountProfile {
 		defaultGenerationKey: []MountEntry{{Paths: defaultPaths}},
 		ascend950Gen: []MountEntry{
 			{Paths: ubPaths, Type: ubType},
-			{Paths: a950Paths},
+			{Paths: npuResourceDevicePaths},
+		},
+		api.Ascend960: []MountEntry{
+			{Paths: ubPaths, Type: ubType},
+			{Paths: npuResourceDevicePaths},
 		},
 	}
 }
 
 // generationKey maps a DevType to the generation key used in mounts.json. The
 // Ascend 950 generation reports DevType "Ascend910A5" but is keyed "Ascend950"
-// in the config; every other DevType maps to itself.
+// in the config; every other DevType (including Ascend960) maps to itself.
 func generationKey(devType string) string {
 	if devType == ascend910A5DevType {
 		return ascend950Gen

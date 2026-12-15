@@ -19,6 +19,17 @@ package api
 const (
 	// Ascend910A5 ascend Ascend910A5 chip
 	Ascend910A5 = "Ascend910A5"
+	// Ascend960 is the normalized name of the Ascend 960 device type
+	Ascend960 = "Ascend960"
 	// Ascend910A5Prefix: This uses HasPrefix because A5 chips have specific prefix pattern: Ascend950XX
 	Ascend910A5Prefix = "Ascend950"
 )
+
+// IsNPUResourceDeviceType reports whether the DevType uses "npu" as its external
+// resource device type, which is the case for the Ascend950/960 generations
+// (as opposed to "Ascend910"/"Ascend310"). These generations share the same
+// containerization policy: hisi_hdc only, no dvpp_cmdlist / devmm_svm, no
+// virtual device.
+func IsNPUResourceDeviceType(devType string) bool {
+	return devType == Ascend910A5 || devType == Ascend960
+}

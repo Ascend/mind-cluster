@@ -25,6 +25,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"ascend-common/api"
 	cdispec "tags.cncf.io/container-device-interface/specs-go"
 )
 
@@ -43,6 +44,25 @@ func TestDefaultMountProfile(t *testing.T) {
 	}
 	if len(cfg[ascend950Gen]) != 2 {
 		t.Fatalf("expected 2 Ascend950 groups (ub + base/topo), got %d", len(cfg[ascend950Gen]))
+	}
+	if len(cfg[api.Ascend960]) != 2 {
+		t.Fatalf("expected 2 Ascend960 groups (ub + base/topo), got %d", len(cfg[api.Ascend960]))
+	}
+	for i := range cfg[ascend950Gen] {
+		want := cfg[ascend950Gen][i]
+		got := cfg[api.Ascend960][i]
+		if got.Type != want.Type {
+			t.Errorf("Ascend960 entry[%d] Type = %q, want %q", i, got.Type, want.Type)
+		}
+		if len(got.Paths) != len(want.Paths) {
+			t.Errorf("Ascend960 entry[%d] path count = %d, want %d", i, len(got.Paths), len(want.Paths))
+			continue
+		}
+		for j := range want.Paths {
+			if got.Paths[j] != want.Paths[j] {
+				t.Errorf("Ascend960 entry[%d] path[%d] = %q, want %q", i, j, got.Paths[j], want.Paths[j])
+			}
+		}
 	}
 	for _, p := range []string{"/usr/lib64/libummu*", "/usr/lib64/liburma*", "/usr/lib64/libnl*"} {
 		found := false
@@ -195,6 +215,7 @@ func TestReadProfileEntries_GenerationLookup(t *testing.T) {
 func TestGenerationKey(t *testing.T) {
 	tests := []struct{ input, want string }{
 		{"Ascend910A5", ascend950Gen},
+		{"Ascend960", api.Ascend960},
 		{"Ascend910", "Ascend910"},
 		{"", ""},
 	}
