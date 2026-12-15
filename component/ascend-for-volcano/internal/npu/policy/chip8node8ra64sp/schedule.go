@@ -140,7 +140,7 @@ func (tp *oneRackStrategy) selectOneSpBlock(rackGroup map[int32][]nodeBaseInfo) 
 		return
 	}
 	bestRackId := int32(1)
-	bestRackIdLen := rackNodeNum + 1
+	bestRackIdLen := tp.rackNodeNum + 1
 	// finding the best rackId will be selected
 	for rackId, nodes := range rackGroup {
 		if len(nodes) == tp.NPUTaskNum {
@@ -153,7 +153,7 @@ func (tp *oneRackStrategy) selectOneSpBlock(rackGroup map[int32][]nodeBaseInfo) 
 			bestRackIdLen = len(nodes)
 		}
 	}
-	if bestRackIdLen == rackNodeNum+1 {
+	if bestRackIdLen == tp.rackNodeNum+1 {
 		return
 	}
 

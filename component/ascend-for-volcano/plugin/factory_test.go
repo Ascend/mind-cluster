@@ -2140,3 +2140,29 @@ func TestGetSuperPodInfoFromConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestOptionalSuperPodSize(t *testing.T) {
+	tests := []struct {
+		name    string
+		configs map[string]string
+		want    int
+	}{
+		{"nil config", nil, 1024},
+		{"empty config", map[string]string{}, 1024},
+		{"omitted size", map[string]string{reserveNodesKey: "2"}, 1024},
+		{"explicit size", map[string]string{sizeOfSuperPodKey: "128"}, 128},
+		{"new generation size", map[string]string{sizeOfSuperPodKey: "504"}, 504},
+		{"maximum size", map[string]string{sizeOfSuperPodKey: "1024"}, 1024},
+		{"empty size", map[string]string{sizeOfSuperPodKey: ""}, 1024},
+		{"invalid size", map[string]string{sizeOfSuperPodKey: "invalid"}, 1024},
+		{"zero size", map[string]string{sizeOfSuperPodKey: "0"}, 1024},
+		{"negative size", map[string]string{sizeOfSuperPodKey: "-1"}, 1024},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := getSizeOfSuperPod(tt.configs); got != tt.want {
+				t.Fatalf("getSizeOfSuperPod()=%d, want %d", got, tt.want)
+			}
+		})
+	}
+}

@@ -472,3 +472,16 @@ func TestTaskValidResult(t *testing.T) {
 		t.Errorf("Expected message %s, got %s", expectedMessage, result.Message)
 	}
 }
+
+func TestRA72SuperPodJob(t *testing.T) {
+	attr := SchedulerJobAttr{ComJob: ComJob{Annotation: map[string]string{
+		SchedulePolicyAnnoKey: Chip8Node8Ra72Sp,
+	}}}
+	if !attr.IsSuperPodJob() {
+		t.Fatal("RA72 policy must be recognized as super-pod scheduling")
+	}
+	attr.Annotation[SchedulePolicyAnnoKey] = "chip8-node9-ra72-sp"
+	if attr.IsSuperPodJob() {
+		t.Fatal("the replaced RA72 policy name must not be recognized")
+	}
+}

@@ -211,7 +211,7 @@ func buildSelectNodesByRackTest1() selectNodesByRackTest {
 			totalNodes:       nil,
 			virtualIdArr:     nil,
 			selectNodes:      nil,
-			tp:               chip8node8ra64sp{},
+			tp:               chip8node8ra64sp{rackNodeNum: rackNodeNum},
 		},
 
 		want: selectNodesByRackTestResult{
@@ -242,7 +242,7 @@ func buildSelectNodesByRackTest2() selectNodesByRackTest {
 			},
 			virtualIdArr: make(map[string]bool),
 			selectNodes:  make(map[string][]plugin.SuperNode),
-			tp:           chip8node8ra64sp{},
+			tp:           chip8node8ra64sp{rackNodeNum: rackNodeNum},
 		},
 		want: selectNodesByRackTestResult{
 			ret: nil,
@@ -276,7 +276,7 @@ func buildSelectNodesByRackTest3() selectNodesByRackTest {
 			},
 			virtualIdArr: make(map[string]bool),
 			selectNodes:  make(map[string][]plugin.SuperNode),
-			tp:           chip8node8ra64sp{},
+			tp:           chip8node8ra64sp{rackNodeNum: rackNodeNum},
 		},
 		want: selectNodesByRackTestResult{
 			ret:         fmt.Errorf("there is no enough nodes for whole rack schedule"),
@@ -377,7 +377,7 @@ func TestGetRestRackLenMapId(t *testing.T) {
 	tests := buildGetRestRackLenMapIdTests()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tp := &chip8node8ra64sp{
+			tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum,
 				jobParams: jobParams{
 					tpBlock: tt.args.tpBlock,
 				},
@@ -607,7 +607,7 @@ func buildSelectNodeFromOriginSpBlockTest1() selectNodeFromOriginSpBlockTest {
 			virtualIdArr: map[string]bool{
 				"vsp1": false,
 			},
-			tp: &chip8node8ra64sp{
+			tp: &chip8node8ra64sp{rackNodeNum: rackNodeNum,
 				jobParams: jobParams{tpBlock: tpBlock2},
 			},
 		},
@@ -646,7 +646,7 @@ func buildSelectNodeFromOriginSpBlockTest2() selectNodeFromOriginSpBlockTest {
 			virtualIdArr: map[string]bool{
 				"vsp1": false,
 			},
-			tp: &chip8node8ra64sp{
+			tp: &chip8node8ra64sp{rackNodeNum: rackNodeNum,
 				jobParams: jobParams{tpBlock: tpBlock2},
 			},
 		},
@@ -664,7 +664,7 @@ func buildSelectNodeFromOriginSpBlockTest3() selectNodeFromOriginSpBlockTest {
 			selectNodes:  nil,
 			totalNodes:   nil,
 			virtualIdArr: nil,
-			tp:           &chip8node8ra64sp{},
+			tp:           &chip8node8ra64sp{rackNodeNum: rackNodeNum},
 		},
 		want: nil,
 	}
@@ -739,7 +739,7 @@ func TestGetRestRackId(t *testing.T) {
 	}
 	for _, tt := range testCases {
 		t.Run(tt.name, func(t *testing.T) {
-			tp := &chip8node8ra64sp{}
+			tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 			tp.tpBlock = tt.tpBlock
 			superPodWithRackId := createSuperPodWithRackIdMap(tt.rackIdOrder, tt.nodeCounts)
 			restRackId := tp.getRestRackId(tt.rackIdOrder, superPodWithRackId)
@@ -756,7 +756,7 @@ const (
 
 func TestIsPodLevelRescheduling(t *testing.T) {
 	t.Run("01-isPodLevelRescheduling return true when pod-rescheduling label is on", func(t *testing.T) {
-		module := &chip8node8ra64sp{}
+		module := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		fJob := &rescheduling.FaultJob{JobUID: mockJobUID}
 		sJob := plugin.SchedulerJob{}
 		sJob.Label = map[string]string{util.SinglePodTag: util.EnableFunc}
@@ -768,7 +768,7 @@ func TestIsPodLevelRescheduling(t *testing.T) {
 		}
 	})
 	t.Run("02-isPodLevelRescheduling return true when process-recover-enable label is on", func(t *testing.T) {
-		module := &chip8node8ra64sp{}
+		module := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		fJob := &rescheduling.FaultJob{JobUID: mockJobUID}
 		sJob := plugin.SchedulerJob{}
 		sJob.Label = map[string]string{util.ProcessRecoverEnable: util.EnableFunc}
@@ -780,7 +780,7 @@ func TestIsPodLevelRescheduling(t *testing.T) {
 		}
 	})
 	t.Run("03-isPodLevelRescheduling return false when both labels are not on", func(t *testing.T) {
-		module := &chip8node8ra64sp{}
+		module := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		fJob := &rescheduling.FaultJob{JobUID: mockJobUID}
 		sJob := plugin.SchedulerJob{}
 		sJob.Label = map[string]string{}
@@ -792,7 +792,7 @@ func TestIsPodLevelRescheduling(t *testing.T) {
 		}
 	})
 	t.Run("04-isPodLevelRescheduling return false when both labels are on, but isMasterFault", func(t *testing.T) {
-		module := &chip8node8ra64sp{}
+		module := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		fJob := &rescheduling.FaultJob{JobUID: mockJobUID}
 		sJob := plugin.SchedulerJob{}
 		sJob.Label = map[string]string{util.SinglePodTag: util.EnableFunc, util.ProcessRecoverEnable: util.EnableFunc}

@@ -30,8 +30,9 @@ const (
 )
 
 const (
-	rackNodeNum = 8
-	nodeNPUNum  = 8
+	rackNodeNum  = 8
+	rackNodeNum9 = 9
+	nodeNPUNum   = 8
 
 	npuNumber8 = 8
 
@@ -43,8 +44,7 @@ const (
 
 	npuTaskNum8       = 8
 	miniTpBlockNum    = 1
-	rackNPUNumber     = 64
-	maxSuperPodNPUNum = 1024
+	maxSuperPodNPUNum = 8192
 	uBMemRackNumber   = 16
 	// plusTpBlockNum the round-up offset turning a ra-block npu number into its node count
 	plusTpBlockNum = 7

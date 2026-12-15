@@ -852,3 +852,14 @@ func TestGraceDeletePodsFor910A5(t *testing.T) {
 		}
 	})
 }
+
+func TestRA72SuperPodRecovery(t *testing.T) {
+	for _, policy := range []string{util.Chip8Node8Ra64Sp, util.Chip8Node8Ra72Sp} {
+		job := &plugin.SchedulerJob{SchedulerJobAttr: util.SchedulerJobAttr{
+			ComJob: util.ComJob{Annotation: map[string]string{util.SchedulePolicyAnnoKey: policy}},
+		}}
+		if !is910A5SuperPodJob(job) {
+			t.Errorf("policy %s must use super-pod recovery", policy)
+		}
+	}
+}

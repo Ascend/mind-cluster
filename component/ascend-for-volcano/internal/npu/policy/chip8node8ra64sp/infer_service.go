@@ -119,7 +119,7 @@ func (tp *chip8node8ra64sp) enrichRackAndSPInfo(
 		for rackID, nodes := range rackGroup {
 			freeNodes := len(nodes)
 			spFreeNodes += freeNodes
-			if freeNodes == rackNodeNum {
+			if freeNodes == tp.rackNodeNum {
 				spIdleRacks++
 			}
 			if info, ok := sameRacks[rackKey(spID, rackID)]; ok {
@@ -328,7 +328,7 @@ func (tp *chip8node8ra64sp) buildInferServicePriorityQueue(
 			continue
 		}
 		rackGroup := transferSuperPodToRackIdMap(sp)
-		idleRackNum, totalFree := countSPMetrics(rackGroup)
+		idleRackNum, totalFree := countSPMetrics(rackGroup, tp.rackNodeNum)
 		for rackID, nodes := range rackGroup {
 			if _, excluded := sameRacks[rackKey(spID, rackID)]; excluded {
 				continue
@@ -354,7 +354,7 @@ func (tp *chip8node8ra64sp) buildInferServicePriorityQueue(
 			continue
 		}
 		rackGroup := transferSuperPodToRackIdMap(sp)
-		idleRackNum, totalFree := countSPMetrics(rackGroup)
+		idleRackNum, totalFree := countSPMetrics(rackGroup, tp.rackNodeNum)
 		for rackID, nodes := range rackGroup {
 			if len(nodes) < tp.spBlock {
 				continue
@@ -375,7 +375,7 @@ func (tp *chip8node8ra64sp) buildInferServicePriorityQueue(
 	return &pq
 }
 
-func countSPMetrics(rackGroup map[int32][]nodeBaseInfo) (int, int) {
+func countSPMetrics(rackGroup map[int32][]nodeBaseInfo, rackNodeNum int) (int, int) {
 	idleRackNum := 0
 	totalFree := 0
 	for _, nodes := range rackGroup {

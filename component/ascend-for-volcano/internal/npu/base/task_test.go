@@ -204,3 +204,27 @@ func TestSetRankIndex(t *testing.T) {
 		})
 	}
 }
+
+func TestRackPhysicalIDMapping(t *testing.T) {
+	for _, chip := range []string{"Ascend950PR", "Ascend960PR", "Ascend960DT", "Ascend910B"} {
+		for _, labelKey := range []string{util.NPUChipNameLabel, util.ChipTypeKeyDeprecated} {
+			t.Run(chip+labelKey, func(t *testing.T) {
+				tp := &NPUHandler{}
+				tp.NPUJob = &util.NPUJob{ReqNPUName: util.NPUCardName}
+				tp.SetAnnoName(util.NPUCardName)
+				tp.SetAnnoPreVal(util.NPUCardNamePre)
+				task := &api.TaskInfo{Pod: &v1.Pod{ObjectMeta: metav1.ObjectMeta{Annotations: map[string]string{}}}}
+				node := plugin.NPUNode{CommonNode: plugin.CommonNode{Label: map[string]string{labelKey: chip}}}
+				node.PhyIDToDeviceIDMap = map[int32]int32{64: 0, 71: 7}
+				tp.SetNPUTopologyToPodFn(task, []int{64, 71}, node)
+				want := util.NPUCardNamePre + "0," + util.NPUCardNamePre + "7"
+				if chip == "Ascend910B" {
+					want = util.NPUCardNamePre + "64," + util.NPUCardNamePre + "71"
+				}
+				if got := task.Pod.Annotations[util.NPUCardName]; got != want {
+					t.Fatalf("mapped topology=%s, want %s", got, want)
+				}
+			})
+		}
+	}
+}

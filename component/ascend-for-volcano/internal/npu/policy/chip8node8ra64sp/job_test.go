@@ -139,7 +139,7 @@ func buildCheckSuperPodSizeValidCase() []ValidNPUJobTestCase {
 				Pass:   false,
 				Reason: superPodSizeInvalidReason,
 				Message: "Parameter super-pod-size(0) in volcano.yaml is invalid " +
-					"which should be in range [1,128] for schedule_policy of chip8-node8-ra64-sp",
+					"which should be in range [1,1024] for super-pod scheduling",
 			},
 		},
 		{
@@ -388,4 +388,44 @@ func TestIsJobCacheSuperPod(t *testing.T) {
 			t.Errorf("isJobCacheSuperPod fail, it should return true")
 		}
 	})
+}
+
+func TestRackPolicyBlockValidation(t *testing.T) {
+	tests := []struct {
+		name   string
+		policy string
+		block  int
+		valid  bool
+	}{
+		{"RA64 full rack", SchedulePolicy8Px8Ra64Sp, 64, true},
+		{"RA64 rejects 72", SchedulePolicy8Px8Ra64Sp, 72, false},
+		{"RA72 full rack", SchedulePolicy8Px8Ra72Sp, 72, true},
+		{"RA72 power of two", SchedulePolicy8Px8Ra72Sp, 64, true},
+		{"RA72 rejects zero", SchedulePolicy8Px8Ra72Sp, 0, false},
+		{"RA72 rejects partial non-power", SchedulePolicy8Px8Ra72Sp, 48, false},
+		{"RA72 rejects oversized rack", SchedulePolicy8Px8Ra72Sp, 73, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tp := New(tt.policy)
+			tp.NPUJob = &util.NPUJob{}
+			tp.TpBlockNPUNum = tt.block
+			if result := tp.checkTpBlockNum(); (result == nil) != tt.valid {
+				t.Fatalf("ra-block %d validation = %v, want valid=%v", tt.block, result, tt.valid)
+			}
+		})
+	}
+}
+
+func TestSuperPodSizeLimit(t *testing.T) {
+	for _, policy := range []string{SchedulePolicy8Px8Ra64Sp, SchedulePolicy8Px8Ra72Sp} {
+		for _, size := range []int{0, 128, 504, 1024, 1025} {
+			tp := New(policy)
+			tp.FrameAttr = setSuperPodSize(size)
+			wantValid := size > 0 && size <= 1024
+			if result := tp.checkSuperPodSizeValid(); (result == nil) != wantValid {
+				t.Errorf("policy=%s size=%d validation=%v, want valid=%v", policy, size, result, wantValid)
+			}
+		}
+	}
 }

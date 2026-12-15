@@ -31,7 +31,7 @@ import (
 
 // New return npu plugin
 func New(name string) *chip8node8ra64sp {
-	m := &chip8node8ra64sp{}
+	m := &chip8node8ra64sp{rackNodeNum: getRackNodeNum(name)}
 	m.SetPluginName(name)
 	m.SetAnnoName(util.NPUCardName)
 	m.SetAnnoPreVal(util.NPUCardNamePre)
@@ -116,7 +116,7 @@ func (tp *chip8node8ra64sp) CheckNodeNPUByTask(task *api.TaskInfo, node plugin.N
 
 // choose one schedule strategy will use by NPUTaskNum
 func (tp *chip8node8ra64sp) getStrategyNameByNPUTaskNum() strategyKey {
-	if tp.NPUTaskNum <= npuTaskNum8 {
+	if tp.NPUTaskNum <= tp.rackNodeNum {
 		return RackSchedule
 	} else if tp.isUBMemScene {
 		tp.addNewStrategyToChain(RackSchedule, UBMemSchedule)

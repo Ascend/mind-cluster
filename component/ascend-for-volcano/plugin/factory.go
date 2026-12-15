@@ -1192,6 +1192,9 @@ func getConfigurationByKey(configurations []config.Configuration) map[string]str
 
 // getSizeOfSuperPod get size of super pod
 func getSizeOfSuperPod(configurations map[string]string) int {
+	if _, configured := configurations[sizeOfSuperPodKey]; !configured {
+		return defaultSuperPodSize
+	}
 	superPodSize, err := getSuperPodInfoFromConfig(sizeOfSuperPodKey, configurations)
 	if err != nil || superPodSize == 0 {
 		klog.V(util.LogWarningLev).Infof("get super-pod-size failed: %v, set default super-pod-size: %d",

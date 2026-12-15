@@ -30,7 +30,7 @@ import (
 
 func TestIsInferServiceJobCheck(t *testing.T) {
 	t.Run("Label is nil should return false", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.Label = nil
 		if tp.isInferServiceJobCheck() {
 			t.Errorf("expected false when Label is nil")
@@ -38,7 +38,7 @@ func TestIsInferServiceJobCheck(t *testing.T) {
 	})
 
 	t.Run("Label without inferServiceIDLabelKey should return false", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.Label = map[string]string{"other-key": "value"}
 		if tp.isInferServiceJobCheck() {
 			t.Errorf("expected false when inferServiceIDLabelKey not in Label")
@@ -46,7 +46,7 @@ func TestIsInferServiceJobCheck(t *testing.T) {
 	})
 
 	t.Run("Label with empty inferServiceIDLabelKey should return false", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.Label = map[string]string{inferServiceIDLabelKey: ""}
 		if tp.isInferServiceJobCheck() {
 			t.Errorf("expected false when inferServiceIDLabelKey is empty")
@@ -54,7 +54,7 @@ func TestIsInferServiceJobCheck(t *testing.T) {
 	})
 
 	t.Run("Label with valid inferServiceIDLabelKey should return true", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.Label = map[string]string{inferServiceIDLabelKey: "test-infer-id"}
 		if !tp.isInferServiceJobCheck() {
 			t.Errorf("expected true when inferServiceIDLabelKey has value")
@@ -67,7 +67,7 @@ func TestIsInferServiceJobCheck(t *testing.T) {
 
 func TestGetInferServiceScheduledInfo(t *testing.T) {
 	t.Run("empty inferServiceID should return empty maps", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.inferServiceID = ""
 		tp.ScheduleEnv = plugin.ScheduleEnv{
 			ClusterCache: plugin.ClusterCache{
@@ -80,7 +80,7 @@ func TestGetInferServiceScheduledInfo(t *testing.T) {
 		}
 	})
 	t.Run("nil Jobs should return empty maps", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.inferServiceID = "test-id"
 		tp.ScheduleEnv.Jobs = nil
 		racks, sps := tp.getInferServiceScheduledInfo()
@@ -89,7 +89,7 @@ func TestGetInferServiceScheduledInfo(t *testing.T) {
 		}
 	})
 	t.Run("current job should be skipped", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.inferServiceID = "test-id"
 		tp.Name = "my-job"
 		tp.ScheduleEnv = plugin.ScheduleEnv{
@@ -117,7 +117,7 @@ func TestGetInferServiceScheduledInfo(t *testing.T) {
 	})
 
 	t.Run("multi-SuperPod with same RackID should not collide", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.inferServiceID = "test-id"
 		tp.Name = "current-job"
 		tp.ScheduleEnv = plugin.ScheduleEnv{
@@ -189,7 +189,7 @@ func TestEnrichRackAndSPInfo(t *testing.T) {
 		sameRacks := map[int64]*inferServiceRackInfo{}
 		sameSPs := map[int32]*inferServiceSPInfo{}
 
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.enrichRackAndSPInfo(superPodMap, sameRacks, sameSPs)
 	})
 }
@@ -308,7 +308,7 @@ func TestInferServicePQ_Pop(t *testing.T) {
 
 func TestCountSPMetrics(t *testing.T) {
 	t.Run("empty rackGroup should return zeros", func(t *testing.T) {
-		idle, total := countSPMetrics(map[int32][]nodeBaseInfo{})
+		idle, total := countSPMetrics(map[int32][]nodeBaseInfo{}, rackNodeNum)
 		if idle != 0 || total != 0 {
 			t.Errorf("expected (0,0), got (%d,%d)", idle, total)
 		}
@@ -319,7 +319,7 @@ func TestCountSPMetrics(t *testing.T) {
 			0: make([]nodeBaseInfo, rackNodeNum),
 			1: make([]nodeBaseInfo, 4),
 		}
-		idle, total := countSPMetrics(rackGroup)
+		idle, total := countSPMetrics(rackGroup, rackNodeNum)
 		if idle != 1 {
 			t.Errorf("expected idleRackNum=1, got %d", idle)
 		}
@@ -331,7 +331,7 @@ func TestCountSPMetrics(t *testing.T) {
 
 func TestBuildInferServicePriorityQueue1(t *testing.T) {
 	t.Run("empty maps should return empty queue", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		superPodMap := map[int32]superPod{}
 		sameRacks := map[int64]*inferServiceRackInfo{}
@@ -343,7 +343,7 @@ func TestBuildInferServicePriorityQueue1(t *testing.T) {
 	})
 
 	t.Run("sameRack with enough freeNodes should be in queue", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
 		sameRacks := map[int64]*inferServiceRackInfo{
@@ -363,7 +363,7 @@ func TestBuildInferServicePriorityQueue1(t *testing.T) {
 
 func TestBuildInferServicePriorityQueue2(t *testing.T) {
 	t.Run("otherSP racks with enough nodes should be in queue", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
 		sameRacks := map[int64]*inferServiceRackInfo{}
@@ -379,7 +379,7 @@ func TestBuildInferServicePriorityQueue2(t *testing.T) {
 	})
 
 	t.Run("sameSP racks not in sameRacks should be in queue", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		superPodMap := buildSuperPodsByParams(map[int32]int32{0: 24})
 		sameRacks := map[int64]*inferServiceRackInfo{
@@ -439,12 +439,12 @@ func BenchmarkCountSPMetrics(b *testing.B) {
 		2: make([]nodeBaseInfo, 4),
 	}
 	for i := 0; i < b.N; i++ {
-		countSPMetrics(rackGroup)
+		countSPMetrics(rackGroup, rackNodeNum)
 	}
 }
 
 func BenchmarkBuildInferServicePriorityQueue(b *testing.B) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 	superPodMap := buildSuperPodsByParams(map[int32]int32{0: 64, 1: 64, 2: 64})
 	sameRacks := map[int64]*inferServiceRackInfo{
@@ -459,7 +459,7 @@ func BenchmarkBuildInferServicePriorityQueue(b *testing.B) {
 }
 
 func TestSelectNodesForInferService_NormalCase(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 	tp.uBMemRackNum = 8
 	tp.NPUJob = &util.NPUJob{
@@ -500,7 +500,7 @@ func TestSelectNodesForInferService_NormalCase(t *testing.T) {
 }
 
 func TestSelectNodesForInferService_SkipSuperPod(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 8
 	tp.uBMemRackNum = 8
 	tp.NPUJob = &util.NPUJob{
@@ -536,7 +536,7 @@ func TestSelectNodesForInferService_SkipSuperPod(t *testing.T) {
 }
 
 func TestSelectNodesForInferService_SkipRack(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 9
 	tp.uBMemRackNum = 8
 	tp.NPUJob = &util.NPUJob{
@@ -572,7 +572,7 @@ func TestSelectNodesForInferService_SkipRack(t *testing.T) {
 }
 
 func TestSelectNodesForInferService_EmptyPQ(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 
 	superPodMap := map[int32]superPod{}
@@ -622,7 +622,7 @@ func buildPodLevelNodes(spNodeCount int) (map[string]plugin.NPUNode, []*api.Node
 
 func TestPopValidInferServiceSPItem(t *testing.T) {
 	t.Run("valid item is returned", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
 		pq := tp.buildInferServicePriorityQueue(superPodMap,
@@ -636,7 +636,7 @@ func TestPopValidInferServiceSPItem(t *testing.T) {
 		}
 	})
 	t.Run("item with missing super pod is skipped", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
 		pq := tp.buildInferServicePriorityQueue(superPodMap,
@@ -652,7 +652,7 @@ func TestPopValidInferServiceSPItem(t *testing.T) {
 		}
 	})
 	t.Run("empty queue returns nil", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		pq := make(inferServicePQ, 0)
 		if item := tp.popValidInferServiceSPItem(&pq, map[int32]superPod{}); item != nil {
@@ -662,7 +662,7 @@ func TestPopValidInferServiceSPItem(t *testing.T) {
 }
 
 func TestSelectNodesFromRack(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 	superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
 	item := &inferServicePQItem{superPodID: 0, rackID: 0}
@@ -686,7 +686,7 @@ func TestSelectNodesFromRack(t *testing.T) {
 }
 
 func TestUpdateInferServiceAffinity(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 	superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
 	sameRacks := map[int64]*inferServiceRackInfo{}
@@ -712,7 +712,7 @@ func TestUpdateInferServiceAffinity(t *testing.T) {
 
 func TestSelectInferServiceSPForPodLevel(t *testing.T) {
 	t.Run("selects nodes for unready sp blocks", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		tp.Name = "my-job"
 		superPodMap := buildSuperPodsByParams(map[int32]int32{0: 16})
@@ -731,7 +731,7 @@ func TestSelectInferServiceSPForPodLevel(t *testing.T) {
 		}
 	})
 	t.Run("no valid sp block returns error", func(t *testing.T) {
-		tp := &chip8node8ra64sp{}
+		tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 		tp.spBlock = 4
 		tp.Name = "my-job"
 		superPodMap := buildSuperPodsByParams(map[int32]int32{})
@@ -746,7 +746,7 @@ func TestSelectInferServiceSPForPodLevel(t *testing.T) {
 // newRa64PodLevelEnv builds a chip8node8ra64sp handler and its api nodes for
 // pod-level rescheduling tests: one super pod with 16 nodes, spBlock 4.
 func newRa64PodLevelEnv() (*chip8node8ra64sp, []*api.NodeInfo) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 	tp.uBMemRackNum = uBMemRackNumber
 	tp.NPUJob = &util.NPUJob{ReqNPUNum: 32, SpBlockNPUNum: 32}
@@ -820,7 +820,7 @@ func TestSelectNodesForInferServicePodLevel(t *testing.T) {
 }
 
 func TestSelectNodesForInferService_AllItemsSkipped(t *testing.T) {
-	tp := &chip8node8ra64sp{}
+	tp := &chip8node8ra64sp{rackNodeNum: rackNodeNum}
 	tp.spBlock = 4
 	tp.uBMemRackNum = 8
 	tp.NPUJob = &util.NPUJob{

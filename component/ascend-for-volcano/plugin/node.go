@@ -287,8 +287,8 @@ func (n *NPUNode) initNPUNodeByNodeInf(npuNode *api.NodeInfo, deviceInfo k8s.Nod
 		return fmt.Errorf("node %s npu resource is not enable", npuNode.Name)
 	}
 	chipName, ok := util.GetLabelValue(n.Label, util.NPUChipNameLabel, util.ChipTypeKeyDeprecated)
-	// build PhyIdToDeviceIdMap in Ascend 950
-	if ok && strings.HasPrefix(chipName, Ascend950Prefix) {
+	// Build the physical ID to device ID map for chips using rack-wide physical IDs.
+	if ok && (strings.HasPrefix(chipName, Ascend950Prefix) || strings.HasPrefix(chipName, Ascend960Prefix)) {
 		if err := n.buildPhyIdToDeviceIdMap(); err != nil {
 			return fmt.Errorf("build phyIdToDeviceIdMap failed: %s", err.Error())
 		}

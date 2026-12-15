@@ -296,7 +296,7 @@
     ...
         configurations:
           - name: init-params
-            arguments: {<strong>"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","self-maintain-available-card":"true","super-pod-size": "128","reserve-nodes": "2","forceEnqueue":"true","prefer-previous-node":"true"</strong>}
+            arguments: {<strong>"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","self-maintain-available-card":"true","super-pod-size": "1024","reserve-nodes": "2","forceEnqueue":"true","prefer-previous-node":"true"</strong>}
     ...</pre>
 
     **表 3** 参数说明
@@ -362,10 +362,10 @@
     </tr>
     <tr id="row4612538250"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p26130381510"><a name="p26130381510"></a><a name="p26130381510"></a>super-pod-size</p>
     </td>
-    <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p6613173818516"><a name="p6613173818516"></a><a name="p6613173818516"></a>128</p>
+    <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p6613173818516"><a name="p6613173818516"></a><a name="p6613173818516"></a>1024</p>
     </td>
-    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p461323812519"><a name="p461323812519"></a><a name="p461323812519"></a>一个超节点的节点数量。</p>
-    <p id="p1704246153099"><a name="p1704246153099"></a><a name="p1704246153099"></a>取值范围：大于0。若设置为0、负数或非数字，则按配置错误处理，使用默认值128。</p>
+    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p461323812519"><a name="p461323812519"></a><a name="p461323812519"></a>单个超节点的服务器节点数量。部署YAML中，init-params的arguments默认包含<code>"super-pod-size": "1024"</code>。省略该参数时，调度器也使用默认值1024。</p>
+    <p id="p1704246153099"><a name="p1704246153099"></a><a name="p1704246153099"></a>取值范围：大于0。若设置为0、负数或非数字，则按配置错误处理，使用默认值1024。</p>
     </td>
     </tr>
     <tr id="row9561856657"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p956215565514"><a name="p956215565514"></a><a name="p956215565514"></a>reserve-nodes</p>
@@ -901,7 +901,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
                    - name: binpack
                 <strong>configurations:           # 新增以下加粗字段，该字段为Volcano配置字段</strong>
                   <strong>- name: init-params</strong>
-                    <strong>arguments: {"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","super-pod-size": "128","reserve-nodes": "2","prefer-previous-node":"true"}</strong>
+                    <strong>arguments: {"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","super-pod-size": "1024","reserve-nodes": "2","prefer-previous-node":"true"}</strong>
             ...
             kind: Deployment
             apiVersion: apps/v1

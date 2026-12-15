@@ -126,15 +126,15 @@ func (tp *chip8node8ra64sp) checkNodeNPUNums(task *api.TaskInfo, node plugin.NPU
 	return nil
 }
 
-// get the [8][8]bool npu using top of one rack nodes
+// get the NPU topology of one rack, with up to nine eight-NPU nodes
 func (tp *chip8node8ra64sp) getRackNPUTop(nodes []nodeBaseInfo) rackNpuTopType {
 	var rackNPUTop rackNpuTopType
 	if len(nodes) < 1 {
 		return rackNPUTop
 	}
-	if len(nodes) > rackNodeNum {
-		klog.V(util.LogErrorLev).Infof("one rack<%d> max nodes num=8,but recived nodes num=%d",
-			nodes[0].rackID, len(nodes))
+	if len(nodes) > tp.rackNodeNum {
+		klog.V(util.LogErrorLev).Infof("one rack<%d> max nodes num=%d,but recived nodes num=%d",
+			nodes[0].rackID, tp.rackNodeNum, len(nodes))
 		return rackNPUTop
 	}
 	for index, node := range nodes {
@@ -144,9 +144,9 @@ func (tp *chip8node8ra64sp) getRackNPUTop(nodes []nodeBaseInfo) rackNpuTopType {
 				node.name, err.Error())
 			return rackNPUTop
 		}
-		rackNPUTop[index] = getUsableNPUIndex(nodeTop)
+		rackNPUTop[index] = getUsableNPUIndex(nodeTop, tp.rackNodeNum)
 	}
-	for i := len(nodes); i < rackNodeNum; i++ {
+	for i := len(nodes); i < tp.rackNodeNum; i++ {
 		rackNPUTop[i] = [nodeNPUNum]bool{}
 	}
 	klog.V(util.LogInfoLev).Infof("the npu topo of rack<%d> is %v", nodes[0].rackID, rackNPUTop)

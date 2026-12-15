@@ -67,14 +67,14 @@ func (tp *chip8node8ra64sp) checkSpBlock() *api.ValidateResult {
 }
 
 func (tp *chip8node8ra64sp) checkSuperPodSizeValid() *api.ValidateResult {
-	//  Max(super-pod-size) * 8 <= 1024
+	// Max(super-pod-size) * 8 <= 8192
 	if tp.FrameAttr.SuperPodSize <= 0 || tp.FrameAttr.SuperPodSize*tp.MaxNodeNPUNum > maxSuperPodNPUNum {
 		return &api.ValidateResult{
 			Pass:   false,
 			Reason: superPodSizeInvalidReason,
 			Message: fmt.Sprintf("Parameter super-pod-size(%d) in volcano.yaml is invalid "+
-				"which should be in range [1,128] for schedule_policy of chip8-node8-ra64-sp",
-				tp.FrameAttr.SuperPodSize),
+				"which should be in range [1,%d] for super-pod scheduling",
+				tp.FrameAttr.SuperPodSize, maxSuperPodNPUNum/tp.MaxNodeNPUNum),
 		}
 	}
 
@@ -91,18 +91,19 @@ func (tp *chip8node8ra64sp) checkSuperPodSizeValid() *api.ValidateResult {
 
 // check the validation of ra-block
 func (tp *chip8node8ra64sp) checkTpBlockNum() *api.ValidateResult {
-	// the ra-block value must in range [1,64]
-	if tp.TpBlockNPUNum > rackNPUNumber || tp.TpBlockNPUNum < miniTpBlockNum {
+	// The ra-block value cannot exceed the NPU count of one rack.
+	if tp.TpBlockNPUNum > tp.rackNodeNum*nodeNPUNum || tp.TpBlockNPUNum < miniTpBlockNum {
 		return &api.ValidateResult{
 			Pass:   false,
 			Reason: tpBlockInvalidReason,
 			Message: fmt.Sprintf("Parameter ra-block is invalid, it should be a number in the range "+
-				"from %d to %d", miniTpBlockNum, rackNPUNumber),
+				"from %d to %d", miniTpBlockNum, tp.rackNodeNum*nodeNPUNum),
 		}
 	}
 
-	// check if ra-block is power of 2 by bitwise operation
-	if (tp.TpBlockNPUNum & (tp.TpBlockNPUNum - 1)) != 0 {
+	// Allow powers of two, or the complete 72-NPU rack for the RA72 policy.
+	if (tp.TpBlockNPUNum&(tp.TpBlockNPUNum-1)) != 0 &&
+		!(tp.rackNodeNum == rackNodeNum9 && tp.TpBlockNPUNum == rackNodeNum9*nodeNPUNum) {
 		return &api.ValidateResult{
 			Pass:    false,
 			Reason:  tpBlockInvalidReason,
