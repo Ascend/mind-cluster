@@ -386,7 +386,7 @@ func labelToSets(deviceInfo []string) sets.String {
 func deviceInfoToSets(deviceInfo []string) sets.String {
 	// pattern no need to defined as global variable, only used here
 	key := api.Ascend910Lowercase
-	if ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(ParamOption.RealCardType) {
 		key = api.NPULowerCase
 	}
 	deviceSets := sets.String{}
@@ -520,7 +520,7 @@ func convertToSwitchLevelStr(level int) string {
 
 // GetAscend910Key Dynamically obtain the device CM key
 func GetAscend910Key(attr string) string {
-	if ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(ParamOption.RealCardType) {
 		return api.HuaweiNPU + attr
 	}
 	return api.HuaweiAscend910 + attr

@@ -444,9 +444,8 @@ func (tool *AscendTools) getNodeDeviceInfoCache(newDeviceList map[string]string)
 		SuperPodID:  tool.GetSuperPodID(),
 		ServerIndex: tool.GetServerIndex(),
 	}
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
-		superPodType := tool.GetSuperPodType()
-		if superPodType == common.ProductType1D || superPodType == common.ProductType2D {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
+		if common.IsPodSuperPodType(tool.GetSuperPodType()) {
 			rackID := tool.GetRackID()
 			nodeDeviceData.RackID = &rackID
 		}
@@ -826,7 +825,7 @@ func (tool *AscendTools) getDavinCiDev(logicID int32) (common.DavinCiDev, error)
 		return common.DavinCiDev{}, err
 	}
 	cardID, deviceID, err := tool.dmgr.GetCardIDDeviceID(logicID)
-	if err != nil && tool.dmgr.GetDevType() != api.Ascend910A5 {
+	if err != nil && !api.IsNPUResourceDeviceType(tool.dmgr.GetDevType()) {
 		return common.DavinCiDev{}, err
 	}
 	ip, err := tool.GetDeviceIP("", int(phyID))
@@ -853,7 +852,7 @@ func (tool *AscendTools) getVirtualDevice(logicID int32) (npuCommon.VirtualDevIn
 
 // GetDeviceIP get device ip
 func (tool *AscendTools) GetDeviceIP(deviceType string, phyID int) (string, error) {
-	if tool.dmgr.GetDevType() == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(tool.dmgr.GetDevType()) {
 		return "", nil
 	}
 	if common.IsVirtualDev(deviceType) {
@@ -907,7 +906,7 @@ func buildLogicToPhyMap(allDevices []common.NpuDevice) map[int]int {
 }
 
 func convertLogicToPhyIDWithLog(id int, logic2phy map[int]int) (int, error) {
-	if common.ParamOption.RealCardType != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		return id, nil
 	}
 	phyID, ok := logic2phy[id]
@@ -1628,7 +1627,7 @@ func (tool *AscendTools) WriteUpgradeReasonRemoveEvent(reasonCache common.Upgrad
 // doWriteFaultToEvent writing fault event to cache
 func (tool *AscendTools) doWriteFaultToEvent(faultInfo npuCommon.DevFaultInfo) error {
 	cardID, deviceID, err := tool.dmgr.GetCardIDDeviceID(faultInfo.LogicID)
-	if err != nil && tool.dmgr.GetDevType() != api.Ascend910A5 {
+	if err != nil && !api.IsNPUResourceDeviceType(tool.dmgr.GetDevType()) {
 		return fmt.Errorf("failed to get cardID and deviceID, %w", err)
 	}
 	nodeName, err := kubeclient.GetNodeNameFromEnv()
@@ -1653,7 +1652,7 @@ func (tool *AscendTools) doWriteFaultToEvent(faultInfo npuCommon.DevFaultInfo) e
 
 	// Decide whether to report cardID/deviceID or logicID based on device type
 	var devInfo string
-	if tool.dmgr.GetDevType() != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(tool.dmgr.GetDevType()) {
 		devInfo = fmt.Sprintf("cardID:%d, deviceID:%d", cardID, deviceID)
 	} else {
 		devInfo = fmt.Sprintf("logicID:%d", faultInfo.LogicID)

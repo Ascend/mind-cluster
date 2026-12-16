@@ -194,6 +194,12 @@ func GetDeviceTypeByChipName(chipName string) string {
 	if reg910A.MatchString(chipName) {
 		return api.Ascend910A
 	}
+	if Is910A5Chip(chipName) {
+		return api.Ascend910A5
+	}
+	if Is960Chip(chipName) {
+		return api.Ascend960
+	}
 	return ""
 }
 
@@ -324,15 +330,10 @@ func deepCopySlice(slice interface{}) interface{} {
 
 // GetDevType get device type by chip name,boardId
 func GetDevType(chipName string, boardId uint32) string {
-	var devType string
 	if Is910A3Chip(boardId) {
-		devType = api.Ascend910A3
-	} else if Is910A5Chip(chipName) {
-		devType = api.Ascend910A5
-	} else {
-		devType = GetDeviceTypeByChipName(chipName)
+		return api.Ascend910A3
 	}
-	return devType
+	return GetDeviceTypeByChipName(chipName)
 }
 
 // Is910A3Chip current chip is 910A3 or not,include A900A3 and A9000A3

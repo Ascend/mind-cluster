@@ -90,7 +90,21 @@ func TestConvertDevListToSets(t *testing.T) {
 			ret := ConvertDevListToSets(devices, "")
 			convey.So(ret.Len(), convey.ShouldEqual, 0)
 		})
+		convey.Convey("Ascend960 accepts only npu device names", func() {
+			patch := gomonkey.ApplyGlobalVar(&ParamOption.RealCardType, api.Ascend960)
+			defer patch.Reset()
+			devices := ConvertDevListToSets("npu-0,npu-1,Ascend910-2", CommaSepDev)
+			convey.So(devices, convey.ShouldResemble, sets.NewString("npu-0", "npu-1"))
+		})
 	})
+}
+
+func TestGetAscend910KeyAscend960(t *testing.T) {
+	patch := gomonkey.ApplyGlobalVar(&ParamOption.RealCardType, api.Ascend960)
+	defer patch.Reset()
+	if got := GetAscend910Key("-fault"); got != api.HuaweiNPU+"-fault" {
+		t.Errorf("GetAscend910Key() = %q, want %q", got, api.HuaweiNPU+"-fault")
+	}
 }
 
 // TestIsVirtualDev for test IsVirtualDev

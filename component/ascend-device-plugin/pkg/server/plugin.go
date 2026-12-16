@@ -619,7 +619,8 @@ func (ps *PluginServer) GetRealAllocateDevicesFromEnv(pod v1.Pod) []string {
 				hwlog.RunLog.Errorf("get volcano device err: %v", err)
 				return nil
 			}
-			if ps.deviceType == api.NPULowerCase && common.ParamOption.RealCardType == api.Ascend910A5 {
+			if ps.deviceType == api.NPULowerCase &&
+				api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 				annotationTag := fmt.Sprintf("%s%s", api.ResourceNamePrefix, ps.deviceType)
 				hwlog.RunLog.Infof("convert logicID to phyID from annotation %s, origin: %v", annotationTag,
 					volAllocateDevice)
@@ -1318,7 +1319,7 @@ func convertToLogicIDs(devices []int, allDevs []common.NpuDevice) []int {
 }
 
 func getFinalVisibleDevices(ascendVisibleDevices []int, allNPUInfo common.NpuAllInfo, usePodAnnotation bool) []int {
-	if common.ParamOption.RealCardType == api.Ascend910A5 && !usePodAnnotation {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) && !usePodAnnotation {
 		return convertToLogicIDs(ascendVisibleDevices, allNPUInfo.AllDevs)
 	}
 	return ascendVisibleDevices

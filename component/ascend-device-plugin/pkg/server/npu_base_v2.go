@@ -39,9 +39,7 @@ import (
 var hcclTopoFilePathMap = map[int32]string{
 	common.ProductTypeServer:    common.Server8PTopoPath,
 	common.ProductType1D:        common.Pod1DTopoPath,
-	common.ProductType2D:        common.Pod2DTopoPath,
 	common.ProductType16PServer: common.Server16PTopoPath,
-	common.ProductType32PServer: common.Server32PTopoPath,
 	common.ProductType1PCard:    common.Card1PTopoPath,
 	common.ProductType4PCard:    common.Card4PTopoPath,
 }
@@ -156,8 +154,7 @@ func (p *ProductBase) isPodScene() bool {
 		hwlog.RunLog.Errorf("product info is empty")
 		return false
 	}
-	superPodType := p.superPodType
-	return superPodType == common.ProductType1D || superPodType == common.ProductType2D
+	return common.IsPodSuperPodType(int32(p.superPodType))
 }
 
 func (p *ProductBase) isSuperServer() bool {
@@ -170,7 +167,7 @@ func (p *ProductBase) isSuperServer() bool {
 		return false
 	}
 
-	if p.superPodType == common.ProductType16PServer || p.superPodType == common.ProductType32PServer {
+	if common.IsServerSuperPodType(int32(p.superPodType)) {
 		return false
 	}
 
@@ -391,7 +388,7 @@ func (n *NpuBase) getRandAddrByFuncEntityID(phyID int32, feID uint, netType stri
 func (n *NpuBase) GetPortListByEid(phyId int32, eid string, rLevel int) ([]string, error) {
 	n.portMapMutex.Lock()
 	defer n.portMapMutex.Unlock()
-	if common.ParamOption.RealCardType != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		return nil, fmt.Errorf("get port list by eid error, device type is not %s", api.HuaweiNPU)
 	}
 	// hit cache

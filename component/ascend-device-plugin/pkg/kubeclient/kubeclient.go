@@ -346,7 +346,7 @@ func (ki *ClientK8s) ResetDeviceInfo() {
 		SuperPodID:  common.DefaultSuperPodID,
 		ServerIndex: common.DefaultServerIndex,
 	}
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		var rackID int32 = common.DefaultRackID
 		nodeDeviceData.RackID = &rackID
 	}

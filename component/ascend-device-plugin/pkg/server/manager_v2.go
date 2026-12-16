@@ -108,7 +108,7 @@ func (hdm *HwDevManager) getProductInfo() *ProductBase {
 
 // getLevelList get node baseDeviceInfo levelList info for rank table
 func (hdm *HwDevManager) getLevelList(dev *common.NpuDevice) []api.RankLevel {
-	if common.ParamOption.RealCardType != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		hwlog.RunLog.Debugf("real card type is %v, no levelList information", common.ParamOption.RealCardType)
 		return nil
 	}
@@ -501,7 +501,7 @@ func (hdm *HwDevManager) GetSuperPodType() int32 {
 
 // SetNodeInternalIPInK8s get super pod info then cache it
 func (hdm *HwDevManager) SetNodeInternalIPInK8s(node *v1.Node) {
-	if common.ParamOption.RealCardType != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		hwlog.RunLog.Infof("real card type is %v, no need server ip in k8s", common.ParamOption.RealCardType)
 		return
 	}

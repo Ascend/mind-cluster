@@ -460,7 +460,7 @@ func CheckDeviceName(deviceName, deviceRunMode string) bool {
 
 	pattern := patternMap[runModeRegexpMap[deviceRunMode]]
 	if !pattern.MatchString(deviceName) {
-		if deviceRunMode == api.Ascend910 && ParamOption.RealCardType == api.Ascend910A5 {
+		if deviceRunMode == api.Ascend910 && api.IsNPUResourceDeviceType(ParamOption.RealCardType) {
 			npuPattern := patternMap[api.NPULowerCase]
 			if npuPattern.MatchString(deviceName) {
 				return true
@@ -647,7 +647,7 @@ func GetDeviceRunMode() (string, error) {
 	switch devType {
 	case api.Ascend310, api.Ascend310B:
 		return api.Ascend310, nil
-	case api.Ascend910A, api.Ascend910B, api.Ascend910A3, api.Ascend910A5:
+	case api.Ascend910A, api.Ascend910B, api.Ascend910A3, api.Ascend910A5, api.Ascend960:
 		return api.Ascend910, nil
 	case api.Ascend310P:
 		return api.Ascend310P, nil

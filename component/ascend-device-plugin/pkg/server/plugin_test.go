@@ -723,6 +723,133 @@ func TestGetUnhealthyAICore(t *testing.T) {
 	})
 }
 
+func TestGetRealUsedAICoreFromPodResources(t *testing.T) {
+	const podName = "training"
+	manager := device.NewHwAscend910Manager()
+	client := &kubeclient.ClientK8s{}
+	manager.SetKubeClient(client)
+	server := PluginServer{
+		manager:        manager,
+		deviceType:     common.AiCoreResourceName,
+		klt2RealDevMap: map[string]string{"aicore-0": "Ascend910-0", "aicore-1": "Ascend910-0"},
+	}
+	pods := []v1.Pod{{ObjectMeta: metav1.ObjectMeta{Name: podName, Namespace: api.KubeNS}}}
+	option := common.ParamOption
+	option.PresetVDevice = false
+	option.UseVolcanoType = true
+	patch := gomonkey.ApplyGlobalVar(&common.ParamOption, option)
+	patch.ApplyMethodReturn(client, "GetActivePodListCache", pods)
+	defer patch.Reset()
+	resource := map[string]PodDevice{
+		api.KubeNS + "_" + podName: {
+			ResourceName: api.ResourceNamePrefix + common.AiCoreResourceName,
+			DeviceIds:    []string{"aicore-0", "aicore-1"},
+		},
+	}
+	t.Run("reports both cores on the allocated physical device", func(t *testing.T) {
+		resourcePatch := gomonkey.ApplyMethodReturn(&PodResource{}, "GetPodResource", resource, nil)
+		defer resourcePatch.Reset()
+		got, err := server.GetRealUsedAICore()
+		if err != nil || !reflect.DeepEqual(got, server.klt2RealDevMap) {
+			t.Fatalf("GetRealUsedAICore() = %v, %v; want %v", got, err, server.klt2RealDevMap)
+		}
+	})
+	t.Run("returns an error when pod resources are unavailable", func(t *testing.T) {
+		resourcePatch := gomonkey.ApplyMethodReturn(&PodResource{}, "GetPodResource", nil, fakeErr)
+		defer resourcePatch.Reset()
+		if got, err := server.GetRealUsedAICore(); got != nil || err == nil {
+			t.Fatalf("GetRealUsedAICore() = %v, %v; want a pod resource error", got, err)
+		}
+	})
+}
+
+func TestDynamicAICoreAllocation(t *testing.T) {
+	patch := gomonkey.ApplyGlobalVar(&common.ParamOption.AiCoreCount, int32(2))
+	defer patch.Reset()
+	manager := device.NewHwAscend910Manager()
+	tests := []struct {
+		name string
+		real []string
+		klt  []string
+		want map[string]string
+	}{
+		{name: "no allocation keeps the existing mapping", want: map[string]string{"aicore-0": "Ascend910-1"}},
+		{
+			name: "two cores per physical device",
+			real: []string{"Ascend910-0", "Ascend910-1"},
+			klt:  []string{"aicore-0", "aicore-1", "aicore-2", "aicore-3"},
+			want: map[string]string{
+				"aicore-0": "Ascend910-0", "aicore-1": "Ascend910-0",
+				"aicore-2": "Ascend910-1", "aicore-3": "Ascend910-1",
+			},
+		},
+		{
+			name: "removes stale aliases for the allocated device",
+			real: []string{"Ascend910-1"},
+			klt:  []string{"aicore-1", "aicore-2"},
+			want: map[string]string{"aicore-1": "Ascend910-1", "aicore-2": "Ascend910-1"},
+		},
+		{
+			name: "virtual device receives all requested cores",
+			real: []string{"Ascend910-2c-100-0"}, klt: []string{"aicore-0", "aicore-1"},
+			want: map[string]string{"aicore-0": "Ascend910-2c-100-0", "aicore-1": "Ascend910-2c-100-0"},
+		},
+		{
+			name: "multiple virtual devices are not assigned to one request",
+			real: []string{"Ascend910-2c-100-0", "Ascend910-2c-101-0"}, klt: []string{"aicore-0"},
+			want: map[string]string{},
+		},
+		{
+			name: "mismatched physical core count is not assigned",
+			real: []string{"Ascend910-1"}, klt: []string{"aicore-1"},
+			want: map[string]string{},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			server := PluginServer{manager: manager, klt2RealDevMap: map[string]string{"aicore-0": "Ascend910-1"}}
+			server.updateDynamicAllocMap(test.real, test.klt)
+			if !reflect.DeepEqual(server.klt2RealDevMap, test.want) {
+				t.Fatalf("allocation map = %v, want %v", server.klt2RealDevMap, test.want)
+			}
+		})
+	}
+}
+
+func TestResponseToKubeletDynamicUnhealthyCores(t *testing.T) {
+	option := common.ParamOption
+	option.PresetVDevice = false
+	option.AiCoreCount = 2
+	patch := gomonkey.ApplyGlobalVar(&common.ParamOption, option)
+	defer patch.Reset()
+	server := PluginServer{
+		manager:    device.NewHwAscend910Manager(),
+		deviceType: common.AiCoreResourceName,
+		cachedDevices: []common.NpuDevice{
+			{DeviceName: "aicore-0", PhyID: 0, Health: v1beta1.Unhealthy},
+			{DeviceName: "aicore-1", PhyID: 0, Health: v1beta1.Healthy},
+			{DeviceName: "aicore-2", PhyID: 1, Health: v1beta1.Healthy},
+			{DeviceName: "aicore-3", PhyID: 1, Health: v1beta1.Healthy},
+		},
+	}
+	patch.ApplyMethodReturn(&server, "GetRealUsedAICore", map[string]string{
+		"aicore-0": "Ascend910-0", "aicore-3": "Ascend910-1",
+	}, nil)
+	patch.ApplyFuncReturn(device.GetNumaNodesByPhyID, nil)
+	response := server.responseToKubelet()
+	expected := map[string]string{
+		"aicore-0": v1beta1.Unhealthy, "aicore-1": v1beta1.Unhealthy,
+		"aicore-2": v1beta1.Healthy, "aicore-3": v1beta1.Healthy,
+	}
+	actual := make(map[string]string, len(response.Devices))
+	for _, dev := range response.Devices {
+		actual[dev.ID] = dev.Health
+	}
+	if !reflect.DeepEqual(actual, expected) {
+		t.Fatalf("device health = %v, want %v", actual, expected)
+	}
+}
+
 // TestDestroyNotUsedVNPU for testDestroyNotUsedVNPU
 func TestDestroyNotUsedVNPU(t *testing.T) {
 	ps := NewPluginServer(api.Ascend910, devices, []string{common.HiAIManagerDevice},
@@ -1384,6 +1511,9 @@ func TestConvertToLogicIDs(t *testing.T) {
 }
 
 func TestGetFinalVisibleDevices(t *testing.T) {
+	originalCardType := common.ParamOption.RealCardType
+	t.Cleanup(func() { common.ParamOption.RealCardType = originalCardType })
+
 	allInfo := common.NpuAllInfo{
 		AllDevs: []common.NpuDevice{
 			{PhyID: 0, LogicID: 100},
@@ -1407,6 +1537,19 @@ func TestGetFinalVisibleDevices(t *testing.T) {
 		{
 			name:                 "Ascend910A5 returns original when Volcano",
 			realCardType:         api.Ascend910A5,
+			usePodAnnotation:     true,
+			ascendVisibleDevices: []int{0},
+			expected:             []int{0},
+		},
+		{
+			name:                 "Ascend960 converts physical IDs to logical IDs",
+			realCardType:         api.Ascend960,
+			ascendVisibleDevices: []int{0},
+			expected:             []int{100},
+		},
+		{
+			name:                 "Ascend960 preserves IDs from pod annotations",
+			realCardType:         api.Ascend960,
 			usePodAnnotation:     true,
 			ascendVisibleDevices: []int{0},
 			expected:             []int{0},

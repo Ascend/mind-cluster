@@ -101,6 +101,7 @@ func GetLastNumberFromString(name string) (string, error) {
 // devTypeMaskMap maps the original devType to the masked devType
 var devTypeMaskMap = map[string]string{
 	api.Ascend910A5: api.VersionNPU,
+	api.Ascend960:   api.VersionNPU,
 }
 
 // MaskDevType masks the devType based on the devTypeMaskMap

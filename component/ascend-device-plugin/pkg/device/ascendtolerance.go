@@ -83,6 +83,8 @@ func getResetDevNumOnce(deviceNum int, boardId uint32) int {
 		resetDevNumOnce = deviceNum
 	case api.Ascend910A5:
 		resetDevNumOnce = common.Ascend910A5RingsNum
+	case api.Ascend960:
+		resetDevNumOnce = common.Ascend960RingsNum
 	default:
 		hwlog.RunLog.Error("only 910 device support grace tolerance")
 	}

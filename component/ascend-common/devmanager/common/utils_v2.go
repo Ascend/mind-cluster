@@ -33,6 +33,11 @@ func Is910A5Chip(chipName string) bool {
 	return len(chipName) <= chipNameMaxLen && strings.HasPrefix(chipName, prefix91095)
 }
 
+// Is960Chip current chip is 960 or not
+func Is960Chip(chipName string) bool {
+	return len(chipName) <= chipNameMaxLen && strings.HasPrefix(chipName, api.Ascend960)
+}
+
 var maxNpuCountOverride = map[int]int{
 	A5UBXMainBoardId: 16,
 	A5TXMainBoardId:  4,

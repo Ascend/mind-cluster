@@ -251,7 +251,22 @@ func TestCollectTraffic(t *testing.T) {
 			convey.So(called, convey.ShouldBeTrue)
 		})
 
-		convey.Convey("when card type is not Ascend910A5, should collect RoCE traffic", func() {
+		convey.Convey("Ascend960 dispatches traffic collection to UB counters", func() {
+			common.ParamOption.RealCardType = api.Ascend960
+			detector := newTestHangDetector()
+			detector.npuDevPortInfos = map[int][]npuCommon.NpuDevPortInfo{0: {{PortID: 1}}}
+			patch := gomonkey.ApplyFuncReturn(hccn.GetNPUUbStatInfo, map[string]string{
+				txBusiFlitNum: fmt.Sprint(pktNum),
+				rxBusiFlitNum: fmt.Sprint(pktNum),
+			}, nil)
+			defer patch.Reset()
+			metrics := &HangMetrics{}
+			detector.collectTraffic(mockLogicID, metrics)
+			convey.So(metrics.UBTxFlits, convey.ShouldEqual, pktNum)
+			convey.So(metrics.UBRxFlits, convey.ShouldEqual, pktNum)
+		})
+
+		convey.Convey("when card type is Ascend910A3, should collect RoCE traffic", func() {
 			common.ParamOption.RealCardType = api.Ascend910A3
 			called := false
 			patches := gomonkey.ApplyPrivateMethod(hd, "collectRoCETraffic",
@@ -441,6 +456,21 @@ func TestIsHangConditionMet(t *testing.T) {
 			curMetrics := &HangMetrics{AICoreUsage: 4, MemoryUsage: 5, CPUTime: cpuTime, RoceTxPkts: 60, RoceRxPkts: 60, ProcessNum: 1}
 			result := hd.isHangConditionMet(logicID, curMetrics)
 			convey.So(result, convey.ShouldBeTrue)
+		})
+
+		convey.Convey("03-Ascend960 uses UB traffic instead of RoCE counters", func() {
+			resetHangState()
+			defer resetHangState()
+			patch := gomonkey.ApplyGlobalVar(&common.ParamOption.RealCardType, api.Ascend960)
+			defer patch.Reset()
+
+			state := hd.getOrCreateHangState(logicID)
+			state.Metrics = &HangMetrics{ProcessNum: 1}
+			threshold := uint64(common.GetHangDetectionThreshold().TrafficDelta)
+			curMetrics := &HangMetrics{ProcessNum: 1, RoceTxPkts: threshold}
+			convey.So(hd.isHangConditionMet(logicID, curMetrics), convey.ShouldBeTrue)
+			curMetrics.UBTxFlits = threshold
+			convey.So(hd.isHangConditionMet(logicID, curMetrics), convey.ShouldBeFalse)
 		})
 	})
 }

@@ -1,4 +1,4 @@
-﻿/* Copyright 2023 Huawei Technologies Co., Ltd.
+/* Copyright 2023 Huawei Technologies Co., Ltd.
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -637,6 +637,16 @@ func newHotResetTools() *HotResetTools {
 }
 
 // TestSyncResetCMNilPodInformer verifies that SyncResetCM does not panic when
+func TestGetResetDevNumOnceAscend960(t *testing.T) {
+	originalCardType := common.ParamOption.RealCardType
+	t.Cleanup(func() { common.ParamOption.RealCardType = originalCardType })
+	common.ParamOption.RealCardType = api.Ascend960
+
+	if got := getResetDevNumOnce(api.NpuCountPerNode, 0); got != 1 {
+		t.Fatalf("getResetDevNumOnce() = %d, want one Ascend960 device per reset", got)
+	}
+}
+
 // client.PodInformer is nil (e.g. InitPodInformer has not run yet). The
 // cm-based reset flow must still be set up.
 func TestSyncResetCMNilPodInformer(t *testing.T) {

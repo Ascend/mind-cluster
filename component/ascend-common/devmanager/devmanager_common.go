@@ -139,6 +139,8 @@ func AutoInit(dType string, resetTimeout int) (DeviceInterface, error) {
 	switch devType {
 	case api.Ascend910A5:
 		err = devCommonSetMgr.SetDcManger(&A950Manager{})
+	case api.Ascend960:
+		err = devCommonSetMgr.SetDcManger(&A960Manager{})
 	case api.Ascend910A, api.Ascend910B, api.Ascend910A3:
 		err = devCommonSetMgr.SetDcManger(&A910Manager{})
 	case api.Ascend310P:
@@ -151,7 +153,7 @@ func AutoInit(dType string, resetTimeout int) (DeviceInterface, error) {
 	if err != nil {
 		return nil, fmt.Errorf("set dcManager failed, err: %s", err)
 	}
-	if devType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		hwlog.RunLog.Infof("chipName: %v, devType: npu", chipInfo.Name)
 	} else {
 		hwlog.RunLog.Infof("chipName: %v, devType: %v", chipInfo.Name, devType)

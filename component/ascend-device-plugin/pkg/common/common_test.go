@@ -647,6 +647,13 @@ func TestGetDeviceRunMode(t *testing.T) {
 			convey.So(ret, convey.ShouldEqual, api.Ascend910)
 			convey.So(err, convey.ShouldBeNil)
 		})
+		convey.Convey("Ascend960 uses Ascend910 run mode", func() {
+			patch := gomonkey.ApplyGlobalVar(&ParamOption.RealCardType, api.Ascend960)
+			defer patch.Reset()
+			mode, err := GetDeviceRunMode()
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(mode, convey.ShouldEqual, api.Ascend910)
+		})
 		convey.Convey("device mode is Ascend310P", func() {
 			ParamOption.RealCardType = api.Ascend310P
 			ret, err := GetDeviceRunMode()

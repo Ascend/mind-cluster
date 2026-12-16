@@ -63,6 +63,7 @@ var acceleratorLabelMap = map[string]string{
 	api.Ascend910B:  label.Accelerator910Label,
 	api.Ascend910A3: label.Accelerator910Label,
 	api.Ascend910A5: label.AcceleratorNPULabel,
+	api.Ascend960:   label.AcceleratorNPULabel,
 	api.Ascend310:   label.Accelerator310Label,
 	api.Ascend310P:  label.Accelerator310PLabel,
 }
@@ -162,7 +163,7 @@ func (hdm *HwDevManager) setAscendManager(dmgr devmanager.DeviceInterface) error
 	case api.Ascend310, api.Ascend310B:
 		hdm.RunMode = api.Ascend310
 		hdm.manager = device.NewHwAscend310Manager()
-	case api.Ascend910A, api.Ascend910B, api.Ascend910A3, api.Ascend910A5:
+	case api.Ascend910A, api.Ascend910B, api.Ascend910A3, api.Ascend910A5, api.Ascend960:
 		hdm.RunMode = api.Ascend910
 		hdm.manager = device.NewHwAscend910Manager()
 		hdm.WorkMode = dmgr.GetNpuWorkMode()
@@ -312,7 +313,7 @@ func (hdm *HwDevManager) getNpuBaseInfo() map[string]*common.NpuBaseInfo {
 		tmpDev := dev
 		levelList := hdm.getLevelList(&tmpDev)
 		var devID *int32
-		if common.ParamOption.RealCardType == api.Ascend910A5 {
+		if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 			devID = &tmpDev.LogicID
 		}
 		ipMap[tmpDev.DeviceName] = &common.NpuBaseInfo{
@@ -364,7 +365,7 @@ func (hdm *HwDevManager) getSuperPodInfo() common.SuperPodInfo {
 				hwlog.RunLog.Warnf("failed to get super pod info, error: %v", err)
 				continue
 			}
-			if common.ParamOption.RealCardType == api.Ascend910A5 && int(superPodInfo.RackId) < 0 {
+			if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) && int(superPodInfo.RackId) < 0 {
 				hwlog.RunLog.Warnf("failed to get super pod info, rack id invalid: %v", superPodInfo.RackId)
 				continue
 			}
@@ -395,7 +396,7 @@ func (hdm *HwDevManager) setSuperPodInfo() {
 	hwlog.RunLog.Infof("get super pod id: %d, server index: %d", superPodInfo.SuperPodId, superPodInfo.ServerId)
 	hdm.manager.SetSuperPodID(superPodInfo.SuperPodId)
 	hdm.manager.SetServerIndex(superPodInfo.ServerId)
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		hwlog.RunLog.Infof("get rack id: %d", superPodInfo.RackId)
 		hdm.manager.SetRackID(superPodInfo.RackId)
 		hwlog.RunLog.Infof("get super pod type: %d", superPodInfo.SuperPodType)

@@ -41,13 +41,13 @@ func initDevManager() (devmanager.DeviceInterface, error) {
 // It never fails: a nil return means the capability is unavailable, and the reason has been
 // logged once already, so callers only need to drop it and keep the rest of the plugin running.
 //
-// NOTE: only 910A5 is skipped here. Other device types still try to load the library on purpose,
-// so the capability stays ready on any deployment that provides it. Do not narrow this condition
-// to 910A3 without confirming that every consumer (server/manager.go and common/device.go) no
-// longer needs the manager on non-A3 platforms.
+// NOTE: only npu device types (Ascend950/960) are skipped here. Other device types still try to
+// load the library on purpose, so the capability stays ready on any deployment that provides it.
+// Do not narrow this condition to 910A3 without confirming that every consumer (server/manager.go
+// and common/device.go) no longer needs the manager on non-A3 platforms.
 func initSwitchDevManager(devM devmanager.DeviceInterface) *deviceswitch.SwitchDevManager {
 	devType := devM.GetDevType()
-	if devType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		hwlog.RunLog.Infof("switch fault detection: disabled (reason=unsupported-device, devType=%s)",
 			utils.MaskDevType(devType))
 		return nil
