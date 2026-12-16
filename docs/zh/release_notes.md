@@ -5,16 +5,16 @@
 **MindCluster集群调度组件关键特性**
 
 - **训练高可用增强**：Atlas 950 SuperPoD液冷超节点支持进程级重调度；Atlas 950 SuperPoD Flex液冷超节点支持进程级重调度和进程级在线恢复。
-- **推理高可用增强**：支持基于DPU故障的重调度；业务故障场景下，支持基于容器快照恢复业务；通过外部回收的pod，支持不优先调度。
+- **推理高可用增强**：支持基于DPU故障的重调度；业务故障场景下，支持基于容器快照恢复业务；通过外部回收的Pod，支持不优先调度。
 - **调度**：支持退避调度，允许任务在资源不足的场景下使用网络带宽稍差的资源。
 - **设备管理**：DRA方式管理NPU资源，兼容DRA Extended Resource特性；支持非主机网络下的DPU设备挂载。
 - **容器化**：支持CDI的方式挂载NPU的驱动文件。
-- **指标监控**：基于vCANN-RT的虚拟化实例后，支持上报各实例的利用率信息
+- **指标监控**：基于vCANN-RT的虚拟化实例后，支持上报各实例的利用率信息。
 
 **MindCluster Ascend FaultDiag关键特性**
 
 - **K8s集群运维Agent组件增强**：新增Web UI交互界面；新增支持查询集群故障设备、隔离卡、集群资源信息、任务状态。
-- **日志诊断工具能力增强**：新增支持Ascend 950PR&950DT系列产品掉卡故障模式库、首节点定界逻辑；增量更新推理场景故障模式库；适配新UB维测日志，兼容事前/事后采集，部分维测信息可仅事后采集一次
+- **日志诊断工具能力增强**：新增支持Ascend 950PR&950DT系列产品掉卡故障模式库、首节点定界逻辑；增量更新推理场景故障模式库；适配新UB维测日志，兼容事前/事后采集，部分维测信息可仅事后采集一次。
 
 ## 版本配套说明
 
@@ -54,12 +54,13 @@
 
 MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 >[!NOTE]
->本节表格中“/”表示不可配套，“Y”表示可配套。
+>本节表格中“ ”表示不可配套，“Y”表示可配套。
 
 **表 2** MindCluster与CANN版本兼容
 
-<table style="table-layout: fixed; width: 433px"><colgroup>
+<table style="table-layout: fixed; width: 646px"><colgroup>
 <col style="width: 156px">
+<col style="width: 98px">
 <col style="width: 98px">
 <col style="width: 98px">
 <col style="width: 98px">
@@ -123,43 +124,79 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **表 3** MindCluster与HDK版本兼容
 
-<table style="table-layout: fixed; width: 433px"><colgroup>
+950DT/950PR系列产品(2026年6月30日至2026年9月30日版本)
+
+<table style="table-layout: fixed; width: 704px"><colgroup>
 <col style="width: 156px">
-<col style="width: 232px">
+<col style="width: 88px">
+<col style="width: 88px">
+<col style="width: 93px">
+<col style="width: 93px">
+<col style="width: 93px">
+<col style="width: 93px">
 </colgroup>
 <thead>
   <tr>
     <th rowspan="2">MindCluster</th>
-    <th colspan="1">Ascend 950PR&950DT系列产品2026年6月30日及之前的HDK版本</th>
+    <th colspan="2">Atlas 350加速卡</th>
+    <th colspan="2">Atlas 850E/850风冷超节点<br>Atlas 650E/650服务器</th>
+    <th colspan="2">Atlas 950 SuperPod液冷超节点<br>Atlas 950 SuperPod Flex液冷超节点</th>
   </tr>
   <tr>
-    <th>25.1.RC1/25.6.RC1/25.7.RC1</th>
+    <th>25.7.RC1</th>
+    <th>25.7.0</th>
+    <th>25.6.RC1</th>
+    <th>25.6.RC3</th>
+    <th>25.1.RC1</th>
+    <th>25.1.RC3</th>
   </tr></thead>
 <tbody>
-
   <tr>
     <td>26.0.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
     <td>Y</td>
   </tr>
   <tr>
     <td>26.1.0</td>
     <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
   </tr>
   <tr>
     <td>26.2.0</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
     <td>Y</td>
   </tr>
  <tr>
     <td>26.3.0</td>
     <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
+    <td>Y</td>
   </tr>
 </tbody>
 </table>
 
-<table style="table-layout: fixed; width: 433px"><colgroup>
+其他系列产品以及950DT/950PR系列产品(2026年12月30日及以后版本)
+
+<table style="table-layout: fixed; width: 629px"><colgroup>
 <col style="width: 156px">
 <col style="width: 88px">
 <col style="width: 91px">
+<col style="width: 98px">
 <col style="width: 98px">
 <col style="width: 98px">
 </colgroup>
@@ -221,10 +258,11 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **表 4** MindCluster与MindSpeed-LLM版本兼容
 
-<table style="table-layout: fixed; width: 433px"><colgroup>
+<table style="table-layout: fixed; width: 629px"><colgroup>
 <col style="width: 156px">
 <col style="width: 88px">
 <col style="width: 91px">
+<col style="width: 98px">
 <col style="width: 98px">
 <col style="width: 98px">
 </colgroup>
@@ -286,10 +324,11 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **表 5** MindCluster与TorchNPU版本兼容
 
-<table style="table-layout: fixed; width: 433px"><colgroup>
+<table style="table-layout: fixed; width: 629px"><colgroup>
 <col style="width: 156px">
 <col style="width: 88px">
 <col style="width: 91px">
+<col style="width: 98px">
 <col style="width: 98px">
 <col style="width: 98px">
 </colgroup>
@@ -430,8 +469,8 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 **1、训练高可用**
 
 - Atlas 950 SuperPoD液冷超节点，参数面使用DPU网卡设备时，支持进程级重调度。
-- Atlas 950 SuperPoD Flex液冷超节点， 参数面使用UBG网络通信时，支持进程级重调度和进程级在线恢复。
-- Atlas 950 SuperPoD液冷超节点 和Atlas 950 SuperPoD Flex液冷超节点，支持RL实例级恢复。
+- Atlas 950 SuperPoD Flex液冷超节点，参数面使用UBG网络通信时，支持进程级重调度和进程级在线恢复。
+- Atlas 950 SuperPoD液冷超节点和Atlas 950 SuperPoD Flex液冷超节点，支持RL实例级恢复。
 
 **2、推理高可用**
 
@@ -448,7 +487,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **4、调度**
 
-- 重调度策略为`external-force、external-grace、external-force-pod-failed`时，支持故障Pod优先不调度回原节点。
+- 重调度策略为`external-force`、`external-grace`、`external-force-pod-failed`时，支持故障Pod优先不调度回原节点。
 - 支持退避调度。若资源长时间未调度成功，自动降低网络带宽要求。
 - 针对有亚健康故障的设备，不优先调度。
 
@@ -456,20 +495,20 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 - 支持DRA方式管理NPU资源，兼容DRA Extended Resource特性。
 - 支持从驱动获取NPU与DPU网卡设备的亲和关系。
-- 故障升级策略，支持时长升级策略、频率升级策略分开配置
-- 使用非主机网络的容器，支持挂载DPU网卡及其eth设备
+- 故障升级策略，支持时长升级策略、频率升级策略分开配置。
+- 使用非主机网络的容器，支持挂载DPU网卡及其eth设备。
 
 **6、容器化**
 
 - 支持CDI方式挂载NPU的字符设备及驱动文件。
 - Ascend Docker Runtime支持挂载DPU的字符设备及驱动文件。
-- Ascend Docker Runtime新增`driver/version.info`、`/etc/ascend_install.info`默认挂载路径
-- Ascend Docker Runtime支持自定义容器内映射路径
+- Ascend Docker Runtime新增`/usr/local/Ascend/driver/version.info`、`/etc/ascend_install.info`默认挂载路径。
+- Ascend Docker Runtime支持自定义容器内映射路径。
 
 **7、指标监控**
 
 - DPU-Exporter新增部分DPU相关指标。
-- 基于vCANN-RT的虚拟化实例后，支持查询各实例的利用率信息。
+- 基于vCANN-RT的虚拟化实例后，支持上报各实例的利用率信息。
 
 **8、新机型适配**
 
@@ -477,11 +516,11 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **9、易用性**
 
-- 构建OS切换为OpenEuler。
+- 构建OS切换为openEuler。
 
 **10、资料**
 
-- 950 代际资料的名称规范统一为风冷超节点/液冷超节点。
+- 950代际资料的名称规范统一为风冷超节点/液冷超节点。
 
 **MindCluster Ascend FaultDiag故障诊断**
 
@@ -493,7 +532,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 **2、K8s集群运维Agent组件**
 
-- 新增Web UI交互界面，可通过web网页查询集群信息。
+- 新增Web UI交互界面，可通过Web网页查询集群信息。
 - 新增支持查询集群故障设备、隔离卡、集群资源信息、任务状态，均可被网页端使用，同时也提供了后台kubectl插件能力。
 
 ### 关键特性变更
@@ -501,7 +540,7 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 本版本继承MindCluster 26.2.0及其之前发布版本的部分特性。主要变更如下：
 
 1. 26.3.0版本正式发布昇腾DRA特性，DRA相关组件命名与26.2.0版本存在差异，请使用正式发布版本。
-2. 26.3.0版本Ascend Docker Runtime将会自动挂载`/usr/local/Ascend/driver/version.info` 和 `/etc/ascend_install.info`文件，文件不存在时自动跳过挂载。
+2. 26.3.0版本Ascend Docker Runtime将会自动挂载`/usr/local/Ascend/driver/version.info`和`/etc/ascend_install.info`文件，文件不存在时自动跳过挂载。
 3. 26.3.0版本Infer Operator在触发实例缩容时，不再按实例编号进行缩容，优先缩容故障的、未调度成功的实例。
 4. 26.3.0版本Ascend for Volcano自动开启了退避调度，资源不足场景下，将会使用网络带宽较低资源拉起任务。若不想降低任务的网络带宽要求，请在任务上配置不允许退避调度。
 5. Ascend DRA上报的ResourceSlice内容变更。
@@ -509,23 +548,25 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 
 ### 业务接口变更
 
-- ClusterD新增静默故障配置接口，默认开启，基于业务故障首报错节点，识别并上报静默故障
+- ClusterD新增静默故障配置接口，默认开启，基于业务故障首报错节点，识别并上报静默故障。
 - Ascend for Volcano支持网络亲和的退避调度，在Ascend for Volcano的启动参数上，新增全局的退避调度开启按钮，退避周期配置。
 - Ascend for Volcano支持网络亲和的退避调度，在任务的配置上，新增任务级别的退避调度开启按钮，退避周期配置。
 - Ascend for Volcano支持亚健康故障的退避调度，在任务的配置上，新增任务级别的亚健康故障退避周期配置。
 - Ascend Docker Runtime默认挂载配置文件，新增`/usr/local/Ascend/driver/version.info`和`/etc/ascend_install.info`两个默认挂载文件。
 - Ascend Docker Runtime默认挂载配置文件，支持配置默认挂载文件，映射到容器中的路径，不再强制要求默认挂载文件在宿主机和容器内的路径一致。
-- NPU-Exporter新增vCANN-RT的虚拟化后的实例利用率指标。
+- NPU-Exporter新增基于vCANN-RT的虚拟化实例的利用率指标。
 - Ascend DRA端侧二进制由`ascend-dra`更名为`npu-kubelet-plugin`，容器名同步调整为`npu-kubelet-plugin`，默认日志文件改为`/var/log/mindx-dl/ascend-dra/npu-kubelet-plugin.log`。
-- Ascend DRA上报的ResourceSlice信息，`spec.slices[].devices[]`改为`spec.devices[]`，新增`resourceSliceCount、deviceKind、chipHealth、networkHealth`字段。
+- Ascend DRA上报的ResourceSlice信息，`spec.slices[].devices[]`改为`spec.devices[]`，新增`resourceSliceCount`、`deviceKind`、`chipHealth`、`networkHealth`字段。
 - Pod上的`k8s.v1.cni.cncf.io/device-status`字段删除。
 - NPU-Exporter的指标项，新增标签`uuid`。
 - MindIO的`tft_destroy_controller`方法，从无返回值变为返回`0`成功/`1`失败。
 - Ascend Docker Runtime新增支持DPU设备的挂载，以环境变量`ASCEND_RDMA_DEVICES`为识别条件。
-- external-force-pod-failed重调度策略模式，不再记录首报错节点到`job-reschedule-reason`。
+- `external-force-pod-failed`重调度策略模式，不再记录首报错节点到`job-reschedule-reason`。
 - 其他兼容性问题请参见[MindCluster组件兼容性问题公告](https://gitcode.com/Ascend/mind-cluster/issues/588)。
 
 ### 已解决的问题
+
+无。
 
 ### 遗留问题
 
@@ -540,8 +581,8 @@ MindCluster各组件需要配套使用，请勿跨版本混用各组件。
 ### 升级后对现行系统的影响
 
 - Infer Operator组件从26.1.0之前版本升级到26.1.0及之后版本时，需删除日志目录重新创建为root权限或修改日志目录及日志文件的权限为root。
-- Ascend Device Plugin组件从26.1.1之前版本升级到26.2.0及之后版本时，需删除linkdownTimeout启动参数。
-- ascend-for-volcano组件从26.3.0之前版本升级到26.3.0及之后版本后，默认在10s内不允许调度亚健康资源，在无冗余场景下，可能会导致任务调度延迟10s；在Pod级重调度场景，可能会降级为Job级重调度。
+- Ascend Device Plugin组件从26.1.1之前版本升级到26.2.0及之后版本时，需删除`linkdownTimeout`启动参数。
+- Ascend for Volcano组件从26.3.0之前版本升级到26.3.0及之后版本后，默认在10s内不允许调度亚健康资源，在无冗余场景下，可能会导致任务调度延迟10s；在Pod级重调度场景，可能会降级为Job级重调度。
 - Ascend DRA从26.3.0之前版本升级到26.3.0及之后版本时，端侧二进制名、容器名和默认日志文件发生变化；依赖旧二进制名、`kubectl logs -c plugin`或旧日志路径的脚本需同步调整。
 
 ## 版本配套文档
