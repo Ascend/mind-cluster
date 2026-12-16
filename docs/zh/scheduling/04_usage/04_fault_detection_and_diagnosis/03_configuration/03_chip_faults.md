@@ -548,10 +548,24 @@ Ascend DRA根据`faultCode.json`确定故障码对应的故障级别，通过Res
    - 故障码按字符串匹配，不带`0x`前缀，忽略字母大小写，保留前导零。同一故障码在整个文件中只能出现一次。
    - 分组用于判定和上报故障级别，Ascend DRA不会根据分组自动重启业务或NPU。参数面故障码配置到重启类分组时，Ascend DRA在加载时将其级别降为`NotHandleFault`。各级别对健康状态的影响请参见[ResourceSlice上报格式](../../../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_resourceslice)。
 
-2. 在管理节点上进入修改后的`faultCode.json`所在目录，在DRA Pod所在的命名空间创建或更新ConfigMap。以下以默认命名空间`kube-system`为例。
+2. 在管理节点上进入修改后的`faultCode.json`所在目录。以下以DRA Pod部署在`kube-system`命名空间为例。
+
+    首次创建ConfigMap时，执行以下命令。
 
     ```shell
-    kubectl -n kube-system create configmap dra-fault-code --from-file=faultCode.json=./faultCode.json --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create cm dra-fault-code -n kube-system --from-file=./faultCode.json
+    ```
+
+    回显示例如下。
+
+    ```output
+    configmap/dra-fault-code created
+    ```
+
+    若`dra-fault-code`已存在，执行以下命令编辑该ConfigMap，将`data`下`faultCode.json`的值替换为修改后的完整文件内容并保存。
+
+    ```shell
+    kubectl edit cm -n kube-system dra-fault-code
     ```
 
 3. 首次使用自定义故障码表时，修改DRA的DaemonSet。若已挂载同名ConfigMap且仅更新了码表内容，请跳过本步骤，按下文说明重启DRA Pod。
