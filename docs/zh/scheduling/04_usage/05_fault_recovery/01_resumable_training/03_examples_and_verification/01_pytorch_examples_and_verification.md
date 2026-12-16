@@ -12,7 +12,10 @@
 >
 >- 以下示例使用MindSpeed-LLM 26.3.0分支。
 >- Atlas 850E超节点、Atlas 850超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
->   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。
+>   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
+>     - RPM格式软件包（如openEuler）：[archive/rpm/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/rpm/unifiedbus/common/)
+>     - DEB格式软件包（如Ubuntu）：[archive/deb/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/deb/unifiedbus/common/)
+>     - 安装方法请参见[容器基础镜像集成UMDK安装指导](../../../../07_references/02_common_operations.md#容器基础镜像集成umdk安装指导)，软件包版本需与宿主机驱动版本配套。
 >   - 安装Ascend Docker Runtime，默认挂载ub\_driver.list中的UB驱动相关内容。ub\_driver.list中的文件依赖宿主机的glibc版本，目前支持的OS版本和glibc版本如下：
 >     - 宿主机：openEuler24.03（glibc2.38）
 >     - 容器内：openEuler24.03（glibc2.38）、Ubuntu24.04（glibc2.39）。
@@ -133,15 +136,6 @@
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p2483339861"><a name="zh-cn_topic_0000002039339945_p2483339861"></a>从host拷贝“/etc/ascend_install.info”文件。</p>
 </td>
 </tr>
-<tr id="zh-cn_topic_0000002039339945_row33025197610"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p0486133919618"><a name="zh-cn_topic_0000002039339945_p0486133919618"></a>get-pip.py</p>
-</td>
-<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p1148619393610"><a name="zh-cn_topic_0000002039339945_p1148619393610"></a>是</p>
-</td>
-<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_p164861439461"><a name="zh-cn_topic_0000002039339945_p164861439461"></a>用于安装pip模块。</p>
-</td>
-<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p34865396611"><a name="zh-cn_topic_0000002039339945_p34865396611"></a>curl -k https://bootstrap.pypa.io/get-pip.py -o get-pip.py</p>
-</td>
-</tr>
 <tr id="zh-cn_topic_0000002039339945_row03021191165"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p15486163919616"><a name="zh-cn_topic_0000002039339945_p15486163919616"></a>Dockerfile与Dockerfile.openeuler</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p1448693915619"><a name="zh-cn_topic_0000002039339945_p1448693915619"></a>是</p>
@@ -159,7 +153,29 @@
 
 **操作步骤<a name="zh-cn_topic_0000002039339945_section20489630477"></a>**
 
-1. 参照[表1](#zh-cn_topic_0000002039339945_table1172542119019)，在宿主机上完成软件包的准备工作。
+1. 参照[表1](#zh-cn_topic_0000002039339945_table1172542119019)，在宿主机上完成软件包的准备工作，并按下述目录结构放置到Dockerfile所在目录（即`docker build`的构建上下文，本示例为`samples/docker/pytorch`）。
+
+    ```text
+    samples/docker/pytorch/                          # docker build 的构建上下文
+    ├── Dockerfile                                   # ubuntu:22.04 基础镜像
+    ├── Dockerfile.openeuler                         # openeuler/openeuler:24.03-lts 基础镜像
+    ├── Ascend-cann-toolkit_9.2.0_linux-aarch64.run  # CANN Toolkit，见表1
+    ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run   # CANN算子包，950机型替换为Ascend-cann-950-ops_9.2.0_linux-aarch64.run
+    ├── version.info                                 # 从宿主机 /usr/local/Ascend/driver/version.info 拷贝
+    ├── ascend_install.info                          # 从宿主机 /etc/ascend_install.info 拷贝
+    ├── whl/
+        ├── torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
+        ├── torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_aarch64.whl
+        ├── taskd-26.3.0-py3-none-linux_aarch64.whl
+        └── mindio_ttp-26.3.0-py3-none-linux_aarch64.whl
+    └── umdk-urma-26.06.0-B016.glibc217.aarch64.deb.tar.gz      # UB驱动用户态软件包，存在UB总线的机型需要
+    ```
+
+    >[!NOTE]
+    >- 上述文件名需与Dockerfile中`ARG`定义的名称保持一致，`{version}`、`{arch}`等占位符按实际版本和架构替换。
+    >- `whl/`目录只放上表中的whl包，torchvision通过pip安装，无需单独下载whl包。
+    >- Dockerfile中的`COPY . .`会复制整个构建上下文，请勿在该目录放置与构建无关的文件。
+    >- MindSpeed在构建过程中通过`git clone`获取，无需提前准备。
 2. 编写Dockerfile。仓库提供两个Dockerfile：[Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)以`ubuntu:22.04`为基础镜像，[Dockerfile.openeuler](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile.openeuler)以`openeuler/openeuler:24.03-lts`为基础镜像，两者仅包管理器和CANN算子包不同。基础镜像通过`BASE_IMAGE`参数指定，可按实际环境替换。镜像只提供CANN、PyTorch、torch_npu、MindSpeed、TaskD和MindIO TTP等运行依赖，不包含MindSpeed-LLM、Megatron-LM源码和模型依赖。下面以`ubuntu:22.04`的Dockerfile为例。
 
     ```text
@@ -183,12 +199,13 @@
     ARG OPS=Ascend-cann-${CHIP}-ops_${CANN_VERSION}_linux-aarch64.run
     ARG PYTORCH_WHL=torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
     ARG PYTORCH_NPU_WHL=torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_aarch64.whl
-    ARG TORCHVISION_WHL=torchvision-0.25.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
     ARG TASKD_VERSION=26.3.0
     ARG MINDIO_TTP_VERSION=26.3.0
     ARG TASKD_WHL=taskd-${TASKD_VERSION}-py3-none-linux_aarch64.whl
-    ARG MINDIO_TTP_WHL=mindio_ttp-26.3.0-py3-none-linux_aarch64.whl
+    ARG MINDIO_TTP_WHL=mindio_ttp-${MINDIO_TTP_VERSION}-py3-none-linux_aarch64.whl
     ARG MINDSPEED=MindSpeed
+    # UB驱动用户态软件包（UMDK），存在UB总线的产品形态需要安装，版本需与宿主机驱动版本配套
+    ARG UMDK_PKG=umdk-urma-26.06.0-B016.glibc217.aarch64.deb.tar.gz
 
     RUN set -eux; \
         apt-get update; \
@@ -198,6 +215,15 @@
             libopenblas-dev curl liblapack3 liblapack-dev libhdf5-dev libxml2 patch \
             libbz2-dev liblzma-dev git ca-certificates; \
         rm -rf /var/lib/apt/lists/*
+    # 安装UMDK，供torch_npu在UB总线上使用；无UB总线的机型可不准备该软件包
+    RUN set -eux; \
+        if [ -f "${UMDK_PKG}" ]; then \
+            mkdir -p /tmp/umdk; \
+            tar -zxf "${UMDK_PKG}" -C /tmp/umdk; \
+            apt-get update; \
+            apt-get install -y --no-install-recommends libnl-3-200 libnl-genl-3-200 /tmp/umdk/libummu_*.deb /tmp/umdk/umdk-urma-lib_*.deb; \
+            rm -rf /var/lib/apt/lists/* /tmp/umdk "${UMDK_PKG}"; \
+        fi
 
     # 安装Python 3.12
     RUN set -eux; \
@@ -221,7 +247,7 @@
         printf '[global]\nindex-url = https://mirrors.huaweicloud.com/repository/pypi/simple\ntrusted-host = mirrors.huaweicloud.com\n' > ~/.pip/pip.conf
 
     RUN python3 -m pip install --no-cache-dir \
-            "whl/${PYTORCH_WHL}" "whl/${PYTORCH_NPU_WHL}" "whl/${TORCHVISION_WHL}" \
+            "whl/${PYTORCH_WHL}" "whl/${PYTORCH_NPU_WHL}" "torchvision==0.25.0" \
             cffi grpcio grpcio-tools absl-py apscheduler networkx jinja2 fsspec numpy pillow
 
     # Triton-Ascend 与 torch_npu 配套
@@ -265,31 +291,14 @@
     # 创建/lib64/ld-linux-aarch64.so.1
     RUN if [ ! -d "/lib64" ]; then mkdir /lib64 && ln -sf /lib/ld-linux-aarch64.so.1 /lib64/ld-linux-aarch64.so.1; fi
 
-    LABEL org.opencontainers.image.title="torch-npu-sample-dl" \
-          org.opencontainers.image.description="PyTorch deep learning container for Ascend NPU" \
-          org.opencontainers.image.vendor="Huawei Technologies Co., Ltd."
-
-    # 运行组件自检
-    RUN set -eux; \
-        . ${TOOLKIT_PATH}/set_env.sh; \
-        python3 -V; \
-        TORCH_DEVICE_BACKEND_AUTOLOAD=0 python3 -c "import torch; print('torch', torch.__version__)"; \
-        TORCH_DEVICE_BACKEND_AUTOLOAD=0 python3 -c "import torch_npu; print('torch_npu', torch_npu.__version__)"; \
-        TORCH_DEVICE_BACKEND_AUTOLOAD=0 python3 -c "import torchvision; print('torchvision', torchvision.__version__)"; \
-        python3 -m pip show taskd mindio_ttp | grep -E '^(Name|Version)'; \
-        python3 -c "import mindspeed; print('mindspeed', mindspeed.__file__)"; \
-        python3 -c "import triton; print('triton', triton.__version__)"; \
-        test ! -f /etc/ascend_install.info; \
-        test ! -d /usr/local/Ascend/driver
-
     RUN rm -rf whl ./*.run Dockerfile Dockerfile.openeuler log ascend .cache
 
     CMD ["/bin/bash"]
     ```
 
     >[!NOTE]
-    >- Dockerfile通过`COPY`读取构建上下文中的CANN run包、`version.info`、`ascend_install.info`和`whl/`。
-    >- Dockerfile通过源码编译安装Python 3.12，首次构建耗时较长。
+    >- Dockerfile通过`COPY`读取构建上下文中的CANN run包、`version.info`、`ascend_install.info`和`whl/`（torch、torch_npu、taskd、mindio_ttp），torchvision通过pip安装。
+    >- Dockerfile通过源码编译安装Python 3.12，`--with-ensurepip=install`已内置pip，无需准备get-pip.py，首次构建耗时较长。
     >- 如需以`openeuler/openeuler:24.03-lts`为基础镜像，请使用同目录下的`Dockerfile.openeuler`：使用dnf安装系统依赖，CANN算子包默认为`Ascend-cann-950-ops_9.2.0_linux-aarch64.run`。
 
 3. 构建镜像。执行以下命令生成镜像。为了使Dockerfile更加安全，用户可以根据业务在其中定义HEALTHCHECK检查。通过在容器内部运行**HEALTHCHECK** _\[OPTIONS\]_ **CMD**命令来检查容器的运行状况。**注意不要遗漏命令结尾的**“.”。
@@ -309,7 +318,7 @@
         -t torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64 .
     ```
 
-    构建目录需包含`Dockerfile`或`Dockerfile.openeuler`、CANN run包（`Ascend-cann-toolkit_9.2.0_linux-aarch64.run`、`Ascend-cann-A3-ops_9.2.0_linux-aarch64.run`或`Ascend-cann-950-ops_9.2.0_linux-aarch64.run`）、`version.info`、`ascend_install.info`和`whl/`。
+    构建上下文目录需包含`Dockerfile`或`Dockerfile.openeuler`、CANN run包（`Ascend-cann-toolkit_9.2.0_linux-aarch64.run`、`Ascend-cann-A3-ops_9.2.0_linux-aarch64.run`或`Ascend-cann-950-ops_9.2.0_linux-aarch64.run`）、`version.info`、`ascend_install.info`和`whl/`（含torch、torch_npu、taskd、mindio_ttp的whl包），目录结构见步骤1。
 
 4. 除按上述流程手动构建镜像外，用户也可直接使用开箱即用的示例镜像`torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64`、`torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64`（已集成UB驱动相关文件）。示例镜像可通过[AscendHub](https://www.hiascend.com/developer/ascendhub)获取，用于快速验证。
 
@@ -372,7 +381,20 @@
     git clone https://www.modelscope.cn/deepseek-ai/DeepSeek-V4-Flash-Base.git DeepSeek-V4-Flash
     ```
 
-    开源权重为FP8 mixed格式，需按[MindSpeed-LLM的DeepSeek-V4-Flash模型说明](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/examples/mcore/deepseek4_flash/README.md)先反量化为BF16格式，再转换为mcore格式。请根据实际路径和TP/PP等切分策略修改转换脚本，转换完成后将初始权重放到“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash-mcore”。
+开源权重为FP8 mixed格式，需按[MindSpeed-LLM的DeepSeek-V4-Flash模型说明](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/examples/mcore/deepseek4_flash/README.md)先反量化为BF16格式，再转换为mcore格式。两个脚本中的路径和切分参数均为示例默认值，需按实际环境修改后再执行：
+
+    1. 反量化脚本`examples/mcore/deepseek4_flash/ckpt_dequant_deepseek4_fp8_to_bf16.sh`需修改2个路径参数：
+
+        - `--input_fp8_hf_path`：开源权重目录，例如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash”。
+        - `--output_hf_path`：BF16权重输出目录，例如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash-bf16”，该目录即下一步的输入目录。
+
+    2. 格式转换脚本`examples/mcore/deepseek4_flash/ckpt_convert_deepseek4_flash_hf2mcore.sh`需修改路径参数和切分参数：
+
+        - `--load-dir`：上一步反量化输出的BF16权重目录。脚本默认值“./model\_from\_hf/deepseek4\_flash\_hf/”与反量化输出目录名不同，必须修改。
+        - `--save-dir`：mcore格式权重输出目录，需与`train_start.sh`中的`CKPT_LOAD_DIR`保持一致，例如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash-mcore”。
+        - `--target-tensor-parallel-size`、`--target-pipeline-parallel-size`、`--target-expert-parallel-size`、`--expert-tensor-parallel-size`：需与训练时使用的TP/PP/EP一致。脚本默认TP=1、PP=4、EP=32，本示例训练使用TP=1、PP=1、EP=8，故需分别修改为1、1、8、1。
+
+    3. 两个脚本首行分别为`pip install torchao`和`source /usr/local/Ascend/ascend-toolkit/set_env.sh`，均依赖容器内的Python与CANN环境，需在容器中执行（容器启动方法参见步骤4）。
 
     ```shell
     cd /data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
@@ -391,7 +413,7 @@
         docker run -it -v /data/atlas_dls/public/:/data/atlas_dls/public/ -e ASCEND_VISIBLE_DEVICES=0-7 torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64 bash
         ```
 
-    2. 在容器中执行如下操作。
+    2. 在容器中执行如下操作。镜像内预置的MindSpeed与26.2.0配套，不含数据转换所需接口，因此需单独拉取下方指定的版本。
 
         ```shell
         export TORCH_DEVICE_BACKEND_AUTOLOAD=0
@@ -399,15 +421,11 @@
         cd /data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
         # 安装MindSpeed-LLM模型依赖
         pip install -r requirements.txt
-        # 可选，如下为安装MindSpeed加速库操作，可在任意目录下执行。若制作镜像时已安装，则跳过该操作
-        git clone https://gitcode.com/ascend/MindSpeed.git
-        cd MindSpeed
-        git checkout bd0935498c539e6e09729a26b02557b8cb607db2
-        pip install -r requirements.txt
-        pip install -e .
-        export PYTHONPATH=/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code/MindSpeed:$PYTHONPATH
-        cd ..
-        ```
+        git clone https://gitcode.com/Ascend/MindSpeed.git /tmp/MindSpeed
+        cd /tmp/MindSpeed
+        git checkout d868520af56b2239eede324402f21fb7aea1d942
+        export PYTHONPATH=/tmp/MindSpeed:$PYTHONPATH
+        cd /data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
 
     3. 处理数据集。
 
