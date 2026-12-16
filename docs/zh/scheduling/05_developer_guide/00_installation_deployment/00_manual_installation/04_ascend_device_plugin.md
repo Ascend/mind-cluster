@@ -118,14 +118,14 @@
     - 其他类型节点，修改对应启动YAML文件中Ascend Device Plugin的启动参数。
 
    <!-- npu="950" id1 -->
-4. <a name="step_npu_nic_mapping"></a>（<term>Ascend 950PR&950DT系列产品</term>可选）若计算节点存在UB网卡（DPU），Ascend Device Plugin启动时自动从驱动获取NPU与UB网卡的亲和关系，用于生成<term>Ascend 950PR&950DT系列产品</term>的RoCE通信地址，通常无需手动配置。当驱动不支持该查询接口或查询失败时，组件回退读取`npu-nic-mapping.json`，此时可按以下步骤创建映射文件并挂载到容器内。自动发现机制请参见[NPU-NIC亲和自动发现](#section_npu_nic_auto_discovery)。
+4. <a name="step_npu_nic_mapping"></a>（<term>Ascend 950PR&950DT系列产品</term>可选）若计算节点存在UB网卡，Ascend Device Plugin启动时自动从驱动获取NPU与UB网卡的亲和关系，用于生成<term>Ascend 950PR&950DT系列产品</term>的RoCE通信地址，通常无需手动配置。当驱动不支持该查询接口或查询失败时，组件回退读取`npu-nic-mapping.json`，此时可按以下步骤创建映射文件并挂载到容器内。自动发现机制请参见[NPU-NIC亲和自动发现](#section_npu_nic_auto_discovery)。
 
     1. 从驱动侧获取NPU与UB网卡的物理连接关系。
 
-        UB网卡为UB网络设备，在系统中以以太网接口形式存在，执行以下命令可查询各RDMA设备对应的以太网接口名称（例如ens0f0）。
+        执行以下命令可查询各RDMA设备对应的以太网接口名称（例如ens0f0）。
 
         ```shell
-        ls /sys/class/infiniband/*/device/net/
+        rdma link show
         ```
 
     2. 创建本节点的`npu-nic-mapping.json`，按获取的连接关系填写，文件格式如下所示。
@@ -369,7 +369,7 @@
 
 ## NPU-NIC亲和自动发现<a name="section_npu_nic_auto_discovery"></a>
 
-对于<term>Ascend 950PR&950DT系列产品</term>，当节点存在UB网卡（DPU）时，Ascend Device Plugin启动时自动获取NPU与UB网卡的亲和关系，用于生成RoCE通信地址，无需手动维护映射文件。
+对于<term>Ascend 950PR&950DT系列产品</term>，当节点存在UB网卡时，Ascend Device Plugin启动时自动获取NPU与UB网卡的亲和关系，用于生成RoCE通信地址，无需手动维护映射文件。
 
 **数据来源**
 

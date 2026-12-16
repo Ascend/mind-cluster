@@ -68,7 +68,7 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 | 字段 | 是否必选 | 类型 | 默认值 | 说明                                                           |
 |------|---------|------|--------|--------------------------------------------------------------|
 | periodicUpdateInterval | 否 | int | 60 | 周期性更新设备资源的时间间隔，单位为秒。取值为0时禁用周期性更新设备资源功能；未设置时使用默认值60秒；取值不能小于0。 |
-| faultDetectPeriod | 否 | int | 0 | 故障检测周期，单位为秒，仅对UB类型设备生效。未设置或取值小于1时禁用故障检测功能。                   |
+| faultDetectPeriod | 否 | int | 0 | 故障检测周期，单位为秒，仅对UB网卡生效。未设置或取值小于1时禁用故障检测功能。                   |
 | configList | 是 | object列表 | - | 资源配置列表，每个元素描述一组RDMA设备的上报规则，列表至少包含1个元素。<p>configList中每个配置对象的字段说明详见[表4](#table_config_list_k8s_rdma_shared_dev_plugin)。</p>                     |
 
 **表 4**  configList配置字段<a name="table_config_list_k8s_rdma_shared_dev_plugin"></a>
@@ -77,14 +77,14 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 |------|---------|------|--------|------|
 | resourceName | 是 | string | - | 设备资源名称，在resourcePrefix作用域内必须唯一，仅支持大小写字母、数字和下划线。最终上报给K8s的资源名称格式为`<resourcePrefix>/<resourceName>`。 |
 | resourcePrefix | 否 | string | rdma | 设备资源前缀，需为合法DNS子域名（仅支持小写字母、数字、连字符和点）。 |
-| rdmaHcaMax | 是 | int | - | 设备插件可提供的RDMA资源最大数量，取值不能小于0。UB场景下该字段不生效，可提供的RDMA资源数量由实际发现的UB设备数量决定。|
+| rdmaHcaMax | 是 | int | - | 设备插件可提供的RDMA资源最大数量，取值不能小于0。UB场景下该字段不生效，可提供的RDMA资源数量由实际发现的UB网卡的RDMA设备数量决定。|
 | selectors | 否 | object | - | 设备选择器，用于过滤目标设备，字段说明详见[表5](#table_selectors_k8s_rdma_shared_dev_plugin)。 |
 
 **表 5**  selectors选择器字段<a name="table_selectors_k8s_rdma_shared_dev_plugin"></a>
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| buses | string列表 | 设备总线类型。取值包含`ub`时启用UB设备模式；未配置或取值非`ub`时启用PCI设备模式。UB设备不支持CDI模式。 |
+| buses | string列表 | 设备总线类型。缺省为PCI总线；取值`ub`表示UB总线。 |
 | vendors | string列表 | 设备厂商十六进制编码，例如`["0xcc08"]`。 |
 | deviceIDs | string列表 | 设备型号十六进制编码，例如`["0x8200"]`。 |
 | drivers | string列表 | 设备驱动名称，例如`["mlx5_core"]`。 |
@@ -99,7 +99,7 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 
 ## ConfigMap说明<a name="ZH-CN_TOPIC_configmap_k8s_rdma_shared_dev_plugin"></a>
 
-K8s RDMA Shared Dev Plugin通过配置文件中的`faultDetectPeriod`参数启用故障检测功能，仅对UB类型设备生效。启动故障检测功能后，会将DPU设备的故障信息上报到Kubernetes ConfigMap中。ConfigMap位于`kube-system`命名空间下，名称为`dpuinfo-<node-name>`（其中`<node-name>`为节点名称），Label为`huawei.com/consumer.clusterd=true`。ConfigMap采用强制更新策略：当检测到故障信息发生变化或距离上次更新超过5分钟时，会触发ConfigMap更新。
+K8s RDMA Shared Dev Plugin通过配置文件中的`faultDetectPeriod`参数启用故障检测功能，仅对UB网卡生效。启动故障检测功能后，会将DPU设备的故障信息上报到Kubernetes ConfigMap中。ConfigMap位于`kube-system`命名空间下，名称为`dpuinfo-<node-name>`（其中`<node-name>`为节点名称），Label为`huawei.com/consumer.clusterd=true`。ConfigMap采用强制更新策略：当检测到故障信息发生变化或距离上次更新超过5分钟时，会触发ConfigMap更新。
 
 ConfigMap中Data字段的Key为`DpuInfoCfg`，Value为JSON格式的DPU故障信息，详细说明请参见[表6](#table_dpuconfigmap_k8s_rdma_shared_dev_plugin)。
 
