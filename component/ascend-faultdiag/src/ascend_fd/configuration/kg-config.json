@@ -1496,7 +1496,10 @@
             ],
             "source_file": "TrainLog",
             "regex": {
-                "in": ["Call runtime aclrtSynchronizeStreamWithTimeout error"]
+                "in": [
+                    ["Call runtime aclrtSynchronizeStreamWithTimeout error"],
+                    ["Call runtime aclrtSynchronizeDeviceWithTimeout error"]
+                ]
             }
         },
         "AISW_MindSpore_Ascend_Backend_27": {
@@ -1847,7 +1850,10 @@
             ],
             "source_file": "TrainLog",
             "regex": {
-                "in": ["The ranktable or rank is invalid","Reason","The ip in ranktable is not a valid ip address"]
+                "in": [
+                    ["The ranktable or rank is invalid", "Reason", "The ip in ranktable is not a valid ip address"],
+                    ["Config_Error_Ranktable", "for ranktable variable IP is invalid", "Expected value", "a valid IP address"]
+                ]
             }
         },
         "AISW_MindSpore_DP_24": {
