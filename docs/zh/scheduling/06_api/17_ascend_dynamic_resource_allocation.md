@@ -101,13 +101,13 @@ DeviceClass通过`device.attributes['npu.huawei.com']`访问这些属性。`npu-
 
 **ResourceSlice示例：**
 
-以下示例展示一个包含两块NPU的节点上报的ResourceSlice（省略部分集群自动填充字段）：
+以下示例展示了Ascend DRA为包含两块NPU的节点创建ResourceSlice时提交的部分字段。K8s API Server在`metadata.generateName`指定的前缀后追加随机后缀，生成`metadata.name`。
 
 ```yaml
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: 00000-npu.huawei.com-node-alpha-1a2b3
+  generateName: 00000-npu.huawei.com-node-alpha-
 spec:
   nodeName: node-alpha
   driver: npu.huawei.com
