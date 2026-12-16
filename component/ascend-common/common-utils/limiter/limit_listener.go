@@ -21,7 +21,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"strings"
 	"sync"
 	"time"
 
@@ -63,14 +62,22 @@ func LimitListener(l net.Listener, totalConnLimit, IPConnLimit, cacheSize int) (
 type localLimitListener struct {
 	net.Listener
 	buckets     chan struct{}
-	closeOnce   sync.Once
+	mu          sync.RWMutex
+	closed      bool
 	ipCache     *cache.ConcurrencyLRUCache
 	ipConnLimit int64
 }
 
 // acquire acquires the limiting semaphore. Returns true if successfully
-// accquired, false if the listener is closed or  reach the max limit
+// accquired, false if the listener is closed or  reach the max limit.
+// The closed check and the send are made atomic with respect to Close by mu,
+// so a token can never be sent into a closed channel.
 func (l *localLimitListener) acquire() bool {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	if l.closed {
+		return false
+	}
 	select {
 	case l.buckets <- struct{}{}:
 		return true
@@ -100,16 +107,24 @@ func (l *localLimitListener) Accept() (net.Conn, error) {
 	}
 	hwlog.RunLog.Warn("limit forbidden, connection will to force closed")
 	return closeImmediately(c, l.ipCache), nil
-
 }
 
 func getIpAndKey(c net.Conn) (string, string) {
-	ipWithPort := c.RemoteAddr().String()
-	if ipWithPort != "" {
-		s := strings.Split(ipWithPort, ":")
-		return s[0], fmt.Sprintf("key-conn-%s", s[0])
+	host, _, err := net.SplitHostPort(remoteAddr(c))
+	if err != nil {
+		// Peer addresses without host:port form (e.g. some unix socket peers)
+		// do not take part in IP dimension limiting.
+		return "", ""
 	}
-	return "", ""
+	return host, fmt.Sprintf("key-conn-%s", host)
+}
+
+// remoteAddr returns the peer address for logging, tolerating conns that do not expose one.
+func remoteAddr(c net.Conn) string {
+	if addr := c.RemoteAddr(); addr != nil {
+		return addr.String()
+	}
+	return "unknown"
 }
 
 func closeImmediately(c net.Conn, lruCache *cache.ConcurrencyLRUCache) net.Conn {
@@ -123,7 +138,9 @@ func closeImmediately(c net.Conn, lruCache *cache.ConcurrencyLRUCache) net.Conn 
 
 	err := c.Close()
 	if err != nil {
-		hwlog.RunLog.Warn(err)
+		hwlog.RunLog.Warnf("close connect failed, remote addr: %v, err: %v", remoteAddr(c), err)
+	} else {
+		hwlog.RunLog.Debugf("close connect success, remote addr: %v", remoteAddr(c))
 	}
 	return &limitListenerConn{Conn: c, release: func() {}, ipCache: lruCache}
 }
@@ -131,7 +148,14 @@ func closeImmediately(c net.Conn, lruCache *cache.ConcurrencyLRUCache) net.Conn 
 // Close implement  net.Listener interface
 func (l *localLimitListener) Close() error {
 	err := l.Listener.Close()
-	l.closeOnce.Do(func() { close(l.buckets) })
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if !l.closed {
+		// Safe to close the bucket channel: the write lock excludes any
+		// in-flight acquire(), so no send can race with this close.
+		l.closed = true
+		close(l.buckets)
+	}
 	return err
 }
 
@@ -144,19 +168,33 @@ type limitListenerConn struct {
 
 // Close override  net.Conn interface
 func (l *limitListenerConn) Close() error {
-	err := l.Conn.Close()
-	if err != nil {
-		hwlog.RunLog.Debugf("close grpc connect failed: %v", err)
-		return fmt.Errorf("close grpc connect failed: %v", err)
+	closeErr := l.Conn.Close()
+	if closeErr != nil {
+		hwlog.RunLog.Debugf("close connect failed, remote addr: %v, err: %v", remoteAddr(l.Conn), closeErr)
+	} else {
+		hwlog.RunLog.Debugf("close connect success, remote addr: %v", remoteAddr(l.Conn))
 	}
-	l.releaseOnce.Do(l.release)
-	ip, cacheKey := getIpAndKey(l.Conn)
-	if ip != "" && l.ipCache != nil {
-		d, err := l.ipCache.DECR(cacheKey, time.Hour)
-		if err != nil {
-			hwlog.RunLog.Error(err)
+	l.releaseOnce.Do(func() {
+		// The state of the underlying connection must not short-circuit the bookkeeping.
+		// A connection rejected by the limiter has already been closed in Accept, so
+		// Conn.Close() fails here and returning early would leak the IP counter forever.
+		l.release()
+		ip, cacheKey := getIpAndKey(l.Conn)
+		if ip != "" && l.ipCache != nil {
+			// DECR on a missing or expired key would create a -1 entry, so only
+			// decrement when the cached counter is still positive.
+			counts, getErr := l.ipCache.Get(cacheKey)
+			if current, ok := counts.(int64); getErr == nil && ok && current > 0 {
+				d, err := l.ipCache.DECR(cacheKey, time.Hour)
+				if err != nil {
+					hwlog.RunLog.Error(err)
+				}
+				hwlog.RunLog.Debugf("decrement ip connections %d", d)
+			}
 		}
-		hwlog.RunLog.Debugf("decrement ip connections %d", d)
+	})
+	if closeErr != nil {
+		return fmt.Errorf("close connect failed: %v", closeErr)
 	}
-	return err
+	return nil
 }
