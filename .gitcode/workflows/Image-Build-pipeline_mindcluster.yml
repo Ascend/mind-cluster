@@ -1,4 +1,4 @@
-name: Image-Build-pipeline_mindcluster_v1
+name: Image-Build-pipeline_mindcluster
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ on:
       image_version:
         description: '镜像版本号，同时决定 Dockerfile 目录版本与 ARG VERSION'
         type: string
-        default: "26.1.0"
+        default: "26.2.0"
   # schedule
 
 env:
@@ -23,6 +23,9 @@ env:
   # ---- 双平台：逐架构推 <tag>-amd64 / <tag>-arm64，并合成 <tag> 的 manifest list ----
   PLATFORM_DUAL: 'linux/amd64,linux/arm64'
 
+  # ---- 单 arm64：dpu-exporter / k8s-rdma-shared-dev-plugin 只出 arm，tag 带 -arm64 ----
+  PLATFORM_ARM: 'linux/arm64'
+
   # ---- build context ----
   BUILD_CONTEXT: 'docker'
 
@@ -30,6 +33,7 @@ env:
   MAP_UBUNTU: "ubuntu:22.04=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/ubuntu:22.04"
   MAP_OPENEULER: "openeuler/openeuler:24.03-lts=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/openeuler:24.03-lts"
   MAP_ALPINE: "alpine:latest=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/alpine:latest"
+  MAP_PYTHON: "python:3.13-slim=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/python:3.13-slim"
 
   # buildkit-dev 默认 buildkitTest
   RUNNER_LABEL: 'buildkitTest'
@@ -314,16 +318,17 @@ stages:
           oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
           duration_seconds: ${{ env.OIDC_DURATION }}
 
-      # ==================== vc-scheduler / volcano (alpine) ====================
-      vc_scheduler_v1_7_alpine_image:
-        name: vc_scheduler_v1_7_alpine_image
+      # ==================== ascend-clusterops-agent ====================
+      # 单一 Dockerfile（base python:3.13-slim），组件 whl 与架构无关，Tag 不含 OS 字段
+      clusterops_agent_image:
+        name: clusterops_agent_image
         uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
         with:
-          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.7.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
-          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
-          harbor_tag: v1.7.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-clusterops-agent/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-clusterops-agent
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}
           target_platforms: ${{ env.PLATFORM_DUAL }}
-          base_image_map: ${{ env.MAP_ALPINE }}
+          base_image_map: ${{ env.MAP_PYTHON }}
           build_context: ${{ env.BUILD_CONTEXT }}
           build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
           runner_label: ${{ env.RUNNER_LABEL }}
@@ -335,6 +340,130 @@ stages:
           oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
           duration_seconds: ${{ env.OIDC_DURATION }}
 
+      # ==================== ascend-dynamic-resource-allocation (ascend-dra) ====================
+      ascend_dra_ubuntu_image:
+        name: ascend_dra_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-dynamic-resource-allocation/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-dra
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      ascend_dra_euler_image:
+        name: ascend_dra_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-dynamic-resource-allocation/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/ascend-dra
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== dpu-exporter（仅 arm64）====================
+      dpu_exporter_ubuntu_image:
+        name: dpu_exporter_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/dpu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/dpu-exporter
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04-arm64
+          target_platforms: ${{ env.PLATFORM_ARM }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      dpu_exporter_euler_image:
+        name: dpu_exporter_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/dpu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/dpu-exporter
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03-arm64
+          target_platforms: ${{ env.PLATFORM_ARM }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== k8s-rdma-shared-dev-plugin（仅 arm64）====================
+      rdma_dev_plugin_ubuntu_image:
+        name: rdma_dev_plugin_ubuntu_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/k8s-rdma-shared-dev-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
+          harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dev-plugin
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04-arm64
+          target_platforms: ${{ env.PLATFORM_ARM }}
+          base_image_map: ${{ env.MAP_UBUNTU }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      rdma_dev_plugin_euler_image:
+        name: rdma_dev_plugin_euler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/k8s-rdma-shared-dev-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dev-plugin
+          harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03-arm64
+          target_platforms: ${{ env.PLATFORM_ARM }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== vc-scheduler / volcano ====================
       vc_scheduler_v1_9_alpine_image:
         name: vc_scheduler_v1_9_alpine_image
         uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
@@ -355,14 +484,33 @@ stages:
           oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
           duration_seconds: ${{ env.OIDC_DURATION }}
 
-      # ==================== vc-controller-manager / volcano (alpine) ====================
-      vc_controller_manager_v1_7_alpine_image:
-        name: vc_controller_manager_v1_7_alpine_image
+      vc_scheduler_v1_9_openeuler_image:
+        name: vc_scheduler_v1_9_openeuler_image
         uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
         with:
-          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.7.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
-          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
-          harbor_tag: v1.7.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_scheduler_v1_12_alpine_image:
+        name: vc_scheduler_v1_12_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
@@ -376,6 +524,67 @@ stages:
           oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
           duration_seconds: ${{ env.OIDC_DURATION }}
 
+      vc_scheduler_v1_12_openeuler_image:
+        name: vc_scheduler_v1_12_openeuler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_scheduler_v1_15_alpine_image:
+        name: vc_scheduler_v1_15_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_scheduler_v1_15_openeuler_image:
+        name: vc_scheduler_v1_15_openeuler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
+          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== vc-controller-manager / volcano ====================
       vc_controller_manager_v1_9_alpine_image:
         name: vc_controller_manager_v1_9_alpine_image
         uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
@@ -385,6 +594,106 @@ stages:
           harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_controller_manager_v1_9_openeuler_image:
+        name: vc_controller_manager_v1_9_openeuler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_controller_manager_v1_12_alpine_image:
+        name: vc_controller_manager_v1_12_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_controller_manager_v1_12_openeuler_image:
+        name: vc_controller_manager_v1_12_openeuler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_controller_manager_v1_15_alpine_image:
+        name: vc_controller_manager_v1_15_alpine_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_ALPINE }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          harbor_registry: ${{ env.REGISTRY }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      vc_controller_manager_v1_15_openeuler_image:
+        name: vc_controller_manager_v1_15_openeuler_image
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.openeuler
+          harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
+          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03
+          target_platforms: ${{ env.PLATFORM_DUAL }}
+          base_image_map: ${{ env.MAP_OPENEULER }}
           build_context: ${{ env.BUILD_CONTEXT }}
           build_args: VERSION=${{ jobs.pre_env.outputs.image_version }}
           runner_label: ${{ env.RUNNER_LABEL }}
