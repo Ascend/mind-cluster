@@ -18,15 +18,23 @@ package limiter
 
 import (
 	"errors"
+	"io"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/agiledragon/gomonkey/v2"
 	"github.com/smartystreets/goconvey/convey"
+
+	"ascend-common/common-utils/cache"
 )
 
 const (
-	len2 = 2
+	len2          = 2
+	testCacheSize = 16
+	mockIP        = "127.0.0.1"
+	mockIPKey     = "key-conn-127.0.0.1"
+	mockPort      = 1234
 )
 
 func TestLimitListenerAccept(t *testing.T) {
@@ -95,17 +103,205 @@ func (l *mockLicener) Close() error {
 }
 
 func TestGetIpAndKey(t *testing.T) {
-	convey.Convey("test getIp function", t, func() {
-		c := net.TCPConn{}
-		mock := gomonkey.ApplyMethodFunc(&c, "RemoteAddr", func() net.Addr {
-			return &net.IPAddr{
-				IP:   []byte("127.0.0.1"),
-				Zone: "",
+	convey.Convey("test getIpAndKey function", t, func() {
+		convey.Convey("ipv4 address with port", func() {
+			c := &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}}
+			ip, key := getIpAndKey(c)
+			convey.So(ip, convey.ShouldEqual, mockIP)
+			convey.So(key, convey.ShouldEqual, mockIPKey)
+		})
+		convey.Convey("ipv6 address with port", func() {
+			c := &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP("::1"), Port: mockPort}}
+			ip, key := getIpAndKey(c)
+			convey.So(ip, convey.ShouldEqual, "::1")
+			convey.So(key, convey.ShouldEqual, "key-conn-::1")
+		})
+		convey.Convey("address without port", func() {
+			c := &mockConn{remoteAddr: &net.IPAddr{IP: net.ParseIP(mockIP)}}
+			ip, key := getIpAndKey(c)
+			convey.So(ip, convey.ShouldEqual, "")
+			convey.So(key, convey.ShouldEqual, "")
+		})
+	})
+}
+
+func TestLimitListenerConnClose(t *testing.T) {
+	convey.Convey("test close of limitListenerConn", t, func() {
+		convey.Convey("release and decrement when underlying close succeeds", func() {
+			ipCache := cache.New(testCacheSize)
+			_, err := ipCache.INCR(mockIPKey, -1)
+			convey.So(err, convey.ShouldBeNil)
+			released := 0
+			conn := &limitListenerConn{
+				Conn:    &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}},
+				release: func() { released++ },
+				ipCache: ipCache,
+			}
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			convey.So(released, convey.ShouldEqual, 1)
+			counts, err := ipCache.Get(mockIPKey)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(counts, convey.ShouldEqual, int64(0))
+		})
+
+		convey.Convey("release and decrement even if underlying close failed", func() {
+			ipCache := cache.New(testCacheSize)
+			_, err := ipCache.INCR(mockIPKey, -1)
+			convey.So(err, convey.ShouldBeNil)
+			released := 0
+			conn := &limitListenerConn{
+				Conn: &mockConn{
+					remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort},
+					closeErr:   errors.New("use of closed network connection"),
+				},
+				release: func() { released++ },
+				ipCache: ipCache,
+			}
+			convey.So(conn.Close(), convey.ShouldNotBeNil)
+			convey.So(released, convey.ShouldEqual, 1)
+			counts, err := ipCache.Get(mockIPKey)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(counts, convey.ShouldEqual, int64(0))
+		})
+
+		convey.Convey("release and decrement only once when closed twice", func() {
+			ipCache := cache.New(testCacheSize)
+			_, err := ipCache.INCR(mockIPKey, -1)
+			convey.So(err, convey.ShouldBeNil)
+			released := 0
+			conn := &limitListenerConn{
+				Conn:    &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}},
+				release: func() { released++ },
+				ipCache: ipCache,
+			}
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			convey.So(released, convey.ShouldEqual, 1)
+			counts, err := ipCache.Get(mockIPKey)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(counts, convey.ShouldEqual, int64(0))
+		})
+
+		convey.Convey("skip decrement when the key is missing", func() {
+			ipCache := cache.New(testCacheSize)
+			released := 0
+			conn := &limitListenerConn{
+				Conn:    &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}},
+				release: func() { released++ },
+				ipCache: ipCache,
+			}
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			convey.So(released, convey.ShouldEqual, 1)
+			// the key must not be created with -1 by DECR
+			_, err := ipCache.Get(mockIPKey)
+			convey.So(err, convey.ShouldNotBeNil)
+		})
+
+		convey.Convey("skip decrement when the counter is already zero", func() {
+			ipCache := cache.New(testCacheSize)
+			_, err := ipCache.INCR(mockIPKey, -1)
+			convey.So(err, convey.ShouldBeNil)
+			_, err = ipCache.DECR(mockIPKey, time.Hour)
+			convey.So(err, convey.ShouldBeNil)
+			conn := &limitListenerConn{
+				Conn:    &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}},
+				release: func() {},
+				ipCache: ipCache,
+			}
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			counts, err := ipCache.Get(mockIPKey)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(counts, convey.ShouldEqual, int64(0))
+		})
+
+		convey.Convey("underlying close runs on every call while release runs once", func() {
+			ipCache := cache.New(testCacheSize)
+			_, err := ipCache.INCR(mockIPKey, -1)
+			convey.So(err, convey.ShouldBeNil)
+			released := 0
+			mc := &mockConn{remoteAddr: &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}}
+			conn := &limitListenerConn{
+				Conn:    mc,
+				release: func() { released++ },
+				ipCache: ipCache,
+			}
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			convey.So(conn.Close(), convey.ShouldBeNil)
+			convey.So(mc.closeCount, convey.ShouldEqual, 2)
+			convey.So(released, convey.ShouldEqual, 1)
+		})
+	})
+}
+
+type mockConn struct {
+	closeErr   error
+	remoteAddr net.Addr
+	closeCount int
+}
+
+func (c *mockConn) Read([]byte) (int, error) {
+	return 0, io.EOF
+}
+
+func (c *mockConn) Write(b []byte) (int, error) {
+	return len(b), nil
+}
+
+func (c *mockConn) Close() error {
+	c.closeCount++
+	return c.closeErr
+}
+
+func (c *mockConn) LocalAddr() net.Addr {
+	return &net.TCPAddr{IP: net.ParseIP(mockIP), Port: mockPort}
+}
+
+func (c *mockConn) RemoteAddr() net.Addr {
+	return c.remoteAddr
+}
+
+func (c *mockConn) SetDeadline(time.Time) error {
+	return nil
+}
+
+func (c *mockConn) SetReadDeadline(time.Time) error {
+	return nil
+}
+
+func (c *mockConn) SetWriteDeadline(time.Time) error {
+	return nil
+}
+
+func TestLimitListenerClose(t *testing.T) {
+	convey.Convey("test close of localLimitListener", t, func() {
+		convey.Convey("close twice does not panic", func() {
+			listener, err := LimitListener(&mockLicener{}, len2, len2, DefaultCacheSize)
+			convey.So(err, convey.ShouldBeNil)
+			l, ok := listener.(*localLimitListener)
+			convey.So(ok, convey.ShouldBeTrue)
+			convey.So(l.Close(), convey.ShouldBeNil)
+			convey.So(l.Close(), convey.ShouldBeNil)
+		})
+
+		convey.Convey("release does not block after close", func() {
+			listener, err := LimitListener(&mockLicener{}, len2, len2, DefaultCacheSize)
+			convey.So(err, convey.ShouldBeNil)
+			l, ok := listener.(*localLimitListener)
+			convey.So(ok, convey.ShouldBeTrue)
+			convey.So(l.acquire(), convey.ShouldBeTrue)
+			convey.So(l.Close(), convey.ShouldBeNil)
+			done := make(chan struct{})
+			go func() {
+				l.release()
+				close(done)
+			}()
+			select {
+			case <-done:
+			case <-time.After(time.Second):
+				convey.So(false, convey.ShouldBeTrue)
 			}
 		})
-		defer mock.Reset()
-		ip, _ := getIpAndKey(&c)
-		convey.So(ip, convey.ShouldNotEqual, "")
+
 	})
 }
 
