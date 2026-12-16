@@ -75,6 +75,38 @@ func TestSetHcclTopoFilePathEnv_AllDevsEmpty(t *testing.T) {
 	})
 }
 
+func TestAscend960HcclTopoFilePathEnv(t *testing.T) {
+	option := common.ParamOption
+	option.RealCardType = api.Ascend960
+	option.CardType = ""
+	patch := gomonkey.ApplyGlobalVar(&common.ParamOption, option)
+	defer patch.Reset()
+	driver := &devmanager.DeviceManagerMock{DevType: api.Ascend960}
+	manager := &rankListTestManager{HwAscend910Manager: device.NewHwAscend910Manager(), driver: driver}
+	server := PluginServer{manager: manager}
+	info := common.NpuAllInfo{AllDevs: []common.NpuDevice{{LogicID: 0}}}
+	for _, test := range []struct {
+		name    string
+		podType uint32
+		err     error
+		want    string
+	}{
+		{name: "unrecognized topology", podType: 255},
+		{name: "driver lookup failed", err: errors.New("topology unavailable")},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			driverPatch := gomonkey.ApplyMethodReturn(driver, "GetSuperPodInfo",
+				commonv1.CgoSuperPodInfo{SuperPodType: test.podType}, test.err)
+			defer driverPatch.Reset()
+			response := &v1beta1.ContainerAllocateResponse{}
+			server.setHcclTopoFilePathEnv(response, info)
+			if got := response.Envs[common.HcclTopoFilePathKey]; got != test.want {
+				t.Fatalf("HCCL topology file = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 // TestSetServerHcclTopoFilePathEnv test set hccl topo file env (success)
 func TestSetServerHcclTopoFilePathEnv(t *testing.T) {
 	ps := NewPluginServer("1", devices, []string{common.HiAIManagerDevice},

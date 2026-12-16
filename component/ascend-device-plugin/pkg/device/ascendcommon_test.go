@@ -45,6 +45,7 @@ import (
 	"ascend-common/api/label"
 	"ascend-common/devmanager"
 	npuCommon "ascend-common/devmanager/common"
+	"ascend-common/devmanager/hccn"
 )
 
 const (
@@ -64,6 +65,96 @@ const (
 	numFifty      = 50
 	numOneHundred = 100
 )
+
+func TestWriteUpgradeReasonRemoveEvent(t *testing.T) {
+	tool := mockAscendTools()
+	previousLimiter := faultEventLimiter
+	t.Cleanup(func() { faultEventLimiter = previousLimiter })
+	reasonKey := common.UpgradeFaultReasonKey{FaultCode: "0xABC", FaultLevel: "isolate"}
+	reasons := common.UpgradeFaultReasonMap[common.LogicId]{
+		2: {reasonKey: {UpgradeTime: 1, UpgradeFaultReasonKey: reasonKey}},
+	}
+	getPodName := gomonkey.ApplyFuncReturn(common.GetPodNameFromEnv, "device-plugin", nil)
+	getNodeName := gomonkey.ApplyFuncReturn(kubeclient.GetNodeNameFromEnv, "compute-node", nil)
+	defer getPodName.Reset()
+	defer getNodeName.Reset()
+	eventErr := errors.New("event API unavailable")
+	var event *v1.Event
+	createEvent := gomonkey.ApplyMethodFunc(tool.client, "CreateEvent", func(got *v1.Event) (*v1.Event, error) {
+		event = got
+		return nil, eventErr
+	})
+	defer createEvent.Reset()
+
+	t.Run("writes a release event with the physical device name", func(t *testing.T) {
+		faultEventLimiter = rate.NewLimiter(rate.Inf, 1)
+		tool.WriteUpgradeReasonRemoveEvent(reasons)
+		if event == nil || event.Reason != common.EventReleaseUpgradeFault || event.Source.Host != "compute-node" ||
+			event.InvolvedObject.Name != "device-plugin" || !strings.Contains(event.Message, "Ascend910-1") ||
+			!strings.Contains(event.Message, "0xABC") {
+			t.Fatalf("unexpected release event: %+v", event)
+		}
+	})
+	t.Run("does not publish without an event budget", func(t *testing.T) {
+		faultEventLimiter = rate.NewLimiter(0, 0)
+		event = nil
+		tool.WriteUpgradeReasonRemoveEvent(reasons)
+		if event != nil {
+			t.Fatalf("unexpected release event after rate limit: %+v", event)
+		}
+	})
+	t.Run("does not publish if physical ID lookup fails", func(t *testing.T) {
+		faultEventLimiter = rate.NewLimiter(rate.Inf, 1)
+		patch := gomonkey.ApplyMethodReturn(tool.dmgr, "GetPhysicIDFromLogicID", int32(0), errors.New("device missing"))
+		defer patch.Reset()
+		event = nil
+		tool.WriteUpgradeReasonRemoveEvent(reasons)
+		if event != nil {
+			t.Fatalf("unexpected release event without a physical ID: %+v", event)
+		}
+	})
+	t.Run("does not publish without pod or node metadata", func(t *testing.T) {
+		faultEventLimiter = rate.NewLimiter(rate.Inf, 1)
+		for _, getName := range []func() (string, error){common.GetPodNameFromEnv, kubeclient.GetNodeNameFromEnv} {
+			patch := gomonkey.ApplyFuncReturn(getName, "", errors.New("name missing"))
+			event = nil
+			tool.WriteUpgradeReasonRemoveEvent(reasons)
+			patch.Reset()
+			if event != nil {
+				t.Fatalf("unexpected release event without pod or node metadata: %+v", event)
+			}
+		}
+	})
+}
+
+func TestAscend960HyperPlaneStatus(t *testing.T) {
+	const phyID int32 = 5
+	previousLimiters, previousStatus := hyperPlaneLimiterMap, hyperPlaneStatusCache
+	t.Cleanup(func() { hyperPlaneLimiterMap, hyperPlaneStatusCache = previousLimiters, previousStatus })
+	hyperPlaneLimiterMap = make(map[int32]*rate.Limiter)
+	hyperPlaneStatusCache = make(map[int32]networkPlaneStatus)
+	tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+	var queryCount int
+	patch := gomonkey.ApplyFunc(hccn.GetUBPortsDownSnapshot, func(int32) (npuCommon.UBPortsDownSnapshot, error) {
+		queryCount++
+		if queryCount == 1 {
+			return npuCommon.UBPortsDownSnapshot{UBDownCnt: 2}, nil
+		}
+		return npuCommon.UBPortsDownSnapshot{}, errors.New("UB counters unavailable")
+	})
+	defer patch.Reset()
+	if got := tool.getHyperPlaneStatusCache(phyID); got.status != npuCommon.NPUNetworkLinkDownStatus || got.downPortsNum != 2 {
+		t.Fatalf("hyperplane status = %+v, want 2 down ports", got)
+	}
+	hyperPlaneLimiterMap[phyID] = rate.NewLimiter(0, 0)
+	if got := tool.getHyperPlaneStatusCache(phyID); got.downPortsNum != 2 || queryCount != 1 {
+		t.Fatalf("rate-limited status = %+v after %d queries, want the cached result", got, queryCount)
+	}
+	hyperPlaneLimiterMap[phyID] = rate.NewLimiter(rate.Inf, 1)
+	if got := tool.getHyperPlaneStatusCache(phyID); got.downPortsNum != -1 || queryCount != 2 {
+		t.Fatalf("failed query status = %+v after %d queries, want an unavailable count", got, queryCount)
+	}
+}
 
 func TestAsyncReleaseAutoFill(t *testing.T) {
 	convey.Convey("should release auto fill when all ids convert successfully", t, func() {
@@ -444,6 +535,51 @@ func TestWriteFaultToEvent(t *testing.T) {
 	})
 }
 
+type cardIDLookupFailureDriver struct {
+	devmanager.DeviceManagerMock
+	lookupErr error
+}
+
+func (driver *cardIDLookupFailureDriver) GetCardIDDeviceID(int32) (int32, int32, error) {
+	return 0, 0, driver.lookupErr
+}
+
+func TestGetDavinCiDevCardIDLookupFailure(t *testing.T) {
+	const privateTestIP = "192.168.1.100"
+	lookupErr := errors.New("card ID unavailable")
+	driver := &cardIDLookupFailureDriver{lookupErr: lookupErr}
+	tool := AscendTools{dmgr: driver}
+	patch := gomonkey.ApplyMethodReturn(&tool, "GetDeviceIP", privateTestIP, nil)
+	defer patch.Reset()
+
+	driver.DevType = api.Ascend960
+	got, err := tool.getDavinCiDev(2)
+	if err != nil || got.LogicID != 2 || got.PhyID != 1 || got.IP != privateTestIP {
+		t.Fatalf("getDavinCiDev(Ascend960) = %+v, %v; want device info despite card ID lookup failure", got, err)
+	}
+
+	driver.DevType = api.Ascend910B
+	if _, err := tool.getDavinCiDev(2); !errors.Is(err, lookupErr) {
+		t.Fatalf("getDavinCiDev(Ascend910B) error = %v, want %v", err, lookupErr)
+	}
+	t.Run("keeps the NPU when its IP is unavailable", func(t *testing.T) {
+		ipPatch := gomonkey.ApplyMethodReturn(&tool, "GetDeviceIP", "", lookupErr)
+		defer ipPatch.Reset()
+		driver.DevType = api.Ascend960
+		got, err := tool.getDavinCiDev(2)
+		if err != nil || got.LogicID != 2 || got.PhyID != 1 || got.IP != "" {
+			t.Fatalf("getDavinCiDev() = %+v, %v; want the physical device without an IP", got, err)
+		}
+	})
+	t.Run("rejects a device with no physical ID", func(t *testing.T) {
+		phyPatch := gomonkey.ApplyMethodReturn(driver, "GetPhysicIDFromLogicID", int32(0), lookupErr)
+		defer phyPatch.Reset()
+		if _, err := tool.getDavinCiDev(2); !errors.Is(err, lookupErr) {
+			t.Fatalf("getDavinCiDev() error = %v, want %v", err, lookupErr)
+		}
+	})
+}
+
 // TestDoWriteFaultToEvent for test doWriteFaultToEvent
 func TestDoWriteFaultToEvent(t *testing.T) {
 	tool := mockAscendTools()
@@ -462,6 +598,18 @@ func TestDoWriteFaultToEvent(t *testing.T) {
 		convey.Convey("02-write fault to event success, should return nil", func() {
 			faultInfo := npuCommon.DevFaultInfo{LogicID: 0, Assertion: npuCommon.FaultRecover, EventID: common.LinkDownFaultCode}
 			convey.So(tool.doWriteFaultToEvent(faultInfo), convey.ShouldBeNil)
+		})
+		convey.Convey("03-Ascend960 still reports an event when the card ID is unavailable", func() {
+			lookupErr := errors.New("card ID unavailable")
+			driver := &cardIDLookupFailureDriver{lookupErr: lookupErr}
+			faultTool := AscendTools{client: tool.client, dmgr: driver}
+			faultInfo := npuCommon.DevFaultInfo{Assertion: npuCommon.FaultRecover, EventID: common.LinkDownFaultCode}
+
+			driver.DevType = api.Ascend960
+			convey.So(faultTool.doWriteFaultToEvent(faultInfo), convey.ShouldBeNil)
+
+			driver.DevType = api.Ascend910B
+			convey.So(errors.Is(faultTool.doWriteFaultToEvent(faultInfo), lookupErr), convey.ShouldBeTrue)
 		})
 	})
 }
@@ -2058,18 +2206,6 @@ func TestGetNodeDeviceInfoCache(t *testing.T) {
 			convey.So(cache.SuperPodID, convey.ShouldEqual, superPodID)
 			convey.So(cache.ServerIndex, convey.ShouldEqual, serverIndex)
 			convey.So(cache.RackID, convey.ShouldBeNil)
-		})
-		convey.Convey("case 2: A5 Pod type get node device info cache have rack id", func() {
-			mockRealCardType := common.ParamOption.RealCardType
-			common.ParamOption.RealCardType = api.Ascend910A5
-			tool.SetSuperPodType(common.ProductType2D)
-			defer func() {
-				common.ParamOption.RealCardType = mockRealCardType
-			}()
-			cache := tool.getNodeDeviceInfoCache(make(map[string]string))
-			convey.So(cache.SuperPodID, convey.ShouldEqual, superPodID)
-			convey.So(cache.ServerIndex, convey.ShouldEqual, serverIndex)
-			convey.So(*cache.RackID, convey.ShouldEqual, rackID)
 		})
 		convey.Convey("case 3: A5 Server type get node device info cache not have rack id", func() {
 			mockRealCardType := common.ParamOption.RealCardType

@@ -341,6 +341,51 @@ func TestAutoInit(t *testing.T) {
 	convey.Convey("auto init when dcmi version is dcmiv2", t, testAutoInitWhenDcmiV2)
 }
 
+func TestAutoInitAscend960(t *testing.T) {
+	originalManagers := deviceCommonSetManagerList
+	deviceCommonSetManagerList = []DeviceCommonSetInterface{
+		&deviceCommonInitManagerV2{
+			DeviceManagerV2: DeviceManagerV2{DcMgr: &dcmi.DcV2Manager{}, dcmiApiVersion: DcmiApiV2},
+		},
+	}
+	t.Cleanup(func() { deviceCommonSetManagerList = originalManagers })
+
+	chip := *mock950ChipInfo
+	chip.Name = "Ascend960PR"
+	patches := getDcmiV2FullPatches(&chip).
+		ApplyMethod(&DeviceManagerV2{}, "WaitDeviceOnline", func(*DeviceManagerV2, int) {})
+	defer patches.Reset()
+
+	manager, err := AutoInit(api.Ascend960, api.DefaultDeviceResetTimeout)
+	if err != nil {
+		t.Fatalf("AutoInit(Ascend960) failed: %v", err)
+	}
+	deviceManager, ok := manager.(*DeviceManagerV2)
+	if !ok {
+		t.Fatalf("AutoInit(Ascend960) returned %T, want *DeviceManagerV2", manager)
+	}
+	if _, ok := deviceManager.DcMgr.(*A960Manager); !ok || deviceManager.GetDevType() != api.Ascend960 {
+		t.Fatalf("detected type %q with driver %T, want Ascend960 with *A960Manager",
+			deviceManager.GetDevType(), deviceManager.DcMgr)
+	}
+}
+
+func TestGetDeviceMemoryInfoAscend960(t *testing.T) {
+	manager := &DeviceManager{DevType: api.Ascend960, DcMgr: &dcmi.DcManager{}}
+	patches := gomonkey.ApplyPrivateMethod(manager, "getCardIdAndDeviceId",
+		func(*DeviceManager, int32) (int32, int32, error) { return 0, 0, nil })
+	defer patches.Reset()
+	patches.ApplyMethod(manager.DcMgr, "DcGetMemoryInfo", func(*dcmi.DcManager, int32, int32) (*common.MemoryInfo, error) {
+		t.Fatal("Ascend960 must not query DDR memory")
+		return nil, nil
+	})
+
+	info, err := manager.GetDeviceMemoryInfo(mockLogicId)
+	if info != nil || err != nil {
+		t.Fatalf("GetDeviceMemoryInfo() = (%v, %v), want (nil, nil)", info, err)
+	}
+}
+
 func testAutoInitWhenDcmi() {
 	p := getDcmiFullPatches()
 	defer p.Reset()
@@ -368,7 +413,7 @@ func autoInitSetup() {
 }
 
 func testAutoInitWhenDcmiV2() {
-	p := getDcmiV2FullPatches()
+	p := getDcmiV2FullPatches(mock950ChipInfo)
 	defer p.Reset()
 	for tip, testCase := range testAutoInitWhenDcmiV2Map {
 		autoInitSetup()
@@ -396,12 +441,12 @@ func getDcmiFullPatches() *gomonkey.Patches {
 	return p
 }
 
-func getDcmiV2FullPatches() *gomonkey.Patches {
+func getDcmiV2FullPatches(chip *common.ChipInfo) *gomonkey.Patches {
 	p := gomonkey.ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcInit", nil).
 		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcShutDown", nil).
 		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetDeviceList", mockDeviceNum, mockDeviceList, nil).
 		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetAllDeviceCount", mockDeviceNum, nil).
-		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetChipInfo", mock950ChipInfo, nil).
+		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetChipInfo", chip, nil).
 		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetDcmiVersion", mockDcmiVersion, nil).
 		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetDriverVersion", mockDriverVersion, nil).
 		ApplyMethodReturn(&dcmi.DcV2Manager{}, "DcGetDeviceBoardInfo", mock950BoardInfo, nil).
@@ -870,6 +915,9 @@ func TestGetDieTypeByDevType(t *testing.T) {
 	convey.Convey("TestGetDieTypeByDevType", t, func() {
 		convey.Convey("should use DDIE for Ascend 950DT hardware type (Ascend910A5)", func() {
 			convey.So(GetDieTypeByDevType(api.Ascend910A5), convey.ShouldEqual, dcmi.DDIE)
+		})
+		convey.Convey("should use DDIE for Ascend 960 hardware type (Ascend960)", func() {
+			convey.So(GetDieTypeByDevType(api.Ascend960), convey.ShouldEqual, dcmi.DDIE)
 		})
 		convey.Convey("should use DDIE for device-plugin resource name (npu)", func() {
 			convey.So(GetDieTypeByDevType(api.NPULowerCase), convey.ShouldEqual, dcmi.DDIE)

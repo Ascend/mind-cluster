@@ -117,7 +117,7 @@ func TestGetTopoFileInfoCheckFile(t *testing.T) {
 				return nil, errors.New("fake error")
 			})
 			defer mock1.Reset()
-			p := ProductBase{superPodType: 2}
+			p := ProductBase{superPodType: common.ProductType16PServer}
 			_, err := p.getTopoFileInfo()
 			convey.So(err, convey.ShouldNotBeNil)
 		})
@@ -130,7 +130,7 @@ func TestGetTopoFileInfoCheckFile(t *testing.T) {
 				return nil, errors.New("fake error")
 			})
 			defer mock2.Reset()
-			p := ProductBase{superPodType: 2}
+			p := ProductBase{superPodType: common.ProductType16PServer}
 			_, err := p.getTopoFileInfo()
 			convey.So(err, convey.ShouldNotBeNil)
 		})
@@ -149,7 +149,7 @@ func TestGetTopoFileInfoCheckJson(t *testing.T) {
 		convey.Convey("04-json valid failed", func() {
 			mock3 := gomonkey.ApplyFunc(json.Valid, func(_ []byte) bool { return false })
 			defer mock3.Reset()
-			p := ProductBase{superPodType: 2}
+			p := ProductBase{superPodType: common.ProductType16PServer}
 			_, err := p.getTopoFileInfo()
 			convey.So(err, convey.ShouldNotBeNil)
 		})
@@ -160,7 +160,7 @@ func TestGetTopoFileInfoCheckJson(t *testing.T) {
 				return errors.New("fake error")
 			})
 			defer mock4.Reset()
-			p := ProductBase{superPodType: 2}
+			p := ProductBase{superPodType: common.ProductType16PServer}
 			_, err := p.getTopoFileInfo()
 			convey.So(err, convey.ShouldNotBeNil)
 		})
@@ -169,7 +169,7 @@ func TestGetTopoFileInfoCheckJson(t *testing.T) {
 		})
 		defer mock4.Reset()
 		convey.Convey("06-get topo info success", func() {
-			p := ProductBase{superPodType: 2}
+			p := ProductBase{superPodType: common.ProductType16PServer}
 			topo, _ := p.getTopoFileInfo()
 			convey.So(topo, convey.ShouldNotBeNil)
 		})
@@ -229,7 +229,7 @@ func TestGetPortListByEid(t *testing.T) {
 				common.ParamOption.RealCardType = oldRealType
 			}()
 			npu := NewNpuBase()
-			npu.productInfo = &ProductBase{superPodType: 2}
+			npu.productInfo = &ProductBase{superPodType: common.ProductType16PServer}
 			_, err := npu.GetPortListByEid(1, "1", 1)
 			convey.So(err.Error(), convey.ShouldEqual,
 				fmt.Sprintf("get port list by eid error, device type is not %s", api.HuaweiNPU))
@@ -241,14 +241,14 @@ func TestGetPortListByEid(t *testing.T) {
 		}()
 		convey.Convey("02-get suffix err, return err", func() {
 			npu := NewNpuBase()
-			npu.productInfo = &ProductBase{superPodType: 2}
+			npu.productInfo = &ProductBase{superPodType: common.ProductType16PServer}
 			_, err := npu.GetPortListByEid(1, "1", 1)
 			convey.So(err.Error(), convey.ShouldEqual, "eid:<1> len is invalid, which should be greater equal than 3")
 		})
 		convey.Convey("03-hit cache, return ports", func() {
 			npu := NewNpuBase()
 			npu.eidPortMap["1_1b6"] = []string{"1", "2"}
-			npu.productInfo = &ProductBase{superPodType: 2, topoInfo: &TopoInfo{}}
+			npu.productInfo = &ProductBase{superPodType: common.ProductType16PServer, topoInfo: &TopoInfo{}}
 			ports, err := npu.GetPortListByEid(1, "1b6", 1)
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(len(ports), convey.ShouldEqual, testPortLength)
@@ -256,7 +256,7 @@ func TestGetPortListByEid(t *testing.T) {
 
 		convey.Convey("04-get port list, return ports", func() {
 			npu := NewNpuBase()
-			npu.productInfo = &ProductBase{superPodType: 2}
+			npu.productInfo = &ProductBase{superPodType: common.ProductType16PServer}
 			mock4 := gomonkey.ApplyPrivateMethod(npu, "getPortsList", func(_ *NpuBase, _ int32, _ string,
 				_ int, _ int8) ([]string, error) {
 				return []string{"1", "2"}, nil
@@ -375,13 +375,6 @@ func TestNpuBaseMethodGetRankLevelInfoKeyArr(t *testing.T) {
 			actual := npu.getRankLevelInfoKeyArr()
 			convey.So(actual, convey.ShouldBeEmpty)
 		})
-		convey.Convey("02-should return level 2 ubg when product is 2d", func() {
-			npu.productInfo = &ProductBase{
-				superPodType: common.ProductType2D}
-			actual := npu.getRankLevelInfoKeyArr()
-			convey.So(len(actual), convey.ShouldEqual, api.RankLevelCnt)
-			convey.So(actual[api.RankLevel2], convey.ShouldEqual, api.LevelInfoTypeUBG)
-		})
 		convey.Convey("03-should return level 2 uboe when product is server", func() {
 			npu.productInfo = &ProductBase{
 				superPodSize: 0,
@@ -438,16 +431,6 @@ func TestNpuBaseMethodGetNetTypeAndFeIDListByRankLevel(t *testing.T) {
 			convey.So(netType, convey.ShouldBeEmpty)
 			convey.So(feIdList, convey.ShouldBeEmpty)
 		})
-		convey.Convey("03-should return level 2 ubg when product is 2d", func() {
-			npu.productInfo = &ProductBase{
-				superPodSize: 0,
-				superPodID:   0,
-				superPodType: common.ProductType2D,
-			}
-			netType, feIdList := npu.getNetTypeAndFeIDListByRankLevel(api.RankLevel2)
-			convey.So(netType, convey.ShouldEqual, api.LevelInfoTypeUBG)
-			convey.So(feIdList, convey.ShouldResemble, []uint{common.UrmaFeId3})
-		})
 		convey.Convey("04-should return level 2 uboe when product is server", func() {
 			npu.productInfo = &ProductBase{
 				superPodSize: 0,
@@ -499,17 +482,6 @@ func TestProductBaseMethodIsServer(t *testing.T) {
 			convey.So(actual, convey.ShouldBeFalse)
 		})
 
-		convey.Convey("02-should return false when product is 2d", func() {
-			product := &ProductBase{
-				superPodSize: 0,
-				superPodID:   0,
-				chassisID:    0,
-				superPodType: common.ProductType2D,
-			}
-			actual := product.isServer()
-			convey.So(actual, convey.ShouldBeFalse)
-		})
-
 		convey.Convey("03-should return true when product is server", func() {
 			product := &ProductBase{
 				superPodSize: 0,
@@ -532,16 +504,6 @@ func TestProductBaseMethodIsSuperServer(t *testing.T) {
 			convey.So(actual, convey.ShouldBeFalse)
 		})
 
-		convey.Convey("02-should return false when product is 2d", func() {
-			product := &ProductBase{
-				superPodSize: 0,
-				superPodID:   0,
-				chassisID:    0,
-				superPodType: common.ProductType2D,
-			}
-			actual := product.isSuperServer()
-			convey.So(actual, convey.ShouldBeFalse)
-		})
 		convey.Convey("03-should return true when product is server with super pod", func() {
 			product := &ProductBase{
 				superPodSize: common.InvalidSuperPodSize,
@@ -574,16 +536,6 @@ func TestProductBaseMethodIsPodScene(t *testing.T) {
 			convey.So(actual, convey.ShouldBeFalse)
 		})
 
-		convey.Convey("02-should return false when product is 2d", func() {
-			product := &ProductBase{
-				superPodSize: 0,
-				superPodID:   0,
-				chassisID:    0,
-				superPodType: common.ProductType2D,
-			}
-			actual := product.isPodScene()
-			convey.So(actual, convey.ShouldBeTrue)
-		})
 		convey.Convey("03-should return false when product is server with super pod", func() {
 			product := &ProductBase{
 				superPodSize: common.InvalidSuperPodSize,
@@ -622,7 +574,7 @@ type getIdCaseData struct {
 func TestGetPortsList(t *testing.T) {
 	convey.Convey("Test NpuBase method getPortsList", t, func() {
 		npu := NewNpuBase()
-		npu.productInfo = &ProductBase{superPodType: 2}
+		npu.productInfo = &ProductBase{superPodType: common.ProductType16PServer}
 		convey.Convey("01-getPortsList level 2 read topo info err", func() {
 			mock1 := gomonkey.ApplyPrivateMethod(npu.productInfo,
 				"getTopoFileInfo", func(_ *ProductBase) (*TopoInfo, error) {

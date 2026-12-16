@@ -59,12 +59,8 @@ const (
 	Server8PTopoPath = "/usr/local/Ascend/driver/topo/950/atlas_850_1.json"
 	// Pod1DTopoPath 1d pod topo path
 	Pod1DTopoPath = "/usr/local/Ascend/driver/topo/950/atlas_950_1.json"
-	// Pod2DTopoPath 2d pod topo path
-	Pod2DTopoPath = "/usr/local/Ascend/driver/topo/950/atlas_950_2.json"
 	// Server16PTopoPath 16p server topo path
 	Server16PTopoPath = "/usr/local/Ascend/driver/topo/950/atlas_850_2.json"
-	// Server32PTopoPath 32p server topo path
-	Server32PTopoPath = "/usr/local/Ascend/driver/topo/950/atlas_850_3.json"
 	// Card1PTopoPath 1p card topo path
 	Card1PTopoPath = "/usr/local/Ascend/driver/topo/950/atlas_350_1.json"
 	// Card4PTopoPath 4p card topo path
@@ -94,16 +90,20 @@ const (
 	ProductTypeServer = 0
 	// ProductType1D 1d type
 	ProductType1D = 1
-	// ProductType2D 2d type
-	ProductType2D = 2
 	// ProductType16PServer 16p
 	ProductType16PServer = 3
-	// ProductType32PServer 32p
-	ProductType32PServer = 4
 	// ProductTypeCard1p standard 1p
 	ProductType1PCard = 5
 	// ProductTypeCard4p standard 4p
 	ProductType4PCard = 6
+	// ProductType960Pod Ascend960 POD
+	ProductType960Pod = 15
+	// ProductType960PodTurbo Ascend960 POD (Turbo)
+	ProductType960PodTurbo = 16
+	// ProductType960PodKVU Ascend960 POD (KVU)
+	ProductType960PodKVU = 23
+	// ProductType960Server5809s Ascend960 SERVER (connecting to 5809s switch)
+	ProductType960Server5809s = 18
 	// InvalidFeValue represents an invalid FE value used for initialization.
 	InvalidFeValue = -1
 	// UrmaFeId0 for level 1
@@ -146,3 +146,17 @@ const (
 	//DieID1 die id 1
 	DieID1 = 1
 )
+
+// IsPodSuperPodType reports whether the given super pod type is a POD form for the Ascend950/960 generations.
+func IsPodSuperPodType(superPodType int32) bool {
+	return superPodType == ProductType1D ||
+		superPodType == ProductType960Pod ||
+		superPodType == ProductType960PodTurbo ||
+		superPodType == ProductType960PodKVU
+}
+
+// IsServerSuperPodType reports whether the given super pod type is a server form for the Ascend950/960 generations.
+func IsServerSuperPodType(superPodType int32) bool {
+	return superPodType == ProductType16PServer ||
+		superPodType == ProductType960Server5809s
+}

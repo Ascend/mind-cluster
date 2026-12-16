@@ -227,7 +227,7 @@ func (l *topologyLabeler) Write(labels map[string]string, ctx *label.NodeContext
 			hwlog.RunLog.Warnf("A3 device superPodId is invalid: %d, skip %s label", superPodId, label.TopoLabelSuperPodId)
 		}
 	}
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		superPodId := l.hdm.manager.GetSuperPodID()
 		if int(superPodId) >= 0 {
 			hwlog.RunLog.Infof("npu device add superid label: %d", superPodId)
@@ -236,7 +236,7 @@ func (l *topologyLabeler) Write(labels map[string]string, ctx *label.NodeContext
 			hwlog.RunLog.Warnf("npu device superPodId is invalid: %d, skip %s label", superPodId, label.TopoLabelSuperPodId)
 		}
 		superPodType := l.hdm.manager.GetSuperPodType()
-		if superPodType == common.ProductType1D || superPodType == common.ProductType2D {
+		if common.IsPodSuperPodType(superPodType) {
 			rackId := l.hdm.manager.GetRackID()
 			if int(rackId) >= 0 {
 				hwlog.RunLog.Infof("npu device add rackid label: %d", rackId)
@@ -349,9 +349,9 @@ type superPodInfoAnnotator struct {
 func (a *superPodInfoAnnotator) Write(annotations map[string]string, ctx *label.NodeContext) error {
 	writeValue(annotations, strconv.Itoa(int(a.hdm.manager.GetSuperPodID())), annotation.SuperPodIDKeyDeprecated)
 	writeValue(annotations, strconv.Itoa(int(a.hdm.manager.GetServerIndex())), annotation.ServerIndexKeyDeprecated)
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		superPodType := a.hdm.manager.GetSuperPodType()
-		if superPodType == common.ProductType1D || superPodType == common.ProductType2D {
+		if common.IsPodSuperPodType(superPodType) {
 			writeValue(annotations, strconv.Itoa(int(a.hdm.manager.GetRackID())), annotation.RackIDKeyDeprecated)
 		}
 	}

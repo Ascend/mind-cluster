@@ -183,6 +183,16 @@ func TestGetDevTypeAndA3BoardIds(t *testing.T) {
 	})
 }
 
+func TestGetDevTypeAscend960(t *testing.T) {
+	for _, chipName := range []string{"Ascend960", "Ascend960PR", "Ascend960DT"} {
+		t.Run(chipName, func(t *testing.T) {
+			if got := GetDevType(chipName, 0); got != "Ascend960" {
+				t.Errorf("GetDevType(%q, 0) = %q, want Ascend960", chipName, got)
+			}
+		})
+	}
+}
+
 func TestGetVNPUTypeByTemplate(t *testing.T) {
 	tests := []struct {
 		name     string

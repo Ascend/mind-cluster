@@ -122,7 +122,7 @@ func runHangDetectionProducer(ctx context.Context) {
 }
 
 func (hd *HangDetector) getNpuDevNetPortInfos() (map[int][]npuCommon.NpuDevPortInfo, error) {
-	if common.ParamOption.RealCardType != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		return nil, nil
 	}
 	_, npuList, err := hd.dmgr.GetDeviceList()
@@ -238,7 +238,7 @@ func (hd *HangDetector) collectMemoryUsage(logicID int32, metrics *HangMetrics) 
 }
 
 func (hd *HangDetector) collectTraffic(logicID int32, metrics *HangMetrics) {
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		hd.collectUBTraffic(logicID, metrics)
 		return
 	}
@@ -311,7 +311,7 @@ func (hd *HangDetector) isHangConditionMet(logicID int32, curMetrics *HangMetric
 		memoryDelta := curMetrics.MemoryUsage - lastMetric.MemoryUsage
 
 		trafficDelta := uint64(0)
-		if common.ParamOption.RealCardType == api.Ascend910A5 {
+		if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 			trafficDelta = (curMetrics.UBTxFlits - lastMetric.UBTxFlits) + (curMetrics.UBRxFlits - lastMetric.UBRxFlits)
 		} else {
 			trafficDelta = (curMetrics.RoceTxPkts - lastMetric.RoceTxPkts) + (curMetrics.RoceRxPkts - lastMetric.RoceRxPkts)

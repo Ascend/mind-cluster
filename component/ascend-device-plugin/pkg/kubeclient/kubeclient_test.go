@@ -599,7 +599,16 @@ func TestResetDeviceInfo(t *testing.T) {
 		convey.So(*nodeDeviceInfoCache.RackID, convey.ShouldEqual, -1)
 	})
 
-	convey.Convey("case 1: not A5 reset device info cache", t, func() {
+	convey.Convey("case 2: Ascend960 resets rack ID in device info cache", t, func() {
+		patch := gomonkey.ApplyGlobalVar(&common.ParamOption.RealCardType, api.Ascend960)
+		defer patch.Reset()
+		client := &ClientK8s{}
+		client.ResetDeviceInfo()
+		convey.So(nodeDeviceInfoCache.RackID, convey.ShouldNotBeNil)
+		convey.So(*nodeDeviceInfoCache.RackID, convey.ShouldEqual, common.DefaultRackID)
+	})
+
+	convey.Convey("case 3: Ascend910 omits rack ID in device info cache", t, func() {
 		client, err := newTestClientK8s()
 		if err != nil {
 			t.Fatal("Test reset device info cache: init kubernetes failed")

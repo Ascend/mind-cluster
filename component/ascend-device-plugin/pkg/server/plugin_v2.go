@@ -26,7 +26,7 @@ import (
 
 // setHcclTopoFilePathEnv set hccl topo file path env
 func (ps *PluginServer) setHcclTopoFilePathEnv(resp *v1beta1.ContainerAllocateResponse, allNPUInfo common.NpuAllInfo) {
-	if common.ParamOption.RealCardType != api.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		hwlog.RunLog.Debugf("set hccl topo file path failed, card type not %s", api.HuaweiNPU)
 		return
 	}

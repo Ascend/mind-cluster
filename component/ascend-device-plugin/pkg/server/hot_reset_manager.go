@@ -202,6 +202,8 @@ func (m *UnifiedHotResetManager) getRingSize(dev *common.NpuDevice, boardId uint
 		return common.Ascend910A3RingsNum
 	case api.Ascend910A5:
 		return common.Ascend910A5RingsNum
+	case api.Ascend960:
+		return common.Ascend960RingsNum
 	default:
 		return 1
 	}

@@ -20,6 +20,8 @@ import (
 	"testing"
 
 	"github.com/smartystreets/goconvey/convey"
+
+	"ascend-common/api"
 )
 
 const byteLength = 32
@@ -62,6 +64,12 @@ func TestMaskPrefix(t *testing.T) {
 		convey.So(path, convey.ShouldEqual, "****")
 	})
 
+}
+
+func TestMaskDevTypeAscend960(t *testing.T) {
+	if got := MaskDevType(api.Ascend960); got != api.VersionNPU {
+		t.Errorf("MaskDevType(%q) = %q, want %q", api.Ascend960, got, api.VersionNPU)
+	}
 }
 
 func TestGetSha256Code(t *testing.T) {

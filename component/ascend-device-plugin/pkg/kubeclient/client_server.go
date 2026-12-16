@@ -207,7 +207,7 @@ func (ki *ClientK8s) WriteDeviceInfoDataIntoCM(nodeDeviceData *common.NodeDevice
 		},
 	}
 	switch common.ParamOption.RealCardType {
-	case api.Ascend910A5:
+	case api.Ascend910A5, api.Ascend960:
 		deviceInfoCM.Data = map[string]string{
 			api.DeviceInfoCMDataKey:                   string(data),
 			api.SwitchInfoCMDataKey:                   string(switchData),

@@ -38,6 +38,15 @@ import (
 	"ascend-common/devmanager/npu_nic"
 )
 
+type rankListTestManager struct {
+	*device.HwAscend910Manager
+	driver devmanager.DeviceInterface
+}
+
+func (manager *rankListTestManager) GetDmgr() devmanager.DeviceInterface {
+	return manager.driver
+}
+
 // TestGetCardType for test getCardType
 func TestGetCardType(t *testing.T) {
 	hdm := &HwDevManager{

@@ -74,7 +74,7 @@ func TestWriteTopology(t *testing.T) {
 
 func doTestWriteTopology1(t *testing.T, topoFilePath string) {
 	convey.Convey("test function GetTopoFileAndWrite superPodType is invalid", t, func() {
-		superPodType = 5
+		superPodType = common.ProductType1PCard
 		var count int32
 		mock1 := gomonkey.ApplyFunc(ToFile,
 			func(_, _ string) error {
@@ -87,7 +87,7 @@ func doTestWriteTopology1(t *testing.T, topoFilePath string) {
 	})
 
 	convey.Convey("test function  GetTopoFileAndWrite ToFile failed", t, func() {
-		superPodType = 4
+		superPodType = common.ProductType16PServer
 		var count int32
 		mock1 := gomonkey.ApplyFunc(ToFile,
 			func(_, _ string) error {
@@ -100,7 +100,7 @@ func doTestWriteTopology1(t *testing.T, topoFilePath string) {
 	})
 
 	convey.Convey("test function  GetTopoFileAndWrite ToFile success", t, func() {
-		superPodType = 4
+		superPodType = common.ProductType16PServer
 		var count int32
 		mock1 := gomonkey.ApplyFunc(ToFile,
 			func(_, _ string) error {

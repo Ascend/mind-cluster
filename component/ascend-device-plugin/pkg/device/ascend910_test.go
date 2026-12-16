@@ -1,4 +1,4 @@
-﻿/* Copyright 2022 Huawei Technologies Co., Ltd.
+/* Copyright 2022 Huawei Technologies Co., Ltd.
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -37,6 +38,7 @@ import (
 	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/devmanager"
+	npuCommon "ascend-common/devmanager/common"
 )
 
 const (
@@ -86,6 +88,53 @@ func TestHwAscend910ManagerGetNPUs(t *testing.T) {
 		convey.So(allInfo.AllDevs[0].DeviceName, convey.ShouldEqual,
 			fmt.Sprintf("%s-%d", api.Ascend910, allInfo.AllDevs[0].PhyID))
 	})
+}
+
+func TestGetNPUsAscend960Inventory(t *testing.T) {
+	option := common.ParamOption
+	option.RealCardType = api.Ascend960
+	option.PresetVDevice = false
+	option.AiCoreCount = 2
+	patches := gomonkey.ApplyGlobalVar(&common.ParamOption, option)
+	defer patches.Reset()
+	manager := NewHwAscend910Manager()
+	driver := &devmanager.DeviceManagerMock{DevType: api.Ascend960}
+	manager.SetDmgr(driver)
+	tests := []struct {
+		name         string
+		deviceCount  int32
+		listErr      error
+		virtualCount uint32
+		virtualErr   error
+		errorText    string
+	}{
+		{name: "physical NPU and its allocatable cores", deviceCount: 1},
+		{name: "unsupported virtual-device query falls back to physical NPU", deviceCount: 1, virtualErr: ascend910testErr},
+		{name: "device list unavailable", listErr: ascend910testErr, errorText: ascend910testErr.Error()},
+		{name: "invalid device count", deviceCount: int32(common.MaxDevicesNum + 1), errorText: "invalid device num"},
+		{name: "invalid virtual-device count", deviceCount: 1, virtualCount: common.MaxVirtualDeviceNum + 1,
+			errorText: "invalid virtual device count"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			driverCalls := gomonkey.ApplyMethodReturn(driver, "GetDeviceList", test.deviceCount, []int32{0}, test.listErr)
+			driverCalls.ApplyMethodReturn(driver, "GetVirtualDeviceInfo",
+				npuCommon.VirtualDevInfo{TotalResource: npuCommon.CgoSocTotalResource{VDevNum: test.virtualCount}},
+				test.virtualErr)
+			defer driverCalls.Reset()
+			inventory, err := manager.GetNPUs()
+			if test.errorText != "" {
+				if err == nil || !strings.Contains(err.Error(), test.errorText) {
+					t.Fatalf("GetNPUs() error = %v, want %q", err, test.errorText)
+				}
+				return
+			}
+			if err != nil || len(inventory.AllDevs) != 1 || inventory.AllDevs[0].DeviceName != "npu-1" ||
+				!reflect.DeepEqual(inventory.AllDevTypes, []string{api.NPULowerCase}) || len(inventory.AICoreDevs) != 2 {
+				t.Fatalf("GetNPUs() = %+v, %v; want one physical Ascend960 and two allocatable cores", inventory, err)
+			}
+		})
+	}
 }
 
 func TestDoWithVolcanoListAndWatch910(t *testing.T) {
@@ -400,6 +449,11 @@ func TestGetAscend910Name(t *testing.T) {
 			defer func() { common.ParamOption.RealCardType = origType }()
 			result := getAscend910Name()
 			convey.So(result, convey.ShouldEqual, api.Ascend910)
+		})
+		convey.Convey("03-Ascend960 uses the npu device prefix", func() {
+			patch := gomonkey.ApplyGlobalVar(&common.ParamOption.RealCardType, api.Ascend960)
+			defer patch.Reset()
+			convey.So(getAscend910Name(), convey.ShouldEqual, api.NPULowerCase)
 		})
 	})
 }

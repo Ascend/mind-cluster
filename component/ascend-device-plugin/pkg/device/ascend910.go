@@ -53,7 +53,7 @@ type HwAscend910Manager struct {
 // getAscend910Name returns the device name based on the real card type.
 // For Ascend910A5, it returns api.NPULowerCase; otherwise, it returns api.Ascend910.
 func getAscend910Name() string {
-	if common.ParamOption.RealCardType == api.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		return api.NPULowerCase
 	}
 	return api.Ascend910

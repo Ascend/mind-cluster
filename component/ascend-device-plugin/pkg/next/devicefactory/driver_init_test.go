@@ -72,5 +72,9 @@ func TestInitSwitchDevManager(t *testing.T) {
 			devM := &devmanager.DeviceManager{DevType: api.Ascend910A3}
 			convey.So(initSwitchDevManager(devM), convey.ShouldNotBeNil)
 		})
+		convey.Convey("Ascend960 skips switch-device initialization", func() {
+			devMgr := &devmanager.DeviceManager{DevType: api.Ascend960}
+			convey.So(initSwitchDevManager(devMgr), convey.ShouldBeNil)
+		})
 	})
 }

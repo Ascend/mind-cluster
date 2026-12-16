@@ -547,7 +547,7 @@ func (d *DeviceManagerV2) GetPortPktStatsInfo(logicID int32, udieID, portID int3
 }
 
 // GetTopoInfoByDeviceIDAndNicName get the topology type between the NPU and the NIC,
-// only supported on the A5 generation
+// only supported on the npu generation (Ascend950/960)
 func (d *DeviceManagerV2) GetTopoInfoByDeviceIDAndNicName(logicID int32, nicName string) (common.TopoType,
 	error) {
 	return d.DcMgr.DcGetTopoInfoByDeviceIDAndNicName(logicID, nicName)
@@ -868,7 +868,7 @@ func (d *DeviceManagerV2) GetChipBaseInfos() ([]*common.ChipBaseInfo, error) {
 // StartHccsPingMesh or UB PingMesh depending on device type
 func (d *DeviceManagerV2) StartHccsPingMesh(logicID int32, portID int, operate common.HccspingMeshOperate) error {
 	devType := d.GetDevType()
-	if devType == common.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		return d.DcMgr.DcStartUbPingMesh(logicID, operate)
 	}
 	hwlog.RunLog.Errorf("devType: %v, StartHccsPingMesh is not support", devType)
@@ -879,7 +879,7 @@ func (d *DeviceManagerV2) StartHccsPingMesh(logicID int32, portID int, operate c
 func (d *DeviceManagerV2) DcStartHccsPingMesh(logicID int32, portID int,
 	operate common.HccspingMeshOperate) error {
 	devType := d.GetDevType()
-	if devType == common.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		return d.DcMgr.DcStartUbPingMesh(logicID, operate)
 	}
 	hwlog.RunLog.Errorf("devType: %v, DcStartHccsPingMesh is not support", devType)
@@ -889,7 +889,7 @@ func (d *DeviceManagerV2) DcStartHccsPingMesh(logicID int32, portID int,
 // StopHccsPingMesh or UB PingMesh depending on device type
 func (d *DeviceManagerV2) StopHccsPingMesh(logicID int32, portID int, taskID uint) error {
 	devType := d.GetDevType()
-	if devType == common.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		return d.DcMgr.DcStopUbPingMesh(logicID, taskID)
 	}
 	hwlog.RunLog.Errorf("devType: %v, StopHccsPingMesh is not support", devType)
@@ -899,7 +899,7 @@ func (d *DeviceManagerV2) StopHccsPingMesh(logicID int32, portID int, taskID uin
 // GetHccsPingMeshInfo or UB PingMesh depending on device type
 func (d *DeviceManagerV2) GetHccsPingMeshInfo(logicID int32, portID int, taskID uint) (*common.HccspingMeshInfo, error) {
 	devType := d.GetDevType()
-	if devType == common.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		return d.DcMgr.DcGetUbPingMeshInfo(logicID, taskID, common.UbPingMeshMaxNum)
 	}
 	hwlog.RunLog.Errorf("devType: %v, GetHccsPingMeshInfo is not support", devType)
@@ -909,7 +909,7 @@ func (d *DeviceManagerV2) GetHccsPingMeshInfo(logicID int32, portID int, taskID 
 // GetHccsPingMeshState or UB PingMesh depending on device type
 func (d *DeviceManagerV2) GetHccsPingMeshState(logicID int32, portID int, taskID uint) (int, error) {
 	devType := d.GetDevType()
-	if devType == common.Ascend910A5 {
+	if api.IsNPUResourceDeviceType(devType) {
 		return d.DcMgr.DcGetUbPingMeshState(logicID, taskID)
 	}
 	hwlog.RunLog.Errorf("devType: %v, GetHccsPingMeshState is not support", devType)

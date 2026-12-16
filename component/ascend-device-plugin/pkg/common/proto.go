@@ -303,7 +303,7 @@ func HasOnChipMemory() bool {
 	return ParamOption.RealCardType == api.Ascend910B ||
 		ParamOption.RealCardType == api.Ascend910A ||
 		ParamOption.RealCardType == api.Ascend910A3 ||
-		ParamOption.RealCardType == api.Ascend910A5
+		api.IsNPUResourceDeviceType(ParamOption.RealCardType)
 }
 
 // PodDeviceInfo define device info of pod, include kubelet allocate and real allocate device

@@ -22,12 +22,13 @@ import (
 
 // GetDieTypeByDevType returns the DCMI die type used to query the chip die ID
 // for the given device type.
-// Ascend 950DT (A5) no longer supports the VDIE interface, so DDIE is used instead;
-// other device types use VDIE. devType accepts both the hardware type
-// (api.Ascend910A5) and the device-plugin resource name (api.NPULowerCase).
+// Ascend 950DT and Ascend 960DT no longer support the VDIE interface,
+// so DDIE is used instead; other device types use VDIE. devType accepts both the
+// hardware type (api.Ascend910A5 / api.Ascend960) and the device-plugin resource
+// name (api.NPULowerCase).
 // Keep this mapping in sync across ascend-device-plugin and npu-exporter.
 func GetDieTypeByDevType(devType string) dcmi.DieType {
-	if devType == api.Ascend910A5 || devType == api.NPULowerCase {
+	if api.IsNPUResourceDeviceType(devType) || devType == api.NPULowerCase {
 		return dcmi.DDIE
 	}
 	return dcmi.VDIE

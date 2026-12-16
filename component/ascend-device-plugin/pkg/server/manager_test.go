@@ -73,6 +73,95 @@ const (
 
 var testErr = errors.New("test")
 
+func TestGetNpuBaseInfoAscend960(t *testing.T) {
+	originalCardType := common.ParamOption.RealCardType
+	originalProductInfo := npuBase.productInfo
+	t.Cleanup(func() {
+		common.ParamOption.RealCardType = originalCardType
+		npuBase.productInfo = originalProductInfo
+	})
+
+	devices := []common.NpuDevice{
+		{DeviceName: ascend910LogicID0, LogicID: 0},
+		{DeviceName: ascend910LogicID1, LogicID: 1},
+	}
+	manager := &HwDevManager{allInfo: common.NpuAllInfo{AllDevs: devices}}
+
+	common.ParamOption.RealCardType = api.Ascend960
+	got := manager.getNpuBaseInfo()
+	for _, deviceInfo := range devices {
+		info := got[deviceInfo.DeviceName]
+		if info == nil || info.DeviceID == nil || *info.DeviceID != deviceInfo.LogicID {
+			t.Fatalf("getNpuBaseInfo()[%q] = %+v, want logical ID %d", deviceInfo.DeviceName, info, deviceInfo.LogicID)
+		}
+	}
+
+	common.ParamOption.RealCardType = api.Ascend910B
+	got = manager.getNpuBaseInfo()
+	if info := got[ascend910LogicID0]; info == nil || info.DeviceID != nil {
+		t.Fatalf("getNpuBaseInfo()[%q] = %+v, want an entry without a logical ID", ascend910LogicID0, info)
+	}
+}
+
+func TestAscend960DeviceDiscovery(t *testing.T) {
+	option := common.ParamOption
+	option.PresetVDevice = true
+	option.BuildScene = common.EdgeScene
+	patch := gomonkey.ApplyGlobalVar(&common.ParamOption, option)
+	defer patch.Reset()
+	client := &kubeclient.ClientK8s{}
+	patch.ApplyFuncReturn(kubeclient.NewClientK8s, client, nil)
+	driver := &devmanager.DeviceManagerMock{DevType: api.Ascend960}
+	manager := &HwDevManager{}
+	if err := manager.setAscendManager(driver); err != nil {
+		t.Fatalf("setAscendManager(): %v", err)
+	}
+	if manager.RunMode != api.Ascend910 || manager.manager.GetName() != api.NPULowerCase {
+		t.Fatalf("run mode = %q, device name = %q; want Ascend910 and npu", manager.RunMode, manager.manager.GetName())
+	}
+	if err := manager.setAllDeviceAndType(); err != nil {
+		t.Fatalf("setAllDeviceAndType(): %v", err)
+	}
+	if devices := manager.groupDevice[api.NPULowerCase]; len(devices) != 1 || devices[0].DeviceName != "npu-1" {
+		t.Fatalf("grouped devices = %+v, want npu-1", devices)
+	}
+	patch.ApplyFuncReturn(common.GetDefaultDevices, []string{}, nil)
+	if err := manager.initPluginServer(); err != nil {
+		t.Fatalf("initPluginServer(): %v", err)
+	}
+	if len(manager.ServerMap) != 1 || manager.ServerMap[api.NPULowerCase] == nil {
+		t.Fatalf("plugin servers = %+v, want one npu server", manager.ServerMap)
+	}
+	t.Run("reports Kubernetes initialization errors", func(t *testing.T) {
+		errorPatch := gomonkey.ApplyFuncReturn(kubeclient.NewClientK8s, nil, testErr)
+		defer errorPatch.Reset()
+		if err := manager.setAllDeviceAndType(); !errors.Is(err, testErr) {
+			t.Fatalf("setAllDeviceAndType() error = %v, want %v", err, testErr)
+		}
+	})
+	t.Run("reports inventory lookup errors", func(t *testing.T) {
+		errorPatch := gomonkey.ApplyMethodReturn(driver, "GetDeviceList", int32(0), nil, testErr)
+		defer errorPatch.Reset()
+		if err := manager.setAllDeviceAndType(); !errors.Is(err, testErr) {
+			t.Fatalf("setAllDeviceAndType() error = %v, want %v", err, testErr)
+		}
+	})
+	t.Run("rejects an empty inventory", func(t *testing.T) {
+		emptyPatch := gomonkey.ApplyMethodReturn(driver, "GetDeviceList", int32(0), nil, nil)
+		defer emptyPatch.Reset()
+		if err := manager.setAllDeviceAndType(); err == nil {
+			t.Fatal("setAllDeviceAndType() accepted an empty device inventory")
+		}
+	})
+	t.Run("fails to register without default device nodes", func(t *testing.T) {
+		errorPatch := gomonkey.ApplyFuncReturn(common.GetDefaultDevices, nil, testErr)
+		defer errorPatch.Reset()
+		if err := manager.initPluginServer(); !errors.Is(err, testErr) {
+			t.Fatalf("initPluginServer() error = %v, want %v", err, testErr)
+		}
+	})
+}
+
 func setPatch() *gomonkey.Patches {
 	patch := gomonkey.ApplyFuncReturn(kubeclient.NewClientK8s, &kubeclient.ClientK8s{
 		Clientset:      &kubernetes.Clientset{},

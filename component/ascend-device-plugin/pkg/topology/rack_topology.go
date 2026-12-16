@@ -35,9 +35,7 @@ import (
 var topoFilePathMap = map[int32]string{
 	common.ProductTypeServer:    common.Server8PTopoPath,
 	common.ProductType1D:        common.Pod1DTopoPath,
-	common.ProductType2D:        common.Pod2DTopoPath,
 	common.ProductType16PServer: common.Server16PTopoPath,
-	common.ProductType32PServer: common.Server32PTopoPath,
 }
 
 var superPodId int32
@@ -62,7 +60,7 @@ func GetTopoFileAndWrite(topoJsonFile string) {
 
 // RasTopoWriteTask write topology of rack to ras file path
 func RasTopoWriteTask(ctx context.Context, hdm *server.HwDevManager) {
-	if common.ParamOption.RealCardType != common.Ascend910A5 {
+	if !api.IsNPUResourceDeviceType(common.ParamOption.RealCardType) {
 		hwlog.RunLog.Infof("current is not %s, no need start RasTopoWriteTask", api.HuaweiNPU)
 		return
 	}
