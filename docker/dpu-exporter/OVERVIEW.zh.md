@@ -46,17 +46,17 @@ Tag 遵循以下格式：
 
 | 字段     | 示例值           | 说明                  |
 |--------|---------------|---------------------|
-| `版本`   | `v26.2.0`     | DPU Exporter 版本号   |
+| `版本`   | `v26.3.0`     | DPU Exporter 版本号   |
 | `操作系统` | `ubuntu22.04` | DPU Exporter 镜像操作系统 |
 
-### DPU Exporter 最新版本 26.2.0
+### DPU Exporter 最新版本 26.3.0
 
-如下所示是 DPU Exporter 最新发布的 26.2.0 版本的所有镜像，历史版本所有 Tag 请参考 [Supported Tags](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/supported_tags.md)。
+如下所示是 DPU Exporter 最新发布的 26.3.0 版本的所有镜像，历史版本所有 Tag 请参考 [Supported Tags](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/supported_tags.md)。
 
 | Tag                      | Dockerfile                                                                                                                   | 镜像内容                                        |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `v26.2.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.2.0/Dockerfile.ubuntu)                     | DPU Exporter v26.2.0 (基础镜像 Ubuntu 22.04)    |
-| `v26.2.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.2.0/Dockerfile.openeuler)  | DPU Exporter v26.2.0 (基础镜像 openEuler 24.03) |
+| `v26.3.0-ubuntu22.04`    | [Dockerfile.ubuntu](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.3.0/Dockerfile.ubuntu)                     | DPU Exporter v26.3.0 (基础镜像 Ubuntu 22.04)    |
+| `v26.3.0-openeuler24.03` | [Dockerfile.openeuler](https://gitcode.com/Ascend/mind-cluster/blob/master/docker/dpu-exporter/v26.3.0/Dockerfile.openeuler)  | DPU Exporter v26.3.0 (基础镜像 openEuler 24.03) |
 
 ---
 
@@ -99,7 +99,7 @@ Tag 遵循以下格式：
 
 ### 本地构建（可选）
 
-示例场景：构建 linux-aarch64 架构、v26.2.0 版本、基于 Ubuntu 22.04 的 DPU Exporter 组件镜像。
+示例场景：构建 linux-aarch64 架构、v26.3.0 版本、基于 Ubuntu 22.04 的 DPU Exporter 组件镜像。
 
 1. 获取构建产物
 
@@ -114,7 +114,7 @@ Tag 遵循以下格式：
 3. 本地构建 Docker 镜像（禁用缓存，保证构建纯净度）
 
    ```bash
-   docker build --no-cache -t dpu-exporter:v26.2.0 ./ -f Dockerfile
+   docker build --no-cache -t dpu-exporter:v26.3.0 ./ -f Dockerfile
    ```
 
 ### 部署 DPU Exporter
