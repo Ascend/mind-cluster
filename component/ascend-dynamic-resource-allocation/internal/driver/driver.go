@@ -53,7 +53,7 @@ type DraGenerationInterface interface {
 	// PhyIDToMountID converts the physical device ID (parsed from the device
 	// name suffix) to the ID used by the actual /dev device node that CDI
 	// must expose to the container. Each generation decides whether a
-	// conversion is needed (e.g. A5 mounts by logicID while others mount by
+	// conversion is needed (e.g. A5 and Ascend960 mount by logicID while others mount by
 	// phyID) so the common base never branches on chip type.
 	PhyIDToMountID(phyID int32) (int32, error)
 }
@@ -278,6 +278,8 @@ func (adm *AscendDraManager) autoSetDraDriver(
 		generation = gen910
 	case api.Ascend910A5:
 		generation = device.NewAscend950Generation()
+	case api.Ascend960:
+		generation = device.NewAscend960Generation()
 	default:
 		hwlog.RunLog.Errorf("found an unsupported draGen type: %v", devType)
 		return fmt.Errorf("an unsupported draGen type: %v", devType)

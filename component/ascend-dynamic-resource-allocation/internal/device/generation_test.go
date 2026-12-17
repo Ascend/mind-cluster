@@ -17,8 +17,10 @@
 package device
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -524,6 +526,128 @@ func TestAscend950Generation_DeviceAttributes(t *testing.T) {
 				resourceapi.DeviceAttribute{StringValue: ptr.To("")})
 		})
 	})
+}
+
+func TestAscend960GenerationDiscovery(t *testing.T) {
+	g, m := newAscend960GenerationForTest()
+	devices, err := g.ListNpuDevices()
+	if err != nil || len(devices) != 2 {
+		t.Fatalf("discovery: devices=%+v error=%v", devices, err)
+	}
+	if len(m.chipCalls) != 0 {
+		t.Fatalf("unexpected chip queries during discovery: %v", m.chipCalls)
+	}
+	wantChipNames := []string{"Ascend960ModelA", "Ascend960ModelB"}
+	for i, want := range []NpuDevice{
+		{DevType: api.Ascend960, DeviceName: "npu-42", LogicID: 3, PhyID: 42, Kind: PhysicalDevice},
+		{DevType: api.Ascend960, DeviceName: "npu-45", LogicID: 7, PhyID: 45, Kind: PhysicalDevice},
+	} {
+		if devices[i] != want {
+			t.Fatalf("device %d: got %+v, want %+v", i, devices[i], want)
+		}
+		attrs := g.DeviceAttributes(devices[i])
+		if len(attrs) != 4 || attrs[attrKeyType].StringValue == nil || *attrs[attrKeyType].StringValue != "npu" ||
+			attrs[attrKeyPhysicID].IntValue == nil || *attrs[attrKeyPhysicID].IntValue != int64(want.PhyID) ||
+			attrs[attrKeyChipName].StringValue == nil || *attrs[attrKeyChipName].StringValue != wantChipNames[i] ||
+			attrs[attrKeyDeviceKind].StringValue == nil || *attrs[attrKeyDeviceKind].StringValue != "physical-npu" {
+			t.Fatalf("incorrect published identity for %s: %+v", want.DeviceName, attrs)
+		}
+		if g.DeviceCapacity(devices[i]) != nil {
+			t.Fatalf("whole device %s advertises shared capacity", want.DeviceName)
+		}
+	}
+	if !slices.Equal(m.chipCalls, m.logicIDs) {
+		t.Fatalf("model queries: got %v, want %v", m.chipCalls, m.logicIDs)
+	}
+}
+
+func TestAscend960GenerationAttributesChipQueryFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		setup func(*ascend960DeviceManager)
+	}{
+		{"query error", func(m *ascend960DeviceManager) { m.chipErr = errSentinel }},
+		{"nil chip info", func(m *ascend960DeviceManager) { m.chips[3] = nil }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, m := newAscend960GenerationForTest()
+			tc.setup(m)
+			devices, err := g.ListNpuDevices()
+			if err != nil || len(devices) != 2 {
+				t.Fatalf("discovery: devices=%+v error=%v", devices, err)
+			}
+			attrs := g.DeviceAttributes(devices[0])
+			if len(attrs) != 4 || attrs[attrKeyChipName].StringValue == nil ||
+				*attrs[attrKeyChipName].StringValue != "" {
+				t.Fatalf("failed chip query must publish an empty chipName attribute: %+v", attrs)
+			}
+		})
+	}
+}
+
+func TestAscend960GenerationDiscoveryErrors(t *testing.T) {
+	t.Run("device list", func(t *testing.T) {
+		g, m := newAscend960GenerationForTest()
+		m.listErr = errSentinel
+		if devices, err := g.ListNpuDevices(); !errors.Is(err, errSentinel) || devices != nil {
+			t.Fatalf("list failure: devices=%+v error=%v", devices, err)
+		}
+	})
+	t.Run("second physical ID lookup", func(t *testing.T) {
+		g, m := newAscend960GenerationForTest()
+		delete(m.physicalIDs, m.logicIDs[1])
+		if devices, err := g.ListNpuDevices(); !errors.Is(err, errSentinel) || devices != nil {
+			t.Fatalf("mapping failure: devices=%+v error=%v", devices, err)
+		}
+	})
+}
+
+func TestAscend960GenerationFilteredList(t *testing.T) {
+	g, m := newAscend960GenerationForTest()
+	// DCMI can filter IDs without reducing the reported count.
+	m.count = 3
+	devices, err := g.ListNpuDevices()
+	if err != nil || len(devices) != len(m.logicIDs) {
+		t.Fatalf("filtered list: devices=%+v error=%v", devices, err)
+	}
+}
+
+func TestAscend960GenerationSixteenDevicesAndIDBoundaries(t *testing.T) {
+	g, m := newAscend960GenerationForTest()
+	const count = 16
+	lastID := int32(common.HiAIMaxCardNum*common.HiAIMaxDeviceNum - 1)
+	m.count = count
+	m.logicIDs = make([]int32, count)
+	for i := range m.logicIDs {
+		id := int32(i)
+		if i == count-1 {
+			id = lastID
+		}
+		m.logicIDs[i] = id
+		m.physicalIDs[id] = lastID - id
+	}
+	devices, err := g.ListNpuDevices()
+	if err != nil || len(devices) != count || devices[0].PhyID != lastID || devices[count-1].PhyID != 0 {
+		t.Fatalf("valid 16-device inventory rejected: devices=%+v error=%v", devices, err)
+	}
+}
+
+func TestAscend960GenerationMountID(t *testing.T) {
+	g, m := newAscend960GenerationForTest()
+	for _, expected := range []int32{3, 7} {
+		m.mountID = expected
+		got, err := g.PhyIDToMountID(42)
+		if err != nil || got != expected {
+			t.Fatalf("mount mapping: got %d error=%v, want %d", got, err, expected)
+		}
+	}
+	if len(m.mountCalls) != 2 || m.mountCalls[0] != 42 || m.mountCalls[1] != 42 {
+		t.Fatalf("mapping must be queried on every call: %v", m.mountCalls)
+	}
+	m.mountErr = errSentinel
+	if _, err := g.PhyIDToMountID(42); !errors.Is(err, errSentinel) {
+		t.Fatalf("mapping failure must be returned without physical-ID fallback: %v", err)
+	}
 }
 
 func TestAscend910Generation_ListStaticVNPUDevices(t *testing.T) {

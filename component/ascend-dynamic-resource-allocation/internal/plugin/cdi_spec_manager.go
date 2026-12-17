@@ -157,9 +157,9 @@ func (m *cdiSpecManager) WriteClaimSpec(claimUID string, deviceNames []string) (
 			UseVirtual:  useVirtual,
 		},
 		MountConfig: mount.MountConfig{
-			Dir:            mountConfigDir,
-			HostFsPrefix:   defaultHostFsPrefix,
-			// Mount UB driver files by default for Ascend 950-generation devices.
+			Dir:          mountConfigDir,
+			HostFsPrefix: defaultHostFsPrefix,
+			// Include the UB entries selected by the Ascend 950/960 mount profiles.
 			MountUBDrv: true,
 		},
 	}, claimUID)
