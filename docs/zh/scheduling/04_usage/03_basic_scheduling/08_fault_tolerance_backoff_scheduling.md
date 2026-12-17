@@ -17,6 +17,7 @@
 - Volcano（本特性只支持使用Volcano作为调度器，不支持使用其他调度器。）
 - Ascend Device Plugin
 - ClusterD（静默故障芯片的检测与上报依赖ClusterD；仅使用Pod错误芯片退避、亚健康退避时可选。）
+- K8s RDMA Shared Dev Plugin（DPU资源检测与上报依赖K8s RDMA Shared Dev Plugin；使用DPU亚健康资源退避时必选，其他场景下可选。）
 
 **使用约束<a name="section117804491812701"></a>**
 
