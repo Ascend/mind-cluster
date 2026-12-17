@@ -16,6 +16,7 @@
 package npu_nic
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -24,9 +25,14 @@ import (
 	"github.com/agiledragon/gomonkey/v2"
 
 	"ascend-common/api"
+	"ascend-common/common-utils/hwlog"
 	"ascend-common/devmanager"
 	"ascend-common/devmanager/common"
 )
+
+func init() {
+	_ = hwlog.InitRunLogger(&hwlog.LogConfig{OnlyToStdout: true}, context.Background())
+}
 
 type fakeDcManager struct {
 	devmanager.DeviceManagerMock
@@ -72,32 +78,38 @@ func (e fakeDirEntry) Type() os.FileMode { return os.ModeDir }
 
 func (e fakeDirEntry) Info() (os.FileInfo, error) { return nil, nil }
 
-// prepareInfinibandDir mocks os.ReadDir so that common.InfinibandClassPath resolves to a fake sysfs
-// tree, the key is the rdma device name and the value is its ethernet interface name, an empty
-// ethernet interface name creates a device without the device/net directory.
+// prepareInfinibandDir mocks os.ReadDir and os.ReadFile so that common.InfinibandClassPath resolves
+// to a fake sysfs tree, the key is the rdma device name and the value is the ethernet interface
+// name, an empty ethernet interface name creates a device without the gid ndevs file.
 func prepareInfinibandDir(t *testing.T, devices map[string]string) {
 	t.Helper()
 	root := make([]os.DirEntry, 0, len(devices))
-	entries := make(map[string][]os.DirEntry, len(devices)+1)
+	files := make(map[string][]byte, len(devices))
 	for ibName, ethName := range devices {
 		root = append(root, fakeDirEntry{name: ibName})
 		if ethName == "" {
 			continue
 		}
-		netDir := filepath.Join(common.InfinibandClassPath, ibName, common.InfinibandDeviceDirName,
-			common.InfinibandNetDirName)
-		entries[netDir] = []os.DirEntry{fakeDirEntry{name: ethName}}
+		ndevPath := filepath.Join(common.InfinibandClassPath, ibName, common.InfinibandEthNdevRelPath)
+		files[ndevPath] = []byte(ethName + "\n")
 	}
-	entries[common.InfinibandClassPath] = root
 
-	patch := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		dirEntries, ok := entries[name]
+	readDirPatch := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
+		if name != common.InfinibandClassPath {
+			return nil, &os.PathError{Op: "open", Path: name, Err: os.ErrNotExist}
+		}
+		return root, nil
+	})
+	t.Cleanup(readDirPatch.Reset)
+
+	readFilePatch := gomonkey.ApplyFunc(os.ReadFile, func(name string) ([]byte, error) {
+		data, ok := files[name]
 		if !ok {
 			return nil, &os.PathError{Op: "open", Path: name, Err: os.ErrNotExist}
 		}
-		return dirEntries, nil
+		return data, nil
 	})
-	t.Cleanup(patch.Reset)
+	t.Cleanup(readFilePatch.Reset)
 }
 
 func TestListNics(t *testing.T) {

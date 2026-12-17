@@ -24,10 +24,10 @@ const (
 
 	// InfinibandClassPath is the sysfs class dir of the rdma devices
 	InfinibandClassPath = "/sys/class/infiniband"
-	// InfinibandDeviceDirName is the sysfs dir of the pci device bound to an rdma device
-	InfinibandDeviceDirName = "device"
-	// InfinibandNetDirName is the sysfs dir of the ethernet interfaces bound to an rdma device
-	InfinibandNetDirName = "net"
+	// InfinibandEthNdevRelPath is the sysfs file, relative to the rdma device dir, exposing the ethernet
+	// interface name bound to gid table entry 0 of roce port 1. The file keeps the name when the
+	// ethernet interface is moved into a pod, while the device/net dir disappears at that moment.
+	InfinibandEthNdevRelPath = "ports/1/gid_attrs/ndevs/0"
 
 	// MaxUBCNAByteLen max bytes len of common network address for device ub port
 	MaxUBCNAByteLen = 32 / 8
