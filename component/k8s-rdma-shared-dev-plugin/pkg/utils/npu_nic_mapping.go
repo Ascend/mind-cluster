@@ -306,15 +306,15 @@ func selectByForm(products []ProductMapping) (map[string][]int, string, error) {
 	return nil, form, fmt.Errorf("machine form %q not found in npu-nic-mapping", form)
 }
 
-// buildReverseIndex maps primary DPU (first NIC in NicNames) to NPU ids.
+// buildReverseIndex maps every nic name of each item to NPU ids. One DPU can be the affinity
+// nic of multiple NPUs, and every nic name appearing in NicNames is indexed, so that the fault
+// report gets all the NPUs affinity to the fault DPU, not only the primary one.
 func buildReverseIndex(items []NpuNicItem) map[string][]int {
 	index := make(map[string][]int)
 	for _, item := range items {
-		if len(item.NicNames) == 0 {
-			continue
+		for _, nicName := range item.NicNames {
+			index[nicName] = append(index[nicName], item.NpuId)
 		}
-		primaryDpu := item.NicNames[0]
-		index[primaryDpu] = append(index[primaryDpu], item.NpuId)
 	}
 	return index
 }

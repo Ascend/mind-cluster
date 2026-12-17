@@ -15,7 +15,8 @@
 
 function get_eth_name_by_hca_name() {
 	hca=$1
-	eth_name=$(ls /sys/class/infiniband/${hca}/device/net/ 2>/dev/null || echo "")
+	# 读取端口1的GID表项0关联的网卡名。eth挂载到pod后，hca的device/net目录会消失，但GID表项关联的网卡名保持不变
+	eth_name=$(cat /sys/class/infiniband/${hca}/ports/1/gid_attrs/ndevs/0 2>/dev/null || echo "")
 	echo $eth_name
 }
 

@@ -31,6 +31,7 @@ import (
 
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/common-utils/utils"
+	"ascend-common/devmanager/npu_nic"
 	"github.com/Mellanox/k8s-rdma-shared-dev-plugin/pkg/resources/common"
 	util "github.com/Mellanox/k8s-rdma-shared-dev-plugin/pkg/utils"
 )
@@ -123,16 +124,19 @@ func TestGetHcaVendorReadError(t *testing.T) {
 	})
 }
 
-func TestGetHcaEthNameFromInfiniband(t *testing.T) {
-	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		if strings.Contains(name, "infiniband") && strings.Contains(name, "device") && strings.Contains(name, "net") {
-			return []os.DirEntry{&mockHcaDirEntry{name: "enp0s1"}}, nil
-		}
-		return nil, errors.New("not found")
-	})
-	defer patches.Reset()
+// patchEthNameOf mocks the ethernet interface name query of the rdma device, the data is the
+// content of the gid ndevs file and the error simulates a missing file.
+func patchEthNameOf(data string, err error) *gomonkey.Patches {
+	return gomonkey.ApplyFuncReturn(npu_nic.EthNameOf, strings.TrimSpace(data), err)
+}
 
-	convey.Convey("When eth name is found from infiniband path", t, func() {
+func TestGetHcaEthNameFromInfiniband(t *testing.T) {
+	patches := gomonkey.ApplyFuncReturn(os.ReadDir, []os.DirEntry(nil), errors.New("not found"))
+	defer patches.Reset()
+	ndevPatch := patchEthNameOf("enp0s1\n", nil)
+	defer ndevPatch.Reset()
+
+	convey.Convey("When eth name is found from the gid ndevs file", t, func() {
 		result := GetHcaEthName("mlx5_0")
 		convey.Convey("Then it should be returned", func() {
 			convey.So(result, convey.ShouldEqual, "enp0s1")
@@ -144,9 +148,6 @@ func TestGetHcaEthNameFromUBBus(t *testing.T) {
 	callCount := 0
 	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
 		callCount++
-		if strings.Contains(name, "device/net") {
-			return nil, errors.New("not found from infiniband")
-		}
 		if strings.Contains(name, "infiniband") {
 			return []os.DirEntry{&mockHcaDirEntry{name: "mlx5_0"}}, nil
 		}
@@ -159,6 +160,8 @@ func TestGetHcaEthNameFromUBBus(t *testing.T) {
 		return nil, nil
 	})
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("", errors.New("not found from infiniband"))
+	defer ndevPatch.Reset()
 
 	convey.Convey("When eth name is found from UB bus path", t, func() {
 		result := GetHcaEthName("mlx5_0")
@@ -173,6 +176,8 @@ func TestGetHcaEthNameNotFound(t *testing.T) {
 		return nil, errors.New("not found")
 	})
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("", errors.New("not found"))
+	defer ndevPatch.Reset()
 
 	convey.Convey("When eth name cannot be found", t, func() {
 		result := GetHcaEthName("mlx5_0")
@@ -183,15 +188,12 @@ func TestGetHcaEthNameNotFound(t *testing.T) {
 }
 
 func TestGetHcaEthNameUBBusReadError(t *testing.T) {
-	firstCall := true
 	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		if firstCall {
-			firstCall = false
-			return nil, errors.New("infiniband net dir not found")
-		}
 		return nil, errors.New("ub bus read error")
 	})
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("", errors.New("not found from infiniband"))
+	defer ndevPatch.Reset()
 
 	convey.Convey("When reading UB bus directory fails", t, func() {
 		result := GetHcaEthName("mlx5_0")
@@ -620,57 +622,23 @@ func TestReadFileError(t *testing.T) {
 	})
 }
 
-func TestGetEthNameFromInfinibandReadDirError(t *testing.T) {
-	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		return nil, errors.New("read dir error")
-	})
+func TestGetHcaEthNameEmptyFromInfiniband(t *testing.T) {
+	patches := gomonkey.ApplyFuncReturn(os.ReadDir, []os.DirEntry(nil), errors.New("not found"))
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("\n", nil)
+	defer ndevPatch.Reset()
 
-	convey.Convey("When reading infiniband net directory fails", t, func() {
-		result := getEthNameFromInfiniband("mlx5_0")
-		convey.Convey("Then empty string should be returned", func() {
+	convey.Convey("When the eth name from the gid ndevs file is empty", t, func() {
+		result := GetHcaEthName("mlx5_0")
+		convey.Convey("Then the UB bus fallback is used and empty string should be returned", func() {
 			convey.So(result, convey.ShouldEqual, "")
-		})
-	})
-}
-
-func TestGetEthNameFromInfinibandEmptyDir(t *testing.T) {
-	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		return []os.DirEntry{}, nil
-	})
-	defer patches.Reset()
-
-	convey.Convey("When infiniband net directory is empty", t, func() {
-		result := getEthNameFromInfiniband("mlx5_0")
-		convey.Convey("Then empty string should be returned", func() {
-			convey.So(result, convey.ShouldEqual, "")
-		})
-	})
-}
-
-func TestGetEthNameFromInfinibandSuccess(t *testing.T) {
-	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		return []os.DirEntry{&mockHcaDirEntry{name: "enp0s1"}}, nil
-	})
-	defer patches.Reset()
-
-	convey.Convey("When infiniband net directory has entries", t, func() {
-		result := getEthNameFromInfiniband("mlx5_0")
-		convey.Convey("Then first entry name should be returned", func() {
-			convey.So(result, convey.ShouldEqual, "enp0s1")
 		})
 	})
 }
 
 func TestGetHcaEthNameUBBusNetDirError(t *testing.T) {
-	infinibandReadCalled := false
 	ubReadCalled := false
-
 	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		if strings.Contains(name, "device/net") {
-			infinibandReadCalled = true
-			return nil, errors.New("infiniband net not found")
-		}
 		if strings.Contains(name, "infiniband") {
 			return []os.DirEntry{&mockHcaDirEntry{name: "mlx5_0"}}, nil
 		}
@@ -684,12 +652,13 @@ func TestGetHcaEthNameUBBusNetDirError(t *testing.T) {
 		return nil, nil
 	})
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("", errors.New("not found from infiniband"))
+	defer ndevPatch.Reset()
 
 	convey.Convey("When reading UB net directory fails", t, func() {
 		result := GetHcaEthName("mlx5_0")
 		convey.Convey("Then empty string should be returned", func() {
 			convey.So(result, convey.ShouldEqual, "")
-			convey.So(infinibandReadCalled, convey.ShouldBeTrue)
 			convey.So(ubReadCalled, convey.ShouldBeTrue)
 		})
 	})
@@ -697,9 +666,6 @@ func TestGetHcaEthNameUBBusNetDirError(t *testing.T) {
 
 func TestGetHcaEthNameUBBusNoMatchingHca(t *testing.T) {
 	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		if strings.Contains(name, "device/net") {
-			return nil, errors.New("not found")
-		}
 		if strings.Contains(name, "infiniband") {
 			return []os.DirEntry{&mockHcaDirEntry{name: "mlx5_1"}}, nil
 		}
@@ -709,6 +675,8 @@ func TestGetHcaEthNameUBBusNoMatchingHca(t *testing.T) {
 		return nil, nil
 	})
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("", errors.New("not found"))
+	defer ndevPatch.Reset()
 
 	convey.Convey("When no matching HCA is found in UB bus", t, func() {
 		result := GetHcaEthName("mlx5_0")
@@ -720,9 +688,6 @@ func TestGetHcaEthNameUBBusNoMatchingHca(t *testing.T) {
 
 func TestGetHcaEthNameUBBusInfinibandReadError(t *testing.T) {
 	patches := gomonkey.ApplyFunc(os.ReadDir, func(name string) ([]os.DirEntry, error) {
-		if strings.Contains(name, "device/net") {
-			return nil, errors.New("not found")
-		}
 		if strings.Contains(name, "infiniband") {
 			return nil, errors.New("infiniband read error")
 		}
@@ -732,6 +697,8 @@ func TestGetHcaEthNameUBBusInfinibandReadError(t *testing.T) {
 		return nil, nil
 	})
 	defer patches.Reset()
+	ndevPatch := patchEthNameOf("", errors.New("not found"))
+	defer ndevPatch.Reset()
 
 	convey.Convey("When reading UB infiniband directory fails", t, func() {
 		result := GetHcaEthName("mlx5_0")

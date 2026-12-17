@@ -22,6 +22,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/devmanager"
@@ -58,7 +59,7 @@ func listNicDevices() ([]nicDevice, error) {
 	}
 	devices := make([]nicDevice, 0, len(entries))
 	for _, entry := range entries {
-		ethName, err := ethNameOf(entry.Name())
+		ethName, err := EthNameOf(entry.Name())
 		if err != nil {
 			hwlog.RunLog.Debugf("get ethernet interface of nic(%s) failed: %v", entry.Name(), err)
 			continue
@@ -72,28 +73,20 @@ func listNicDevices() ([]nicDevice, error) {
 	return devices, nil
 }
 
-// ethNameOf returns the ethernet interface name of the rdma device.
-func ethNameOf(ibName string) (string, error) {
-	netDir := filepath.Join(common.InfinibandClassPath, ibName, common.InfinibandDeviceDirName,
-		common.InfinibandNetDirName)
-	entries, err := os.ReadDir(netDir)
+// EthNameOf returns the ethernet interface name of the rdma device, which is the netdev name bound
+// to gid table entry 0 of roce port 1. The file keeps the name when the ethernet interface is moved
+// into a pod, while the device/net dir of the rdma device disappears at that moment.
+func EthNameOf(ibName string) (string, error) {
+	ndevPath := filepath.Join(common.InfinibandClassPath, ibName, common.InfinibandEthNdevRelPath)
+	data, err := os.ReadFile(ndevPath)
 	if err != nil {
-		return "", fmt.Errorf("read %s failed: %w", netDir, err)
+		return "", fmt.Errorf("read %s failed: %w", ndevPath, err)
 	}
-	ethNames := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		ethNames = append(ethNames, entry.Name())
+	ethName := strings.TrimSpace(string(data))
+	if ethName == "" {
+		return "", fmt.Errorf("no ethernet interface found in %s", ndevPath)
 	}
-	if len(ethNames) == 0 {
-		return "", fmt.Errorf("no ethernet interface found in %s", netDir)
-	}
-	// A rdma device is bound to one ethernet interface, the names returned by ReadDir are sorted
-	// so the first name keeps the result stable when the driver reports more than one interface.
-	if len(ethNames) > 1 {
-		hwlog.RunLog.Warnf("rdma device(%s) is bound to multiple ethernet interfaces: %v, use %s",
-			ibName, ethNames, ethNames[0])
-	}
-	return ethNames[0], nil
+	return ethName, nil
 }
 
 // Query returns the affinity ethernet interface names of each npu, the key is the logic id and the

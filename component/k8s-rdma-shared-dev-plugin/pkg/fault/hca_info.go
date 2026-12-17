@@ -28,6 +28,7 @@ import (
 
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/common-utils/utils"
+	"ascend-common/devmanager/npu_nic"
 
 	"github.com/Mellanox/k8s-rdma-shared-dev-plugin/pkg/resources/common"
 	util "github.com/Mellanox/k8s-rdma-shared-dev-plugin/pkg/utils"
@@ -115,9 +116,15 @@ func getCurrentTimeMs() int64 {
 	return time.Now().UnixMilli()
 }
 
-// GetHcaEthName retrieves the Ethernet interface name associated with the specified HCA device
+// GetHcaEthName retrieves the Ethernet interface name associated with the specified HCA device.
+// The netdev file of gid table entry 0 keeps the interface name when the interface is moved into
+// a pod, so it is queried first and the UB bus path is only the fallback.
 func GetHcaEthName(hca string) string {
-	if ethName := getEthNameFromInfiniband(hca); ethName != "" {
+	ethName, err := npu_nic.EthNameOf(hca)
+	if err != nil {
+		hwlog.RunLog.Errorf("get eth name of hca %s from infiniband failed: %v", hca, err)
+	}
+	if ethName != "" {
 		return ethName
 	}
 
@@ -151,20 +158,6 @@ func GetHcaEthName(hca string) string {
 				return ""
 			}
 		}
-	}
-	return ""
-}
-
-func getEthNameFromInfiniband(hca string) string {
-	netDir := filepath.Join(common.SysClassInfiniband, hca, "device", "net")
-	entries, err := os.ReadDir(netDir)
-	if err != nil {
-		hwlog.RunLog.Errorf("Error reading infiniband net directory %s: %v", netDir, err)
-		return ""
-	}
-
-	if len(entries) > 0 {
-		return entries[0].Name()
 	}
 	return ""
 }

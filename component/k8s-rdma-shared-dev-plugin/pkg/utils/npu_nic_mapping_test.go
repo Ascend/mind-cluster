@@ -183,12 +183,12 @@ func TestInitNpuNicMapping(t *testing.T) {
 		patches := gomonkey.ApplyFunc(utils.LoadFile, func(name string) ([]byte, error) {
 			return []byte(`{"npuNics":[{"npuId":0,"nicNames":["ens2f0","ens0f2"]}]}`), nil
 		})
-		convey.Convey("Then affected NPUs are resolved from the primary NIC", func() {
+		convey.Convey("Then affected NPUs are resolved from every NIC of the NPU", func() {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			InitNpuNicMapping(ctx, nil)
 			convey.So(GetAffectedNPU("ens2f0"), convey.ShouldResemble, []int{0})
-			convey.So(GetAffectedNPU("ens0f2"), convey.ShouldBeEmpty)
+			convey.So(GetAffectedNPU("ens0f2"), convey.ShouldResemble, []int{0})
 		})
 		patches.Reset()
 		resetDpuToNpuIndex()
@@ -306,6 +306,7 @@ func TestRefreshNpuNicMappingFromDriver(t *testing.T) {
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(names, convey.ShouldResemble, []string{"hrn0_1", "hrn0_0"})
 			convey.So(GetAffectedNPU("hrn0_1"), convey.ShouldResemble, []int{0})
+			convey.So(GetAffectedNPU("hrn0_0"), convey.ShouldResemble, []int{0})
 			convey.So(GetAffectedNPU("ens0f2"), convey.ShouldBeEmpty)
 			convey.So(mappingSource(), convey.ShouldEqual, "driver")
 		})
@@ -433,7 +434,8 @@ func TestLoadNpuNicMappingFormNotFound(t *testing.T) {
 	})
 }
 
-// TestBuildReverseIndex tests buildReverseIndex for nil, empty, single and merged-primary-NIC items.
+// TestBuildReverseIndex tests buildReverseIndex for nil, empty, single, merged-primary-NIC and
+// merged-standby-NIC items.
 func TestBuildReverseIndex(t *testing.T) {
 	convey.Convey("Given a nil item list", t, func() {
 		index := buildReverseIndex(nil)
@@ -454,8 +456,8 @@ func TestBuildReverseIndex(t *testing.T) {
 		index := buildReverseIndex([]NpuNicItem{
 			{NpuId: 2, NicNames: []string{"ens2f0", "ens0f2"}},
 		})
-		convey.Convey("Then the primary NIC maps to its NPU id", func() {
-			convey.So(index, convey.ShouldResemble, map[string][]int{"ens2f0": {2}})
+		convey.Convey("Then every NIC of the item maps to its NPU id", func() {
+			convey.So(index, convey.ShouldResemble, map[string][]int{"ens2f0": {2}, "ens0f2": {2}})
 		})
 	})
 	convey.Convey("Given multiple items sharing the same primary NIC", t, func() {
@@ -465,6 +467,16 @@ func TestBuildReverseIndex(t *testing.T) {
 		})
 		convey.Convey("Then the NPU ids are merged under that NIC", func() {
 			convey.So(index, convey.ShouldResemble, map[string][]int{"ens2f0": {0, 1}})
+		})
+	})
+	convey.Convey("Given multiple items sharing the same standby NIC", t, func() {
+		index := buildReverseIndex([]NpuNicItem{
+			{NpuId: 0, NicNames: []string{"ens2f0", "ens0f2"}},
+			{NpuId: 1, NicNames: []string{"ens2f1", "ens0f2"}},
+		})
+		convey.Convey("Then the NPU ids are merged under the standby NIC", func() {
+			expected := map[string][]int{"ens2f0": {0}, "ens2f1": {1}, "ens0f2": {0, 1}}
+			convey.So(index, convey.ShouldResemble, expected)
 		})
 	})
 }
