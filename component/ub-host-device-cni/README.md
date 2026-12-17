@@ -15,12 +15,12 @@
 
 ub-host-device-cni 是一个基于 CNI（Container Network Interface）规范的主机设备挂载插件，支持以下产品使用本插件：
 
-- UB RDMA DPU
+- UB网卡的以太设备
 
-组件在 host-device 插件基础上扩展了对UB RDMA设备的支持，拥有以下功能：
+组件在 host-device 插件基础上扩展了对UB网卡的以太设备的支持，拥有以下功能：
 
 - 设备挂载：将主机网络设备挂载进容器网络命名空间，容器内直接使用宿主设备，性能无损。
-- 设备识别：UB 模式下支持两种设备来源，优先级为 **NAD `device`（主机网卡名） > `runtimeConfig.deviceID`（kubelet/Multus 注入的 UB 设备地址）**。
+- 设备识别：UB 模式下支持两种设备来源，优先级为 **NAD `device`（主机网卡名） > `runtimeConfig.deviceID`（kubelet/Multus 注入的 UB网卡地址）**。
 - IP 继承：开启 `inheritHostIP` 后，挂载的 UB 接口保留宿主机原有 IP 地址，不额外申请新 IP。
 - IPAM 分配：未开启 IP 继承时，支持配置 IPAM 插件为挂载的接口分配 IP 地址、路由。
 - 资源调度联动：配合 device-plugin 在 NAD 中声明 `huawei.com/ub_rdma` 资源，由 Multus 通过 `capabilities: { "deviceID": true }` 将分配的设备地址注入 `runtimeConfig.deviceID`。

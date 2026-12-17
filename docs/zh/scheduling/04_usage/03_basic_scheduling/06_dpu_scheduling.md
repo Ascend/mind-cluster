@@ -1,6 +1,6 @@
 # DPU调度<a name="ZH-CN_TOPIC_dpu_scheduling"></a>
 
-K8s RDMA Shared Dev Plugin将节点上的DPU（UB RDMA设备）上报为`<resourcePrefix>/<resourceName>`资源（如`huawei.com/ub_rdma`），业务Pod申请该资源后即可使用，支持以下两种模式：
+K8s RDMA Shared Dev Plugin将节点上的UB网卡的RDMA设备上报为`<resourcePrefix>/<resourceName>`资源（如`huawei.com/ub_rdma`），业务Pod申请该资源后即可使用，支持以下两种模式：
 
 - **共享模式**：业务Pod申请资源后，组件将节点上的所有RDMA设备挂载到Pod中，多个Pod共享设备。
 - **独占模式（beta特性）**：业务Pod申请资源后，组件将kubelet为该Pod分配的RDMA设备挂载到Pod中，单个设备同一时间仅分配给一个Pod。

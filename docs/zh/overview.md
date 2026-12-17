@@ -53,5 +53,5 @@ MindCluster（AI集群系统软件）是支持NPU（昇腾AI处理器）构建�
 |MindIO TFT| 在大模型训练中，提供训练临终CKPT、进程级别重调度、进程级别在线恢复等功能。                                                      |
 |Container Manager| 提供无K8s场景下的业务容器恢复能力，主要用于一体机。                                            |
 |Infer Operator| 根据推理服务的配置，管理推理服务生命周期，支持实例级扩缩容以及任务角色扩展。                                 |
-|K8s RDMA Shared Dev Plugin| 基于开源组件的功能，以共享的方式提供华为UB RDMA DPU设备的发现和故障检测功能。                           |
-|UB Host Device CNI| 以CNI插件方式部署在宿主机，将宿主机上的UB RDMA网络设备挂载到Pod的网络命名空间，使容器能够通过UB设备进行RDMA高速通信。                           |
+|K8s RDMA Shared Dev Plugin| 基于开源组件的功能，以共享的方式提供华为UB网卡的发现和故障检测功能。                           |
+|UB Host Device CNI| 以CNI插件方式部署在宿主机，将宿主机上的UB网卡挂载到Pod的网络命名空间，使容器能够通过UB网卡进行RDMA高速通信。                           |

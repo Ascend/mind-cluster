@@ -2,7 +2,7 @@
 
 本章节介绍K8s RDMA Shared Dev Plugin组件的安装部署方法。
 
-- 使用UB RDMA网络功能时，建议安装K8s RDMA Shared Dev Plugin。
+- 使用UB网卡进行RDMA通信时，建议安装K8s RDMA Shared Dev Plugin。
 - 仅使用基础容器化支持和资源监测的用户，可以不安装该组件，请直接跳过本章节。
 
 ## 安装前准备
@@ -88,7 +88,7 @@ K8s RDMA Shared Dev Plugin组件会获取NPU与UB网卡的亲和关系，用于D
 
 默认情况下组件工作在共享模式。如需独占模式，请在[步骤3](#li26221441999)中为组件增加`-ub-excl-mode`启动参数。
 
-独占模式仅适用于UB类型设备。kubelet选择设备后，组件按Allocate请求挂载对应数量的真实设备，不支持根据NPU亲和关系选择DPU。使用Ascend Docker Runtime时，通过`ASCEND_RDMA_DEVICES`传递所选HCA名称，由运行时挂载设备和驱动；否则由组件返回字符设备挂载信息。
+独占模式仅适用于UB网卡。kubelet选择设备后，组件按Allocate请求挂载对应数量的真实设备，不支持根据NPU亲和关系选择DPU。使用Ascend Docker Runtime时，通过`ASCEND_RDMA_DEVICES`传递所选HCA名称，由运行时挂载设备和驱动；否则由组件返回字符设备挂载信息。
 
 Volcano与rdma-dp独占模式配合使用时目前仅支持满DPU卡调度。
 
@@ -169,7 +169,7 @@ Volcano与rdma-dp独占模式配合使用时目前仅支持满DPU卡调度。
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p19894131961516"><a name="p19894131961516"></a><a name="p19894131961516"></a><span id="ph67327379155"><a name="ph67327379155"></a><a name="ph67327379155"></a>false</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p589551971514"><a name="p589551971514"></a><a name="p589551971514"></a><span id="ph4556742141520"><a name="ph4556742141520"></a><a name="ph4556742141520"></a>是否使用CDI（Container Device Interface）模式向容器注册设备，该参数为标志位，无需跟值。使用示例：./k8s-rdma-shared-dp -use-cdi</span></p>
-<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>UB类型的RDMA设备不支持CDI模式，当检测到UB设备时会自动禁用CDI。</p></div></div>
+<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>UB网卡不支持CDI模式，当检测到UB网卡时会自动禁用CDI。</p></div></div>
 </td>
 </tr>
 <tr id="row68317556191"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p0894319101523"><a name="p0894319101523"></a><a name="p0894319101523"></a><span id="ph96781327191522"><a name="ph96781327191522"></a><a name="ph96781327191522"></a>-ub-excl-mode</span></p>
@@ -178,7 +178,7 @@ Volcano与rdma-dp独占模式配合使用时目前仅支持满DPU卡调度。
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p19894131961517"><a name="p19894131961517"></a><a name="p19894131961517"></a><span id="ph67327379156"><a name="ph67327379156"></a><a name="ph67327379156"></a>false</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p589551971515"><a name="p589551971515"></a><a name="p589551971515"></a><span id="ph4556742141521"><a name="ph4556742141521"></a><a name="ph4556742141521"></a>是否开启UB设备的独占模式，该参数为标志位，无需跟值。开启后组件按kubelet的分配结果挂载对应数量的真实UB设备。使用示例：./k8s-rdma-shared-dp -ub-excl-mode</span></p>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p589551971515"><a name="p589551971515"></a><a name="p589551971515"></a><span id="ph4556742141521"><a name="ph4556742141521"></a><a name="ph4556742141521"></a>是否开启UB网卡的独占模式，该参数为标志位，无需跟值。开启后组件按kubelet的分配结果挂载对应数量的UB网卡的RDMA设备。使用示例：./k8s-rdma-shared-dp -ub-excl-mode</span></p>
 <div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>独占模式的配置方法请参见<a href="#section187410285361">独占模式配置</a>。</p></div></div>
 </td>
 </tr>

@@ -22,12 +22,12 @@ K8s RDMA 共享设备插件是一个 Kubernetes 设备插件，用于以共享�
 
 ### 功能特性
 
-- 管理 Kubernetes 节点上的 RDMA 设备，支持 UB 设备类型
+- 管理Kubernetes节点上UB网卡的RDMA设备
 - 支持多个容器之间的设备共享
 - 支持基于总线（buses）、供应商、设备 ID、驱动程序和接口名称的设备选择
 - 支持共享与独占两种工作模式，独占模式下按 NPU 与 DPU 的映射关系分配设备
 - 与 Kubernetes 设备插件框架集成
-- 支持 UB 设备故障检测，并将故障信息写入 ConfigMap
+- 支持 UB网卡故障检测，并将故障信息写入 ConfigMap
 - 向节点写入 DPU 资源注解，向 Pod 写入设备状态注解
 
 ### 上下游依赖
@@ -155,8 +155,8 @@ K8s RDMA 共享设备插件支持以下启动参数：
 | 参数                | 描述                                              | 默认值                                                              |
 |-------------------|-------------------------------------------------|------------------------------------------------------------------|
 | `--config-file`   | 配置文件路径                                          | `/k8s-rdma-shared-dev-plugin/config.json`                        |
-| `--use-cdi`       | 使用 CDI 将设备暴露到容器中（UB 设备不支持 CDI）                  | `false`                                                           |
-| `--ub-excl-mode`  | 开启 UB 设备独占模式（默认共享模式）                            | `false`                                                           |
+| `--use-cdi`       | 使用 CDI 将设备暴露到容器中（UB网卡不支持CDI）                  | `false`                                                           |
+| `--ub-excl-mode`  | 开启 UB网卡独占模式（默认共享模式）                            | `false`                                                           |
 | `--logLevel`      | 日志级别，`-1` 调试、`0` 信息、`1` 警告、`2` 错误、`3` 严重     | `0`                                                               |
 | `--maxBackups`    | 备份日志文件的最大数量，范围 `(0, 180]`                       | `3`                                                               |
 | `--maxAge`        | 备份日志文件的保留天数，范围 `[7, 700]`                      | `7`                                                               |
@@ -176,7 +176,7 @@ K8s RDMA 共享设备插件支持以下配置参数：
 | `resourcePrefix`         | string | 资源前缀                                | rdma-ub |
 | `rdmaHcaMax`             | int    | RDMA HCA 设备的最大数量                    | 1000                 |
 | `devices`                | array  | 要包含的设备名称列表（已废弃，推荐使用 `selectors.ifNames`） | []                   |
-| `selectors.buses`        | array  | 用于过滤设备的总线类型（例如，`ub` 用于启用 UB 设备）      | []                   |
+| `selectors.buses`        | array  | 用于过滤设备的总线类型（例如，`ub` 表示UB总线）      | []                   |
 | `selectors.vendors`      | array  | 用于过滤设备的供应商 ID                       | []                   |
 | `selectors.deviceIDs`    | array  | 用于过滤设备的设备 ID                        | []                   |
 | `selectors.drivers`      | array  | 用于过滤设备的驱动程序名称                       | []                   |
@@ -204,7 +204,7 @@ K8s RDMA 共享设备插件支持以下配置参数：
 ### 工作模式
 
 - **共享模式（默认）**：集群内所有 Pod 共享节点上的全部 RDMA 设备。共享模式下根据 `rdmaHcaMax` 参数创建虚拟设备并上报给 kubelet，Pod 请求该资源后即可使用任一设备。
-- **独占模式**：每个 NPU 与特定的 DPU 设备一一对应，通过 NPU-NIC 映射关系完成设备分配。独占模式下上报节点上真实发现的 UB 设备，Pod 申请资源时，组件根据 Pod 申请的 NPU，通过映射文件（`/etc/rdma-plugin/npu-nic-mapping.json`）查找对应的 DPU 设备并挂载到容器，实现设备级隔离。
+- **独占模式**：每个 NPU 与特定的 DPU 设备一一对应，通过 NPU-NIC 映射关系完成设备分配。独占模式下上报节点上发现的RDMA设备，Pod 申请资源时，组件根据 Pod 申请的 NPU，通过映射文件（`/etc/rdma-plugin/npu-nic-mapping.json`）查找对应的 DPU 设备并挂载到容器，实现设备级隔离。
   - **使能方式**：启动组件时添加 `--ub-excl-mode` 参数开启独占模式。
   - **分配结果**：独占模式下组件将分配的 DPU 设备写入 Pod 的 `k8s.v1.cni.cncf.io/device-status` 注解，Multus CNI 通过该注解获取设备并传递给 UB Host Device CNI 完成设备挂载。
 

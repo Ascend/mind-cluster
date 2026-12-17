@@ -13,15 +13,15 @@ NAD的配置及使用方法请参见[Multus CNI官方文档](https://github.com/
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | spec.config.type | string | CNI插件类型，固定为`ub-host-device`，Multus以此在CNI二进制目录中查找插件。 |
-| spec.config.ubMode | bool | 是否开启UB设备挂载逻辑。开启后只走UB路径，不做PCI归类及DPDK检测。默认值为false。 |
+| spec.config.ubMode | bool | 是否开启UB网卡挂载逻辑。开启后只走UB路径，不做PCI归类及DPDK检测。默认值为false。 |
 | spec.config.inheritHostIP | bool | 是否继承宿主机网卡的IP地址及关联的策略路由。设置为`true`时，插件继承宿主机网卡的IP地址、源地址或源网段匹配该网卡IP地址的策略路由规则，以及对应路由表中属于该网卡的路由条目。设置为`false`时，需配置`ipam`。默认值为`false`。 |
 
-## UB设备分配来源<a name="ZH-CN_TOPIC_ub_device_source"></a>
+## UB网卡分配来源<a name="ZH-CN_TOPIC_ub_device_source"></a>
 
 `ubMode`下设备ID的获取顺序如下：
 
-1. **NAD配置的`device`（标准host-device机制）**：在NAD里直接指定设备，CNI根据该信息在UB总线上查找设备，不依赖kubelet/multus注入。`device`填写宿主网卡名，插件扫描`/sys/bus/ub/devices`反查该网卡名所属的UB设备。
-2. **runtimeConfig.deviceID**：NAD未配置`device`时，通过配置`"capabilities": { "deviceID": true }`采用下发的`runtimeConfig.deviceID`，作为UB设备地址直接挂载。
+1. **NAD配置的`device`（标准host-device机制）**：在NAD里直接指定设备，CNI根据该信息在UB总线上查找设备，不依赖kubelet/multus注入。`device`填写宿主网卡名，插件扫描`/sys/bus/ub/devices`反查该网卡名所属的UB网卡。
+2. **runtimeConfig.deviceID**：NAD未配置`device`时，通过配置`"capabilities": { "deviceID": true }`采用下发的`runtimeConfig.deviceID`，挂载该UB bus id的以太设备。
 
 ## NAD配置示例<a name="ZH-CN_TOPIC_nad_config_example"></a>
 
@@ -103,7 +103,7 @@ UB Host Device CNI会按Multus传入的接口名重命名网卡，此处须通�
 
 ### Pod内设备验证<a name="ZH-CN_TOPIC_biz_pod_device_verify"></a>
 
-业务Pod创建成功后，可以通过以下步骤验证UB设备是否被正确挂载：
+业务Pod创建成功后，可以通过以下步骤验证以太设备是否被正确挂载：
 
 1. **进入Pod内部**
 

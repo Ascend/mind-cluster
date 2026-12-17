@@ -315,6 +315,10 @@ MindCluster提供Infer Operator组件，根据推理服务的实例配置，批�
 <!-- npu="950" id6 -->
 ## K8s RDMA Shared Dev Plugin<a name="ZH-CN_TOPIC_0000002524312660"></a>
 
+**术语说明**
+
+DPU（Data Processing Unit）指能够独立处理数据包的智能网卡。UB网卡是灵衢总线（UnifiedBus，简称UB）上的DPU。后续统一使用 UB网卡；涉及英文时使用 UB DPU。
+
 **应用场景<a name="section15761025111720"></a>**
 
 Kubernetes需要感知RDMA网络设备资源信息来实现资源调度。为了让容器能够使用RDMA网络进行高速数据传输，需要通过设备插件机制将RDMA设备资源注册给Kubernetes。MindCluster提供了部署在计算节点的K8s RDMA Shared Dev Plugin组件，用于管理RDMA设备资源。
@@ -326,19 +330,19 @@ Kubernetes需要感知RDMA网络设备资源信息来实现资源调度。为了
 
 **工作模式<a name="section15761025111720"></a>**
 
-- **共享模式（默认）**：在UB场景下，组件根据节点上实际发现且符合选择器条件的UB设备数量创建虚拟设备并上报给kubelet。申请同一资源的多个Pod可共享该节点上与该资源对应的全部UB设备。
+- **共享模式（默认）**：在UB场景下，组件根据节点上实际发现且符合选择器条件的UB网卡的RDMA设备数量创建虚拟设备并上报给kubelet。申请同一资源的多个Pod可共享该节点上与该资源对应的全部UB网卡的RDMA设备。
 - **独占模式（beta特性）**：业务Pod申请资源后，组件将kubelet为该Pod分配的RDMA设备挂载到Pod中，单个设备同一时间仅分配给一个Pod。
   - **使能方式**：启动组件时添加`--ub-excl-mode`参数开启独占模式。
 
 **组件功能<a name="section1112014512117"></a>**
 
-- 从系统中发现UB RDMA设备。
+- 从系统中发现UB网卡的RDMA设备。
 - 支持通过配置文件选择特定的RDMA设备，可配置vendors、deviceIDs、drivers、buses等选择器，其中buses选择器用于指定设备总线类型（如UB总线）。
 - 将RDMA设备资源信息上报给kubelet，供Kubernetes调度使用。
 - 支持共享和独占两种工作模式。
 - 支持RDMA设备的热插拔和动态更新。
 - 可配置日志级别、日志备份数量、日志保留天数等日志参数。
-- 可配置故障检测周期，每周期对筛选后的UB设备进行故障检测，并写入dpuinfo-\<nodename\> ConfigMap。
+- 可配置故障检测周期，每周期对筛选后的UB网卡进行故障检测，并写入dpuinfo-\<nodename\> ConfigMap。
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
@@ -356,11 +360,11 @@ Kubernetes需要感知RDMA网络设备资源信息来实现资源调度。为了
 
 **应用场景<a name="section15761025111720"></a>**
 
-Kubernetes通过设备组件（如K8s RDMA Shared Dev Plugin）感知并上报UB RDMA网络设备资源，但设备本身需要挂载进Pod后才能被容器使用。MindCluster提供UB Host Device CNI组件，以二进制方式部署在各worker宿主机`/opt/cni/bin`下，用于将宿主机上的UB网络设备挂载到Pod的网络命名空间中，使容器能够通过UB设备进行RDMA高速通信。
+Kubernetes通过设备组件（如K8s RDMA Shared Dev Plugin）感知并上报UB网卡资源，但设备本身需要挂载进Pod后才能被容器使用。MindCluster提供UB Host Device CNI组件，以二进制方式部署在各worker宿主机`/opt/cni/bin`下，用于将宿主机上的UB网卡的以太设备挂载到Pod的网络命名空间中，使容器能够通过UB网卡进行TCP/IP通信。
 
 **组件功能<a name="section1112014512117"></a>**
 
-- 基于Host Device CNI适配UB设备，将宿主机UB网卡移入Pod的网络命名空间（netns）。
+- 基于Host Device CNI适配UB网卡，将宿主机UB网卡的以太设备移入Pod的网络命名空间（netns）。
 - 支持UB模式（ubMode），通过NAD配置的`ubMode`为`true`启动UB模式。
 - 支持通过IPAM插件（如calico-ipam）为挂载的网卡分配IP地址，或通过`inheritHostIP`继承宿主机网卡的IP地址及关联的策略路由。
 - 设备删除（DEL）时将容器内的UB网卡移回到宿主机网络命名空间中。
