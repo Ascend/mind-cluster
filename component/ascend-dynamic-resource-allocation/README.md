@@ -60,6 +60,7 @@ flowchart TB
             direction LR
             G1["Ascend910<br/>Generation"]
             G2["Ascend950<br/>Generation"]
+            G3["Ascend960<br/>Generation"]
         end
 
         subgraph drv["驱动编排层"]
@@ -87,6 +88,7 @@ flowchart TB
 
     G1 --> D1
     G2 --> D1
+    G3 --> D1
     D1 -->|"装配驱动"| D2
 
     D2 -->|"注册插件"| P1
@@ -113,7 +115,7 @@ flowchart TB
     classDef plugin fill:#fbe3bd,stroke:#e08c00,stroke-width:2px,color:#6b3d00
     classDef extension fill:#e4d6f7,stroke:#7c3aed,stroke-width:2px,color:#3b1e73
 
-    class G1,G2 generation
+    class G1,G2,G3 generation
     class D1,D2 driver
     class P1,P2,P3,P4 plugin
     class C,H,V extension

@@ -24,15 +24,19 @@ import (
 
 	"github.com/agiledragon/gomonkey/v2"
 	. "github.com/smartystreets/goconvey/convey"
+	"k8s.io/utils/ptr"
 
 	"ascend-common/api"
 	"ascend-common/cdi"
 	ver "ascend-common/common-utils/version"
 	"ascend-common/devmanager"
+	"ascend-common/devmanager/common"
+	faultcommon "ascend-common/faultdetection/common"
 	"ascend-dynamic-resource-allocation/internal/device"
 	draFlags "ascend-dynamic-resource-allocation/internal/flags"
 	"ascend-dynamic-resource-allocation/internal/kubeclient"
 	"ascend-dynamic-resource-allocation/internal/plugin"
+	"ascend-dynamic-resource-allocation/pkg/consts"
 )
 
 // =============================================================================
@@ -165,7 +169,8 @@ type autoSetDriverCase struct {
 	devType   string
 	pluginErr bool // true to make patched NewAscendDraPlugin return err
 	expectErr bool
-	expectGen string // "910" | "950" | "" for unsupported
+	dynamic   bool
+	expectGen string // "910", "950" or "960"
 }
 
 var autoSetDriverCases = []autoSetDriverCase{
@@ -173,6 +178,12 @@ var autoSetDriverCases = []autoSetDriverCase{
 	{name: "Ascend910B selects 910", devType: api.Ascend910B, expectGen: "910"},
 	{name: "Ascend910A3 selects 910", devType: api.Ascend910A3, expectGen: "910"},
 	{name: "Ascend910A5 selects 950", devType: api.Ascend910A5, expectGen: "950"},
+	{name: "Ascend960 whole device", devType: api.Ascend960, expectGen: "960"},
+	{name: "Ascend960 rejects dynamic", devType: api.Ascend960, dynamic: true, expectErr: true},
+	{name: "A5 rejects dynamic", devType: api.Ascend910A5, dynamic: true, expectErr: true},
+	{name: "910A rejects dynamic", devType: api.Ascend910A, dynamic: true, expectErr: true},
+	{name: "A2 dynamic", devType: api.Ascend910B, dynamic: true, expectGen: "910"},
+	{name: "A3 dynamic", devType: api.Ascend910A3, dynamic: true, expectGen: "910"},
 	{name: "unsupported devType", devType: "UnknownChip", expectErr: true, expectGen: ""},
 	{name: "NewAscendDraPlugin error", devType: api.Ascend910A, pluginErr: true, expectErr: true},
 }
@@ -338,7 +349,7 @@ func TestNewAscendDraManager(t *testing.T) {
 		for idx, tc := range autoSetDriverCases {
 			Convey(fmt.Sprintf("case#%d %s", idx, tc.name), func() {
 				dmgr := &devmanager.DeviceManagerMock{DevType: tc.devType}
-				cfg := &draFlags.DRAConfig{DraOption: &draFlags.DRAOption{PresetVirtualDevice: true}}
+				cfg := &draFlags.DRAConfig{DraOption: &draFlags.DRAOption{PresetVirtualDevice: !tc.dynamic}}
 
 				p := gomonkey.NewPatches()
 				defer p.Reset()
@@ -372,9 +383,19 @@ func TestNewAscendDraManager(t *testing.T) {
 				if tc.expectErr {
 					So(err, ShouldNotBeNil)
 					So(mgr, ShouldBeNil)
+					if tc.dynamic {
+						So(err.Error(), ShouldContainSubstring, "dynamic hard slicing is unsupported")
+					}
 				} else {
 					So(err, ShouldBeNil)
 					So(mgr, ShouldNotBeNil)
+					driver, ok := mgr.draDriver.(*AscendDraDriver)
+					So(ok, ShouldBeTrue)
+					So(fmt.Sprintf("%T", driver.generation), ShouldEqual, "*device.Ascend"+tc.expectGen+"Generation")
+					So(driver.generation.GetDevType(), ShouldEqual, tc.devType)
+					if gen, ok := driver.generation.(*device.Ascend910Generation); ok {
+						So(gen.PresetVirtualDevice, ShouldEqual, !tc.dynamic)
+					}
 				}
 			})
 		}
@@ -401,3 +422,52 @@ func TestAscendDraManager_Stop(t *testing.T) {
 
 // Compile-time guard: fakeGeneration satisfies DraGenerationInterface.
 var _ DraGenerationInterface = (*fakeGeneration)(nil)
+
+type ascend960ResourceDeviceManager struct {
+	devmanager.DeviceManagerMock
+	chipNames map[int32]string
+}
+
+func (m *ascend960ResourceDeviceManager) GetChipInfo(logicID int32) (*common.ChipInfo, error) {
+	name, exists := m.chipNames[logicID]
+	if !exists {
+		return nil, fmt.Errorf("unexpected logical ID %d", logicID)
+	}
+	return &common.ChipInfo{Name: name}, nil
+}
+
+func TestAscend960PublishesExclusiveWholeDevices(t *testing.T) {
+	cfg := &draFlags.DRAConfig{DraOption: &draFlags.DRAOption{NodeName: "ascend960-node", PresetVirtualDevice: true}}
+	chipNames := map[int32]string{3: "Ascend960ModelA", 7: "Ascend960ModelB"}
+	generation := device.NewAscend960Generation()
+	generation.SetDmgr(&ascend960ResourceDeviceManager{
+		DeviceManagerMock: devmanager.DeviceManagerMock{DevType: api.Ascend960},
+		chipNames:         chipNames,
+	})
+	adp := &plugin.AscendDraPlugin{ResourcePublisher: &plugin.ResourcePublisher{}}
+	driver := NewAscendDraDriver(cfg, generation, adp, nil, nil)
+	driver.allInfo.AllDevs = []*device.NpuDevice{
+		{DeviceName: "npu-42", PhyID: 42, LogicID: 3, Kind: device.PhysicalDevice},
+		{DeviceName: "npu-45", PhyID: 45, LogicID: 7, Kind: device.PhysicalDevice},
+	}
+	resources := driver.buildDriverResources()
+	pool, exists := resources.Pools["ascend960-node"]
+	if !exists || len(resources.Pools) != 1 || len(pool.Slices) != 1 || len(pool.Slices[0].Devices) != 2 {
+		t.Fatalf("unexpected resource pool: %+v", resources)
+	}
+	for i, published := range pool.Slices[0].Devices {
+		want := driver.allInfo.AllDevs[i]
+		attrs := published.Attributes
+		if ptr.Deref(attrs[consts.AttrChipHealth].StringValue, "") != faultcommon.HealthHealthy ||
+			ptr.Deref(attrs[consts.AttrNetworkHealth].StringValue, "") != faultcommon.HealthHealthy {
+			t.Fatalf("unexpected initial health attributes: %+v", attrs)
+		}
+		if published.Name != want.DeviceName || len(attrs) != 6 ||
+			ptr.Deref(attrs["physicId"].IntValue, -1) != int64(want.PhyID) ||
+			ptr.Deref(attrs["chipName"].StringValue, "") != chipNames[want.LogicID] ||
+			ptr.Deref(attrs["deviceKind"].StringValue, "") != "physical-npu" ||
+			published.Capacity != nil || published.AllowMultipleAllocations != nil {
+			t.Fatalf("incorrect physical resource: %+v", published)
+		}
+	}
+}

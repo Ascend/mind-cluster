@@ -17,18 +17,23 @@
 package device
 
 import (
-	"ascend-dynamic-resource-allocation/pkg/consts"
 	"fmt"
 
 	resourceapi "k8s.io/api/resource/v1"
 	"k8s.io/utils/ptr"
 
 	"ascend-common/common-utils/hwlog"
+	"ascend-dynamic-resource-allocation/pkg/consts"
 )
 
-// Ascend950Generation implements discovery and resource attributes for Ascend950 devices.
-type Ascend950Generation struct {
+// AscendNPUGeneration handles discovery, resource reporting, and mount ID mapping for whole NPUs.
+type AscendNPUGeneration struct {
 	AscendCommonGeneration
+}
+
+// Ascend950Generation handles Ascend950 devices.
+type Ascend950Generation struct {
+	AscendNPUGeneration
 }
 
 // NewAscend950Generation creates an Ascend950 generation instance.
@@ -36,33 +41,34 @@ func NewAscend950Generation() *Ascend950Generation {
 	return &Ascend950Generation{}
 }
 
-// ListNpuDevices enumerates all 950 devices via dmgr.GetDeviceList and
-// assembles each one. The driver sees only the resulting list.
-func (g *Ascend950Generation) ListNpuDevices() ([]NpuDevice, error) {
-	devNum, devList, err := g.dmgr.GetDeviceList()
+// ListNpuDevices returns one physical NPU per logical ID in the device list.
+// The reported count can include IDs that the device manager filtered out.
+func (g *AscendNPUGeneration) ListNpuDevices() ([]NpuDevice, error) {
+	devType := g.dmgr.GetDevType()
+	_, devList, err := g.dmgr.GetDeviceList()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%s enumerate devices: %w", devType, err)
 	}
-	devs := make([]NpuDevice, 0, devNum)
-	for i := int32(0); i < devNum; i++ {
-		dev, err := g.buildNpuDevice(devList[i])
+	devs := make([]NpuDevice, 0, len(devList))
+	for _, logicID := range devList {
+		dev, err := g.buildNpuDevice(logicID)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%s query physical ID for logical ID %d: %w", devType, logicID, err)
 		}
 		devs = append(devs, dev)
 	}
-	hwlog.RunLog.Infof("Ascend950 enumerated %d devices", len(devs))
+	hwlog.RunLog.Infof("%s enumerated %d devices", devType, len(devs))
 	return devs, nil
 }
 
 // buildNpuDevice looks up the physical ID and uses it in the published device name.
-func (g *Ascend950Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
+func (g *AscendNPUGeneration) buildNpuDevice(logicID int32) (NpuDevice, error) {
 	phyID, err := g.dmgr.GetPhysicIDFromLogicID(logicID)
 	if err != nil {
 		return NpuDevice{}, err
 	}
 	return NpuDevice{
-		DevType: g.dmgr.GetDevType(),
+		DevType:    g.dmgr.GetDevType(),
 		DeviceName: fmt.Sprintf("%s-%d", consts.NPUNamePrefix, phyID),
 		LogicID:    logicID,
 		PhyID:      phyID,
@@ -70,8 +76,8 @@ func (g *Ascend950Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
 	}, nil
 }
 
-// DeviceAttributes publishes the type, physicId and chipName for 950 devices.
-func (g *Ascend950Generation) DeviceAttributes(dev NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceAttribute {
+// DeviceAttributes returns the ResourceSlice attributes for a physical NPU.
+func (g *AscendNPUGeneration) DeviceAttributes(dev NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceAttribute {
 	return map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
 		attrKeyType:       {StringValue: ptr.To(consts.NPUNamePrefix)},
 		attrKeyPhysicID:   {IntValue: ptr.To(int64(dev.PhyID))},
@@ -80,13 +86,12 @@ func (g *Ascend950Generation) DeviceAttributes(dev NpuDevice) map[resourceapi.Qu
 	}
 }
 
-// DeviceCapacity returns nil because A5 soft sharing is outside dynamic hard slicing.
-func (g *Ascend950Generation) DeviceCapacity(_ NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceCapacity {
+// DeviceCapacity returns nil because whole devices are allocated exclusively.
+func (g *AscendNPUGeneration) DeviceCapacity(_ NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceCapacity {
 	return nil
 }
 
-// PhyIDToMountID queries the current physical-to-logic mapping. Ascend950 device
-// nodes use logic IDs.
-func (g *Ascend950Generation) PhyIDToMountID(phyID int32) (int32, error) {
+// PhyIDToMountID resolves the current logical ID for the CDI device node.
+func (g *AscendNPUGeneration) PhyIDToMountID(phyID int32) (int32, error) {
 	return g.dmgr.GetLogicIDFromPhysicID(phyID)
 }

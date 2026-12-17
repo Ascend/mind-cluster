@@ -58,6 +58,60 @@ func new950WithMock() (*Ascend950Generation, *devmanager.DeviceManagerMock) {
 	return g, mock
 }
 
+// ascend960DeviceManager records chip and mount lookups for Ascend960 tests.
+type ascend960DeviceManager struct {
+	devmanager.DeviceManagerMock
+	count       int32
+	logicIDs    []int32
+	physicalIDs map[int32]int32
+	chips       map[int32]*dc.ChipInfo
+	listErr     error
+	chipErr     error
+	mountErr    error
+	mountID     int32
+	chipCalls   []int32
+	mountCalls  []int32
+}
+
+func (m *ascend960DeviceManager) GetDeviceList() (int32, []int32, error) {
+	return m.count, m.logicIDs, m.listErr
+}
+
+func (m *ascend960DeviceManager) GetPhysicIDFromLogicID(logicID int32) (int32, error) {
+	phyID, ok := m.physicalIDs[logicID]
+	if !ok {
+		return 0, errSentinel
+	}
+	return phyID, nil
+}
+
+func (m *ascend960DeviceManager) GetChipInfo(logicID int32) (*dc.ChipInfo, error) {
+	m.chipCalls = append(m.chipCalls, logicID)
+	return m.chips[logicID], m.chipErr
+}
+
+func (m *ascend960DeviceManager) GetLogicIDFromPhysicID(phyID int32) (int32, error) {
+	m.mountCalls = append(m.mountCalls, phyID)
+	return m.mountID, m.mountErr
+}
+
+func newAscend960GenerationForTest() (*Ascend960Generation, *ascend960DeviceManager) {
+	m := &ascend960DeviceManager{
+		DeviceManagerMock: devmanager.DeviceManagerMock{DevType: api.Ascend960},
+		count:             2,
+		logicIDs:          []int32{3, 7},
+		physicalIDs:       map[int32]int32{3: 42, 7: 45},
+		chips: map[int32]*dc.ChipInfo{
+			3: {Name: "Ascend960ModelA"},
+			7: {Name: "Ascend960ModelB"},
+		},
+		mountID: 3,
+	}
+	g := NewAscend960Generation()
+	g.SetDmgr(m)
+	return g, m
+}
+
 // Verify both successful creation and failures that must retain the created identity for cleanup.
 func TestBasicManagerCreateVerification(t *testing.T) {
 	for _, tc := range []struct {
