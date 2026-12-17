@@ -139,7 +139,7 @@ UB PORT link状态变化（UP -> DOWN）；UBOE PORT link状态变化（UP -> DO
 
 ## UB网卡故障<a name="ZH-CN_TOPIC_0000002511426422"></a>
 
-UB（Unified Bus）网卡故障是针对Atlas 950 SuperPoD液冷超节点、Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器中使用的UB网卡的故障。
+UB网卡故障是针对Atlas 950 SuperPoD液冷超节点、Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器中使用的UB网卡的故障。
 
 ### 检测原理
 

@@ -15,23 +15,23 @@
 
 k8s-rdma-shared-dev-plugin 是 Kubernetes 设备管理插件，支持以下设备使用资源监测：
 
-- UB RDMA DPU
+- UB网卡的RDMA设备
 
 组件拥有以下功能：
 
-- 设备发现：支持发现计算节点上的 UB RDMA 设备，将发现的设备上报到 Kubernetes 系统中。支持共享与独占两种工作模式，共享模式下将节点上的 RDMA 设备作为共享资源上报；独占模式下按 NPU 与 DPU 的映射关系为 Pod 分配节点上发现的真实 UB 设备。
-- 健康检查：支持检测 UB 设备的健康状态，当设备处于不健康状态时，将故障信息写入 Kubernetes ConfigMap。
+- 设备发现：支持发现计算节点上的UB网卡的RDMA设备，将发现的设备上报到 Kubernetes 系统中。支持共享与独占两种工作模式，共享模式下将节点上的 RDMA 设备作为共享资源上报；独占模式下按 NPU 与 DPU 的映射关系为 Pod 分配节点上发现的UB网卡的RDMA设备。
+- 健康检查：支持检测UB网卡的健康状态，当设备处于不健康状态时，将故障信息写入 Kubernetes ConfigMap。
 - 设备分配：支持在 Kubernetes 系统中分配 RDMA 设备；独占模式下按 NPU 与 DPU 的映射关系为 Pod 分配设备，并将分配结果写入 `k8s.v1.cni.cncf.io/device-status` 注解，供 Multus CNI 与 UB Host Device CNI 使用完成设备挂载。
 
 组件 UB 功能示意：
 
 ```mermaid
 flowchart TD
-    DEV[节点 UB RDMA 设备]
+    DEV[节点UB网卡的RDMA设备]
 
     subgraph discover[设备发现]
         direction TB
-        D1[扫描 /sys/bus/ub/devices<br/>发现节点上的 UB 设备] --> D2[结合 /sys/class/infiniband<br/>与 /sys/class/net 获取设备信息<br/>上报 kubelet]
+        D1[扫描 /sys/bus/ub/devices<br/>发现节点上的UB网卡的RDMA设备] --> D2[结合 /sys/class/infiniband<br/>与 /sys/class/net 获取设备信息<br/>上报 kubelet]
     end
 
     subgraph shared[共享模式]
@@ -41,12 +41,12 @@ flowchart TD
 
     subgraph exclusive[独占模式]
         direction TB
-        E1[读取 Pod 的 huawei.com/npu 注解<br/>获取 NPU ID] --> E2[按 NPU-DPU 映射<br/>分配真实 UB 设备] --> E3[分配结果写入 device-status 注解<br/>供 Multus CNI 与 UB Host Device CNI 挂载]
+        E1[读取 Pod 的 huawei.com/npu 注解<br/>获取 NPU ID] --> E2[按 NPU-DPU 映射<br/>分配UB网卡的RDMA设备] --> E3[分配结果写入 device-status 注解<br/>供 Multus CNI 与 UB Host Device CNI 挂载]
     end
 
     subgraph fault[故障检测]
         direction TB
-        F1[故障采集：按 faultDetectPeriod 周期执行 fault_detection.sh<br/>调用 hinicadm5 采集 UB 设备故障信息] --> F2[故障上报：故障信息写入 dpuinfo-node ConfigMap<br/>供 ClusterD 故障汇总]
+        F1[故障采集：按 faultDetectPeriod 周期执行 fault_detection.sh<br/>调用 hinicadm5 采集UB网卡故障信息] --> F2[故障上报：故障信息写入 dpuinfo-node ConfigMap<br/>供 ClusterD 故障汇总]
     end
 
     DEV --> D1

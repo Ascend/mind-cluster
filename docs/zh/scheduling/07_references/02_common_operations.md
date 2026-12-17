@@ -1658,7 +1658,7 @@ DpuInfoCfg:
 
 ## 容器基础镜像集成UMDK安装指导<a name="ZH-CN_TOPIC_0000002516255288"></a>
 
-UMDK是UB（Unified Bus）驱动的用户态文件。在Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，且需要使用UB用户态文件的场景（例如，容器内调用驱动DCMI接口）中，需要为容器提供UMDK。
+UMDK是灵衢总线（Unified Bus）驱动的用户态软件。在Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，且需要使用UB用户态文件的场景（例如，容器内调用驱动DCMI接口）中，需要为容器提供UMDK。
 
 容器内获取UMDK的方式有以下两种，请根据实际场景选择其中一种，无需同时使用。
 
