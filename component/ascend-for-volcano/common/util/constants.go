@@ -221,6 +221,7 @@ const (
 	Chip1Node16        = "chip1-node16"        // 350-Atlas-16
 	Chip8Node8Sp       = "chip8-node8-sp"      // 850-SuperPod-Atlas-8, 8 npu per node
 	Chip8Node16Sp      = "chip8-node16-sp"     // 950-SuperPod-Flex, 16 npu per node
+	Chip16Node16Sp     = "chip16-node16-sp"    // 960-SuperPod-Flex, 16 npu per node
 	Chip8Node8Ra64Sp   = "chip8-node8-ra64-sp" // 950-SuperPod-Atlas-8
 	Chip8Node8Ra72Sp   = "chip8-node8-ra72-sp" // 72 NPU per rack, 8 NPU per node
 	Chip1ShareShareDev = "chip1-softShareDev"  // soft share dev

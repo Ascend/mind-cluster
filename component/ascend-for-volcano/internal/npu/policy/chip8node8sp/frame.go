@@ -38,16 +38,17 @@ import (
 )
 
 // New return npu plugin.
-// The ring size (8 NPUs per ring, the "chip8" dimension) is fixed; the NPU count per node
-// is selected by the schedule policy name: 8p-8-sp has 8 NPUs per node (one ring),
-// 8p-16-sp has 16 NPUs per node (two rings).
+// The NPU count per node and the ring size are selected by the schedule policy name:
+//   - 8p-8-sp   : 8 NPUs per ring,  8 NPUs per node (one 8-card ring)
+//   - 8p-16-sp  : 8 NPUs per ring, 16 NPUs per node (two 8-card rings)
+//   - 16p-16-sp : 16 NPUs per ring, 16 NPUs per node (one 16-card ring)
 func New(name string) base.AscendHandler {
 	m := &chip8node8sp{}
 	m.SetPluginName(name)
 	m.SetAnnoName(util.NPUCardName)
 	m.SetAnnoPreVal(util.NPUCardNamePre)
 	m.SetMaxNodeNPUNum(getNodeNPUNumByHandler(name))
-	m.SetMaxCardNPUNum(cardsNumPerRing)
+	m.SetMaxCardNPUNum(getCardNumPerRingByHandler(name))
 	m.SetIsNetworkFaultAttention(true)
 	m.netUnhealthyKey = networkUnhealthyNPU
 	m.nodeVPodId = map[string]string{}
@@ -55,12 +56,9 @@ func New(name string) base.AscendHandler {
 }
 
 // getNodeNPUNumByHandler returns the max NPU number per node for the schedule policy.
-// The ring size (8 NPUs per ring) is fixed; only the node card count differs:
-//   - 8p-8-sp : 8 NPUs per node  (one 8-card ring per node)
-//   - 8p-16-sp: 16 NPUs per node (two 8-card rings per node)
 func getNodeNPUNumByHandler(name string) int {
 	switch name {
-	case SchedulePolicy8Px16Sp:
+	case SchedulePolicy8Px16Sp, SchedulePolicy16Px16Sp:
 		return maxNodeNPUNumX16
 	case SchedulePolicy8Px8Sp:
 		return maxNodeNPUNumX8
@@ -68,6 +66,17 @@ func getNodeNPUNumByHandler(name string) int {
 		klog.V(util.LogWarningLev).Infof("unsupported handler name %s, node npu num fallback to %d",
 			name, maxNodeNPUNumX8)
 		return maxNodeNPUNumX8
+	}
+}
+
+// getCardNumPerRingByHandler returns the ring size (NPUs per interconnect ring) for the
+// schedule policy. Only "chip16" policies use a 16-card ring; the rest use the 8-card ring.
+func getCardNumPerRingByHandler(name string) int {
+	switch name {
+	case SchedulePolicy16Px16Sp:
+		return cardsNumPerRingX16
+	default:
+		return cardsNumPerRingX8
 	}
 }
 
