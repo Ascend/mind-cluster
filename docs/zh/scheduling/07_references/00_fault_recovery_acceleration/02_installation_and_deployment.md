@@ -38,6 +38,7 @@
 - 默认开启TLS（Transport Layer Security，传输层安全性协议）安全特性，关闭可能导致伪造Controller连接影响训练进程。
 - MindIO ARF需要多个节点（≥2），不支持Controller节点发生故障，不支持级联故障；MindIO ARF修复失败后，由MindCluster控制后续流程。
 - 日志保存路径默认在运行脚本同级目录下“logs/ttp\_log.log”文件，可在运行脚本里自行配置，默认日志级别为“INFO”，单日志文件大小限制为10MB，写方式为单个追加写，单日志文件达到大小上限后会新建滚动日志文件，滚动日志文件数量限制为5个，多个文件循环写覆盖旧文件。
+- 训练过程中，请勿在主进程申请大量内存后通过`fork`方式创建子进程，否则可能导致MindIO Processor心跳丢失，进而影响MindIO TFT功能的正常运行。建议使用`forkserver`方式创建子进程。
 
 ## 安装前准备
 
