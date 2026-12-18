@@ -161,6 +161,8 @@ spec:
           - name: localtime
             mountPath: /etc/localtime
             readOnly: true
+          - name: host-dev
+            mountPath: /dev
 # Uncomment as needed if you are using an Ascend Docker Runtime version earlier than 26.1.0,
 # not using Ascend Docker Runtime, or using non-default mount paths. Otherwise,
 # the mounts will be handled automatically by Ascend Docker Runtime.
@@ -229,7 +231,9 @@ spec:
         - name: localtime
           hostPath:
             path: /etc/localtime
-
+        - name: host-dev
+          hostPath:
+            path: /dev
 # Uncomment as needed if you are using an Ascend Docker Runtime version earlier than 26.1.0,
 # not using Ascend Docker Runtime, or using non-default mount paths. Otherwise,
 # the mounts will be handled automatically by Ascend Docker Runtime.
