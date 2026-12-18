@@ -65,10 +65,17 @@
 <!-- npu="950,A3" id5 -->
 ## 亲和性调度约束<a name="section_affinity_scheduling_constraints"></a>
 
-使用超节点调度策略（`huawei.com/schedule_policy`取值以`-sp`结尾）或多级调度策略（`multilevel`）时，任务的配置还需满足以下约束：
+使用超节点调度策略（`huawei.com/schedule_policy`取值以`-sp`结尾）或多级调度策略（`multilevel`）时，任务配置须同时满足以下约束：
 
-- 同一PodGroup下的所有Pod必须配置一致的调度约束，不能存在差异。调度约束包括调度策略`huawei.com/schedule_policy`、逻辑超节点大小`sp-block`、逻辑框大小`ra-block`，以及多级调度的层级拓扑约束`huawei.com/affinity-config`。各Pod的调度约束不一致时，任务无法按配置的超节点或多级拓扑完成调度。
-- 任务调度最小副本数（`huawei.com/schedule_minAvailable`）必须等于任务副本数。超节点调度策略和多级调度策略按任务的完整副本数规划拓扑，最小副本数小于任务副本数时，可能出现部分Pod已按拓扑调度、后续Pod不再满足亲和性约束的情况。
+- **可选节点一致**：同一PodGroup下的所有Pod在调度时可选择的节点必须相同，不能存在差异。各Pod可选择的节点不一致时，部分Pod无法按原拓扑调度，任务无法完成超节点或多级调度。影响可选节点的配置如下，同一PodGroup下所有Pod的配置必须相同：
+    - MindCluster亲和性配置：调度策略`huawei.com/schedule_policy`、逻辑超节点大小`sp-block`、逻辑框大小`ra-block`，以及多级调度的层级拓扑约束`huawei.com/affinity-config`。
+    - Kubernetes原生调度约束：`nodeSelector`、`tolerations`（节点污点taint容忍配置），以及`nodeAffinity`、`podAffinity`、`podAntiAffinity`中`requiredDuringSchedulingIgnoredDuringExecution`声明的必须项。
+    - 请求资源数量：昇腾AI处理器等资源的请求数量，调度时按单个Pod请求的资源数量计算逻辑超节点或各层级所需的节点数量。
+- **最小副本数等于任务副本数**：`huawei.com/schedule_minAvailable`必须等于任务副本数。超节点调度策略和多级调度策略按任务的完整副本数规划拓扑，最小副本数小于任务副本数时，部分Pod按拓扑完成调度后，剩余Pod不再满足拓扑约束。
+
+> [!NOTE]
+>
+> 各Pod的调度约束相同时，`podAffinity`、`podAntiAffinity`的必须项仍会随调度过程变化：先调度的Pod占用节点后，后续Pod可选择的节点随之改变（`podAntiAffinity`排除已占用的节点，`podAffinity`要求调度到满足标签选择器的已调度Pod所在的拓扑域），导致同一任务中前后Pod可选择的节点不一致。配置此类必须项时，需保证先调度的Pod不会改变后续Pod可选择的节点，否则任务无法按原拓扑完成超节点或多级调度。
 <!-- end id5 -->
 
 <!-- npu="950,A3" id1 -->
@@ -92,7 +99,7 @@
 
 **通用降级规则<a name="section_downgrade_rules"></a>**
 
-- 任务每持续1个回退时间（`huawei.com/scheduler.downgrade.timeout`，参见Volcano启动参数）无法调度，任务亲和性降级档位加1。
+- 任务每持续1个回退时间（`huawei.com/scheduler.downgrade.timeout`，参见[Volcano启动参数](../../../05_developer_guide/00_installation_deployment/00_manual_installation/05_volcano.md#row_scheduler_downgrade_timeout)）无法调度，任务亲和性降级档位加1。
 - 降级档位由每个任务全部Pod pending的时长确定。Volcano同一调度session内不会连续下调。
 - 任务首次按降级后的约束完成调度后，当前档位固定，不再继续降级。仅Job级重调度（本次调度范围内全部任务重新待调度）会将档位重置为原始配置，并按已累计的等待时长重新推导。
 - 任务全部完成调度后，降级档位仍保留；后续该任务的部分Pod重新待调度时，未调度的Pod沿用已生效档位，不会继续降级。
