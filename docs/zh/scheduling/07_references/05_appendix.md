@@ -442,6 +442,8 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 |/usr/local/dcmi|目录，DCMI头文件和库。|
 |/usr/local/bin/npu-smi|文件，NPU-SMI工具。|
 |/usr/local/Ascend/driver/topo|拓扑目录。|
+|/etc/ascend_install.info|文件，驱动安装信息文件。|
+|/usr/local/Ascend/driver/version.info|文件，驱动版本信息文件。|
 
 **表 7**  默认挂载目录和文件（其他设备）
 
@@ -459,6 +461,8 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 |/usr/local/bin/npu-smi|文件，NPU-SMI工具。|
 |/dev/dvpp_cmdlist|设备文件，支撑数字视觉预处理功能。|
 |/var/queue_schedule|管理FlowGW调度框架。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>挂载此目录需同时满足以下条件：</p><ul><li>MindCluster组件版本≥6.0.0。</li><li>HDK版本≥24.1.RC2。</li></ul></div></div>|
+|/etc/ascend_install.info|文件，驱动安装信息文件。|
+|/usr/local/Ascend/driver/version.info|文件，驱动版本信息文件。|
 
 ## Ascend Docker Runtime命令说明<a name="ZH-CN_TOPIC_0000002511346347"></a>
 

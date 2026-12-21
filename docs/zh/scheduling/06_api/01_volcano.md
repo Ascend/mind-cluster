@@ -717,15 +717,6 @@
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p65505186116"><a name="p65505186116"></a><a name="p65505186116"></a><span id="ph67494593817"><a name="ph67494593817"></a><a name="ph67494593817"></a>-</span></p>
 </td>
 </tr>
-<tr id="row7551201831116"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p6551181831118"><a name="p6551181831118"></a><a name="p6551181831118"></a><span id="ph127544519384"><a name="ph127544519384"></a><a name="ph127544519384"></a>- NodeDEnable</span></p>
-</td>
-<td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p17551318111111"><a name="p17551318111111"></a><a name="p17551318111111"></a><span id="ph776114513812"><a name="ph776114513812"></a><a name="ph776114513812"></a>节点状态检测开关是否打开</span></p>
-</td>
-<td class="cellrowborder" valign="top" width="23.25%" headers="mcps1.2.5.1.3 "><a name="ul55510181111"></a><a name="ul55510181111"></a><ul id="ul55510181111"><li><span id="ph078174514388"><a name="ph078174514388"></a><a name="ph078174514388"></a>True</span></li><li><span id="ph138054563812"><a name="ph138054563812"></a><a name="ph138054563812"></a>False</span></li></ul>
-</td>
-<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p3552171818117"><a name="p3552171818117"></a><a name="p3552171818117"></a><span id="ph081545103815"><a name="ph081545103815"></a><a name="ph081545103815"></a>-</span></p>
-</td>
-</tr>
 <tr id="row95521718111118"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p8552111817116"><a name="p8552111817116"></a><a name="p8552111817116"></a><span id="ph17811545153817"><a name="ph17811545153817"></a><a name="ph17811545153817"></a>- NodeHealthState</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p14552191817115"><a name="p14552191817115"></a><a name="p14552191817115"></a><span id="ph1082184563820"><a name="ph1082184563820"></a><a name="ph1082184563820"></a>节点健康状态</span></p>
@@ -735,7 +726,7 @@
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p255214185116"><a name="p255214185116"></a><a name="p255214185116"></a><span id="ph1883545163815"><a name="ph1883545163815"></a><a name="ph1883545163815"></a>-</span></p>
 </td>
 </tr>
-<tr id="row356761891116"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p956814189118"><a name="p956814189118"></a><a name="p956814189118"></a><span id="ph1593145103817"><a name="ph1593145103817"></a><a name="ph1593145103817"></a>FaultDeviceList</span></p>
+<tr id="row356761891116"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p956814189118"><a name="p956814189118"></a><a name="p956814189118"></a><span id="ph1593145103817"><a name="ph1593145103817"></a><a name="ph1593145103817"></a>- FaultDeviceList</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p35681218131114"><a name="p35681218131114"></a><a name="p35681218131114"></a><span id="ph1693134583816"><a name="ph1693134583816"></a><a name="ph1693134583816"></a>-</span></p>
 </td>
@@ -744,7 +735,7 @@
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p12568201801117"><a name="p12568201801117"></a><a name="p12568201801117"></a><span id="ph16941545183819"><a name="ph16941545183819"></a><a name="ph16941545183819"></a>-</span></p>
 </td>
 </tr>
-<tr id="row1056811831111"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p15568151819118"><a name="p15568151819118"></a><a name="p15568151819118"></a><span id="ph199418457387"><a name="ph199418457387"></a><a name="ph199418457387"></a>- fault_type</span></p>
+<tr id="row1056811831111"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p15568151819118"><a name="p15568151819118"></a><a name="p15568151819118"></a><span id="ph199418457387"><a name="ph199418457387"></a><a name="ph199418457387"></a>- - fault_type</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p4568118151117"><a name="p4568118151117"></a><a name="p4568118151117"></a><span id="ph195104520386"><a name="ph195104520386"></a><a name="ph195104520386"></a>故障类型对象</span></p>
 </td>
@@ -753,7 +744,7 @@
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p85692183111"><a name="p85692183111"></a><a name="p85692183111"></a><span id="ph1497114514381"><a name="ph1497114514381"></a><a name="ph1497114514381"></a>-</span></p>
 </td>
 </tr>
-<tr id="row4569191813112"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p4569171841117"><a name="p4569171841117"></a><a name="p4569171841117"></a><span id="ph59720456384"><a name="ph59720456384"></a><a name="ph59720456384"></a>- npu_name</span></p>
+<tr id="row4569191813112"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p4569171841117"><a name="p4569171841117"></a><a name="p4569171841117"></a><span id="ph59720456384"><a name="ph59720456384"></a><a name="ph59720456384"></a>- - npu_name</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p256931831110"><a name="p256931831110"></a><a name="p256931831110"></a><span id="ph189811454383"><a name="ph189811454383"></a><a name="ph189811454383"></a>故障的芯片名称，节点故障时为空</span></p>
 </td>
@@ -762,7 +753,7 @@
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="p356931818115"><a name="p356931818115"></a><a name="p356931818115"></a><span id="ph129994517380"><a name="ph129994517380"></a><a name="ph129994517380"></a>-</span></p>
 </td>
 </tr>
-<tr id="row11570131817115"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1057018180118"><a name="p1057018180118"></a><a name="p1057018180118"></a><span id="ph1899445113813"><a name="ph1899445113813"></a><a name="ph1899445113813"></a>- fault_level</span></p>
+<tr id="row11570131817115"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1057018180118"><a name="p1057018180118"></a><a name="p1057018180118"></a><span id="ph1899445113813"><a name="ph1899445113813"></a><a name="ph1899445113813"></a>- - fault_level</span></p>
 </td>
 <td class="cellrowborder" rowspan="3" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p1257021816119"><a name="p1257021816119"></a><a name="p1257021816119"></a><span id="ph510084533811"><a name="ph510084533811"></a><a name="ph510084533811"></a>故障处理类型，节点故障时取值为空</span></p>
 <p id="p7570111819115"><a name="p7570111819115"></a><a name="p7570111819115"></a></p>
@@ -774,13 +765,13 @@
 </div></div>
 </td>
 </tr>
-<tr id="row195701318101112"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p19571111810111"><a name="p19571111810111"></a><a name="p19571111810111"></a><span id="ph141016453386"><a name="ph141016453386"></a><a name="ph141016453386"></a>- fault_handling</span></p>
+<tr id="row195701318101112"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p19571111810111"><a name="p19571111810111"></a><a name="p19571111810111"></a><span id="ph141016453386"><a name="ph141016453386"></a><a name="ph141016453386"></a>- - fault_handling</span></p>
 </td>
 </tr>
-<tr id="row957116185118"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p6571111812118"><a name="p6571111812118"></a><a name="p6571111812118"></a><span id="ph2010174510386"><a name="ph2010174510386"></a><a name="ph2010174510386"></a>- large_model_fault_level</span></p>
+<tr id="row957116185118"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p6571111812118"><a name="p6571111812118"></a><a name="p6571111812118"></a><span id="ph2010174510386"><a name="ph2010174510386"></a><a name="ph2010174510386"></a>- - large_model_fault_level</span></p>
 </td>
 </tr>
-<tr id="row657171818113"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p7571518141116"><a name="p7571518141116"></a><a name="p7571518141116"></a><span id="ph5103164513389"><a name="ph5103164513389"></a><a name="ph5103164513389"></a>- fault_code</span></p>
+<tr id="row657171818113"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p7571518141116"><a name="p7571518141116"></a><a name="p7571518141116"></a><span id="ph5103164513389"><a name="ph5103164513389"></a><a name="ph5103164513389"></a>- - fault_code</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p857117181110"><a name="p857117181110"></a><a name="p857117181110"></a><span id="ph1410384543813"><a name="ph1410384543813"></a><a name="ph1410384543813"></a>故障码，由英文逗号拼接而成的字符串</span></p>
 </td>
