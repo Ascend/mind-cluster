@@ -151,6 +151,14 @@ var buildNpu950Cases = []buildNpuDevice950Case{
 	{name: "happy path", scenario: "ok", logicID: 3, expectErr: false},
 }
 
+// patchGetChipInfoErr stubs DeviceManagerMock.GetChipInfo to fail.
+func patchGetChipInfoErr(p *gomonkey.Patches) {
+	p.ApplyMethod(dmmType, "GetChipInfo",
+		func(_ *devmanager.DeviceManagerMock, _ int32) (*common.ChipInfo, error) {
+			return nil, errSentinel
+		})
+}
+
 // deviceAttrCase covers DeviceAttributes for both generations.
 type deviceAttrCase struct {
 	name string
@@ -197,14 +205,6 @@ func patchGetProductTypeArray(p *gomonkey.Patches, products []string) {
 		func(_ *devmanager.DeviceManagerMock) []string { return products })
 }
 
-// patchGetChipInfoErr stubs DeviceManagerMock.GetChipInfo to fail.
-func patchGetChipInfoErr(p *gomonkey.Patches) {
-	p.ApplyMethod(dmmType, "GetChipInfo",
-		func(_ *devmanager.DeviceManagerMock, _ int32) (*common.ChipInfo, error) {
-			return nil, errSentinel
-		})
-}
-
 // patchGetDevType stubs DeviceManagerMock.GetDevType.
 func patchGetDevType(p *gomonkey.Patches, devType string) {
 	p.ApplyMethod(dmmType, "GetDevType",
@@ -226,12 +226,36 @@ func patchGetDeviceHbmInfoByLogicID(p *gomonkey.Patches,
 		})
 }
 
-func captureRunLogErrorf(p *gomonkey.Patches) *[]string {
+// captureRunLog records the lines logged through one hwlog.RunLog method.
+func captureRunLog(p *gomonkey.Patches, method string) *[]string {
 	lines := make([]string, 0)
-	p.ApplyMethodFunc(hwlog.RunLog, "Errorf", func(format string, args ...interface{}) {
+	p.ApplyMethodFunc(hwlog.RunLog, method, func(format string, args ...interface{}) {
 		lines = append(lines, fmt.Sprintf(format, args...))
 	})
 	return &lines
+}
+
+// countVNPUInventoryReads stubs GetVirtualDeviceInfo and counts the reads.
+func countVNPUInventoryReads(p *gomonkey.Patches,
+	reply func(logicID int32) (common.VirtualDevInfo, error)) *int {
+	reads := 0
+	p.ApplyMethod(dmmType, "GetVirtualDeviceInfo",
+		func(_ *devmanager.DeviceManagerMock, logicID int32) (common.VirtualDevInfo, error) {
+			reads++
+			return reply(logicID)
+		})
+	return &reads
+}
+
+// patch910CardIdentityByLogicID derives the phyID from the logicID.
+func patch910CardIdentityByLogicID(p *gomonkey.Patches, phyID func(logicID int32) int32) {
+	p.ApplyMethod(dmmType, "GetPhysicIDFromLogicID",
+		func(_ *devmanager.DeviceManagerMock, logicID int32) (int32, error) {
+			return phyID(logicID), nil
+		})
+	p.ApplyMethod(dmmType, "GetCardIDDeviceID",
+		func(_ *devmanager.DeviceManagerMock, _ int32) (int32, int32, error) { return 0, 0, nil })
+	patch910IPScenario(p, "ipv4Ok")
 }
 
 func patchGetVirtualDeviceInfo(p *gomonkey.Patches, info common.VirtualDevInfo, err error) {
@@ -699,24 +723,156 @@ func TestAscend910Generation_StaticVNPUDiscoveryBranches(t *testing.T) {
 		So(devices, ShouldHaveLength, 1)
 		So(devices[0].Kind, ShouldEqual, PhysicalDevice)
 	})
-	Convey("vNPU query error hides the card instead of publishing a possibly sliced card", t, func() {
+	Convey("an unreadable inventory warns and skips the card", t, func() {
 		g, _ := new910WithMock()
 		p := gomonkey.NewPatches()
 		defer p.Reset()
 		patchGetDeviceList(p, 1, []int32{0}, nil)
 		setup910BuildScenario(p, "ipv4Ok")
 		patchGetDevType(p, api.Ascend910B)
-		patchGetVirtualDeviceInfo(p, common.VirtualDevInfo{}, errSentinel)
+		reads := countVNPUInventoryReads(p, func(int32) (common.VirtualDevInfo, error) {
+			return common.VirtualDevInfo{}, errSentinel
+		})
+		logs := captureRunLog(p, "Warnf")
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		So(*reads, ShouldEqual, 1)
+		So(devices, ShouldHaveLength, 0)
+		So(strings.Join(*logs, "\n"), ShouldContainSubstring, "absent from the ResourceSlice")
+		So(strings.Join(*logs, "\n"), ShouldContainSubstring,
+			"physical device 1 (logic device 0) is absent from the ResourceSlice")
+		So(strings.Join(*logs, "\n"), ShouldContainSubstring, errSentinel.Error())
+	})
+	Convey("an inventory whose slices contradict its count skips the card", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 1, []int32{0}, nil)
+		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		patchGetVirtualDeviceInfo(p, common.VirtualDevInfo{
+			TotalResource: common.CgoSocTotalResource{VDevNum: 1},
+		}, nil)
 		devices, err := g.ListNpuDevices()
 		So(err, ShouldBeNil)
 		So(devices, ShouldHaveLength, 0)
 	})
-	Convey("one vNPU query error does not stop enumeration of other cards", t, func() {
+	Convey("a chip without vNPU capability publishes the whole card", t, func() {
 		g, _ := new910WithMock()
 		p := gomonkey.NewPatches()
 		defer p.Reset()
 		patchGetDeviceList(p, 2, []int32{0, 1}, nil)
+		patch910CardIdentityByLogicID(p, func(logicID int32) int32 { return logicID + 7 })
+		patchGetDevType(p, api.Ascend910B)
+		notSupported := errors.New("query vNPU info failed, error is: -8255")
+		reads := countVNPUInventoryReads(p, func(int32) (common.VirtualDevInfo, error) {
+			return common.VirtualDevInfo{}, notSupported
+		})
+		logs := captureRunLog(p, "Infof")
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		So(devices, ShouldHaveLength, 2)
+		So(devices[0].Kind, ShouldEqual, PhysicalDevice)
+		So(devices[1].Kind, ShouldEqual, PhysicalDevice)
+		// Every card answers for itself: a capability answer from one card is
+		// never turned into a conclusion about the others.
+		So(*reads, ShouldEqual, 2)
+		So(strings.Join(*logs, "\n"), ShouldContainSubstring,
+			"physical device 7 (logic device 0) does not support vNPU, publishing the whole card")
+	})
+	Convey("a capability answer from one card does not decide the others", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 3, []int32{0, 1, 2}, nil)
+		patch910CardIdentityByLogicID(p, func(logicID int32) int32 { return logicID + 7 })
+		patch910IPScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		notSupported := errors.New("query vNPU info failed, error is: -8255")
+		reads := countVNPUInventoryReads(p, func(logicID int32) (common.VirtualDevInfo, error) {
+			if logicID == 1 {
+				return common.VirtualDevInfo{}, notSupported
+			}
+			return newStaticVNPUInfo(common.MinVDevID, common.Vir05C1G16, 5), nil
+		})
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		// Card 1 answers for itself only: cards 0 and 2 are still queried.
+		So(*reads, ShouldEqual, 3)
+		So(devices, ShouldHaveLength, 3)
+		So(devices[0].Kind, ShouldEqual, StaticVNPUDevice)
+		So(devices[1].Kind, ShouldEqual, PhysicalDevice)
+		So(devices[2].Kind, ShouldEqual, StaticVNPUDevice)
+	})
+	Convey("a container restriction is not a missing vNPU capability", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 1, []int32{0}, nil)
 		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		patchGetVirtualDeviceInfo(p, common.VirtualDevInfo{},
+			errors.New("query vNPU info failed, error is: -8013"))
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		So(devices, ShouldBeEmpty)
+	})
+	Convey("a torn inventory publishes the slices that parsed", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 1, []int32{0}, nil)
+		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		torn := newStaticVNPUInfo(common.MinVDevID, common.Vir05C1G16, 5)
+		torn.TotalResource.VDevNum = 2
+		patchGetVirtualDeviceInfo(p, torn, nil)
+		logs := captureRunLog(p, "Warnf")
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		So(devices, ShouldHaveLength, 1)
+		So(devices[0].Kind, ShouldEqual, StaticVNPUDevice)
+		So(devices[0].VDevID, ShouldEqual, common.MinVDevID)
+		So(strings.Join(*logs, "\n"), ShouldContainSubstring,
+			"physical device 1 (logic device 0) has a torn vNPU inventory")
+		So(strings.Join(*logs, "\n"), ShouldContainSubstring,
+			"hardware reports 2 slices, snapshot lists 1")
+	})
+	Convey("a torn inventory listing one slice twice publishes it once", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 1, []int32{0}, nil)
+		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		entry := newStaticVNPUInfo(common.MinVDevID, common.Vir05C1G16, 5).VDevInfo[0]
+		patchGetVirtualDeviceInfo(p, common.VirtualDevInfo{
+			TotalResource: common.CgoSocTotalResource{VDevNum: 2},
+			VDevInfo:      []common.CgoVDevQueryStru{entry, entry},
+		}, nil)
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		So(devices, ShouldHaveLength, 1)
+	})
+	Convey("a card with no recordable static vNPU is skipped", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 1, []int32{0}, nil)
+		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		// The snapshot is valid, but the only slice reports no usable AI core.
+		patchGetVirtualDeviceInfo(p, newStaticVNPUInfo(common.MinVDevID, common.Vir05C1G16, 0), nil)
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldBeNil)
+		So(devices, ShouldHaveLength, 0)
+	})
+	Convey("one skipped card does not stop the others", t, func() {
+		g, _ := new910WithMock()
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		patchGetDeviceList(p, 2, []int32{0, 1}, nil)
+		patch910CardIdentityByLogicID(p, func(logicID int32) int32 { return logicID + 7 })
 		patchGetDevType(p, api.Ascend910B)
 		patchGetVirtualDeviceInfoByLogicID(p, func(logicID int32) (common.VirtualDevInfo, error) {
 			if logicID == 0 {
@@ -728,6 +884,7 @@ func TestAscend910Generation_StaticVNPUDiscoveryBranches(t *testing.T) {
 		So(err, ShouldBeNil)
 		So(devices, ShouldHaveLength, 1)
 		So(devices[0].Kind, ShouldEqual, StaticVNPUDevice)
+		So(devices[0].PhyID, ShouldEqual, 8)
 	})
 }
 
@@ -782,6 +939,8 @@ func TestNpuDeviceKindValues(t *testing.T) {
 		So(string(StaticVNPUDevice), ShouldEqual, consts.StaticVNPUDeviceKind)
 	})
 }
+
+// TestDegradedReasons pins the wire values of the degradation reasons.
 func TestHardwareResourceTotals(t *testing.T) {
 	dev := NpuDevice{}
 	if err := dev.setDynamicVNPUResources(common.CgoComputingResource{Aic: 20, DeviceAicpu: 6, MemorySize: ^uint64(0)}, 32768); err != nil {
@@ -865,7 +1024,7 @@ func TestAscend910Generation_PresetCardAndStaticMemory(t *testing.T) {
 			info.VDevInfo[0].QueryInfo.Computing.DeviceAicpu = 1
 			info.VDevInfo[0].QueryInfo.Computing.MemorySize = mem
 			g := prepare(p, info)
-			logs := captureRunLogErrorf(p)
+			logs := captureRunLog(p, "Errorf")
 			devices, err := g.ListNpuDevices()
 			So(err, ShouldBeNil)
 			So(devices, ShouldHaveLength, 1)
@@ -1010,5 +1169,35 @@ func TestAscend910Generation_DynamicPoolMemory(t *testing.T) {
 		So(err, ShouldNotBeNil)
 		So(devices, ShouldBeNil)
 		So(err.Error(), ShouldContainSubstring, "invalid HBM memory size")
+	})
+	Convey("dynamic inventory query failure keeps the error chain", t, func() {
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		g, _ := new910WithMock()
+		g.PresetVirtualDevice = false
+		patchGetDeviceList(p, 1, []int32{0}, nil)
+		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		patchGetVirtualDeviceInfo(p, common.VirtualDevInfo{}, errSentinel)
+		devices, err := g.ListNpuDevices()
+		// Dynamic mode stops the enumeration instead of publishing a card.
+		So(errors.Is(err, errSentinel), ShouldBeTrue)
+		So(devices, ShouldHaveLength, 0)
+	})
+	Convey("dynamic inventory inconsistency is returned as its own error", t, func() {
+		p := gomonkey.NewPatches()
+		defer p.Reset()
+		g, _ := new910WithMock()
+		g.PresetVirtualDevice = false
+		patchGetDeviceList(p, 1, []int32{0}, nil)
+		setup910BuildScenario(p, "ipv4Ok")
+		patchGetDevType(p, api.Ascend910B)
+		patchGetVirtualDeviceInfo(p, common.VirtualDevInfo{
+			TotalResource: common.CgoSocTotalResource{VDevNum: 2},
+		}, nil)
+		devices, err := g.ListNpuDevices()
+		So(err, ShouldNotBeNil)
+		So(err.Error(), ShouldContainSubstring, "inconsistent DCMI vNPU inventory on logic device 0")
+		So(devices, ShouldHaveLength, 0)
 	})
 }
