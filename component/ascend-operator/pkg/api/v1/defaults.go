@@ -80,7 +80,6 @@ func setTypeNamesToCamelCase(job *AscendJob) {
 	setTypeNameToCamelCase(job, MindSporeReplicaTypeScheduler)
 	setTypeNameToCamelCase(job, ReplicaTypeWorker)
 	setTypeNameToCamelCase(job, PytorchReplicaTypeMaster)
-	setTypeNameToCamelCase(job, TensorflowReplicaTypeChief)
 }
 
 // setTypeNameToCamelCase sets the name of the replica type from any case to correct case.
@@ -137,7 +136,7 @@ func GetJobFramework(job *AscendJob) (string, error) {
 	frame, ok := job.Labels[FrameworkKey]
 	if !ok {
 		return "", fmt.Errorf("framework label is not set, " +
-			"please set label framework as one of <pytorch,mindspore,tensorflow>")
+			"please set label framework as one of <pytorch,mindspore>")
 	}
 	frames := DefaultFrames()
 	if _, exist := frames[frame]; !exist {
@@ -149,8 +148,7 @@ func GetJobFramework(job *AscendJob) (string, error) {
 // DefaultFrames return supported framework names
 func DefaultFrames() map[string]struct{} {
 	return map[string]struct{}{
-		MindSporeFrameworkName:  {},
-		PytorchFrameworkName:    {},
-		TensorflowFrameworkName: {},
+		MindSporeFrameworkName: {},
+		PytorchFrameworkName:   {},
 	}
 }

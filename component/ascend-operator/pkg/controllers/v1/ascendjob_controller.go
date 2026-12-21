@@ -698,8 +698,7 @@ func (r *ASJobReconciler) GetDefaultContainerPortName() string {
 func (r *ASJobReconciler) IsMasterRole(_ map[commonv1.ReplicaType]*commonv1.ReplicaSpec,
 	rtype commonv1.ReplicaType, _ int) bool {
 	return rtype == mindxdlv1.MindSporeReplicaTypeScheduler ||
-		rtype == mindxdlv1.PytorchReplicaTypeMaster ||
-		rtype == mindxdlv1.TensorflowReplicaTypeChief
+		rtype == mindxdlv1.PytorchReplicaTypeMaster
 }
 
 func (r *ASJobReconciler) writeRanktableToCm(jobName, namespace string, uid types.UID) error {
