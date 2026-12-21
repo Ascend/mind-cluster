@@ -328,55 +328,6 @@ func TestSetPytorchEnv(t *testing.T) {
 	})
 }
 
-// TestSetMindSporeEnv test setMindSporeEnv
-func TestSetTensorflowEnv(t *testing.T) {
-	convey.Convey("setTensorflowEnv", t, func() {
-		ei := newCommonPodInfo()
-		podTemp := &corev1.PodTemplateSpec{Spec: corev1.PodSpec{
-			Containers: make([]corev1.Container, 1),
-		}}
-		rc := &ASJobReconciler{}
-		expectEnvs := []corev1.EnvVar{
-			{Name: tfChiefIP, Value: ei.ip},
-			{Name: api.TfLocalWorkerEnv, Value: strconv.Itoa(ei.ctReq)},
-			{Name: api.TfWorkerSizeEnv, Value: strconv.Itoa(ei.ctReq * ei.npuReplicas)},
-			{Name: tfChiefPort, Value: ei.port},
-			{Name: tfRank, Value: "1"},
-			{Name: tfChiefDevice, Value: "0"},
-			{Name: tfWorkerIP, ValueFrom: &corev1.EnvVarSource{FieldRef: &corev1.ObjectFieldSelector{
-				FieldPath: statusPodIPDownwardAPI}}}}
-		convey.Convey("01-pod has no default container, will do nothing", func() {
-			rc.setTensorflowEnv(ei, podTemp)
-			convey.So(podTemp.Spec.Containers[0].Env, convey.ShouldBeNil)
-		})
-		podTemp.Spec.Containers[0] = corev1.Container{
-			Name: api.DefaultContainerName,
-			Resources: corev1.ResourceRequirements{
-				Requests: corev1.ResourceList{
-					ascend910: resource.MustParse(chipsPerNode),
-				},
-			},
-		}
-		convey.Convey("02-rType is worker, scheduler host equal ei.ip", func() {
-			rc.setTensorflowEnv(ei, podTemp)
-			convey.So(podTemp.Spec.Containers[0].Env, convey.ShouldResemble, expectEnvs)
-		})
-		convey.Convey("03-rType is worker and job is soft share device,  pod info ctReq equal 1", func() {
-			ei.isSoftShareDevJob = true
-			expectEnvs[1] = corev1.EnvVar{Name: api.TfLocalWorkerEnv, Value: "1"}
-			expectEnvs[indexTwo] = corev1.EnvVar{Name: api.TfWorkerSizeEnv, Value: strconv.Itoa(ei.npuReplicas)}
-			rc.setTensorflowEnv(ei, podTemp)
-			convey.So(podTemp.Spec.Containers[0].Env, convey.ShouldResemble, expectEnvs)
-		})
-		convey.Convey("03-rType is master, scheduler host equal ei.ip", func() {
-			ei.rtype = mindxdlv1.TensorflowReplicaTypeChief
-			expectEnvs[0] = fakeRefEnv(tfChiefIP, statusPodIPDownwardAPI)
-			rc.setTensorflowEnv(ei, podTemp)
-			convey.So(podTemp.Spec.Containers[0].Env, convey.ShouldResemble, expectEnvs)
-		})
-	})
-}
-
 func fakeRefEnv(name string, downwardAPI string) corev1.EnvVar {
 	return corev1.EnvVar{
 		Name: name,

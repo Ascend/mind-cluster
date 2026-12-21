@@ -127,13 +127,6 @@ func TestContainsChiefOrMasterSpec(t *testing.T) {
 			res := ContainsChiefOrMasterSpec(replicas)
 			convey.So(res, convey.ShouldEqual, true)
 		})
-		convey.Convey("03-replicas with Chief should return true", func() {
-			replicas := map[commonv1.ReplicaType]*commonv1.ReplicaSpec{
-				mindxdlv1.TensorflowReplicaTypeChief: nil,
-			}
-			res := ContainsChiefOrMasterSpec(replicas)
-			convey.So(res, convey.ShouldEqual, true)
-		})
 	})
 }
 

@@ -37,11 +37,6 @@ const (
 	// PytorchReplicaTypeMaster is the type for Scheduler of distribute ML
 	PytorchReplicaTypeMaster v1.ReplicaType = "Master"
 
-	// TensorflowFrameworkName is the name of ML Framework
-	TensorflowFrameworkName = "tensorflow"
-	// TensorflowReplicaTypeChief is the type for Scheduler of distribute ML
-	TensorflowReplicaTypeChief v1.ReplicaType = "Chief"
-
 	// ReplicaTypeWorker this is also used for non-distributed AscendJob
 	ReplicaTypeWorker v1.ReplicaType = "Worker"
 

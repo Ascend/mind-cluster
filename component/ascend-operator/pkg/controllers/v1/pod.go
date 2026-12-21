@@ -778,8 +778,6 @@ func (r *ASJobReconciler) setEnv(pi *podInfo, podTemplate *corev1.PodTemplateSpe
 		r.setMindSporeEnv(pi, podTemplate)
 	case mindxdlv1.PytorchFrameworkName:
 		r.setPytorchEnv(pi, podTemplate)
-	case mindxdlv1.TensorflowFrameworkName:
-		r.setTensorflowEnv(pi, podTemplate)
 	default:
 		return fmt.Errorf("frameworke<%s> is not support", pi.frame)
 	}

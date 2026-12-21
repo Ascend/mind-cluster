@@ -190,8 +190,7 @@ func checkReplicaSpecs(frame string, specs map[commonv1.ReplicaType]*commonv1.Re
 		if frame != mindxdlv1.MindSporeFrameworkName {
 			return &validateError{
 				reason: invalidReplicaTypeReason,
-				message: "replicaType is not valid: there need 1 leader replicaType, Master for pytorch," +
-					" Chief of tensorflow",
+				message: "replicaType is not valid: there need 1 leader replicaType, Master for pytorch",
 			}
 		}
 		if jobTotalRequest(specs) > 1 {
@@ -243,11 +242,6 @@ func getValidReplicaType(frame string) []commonv1.ReplicaType {
 	case mindxdlv1.PytorchFrameworkName:
 		return []commonv1.ReplicaType{
 			mindxdlv1.PytorchReplicaTypeMaster,
-			mindxdlv1.ReplicaTypeWorker,
-		}
-	case mindxdlv1.TensorflowFrameworkName:
-		return []commonv1.ReplicaType{
-			mindxdlv1.TensorflowReplicaTypeChief,
 			mindxdlv1.ReplicaTypeWorker,
 		}
 	default:

@@ -16,7 +16,7 @@
 ## 简介
 
 - Ascend Operator 一种基于 Kubernetes 自定义资源（CRD）和控制器机制的集群调度组件，用于部署和管理昇腾分布式训练任务。
-- Ascend Operator 定义了 AscendJob（acjob）CRD 并实现其控制器，支持 MindSpore、PyTorch、TensorFlow AI 框架在 Kubernetes 上进行分布式训练。
+- Ascend Operator 定义了 AscendJob（acjob）CRD 并实现其控制器，支持 MindSpore、PyTorch AI 框架在 Kubernetes 上进行分布式训练。
 - 主要功能：
   - 根据训练任务的实例配置拉起训练 Pod 与 Service，并按 AI 框架类型自动注入集合通信参数（如 PyTorch 的 MASTER_ADDR、WORLD_SIZE，MindSpore 的 MS_SCHED_HOST、MS_WORKER_NUM 等）。
   - 汇总各 Pod 分配的芯片编号、IP、RankId 信息，生成集合通信 rank table 文件（支持 v1.0、v1.2、v2.0 三种版本格式），挂载到容器内供业务组网使用。
@@ -186,5 +186,5 @@ Ascend Operator 承载昇腾分布式训练任务的部署与生命周期管理�
 
 - 当前容器方式部署本组件，本组件的认证鉴权方式为ServiceAccount，该认证鉴权方式为ServiceAccount的token明文显示，建议用户自行进行安全加强。
 - 本组件需与 Volcano、Ascend Device Plugin、Ascend Docker Runtime 等组件配合使用：Volcano 负责任务资源的调度与最终选定，Ascend Device Plugin 负责昇腾芯片的上报与挂载，单独部署本组件无法完成昇腾芯片训练任务的调度。
-- 训练任务的 AI 框架类型通过任务 YAML 中的 label `framework` 指定，当前支持 mindspore、pytorch、tensorflow。
+- 训练任务的 AI 框架类型通过任务 YAML 中的 label `framework` 指定，当前支持 mindspore、pytorch。
 - 任务结束后的清理策略（cleanPodPolicy）与保留时长（ttlSecondsAfterFinished）可在任务 YAML 中配置，默认不清理已结束任务的 Pod。

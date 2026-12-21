@@ -115,7 +115,6 @@ func (r *ASJobReconciler) getMangerSvc(services []*corev1.Service) *corev1.Servi
 	for _, svc := range services {
 		if label, ok := svc.Labels[commonv1.ReplicaTypeLabel]; ok &&
 			(label == strings.ToLower(string(mindxdlv1.PytorchReplicaTypeMaster)) ||
-				label == strings.ToLower(string(mindxdlv1.TensorflowReplicaTypeChief)) ||
 				label == strings.ToLower(string(mindxdlv1.MindSporeReplicaTypeScheduler))) {
 			return svc
 		}
