@@ -64,6 +64,12 @@ class EidPlaneInfo(JsonObj):
         self.eid = eid
         self.plane_id = plane_id
 
+    def __eq__(self, other):
+        return isinstance(other, EidPlaneInfo) and (self.eid, self.plane_id) == (other.eid, other.plane_id)
+
+    def __hash__(self):
+        return hash((self.eid, self.plane_id))
+
 
 class RankInfo(JsonObj):  # 通信域、卡号信息
     def __init__(
