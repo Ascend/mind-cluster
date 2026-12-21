@@ -61,7 +61,6 @@ func TestSetTypeNamesToCamelCase(t *testing.T) {
 		job := &AscendJob{}
 		job.Spec.ReplicaSpecs = map[commonv1.ReplicaType]*commonv1.ReplicaSpec{
 			"scheduler": {},
-			"chief":     {},
 			"master":    {},
 			"worker":    {},
 		}
@@ -71,8 +70,6 @@ func TestSetTypeNamesToCamelCase(t *testing.T) {
 		_, ok = job.Spec.ReplicaSpecs[ReplicaTypeWorker]
 		convey.So(ok, convey.ShouldEqual, true)
 		_, ok = job.Spec.ReplicaSpecs[PytorchReplicaTypeMaster]
-		convey.So(ok, convey.ShouldEqual, true)
-		_, ok = job.Spec.ReplicaSpecs[TensorflowReplicaTypeChief]
 		convey.So(ok, convey.ShouldEqual, true)
 	})
 }

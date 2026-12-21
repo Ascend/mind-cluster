@@ -280,47 +280,6 @@ func (r *ASJobReconciler) setPytorchEnv(pi *podInfo, podTemplate *corev1.PodTemp
 	}
 }
 
-func (r *ASJobReconciler) setTensorflowEnv(pi *podInfo, podTemplate *corev1.PodTemplateSpec) {
-	for i := range podTemplate.Spec.Containers {
-		if podTemplate.Spec.Containers[i].Name == api.DefaultContainerName {
-			if len(podTemplate.Spec.Containers[i].Env) == 0 {
-				podTemplate.Spec.Containers[i].Env = make([]corev1.EnvVar, 0)
-			}
-			if pi.rtype == mindxdlv1.TensorflowReplicaTypeChief {
-				podTemplate.Spec.Containers[i].Env = append(podTemplate.Spec.Containers[i].Env, corev1.EnvVar{
-					Name: tfChiefIP,
-					ValueFrom: &corev1.EnvVarSource{
-						FieldRef: &corev1.ObjectFieldSelector{
-							FieldPath: statusPodIPDownwardAPI,
-						},
-					},
-				})
-			} else {
-				addEnvValue(podTemplate, tfChiefIP, pi.ip, i)
-			}
-			if pi.isSoftShareDevJob {
-				addEnvValue(podTemplate, api.TfLocalWorkerEnv, strconv.Itoa(1), i)
-				addEnvValue(podTemplate, api.TfWorkerSizeEnv, strconv.Itoa(pi.npuReplicas), i)
-			} else if !pi.isDynamicCutJob {
-				addEnvValue(podTemplate, api.TfLocalWorkerEnv, strconv.Itoa(pi.ctReq), i)
-				addEnvValue(podTemplate, api.TfWorkerSizeEnv, strconv.Itoa(pi.ctReq*pi.npuReplicas), i)
-			}
-			addEnvValue(podTemplate, tfChiefPort, pi.port, i)
-			addEnvValue(podTemplate, tfRank, strconv.Itoa(pi.rank), i)
-			addEnvValue(podTemplate, tfChiefDevice, "0", i)
-			podTemplate.Spec.Containers[i].Env = append(podTemplate.Spec.Containers[i].Env, corev1.EnvVar{
-				Name: tfWorkerIP,
-				ValueFrom: &corev1.EnvVarSource{
-					FieldRef: &corev1.ObjectFieldSelector{
-						FieldPath: statusPodIPDownwardAPI,
-					},
-				},
-			})
-			hwlog.RunLog.Debugf(logEnvPattern, podTemplate.Name, podTemplate.Spec.Containers[i].Env)
-		}
-	}
-}
-
 // addHcclSuperPodIdEnv add HCCL_LOGIC_SUPERPOD_ID env to build hccs network
 func addHcclSuperPodIdEnv(pi *podInfo, pod *corev1.PodTemplateSpec, index int) {
 	for name, res := range pod.Spec.Containers[index].Resources.Requests {

@@ -92,7 +92,7 @@ func TestReconcilePods(t *testing.T) {
 		})
 		convey.Convey("03-get job framework failed should return err", func() {
 			err := rc.ReconcilePods(job, jobStatus, pods, rtype, spec, replicas)
-			convey.So(err, convey.ShouldResemble, errors.New("framework label is not set, please set label framework as one of <pytorch,mindspore,tensorflow>"))
+			convey.So(err, convey.ShouldResemble, errors.New("framework label is not set, please set label framework as one of <pytorch,mindspore>"))
 		})
 	})
 }

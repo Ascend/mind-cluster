@@ -76,9 +76,6 @@ func updateJobReplicaStatuses(jobStatus *commonv1.JobStatus, rtype commonv1.Repl
 
 // ContainsChiefOrMasterSpec check whether replicas having 'Chief' or 'Master'
 func ContainsChiefOrMasterSpec(replicas map[commonv1.ReplicaType]*commonv1.ReplicaSpec) bool {
-	if _, ok := replicas[mindxdlv1.TensorflowReplicaTypeChief]; ok {
-		return true
-	}
 	if _, ok := replicas[mindxdlv1.PytorchReplicaTypeMaster]; ok {
 		return true
 	}

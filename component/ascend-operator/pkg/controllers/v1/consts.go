@@ -75,12 +75,6 @@ const (
 	ptMasterPort = "MASTER_PORT"
 	ptRank       = "RANK"
 
-	tfChiefIP     = "CM_CHIEF_IP"
-	tfChiefPort   = "CM_CHIEF_PORT"
-	tfChiefDevice = "CM_CHIEF_DEVICE"
-	tfWorkerIP    = "CM_WORKER_IP"
-	tfRank        = "CM_RANK"
-
 	hostNetwork = "HostNetwork"
 	npuPod      = "NPU_POD"
 	replicaType = "REPLICA_TYPE"
