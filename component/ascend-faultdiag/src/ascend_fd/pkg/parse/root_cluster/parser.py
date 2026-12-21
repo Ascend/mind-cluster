@@ -378,7 +378,7 @@ class BaseInfoParser:
                     if identifier_name.endswith(regular_table.SON_IDENTIFIER_SUF)
                     else identifier_name
                 )
-                data.eid_plane_list = self.rank_eid_plane_info.get((rank_id, father_identifier_name), [])
+                data.eid_plane_list = list(set(self.rank_eid_plane_info.get((rank_id, father_identifier_name), [])))
                 plog_base_info.rank_map[identifier_name] = data
         return plog_base_info
 
@@ -443,20 +443,20 @@ class BaseInfoParser:
             except ValueError:
                 rank_num = -1
             self.rank_map.setdefault(identifier_name, dict()).update({"rank_num": rank_num})
+        rank_id = filter_single_rank_info(line, regular_table.USER_RANK_INFO)
+        if rank_id:
+            self.rank_map.setdefault(identifier_name, dict()).update({"rank_id": rank_id})
 
     def _parse_local_rank_key_info(self, line: str):
         """
         Filter and save the Device LocalRank Key Info from plog HCCL logs.
         Log e.g:
-        [coll_comm.cc:372] [2652368][LocalRank Key Info]deviceLogicId[0] devicePhyId[0] hostIp[xxx.xxx.x.xx]
-        localRank[0] hostPort[xxx] netLayer[0] eid[xxxx:xxx:...] planeId[0]
+        [coll_comm.cc:448] [226][LocalRank Key Info]identifier[group_name_0] deviceLogicId[0] devicePhyId[0]
+        hostIp[xxx.xx.xx.xxx] localRank[24] hostPort[60000] planeId[plane_0] netLayer[0,1,3]
 
-        [coll_comm.cc:385] [3372687][LocalRank Key Info]userRank[0] rootinfoDetail: L0{netLayer=0, netInstId=az0-rack0,
-        netType=xx, netAttr=, addrs=[{addrType=AddrType::EID, addr=xxxx:xxxx..., socketPort=xx, ports=0/0, planeId=0}]}
+        [coll_comm.cc:457] [226][LocalRank Key Info]identifier[group_name_0] rootinfoDetail[4/11]: layer[0] addr[3/7]
+        {addrType=AddrType::EID, addr=0000:0000:xxxx:0300:0010:0000:xxxx:xxxx, socketPort=1xxxx, planeId=plane_0}
         """
-        rank_id = filter_single_rank_info(line, regular_table.LOCAL_RANK_INFO)
-        if self.current_identifier_name != regular_table.DEFAULT_IDENTIFIER:
-            self.rank_map.setdefault(self.current_identifier_name, dict()).update({"rank_id": rank_id})
         logic_device_id = filter_single_rank_info(line, regular_table.ENTRY_DEVICE_INFO)
         if logic_device_id == INVALID_ID:
             logic_device_id = ""
@@ -472,8 +472,14 @@ class BaseInfoParser:
                 server_info = ""
         self.server_id = self.server_id or server_info
 
-        eid = filter_single_rank_info(line, regular_table.EID_ID_INFO)
-        plane_id = filter_single_rank_info(line, regular_table.PLANE_ID_INFO)
+        # obtain the eid and planeId information
+        eid = filter_single_rank_info(line, regular_table.EID_ID_ADDR_INFO, ",") or filter_single_rank_info(
+            line, regular_table.EID_ID_INFO
+        )
+        plane_id = filter_single_rank_info(line, regular_table.PLANE_ID_NEW_INFO, "}") or filter_single_rank_info(
+            line, regular_table.PLANE_ID_INFO
+        )
+        rank_id = self.rank_map.get(self.current_identifier_name, {}).get("rank_id", "")
         if rank_id and eid and plane_id:
             self.rank_eid_plane_info.setdefault((rank_id, self.current_identifier_name), []).append(
                 EidPlaneInfo(eid, plane_id)
@@ -890,9 +896,7 @@ class ErrorParser:
         """
         Filter the notify timeout error info
         """
-        if regular_table.NOTIFY_TASK_EXCEPTION not in line:
-            return
-        if "taskType[Notify Wait]" in line:  # notify log line:
+        if regular_table.NOTIFY_TASK_EXCEPTION in line and "taskType[Notify Wait]" in line:  # notify log line:
             if self.notify_error_data_cache.exist_data_flag:
                 error_event = self.notify_error_data_cache.format_data()
                 self.notify_error_data_cache.re_init()
@@ -913,6 +917,16 @@ class ErrorParser:
             identifier = filter_single_rank_info(line, regular_table.NOTIFY_IDENTIFIER_INFO)
             self.notify_error_data_cache.add_identifier_name(identifier)
             self.notify_error_data_cache.add_key_info(line)
+            return
+        if "opData information" in line:
+            tag_name = filter_single_rank_info(line, regular_table.TAG_INFO)
+            tag_index = filter_single_rank_info(line, regular_table.NOTIFY_INDEX_INFO)
+            if tag_index and tag_name:
+                self.notify_error_data_cache.add_tag_name(tag_name, tag_index, err_time)
+                self.notify_error_data_cache.add_key_info(line)
+                error_event = self.notify_error_data_cache.format_data()
+                self.notify_error_data_cache.re_init()
+                self._save_and_refactor_notify_event(error_event)
 
     def _filter_other_timeout_error_from_log(self, line: str, err_time: str):
         """
