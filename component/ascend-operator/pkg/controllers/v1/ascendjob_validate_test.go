@@ -179,7 +179,7 @@ func TestValidateSpec(t *testing.T) {
 			convey.So(err, convey.ShouldResemble, &validateError{
 				reason: invalidFrameworkReason,
 				message: "framework label is not set, " +
-					"please set label framework as one of <pytorch,mindspore,tensorflow>",
+					"please set label framework as one of <pytorch,mindspore>",
 			})
 		})
 		convey.Convey("02-job framework label is invalid, should return err", func() {
@@ -187,7 +187,7 @@ func TestValidateSpec(t *testing.T) {
 			err := rc.validateSpec(job, spec)
 			convey.So(err, convey.ShouldResemble, &validateError{
 				reason:  invalidFrameworkReason,
-				message: "framework label<xxx> is not in map[mindspore:{} pytorch:{} tensorflow:{}]",
+				message: "framework label<xxx> is not in map[mindspore:{} pytorch:{}]",
 			})
 		})
 		convey.Convey("03-job framework label is valid, should return nil", func() {
@@ -313,8 +313,7 @@ func TestCheckReplicaSpecs02(t *testing.T) {
 			err := checkReplicaSpecs(frame, specs)
 			convey.So(err, convey.ShouldResemble, &validateError{
 				reason: invalidReplicaTypeReason,
-				message: "replicaType is not valid: there need 1 leader replicaType, Master for pytorch," +
-					" Chief of tensorflow",
+				message: "replicaType is not valid: there need 1 leader replicaType, Master for pytorch",
 			})
 		})
 	})
@@ -410,14 +409,6 @@ func TestGetValidReplicaType(t *testing.T) {
 				mindxdlv1.PytorchReplicaTypeMaster,
 				mindxdlv1.ReplicaTypeWorker})
 
-		})
-		convey.Convey("04-tensorflow frame should return valid rtype", func() {
-			frame := mindxdlv1.TensorflowFrameworkName
-			res := getValidReplicaType(frame)
-			convey.So(res, convey.ShouldResemble, []commonv1.ReplicaType{
-				mindxdlv1.TensorflowReplicaTypeChief,
-				mindxdlv1.ReplicaTypeWorker,
-			})
 		})
 	})
 }
