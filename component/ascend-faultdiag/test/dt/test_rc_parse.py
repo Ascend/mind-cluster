@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pylint: disable=too-many-lines
 # -*- coding: utf-8 -*-
 # Copyright 2025 Huawei Technologies Co., Ltd
 #
@@ -22,7 +23,7 @@ import unittest.mock
 from ascend_fd.pkg.parse.root_cluster.parser import PidFileParser, BaseInfoParser, ErrorParser
 from ascend_fd.pkg.parse.root_cluster.rc_parse_job import parse_npu_info_file
 from ascend_fd.pkg.parse.blacklist.blacklist_op import BlackListManager
-from ascend_fd.model.parse_info import RemoteInfo
+from ascend_fd.model.parse_info import RemoteInfo, EidPlaneInfo
 from ascend_fd.pkg.diag.root_cluster.utils import Device, DeviceTable, ErrorChecker, Identifier
 from ascend_fd.utils import regular_table
 
@@ -297,6 +298,85 @@ class TestA5RootInfoDetect(unittest.TestCase):
 
         self.assertIn(("0", "identifier-NA"), parser.rank_eid_plane_info)
         self.assertEqual(len(parser.rank_eid_plane_info[("0", "identifier-NA")]), 1)
+
+
+class TestKeyInfoParse(unittest.TestCase):
+    """Test cases for Communicator/LocalRank Key Info parsing in BaseInfoParser"""
+
+    COMM_LINE = (
+        "[coll_comm.cc:354] [2652368][Communicator Key Info]identifier[group_name_0] "
+        "rankSize[16] userRank[3] comm[0x7f]"
+    )
+    LOCAL_LINE = (
+        "[coll_comm.cc:448] [226][LocalRank Key Info]identifier[group_name_0] "
+        "deviceLogicId[3] devicePhyId[9] hostIp[192.168.1.10%eth0] "
+        "localRank[24] hostPort[60000] planeId[plane_0] netLayer[0,1,3]"
+    )
+    EID_DETAIL_LINE = (
+        "[coll_comm.cc:457] [226][LocalRank Key Info]identifier[group_name_0] "
+        "rootinfoDetail[4/11]: layer[0] addr[3/7] {addrType=AddrType::EID, "
+        "addr=eid-placeholder-1, socketPort=12345, planeId=plane_0}"
+    )
+
+    def _create_parser(self):
+        return BaseInfoParser({}, BlackListManager())
+
+    def test_communicator_key_info(self):
+        parser = self._create_parser()
+        self.assertTrue(parser.parse_line(self.COMM_LINE))
+
+        self.assertEqual(parser.current_identifier_name, "group_name_0")
+        self.assertEqual(parser.rank_map["group_name_0"]["rank_num"], 16)
+        self.assertEqual(parser.rank_map["group_name_0"]["rank_id"], "3")
+
+    def test_local_rank_key_info_new_format(self):
+        parser = self._create_parser()
+        parser.parse_line(self.COMM_LINE)
+        parser.parse_line(self.LOCAL_LINE)
+        parser.parse_line(self.EID_DETAIL_LINE)
+
+        self.assertEqual(parser.logic_device_id, "3")
+        self.assertEqual(parser.phy_device_id, "9")
+        self.assertEqual(parser.server_id, "192.168.1.10")
+        self.assertEqual(
+            parser.rank_eid_plane_info.get(("3", "group_name_0")),
+            [EidPlaneInfo("eid-placeholder-1", "plane_0")],
+        )
+
+    def test_local_rank_key_info_legacy_format(self):
+        legacy_line = (
+            "[coll_comm.cc:372] [2652368][LocalRank Key Info]deviceLogicId[4] devicePhyId[11] "
+            "hostIp[10.0.0.5] localRank[2] hostPort[60000] "
+            "eid[eid-placeholder-legacy] planeId[0]"
+        )
+        parser = self._create_parser()
+        parser.parse_line(self.COMM_LINE)
+        parser.parse_line(legacy_line)
+
+        self.assertEqual(parser.logic_device_id, "4")
+        self.assertEqual(parser.phy_device_id, "11")
+        self.assertEqual(parser.server_id, "10.0.0.5")
+        self.assertEqual(
+            parser.rank_eid_plane_info.get(("3", "group_name_0")),
+            [EidPlaneInfo("eid-placeholder-legacy", "0")],
+        )
+
+    def test_get_result_eid_plane_info_dedup(self):
+        another_eid_line = (
+            "[LocalRank Key Info]identifier[group_name_0] "
+            "rootinfoDetail[4/11]: layer[0] addr[3/7] {addrType=AddrType::EID, "
+            "addr=eid-placeholder-2, socketPort=12345, planeId=plane_0}"
+        )
+        parser = self._create_parser()
+        parser.parse_line(self.COMM_LINE)
+        parser.parse_line(self.EID_DETAIL_LINE)
+        parser.parse_line(self.EID_DETAIL_LINE)
+        parser.parse_line(another_eid_line)
+        eid_plane_list = parser.get_result().rank_map["group_name_0"].eid_plane_list
+
+        self.assertEqual(len(eid_plane_list), 2)
+        self.assertIn(EidPlaneInfo("eid-placeholder-1", "plane_0"), eid_plane_list)
+        self.assertIn(EidPlaneInfo("eid-placeholder-2", "plane_0"), eid_plane_list)
 
 
 class TestResolvePhyDeviceId(unittest.TestCase):
