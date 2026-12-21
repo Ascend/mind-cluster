@@ -74,20 +74,15 @@ func (g *Ascend910Generation) ListNpuDevices() ([]NpuDevice, error) {
 		return nil, err
 	}
 	devs := make([]NpuDevice, 0, devNum)
-	skippableInvalidDeviceCount := 0
 	for i := int32(0); i < devNum; i++ {
-		validDevices, foundSkippableInvalidDevice, err := g.collectNpuDevicesByLogicID(devList[i])
+		validDevices, skippableInvalidDevice, err := g.collectNpuDevicesByLogicID(devList[i])
 		if err != nil {
 			return nil, err
 		}
-		if foundSkippableInvalidDevice {
-			skippableInvalidDeviceCount++
+		if skippableInvalidDevice {
 			continue
 		}
 		devs = append(devs, validDevices...)
-	}
-	if skippableInvalidDeviceCount > 0 {
-		hwlog.RunLog.Errorf("Ascend910 left %d physical devices out of the ResourceSlice", skippableInvalidDeviceCount)
 	}
 	hwlog.RunLog.Infof("Ascend910 enumerated %d devices", len(devs))
 	return devs, nil
@@ -106,34 +101,20 @@ func (g *Ascend910Generation) getChipHBM(phyID int32, logicID int32) (uint64, er
 	return hbm.MemorySize, nil
 }
 
-func (g *Ascend910Generation) collectNpuDevicesByLogicID(logicID int32) ([]NpuDevice, bool, error) {
+func (g *Ascend910Generation) collectNpuDevicesByLogicID(
+	logicID int32) ([]NpuDevice, bool, error) {
 	npuDev, err := g.buildNpuDevice(logicID)
 	if err != nil {
 		return nil, false, err
 	}
 	vDevInfo, queryErr := g.dmgr.GetVirtualDeviceInfo(logicID)
 	if g.PresetVirtualDevice {
-		// An unreadable inventory is logged, and this card is skipped.
-		if queryErr != nil {
-			hwlog.RunLog.Errorf("physical device %d is absent from the ResourceSlice: vNPU inventory is unknown: %v",
-				npuDev.PhyID, queryErr)
-			return nil, true, nil
-		}
-		// An invalid inventory is logged, and this card is skipped.
-		if err := validateVNPUInventory(npuDev.LogicID, vDevInfo); err != nil {
-			hwlog.RunLog.Errorf("physical device %d is absent from the ResourceSlice: %v", npuDev.PhyID, err)
-			return nil, true, nil
-		}
-		// Preset mode with no vNPU: publish the unsliced card without resource totals.
-		if vDevInfo.TotalResource.VDevNum == 0 {
-			return g.collectPhyNpu(npuDev, vDevInfo)
-		}
-		// Preset mode with existing vNPUs: publish static slices, each with its own quota.
-		return g.collectStaticVNPU(npuDev, vDevInfo)
+		return g.collectPresetDevices(npuDev, vDevInfo, queryErr)
 	}
 	// An unreadable or invalid inventory is returned, and enumeration stops.
 	if queryErr != nil {
-		return nil, false, fmt.Errorf("query checkpoint-owned vNPUs on logic device %d: %w", npuDev.LogicID, queryErr)
+		return nil, false, fmt.Errorf("query checkpoint-owned vNPUs on logic device %d: %w",
+			npuDev.LogicID, queryErr)
 	}
 	if err := validateVNPUInventory(npuDev.LogicID, vDevInfo); err != nil {
 		return nil, false, err
@@ -142,26 +123,64 @@ func (g *Ascend910Generation) collectNpuDevicesByLogicID(logicID int32) ([]NpuDe
 	return g.collectDynamicVNPU(npuDev, vDevInfo)
 }
 
-// collectPhyNpu publishes one unsliced card. It carries no allocation quota,
-// so DeviceAttributes publishes no AICore, AICpu, or memory for it.
-func (g *Ascend910Generation) collectPhyNpu(
-	npuDev NpuDevice, _ devcommon.VirtualDevInfo) ([]NpuDevice, bool, error) {
-	return []NpuDevice{npuDev}, false, nil
+// collectPresetDevices publishes one preset card, or warns why it cannot.
+func (g *Ascend910Generation) collectPresetDevices(
+	npuDev NpuDevice, info devcommon.VirtualDevInfo, queryErr error) ([]NpuDevice, bool, error) {
+	if queryErr != nil {
+		// No vNPU capability: the card can carry no slice, so publish it whole.
+		if vnpuUnsupported(queryErr) {
+			hwlog.RunLog.Infof("physical device %d (logic device %d) does not support vNPU, publishing the whole card",
+				npuDev.PhyID, npuDev.LogicID)
+			return []NpuDevice{npuDev}, false, nil
+		}
+		return g.dropCard(npuDev, queryErr)
+	}
+	if err := validateVNPUInventory(npuDev.LogicID, info); err != nil {
+		// A torn snapshot still names real slices: publish the ones that parsed
+		// rather than hiding a card whose slices are usable.
+		if devs := g.buildStaticVNPUDevices(npuDev, info); len(devs) > 0 {
+			hwlog.RunLog.Warnf("physical device %d (logic device %d) has a torn vNPU inventory, "+
+				"hardware reports %d slices, snapshot lists %d: %v",
+				npuDev.PhyID, npuDev.LogicID, info.TotalResource.VDevNum, len(info.VDevInfo), err)
+			return devs, false, nil
+		}
+		return g.dropCard(npuDev, err)
+	}
+	// Preset mode with no vNPU: publish the unsliced card, without resource totals.
+	if info.TotalResource.VDevNum == 0 {
+		return []NpuDevice{npuDev}, false, nil
+	}
+	// Preset mode with existing vNPUs: publish static slices, each with its own quota.
+	return g.collectStaticVNPU(npuDev, info)
 }
 
-// collectStaticVNPU publishes pre-created slices. Each slice keeps its own quota.
+// dropCard logs why one card is left out of the ResourceSlice.
+func (g *Ascend910Generation) dropCard(device NpuDevice, cause error) ([]NpuDevice, bool, error) {
+	hwlog.RunLog.Warnf("physical device %d (logic device %d) is absent from the ResourceSlice: %v",
+		device.PhyID, device.LogicID, cause)
+	return nil, true, nil
+}
+
+// vnpuUnsupported reports whether err means the chip has no vNPU capability at all.
+func vnpuUnsupported(err error) bool {
+	msg := err.Error()
+	return strings.Contains(msg, devcommon.NotSupportErrorCode) ||
+		strings.Contains(msg, devcommon.FuncNotFoundErrorCode)
+}
+
+// collectStaticVNPU publishes the pre-created slices of one card.
 func (g *Ascend910Generation) collectStaticVNPU(
 	npuDev NpuDevice, info devcommon.VirtualDevInfo) ([]NpuDevice, bool, error) {
 	staticVNPUDevs := g.buildStaticVNPUDevices(npuDev, info)
 	if len(staticVNPUDevs) == 0 {
-		hwlog.RunLog.Errorf("physical device %d is absent from the ResourceSlice: no static vNPU could be recorded",
-			npuDev.PhyID)
+		hwlog.RunLog.Warnf("physical device %d (logic device %d) is absent from the ResourceSlice: no static vNPU could be recorded",
+			npuDev.PhyID, npuDev.LogicID)
 		return nil, true, nil
 	}
 	return staticVNPUDevs, false, nil
 }
 
-// collectDynamicVNPU publishes an unsliced card. Each chip is queried for its own HBM capacity.
+// collectDynamicVNPU publishes one unsliced card with its own HBM capacity.
 func (g *Ascend910Generation) collectDynamicVNPU(
 	npuDev NpuDevice, info devcommon.VirtualDevInfo) ([]NpuDevice, bool, error) {
 	if info.TotalResource.VDevNum > 0 {
@@ -182,26 +201,23 @@ func (g *Ascend910Generation) collectDynamicVNPU(
 
 func (g *Ascend910Generation) buildStaticVNPUDevices(
 	physical NpuDevice, info devcommon.VirtualDevInfo) []NpuDevice {
-	if int(info.TotalResource.VDevNum) != len(info.VDevInfo) {
-		hwlog.RunLog.Warnf("logicID %d reports %d static vNPUs but returns %d details",
-			physical.LogicID, info.TotalResource.VDevNum, len(info.VDevInfo))
-	}
 	devices := make([]NpuDevice, 0, len(info.VDevInfo))
+	seen := make(map[string]struct{}, len(info.VDevInfo))
 	for _, vDev := range info.VDevInfo {
 		if !devcommon.IsValidVDevID(vDev.VDevID) {
-			hwlog.RunLog.Warnf("skip static vNPU on physical device %d with invalid vDevID %d",
-				physical.PhyID, vDev.VDevID)
+			hwlog.RunLog.Warnf("skip static vNPU on physical device %d (logic device %d) with invalid vDevID %d",
+				physical.PhyID, physical.LogicID, vDev.VDevID)
 			continue
 		}
 		vnpuType, err := devcommon.GetVNPUTypeByTemplate(physical.DevType, vDev.QueryInfo.Name)
 		if err != nil {
-			hwlog.RunLog.Warnf("skip static vNPU %d on physical device %d: resolve type failed: %v",
-				vDev.VDevID, physical.PhyID, err)
+			hwlog.RunLog.Warnf("skip static vNPU %d on physical device %d (logic device %d): resolve type failed: %v",
+				vDev.VDevID, physical.PhyID, physical.LogicID, err)
 			continue
 		}
 		if vDev.QueryInfo.Computing.Aic <= 0 {
-			hwlog.RunLog.Warnf("skip static vNPU %d on physical device %d with invalid AI core count %v",
-				vDev.VDevID, physical.PhyID, vDev.QueryInfo.Computing.Aic)
+			hwlog.RunLog.Warnf("skip static vNPU %d on physical device %d (logic device %d) with invalid AI core count %v",
+				vDev.VDevID, physical.PhyID, physical.LogicID, vDev.QueryInfo.Computing.Aic)
 			continue
 		}
 		device := physical
@@ -210,12 +226,18 @@ func (g *Ascend910Generation) buildStaticVNPUDevices(
 		device.TemplateName = vDev.QueryInfo.Name
 		device.VNPUType = vnpuType
 		if err := device.setStaticVNPUResources(vDev.QueryInfo.Computing); err != nil {
-			hwlog.RunLog.Errorf("static vNPU %d on physical device %d is absent from the ResourceSlice: %v",
-				vDev.VDevID, physical.PhyID, err)
+			hwlog.RunLog.Errorf("static vNPU %d on physical device %d (logic device %d) is absent from the ResourceSlice: %v",
+				vDev.VDevID, physical.PhyID, physical.LogicID, err)
 			continue
 		}
 		device.DeviceName = fmt.Sprintf("%s%s%d%s%d", StaticVNPUDevice, devcommon.Minus,
 			vDev.VDevID, devcommon.Minus, physical.PhyID)
+		if _, duplicate := seen[device.DeviceName]; duplicate {
+			hwlog.RunLog.Warnf("skip duplicated static vNPU %s on physical device %d (logic device %d)",
+				device.DeviceName, device.PhyID, device.LogicID)
+			continue
+		}
+		seen[device.DeviceName] = struct{}{}
 		devices = append(devices, device)
 	}
 	return devices
@@ -235,7 +257,7 @@ func (g *Ascend910Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
 	}
 	ip, err := g.getDeviceIP(logicID)
 	if err != nil {
-		hwlog.RunLog.Warnf("get device ip failed, err: %v", err)
+		hwlog.RunLog.Warnf("get device ip failed on physical device %d (logic device %d): %v", phyID, logicID, err)
 		ip = ""
 	}
 	return NpuDevice{
