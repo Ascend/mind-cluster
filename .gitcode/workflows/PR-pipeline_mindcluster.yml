@@ -81,7 +81,7 @@ stages:
         container:
           image: swr.cn-north-4.myhuaweicloud.com/pytorch_images_x86/pytorchx86:v_03
         outputs:
-          build_skip: ${{ steps.set-skip.outputs.build_skip }}
+          need_build: ${{ steps.set-skip.outputs.need_build }}
         steps:
           - name: checkout
             uses: checkout
@@ -102,6 +102,10 @@ stages:
               filters: |
                 changed:
                   - '**'
+                skill_upper:
+                  - '**/SKILL.md'
+                skill_lower:
+                  - '**/skill.md'
                 non-doc:
                   - '!**/*.md'
                   - '!**/*.rst'
@@ -113,15 +117,19 @@ stages:
                   - '!**/*.svg'
           - name: set build skip flag
             id: set-skip
+            env:
+              CHANGED_FILES: ${{ steps.filter.outputs.changed_files }}
+              NON_DOC: ${{ steps.filter.outputs.non-doc }}
+              SKILL_UPPER: ${{ steps.filter.outputs.skill_upper }}
+              SKILL_LOWER: ${{ steps.filter.outputs.skill_lower }}
             run: |
-              echo "changed: ${{ steps.filter.outputs.changed_files }}"
-              echo "non-doc: ${{ steps.filter.outputs.non-doc }}"
-              if [ "${{ steps.filter.outputs.non-doc }}" = "true" ]; then
+              echo "non-doc: $NON_DOC, SKILL.md: $SKILL_UPPER, skill.md: $SKILL_LOWER"
+              if [ "$NON_DOC" = "true" ] || [ "$SKILL_UPPER" = "true" ] || [ "$SKILL_LOWER" = "true" ]; then
                 echo "need_build=yes" >> "$ATOMGIT_OUTPUT"
               else
                 echo "need_build=no" >> "$ATOMGIT_OUTPUT"
               fi
-              echo "${{ steps.filter.outputs.changed_files }}" | tr -d '[]" ' | tr ',' '\n' > modify_files.txt
+              printf '%s\n' "$CHANGED_FILES" | tr -d '[]" ' | tr ',' '\n' > modify_files.txt
               cat modify_files.txt
 
       associate_pr_comment:
