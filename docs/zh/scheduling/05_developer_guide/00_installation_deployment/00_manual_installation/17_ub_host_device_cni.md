@@ -4,6 +4,7 @@ UB Host Device CNI以二进制方式安装在各计算节点的CNI插件目录�
 
 ## 安装前准备
 
+- 支持产品形态：<term>Ascend 950PR&950DT系列产品</term>。
 - 请参见[获取软件包](./00_obtaining_software_packages.md)获取与节点CPU架构匹配的UB Host Device CNI软件包，并解压获取`ub-host-device`二进制。使用源码编译时，请参见[开发与编译环境搭建](../../04_development_environment.md)准备环境，在源码根目录执行以下命令，产物位于`component/ub-host-device-cni/output/ub-host-device`。
 
     ```shell

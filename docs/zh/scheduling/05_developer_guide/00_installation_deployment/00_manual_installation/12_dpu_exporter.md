@@ -46,6 +46,12 @@
 <td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_sysfs_desc">DPU Exporter通过读取<code>/sys/class/net/&lt;interface_name&gt;/</code>目录下的文件获取Interface级指标（carrier、carrier_changes、operstate及statistics目录下所有统计项），需保证DPU Exporter运行用户对该目录有读取权限。镜像部署时，容器以<code>hostNetwork: true</code>方式运行，容器内的<code>/sys/class/net/</code>即为宿主机网卡信息。</p>
 </td>
 </tr>
+<tr id="row_dpu_product"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p_dpu_product_cat">支持产品形态</p>
+</td>
+<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_product_desc">支持的产品形态如下：</p>
+<ul id="ul_dpu_product"><li><term>Ascend 950PR&amp;950DT系列产品</term></li></ul>
+</td>
+</tr>
 </tbody>
 </table>
 

@@ -703,7 +703,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     </td>
     <td class="cellrowborder" valign="top" width="17.21%" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>针对Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点，需拉取tag为v26.3.0-openeuler24.03的镜像。</p></div></div>
     </td>
-    <td class="cellrowborder" rowspan="5" valign="top" width="19.67%" headers="mcps1.2.5.1.4 "><p id="p128156248413"><a name="p128156248413"></a><a name="p128156248413"></a>计算节点</p>
+    <td class="cellrowborder" rowspan="6" valign="top" width="19.67%" headers="mcps1.2.5.1.4 "><p id="p128156248413"><a name="p128156248413"></a><a name="p128156248413"></a>计算节点</p>
     </td>
     </tr>
     <tr id="row08151024548"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p281518242412"><a name="p281518242412"></a><a name="p281518242412"></a><span id="ph481514241548"><a name="ph481514241548"></a><a name="ph481514241548"></a>NPU Exporter</span></p>
@@ -730,6 +730,13 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     <tr id="row2597060117204"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1597060117204"><a name="p1597060117204"></a><a name="p1597060117204"></a><span id="ph2597060117204"><a name="ph2597060117204"></a><a name="ph2597060117204"></a>K8s RDMA Shared Dev Plugin</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p2597060117204"><a name="p2597060117204"></a><a name="p2597060117204"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/k8s-rdma-shared-dp" target="_blank" rel="noopener noreferrer">k8s-rdma-shared-dp</a></p>
+    </td>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03-arm64</p><p>v26.3.0-ubuntu22.04-arm64</p>
+    </td>
+    </tr>
+    <tr id="row_ascend_dra_image"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p_ascend_dra_image"><span id="ph_ascend_dra_image">Ascend Dynamic Resource Allocation</span></p>
+    </td>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_ascend_dra_image_name"><a href="https://www.hiascend.com/developer/ascendhub/detail/ascend-dra" target="_blank" rel="noopener noreferrer">ascend-dra</a></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03-arm64</p><p>v26.3.0-ubuntu22.04-arm64</p>
     </td>
@@ -761,7 +768,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.3.0-openeuler24.03 npu-exporter:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.3.0-openeuler24.03 dpu-exporter:v26.3.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.3.0-openeuler24.03-arm64 dpu-exporter:v26.3.0
 
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.3.0-openeuler24.03 ascend-k8sdeviceplugin:v26.3.0
 
@@ -772,6 +779,10 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/noded:v26.3.0-openeuler24.03 noded:v26.3.0
 
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/clusterd:v26.3.0-openeuler24.03 clusterd:v26.3.0
+
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/k8s-rdma-shared-dp:v26.3.0-openeuler24.03-arm64 k8s-rdma-shared-dp:v26.3.0
+
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-dra:v26.3.0-openeuler24.03-arm64 ascend-dra:v26.3.0
 
         docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-clusterops-agent:v26.3.0 ascend-clusterops-agent:v26.3.0
         ```
@@ -784,7 +795,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-operator:v26.3.0-openeuler24.03
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/infer-operator:v26.3.0-openeuler24.03
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.3.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.3.0-openeuler24.03-arm64
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.3.0-openeuler24.03
         # 根据实际使用的Volcano版本，将{version}替换为对应版本号（如v1.9.0、v1.12.0、v1.15.0）
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.3.0-openeuler24.03
@@ -792,6 +803,8 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/noded:v26.3.0-openeuler24.03
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/clusterd:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/k8s-rdma-shared-dp:v26.3.0-openeuler24.03-arm64
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-dra:v26.3.0-openeuler24.03-arm64
         docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-clusterops-agent:v26.3.0
         ```
 
