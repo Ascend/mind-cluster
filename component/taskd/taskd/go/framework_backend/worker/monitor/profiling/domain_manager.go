@@ -70,7 +70,7 @@ func ManageDomainEnableStatus(ctx context.Context) {
 		CommDomainAble:    false,
 	}
 	firstRun := true
-	go loopWatchProfilingFile()
+	go loopWatchProfilingFile(ctx)
 	for {
 		select {
 		case <-ctx.Done():
@@ -89,22 +89,26 @@ func ManageDomainEnableStatus(ctx context.Context) {
 	}
 }
 
-func loopWatchProfilingFile() {
+func loopWatchProfilingFile(ctx context.Context) {
 	circleTicker := time.NewTicker(constant.DomainCheckInterval)
+	defer circleTicker.Stop()
 	lastPrintErr := time.Now()
 	for {
 		select {
+		case <-ctx.Done():
+			hwlog.RunLog.Info("loopWatchProfilingFile received exit signal, return")
+			return
 		case <-circleTicker.C:
 			if MgrProfilingCmd.Load() {
 				hwlog.RunLog.Info("MgrProfilingCmd load, return")
 				return
 			}
-			lastPrintErr = getCmd(lastPrintErr)
+			lastPrintErr = getCmd(ctx, lastPrintErr)
 		}
 	}
 }
 
-func getCmd(lastPrintErr time.Time) time.Time {
+func getCmd(ctx context.Context, lastPrintErr time.Time) time.Time {
 	profilingSwitches, err := utils.GetProfilingSwitch(constant.ProfilingSwitchFilePath)
 	if err != nil {
 		if time.Since(lastPrintErr) > printErrDuration {
@@ -113,7 +117,11 @@ func getCmd(lastPrintErr time.Time) time.Time {
 		}
 	} else {
 		profilingDomainCmd := utils.PfSwitchToPfDomainSwitch(profilingSwitches)
-		CmdChan <- profilingDomainCmd
+		select {
+		case CmdChan <- profilingDomainCmd:
+		case <-ctx.Done():
+			hwlog.RunLog.Info("getCmd received exit signal while sending cmd, return")
+		}
 	}
 	return lastPrintErr
 }
