@@ -8,6 +8,7 @@ COPY ./relationFaultCustomization.json /home/hwMindX/relationFaultCustomization.
 COPY ./faultDuration.json /home/hwMindX/faultDuration.json
 COPY ./publicFaultConfiguration.json /home/hwMindX/publicFaultConfiguration.json
 COPY ./fdConfig.yaml /home/hwMindX/fdConfig.yaml
+COPY ./migration-analysis /home/hwMindX/migration-analysis
 COPY ./agreement.txt /usr/local/
 
 RUN chown -R hwMindX:hwMindX /home/hwMindX /usr/local/agreement.txt &&\
@@ -25,5 +26,3 @@ RUN chown -R hwMindX:hwMindX /home/hwMindX /usr/local/agreement.txt &&\
 USER hwMindX
 
 ENTRYPOINT ["/bin/bash", "-c", "cat /usr/local/agreement.txt; exec /bin/bash"]
-
-
