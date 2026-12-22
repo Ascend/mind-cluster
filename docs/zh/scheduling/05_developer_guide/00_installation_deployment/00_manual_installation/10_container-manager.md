@@ -105,19 +105,19 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 
     更多使用示例：
 
-    - 使用containerd运行时，配置ringRecover恢复策略：
+    - 使用Containerd运行时，配置ringRecover恢复策略：
 
         ```shell
         bash deploy.sh install --runtimeType=containerd --ctrStrategy=ringRecover
         ```
 
-    - 使用自定义故障配置文件，并配置日志级别：
+    - 使用自定义故障码配置文件，并配置日志级别：
 
         ```shell
         bash deploy.sh install --ctrStrategy=singleRecover --faultConfig=/etc/mindx-dl/container-manager/faultCode.json --logLevel=-1
         ```
 
-    - 使用containerd运行时，自定义日志路径和定时器延迟：
+    - 使用Containerd运行时，自定义日志路径和定时器延迟：
 
         ```shell
         bash deploy.sh install \
@@ -153,7 +153,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 
 ## 参数说明<a name="section2042611570392"></a>
 
-**表 1** deploy.sh脚本命令
+**表1** deploy.sh脚本命令
 
 <a name="table_deploy_script_options"></a>
 <table><thead align="left"><tr id="row_deploy_cmd_header"><th class="cellrowborder" valign="top" width="10.801080108010803%" id="mcps1.2.6.1.1"><p id="p_deploy_cmd_name"><a name="p_deploy_cmd_name"></a><a name="p_deploy_cmd_name"></a>命令</p>
@@ -239,7 +239,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 </td>
 <td class="cellrowborder" valign="top" width="23.342334233423344%" headers="mcps1.2.6.1.4 "><p id="p_deploy_install_fault_config_default"><a name="p_deploy_install_fault_config_default"></a><a name="p_deploy_install_fault_config_default"></a>""（空）</p>
 </td>
-<td class="cellrowborder" valign="top" width="38.00380038003801%" headers="mcps1.2.6.1.5 "><p id="p_deploy_install_fault_config_desc"><a name="p_deploy_install_fault_config_desc"></a><a name="p_deploy_install_fault_config_desc"></a>自定义故障配置文件路径，对应二进制启动参数<em>-faultConfigPath</em>，详细说明参见<a href="#table8724104319141cm">表2</a>。</p>
+<td class="cellrowborder" valign="top" width="38.00380038003801%" headers="mcps1.2.6.1.5 "><p id="p_deploy_install_fault_config_desc"><a name="p_deploy_install_fault_config_desc"></a><a name="p_deploy_install_fault_config_desc"></a>自定义故障码配置文件路径，对应二进制启动参数<em>-faultConfigPath</em>，详细说明参见<a href="#table8724104319141cm">表2</a>。</p>
 </td>
 </tr>
 <tr id="row_deploy_install_timer_delay"><td class="cellrowborder" valign="top" width="16.291629162916294%" headers="mcps1.2.6.1.2 "><p id="p_deploy_install_timer_delay_param"><a name="p_deploy_install_timer_delay_param"></a><a name="p_deploy_install_timer_delay_param"></a>--timerDelay</p>
@@ -302,7 +302,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 </td>
 <td class="cellrowborder" valign="top" width="23.342334233423344%" headers="mcps1.2.6.1.4 "><p id="p_deploy_install_scheduled_sync_interval_default"><a name="p_deploy_install_scheduled_sync_interval_default"></a><a name="p_deploy_install_scheduled_sync_interval_default"></a>3600</p>
 </td>
-<td class="cellrowborder" valign="top" width="38.00380038003801%" headers="mcps1.2.6.1.5 "><p id="p_deploy_install_scheduled_sync_interval_desc"><a name="p_deploy_install_scheduled_sync_interval_desc"></a><a name="p_deploy_install_scheduled_sync_interval_desc"></a>定时全量容器数据同步周期，取值范围为[600, 86400]，单位为秒。配置了<em>-leaderAddrs</em>后生效。对应二进制启动参数<em>-scheduledSyncInterval</em>，详细说明参见<a href="#table8724104319141cm">表2</a>。</p>
+<td class="cellrowborder" valign="top" width="38.00380038003801%" headers="mcps1.2.6.1.5 "><p id="p_deploy_install_scheduled_sync_interval_desc"><a name="p_deploy_install_scheduled_sync_interval_desc"></a><a name="p_deploy_install_scheduled_sync_interval_desc"></a>定时全量数据同步周期，取值范围为[600, 86400]，单位为秒。配置了<em>-leaderAddrs</em>后生效。对应二进制启动参数<em>-scheduledSyncInterval</em>，详细说明参见<a href="#table8724104319141cm">表2</a>。</p>
 </td>
 </tr>
 <tr id="row_deploy_install_yes"><td class="cellrowborder" valign="top" width="16.291629162916294%" headers="mcps1.2.6.1.2 "><p id="p_deploy_install_yes_param"><a name="p_deploy_install_yes_param"></a><a name="p_deploy_install_yes_param"></a>-y, --yes</p>
@@ -341,7 +341,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 </tbody>
 </table>
 
-**表 2** Container Manager启动参数
+**表2** Container Manager启动参数
 
 <a name="table8724104319141cm"></a>
 <table><thead align="left"><tr id="row57241434113"><th class="cellrowborder" valign="top" width="10.801080108010803%" id="mcps1.2.6.1.1"><p id="p1272416432118"><a name="p1272416432118"></a><a name="p1272416432118"></a>命令</p>
@@ -456,7 +456,7 @@ Container Manager组件直接在物理机上通过二进制方式运行，提供
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p3949155543819"><a name="p3949155543819"></a><a name="p3949155543819"></a>""</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16458189133819"><a name="p16458189133819"></a><a name="p16458189133819"></a>自定义故障配置文件路径。若不配置，则使用默认的故障码配置。自定义故障配置文件详情请参见<a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#ZH-CN_TOPIC_0000002518737701">故障级别配置</a>。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16458189133819"><a name="p16458189133819"></a><a name="p16458189133819"></a>自定义故障码配置文件路径。若不配置，则使用默认的故障码配置。自定义故障码配置文件详情请参见<a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#ZH-CN_TOPIC_0000002518737701">故障级别配置</a>。</p>
 <div class="note" id="note116910214413"><a name="note116910214413"></a><a name="note116910214413"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul1246612216016"></a><a name="ul1246612216016"></a><ul id="ul1246612216016"><li>该路径不允许为软链接。</li><li>该文件权限需不高于640。</li>
 </ul>
 </div></div>

@@ -1,6 +1,6 @@
 # 概述
 
-本章节介绍MindCluster Ascend FaultDiag日志诊断工具，包括核心能力、集成方案、使用流程等。
+本文档介绍MindCluster Ascend FaultDiag日志诊断工具，包括核心能力、集成方案、使用流程等。
 
 ## 产品介绍
 

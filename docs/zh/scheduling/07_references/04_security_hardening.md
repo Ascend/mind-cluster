@@ -43,7 +43,7 @@
 
 ### 防DoS攻击<a name="ZH-CN_TOPIC_0000002511426325"></a>
 
-用户可以按IP限制与服务器的连接的速率对系统进行防DoS攻击，方法包括但不限于利用Linux系统自带Iptables防火墙进行预防、优化sysctl参数等。具体使用方法，用户可自行查阅相关资料。
+用户可以按IP限制与服务器的连接的速率对系统进行防DoS攻击，方法包括但不限于利用Linux系统自带iptables防火墙进行预防、优化sysctl参数等。具体使用方法，用户可自行查阅相关资料。
 
 ### 合理配置sudo选项<a name="ZH-CN_TOPIC_0000002511346403"></a>
 
@@ -98,7 +98,7 @@
     -w file_path -k docker
     ```
 
-    **表 1**  参数说明
+    **表 1** 参数说明
 
     |参数|说明|
     |--|--|
@@ -229,14 +229,14 @@ Docker安装后默认目录是“/var/lib/docker”，用于存放Docker相关�
 - 分发镜像时，建议开启Docker的Content Trust功能。
 - 应避免在Dockerfile中使用ADD指令，使用ADD操作未知来源的文件，存在安全风险。
 - 应避免在Dockerfile中存储敏感信息。
-- 应避免单独使用update更新指令。
+- 应避免单独使用update指令。
 - 为容器增加健康检查机制，并核查健康检查指定的脚本或命令的合法性，需要确保脚本或命令不会导致业务或系统异常。
 - 应避免在容器中包含SUID和SGID权限的文件和目录。
 - 为容器设置系统资源的配额，避免容器占用过多的系统资源，导致资源耗尽。系统资源包括但不限于CPU、内存。
 
 ### 启用Live Restore功能<a name="ZH-CN_TOPIC_0000002479386398"></a>
 
-默认情况下，当Docker守护程序终止时，会关闭正在运行的容器。启用该功能后，守护程序不可用时容器会继续运行。具体配置请参考[Docker官方资料](https://docs.docker.com/config/containers/live-restore/)。
+默认情况下，当Docker守护进程终止时，会关闭正在运行的容器。启用该功能后，守护进程不可用时容器会继续运行。具体配置请参考[Docker官方资料](https://docs.docker.com/config/containers/live-restore/)。
 
 ### 限制容器间不受控的互相网络通信<a name="ZH-CN_TOPIC_0000002479386420"></a>
 
@@ -287,7 +287,7 @@ Restart=always
 - 及时修复基础镜像中的漏洞。
 - 分发镜像时，建议开启Docker的Content Trust功能。
 
-**Seccomp配置<a name="section1330962354513"></a>**
+**seccomp配置<a name="section1330962354513"></a>**
 
 seccomp配置可约束容器的系统调用，减少容器对系统的影响面，具体参见[seccomp.md](https://github.com/kubernetes/design-proposals-archive/blob/main/node/seccomp.md)。
 
@@ -341,7 +341,7 @@ Kubernetes需要进行如下加固：
 
 - 若K8s集群使用的OS内核版本大于或等于4.6，安装完K8s后手动开启AppArmor或者SELinux。
 - 其余安全加固内容可参考Kubernetes官方文档[Security](https://kubernetes.io/zh-cn/docs/concepts/security/)相关内容，也可以参考业界其他优秀加固方案。
-- 请在K8s中为上层业务平台配置合适的权限，如限制账号可访问的API组等，避免上层业务操作不必要的K8s资源，详细可参考[官方文档](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/)。
+- 请在K8s中为上层业务平台配置合适的权限，如限制账号可访问的API组等，避免上层业务占用不必要的K8s资源，详细可参考[官方文档](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/)。
 
 ## ClusterD安全加固<a name="ZH-CN_TOPIC_0000002479226456"></a>
 
@@ -733,7 +733,7 @@ TaskD运行后，会启动gRPC客户端与ClusterD进行gRPC通信，同时TaskD
 
     ```
 
-7. 进入任务Pod启动nginx，包括master pod nginx和worker pod nginx。单Pod任务请跳过本步骤。
+7. 进入任务Pod启动nginx，包括master Pod nginx和worker Pod nginx。单Pod任务请跳过本步骤。
 
     ```shell
     ## 进入nginx容器
@@ -747,7 +747,7 @@ TaskD运行后，会启动gRPC客户端与ClusterD进行gRPC通信，同时TaskD
 各组件（Ascend Device Plugin、Ascend Operator、ClusterD、Infer Operator、NodeD、NPU Exporter等）均内置HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。默认使用HTTP协议。
 
 >[!NOTE]
->Kubelet在执行HTTPS探针时**不校验服务端证书**，因此仅开启HTTPS探针对K8s probe场景无额外安全增益。仅在外部系统需要调用健康探针接口且需要验证服务端身份时（例如第三方监控系统、自定义健康检查脚本），才有必要配置探针的HTTPS。
+>kubelet在执行HTTPS探针时**不校验服务端证书**，因此仅开启HTTPS探针对K8s probe场景无额外安全增益。仅在外部系统需要调用健康探针接口且需要验证服务端身份时（例如第三方监控系统、自定义健康检查脚本），才有必要配置探针的HTTPS。
 
 **适用场景**
 
@@ -766,13 +766,13 @@ TaskD运行后，会启动gRPC客户端与ClusterD进行gRPC通信，同时TaskD
    >- 私钥以**明文**形式存储在K8s Secret中，存在泄露风险。建议通过K8s RBAC严格限制Secret的访问权限。
    >- 证书过期后探针服务将不可用，需手动更新Secret并重启Pod，建议在到期前预留足够的更换时间。
    >- 禁止将证书和私钥直接写入组件YAML文件或ConfigMap中，以免通过版本管理工具泄露。
-   >- Kubelet的HTTPS探针不校验证书，探针本身的存活检测不受证书过期或证书不匹配的影响，但外部调用方会因证书问题无法验证服务端身份。
+   >- kubelet的HTTPS探针不校验证书，探针本身的存活检测不受证书过期或证书不匹配的影响，但外部调用方会因证书问题无法验证服务端身份。
 
 2. 创建K8s Secret。
 
    将证书和私钥存入Secret：
 
-    ```bash
+    ```shell
     kubectl create secret generic <component>-healthz-tls \
       --from-file=tls.crt=/path/to/cert.pem \
       --from-file=tls.key=/path/to/key.pem \
@@ -835,7 +835,7 @@ TaskD运行后，会启动gRPC客户端与ClusterD进行gRPC通信，同时TaskD
 
 **查看执行命令的历史记录<a name="section1220492120526"></a>**
 
-当安装、升级、卸载Container Manager，或者通过Container Manager查询容器恢复进度等时，会将history中的历史命令记录保存到“\~/.bash\_history”文件中。所以，可以直接查看.bash\_history文件就能找到命令行的记录。
+当安装、升级、卸载Container Manager，或者通过Container Manager查询容器恢复进度等时，会将history中的历史命令记录保存到“\~/.bash\_history”文件中。所以，可以直接查看.bash\_history文件找到命令行的记录。
 
 历史命令会先缓存在内存中，只有当终端正常退出时才会写入“\~/.bash\_history”文件。执行以下命令可立即将内存中的历史记录写入.bash\_history文件：
 

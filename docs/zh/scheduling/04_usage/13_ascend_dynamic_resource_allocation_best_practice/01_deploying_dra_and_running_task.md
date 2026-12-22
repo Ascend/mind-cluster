@@ -301,7 +301,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
 1. 确认扩展资源名：
 
-    **表 1**  扩展资源名与DeviceClass对应关系
+    **表 1** 扩展资源名与DeviceClass对应关系
 
     <a name="table_dra_extended_resource"></a>
 

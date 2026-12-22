@@ -160,10 +160,10 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
             vim /etc/containerd/config.toml
             ```
 
-    2. 新增ascend runtime，并将其设置为默认runtime，示例如下所示。
+    2. 新增ascend runtime，并将其设置为默认runtime，示例如下。
        1. 在配置文件中找到如下runc配置内容（其中“io.containerd.cri.v1.runtime”在不同Containerd版本下可能不同，以实际为准）：
 
-            <pre>
+             ```toml
              [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc]
                runtime_type = 'io.containerd.runc.v2'
                runtime_path = ''
@@ -189,11 +189,12 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
                  Root = ''
                  ShimCgroup = ''
                  SystemdCgroup = true
-            ...</pre>
+            ...
+            ```
 
        2. 复制上述配置内容，将“runc”修改为“ascend”并配置“BinaryName”的值为ascend-docker-runtime可执行文件的安装路径，参考如下（其中“io.containerd.cri.v1.runtime”在不同Containerd版本下可能不同，以实际为准）：
 
-            <pre>
+             ```toml
              [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.ascend]
                runtime_type = 'io.containerd.runc.v2'
                runtime_path = ''
@@ -219,25 +220,30 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
                  Root = ''
                  ShimCgroup = ''
                  SystemdCgroup = true
-            ...</pre>
+            ...
+            ```
 
        3. 找到下述配置项，将其中的“default_runtime_name”的值修改为“ascend”（其中“io.containerd.cri.v1.runtime”在不同Containerd版本下可能不同，以实际为准）：
 
             修改前：
-            <pre>
+
+            ```toml
             [plugins.'io.containerd.cri.v1.runtime'.containerd]
               default_runtime_name = 'runc'
               ignore_blockio_not_enabled_errors = false
               ignore_rdt_not_enabled_errors = false
-              ...</pre>
+            ...
+            ```
 
             修改后：
-            <pre>
+
+            ```toml
             [plugins.'io.containerd.cri.v1.runtime'.containerd]
               default_runtime_name = 'ascend'
               ignore_blockio_not_enabled_errors = false
               ignore_rdt_not_enabled_errors = false
-            ...</pre>
+            ...
+            ```
 
 5. 执行以下命令，重启Containerd。
 
@@ -406,7 +412,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 
 参数说明如[表1](#zh-cn_topic_0000001930317932_table35676204212)所示。
 
-**表 1** 安装包支持的参数说明
+**表1** 安装包支持的参数说明
 
 <a name="zh-cn_topic_0000001930317932_table35676204212"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001930317932_row1856732017219"><th class="cellrowborder" valign="top" width="32.43%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001930317932_p155677203214"><a name="zh-cn_topic_0000001930317932_p155677203214"></a><a name="zh-cn_topic_0000001930317932_p155677203214"></a>参数</p>
@@ -483,7 +489,7 @@ K8s集成Docker场景安装Ascend Docker Runtime，与Docker场景下安装Ascen
 <!-- npu="950" id1 -->
 >[!NOTE]
 >
->- 挂载UB网卡设备及驱动时需使用Legacy注入模式（默认模式，或指定`--injection-mode=legacy`）。CDI模式会忽略`ASCEND_RDMA_DEVICES`，不会根据该参数自动注入RDMA设备及挂载对应驱动文件，用户仍可通过卷手动挂载文件。
+>- 挂载UB网卡设备及驱动时需使用legacy注入模式（默认模式，或指定`--injection-mode=legacy`）。CDI模式会忽略`ASCEND_RDMA_DEVICES`，不会根据该参数自动注入RDMA设备及挂载对应驱动文件，用户仍可通过卷手动挂载文件。
 >- 安装和升级时会将RDMA配置文件`rdma_devices.conf`和`rdma_*.list`部署到“/etc/ascend-docker-runtime.d/”目录并覆盖同名文件（权限为440）。支持先安装Ascend Docker Runtime、后安装UB网卡驱动。使用方法请参见[使用前必读](../../../04_usage/00_containerization/00_before_you_start.md)。
 
 <!-- end id1 -->

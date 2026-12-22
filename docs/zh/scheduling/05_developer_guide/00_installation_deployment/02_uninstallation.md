@@ -141,13 +141,13 @@
         ```
 
     >[!NOTE]
-    > 重启后节点上部分Pod可能会报错，报错信息示例如下：
+    >重启后节点上部分Pod可能会报错，报错信息示例如下：
     >
-    > ```output
-    >  Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: unable to retrieve OCI runtime error (open /run/containerd/io.containerd.runtime.v2.task/k8s.io/device-plugin-01/log.json: no such file or directory): fork/exec /usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime: no such file or directory
-    >  ```
+    >```output
+    >Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: unable to retrieve OCI runtime error (open /run/containerd/io.containerd.runtime.v2.task/k8s.io/device-plugin-01/log.json: no such file or directory): fork/exec /usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime: no such file or directory
+    >```
     >
-    > 解决方法：通过kubectl delete pod --force -n {pod_namespace} {pod_name}命令删除报错的Pod，等待Pod重新拉起即可解决。
+    >解决方法：通过kubectl delete pod --force -n {pod_namespace} {pod_name}命令删除报错的Pod，等待Pod重新拉起即可解决。
 
 <!-- npu="950,A3,910b,910,310p" id1 -->
 ## 卸载Container Manager组件<a name="section1461059103619"></a>
@@ -184,6 +184,7 @@
     ```shell
     rm -rf /var/log/mindx-dl/container-manager
     ```
+
 <!-- end id1 -->
 
 ## 卸载Kubectl Plugin<a name="section1664298135126"></a>
@@ -202,7 +203,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
 
 ## 卸载其他组件<a name="section6361146202520"></a>
 
-支持卸载集群调度组件，用户可以卸载组件后重新安装最新版本组件。通过逐一卸载各组件，并删除对应的命名空间、日志目录、配置文件等，请根据安装方式选择对应的卸载方式。
+支持卸载集群调度组件，用户可以卸载组件后重新安装最新版本组件。需要逐一卸载各组件，并删除对应的命名空间、日志目录、配置文件等，具体请根据组件的安装方式选择对应的卸载方式。
 
 1. （可选）关闭pingmesh灵衢网络检测。
     1. 执行以下命令编辑pingmesh-config ConfigMap。
@@ -266,7 +267,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
 
 3. （可选）删除命名空间。NPU Exporter的命名空间npu-exporter和Volcano的命名空间volcano-system在卸载组件时就已经同步删除，用户可以跳过本步骤。
 
-    执行如下命令，卸载安装集群调度组件时创建的命名空间。删除命名空间会删除该命名空间下的所有资源，请确认后再执行。
+    执行如下命令，删除安装集群调度组件时创建的命名空间。删除命名空间会删除该命名空间下的所有资源，请确认后再执行。
 
     ```shell
     kubectl delete ns mindx-dl cluster-system

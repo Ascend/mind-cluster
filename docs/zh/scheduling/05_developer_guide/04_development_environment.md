@@ -6,7 +6,7 @@
 
 ### 方式一：使用官方开发容器
 
-项目根目录的`.devcontainer`目录下已提供`Dockerfile`与`devcontainer.json`，预装了Go、Python、GCC、CMake、musl、swig及volcano源码等，并配置好了`GOPROXY`、`GOTOOLCHAIN`、`TZ`等环境变量，开箱即用。
+项目根目录的`.devcontainer`目录下已提供`Dockerfile`与`devcontainer.json`，预装了Go、Python、GCC、CMake、musl、SWIG及Volcano源码等，并配置好了`GOPROXY`、`GOTOOLCHAIN`、`TZ`等环境变量，开箱即用。
 
 1. 本地安装Docker，并在VS Code中安装`Dev Containers`插件。
 2. 打开项目根目录，选择打开方式为“在容器中重新打开（Reopen in Container）”。
@@ -24,7 +24,7 @@
 
 >[!NOTE]
 >
->- 编译或执行用例前，建议先在对应组件（含go.mod的目录）下执行一次`go mod tidy`，补全、校正go.mod与go.sum的依赖，避免因依赖缺失或不一致导致编译、测试失败。
+>- 编译或执行用例前，建议先在对应组件（含`go.mod`的目录）下执行一次`go mod tidy`，补全、校正`go.mod`与`go.sum`的依赖，避免因依赖缺失或不一致导致编译、测试失败。
 >- 从git拉取的脚本在部分环境下可能带有Windows（CRLF）换行符，直接执行会报`\r`、bad interpreter等换行符异常。编译、测试前建议先用`dos2unix`转换脚本换行格式，例如：对编译文件build.sh执行`dos2unix build.sh`。
 
 ### 编译所有组件
@@ -35,4 +35,4 @@
 
 ### 编译单个组件
 
-各组件的详细编译步骤，请参见`component/<组件>/`（如`component/ascend-device-plugin/`）目录下的README.md。
+各组件的详细编译步骤，请参见`component/<组件>/`（如`component/ascend-device-plugin/`）目录下的`README.md`。

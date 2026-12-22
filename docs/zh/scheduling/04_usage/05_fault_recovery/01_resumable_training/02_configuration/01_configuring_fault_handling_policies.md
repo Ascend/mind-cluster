@@ -8,7 +8,7 @@
 
 ### 故障类型与处理行为
 
-系统根据故障类型、故障处理级别及任务YAML配置确定对应的处理行为。当前处理措施失败后，系统按照恢复粒度由细到粗逐级回退。
+系统根据故障类型、故障级别及任务YAML配置确定对应的处理行为。当前处理措施失败后，系统按照恢复粒度由细到粗逐级回退。
 
 | 故障类型 | 故障输入 | 关键任务YAML配置 | 处理行为 |
 | ---- | ---- | ---- | ---- |
@@ -109,7 +109,7 @@ metadata:
 
 使用Dockerfile构建容器镜像，新增启动命令。示例如下。
 
-```shell
+```dockerfile
 # MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，请根据实际情况填写
 # 可选，PyTorch框架下，使用Pod级别重调度或进程级别重调度时必须配置以下命令
 RUN pip install $TASKD_WHL
@@ -203,7 +203,7 @@ metadata:
 
 使用Dockerfile构建容器镜像，新增启动命令。
 
-```shell
+```dockerfile
 # MindCluster无损失断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，请根据实际情况填写
 # 可选，PyTorch框架下，使用Pod级别重调度或进程级别重调度时必须配置以下命令
 RUN pip3 install $TASKD_WHL
@@ -308,7 +308,7 @@ metadata:
 
 使用Dockerfile构建容器镜像，新增启动命令。示例如下。
 
-```shell
+```dockerfile
 # MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，MINDSPORE_WHL为MindSpore的whl安装包的路径，请根据实际情况填写
 # 可选，PyTorch框架下，使用亚健康热切时必须配置以下命令
 RUN pip3 install $TASKD_WHL
@@ -430,7 +430,7 @@ export HCCL_OP_RETRY_PARAMS="MaxCnt:3, HoldTime:5000, IntervalTime:1000"    # �
 
 使用Dockerfile构建容器镜像，新增启动命令。
 
-```shell
+```dockerfile
 # MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，请根据实际情况填写
 # 可选，PyTorch框架下，使用Pod级别重调度、进程级别重调度或进程级在线恢复时必须配置以下命令
 RUN pip3 install $TASKD_WHL
@@ -569,7 +569,7 @@ context:
 
       其中，--max_restarts表示配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。
 
-    - PyTorch（基于MindSpeed-LLM）场景下，用户需修改训练启动脚本train\_start.sh，在代码中增加如下字段，示例如下。
+    - PyTorch（基于MindSpeed LLM）场景下，用户需修改训练启动脚本train\_start.sh，在代码中增加如下字段，示例如下。
 
         ```shell
         export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"   # 开启HCCL算子的重执行特性（算子级在线恢复）。重执行是指当执行通信算子时报SDMA或者RDMA CQE类型的错误，HCCL会尝试重新执行此通信算子。
@@ -591,14 +591,14 @@ context:
 
 ### 配置借轨通信任务暂停与回切<a name="ZH-CN_TOPIC_0000002511346495"></a>
 
-#### PyTorch场景（基于MindSpeed-LLM）<a name="ZH-CN_TOPIC_0000002511426445"></a>
+#### PyTorch场景（基于MindSpeed LLM）<a name="ZH-CN_TOPIC_0000002511426445"></a>
 
 本章节将指导用户了解配置借轨通信任务暂停与回切的关键步骤。借轨通信任务暂停与回切的特性介绍、使用约束、支持的产品型号及原理请参见[借轨通信任务暂停与回切](../01_solutions_principles/01_fault_handling.md#借轨通信任务暂停与回切)。
 
 **前提条件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>**
 
 - 在相应节点上完成以下组件的安装：Ascend Docker Runtime、Ascend Operator、ClusterD、Ascend Device Plugin和Volcano（以上MindCluster组件版本均需与TaskD配套），详细安装步骤请参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)。
-- 在容器内安装TorchNPU（7.1.RC1及以上版本）、CANN（8.2.RC1及以上版本）、TaskD和MindIO（7.1.RC1及以上版本），详情请参见[制作MindSpeed-LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
+- 在容器内安装TorchNPU（7.1.RC1及以上版本）、CANN（8.2.RC1及以上版本）、TaskD和MindIO（7.1.RC1及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
 
 **操作步骤<a name="section188080175496"></a>**
 
@@ -916,7 +916,7 @@ context:
 **前提条件<a name="zh-cn_topic_0000002194466236_section138036504533-duplicate-3"></a>**
 
 - 在相应节点上完成以下组件的安装：Ascend Docker Runtime、Ascend Operator、ClusterD、Ascend Device Plugin和Volcano（以上MindCluster组件版本均需与TaskD配套），详细安装步骤请参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)。
-- 在容器内安装TorchNPU（7.1.RC1及以上版本）、CANN（8.2.RC1及以上版本）、TaskD和MindIO（7.2.RC1及以上版本），详情请参见[制作MindSpeed-LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
+- 在容器内安装TorchNPU（7.1.RC1及以上版本）、CANN（8.2.RC1及以上版本）、TaskD和MindIO（7.2.RC1及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
 
 **操作步骤<a name="section188080175496-duplicate-2"></a>**
 
@@ -964,7 +964,7 @@ context:
         ...
            annotations:
              ...
-             <strong>wait-reschedule-timeout: "270" # 进程级重调度等待故障节点重调度的超时时间，默认为270秒，取值范围为30~270。进程级重调度和弹性训练均开启时，等待此时间后若故障节点调度成功，则进行进程级重调度，否则触发弹性训练</strong>
+             <strong>wait-reschedule-timeout: "270" # 进程级别重调度等待故障节点重调度的超时时间，默认为270秒，取值范围为30~270。进程级别重调度和弹性训练均开启时，等待此时间后若故障节点调度成功，则进行进程级别重调度，否则触发弹性训练</strong>
              <strong>recover-strategy: "elastic-training"    # 任务可用恢复策略，取值为elastic-training，表示开启弹性训练</strong>
          ...
         ...
@@ -997,7 +997,7 @@ context:
                   containers:
                   - name: ascend # do not modify
                     env:
-                      <strong>- name: MINDIO_WAIT_MINDX_TIME         # 未开启进程级重调度，开启弹性训练场景下建议配置60以上</strong>
+                      <strong>- name: MINDIO_WAIT_MINDX_TIME         # 未开启进程级别重调度，开启弹性训练场景下建议配置60以上</strong>
                         <strong>value: "60"</strong>
                       <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
                         <strong>valueFrom:</strong>
@@ -1028,7 +1028,7 @@ context:
 
 不同的故障处理模式需要配置的参数各不相同，如[表1](#table1247342123814)所示，每个参数所表示的含义及填写说明详见[表2](#zh-cn_topic_0000002163392281_table1474820818115)。Ascend Operator在进程级别重调度、进程级在线恢复、进程级原地恢复和弹性训练场景下，会根据用户配置的`recover-strategy`和`pod-rescheduling`注入不同的环境变量，自动给任务打上`process-recover-enable=on`标签开启进程级恢复开关，无需用户手动指定。具体注入的环境变量如[表3](#table10283161512105)所示。
 
-**表 1** 故障处理所需参数
+**表1** 故障处理所需参数
 
 <a name="table1247342123814"></a>
 <table><tbody><tr id="row624717420389"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1724711429388"><a name="p1724711429388"></a>-</p>
@@ -1137,7 +1137,7 @@ context:
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1799893511398"><a name="p1799893511398"></a>-</p>
 </td>
 </tr>
-<tr id="row448045664010"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1848011565403"><a name="p1848011565403"></a>--enable-high-availability（MindSpeed-LLM侧参数）</p>
+<tr id="row448045664010"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1848011565403"><a name="p1848011565403"></a>--enable-high-availability（MindSpeed LLM侧参数）</p>
 </td>
 <td class="cellrowborder" valign="top" width="13%"><p id="p948075615409"><a name="p948075615409"></a>-</p>
 </td>
@@ -1152,7 +1152,7 @@ context:
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p124809565404"><a name="p124809565404"></a>√</p>
 </td>
 </tr>
-<tr id="row112463954119"><td class="cellrowborder" valign="top" width="15.24%"><p id="p76389163416"><a name="p76389163416"></a>--enable-hbmfault-repair（MindSpeed-LLM侧参数）</p>
+<tr id="row112463954119"><td class="cellrowborder" valign="top" width="15.24%"><p id="p76389163416"><a name="p76389163416"></a>--enable-hbmfault-repair（MindSpeed LLM侧参数）</p>
 </td>
 <td class="cellrowborder" valign="top" width="13%"><p id="p1124699204118"><a name="p1124699204118"></a>-</p>
 </td>
@@ -1167,7 +1167,7 @@ context:
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p32471934114"><a name="p32471934114"></a>-</p>
 </td>
 </tr>
-<tr id="row3150821154117"><td class="cellrowborder" valign="top" width="15.24%"><p id="p7151102124114"><a name="p7151102124114"></a>--enable-worker-reboot（MindSpeed-LLM侧参数）</p>
+<tr id="row3150821154117"><td class="cellrowborder" valign="top" width="15.24%"><p id="p7151102124114"><a name="p7151102124114"></a>--enable-worker-reboot（MindSpeed LLM侧参数）</p>
 </td>
 <td class="cellrowborder" valign="top" width="13%"><p id="p815192144117"><a name="p815192144117"></a>-</p>
 </td>
@@ -1182,7 +1182,7 @@ context:
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p10151221164119"><a name="p10151221164119"></a>-</p>
 </td>
 </tr>
-<tr id="row4799183364111"><td class="cellrowborder" valign="top" width="15.24%"><p id="p7799233154115"><a name="p7799233154115"></a>--enable-elastic-training（MindSpeed-LLM侧参数）</p>
+<tr id="row4799183364111"><td class="cellrowborder" valign="top" width="15.24%"><p id="p7799233154115"><a name="p7799233154115"></a>--enable-elastic-training（MindSpeed LLM侧参数）</p>
 </td>
 <td class="cellrowborder" valign="top" width="13%"><p id="p2799133324116"><a name="p2799133324116"></a>-</p>
 </td>
@@ -1245,7 +1245,7 @@ context:
 </tbody>
 </table>
 
-**表 2** 参数说明
+**表2** 参数说明
 
 <a name="zh-cn_topic_0000002163392281_table1474820818115"></a>
 
@@ -1264,9 +1264,9 @@ context:
 |--enable-elastic-training|训练脚本pretrain_gpt.py的启动参数| 弹性训练功能开关，默认关闭。                                                                                                                                                                                                                                                                       |
 |max_restarts|启动训练的shell脚本（例如train_start.sh）中| 配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。                                                                                                                                                                                                                     |
 |monitor_interval|启动训练的shell脚本（例如train_start.sh）中| 配置监测训练进程状态的时间间隔，单位为秒，取值为整数。不配置该参数时默认为5秒。                                                                                                                                                                                                                                             |
-|HIGH_AVAILABILITY|Ascend Operator注入容器的环境变量中| Ascend Operator根据任务类型自动注入该环境变量，使用2.3.0版本MindSpeed-LLM会自动读取该环境变量，无需在train_start.sh中手动添加--enable-high-availability、--enable-hbmfault-repair、--enable-worker-reboot和--enable-elastic-training参数开启对应功能。                                                                                  |
+|HIGH_AVAILABILITY|Ascend Operator注入容器的环境变量中| Ascend Operator根据任务类型自动注入该环境变量，使用2.3.0版本MindSpeed LLM会自动读取该环境变量，无需在train_start.sh中手动添加--enable-high-availability、--enable-hbmfault-repair、--enable-worker-reboot和--enable-elastic-training参数开启对应功能。                                                                                  |
 
-**表 3** Ascend Operator注入的环境变量
+**表3** Ascend Operator注入的环境变量
 
 <a name="table10283161512105"></a>
 <table><tbody><tr id="row928321541018"><td class="cellrowborder" valign="top" width="7.580000000000002%"><p id="p7676133111213"><a name="p7676133111213"></a>-</p>

@@ -41,7 +41,7 @@ spec:
           labels:
             infer.huawei.com/gang-schedule: 'true' # 开启gang调度。开启时会为每一个workload实例创建PodGroup
         spec:
-          replicas: 2 # prefill中workload的pod副本数
+          replicas: 2 # prefill中workload的Pod副本数
           podManagementPolicy: Parallel # 当workload为StatefulSet且infer.huawei.com/gang-schedule为true时，需配置为Parallel
           selector:
             matchLabels:
@@ -60,7 +60,7 @@ spec:
               schedulerName: volcano # 指定调度器为Volcano
               containers:
                 - name: prefill
-                  image: vllm-ascend:xxx # 自定义vllm镜像名
+                  image: vllm-ascend:xxx # 自定义vLLM镜像名
                   imagePullPolicy: IfNotPresent
                   command: [...]
                   resources:
@@ -78,7 +78,7 @@ spec:
           labels:
             infer.huawei.com/gang-schedule: 'true' # 开启gang调度。开启时会为每一个workload实例创建PodGroup
         spec:
-          replicas: 1 # decode中workload的pod副本数
+          replicas: 1 # decode中workload的Pod副本数
           podManagementPolicy: Parallel # 当workload为StatefulSet且infer.huawei.com/gang-schedule为true时，需配置为Parallel
           selector:
             matchLabels:
@@ -97,7 +97,7 @@ spec:
               schedulerName: volcano # 指定调度器为Volcano
               containers:
                 - name: decode
-                  image: vllm-ascend:xxx # 自定义vllm镜像名
+                  image: vllm-ascend:xxx # 自定义vLLM镜像名
                   imagePullPolicy: IfNotPresent
                   command: [...]
                   resources:

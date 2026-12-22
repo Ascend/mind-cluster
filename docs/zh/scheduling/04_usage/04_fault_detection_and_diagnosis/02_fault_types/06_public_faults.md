@@ -9,8 +9,8 @@
 
 公共故障发送方发现故障后，将通过ConfigMap或gRPC方式，将获取到的故障信息发送给ClusterD。ClusterD会将接收到的信息进行汇总写入cluster-info-device-cm，再上报给Ascend-volcano-plugin。
 
-- 通过ConfigMap获取。故障发现者将故障信息写入ConfigMap中，然后由ClusterD获取故障信息。用户可通过调用ConfigMap接口的方式来注入公共故障，详细说明请参见[ConfigMap](../../../06_api/04_clusterd/03_public_fault_apis.md#configmap)。
-- 通过gRPC获取。故障发现者将故障信息通过gRPC通道发送给ClusterD，然后由ClusterD获取故障信息。用户可通过调用gRPC接口的方式来注入公共故障，说明请参见[gRPC接口](../../../06_api/04_clusterd/03_public_fault_apis.md#grpc接口)。
+- 通过ConfigMap获取。故障发送方将故障信息写入ConfigMap中，然后由ClusterD获取故障信息。用户可通过调用ConfigMap接口的方式来注入公共故障，详细说明请参见[ConfigMap](../../../06_api/04_clusterd/03_public_fault_apis.md#configmap)。
+- 通过gRPC获取。故障发送方将故障信息通过gRPC通道发送给ClusterD，然后由ClusterD获取故障信息。用户可通过调用gRPC接口的方式来注入公共故障，说明请参见[gRPC接口](../../../06_api/04_clusterd/03_public_fault_apis.md#grpc接口)。
 
 **图 1** 公共故障上报<a name="fig72618571585"></a>
 
@@ -28,7 +28,7 @@
 Job级别重调度、Pod级别重调度、进程级别重调度
 
 >[!NOTE]
->静默故障属于特殊公共故障，其处理策略为仅追加故障列表、不改变芯片健康状态，因此不触发Job/Pod/进程级重调度。
+>静默故障属于特殊公共故障，其处理策略为仅追加故障列表、不改变芯片健康状态，因此不触发Job/Pod/进程级别重调度。
 
 ## （可选）配置故障检测的级别和发送方<a name="zh-cn_topic_0000002216292813_section1343172016386"></a>
 

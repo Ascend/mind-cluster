@@ -83,7 +83,7 @@
     |release|fault_free_seconds|int|静默故障自动释放时长。取值包括：<ul><li>-1：不自动解除。</li><li>(0, 31536000)：显式释放时长，单位为s（秒）。</li></ul><p>默认值为172800（48小时）。判定为静默故障后再次命中会刷新计时，释放时间从最近一次命中重新计算。</p>|
 
     >[!NOTE]
-    >- 静默故障的故障码与级别在publicFaultConfiguration.json中配置，用户可通过publicCustomization.json调整级别；发送方clusterd已默认配置在publicFaultResource中。
+    >- 静默故障的故障码与级别在publicFaultConfiguration.json中配置，用户可通过publicCustomization.json调整级别；发送方ClusterD已默认配置在publicFaultResource中。
     >- 手动删除clusterd-manual-info-cm中该节点的静默故障条目（Total字段value值中全部芯片清空），可提前解除静默故障。clusterd-manual-info-cm的说明请参见[clusterd-manual-info-cm](../../../06_api/04_clusterd/00_cluster_resources.md#clusterd-manual-info-cm)。
     >- 若enabled字段缺失，ClusterD识别为true；若其他字段不配置或取值不合法，ClusterD使用该字段的默认值。
 
@@ -172,7 +172,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p1668892293119"><a name="p1668892293119"></a><a name="p1668892293119"></a>/var/log/mindx-dl/clusterd/clusterd.log</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151448144613"><a name="p16151448144613"></a><a name="p16151448144613"></a>日志文件。单个日志文件超过20 MB时会触发自动转储功能，文件大小上限不支持修改。转储后文件的命名格式为：clusterd-触发转储的时间.log，如：clusterd-2024-06-07T03-38-24.402.log。</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151448144613"><a name="p16151448144613"></a><a name="p16151448144613"></a>日志文件。单个日志文件超过20MB时会触发自动转储功能，文件大小上限不支持修改。转储后文件的命名格式为：clusterd-触发转储的时间.log，如：clusterd-2024-06-07T03-38-24.402.log。</p>
 </td>
 </tr>
 <tr id="row8615248184611"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p361516481465"><a name="p361516481465"></a><a name="p361516481465"></a>-maxBackups</p>
@@ -202,7 +202,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz001c-clusterd"><a name="phz001c-clusterd"></a><a name="phz001c-clusterd"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-clusterd"><a name="phz001d-clusterd"></a><a name="phz001d-clusterd"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-clusterd"><a name="phz001d-clusterd"></a><a name="phz001d-clusterd"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）。</p>
 <a name="ulhz001-clusterd"></a><a name="ulhz001-clusterd"></a><ul id="ulhz001-clusterd"><li>true：启用。</li><li>false：禁用。</li></ul>
 </td>
 </tr>

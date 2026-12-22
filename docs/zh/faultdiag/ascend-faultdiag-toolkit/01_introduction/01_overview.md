@@ -1,6 +1,6 @@
 # 简介
 
-本章节介绍MindCluster Ascend FaultDiag Toolkit链路诊断工具，包括适用场景、核心能力、使用流程等。
+本文档介绍MindCluster Ascend FaultDiag Toolkit链路诊断工具，包括适用场景、核心能力、使用流程等。
 
 ## 概述
 

@@ -329,9 +329,9 @@ Container Manager
 
 **功能特点<a name="section1788818281655"></a>**
 
-训练或推理任务在运行过程中出现故障时，需要快速定位故障根因。任务通常分布在多个节点，故障相关日志（系统日志、设备日志、业务日志、plog等）分散在各节点的宿主机上，人工排查成本高、效率低。MindCluster提供集群运维Agent特性，通过`kubectl ascend_diag`命令按任务维度一键触发诊断，自动完成节点日志采集、日志清洗、集中诊断的全流程，帮助用户快速定位任务故障根因。
+训练或推理任务在运行过程中出现故障时，需要快速定位故障根因。任务通常分布在多个节点，故障相关日志（系统日志、设备日志、业务日志、plog等）分散在各节点的宿主机上，人工排查成本高、效率低。MindCluster提供集群运维Agent特性，通过`kubectl ascend-diag`命令按任务维度一键触发诊断，自动完成节点日志采集、日志清洗、集中诊断的全流程，帮助用户快速定位任务故障根因。
 
-- **一键诊断**：通过`kubectl ascend_diag`命令按任务维度触发诊断，无需登录各节点手动采集日志。
+- **一键诊断**：通过`kubectl ascend-diag`命令按任务维度触发诊断，无需登录各节点手动采集日志。
 - **自动采集调度**：Agent Core作为故障诊断的集中控制中心，自动维护任务与Pod的映射关系，并向各计算节点的Node Collector下发采集指令。
 - **本地清洗上报**：Node Collector按采集契约从宿主机采集任务日志，本地调用ascend-fd parse完成日志清洗，并将清洗结果打包上报给Agent Core。
 - **集中诊断**：Agent Core聚合各节点上报的清洗结果，组装为诊断输入目录，调用ascend-fd diag执行集中诊断，生成诊断报告。
@@ -342,7 +342,7 @@ Container Manager
 
 - Agent Core
 - Node Collector
-- Kubectl Plugin（kubectl-ascend_diag，kubectl-clusterops）
+- Kubectl Plugin（kubectl-ascend_diag、kubectl-clusterops）
 - ascend-faultdiag
 - LLM服务（可选）
 

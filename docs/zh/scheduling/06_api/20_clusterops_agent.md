@@ -1,12 +1,12 @@
 # Agent Core、Node Collector与Kubectl Plugin<a name="ZH-CN_TOPIC_00000026ascendclusterops01"></a>
 
-集群运维Agent特性包含以下三个组件，Agent Core是诊断的集中控制中心，Node Collector负责节点日志采集与清洗，Kubectl Plugin提供`kubectl ascend_diag`和`kubectl clusterops`命令入口。
+集群运维Agent特性包含以下三个组件，Agent Core是诊断的集中控制中心，Node Collector负责节点日志采集与清洗，Kubectl Plugin提供`kubectl ascend-diag`和`kubectl clusterops`命令入口。
 
 Agent Core在诊断能力之外还提供4个只读查询工具（故障设备、隔离卡、集群资源、任务状态）和1个封装后的诊断工具，通过`GET /tools`与`POST /tools/{name}`统一对外，详见[查询工具接口](21_clusterops_agent_tools.md)。
 
 - **Agent Core**：Deployment形态部署，维护任务与Pod的中心关系缓存，向各节点Node Collector下发采集指令，聚合清洗产物并调用ascend-fd diag执行集中诊断，生成诊断报告。
 - **Node Collector**：DaemonSet形态部署，每个NPU节点一份，按采集契约从宿主机采集任务日志，本地调用ascend-fd parse完成清洗并上报。
-- **Kubectl Plugin**：纯标准库实现，复用本机kubeconfig鉴权，通过`kubectl port-forward`访问Agent Core服务。
+- **Kubectl Plugin**：纯标准库实现，复用本机kubeconfig认证，通过`kubectl port-forward`访问Agent Core服务。
 
 ## ConfigMap说明<a name="sectionascendclusteropscm"></a>
 
@@ -16,7 +16,7 @@ Agent Core在诊断能力之外还提供4个只读查询工具（故障设备、
 
 该ConfigMap位于cluster-system命名空间，数据键为`pathmap.json`，用于记录任务Pod的挂载对、env值和主机IP。Agent Core重启时会从中读取内容恢复关系数据，并在TriggerCollect采集指令中随Pod列表下发。快照按顺序填充分片写入（`clusterops-pathmap`、`clusterops-pathmap-1`…`clusterops-pathmap-N`，分片0写满后写分片1，依此类推；分片数固定为100），每个分片不超过ConfigMap的1MB数据上限。
 
-**表1**  clusterops-pathmap
+**表1** clusterops-pathmap
 
 <a name="tableclusteropspathmap"></a>
 
@@ -37,7 +37,7 @@ Agent Core在诊断能力之外还提供4个只读查询工具（故障设备、
 
 该ConfigMap位于cluster-system命名空间，数据键为`snapshot`，用于保存任务与Pod的中心关系缓存快照。Agent Core重启时会从中读取内容恢复关系数据。快照按顺序填充分片写入（`agent-core-relcache`、`agent-core-relcache-1`…`agent-core-relcache-N`，分片0写满后写分片1，依此类推；分片数固定为100），每个分片不超过ConfigMap的1MB数据上限。
 
-**表2**  agent-core-relcache
+**表2** agent-core-relcache
 
 <a name="tableagentcorerelcache"></a>
 
@@ -61,12 +61,12 @@ Agent Core在诊断能力之外还提供4个只读查询工具（故障设备、
 
 ### 其他业务相关ConfigMap/Secret
 
-**表3**  其他业务相关ConfigMap/Secret
+**表3** 其他业务相关ConfigMap/Secret
 
 |资源|命名空间|写入方|读取方|作用|
 |--|--|--|--|--|
 |agent-core-task-crds|cluster-system|用户|Agent Core|任务CR GVK配置，Agent Core启动时读取一次，仅跟踪这些任务CR管理的Pod。新增任务类型时需同时在该ConfigMap增补GVK，详见[配置任务类型](../04_usage/14_clusterops_agent/01_configuring_task_crds.md)。|
-|collect-manifest|cluster-system|Kubectl Plugin（`kubectl ascend_diag --collect-manifest`）|Node Collector|采集契约，Node Collector每次采集时读取，详见[配置日志采集](../04_usage/14_clusterops_agent/02_configuring_log_collection.md)。|
+|collect-manifest|cluster-system|Kubectl Plugin（`kubectl ascend-diag --collect-manifest`）|Node Collector|采集契约，Node Collector每次采集时读取，详见[配置日志采集](../04_usage/14_clusterops_agent/02_configuring_log_collection.md)。|
 |llm-secret|mindx-dl|Kubectl Plugin（`kubectl clusterops --create-llm-config`）|Agent Core|LLM配置（api-key、base-url、model），Agent Core实时监听，详见[配置和清除LLM](../04_usage/14_clusterops_agent/04_configuring_llm.md)。|
 
 ### 容量与历史数据保留<a name="sectionascendclusteropscapacity"></a>
@@ -85,7 +85,7 @@ relcache/pathmap快照按顺序填充分片存储，分片0写满后写分片1�
 
 ## HTTP接口<a name="sectionascendclusteropshttp"></a>
 
-**表4**  HTTP API总表
+**表4** HTTP API总表
 
 | 方法 | 路径 | 监听面 | 接口 |
 |------|------|------|------|
@@ -104,9 +104,9 @@ Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionasce
 
 ### 诊断接口<a name="sectionascendclusteropsdiag"></a>
 
-按任务维度触发诊断的接口，`kubectl ascend_diag`插件即封装该接口。
+按任务维度触发诊断的接口，`kubectl ascend-diag`插件即封装该接口。
 
-**表5**  诊断接口
+**表5** 诊断接口
 
 | 项目 | 说明 |
 |------|------|
@@ -115,7 +115,7 @@ Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionasce
 | 默认端口 | 9700 |
 | 协议 | HTTP |
 
-**表6**  请求参数
+**表6** 请求参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
@@ -123,7 +123,7 @@ Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionasce
 | namespace | string | 否 | 任务所在命名空间，默认default。 |
 | refresh | bool | 否 | 是否忽略缓存强制刷新，默认false。 |
 
-**表7**  响应说明
+**表7** 响应说明
 
 | 参数 | 类型 | 说明 |
 |------|------|------|
@@ -141,13 +141,13 @@ Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionasce
 
 >[!NOTE]
 >
-> 9700为集群内部端口，不对外暴露；集群外请通过Kubectl Plugin（`kubectl ascend_diag`，经`kubectl port-forward`访问）调用该接口，参见[Kubectl Plugin](#sectionascendclusteropskubectl)。
+> 9700为集群内部端口，不对外暴露；集群外请通过Kubectl Plugin（`kubectl ascend-diag`，经`kubectl port-forward`访问）调用该接口，参见[Kubectl Plugin](#sectionascendclusteropskubectl)。
 
 ### 对话接口<a name="sectionascendclusteropschat"></a>
 
 Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一次请求发送一条消息，响应为SSE流式事件，`session_id`相同的请求复用同一份会话记忆。请求/响应契约如下。
 
-**表8**  对话接口
+**表8** 对话接口
 
 | 项目 | 说明 |
 |------|------|
@@ -157,7 +157,7 @@ Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一�
 | 协议 | HTTPS |
 | 认证 | 请求头`Authorization: Bearer <共享WebUI token>`，与WebUI登录共用同一token。 |
 
-**表9**  请求参数
+**表9** 请求参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
@@ -166,7 +166,7 @@ Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一�
 
 参数校验失败返回422，`detail`数组逐项说明校验失败原因。
 
-**表10**  响应事件（SSE）
+**表10** 响应事件（SSE）
 
 每帧两行：`event: <事件名>`与`data: <JSON载荷>`（心跳为SSE注释帧，除外）。事件顺序为`start` →（`token`零或多条，或`tool_call`后跟`tool_result`，可多轮）→ `done`；失败轮次在`done`前多一个`error`。已建立流的响应恒为HTTP 200，业务成败由事件表达；参数校验失败返回422，超过速率上限返回429，对话链路未初始化返回503，认证失败返回HTTP 200与JSON错误（见下文）。
 
@@ -202,7 +202,7 @@ curl -kN -X POST https://<节点IP>:30443/chat/stream \
 
 Agent Core内置的WebUI参考界面入口，浏览器访问并登录后即可使用对话式运维能力（底层即上文[对话接口](#sectionascendclusteropschat)）。
 
-**表11**  WebUI界面接口
+**表11** WebUI界面接口
 
 | 项目 | 说明 |
 |------|------|
@@ -212,7 +212,7 @@ Agent Core内置的WebUI参考界面入口，浏览器访问并登录后即可�
 | 协议 | HTTPS |
 | 认证 | 未携带token或token无效时返回HTTP 200与登录页HTML；携带有效token时返回参考界面。 |
 
-**表12**  WebUI相关路径
+**表12** WebUI相关路径
 
 | 路径 | 访问要求与行为 |
 |------|------|
@@ -234,11 +234,11 @@ curl -k -H "Authorization: Bearer <WebUI token>" https://<节点IP>:30443/ui/
 
 `-k` 跳过自签证书校验。第一条不带token，返回HTTP 200与登录页HTML；第二条带token，返回参考界面。裸`/ui`在带token时会307重定向到`/ui/`（curl默认不跟随），示例直接用`/ui/`。
 
-### 共享 token 校验接口（POST /api/v1/auth/check）<a name="sectionascendclusteropsauthtoken"></a>
+### 共享token校验接口（POST /api/v1/auth/check）<a name="sectionascendclusteropsauthtoken"></a>
 
 用于 WebUI 登录页和脚本校验共享 token，无请求体。
 
-**表13**  共享 token 校验接口
+**表13** 共享token校验接口
 
 | 项目 | 说明 |
 |------|------|
@@ -247,7 +247,7 @@ curl -k -H "Authorization: Bearer <WebUI token>" https://<节点IP>:30443/ui/
 | 端口 | 9743（对外默认 NodePort 30443） |
 | 协议 | HTTPS |
 
-**表14**  请求头说明
+**表14** 请求头说明
 
 | 参数 | 必填 | 说明 |
 |------|------|------|
@@ -291,7 +291,7 @@ Agent Core提供以下两级诊断结果缓存：
 
 每次诊断成功后，诊断结果即写入持久缓存文件（任务运行中或停止均缓存）；再次诊断同一任务时，若命中缓存，直接返回缓存结果（提示"Result from cache; run --refresh for the latest diagnosis"）。
 
-**表15**  缓存文件说明
+**表15** 缓存文件说明
 
 | 项目 | 说明 |
 |------|------|
@@ -300,7 +300,7 @@ Agent Core提供以下两级诊断结果缓存：
 | 淘汰机制 | 缓存文件不设置固定保留期，每次诊断后按`WORK_ROOT`目录总容量配额（默认10GB，可通过环境变量`WORK_ROOT_MAX_BYTES`调整）淘汰，超限时连同诊断产物按最老优先删除。 |
 | 可诊断窗口 | 任务结束或Pod删除后7天（agent-core.yaml中环境变量`POD_TTL`的默认值，可进行修改）内relcache中仍有该任务记录，仍可执行诊断并命中缓存；超期后任务记录过期，返回任务不存在。 |
 
-**表16**  缓存数据说明
+**表16** 缓存数据说明
 
 | 参数 | 说明 |
 |------|------|
@@ -323,7 +323,7 @@ Agent Core提供以下两级诊断结果缓存：
 
 ## gRPC接口<a name="sectionascendclusteropsgrpc"></a>
 
-**表17**  gRPC接口说明
+**表17** gRPC接口说明
 
 | 服务 | 端口 | 接口 | 方向 | 说明 |
 |------|------|------|------|------|
@@ -336,11 +336,11 @@ Agent Core提供以下两级诊断结果缓存：
 
 ## Kubectl Plugin<a name="sectionascendclusteropskubectl"></a>
 
-### kubectl ascend_diag<a name="sectionascendclusteropsascenddiag"></a>
+### kubectl ascend-diag<a name="sectionascendclusteropsascenddiag"></a>
 
 按任务维度触发集群运维Agent。
 
-**表18**  参数说明
+**表18** 参数说明
 
 | 参数 | 说明 |
 |------|------|
@@ -354,18 +354,18 @@ Agent Core提供以下两级诊断结果缓存：
 使用示例：
 
 ```shell
-kubectl ascend_diag --job job-x -n training
-kubectl ascend_diag --job job-x --refresh
-kubectl ascend_diag --collect-manifest ./collect_manifest.yaml
+kubectl ascend-diag --job job-x -n training
+kubectl ascend-diag --job job-x --refresh
+kubectl ascend-diag --collect-manifest ./collect_manifest.yaml
 ```
 
 ### kubectl clusterops<a name="sectionascendclusteropsclusterops"></a>
 
-`kubectl clusterops`除配置和清除LLM服务配置外，还提供能力发现与通用工具入口（`tools`、`tool`）；四类查询和诊断工具统一经`kubectl clusterops tool <name>`调用，不再提供按工具划分的别名子命令。子命令、参数写法、返回体与退出码请参见[查询工具接口](21_clusterops_agent_tools.md#sectionclusteropstoolscli)；旧诊断入口`kubectl ascend_diag`保持不变。
+`kubectl clusterops`除配置和清除LLM服务配置外，还提供能力发现与通用工具入口（`tools`、`tool`）；四类查询和诊断工具统一经`kubectl clusterops tool <name>`调用，不再提供按工具划分的别名子命令。子命令、参数写法、返回体与退出码请参见[查询工具接口](21_clusterops_agent_tools.md#sectionclusteropstoolscli)；旧诊断入口`kubectl ascend-diag`保持不变。
 
 配置和清除LLM服务配置的参数如下。
 
-**表19**  参数说明
+**表19** 参数说明
 
 | 参数 | 说明 |
 |------|------|

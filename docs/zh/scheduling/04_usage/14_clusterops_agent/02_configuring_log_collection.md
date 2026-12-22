@@ -199,7 +199,7 @@ Node Collector是独立于任务Pod的DaemonSet，运行在每个NPU节点上，
 
 > [!NOTE]
 >
-> - **共享盘必须静态挂载到Node Collector的`/mnt/shared-storage`。** 若任务plog等共享日志落在共享盘上（NFS/CephFS/云盘等，协议不限），必须把该共享盘挂载到Node Collector的`/mnt/shared-storage`，否则共享盘上的plog无法采集。共享盘由kubelet/CSI挂载（见node-collector.yaml中`shared-storage`注释示例，按集群实际协议填 nfs 或 csi 参数并取消注释启用），Node Collector直接读取挂载点（任务Pod删除后仍可采集）。
+> - **共享盘必须静态挂载到Node Collector的`/mnt/shared-storage`。** 若任务plog等共享日志落在共享盘上（NFS/CephFS/云盘等，协议不限），必须把该共享盘挂载到Node Collector的`/mnt/shared-storage`，否则共享盘上的plog无法采集。共享盘由kubelet/CSI挂载（见node-collector.yaml中`shared-storage`注释示例，按集群实际协议填nfs或csi参数并取消注释启用），Node Collector直接读取挂载点（任务Pod删除后仍可采集）。
 > - **plog的宿主机路径必须挂载到node-collector.yaml中。** 若任务Pod的plog宿主机目录不在Node Collector已有挂载范围内（例如上例中的`/data/plog`），Node Collector将无法从宿主机读取该plog目录，导致plog采集失败。此时必须在node-collector.yaml中为该宿主机目录增补hostPath挂载。
 
 以挂载`/data/plog`为例，在`node-collector.yaml`的`volumeMounts`和`volumes`中分别增补以下配置：
@@ -273,7 +273,7 @@ kubectl rollout restart daemonset node-collector -n mindx-dl
 采集契约（collect_manifest.yaml）默认内置在镜像内，路径为`/home/hwMindX/collect_manifest.yaml`。如需现场调整采集项（新增实体、修改env、修改paths、调整关键词等），无需重新制作镜像或重启Node Collector，直接通过Kubectl Plugin将采集契约写入集群ConfigMap即可。
 
 ```shell
-kubectl ascend_diag --collect-manifest ./collect_manifest.yaml
+kubectl ascend-diag --collect-manifest ./collect_manifest.yaml
 ```
 
 命令执行成功后输出如下：

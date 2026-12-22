@@ -1,6 +1,6 @@
 # 销毁vNPU<a name="ZH-CN_TOPIC_0000002479386366"></a>
 
-销毁指定vNPU。
+本章节介绍如何销毁指定vNPU。
 
 ## 命令格式<a name="section397122431219"></a>
 

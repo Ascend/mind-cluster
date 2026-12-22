@@ -17,7 +17,7 @@
 
 ## 响应说明<a name="zh-cn_topic_0000001446964912_section1433551894112"></a>
 
-按照Prometheus的专用格式返回数据，相关数据信息如下所示，仅供参考，以实际回显为准。数据信息的详细说明参见下文或[数据信息说明.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e6517cddb8cca5da83fbf64e0f2e009210c1f704/%E6%95%B0%E6%8D%AE%E4%BF%A1%E6%81%AF%E8%AF%B4%E6%98%8E.xlsx)。Prometheus自带数据信息无需关注，不在此展示说明。有部分数据信息仅支持某种产品形态，具体以实际上报的数据信息为准。
+按照Prometheus的专用格式返回数据，相关数据信息如下所示，仅供参考，以实际回显为准。数据信息的详细说明参见下文或[数据信息说明.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/a07c5655aec3aa38c02d2f5abbb6cc3f1ef99abf/%E6%95%B0%E6%8D%AE%E4%BF%A1%E6%81%AF%E8%AF%B4%E6%98%8E.xlsx)。Prometheus自带数据信息无需关注，不在此展示说明。有部分数据信息仅支持某种产品形态，具体以实际上报的数据信息为准。
 
 ```output
 ...
@@ -110,7 +110,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 ## 版本数据信息<a name="section17031652143614"></a>
 
-**表 1**  版本数据信息
+**表 1** 版本数据信息
 
 <a name="table81981837143713"></a>
 
@@ -120,7 +120,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 ## 节点基本信息<a name="section17031652143620"></a>
 
-**表 2**  节点基本信息
+**表 2** 节点基本信息
 
 |类别|数据信息名称|数据信息说明|数据信息标签字段|字段类型|单位|支持的产品形态|
 |------|-------------|-------------|-----------------|---------|------|---------------|
@@ -128,7 +128,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 ## NPU数据信息<a name="section1379685784314"></a>
 
-**表 3**  NPU数据信息
+**表 3** NPU数据信息
 
 <a name="table5395205714441"></a>
 <table><thead align="left"><tr id="row1039518578442"><th class="cellrowborder" valign="top" width="8.43%" id="mcps1.2.7.1.1"><p id="p5140181116462"><a name="p5140181116462"></a><a name="p5140181116462"></a>类别</p>
@@ -435,7 +435,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 ## 利用率数据信息<a name="section1379685784315"></a>
 
-**表 4**  利用率数据信息
+**表 4** 利用率数据信息
 
 | 类别 | 数据信息名称 | 数据信息说明 | 数据信息标签字段 | 单位 | 支持的产品形态 |
 | --- | --- | --- | --- | --- | --- |
@@ -448,7 +448,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="A3,910b,310p" id1 -->
 ## vNPU数据信息<a name="section81411161343"></a>
 
-**表 5**  vNPU数据信息
+**表 5** vNPU数据信息
 
 <a name="table176992573417"></a>
 <table><thead align="left"><tr id="row147006579418"><th class="cellrowborder" valign="top" width="8.37%" id="mcps1.2.7.1.1"><p id="p1359454518512"><a name="p1359454518512"></a><a name="p1359454518512"></a>类别</p>
@@ -507,7 +507,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950,A3,910b,910" id4 -->
 ## network_bandwidth数据信息<a name="section630155191018"></a>
 
-**表 6**  network_bandwidth数据信息
+**表 6** network_bandwidth数据信息
 
 <a name="table164281059191110"></a>
 <table><thead align="left"><tr id="row5428155912116"><th class="cellrowborder" valign="top" width="11.21%" id="mcps1.1.7.1.1"><p id="p2429195912115"><a name="p2429195912115"></a><a name="p2429195912115"></a>类别</p>
@@ -597,7 +597,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950,A3,910b,910" id6 -->
 ## network_link数据信息<a name="section630155191019"></a>
 
-**表 7**  network_link数据信息
+**表 7** network_link数据信息
 
 <a name="table164281059191111"></a>
 <table><thead align="left"><tr id="row5428155912116"><th class="cellrowborder" valign="top" width="11.21%" id="mcps1.1.7.1.1"><p id="p2429195912115"><a name="p2429195912115"></a><a name="p2429195912115"></a>类别</p>
@@ -695,7 +695,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="910,310p" id8 -->
 ## DDR数据信息<a name="section11460736193116"></a>
 
-**表 8**  DDR数据信息
+**表 8** DDR数据信息
 
 <a name="table1251541123212"></a>
 <table><thead align="left"><tr id="row152510419324"><th class="cellrowborder" valign="top" width="9.460946094609461%" id="mcps1.2.7.1.1"><p id="p7637172411347"><a name="p7637172411347"></a><a name="p7637172411347"></a>类别</p>
@@ -743,7 +743,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950,A3,910b,910" id10 -->
 ## 片上内存数据信息<a name="section82014427452"></a>
 
-**表 9**  片上内存数据信息
+**表 9** 片上内存数据信息
 
 <a name="table1989710355466"></a>
 <table><thead align="left"><tr id="row10898113515468"><th class="cellrowborder" valign="top" width="7.370000000000002%" id="mcps1.2.7.1.1"><p id="p19552123871112"><a name="p19552123871112"></a><a name="p19552123871112"></a>类别</p>
@@ -920,7 +920,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="A3,910b" id12 -->
 ## HCCS数据信息<a name="section9741133815914"></a>
 
-**表 10**  HCCS数据信息
+**表 10** HCCS数据信息
 
 <a name="table812924831013"></a>
 <table><thead align="left"><tr id="row6130748141017"><th class="cellrowborder" valign="top" width="7.76%" id="mcps1.2.7.1.1"><p id="p93074164111"><a name="p93074164111"></a><a name="p93074164111"></a>类别</p>
@@ -968,7 +968,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p id="p082322414251"><a name="p082322414251"></a><a name="p082322414251"></a>npu_chip_info_hccs_statistic_info_crc_err_cnt_X</p>
 <p id="p9478114473615"><a name="p9478114473615"></a><a name="p9478114473615"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、<span id="ph1519015228918"><a name="ph1519015228918"></a><a name="ph1519015228918"></a>Atlas 900 A3 SuperPoD超节点</span>），2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><a name="ul5374194612915"></a><a name="ul5374194612915"></a><ul id="ul5374194612915"><li>第X个HDLC链路接收报文crc错误，单位是flit。</li><li>采集失败时上报-1。</li></ul>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><a name="ul5374194612915"></a><a name="ul5374194612915"></a><ul id="ul5374194612915"><li>第X个HDLC链路接收报文CRC错误，单位是flit。</li><li>采集失败时上报-1。</li></ul>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p id="p969619232262"><a name="p969619232262"></a><a name="p969619232262"></a><a href="#table191895615241">标签1</a></p>
 </td>
@@ -1041,7 +1041,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950,910b" id14 -->
 ## PCIe数据信息<a name="section124052024182413"></a>
 
-**表 11**  PCIe数据信息
+**表 11** PCIe数据信息
 
 <a name="table1341911380255"></a>
 <table><thead align="left"><tr id="row941993842520"><th class="cellrowborder" valign="top" width="7.080000000000002%" id="mcps1.2.7.1.1"><p id="p3550823152717"><a name="p3550823152717"></a><a name="p3550823152717"></a>类别</p>
@@ -1138,7 +1138,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="A3,910b,910" id16 -->
 ## RoCE数据信息<a name="section2080452819294"></a>
 
-**表 12**  RoCE数据信息
+**表 12** RoCE数据信息
 
 <a name="table16943172263012"></a>
 <table><thead align="left"><tr id="row11943122133012"><th class="cellrowborder" valign="top" width="8.52%" id="mcps1.2.7.1.1"><p id="p14944105716305"><a name="p14944105716305"></a><a name="p14944105716305"></a>类别</p>
@@ -1327,7 +1327,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p id="p91114332"><a name="p91114332"></a><a name="p91114332"></a>npu_chip_roce_new_pkt_rty_num</p>
 <p id="p52987183312"><a name="p52987183312"></a><a name="p52987183312"></a></p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p42131193320"><a name="p42131193320"></a><a name="p42131193320"></a>RoCE发送的重传的数量统计。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p42131193320"><a name="p42131193320"></a><a name="p42131193320"></a>RoCE发送的重传数量统计。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p id="p3607125102618"><a name="p3607125102618"></a><a name="p3607125102618"></a><a href="#table191895615241">标签1</a></p>
 </td>
@@ -1407,7 +1407,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950,A3" id18 -->
 ## SIO数据信息<a name="section1773315620217"></a>
 
-**表 13**  SIO数据信息
+**表 13** SIO数据信息
 
 <a name="table128661257212"></a>
 <table><thead align="left"><tr id="row886614251216"><th class="cellrowborder" valign="top" width="8.16%" id="mcps1.2.7.1.1"><p id="p7564115242211"><a name="p7564115242211"></a><a name="p7564115242211"></a>类别</p>
@@ -1456,7 +1456,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950,A3,910b,910" id20 -->
 ## 光模块数据信息<a name="section1692536163118"></a>
 
-**表 14**  光模块数据信息
+**表 14** 光模块数据信息
 
 <a name="table1845716484313"></a>
 <table><thead align="left"><tr id="row17457848123120"><th class="cellrowborder" valign="top" width="8.150815081508151%" id="mcps1.2.7.1.1"><p id="p1360995513110"><a name="p1360995513110"></a><a name="p1360995513110"></a>类别</p>
@@ -1503,7 +1503,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 </tr>
 <tr id="row1846416482311"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="p121531221173514"><a name="p121531221173514"></a><a name="p121531221173514"></a>光模块</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p id="p5153132118357"><a name="p5153132118357"></a><a name="p5153132118357"></a>npu_chip_optical_rx_power_X （X范围为0~3）</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p id="p5153132118357"><a name="p5153132118357"></a><a name="p5153132118357"></a>npu_chip_optical_rx_power_X（X范围为0~3）</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p1515522153519"><a name="p1515522153519"></a><a name="p1515522153519"></a>光模块接收功率</p>
 </td>
@@ -1576,7 +1576,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <!-- npu="950" id22 -->
 ## UB数据信息<a name="section9638996666653"></a>
 
-**表 15**  UB数据信息
+**表 15** UB数据信息
 
 <a name="table9638996666653"></a>
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="8.150815081508151%"><p>类别</p>
@@ -2675,7 +2675,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 该组指标与[vNPU数据信息](#section81411161343)中的`vnpu_pod_*`指标来源不同：前者来自enpu-manager，仅适用于软切分场景；后者由DCMI采集。两者不可混淆，HBM相关指标单位为Byte（1 KB = 1024 Byte）。
 
-**表 16**  软切分利用率数据信息
+**表 16** 软切分利用率数据信息
 
 <table>
 <thead align="left">
@@ -2715,7 +2715,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 关于以上表格中所用到的数据信息标签说明如下。
 
-**表 17**  数据信息标签
+**表 17** 数据信息标签
 
 <a name="table191895615241"></a>
 <table><thead align="left"><tr id="row8191356112418"><th class="cellrowborder" valign="top" width="9.43%" id="mcps1.2.4.1.1"><p id="p1919205692417"><a name="p1919205692417"></a><a name="p1919205692417"></a>名称</p>
@@ -2758,12 +2758,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p175458386311"><a name="p175458386311"></a><a name="p175458386311"></a>string</p>
 </td>
 </tr>
-<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538"><a name="p173531633538"></a><a name="p173531633538"></a>string</p>
 </td>
 </tr>
-<tr id="row1235318335319uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515uu"><a name="p1829345012515uu"></a><a name="p1829345012515uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr id="row1235318335319uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515uu"><a name="p1829345012515uu"></a><a name="p1829345012515uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538uu"><a name="p173531633538uu"></a><a name="p173531633538uu"></a>string</p>
 </td>
@@ -2805,12 +2805,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p189075251752"><a name="p189075251752"></a><a name="p189075251752"></a>string</p>
 </td>
 </tr>
-<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id：<span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id：<span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735"><a name="p110615431735"></a><a name="p110615431735"></a>string</p>
 </td>
 </tr>
-<tr id="row1510613431434uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337uu"><a name="p41063431337uu"></a><a name="p41063431337uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr id="row1510613431434uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337uu"><a name="p41063431337uu"></a><a name="p41063431337uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735uu"><a name="p110615431735uu"></a><a name="p110615431735uu"></a>string</p>
 </td>
@@ -2895,12 +2895,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p53720552037"><a name="p53720552037"></a><a name="p53720552037"></a>string</p>
 </td>
 </tr>
-<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id：<span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id：<span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310"><a name="p173738556310"></a><a name="p173738556310"></a>string</p>
 </td>
 </tr>
-<tr id="row42181701639uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231uu"><a name="p2372955231uu"></a><a name="p2372955231uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr id="row42181701639uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231uu"><a name="p2372955231uu"></a><a name="p2372955231uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310uu"><a name="p173738556310uu"></a><a name="p173738556310uu"></a>string</p>
 </td>
@@ -2953,12 +2953,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p109311556343"><a name="p109311556343"></a><a name="p109311556343"></a>string</p>
 </td>
 </tr>
-<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417"><a name="p693218593417"></a><a name="p693218593417"></a>string</p>
 </td>
 </tr>
-<tr id="row14170441549uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311uu"><a name="p1467093319311uu"></a><a name="p1467093319311uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr id="row14170441549uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311uu"><a name="p1467093319311uu"></a><a name="p1467093319311uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417uu"><a name="p693218593417uu"></a><a name="p693218593417uu"></a>string</p>
 </td>
@@ -3000,12 +3000,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p12706159184120"><a name="p12706159184120"></a><a name="p12706159184120"></a>string</p>
 </td>
 </tr>
-<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412"><a name="p137061791412"></a><a name="p137061791412"></a>string</p>
 </td>
 </tr>
-<tr id="row204371949104015uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416uu"><a name="p1170617912416uu"></a><a name="p1170617912416uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr id="row204371949104015uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416uu"><a name="p1170617912416uu"></a><a name="p1170617912416uu"></a>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412uu"><a name="p137061791412uu"></a><a name="p137061791412uu"></a>string</p>
 </td>
@@ -3047,12 +3047,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
@@ -3099,12 +3099,12 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。A5系列产品（950PR&950DT）该值为空，请使用uuid标签；该标签后续版本将删除。</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。A2/A3系列产品该值与vdie_id相同；A5系列产品（950PR&950DT）该值为DDIE ID，此时vdie_id为空。</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
@@ -3197,10 +3197,10 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 ## 调用的HDK接口<a name="section1137512020304"></a>
 
-NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据信息调用的HDK接口请参考[NPU Exporter调用的HDK接口.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/f350849c4f413a14f1dbd929fca76129a0e222e4/NPU-Exporter%E8%B0%83%E7%94%A8%E7%9A%84HDK%E6%8E%A5%E5%8F%A3.xlsx)。查找数据信息对应的HDK接口，可参考如下步骤。
+NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据信息调用的HDK接口请参考[NPU Exporter调用的HDK接口.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/c8cc50ea2fb9a37ab10dea4a7a494ef07f39662f/NPU-Exporter%E8%B0%83%E7%94%A8%E7%9A%84HDK%E6%8E%A5%E5%8F%A3.xlsx)。查找数据信息对应的HDK接口，可参考如下步骤。
 
 1. 登录[昇腾计算文档](https://support.huawei.com/enterprise/zh/category/ascend-computing-pid-1557196528909?submodel=doc)中心，选择并单击对应产品名称，进入文档界面。例如Atlas 800I A2推理服务器产品的用户，单击“Atlas 800I A2”。
-2. 在左侧导航栏找到“二次开发”，根据接口的类型选择对应文档。
+2. 在左侧导航栏选择“二次开发”，根据接口的类型选择对应文档。
     - DCMI接口选择“API参考”，单击进入《[DCMI API参考](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference)》。
     - HCCN Tool接口选择“接口参考”，单击进入《[Atlas A2 中心推理和训练硬件 HCCN Tool 接口参考](https://support.huawei.com/enterprise/zh/doc/EDOC1100621102/426cffd9)》。
 
@@ -3208,7 +3208,7 @@ NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据�
 
 ## 状态码<a name="zh-cn_topic_0000001446964912_section1287016166169"></a>
 
-**表 18**  状态码
+**表 18** 状态码
 
 <a name="zh-cn_topic_0000001446964912_zh-cn_topic_0000001104815128_table10702170191419"></a>
 

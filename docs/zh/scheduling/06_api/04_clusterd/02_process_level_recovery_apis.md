@@ -72,7 +72,7 @@ rpc SubscribeProcessManageSignal(ClientInfo) returns (stream ProcessManageSignal
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|ProcessManageSignal|<p>message FaultRank{<p>string rankId = 1;</p><p>string faultType = 2;</p>}</p><p>message ProcessManageSignal{<p>string uuid=1;</p><p>string jobId = 2;</p><p>string signalType = 3;</p><p>repeated string actions = 4;</p><p>repeated FaultRank faultRanks = 5;</p><p>string changeStrategy = 6;</p><p>int64 timeout = 7;</p><p>repeated string nodeRankIds = 8;</p><p>string extraParams = 9;</p>}</p>|<p>**rankId**：string类型，故障卡ID</p><p>**faultType**：string类型，故障类型</p><p>**uuid**：string类型，本次signal的uuid</p><p>**jobId**：string类型，训练的任务ID</p><p>**signalType**：string类型，signal类型</p><p>**actions**：repeated string，要执行的动作</p><p>**faultRanks**：repeated FaultRank，故障卡信息</p><p>**changeStrategy**：string类型，要执行的恢复策略</p><p>**timeout**：int64类型，超时时间</p><p>**nodeRankIds**：repeated string，故障节点Node Rank ID。</p><p>**extraParams**：string类型，以JSON字符串形式传递扩缩容具体策略信息，通过TaskD透传给MindIO，最终传递给callback回调函数进行解析。</p>|
+|ProcessManageSignal|<p>message FaultRank{<p>string rankId = 1;</p><p>string faultType = 2;</p>}</p><p>message ProcessManageSignal{<p>string uuid=1;</p><p>string jobId = 2;</p><p>string signalType = 3;</p><p>repeated string actions = 4;</p><p>repeated FaultRank faultRanks = 5;</p><p>string changeStrategy = 6;</p><p>int64 timeout = 7;</p><p>repeated string nodeRankIds = 8;</p><p>string extraParams = 9;</p>}</p>|<p>**rankId**：string类型，故障卡ID</p><p>**faultType**：string类型，故障类型</p><p>**uuid**：string类型，本次signal的UUID</p><p>**jobId**：string类型，训练的任务ID</p><p>**signalType**：string类型，signal类型</p><p>**actions**：repeated string，要执行的动作</p><p>**faultRanks**：repeated FaultRank，故障卡信息</p><p>**changeStrategy**：string类型，要执行的恢复策略</p><p>**timeout**：int64类型，超时时间</p><p>**nodeRankIds**：repeated string，故障节点Node Rank ID。</p><p>**extraParams**：string类型，以JSON字符串形式传递扩缩容具体策略信息，通过TaskD透传给MindIO，最终传递给callback回调函数进行解析。</p>|
 
 **返回值说明<a name="section206103328174"></a>**
 
@@ -208,7 +208,7 @@ AI平台可通过Pod Group Annotation控制故障恢复的流程以及恢复策�
 
 **Pod Group Annotation<a name="section1313991113387"></a>**
 
-**表 1**  参数说明
+**表 1** 参数说明
 
 |参数|取值|说明|
 |--|--|--|

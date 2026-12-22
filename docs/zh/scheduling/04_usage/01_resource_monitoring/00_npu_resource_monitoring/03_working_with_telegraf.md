@@ -26,7 +26,7 @@
 
     command字段的输入参数说明如[表1](#table5347115241118)所示。
 
-    **表 1** 参数说明
+    **表1** 参数说明
 
     <a name="table5347115241118"></a>
 
@@ -55,7 +55,7 @@
             tar -zxvf telegraf-1.34.4_linux_arm64.tar.gz
             ```
 
-        5. 进入解压目录，在./usr/bin路径下找到Telegraf二进制文件，将该文件拷贝到任意路径下（如“/home/npu\_plugin”）。
+        5. 进入解压目录，在./usr/bin路径下查找Telegraf二进制文件，将该文件拷贝到任意路径下（如“/home/npu\_plugin”）。
 
     - **在线安装**
         1. 进入[Telegraf下载页面](https://www.influxdata.com/downloads/)。

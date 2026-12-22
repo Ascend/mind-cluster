@@ -6,7 +6,7 @@
 
 断点续训特性可以在训练发生故障后恢复训练，降低故障导致的训练损失。断点续训的故障整体恢复时间可以分为训练回滚时间和训练拉起时间，如[图1](#zh-cn_topic_0000002003001306_fig13371418134510)所示。
 
-**图 1** 故障恢复阶段<a name="zh-cn_topic_0000002003001306_fig13371418134510"></a>
+**图1** 故障恢复阶段<a name="zh-cn_topic_0000002003001306_fig13371418134510"></a>
 
 ![故障恢复阶段时间线：T0训练回滚、T1故障发现与资源处理、T2集合通信、T3 CKPT加载、T4编译和初始化依次构成单次故障总损失时间](../../../../../figures/scheduling/故障恢复阶段.png "故障恢复阶段")
 
@@ -37,19 +37,19 @@
 >[!NOTE]
 >其中每部分时间与参数规模和集群规模相关，网络与存储性能也会影响总训练损失时间。
 
-watchdog用于缩短T<sub>1</sub>中的故障检测时间，配置仍位于独立的[配置watchdog故障检测](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#配置watchdog故障检测)指南。断点续训现有恢复加速能力仍作用于T<sub>0</sub>、T<sub>2</sub>、T<sub>3</sub>和T<sub>4</sub>。
+Watchdog用于缩短T<sub>1</sub>中的故障检测时间，配置仍位于独立的[配置Watchdog故障检测](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#配置watchdog故障检测)指南。断点续训现有恢复加速能力仍作用于T<sub>0</sub>、T<sub>2</sub>、T<sub>3</sub>和T<sub>4</sub>。
 
 ## 减少训练状态回滚
 
 ### 周期性CKPT<a name="ZH-CN_TOPIC_0000002479386434"></a>
 
-现有大规模集群训练主要通过CKPT（Checkpoint）机制，即在训练过程中周期性保存训练过程数据（模型参数等）作为CKPT。当业务平台检测到故障发生后，可退出当前训练任务，通过重新加载CKPT数据，从CKPT保存时刻开始恢复训练，避免从头开始重新进行训练。
+现有大规模集群训练主要通过CKPT（Checkpoint）机制，即在训练过程中周期性保存训练过程数据（模型参数等）作为CKPT。当业务平台检测到故障发生后，可退出当前训练任务，通过重新加载CKPT数据，从CKPT保存时刻开始恢复训练，避免从头开始训练。
 
 **推荐配置<a name="section883116216236"></a>**
 
 在使用故障重调度的CKPT保存能力时，需根据实际情况选择周期性保存CKPT频率，用户可参考如[图2](#fig41241253101)所示的推荐频率。
 
-**图 2** 周期性CKPT保存频率推荐<a name="fig41241253101"></a>
+**图2** 周期性CKPT保存频率推荐<a name="fig41241253101"></a>
 
 ![周期性CKPT保存频率推荐曲线：保存间隔越短则训练状态损失越小，但保存开销带来的训练时间损失越大](../../../../../figures/scheduling/周期性CKPT保存频率推荐.png "周期性CKPT保存频率推荐")
 
@@ -79,9 +79,9 @@ MindCluster MindIO Try To Persist（下文简称MindIO TTP）提供临终CKPT能
 
 在临终CKPT中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。随后，创建DP副本组和优化器副本，以保障模型参数的冗余备份。在异常发生时，通过异常捕获装饰器捕获故障模式，之后执行算子资源清理，基于副本完成临终CKPT保存。
 
-对于非MindSpeed-LLM用户，需在框架侧完成[表1](#table19955141136109)的功能适配。
+对于非MindSpeed LLM用户，需在框架侧完成[表1](#table19955141136109)的功能适配。
 
-**表 1** 临终CKPT保存框架适配功能点
+**表1** 临终CKPT保存框架适配功能点
 
 <a name="table19955141136109"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="20.632063206320634%" id="mcps1.2.4.1.1"><p id="p46603387387"><a name="p46603387387"></a>适配功能点</p>
@@ -96,7 +96,7 @@ MindCluster MindIO Try To Persist（下文简称MindIO TTP）提供临终CKPT能
 </td>
 <td class="cellrowborder" valign="top" width="50.51505150515051%" headers="mcps1.2.4.1.2 "><p id="p5821185419518"><a name="p5821185419518"></a>训练框架初始化时拉起MindIO服务。</p>
 </td>
-<td class="cellrowborder" rowspan="7" valign="top" width="28.852885288528853%" headers="mcps1.2.4.1.3 "><p id="p7146223174212"><a name="p7146223174212"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="7" valign="top" width="28.852885288528853%" headers="mcps1.2.4.1.3 "><p id="p7146223174212"><a name="p7146223174212"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row1793717157396"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p6821754125118"><a name="p6821754125118"></a>上报优化器更新状态</p>

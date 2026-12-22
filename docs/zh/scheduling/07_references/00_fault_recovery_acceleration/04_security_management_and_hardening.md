@@ -132,7 +132,7 @@ echo 2 >/proc/sys/kernel/randomize_va_space
 
     > [!CAUTION]注意
     > - 如果关闭TLS（即**enable\_tls**=False时），会存在较高的网络安全风险。
-    > - **tft\_start\_controller** 和 **tft\_init\_processor** 的enable\_tls开关状态需要保持一致。若两个接口enable\_tls开关不同，会造成以下问题：
+    > - **tft\_start\_controller**和**tft\_init\_processor**的**enable\_tls**开关状态需要保持一致。若两个接口**enable\_tls**开关不同，会造成以下问题：
     >   - 模块间TLS建链失败。
     >   - MindIO TFT无法正常运行，训练任务启动失败。
 

@@ -1,8 +1,8 @@
 # 附录
 
-本章节介绍使用DPC文件访问存储加速Checkpoint加载的方法、环境变量参考、用户有效期与口令复杂度要求、账户及公网网址说明等内容。
+本章节介绍使用DPC文件系统访问存储加速Checkpoint加载的方法、环境变量参考、用户有效期与口令复杂度要求、账户及公网网址说明等内容。
 
-## （可选）使用DPC文件访问存储，加速Checkpoint加载
+## （可选）使用DPC文件系统访问存储，加速Checkpoint加载
 
 检查是否满足如下条件：
 
@@ -21,7 +21,7 @@
 NDS 1.0更多信息请参见《[OceanStor DataTurbo 25.x.x DTFS用户指南](https://support.huawei.com/enterprise/zh/doc/EDOC1100539415/3f076df0)》。
 
 > [!CAUTION]注意
-> 如果使用DPC文件系统访问存储，成功安装NDS 1.0软件包，安装地址为“/opt/oceanstor/dataturbo/sdk/lib/libdpc\_nds.so”，权限设置为444即可保证功能正常，启动训练前，请用户谨慎设置此文件的权限。
+> 如果使用DPC文件系统访问存储，成功安装NDS 1.0软件包，安装路径为“/opt/oceanstor/dataturbo/sdk/lib/libdpc\_nds.so”，权限设置为444即可保证功能正常，启动训练前，请用户谨慎设置此文件的权限。
 
 ## 环境变量
 

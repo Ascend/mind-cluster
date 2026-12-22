@@ -49,7 +49,7 @@ dpu_roce_cmdq_ctr_roce_cc_resource_drain{card="hinic0",card_type="CAL_2X400G_UB_
 
 通过执行`rdma resource show`命令从Linux RDMA子系统查询当前网络命名空间（netns）内可见的RDMA设备的资源计数。指标名格式为`dpu_roce_<metric_name>`，label包含`rdma_device`，取值为命令输出中的RDMA设备名。各指标依次取自`pd`、`cq`、`qp`、`cm_id`、`mr`、`ctx`、`srq`字段。
 
-**表 1**  RDMA指标
+**表 1** RDMA指标
 
 |指标名|说明|Labels|类型|
 |------|----|------|----|
@@ -84,7 +84,7 @@ dpu_roce_srq{rdma_device="hrn5_0"} 0
 
 通过读取`/sys/class/net/<interface_name>/`目录下的文件采集网络接口的链路状态和流量统计指标。指标名格式为`dpu_interface_<metric_name>`，label包含`card`和`interface`。
 
-**表 2**  Interface级指标
+**表 2** Interface级指标
 
 |指标名|说明|Labels|类型|
 |------|----|------|----|
@@ -131,7 +131,7 @@ dpu_interface_tx_bytes{card="hinic0",interface="ens3f0"} 987654321
 
 DPU Exporter启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。探针服务与DPU Exporter的业务HTTP服务完全解耦，使用独立端口（与Metrics端口8083互不影响）。
 
-**表 3**  健康探针接口
+**表 3** 健康探针接口
 
 | 项目 | 说明 |
 |------|------|
@@ -140,7 +140,7 @@ DPU Exporter启动组件内的HTTP健康探针服务，用于K8s livenessProbe�
 | 默认端口 | 11259 |
 | 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
-**表 4**  响应说明
+**表 4** 响应说明
 
 | 状态码 | 触发条件 | 说明 |
 |--------|---------|------|

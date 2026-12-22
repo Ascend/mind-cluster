@@ -54,7 +54,7 @@
 
         写入以下内容，然后执行<b>:wq</b>命令保存。
 
-        <pre>
+        ```text
         /var/log/mindx-dl/volcano-*/*.log{
              daily
              rotate 8
@@ -70,7 +70,8 @@
                  chmod 640 /var/log/mindx-dl/volcano-*/*.log
                  chmod 440 /var/log/mindx-dl/volcano-*/*.log-*
              endscript
-        }</pre>
+        }
+        ```
 
     2. 依次执行以下命令，设置配置文件权限为640，属主为root。
 
@@ -86,7 +87,7 @@
         chown root /etc/logrotate.d/volcano
         ```
 
-    **表 1** Volcano日志转储文件配置项
+    **表1** Volcano日志转储文件配置项
 
     <a name="table1123141112311"></a>
     <table><thead align="left"><tr id="row412371119316"><th class="cellrowborder" valign="top" width="20.352035203520348%" id="mcps1.2.4.1.1"><p id="p12123811163113"><a name="p12123811163113"></a><a name="p12123811163113"></a>配置项</p>
@@ -127,9 +128,9 @@
     </tr>
     <tr id="row4127111173111"><td class="cellrowborder" valign="top" width="20.352035203520348%" headers="mcps1.2.4.1.1 "><p id="p161282115316"><a name="p161282115316"></a><a name="p161282115316"></a>compress</p>
     </td>
-    <td class="cellrowborder" valign="top" width="33.82338233823382%" headers="mcps1.2.4.1.2 "><p id="p112851110317"><a name="p112851110317"></a><a name="p112851110317"></a>是否通过gzip压缩转储以后的日志。</p>
+    <td class="cellrowborder" valign="top" width="33.82338233823382%" headers="mcps1.2.4.1.2 "><p id="p112851110317"><a name="p112851110317"></a><a name="p112851110317"></a>是否通过Gzip压缩转储以后的日志。</p>
     </td>
-    <td class="cellrowborder" valign="top" width="45.82458245824582%" headers="mcps1.2.4.1.3 "><a name="ul712814118312"></a><a name="ul712814118312"></a><ul id="ul712814118312"><li>compress：使用gzip压缩。</li><li>nocompress：不使用gzip压缩。</li></ul>
+    <td class="cellrowborder" valign="top" width="45.82458245824582%" headers="mcps1.2.4.1.3 "><a name="ul712814118312"></a><a name="ul712814118312"></a><ul id="ul712814118312"><li>compress：使用Gzip压缩。</li><li>nocompress：不使用Gzip压缩。</li></ul>
     </td>
     </tr>
     <tr id="row18128511203117"><td class="cellrowborder" valign="top" width="20.352035203520348%" headers="mcps1.2.4.1.1 "><p id="p412801153117"><a name="p412801153117"></a><a name="p412801153117"></a>notifempty</p>
@@ -213,7 +214,7 @@
     ....
     ```
 
-7. （可选）在“volcano-v<i>\{version\}</i>.yaml”中，配置开启Volcano健康检查接口和Prometheus信息收集接口。
+7. （可选）在“volcano-v<i>\{version\}</i>.yaml”中，配置开启Volcano健康检查端口和Prometheus信息收集端口。
 
     <pre codetype="yaml">
     ...
@@ -228,7 +229,7 @@
       template:
     ...
             - name: volcano-scheduler
-              image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # 从MindCluster v26.1.0版本开始，tag需包含volcano版本号
+              image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # 从MindCluster v26.1.0版本开始，tag需包含Volcano版本号
               args: [ ...
                   ...
                   <strong>--enable-healthz=true   # 为保证可正常访问Volcano健康检查端口，本参数取值需为"true"</strong>
@@ -236,7 +237,7 @@
                   ...
     ...</pre>
 
-    **表 2** 集群调度Volcano组件开放接口说明
+    **表2** 集群调度Volcano组件开放端口说明
 
     <a name="zh-cn_topic_0000001446965056_table173071368477"></a>
     <table><thead align="left"><tr id="zh-cn_topic_0000001446965056_row153077618473"><th class="cellrowborder" valign="top" width="34.68346834683469%" id="mcps1.2.6.1.1"><p id="zh-cn_topic_0000001446965056_p3307116134715"><a name="zh-cn_topic_0000001446965056_p3307116134715"></a><a name="zh-cn_topic_0000001446965056_p3307116134715"></a>访问方式</p>
@@ -253,9 +254,9 @@
     </thead>
     <tbody><tr id="zh-cn_topic_0000001446965056_row23070613479"><td class="cellrowborder" valign="top" width="34.68346834683469%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000001446965056_p1730717615477"><a name="zh-cn_topic_0000001446965056_p1730717615477"></a><a name="zh-cn_topic_0000001446965056_p1730717615477"></a>http://podIP:11251/healthz</p>
     </td>
-    <td class="cellrowborder" valign="top" width="6.0906090609060906%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000001446965056_p10252142154917"><a name="zh-cn_topic_0000001446965056_p10252142154917"></a><a name="zh-cn_topic_0000001446965056_p10252142154917"></a>http</p>
+    <td class="cellrowborder" valign="top" width="6.0906090609060906%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000001446965056_p10252142154917"><a name="zh-cn_topic_0000001446965056_p10252142154917"></a><a name="zh-cn_topic_0000001446965056_p10252142154917"></a>HTTP</p>
     </td>
-    <td class="cellrowborder" valign="top" width="11.741174117411742%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000001446965056_p64546391612"><a name="zh-cn_topic_0000001446965056_p64546391612"></a><a name="zh-cn_topic_0000001446965056_p64546391612"></a>Get</p>
+    <td class="cellrowborder" valign="top" width="11.741174117411742%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000001446965056_p64546391612"><a name="zh-cn_topic_0000001446965056_p64546391612"></a><a name="zh-cn_topic_0000001446965056_p64546391612"></a>GET</p>
     </td>
     <td class="cellrowborder" valign="top" width="16.89168916891689%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000001446965056_p151727316530"><a name="zh-cn_topic_0000001446965056_p151727316530"></a><a name="zh-cn_topic_0000001446965056_p151727316530"></a>健康检查端口</p>
     </td>
@@ -264,9 +265,9 @@
     </tr>
     <tr id="zh-cn_topic_0000001446965056_row1308176144715"><td class="cellrowborder" valign="top" width="34.68346834683469%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000001446965056_p2308865475"><a name="zh-cn_topic_0000001446965056_p2308865475"></a><a name="zh-cn_topic_0000001446965056_p2308865475"></a>http://podIP:11251/healthz</p>
     </td>
-    <td class="cellrowborder" valign="top" width="6.0906090609060906%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000001446965056_p162523428499"><a name="zh-cn_topic_0000001446965056_p162523428499"></a><a name="zh-cn_topic_0000001446965056_p162523428499"></a>http</p>
+    <td class="cellrowborder" valign="top" width="6.0906090609060906%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000001446965056_p162523428499"><a name="zh-cn_topic_0000001446965056_p162523428499"></a><a name="zh-cn_topic_0000001446965056_p162523428499"></a>HTTP</p>
     </td>
-    <td class="cellrowborder" valign="top" width="11.741174117411742%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000001446965056_p245433916610"><a name="zh-cn_topic_0000001446965056_p245433916610"></a><a name="zh-cn_topic_0000001446965056_p245433916610"></a>Get</p>
+    <td class="cellrowborder" valign="top" width="11.741174117411742%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000001446965056_p245433916610"><a name="zh-cn_topic_0000001446965056_p245433916610"></a><a name="zh-cn_topic_0000001446965056_p245433916610"></a>GET</p>
     </td>
     <td class="cellrowborder" valign="top" width="16.89168916891689%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000001446965056_p53084617475"><a name="zh-cn_topic_0000001446965056_p53084617475"></a><a name="zh-cn_topic_0000001446965056_p53084617475"></a>健康检查端口</p>
     </td>
@@ -275,9 +276,9 @@
     </tr>
     <tr id="zh-cn_topic_0000001446965056_row830812614472"><td class="cellrowborder" valign="top" width="34.68346834683469%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000001446965056_p19308116104714"><a name="zh-cn_topic_0000001446965056_p19308116104714"></a><a name="zh-cn_topic_0000001446965056_p19308116104714"></a>http://volcano-scheduler-serviceIP:8080/metrics</p>
     </td>
-    <td class="cellrowborder" valign="top" width="6.0906090609060906%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000001446965056_p10252104224912"><a name="zh-cn_topic_0000001446965056_p10252104224912"></a><a name="zh-cn_topic_0000001446965056_p10252104224912"></a>http</p>
+    <td class="cellrowborder" valign="top" width="6.0906090609060906%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000001446965056_p10252104224912"><a name="zh-cn_topic_0000001446965056_p10252104224912"></a><a name="zh-cn_topic_0000001446965056_p10252104224912"></a>HTTP</p>
     </td>
-    <td class="cellrowborder" valign="top" width="11.741174117411742%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000001446965056_p134543391765"><a name="zh-cn_topic_0000001446965056_p134543391765"></a><a name="zh-cn_topic_0000001446965056_p134543391765"></a>Get</p>
+    <td class="cellrowborder" valign="top" width="11.741174117411742%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000001446965056_p134543391765"><a name="zh-cn_topic_0000001446965056_p134543391765"></a><a name="zh-cn_topic_0000001446965056_p134543391765"></a>GET</p>
     </td>
     <td class="cellrowborder" valign="top" width="16.89168916891689%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000001446965056_p193087624718"><a name="zh-cn_topic_0000001446965056_p193087624718"></a><a name="zh-cn_topic_0000001446965056_p193087624718"></a>Prometheus信息收集端口</p>
     </td>
@@ -299,7 +300,7 @@
             arguments: {<strong>"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","self-maintain-available-card":"true","super-pod-size": "1024","reserve-nodes": "2","forceEnqueue":"true","prefer-previous-node":"true"</strong>}
     ...</pre>
 
-    **表 3** 参数说明
+    **表3** 参数说明
 
     <a name="table208981646194315"></a>
     <table><thead align="left"><tr id="row08991746174316"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.4.1.1"><p id="p132621494445"><a name="p132621494445"></a><a name="p132621494445"></a>参数名称</p>
@@ -376,7 +377,7 @@
     <p id="p1704246153100"><a name="p1704246153100"></a><a name="p1704246153100"></a>取值范围：大于等于0；设置为0时表示不预留节点。</p>
     <p id="p1704246153101"><a name="p1704246153101"></a><a name="p1704246153101"></a>预留策略：该预留为超节点调度策略下多副本任务场景的尽可能预留，非强制约束；其他调度场景下发的任务可能占用这些预留节点。</p>
     <div class="note" id="note1514175285210"><a name="note1514175285210"></a><a name="note1514175285210"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p96481321115510"><a name="p96481321115510"></a><a name="p96481321115510"></a>若设置的reserve-nodes大于等于super-pod-size时，存在以下场景。</p>
-    <a name="ul13842528165510"></a><a name="ul13842528165510"></a><ul id="ul13842528165510"><li>super-pod-size大于2，则默认重置reserve-nodes取值为2</li><li>super-pod-size小于或等于2，则默认重置reserve-nodes取值为0。</li></ul>
+    <a name="ul13842528165510"></a><a name="ul13842528165510"></a><ul id="ul13842528165510"><li>super-pod-size大于2，则默认重置reserve-nodes取值为2。</li><li>super-pod-size小于或等于2，则默认重置reserve-nodes取值为0。</li></ul>
     <p id="p96481321115511"><a name="p96481321115511"></a><a name="p96481321115511"></a>当任务的调度策略为chip8-node8-ra64-sp时，reserve-nodes配置不生效。</p>
     </div></div>
     </td>
@@ -394,7 +395,7 @@
     </td>
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p>默认值为空</p>
     </td>
-    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p>集群中节点对应的网络资源层级的Json配置。</p><p>该参数仅在多级调度任务中使用，非多级调度任务无需配置该参数。</p><p>取值说明如下：</p><ul><li>Json文件第一层key为网络拓扑树的名称，对应的value为该网络拓扑树的详细定义。</li><li>在网络拓扑树的详细定义中，key用于标识具体的网络层级，取值为前缀level+网络层级序号n，其中n为大于等于1的正整数；value为对应的网络层级定义结构体。</li><li>在网络层级定义结构体中，存在如下字段：<ul><li>label：标识节点在该网络层级的节点标签的key，取值为字符串。</li><li>reservedNode：标识预留的子层级的节点数量，取值为整数，仅在level1层级的配置中生效。多级调度任务调度时会优先尝试扣除预留数量的节点进行调度，扣除预留节点不能执行调度时会正常使用预留节点资源。</li></ul></li></ul><p>关于该参数的详细说明和样例请参见<a href="../../../04_usage/03_basic_scheduling/04_multi_level_scheduling.md#配置volcano启动参数">配置Volcano启动参数</a>。</p>
+    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p>集群中节点对应的网络资源层级的JSON配置。</p><p>该参数仅在多级调度任务中使用，非多级调度任务无需配置该参数。</p><p>取值说明如下：</p><ul><li>JSON文件第一层key为网络拓扑树的名称，对应的value为该网络拓扑树的详细定义。</li><li>在网络拓扑树的详细定义中，key用于标识具体的网络层级，取值为前缀level+网络层级序号n，其中n为大于等于1的正整数；value为对应的网络层级定义结构体。</li><li>在网络层级定义结构体中，存在如下字段：<ul><li>label：标识节点在该网络层级的节点标签的key，取值为字符串。</li><li>reservedNode：标识预留的子层级的节点数量，取值为整数，仅在level1层级的配置中生效。多级调度任务调度时会优先尝试扣除预留数量的节点进行调度，扣除预留节点不能执行调度时会正常使用预留节点资源。</li></ul></li></ul><p>关于该参数的详细说明和样例请参见<a href="../../../04_usage/03_basic_scheduling/04_multi_level_scheduling.md#配置volcano启动参数">配置Volcano启动参数</a>。</p>
     </td>
     </tr>
     <tr id="row_prefer_previous_node"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p_prefer_previous_node_name"><a name="p_prefer_previous_node_name"></a><a name="p_prefer_previous_node_name"></a>prefer-previous-node</p>
@@ -402,7 +403,7 @@
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p_prefer_previous_node_default"><a name="p_prefer_previous_node_default"></a><a name="p_prefer_previous_node_default"></a>true</p>
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p_prefer_previous_node_desc"><a name="p_prefer_previous_node_desc"></a><a name="p_prefer_previous_node_desc"></a>是否开启Pod重建后优先调度回原节点的功能。取值说明如下：</p>
-    <a name="ul_prefer_previous_node"></a><a name="ul_prefer_previous_node"></a><ul id="ul_prefer_previous_node"><li>true（默认）：开启。Pod被驱逐、故障重调度或缩容后再扩容时，优先调度回此前运行的节点，复用节点上已有的容器镜像缓存（15~40 GB），将启动时间从5~20分钟降至秒级。</li><li>false：关闭。</li></ul>
+    <a name="ul_prefer_previous_node"></a><a name="ul_prefer_previous_node"></a><ul id="ul_prefer_previous_node"><li>true（默认）：开启。Pod被驱逐、故障重调度或缩容后再扩容时，优先调度回此前运行的节点，复用节点上已有的容器镜像缓存（15GB~40GB），将启动时间从5~20分钟降至秒级。</li><li>false：关闭。</li></ul>
     <p id="p_prefer_previous_node_scenarios"><a name="p_prefer_previous_node_scenarios"></a><a name="p_prefer_previous_node_scenarios"></a>该参数对不同任务类型的生效效果如下：</p>
     <p id="p_prefer_previous_node_normal"><a name="p_prefer_previous_node_normal"></a><a name="p_prefer_previous_node_normal"></a><b>普通调度场景：</b></p>
     <a name="ul_prefer_previous_node_normal"></a><a name="ul_prefer_previous_node_normal"></a><ul id="ul_prefer_previous_node_normal"><li>Pod重建时优先调度回原节点，复用节点上已有的容器镜像缓存，避免重新拉取镜像。</li><li>健康Pod回到原节点的优先级最高；故障Pod主动避开原节点，选择其他节点脱离故障域。</li></ul>
@@ -442,7 +443,6 @@
     <pre codetype="yaml">
     data:
       volcano-scheduler.conf: |
-
     ...
           - name: proportion
             enableNodeOrder: false
@@ -451,7 +451,7 @@
     ...
           containers:
             - name: volcano-scheduler
-              image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # 从MindCluster v26.1.0版本开始，tag需包含volcano版本号
+              image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # 从MindCluster v26.1.0版本开始，tag需包含Volcano版本号
               command: ["/bin/ash"]
               args: ["-c", "umask 027; <strong>GOMEMLIMIT=15000000000 GOGC=off</strong> /vc-scheduler      <strong># 新增GOMEMLIMIT=15000000000和GOGC=off字段</strong>
                       --scheduler-conf=/volcano.scheduler/volcano-scheduler.conf
@@ -522,7 +522,7 @@
 
 **参数说明<a name="section1317934882010"></a>**
 
-**表 4** volcano-scheduler启动参数
+**表4** volcano-scheduler启动参数
 
 <a name="table5305150122116"></a>
 <table><thead align="left"><tr id="row63052016218"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p133052042113"><a name="p133052042113"></a><a name="p133052042113"></a>参数</p>
@@ -535,7 +535,7 @@
 </th>
 </tr>
 </thead>
-<tbody><tr id="row12306160112118"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p14306100102116"><a name="p14306100102116"></a><a name="p14306100102116"></a>--log-dir</p>
+<tbody><tr id="row12306160112118"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p14306100102116"><a name="p14306100102116"></a><a name="p14306100102116"></a>--log_dir</p>
 </td>
 <td class="cellrowborder" valign="top" width="15.310000000000002%" headers="mcps1.2.5.1.2 "><p id="p103066014211"><a name="p103066014211"></a><a name="p103066014211"></a>string</p>
 </td>
@@ -544,7 +544,7 @@
 <td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p2030616002117"><a name="p2030616002117"></a><a name="p2030616002117"></a>日志目录，组件启动YAML中默认值为/var/log/mindx-dl/volcano-scheduler。</p>
 </td>
 </tr>
-<tr id="row230620102115"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p143064002118"><a name="p143064002118"></a><a name="p143064002118"></a>--log-file</p>
+<tr id="row230620102115"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p143064002118"><a name="p143064002118"></a><a name="p143064002118"></a>--log_file</p>
 </td>
 <td class="cellrowborder" valign="top" width="15.310000000000002%" headers="mcps1.2.5.1.2 "><p id="p173067012119"><a name="p173067012119"></a><a name="p173067012119"></a>string</p>
 </td>
@@ -635,7 +635,7 @@
 </tbody>
 </table>
 
-**表 5** volcano-controller启动参数
+**表5** volcano-controller启动参数
 
 <a name="table203077022111"></a>
 <table><thead align="left"><tr id="row18307705217"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p193071001218"><a name="p193071001218"></a><a name="p193071001218"></a>参数</p>
@@ -648,7 +648,7 @@
 </th>
 </tr>
 </thead>
-<tbody><tr id="row173077014210"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p43078015211"><a name="p43078015211"></a><a name="p43078015211"></a>--log-dir</p>
+<tbody><tr id="row173077014210"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p43078015211"><a name="p43078015211"></a><a name="p43078015211"></a>--log_dir</p>
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.2 "><p id="p173071104213"><a name="p173071104213"></a><a name="p173071104213"></a>string</p>
 </td>
@@ -657,7 +657,7 @@
 <td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p330718019213"><a name="p330718019213"></a><a name="p330718019213"></a>日志目录，组件启动YAML中默认值为/var/log/mindx-dl/volcano-controller。</p>
 </td>
 </tr>
-<tr id="row1307170112113"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p17307130112117"><a name="p17307130112117"></a><a name="p17307130112117"></a>--log-file</p>
+<tr id="row1307170112113"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p17307130112117"><a name="p17307130112117"></a><a name="p17307130112117"></a>--log_file</p>
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.2 "><p id="p1630780182118"><a name="p1630780182118"></a><a name="p1630780182118"></a>string</p>
 </td>
@@ -762,7 +762,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
 配置交换机的亲和性调度需要在任务YAML中配置tor-affinity参数，tor-affinity的位置和配置说明如下表所示。
 
-**表 6** YAML参数说明
+**表6** YAML参数说明
 
 <a name="table325141716575"></a>
 
@@ -801,13 +801,13 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
     编译后的文件列表见[表7](#table5623201371819)。
 
-    **表 7**  output路径下的文件
+    **表7** output路径下的文件
 
     <a name="table5623201371819"></a>
 
     |文件名|说明|
     |--|--|
-    |volcano-npu-<em>{version}</em>.so|华为NPU调度插件动态链接库|
+    |volcano-npu_v<em>{version}</em>.so|华为NPU调度插件动态链接库|
     |Dockerfile-scheduler|volcano-scheduler镜像构建文本文件|
     |Dockerfile-controller|volcano-controller镜像构建文本文件|
     |volcano-<em>v{version}</em>.yaml|Volcano的启动配置文件|
@@ -819,7 +819,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
         1. 执行以下命令，制作Volcano镜像。根据开源代码版本，为镜像选择对应的参数，如v1.9.0。
 
             ```shell
-            # 从MindCluster v26.1.0版本开始，tag需包含volcano版本号
+            # 从MindCluster v26.1.0版本开始，tag需包含Volcano版本号
             docker build --no-cache -t volcanosh/vc-scheduler:v1.9.0-v26.3.0 ./ -f ./Dockerfile-scheduler
             ```
 
@@ -852,9 +852,9 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
             ```
 
     - 使用开源Volcano的启动YAML，启动volcano-scheduler组件。
-        1. 将[步骤3](#li627818212613)中编译出的volcano-npu-<i>\{version\}</i>.so文件拷贝到开源Volcano的“\$GOPATH/src/volcano.sh/volcano”目录下；在开源Volcano的Dockerfile（路径为“\$GOPATH/src/volcano.sh/volcano/installer/dockerfile/scheduler/Dockerfile”）中添加如下命令。
+        1. 将[步骤3](#li627818212613)中编译出的volcano-npu_v<i>\{version\}</i>.so文件拷贝到开源Volcano的“\$GOPATH/src/volcano.sh/volcano”目录下；在开源Volcano的Dockerfile（路径为“\$GOPATH/src/volcano.sh/volcano/installer/dockerfile/scheduler/Dockerfile”）中添加如下命令。
 
-            ```shell
+            ```dockerfile
             FROM golang:1.19.1 AS builder
             WORKDIR /go/src/volcano.sh/
             ADD . volcano
@@ -869,7 +869,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
 
             ```shell
             cd $GOPATH/src/volcano.sh/volcano
-            # 从MindCluster v26.1.0版本开始，tag需包含volcano版本号
+            # 从MindCluster v26.1.0版本开始，tag需包含Volcano版本号
             docker build --no-cache -t volcanosh/vc-scheduler:v1.9.0-v26.3.0 ./ -f installer/dockerfile/scheduler/Dockerfile
             ```
 
@@ -915,7 +915,7 @@ Volcano组件支持交换机的亲和性调度。使用该功能需要上传交�
               template:
             ...
                     - name: volcano-scheduler
-                      image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # 从MindCluster v26.1.0版本开始，tag需包含volcano版本号
+                      image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # 从MindCluster v26.1.0版本开始，tag需包含Volcano版本号
                       args:
                         - --logtostderr
                         - --scheduler-conf=/volcano.scheduler/volcano-scheduler.conf

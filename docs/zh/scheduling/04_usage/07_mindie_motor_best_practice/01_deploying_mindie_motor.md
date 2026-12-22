@@ -75,10 +75,10 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
 
 **任务YAML说明<a name="zh-cn_topic_0000002362848597_section1870105118125"></a>**
 
-与普通Ascend Job任务相比，MindIE CMotor推理任务需要额外增加以下两个label：app和jobID。MindIE Server使用NPU卡，用户需根据Prefill实例和Decode实例数，下发等量的AscendJob。
+与普通AscendJob任务相比，MindIE CMotor推理任务需要额外增加以下两个label：app和jobID。MindIE Server使用NPU卡，用户需根据Prefill实例和Decode实例数，下发等量的AscendJob。
 
 >[!NOTE]
->关于等量AscendJob的说明如下：例如一个MindIE CMotor推理任务包含1个controller、1个coordinator、x个P实例、y个D实例，则需要部署以下数量的AscendJob：1+1+x+y。
+>关于等量AscendJob的说明如下：例如一个MindIE CMotor推理任务包含1个Controller、1个Coordinator、x个P实例、y个D实例，则需要部署以下数量的AscendJob：1+1+x+y。
 
 - **MS Controller、MS Coordinator**不使用NPU卡，分别以一个AscendJob进行部署，支持多副本。MS Controller、MS Coordinator的YAML示例如下。
 
@@ -90,7 +90,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
       namespace: mindie
       labels:
         framework: pytorch
-        <strong>app: mindie-ms-controller   # 表示MindIE CMotor在Ascend Job任务中的角色,不可修改</strong>
+        <strong>app: mindie-ms-controller   # 表示MindIE CMotor在AscendJob任务中的角色,不可修改</strong>
         <strong>jobID: mindie-ms-test       # 当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据实际情况进行配置</strong>
         ring-controller.atlas: ascend-910b
     spec:
@@ -111,7 +111,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
 
 在以上示例中，关于app和jobID的参数说明如下。如果想了解其他参数的详细说明请参见[YAML参数说明](#yaml参数说明)。
 
-**app**：当前MindIE CMotor在Ascend Job任务中的角色，取值包括mindie-ms-controller、mindie-ms-coordinator、mindie-ms-server。
+**app**：当前MindIE CMotor在AscendJob任务中的角色，取值包括mindie-ms-controller、mindie-ms-coordinator、mindie-ms-server。
 
 **jobID**：当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据需要进行配置。
 
@@ -140,7 +140,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
       namespace: mindie
       labels:
         framework: pytorch
-        <strong>app: mindie-ms-server        # 表示当前MindIE CMotor在Ascend Job任务中的角色,不可修改</strong>
+        <strong>app: mindie-ms-server        # 表示当前MindIE CMotor在AscendJob任务中的角色,不可修改</strong>
         <strong>jobID: mindie-ms-test        # 当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据实际情况进行配置</strong>
         ring-controller.atlas: ascend-910b
       annotations:
@@ -201,7 +201,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
 <!-- npu="A3" id1 -->
 ### （可选）配置实例级亲和性调度<a name="ZH-CN_TOPIC_0000002511346349"></a>
 
-Atlas 800I A3超节点服务器场景下，MindCluster集群调度组件支持MindIE CMotor推理任务配置任务级别亲和性调度策略，可实现将MindIE Server实例尽量调度到同一个物理超节点中，充分利用HCCS网络，加速实例间的网络通信。
+Atlas 800I A3超节点服务器场景下，MindCluster集群调度组件支持MindIE CMotor推理任务配置实例级亲和性调度策略，可实现将MindIE Server实例尽量调度到同一个物理超节点中，充分利用HCCS网络，加速实例间的网络通信。
 
 关于逻辑超节点的亲和性调度规则的详细说明，请参见[灵衢总线设备节点网络说明](../03_basic_scheduling/01_affinity_scheduling/03_ascend_ai_processor_based_affinity.md#atlas-900-a3-superpod超节点)章节。
 
@@ -230,7 +230,7 @@ metadata:
   namespace: mindie
   labels:
     framework: pytorch
-    app: mindie-ms-server        # 表示MindIE CMotor在Ascend Job任务中的角色,不可修改
+    app: mindie-ms-server        # 表示MindIE CMotor在AscendJob任务中的角色,不可修改
     jobID: mindie-ms-test        # 当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据实际情况进行配置
     ring-controller.atlas: ascend-910b
     fault-scheduling: force
@@ -267,7 +267,7 @@ spec:
 
 ### YAML参数说明<a name="ZH-CN_TOPIC_0000002511346361"></a>
 
-acjob任务下，任务YAML中各参数的说明如下表所示。
+AscendJob任务下，任务YAML中各参数的说明如下表所示。
 
 **表 1** YAML参数说明
 
@@ -277,13 +277,13 @@ acjob任务下，任务YAML中各参数的说明如下表所示。
 |---| ---| ---|
 |framework|<ul><li>mindspore</li><li>pytorch</li></ul>|-|
 |jobID|当前MindIE CMotor推理任务在集群中的唯一识别ID，用户可根据实际情况进行配置。|该参数仅支持在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用。|
-|app|表示当前MindIE CMotor推理任务在Ascend Job任务中的角色，取值包括mindie-ms-controller、mindie-ms-coordinator、mindie-ms-server。|<ul><li>acjob的任务YAML同时包含jobID和app这2个字段时，Ascend Operator组件会自动传入环境变量MINDX\_TASK\_ID、APP\_TYPE、MINDX\_SERVER\_IP及MINDX\_SERVER\_DOMAIN，并将其标识为MindIE推理任务。</li><li>关于以上环境变量的详细说明请参见[Ascend Operator注入的训练环境变量](../../06_api/13_environment_variable_description.md#ascend-operator环境变量说明)。</li><li>该参数仅支持在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用。</li></ul>|
+|app|表示当前MindIE CMotor推理任务在AscendJob任务中的角色，取值包括mindie-ms-controller、mindie-ms-coordinator、mindie-ms-server。|<ul><li>AscendJob的任务YAML同时包含jobID和app这2个字段时，Ascend Operator组件会自动传入环境变量MINDX\_TASK\_ID、APP\_TYPE、MINDX\_SERVER\_IP及MINDX\_SERVER\_DOMAIN，并将其标识为MindIE推理任务。</li><li>关于以上环境变量的详细说明请参见[Ascend Operator注入的训练环境变量](../../06_api/13_environment_variable_description.md#ascend-operator环境变量说明)。</li><li>该参数仅支持在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用。</li></ul>|
 |mx-consumer-cim|标记该ConfigMap是否会被ClusterD侦听。<p>true：是</p>|-|
 |mind-cluster/scaling-rule|标记扩缩容规则对应的ConfigMap名称。|仅支持MindIE CMotor推理任务在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用本参数。|
 |mind-cluster/group-name|标记扩缩容规则中对应的group名称。|仅支持MindIE CMotor推理任务在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用本参数。|
 |podAffinity|表示逻辑超节点会往具有更多亲和性Pod的物理超节点调度。|仅支持MindIE CMotor推理任务在Atlas 800I A3超节点服务器上使用本参数。|
 |sp-fit|超节点调度策略。<ul><li>idlest：逻辑超节点会往更空闲的物理超节点调度。</li><li>非idlest：逻辑超节点会优先占满物理超节点。</li></ul>|仅支持MindIE CMotor推理任务在Atlas 800I A3超节点服务器上使用本参数。|
-|ring-controller.atlas|<ul><li><term>Atlas A2训练系列产品</term>、A200T A3 Box8超节点服务器、Atlas 900 A3 SuperPoD超节点、Atlas 800T A3超节点服务器取值为：ascend-<i>{xxx}</i>b</li><li>Atlas 800训练服务器、服务器（插Atlas 300T训练卡）取值为：ascend-910</li></ul>|标识任务使用的芯片的产品类型。需要在ConfigMap和任务task中配置。|
+|ring-controller.atlas|<ul><li><term>Atlas A2训练系列产品</term>、A200T A3 Box8超节点服务器、Atlas 900 A3 SuperPoD超节点、Atlas 800T A3超节点服务器取值为：ascend-<i>{xxx}</i>b</li><li>Atlas 800训练服务器、服务器（插Atlas 300T训练卡）取值为：ascend-910</li></ul>|标识任务使用的芯片的产品类型。需要在ConfigMap和任务中配置。|
 |schedulerName|默认值为“volcano”，用户需根据自身情况填写|Ascend Operator启用“gang”调度时所选择的调度器。|
 |minAvailable|默认值为任务总副本数|Ascend Operator启用“gang”调度生效，且调度器为Volcano时，任务运行总副本数。|
 |queue|默认值为“default”，用户需根据自身情况填写|Ascend Operator启用“gang”调度生效，且调度器为Volcano时，任务所属队列。|
@@ -297,13 +297,13 @@ acjob任务下，任务YAML中各参数的说明如下表所示。
 |pod-rescheduling|<ul><li>on：开启Pod级别重调度</li><li>其他值或不使用该字段：关闭Pod级别重调度</li></ul>|Pod级别重调度，表示任务发生故障后，不会删除所有任务Pod，而是将发生故障的Pod进行删除，重新创建新Pod后进行重调度。<ul><li>重调度模式默认为任务级重调度，若需要开启Pod级别重调度，需要新增该字段。</li><li>Pod级别重调度目前只支持MS Controller和MS Coordinator。</li></ul>|
 |subHealthyStrategy|<ul><li>ignore：调度新任务时默认10s的退避窗口内不使用该亚健康节点，退避窗口外不优先调度该节点，可通过[huawei.com/subhealthy.tolerance.after-time配置说明](../../06_api/15_yaml_configuration.md#p_subhealthy_tolerance_vcjob)调整退避窗口。</li><li>graceExit：不使用亚健康节点，并保存临终CKPT文件后，进行重调度，后续任务不会调度到该节点。</li><li>forceExit：不使用亚健康节点，不保存任务直接退出，进行重调度，后续任务不会调度到该节点。</li><li>默认取值为ignore。</li></ul>|节点状态为亚健康（SubHealthy）的节点的处理策略。|
 |huawei.com/Ascend910|Atlas 800训练服务器（NPU满配）：<ul><li>单机单芯片：1</li><li>单机多芯片：2、4、8</li><li>分布式：1、2、4、8</li></ul>Atlas 800训练服务器（NPU半配）：<ul><li>单机单芯片：1</li><li>单机多芯片：2、4</li><li>分布式：1、2、4</li></ul>服务器（插Atlas 300T训练卡）：<ul><li>单机单芯片：1</li><li>单机多芯片：2</li><li>分布式：2</li></ul>Atlas 800T A2训练服务器和Atlas 900 A2 PoD集群基础单元：<ul><li>单机单芯片：1</li><li>单机多芯片：2、3、4、5、6、7、8</li><li>分布式：1、2、3、4、5、6、7、8</li></ul>Atlas 200T A2 Box16异构子框和Atlas 200I A2 Box16异构子框：<ul><li>单机单芯片：1</li><li>单机多芯片：2、3、4、5、6、7、8、10、12、14、16</li><li>分布式：1、2、3、4、5、6、7、8、10、12、14、16</li></ul>Atlas 900 A3 SuperPoD超节点<ul><li>单机单芯片：1</li><li>单机多芯片：2、4、6、8、10、12、14、16</li><li>分布式：16</li></ul>|请求的NPU数量，请根据实际修改。|
-|(.kind=="AscendJob").spec.replicaSpecs.{Master\|Scheduler\|Worker}.template.spec.containers\[0\].env\[name==ASCEND\_VISIBLE\_DEVICES\].valueFrom.fieldRef.fieldPath| 取值为metadata.annotations\['huawei.com/AscendXXX'\]，其中XXX表示芯片的型号，支持的取值为910，310和310P。取值需要和环境上实际的芯片类型保持一致。|Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</div></div>|
+|(.kind=="AscendJob").spec.replicaSpecs.{Master\|Scheduler\|Worker}.template.spec.containers\[0\].env\[name==ASCEND\_VISIBLE\_DEVICES\].valueFrom.fieldRef.fieldPath| 取值为metadata.annotations\['huawei.com/AscendXXX'\]，其中XXX表示芯片的型号，支持的取值为910、310和310P。取值需要和环境上实际的芯片类型保持一致。|Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</div></div>|
 |fault-scheduling|<ul><li>grace：配置任务采用优雅删除模式，并在过程中先优雅删除原Pod，15分钟后若还未成功，使用强制删除原Pod。</li><li>force：配置任务采用强制删除模式，在过程中强制删除原Pod。</li><li>off、无（无fault-scheduling字段）或其他值：该任务不使用断点续训特性，K8s的maxRetry仍然生效。</li></ul>|-|
 |fault-retry-times|<ul><li>0 \< fault-retry-times：处理业务面故障，必须配置业务面无条件重试的次数。<ul><li>使用无条件重试功能需保证训练进程异常时容器异常退出，若容器未异常退出则无法成功重试。</li><li>进行进程级恢复时，将会触发业务面故障，如需使用进程级恢复，必须配置此参数。</li></ul></li><li>无（无fault-retry-times）或0：该任务不使用无条件重试功能，无法感知业务面故障，vcjob的maxRetry仍然生效。</li></ul>|-|
 |backoffLimit|<ul><li>0 \< backoffLimit：任务重调度次数。任务故障时，可以重调度的次数，当已经重调度次数与backoffLimit取值相同时，任务将不再进行重调度。<p>同时配置了backoffLimit和fault-retry-times参数时，当已经重调度次数与backoffLimit或fault-retry-times取值有一个相同时，将不再进行重调度。</p></li><li>无（无backoffLimit）或backoffLimit ≤ 0：不限制总重调度次数。若不配置backoffLimit，但是配置了fault-retry-times参数，则使用fault-retry-times的重调度次数。</li></ul>|-|
 |restartPolicy|<ul><li>Never：从不重启</li><li>Always：总是重启</li><li>OnFailure：失败时重启</li><li>ExitCode：根据进程退出码决定是否重启Pod，错误码是1~127时不重启，128~255时重启Pod。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">vcjob类型的训练任务不支持ExitCode。</div></div></li></ul>|容器重启策略。|
-|terminationGracePeriodSeconds|-|容器收到SIGTERM到被K8s强制停止经历的时间，K8s默认为30s，如果需要修改配置该字段时，该时间需要大于0且小于volcano-scheduler配置configmap中的“**grace-over-time**”参数取值，同时还需要保证能够保存CKPT文件，请根据实际情况修改。具体说明请参见K8s官网[容器生命周期回调](https://kubernetes.io/zh/docs/concepts/containers/container-lifecycle-hooks/)。<p>只有当fault-scheduling配置为grace时，该字段才生效；fault-scheduling配置为force时，该字段无效。</p>|
-|hostNetwork|<ul><li>true：使用HostIP创建Pod。</li><li>false：不使用HostIP创建Pod。</li></ul>|<ul><li>当集群规模较大（节点数量\>1000时），推荐使用HostIP创建Pod。</li><li>不传入此参数时，默认不使用HostIP创建Pod。</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">当HostNetwork取值为true时，若当前任务YAML挂载了RankTable文件路径，则可以通过在训练脚本中解析RankTable文件获取Pod的hostIP来实现建链。若任务YAML未挂载RankTable文件路径，则与原始保持一致，使用serviceIP来实现建链。</div></div>|
+|terminationGracePeriodSeconds|-|容器收到SIGTERM到被K8s强制停止经历的时间，K8s默认为30s，如果需要修改该字段时，该时间需要大于0且小于volcano-scheduler配置ConfigMap中的“**grace-over-time**”参数取值，同时还需要保证能够保存CKPT文件，请根据实际情况修改。具体说明请参见K8s官网[容器生命周期回调](https://kubernetes.io/zh/docs/concepts/containers/container-lifecycle-hooks/)。<p>只有当fault-scheduling配置为grace时，该字段才生效；fault-scheduling配置为force时，该字段无效。</p>|
+|hostNetwork|<ul><li>true：使用HostIP创建Pod。</li><li>false：不使用HostIP创建Pod。</li></ul>|<ul><li>当集群规模较大（节点数量\>1000时），推荐使用HostIP创建Pod。</li><li>不传入此参数时，默认不使用HostIP创建Pod。</li></ul><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">当hostNetwork取值为true时，若当前任务YAML挂载了RankTable文件路径，则可以通过在训练脚本中解析RankTable文件获取Pod的hostIP来实现建链。若任务YAML未挂载RankTable文件路径，则与原始保持一致，使用serviceIP来实现建链。</div></div>|
 |huawei.com/schedule.filter.faultCode|取值示例："8C1F8608:30, 80E01801"，表示在30秒时间窗内，忽略8C1F8608故障；在60秒时间窗内，忽略80E01801故障。<p>若未配置时间窗，则默认为60，取值范围为0~86400，单位为秒。</p>|配置任务需要忽略的故障码和时间窗。<ul><li>故障码仅支持配置芯片故障和灵衢总线设备故障的故障码。支持的故障码详细请参见faultCode.json和SwitchFaultCode.json文件。</li><li>支持配置多个故障码和时间窗，多个配置使用英文逗号分隔。</li></ul>|
 |huawei.com/schedule.filter.faultLevel|取值示例："RestartRequest:30, RestartBusiness"，表示在30秒时间窗内，忽略所有RestartRequest级别的故障；在60秒时间窗内，忽略所有RestartBusiness级别的故障。<p>若未配置时间窗，则默认为60，取值范围为0~86400，单位为秒。</p>|配置任务需要忽略的故障级别和时间窗。<ul><li>故障级别仅支持配置芯片故障和灵衢总线设备故障的级别。支持的故障级别详细请参见[配置说明](../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#配置说明)。</li><li>支持配置多个故障级别和时间窗，多个配置使用英文逗号分隔。</li><li>对于MindIE Server，若YAML文件中无此配置项，则默认忽略所有RestartRequest级别的故障，时间窗为60秒。</li><li>huawei.com/schedule.filter.faultCode的优先级高于huawei.com/schedule.filter.faultLevel。</li><li>对于通知类故障，ClusterD忽略此类故障后，可能导致Volcano不主动重调度故障Pod。任务可以通过订阅ClusterD的故障订阅接口，对接收到的故障进行相应处理，若处理失败需主动Error退出Pod。</li></ul>|
 
@@ -352,6 +352,7 @@ ClusterD侦听MS Controller、MS Coordinator任务Pod信息以及各个hccl.json
         ]
     }
     ```
+
 <!-- end id2 -->
 
 <!-- npu="A3" id3 -->
@@ -395,6 +396,7 @@ ClusterD侦听MS Controller、MS Coordinator任务Pod信息以及各个hccl.json
         ]
     }
     ```
+
 <!-- end id3 -->
 
 **表 2** global-ranktable字段说明

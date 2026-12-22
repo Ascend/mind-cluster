@@ -23,7 +23,7 @@
 
 在这种方式下，应用将容器的日志输出到标准输出。缺省情况下，Docker引擎捕捉所有容器的标准输出，使用JSON格式写入到文件里，该文件会保存到主机的/var/lib/docker/containers/<i>\{containerid\}</i>目录下，如[图1](#zh-cn_topic_0000001589264561_zh-cn_topic_0000001182332559_zh-cn_topic_0000001092717454_fig167489420139)所示。
 
-**图 1** _\{containerid\}_-json.log文件所在路径示例<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182332559_zh-cn_topic_0000001092717454_fig167489420139"></a>
+**图1** _\{containerid\}_-json.log文件所在路径示例<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182332559_zh-cn_topic_0000001092717454_fig167489420139"></a>
 
 ![容器日志文件在主机/var/lib/docker/containers目录下按容器ID分目录存放的路径示例](../../figures/scheduling/containerid--json-log文件所在路径示例.png "containerid--json-log文件所在路径示例")
 
@@ -34,7 +34,7 @@
 
 该方式下边缘平台日志收集的方式如[图2](#zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199)所示。
 
-**图 2** 方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199"></a>
+**图2** 方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199"></a>
 
 ![边缘容器日志挂载到主机目录后由边缘管理平台统一收集并轮转的日志采集架构示意](../../figures/scheduling/方案架构.png "方案架构")
 
@@ -49,7 +49,7 @@
 
 如[图3](#zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363)所示，应用环境里如果有日志服务器，可以将日志直接输出到外部日志服务器，使日志不在边缘环境里落盘，最大限度减少对硬件和其他业务的影响。
 
-**图 3** 容器日志直接输出到日志服务的方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363"></a>
+**图3** 容器日志直接输出到日志服务的方案架构<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363"></a>
 
 ![容器日志不经边缘本地落盘直接发送至外部日志服务器的日志输出架构示意](../../figures/scheduling/方案架构-0.png "方案架构-0")
 
@@ -57,7 +57,7 @@
 
 Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以下目录和文件到容器中。挂载的文件对other用户不能有写权限，对同组内的其他用户也不能有写权限。
 
-**表 1**  默认挂载目录和文件（Atlas 200 AI加速模块（RC场景））
+**表1** 默认挂载目录和文件（Atlas 200 AI加速模块（RC场景））
 
 <a name="zh-cn_topic_0000001538584750_table11867194212594"></a>
 
@@ -68,12 +68,12 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 |/usr/local/Ascend/driver/tools|目录，驱动提供的工具包。|
 |/usr/local/Ascend/driver/lib64|目录，驱动提供的用户态库。|
 |/usr/local/sbin/npu-smi|文件，NPU-SMI工具。|
-|/etc/hdcBasic.cfg|文件，hdc基础文件。|
+|/etc/hdcBasic.cfg|文件，HDC基础文件。|
 |/etc/sys_version.conf|文件，驱动的版本信息。|
 |/dev/dvpp_cmdlist|设备文件，支撑推理业务。|
 |/var/queue_schedule|管理FlowGW调度框架。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>挂载此目录需同时满足以下条件：</p><ul><li>MindCluster组件版本≥6.0.0。</li><li>HDK版本≥24.1.RC2。</li></ul></div></div>|
 
-**表 2**  默认挂载目录和文件（Atlas 200I SoC A1核心板）
+**表2** 默认挂载目录和文件（Atlas 200I SoC A1核心板）
 
 <a name="zh-cn_topic_0000001538584750_table2868154235914"></a>
 
@@ -82,12 +82,12 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 |/dev/davinci*X*|NPU设备，X是ID号。例如：davinci0。|
 |/dev/davinci_manager|davinci相关的设备管理设备。|
 |/usr/local/bin/npu-smi|文件，NPU-SMI工具。|
-|/etc/hdcBasic.cfg|文件，hdc基础文件。|
+|/etc/hdcBasic.cfg|文件，HDC基础文件。|
 |/etc/sys_version.conf|文件，驱动的版本信息。|
 |/dev/dvpp_cmdlist|设备文件，支撑推理业务。|
 |/var/queue_schedule|管理FlowGW调度框架。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>挂载此目录需同时满足以下条件：</p><ul><li>MindCluster组件版本≥6.0.0。</li><li>HDK版本≥24.1.RC2。</li></ul></div></div>|
 
-**表 3**  默认挂载目录和文件（Atlas 200I A2加速模块和Atlas 200I DK A2开发者套件）
+**表3** 默认挂载目录和文件（Atlas 200I A2加速模块和Atlas 200I DK A2开发者套件）
 
 <a name="zh-cn_topic_0000001538584750_table1986129115"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001538584750_row158718919114"><th class="cellrowborder" valign="top" width="42.86%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001538584750_p2871497112"><a name="zh-cn_topic_0000001538584750_p2871497112"></a><a name="zh-cn_topic_0000001538584750_p2871497112"></a>路径</p>
@@ -154,7 +154,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 </tr>
 <tr id="zh-cn_topic_0000001538584750_row1788391510"><td class="cellrowborder" valign="top" width="42.86%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001538584750_p205071551147"><a name="zh-cn_topic_0000001538584750_p205071551147"></a><a name="zh-cn_topic_0000001538584750_p205071551147"></a>/etc/hdcBasic.cfg</p>
 </td>
-<td class="cellrowborder" valign="top" width="57.14%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001538584750_p207918322811"><a name="zh-cn_topic_0000001538584750_p207918322811"></a><a name="zh-cn_topic_0000001538584750_p207918322811"></a>文件，hdc基础文件。</p>
+<td class="cellrowborder" valign="top" width="57.14%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001538584750_p207918322811"><a name="zh-cn_topic_0000001538584750_p207918322811"></a><a name="zh-cn_topic_0000001538584750_p207918322811"></a>文件，HDC基础文件。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001538584750_row4405101113211"><td class="cellrowborder" valign="top" width="42.86%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001538584750_p767371282114"><a name="zh-cn_topic_0000001538584750_p767371282114"></a><a name="zh-cn_topic_0000001538584750_p767371282114"></a>/usr/local/sbin/npu-smi</p>
@@ -238,7 +238,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 </tbody>
 </table>
 
-**表 4**  默认挂载目录和文件（Atlas 500智能小站（型号：3000））
+**表4** 默认挂载目录和文件（Atlas 500智能小站（型号：3000））
 
 <a name="zh-cn_topic_0000001538584750_table13873642175917"></a>
 
@@ -255,7 +255,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 |/dev/dvpp_cmdlist|设备文件，支撑推理业务。|
 |/var/queue_schedule|管理FlowGW调度框架。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>挂载此目录需同时满足以下条件：</p><ul><li>MindCluster组件版本≥6.0.0。</li><li>HDK版本≥24.1.RC2。</li></ul></div></div>|
 
-**表 5**  默认挂载目录和文件（Atlas 500 A2智能小站）
+**表5** 默认挂载目录和文件（Atlas 500 A2智能小站）
 
 <a name="zh-cn_topic_0000001538584750_table1023983110534"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001538584750_row11240193115538"><th class="cellrowborder" valign="top" width="42.86%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001538584750_p16240731145317"><a name="zh-cn_topic_0000001538584750_p16240731145317"></a><a name="zh-cn_topic_0000001538584750_p16240731145317"></a>路径</p>
@@ -340,7 +340,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 </tr>
 <tr id="zh-cn_topic_0000001538584750_row16158163414"><td class="cellrowborder" valign="top" width="42.86%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001538584750_p20158935113"><a name="zh-cn_topic_0000001538584750_p20158935113"></a><a name="zh-cn_topic_0000001538584750_p20158935113"></a>/etc/hdcBasic.cfg</p>
 </td>
-<td class="cellrowborder" valign="top" width="57.14%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001538584750_p1915812317110"><a name="zh-cn_topic_0000001538584750_p1915812317110"></a><a name="zh-cn_topic_0000001538584750_p1915812317110"></a>文件，hdc基础文件。</p>
+<td class="cellrowborder" valign="top" width="57.14%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001538584750_p1915812317110"><a name="zh-cn_topic_0000001538584750_p1915812317110"></a><a name="zh-cn_topic_0000001538584750_p1915812317110"></a>文件，HDC基础文件。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001538584750_row84221482011"><td class="cellrowborder" valign="top" width="42.86%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001538584750_p124221581918"><a name="zh-cn_topic_0000001538584750_p124221581918"></a><a name="zh-cn_topic_0000001538584750_p124221581918"></a>/var/dmp_daemon</p>
@@ -421,7 +421,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 </tbody>
 </table>
 
-**表 6**  默认挂载目录和文件（<term>Ascend 950PR&950DT系列产品</term>）
+**表6** 默认挂载目录和文件（<term>Ascend 950PR&950DT系列产品</term>）
 
 |路径|说明|
 |--|--|
@@ -445,7 +445,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 |/etc/ascend_install.info|文件，驱动安装信息文件。|
 |/usr/local/Ascend/driver/version.info|文件，驱动版本信息文件。|
 
-**表 7**  默认挂载目录和文件（其他设备）
+**表7** 默认挂载目录和文件（其他设备）
 
 <a name="zh-cn_topic_0000001538584750_table3875124214592"></a>
 
@@ -468,7 +468,7 @@ Ascend Docker Runtime会根据实际环境情况默认以只读方式挂载以�
 
 Ascend Docker Runtime安装后，会在安装目录生成可执行工具，涉及到的指令为内部命令，用户请勿直接使用，相关指令如[表8](#zh-cn_topic_0000001538744718_table0615184315110)所示。
 
-**表 8**  命令说明
+**表8** 命令说明
 
 <a name="zh-cn_topic_0000001538744718_table0615184315110"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001538744718_row061664319112"><th class="cellrowborder" valign="top" width="19.97%" id="mcps1.2.6.1.1"><p id="zh-cn_topic_0000001538744718_p46161543414"><a name="zh-cn_topic_0000001538744718_p46161543414"></a><a name="zh-cn_topic_0000001538744718_p46161543414"></a>工具名</p>
@@ -895,7 +895,7 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 
 各个产品芯片故障码的详细说明，可以参见[表1](#table87909405314)。
 
-**表 1**  产品故障码参考文档
+**表1** 产品故障码参考文档
 
 <a name="table87909405314"></a>
 
@@ -913,7 +913,7 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 
 各个产品节点故障码的详细说明，可以参见[表1](#table879094053145)。
 
-**表 1**  节点故障码参考文档
+**表1** 节点故障码参考文档
 
 <a name="table879094053145"></a>
 
@@ -923,13 +923,13 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 |Atlas 900 A2 PoD集群基础单元|《[Atlas 900 RCK A2 计算节点 iBMC 告警处理](https://support.huawei.com/enterprise/zh/doc/EDOC1100313926)》|
 
 >[!NOTE]
->其他产品形态的iBMC告警请从[Support网站](https://support.huawei.com/enterprise/zh/category/ascend-computing-pid-1557196528909)获取，选择对应产品，找到对应产品的iBMC 告警处理。
+>其他产品形态的iBMC告警请从[Support网站](https://support.huawei.com/enterprise/zh/category/ascend-computing-pid-1557196528909)获取，选择对应产品，查阅对应产品的iBMC告警处理。
 
 ## 名词说明<a name="ZH-CN_TOPIC_0000002511426337"></a>
 
 本章节介绍了集群调度组件用户指南中部分名词，方便用户更好地理解文档内容和步骤，名词介绍如[表1](#zh-cn_topic_0000001497364769_table163361144124517)所示。
 
-**表 1**  名词解释
+**表1** 名词解释
 
 <a name="zh-cn_topic_0000001497364769_table163361144124517"></a>
 
@@ -943,7 +943,7 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 
 ## 公网地址<a name="ZH-CN_TOPIC_0000002511346387"></a>
 
-**表 1** 集群调度组件代码非公网地址说明
+**表1** 集群调度组件代码非公网地址说明
 
 <a name="zh-cn_topic_0000001447124752_table52574541269"></a>
 
@@ -965,10 +965,10 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 
 输入参数校验项目包括但不限于：
 
-- 涉及使用外部变量作为命令的一部分都进行严格的参数校验和防注入措施。
-- 从环境变量中获取的外部变量在用于命令拼接之前都要做严格的校验和防注入措施。
+- 涉及使用外部变量作为命令的一部分都进行严格的参数校验和防注入处理。
+- 从环境变量中获取的外部变量在用于命令拼接之前都要进行严格的校验和防注入处理。
 - 所有的进程理应遵循最小权限原则，避免由于注入导致严重后果。
-- 代码中不存在直接使用外部变量作为命令执行。
+- 代码中不存在直接使用外部变量作为命令执行的情况。
 - 遵守各类编程语言安全规范。
 
 文件路径校验项目包括但不限于：
@@ -980,6 +980,9 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 - 白名单中不存在高危路径。
 - 文件路径真实性有校验，有做抛异常处理。
 - 命令注入是可控外部变量导致的非预期行为。
+
+恢复策略与脚本适配要求：
+
 - 恢复策略只支持Python 3.7和Python 3.9版本。
 - 脚本适配中，用户需要根据情况对异常进行捕获并按照业务逻辑处理。
 
@@ -1091,12 +1094,13 @@ Containerd安装流程请参见[官方资料](https://github.com/containerd/cont
 
 代码仓版本配套关系说明如下：
 
-**表 1**  mindcluster-deploy代码仓版本配套说明
+**表1** mindcluster-deploy代码仓版本配套说明
 
 <a name="table134454151315"></a>
 
 |MindCluster版本|mindcluster-deploy仓配套分支|
 |--|--|
+|26.3.0|release_v26.3.0|
 |26.2.0|release_v26.2.0|
 |26.1.0|branch_v26.1.0|
 |26.0.0|branch_v26.0.0|
@@ -1116,7 +1120,7 @@ MindCluster集群调度组件是基于K8s生态的功能组件，因此训练任
 >[!NOTE]
 >以下配置为万卡集群的推荐配置，实际配置时，请根据集群的规模进行调整。
 
-**表 1**  配置说明
+**表1** 配置说明
 
 <a name="table47841609234"></a>
 <table><thead align="left"><tr id="row197846082318"><th class="cellrowborder" valign="top" width="17.578242175782425%" id="mcps1.2.5.1.1"><p id="p47851805231"><a name="p47851805231"></a><a name="p47851805231"></a>配置项</p>
@@ -1237,7 +1241,7 @@ MindCluster集群调度组件是基于K8s生态的功能组件，因此训练任
 
 - 安装Docker，支持18.09.x\~28.5.1版本，具体操作请参见[安装Docker](https://docs.docker.com/engine/install/)。
 - 安装Containerd，支持1.4.x\~2.3.3版本，具体操作请参见[安装Containerd](https://github.com/containerd/containerd/blob/main/docs/getting-started.md)。
-- 安装Kubernetes，支持1.17.x\~1.36.x版本（推荐使用1.21.x及以上版本），具体操作请参见[安装Kubernetes](https://kubernetes.io/zh/docs/setup/production-environment/tools/)，推荐[使用Kubeadm创建集群](https://kubernetes.io/zh-cn/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/)，集群初始化过程中的部分问题可参考[初始化Kubernetes失败](https://gitcode.com/Ascend/mind-cluster/issues/338)。如需解除管理节点隔离，命令示例如下。
+- 安装Kubernetes，支持1.17.x\~1.36.x版本（推荐使用1.21.x及以上版本），具体操作请参见[安装Kubernetes](https://kubernetes.io/zh/docs/setup/production-environment/tools/)，推荐[使用kubeadm创建集群](https://kubernetes.io/zh-cn/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/)，集群初始化过程中的部分问题可参考[初始化Kubernetes失败](https://gitcode.com/Ascend/mind-cluster/issues/338)。如需解除管理节点隔离，命令示例如下。
 
     - Kubernetes 1.24之前版本
         - 解除单节点隔离。

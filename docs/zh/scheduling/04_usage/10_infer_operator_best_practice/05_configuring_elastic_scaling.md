@@ -108,7 +108,7 @@ data: # 配置数据
       resources: # 指标与K8s资源的映射配置，用于将指标关联到K8s资源
         overrides: # 指标标签与K8s资源的映射覆盖规则
           kubernetes_namespace: {resource: "namespace"} # 将指标中的命名空间标签映射为K8s的namespace资源
-          kubernetes_pod_name: {resource: "pod"} # 将指标中的Pod名称标签映射为K8s的pod资源
+          kubernetes_pod_name: {resource: "pod"} # 将指标中的Pod名称标签映射为K8s的Pod资源
       name: # 对外暴露的指标名称配置
         matches: "^(.*)$" # 正则表达式，用于匹配原始指标名
         as: "vllm_num_requests_waiting" # 转换后的指标名称
@@ -119,7 +119,7 @@ data: # 配置数据
       resources: # 指标与K8s资源的映射配置，用于将指标关联到K8s资源
         overrides: # 指标标签与K8s资源的映射覆盖规则
           kubernetes_namespace: {resource: "namespace"} # 将指标中的命名空间标签映射为K8s的namespace资源
-          kubernetes_pod_name: {resource: "pod"} # 将指标中的Pod名称标签映射为K8s的pod资源
+          kubernetes_pod_name: {resource: "pod"} # 将指标中的Pod名称标签映射为K8s的Pod资源
       name: # 对外暴露的指标名称配置
         matches: "^.*$" # 正则表达式，用于匹配原始指标名
         as: "vllm_total_requests" # 转换后的指标名称
@@ -216,7 +216,7 @@ spec:
         labels:
           infer.huawei.com/gang-schedule: 'false' # 关闭gang调度，开启时会为每一个workload实例创建PodGroup
       spec:
-        replicas: 1 # prefill中workload的pod副本数
+        replicas: 1 # prefill中workload的Pod副本数
         podManagementPolicy: Parallel # 此配置可不填，当workload为StatefulSet，且infer.huawei.com/gang-schedule为true时，需配置为Parallel
         selector:
           matchLabels:
@@ -236,7 +236,7 @@ spec:
               example-key: example-value    # 示例值，用户可根据调度意图自行配置nodeSelector
             containers:
             - name: prefill
-              image: vllm-ascend:xxx # 自定义vllm镜像名
+              image: vllm-ascend:xxx # 自定义vLLM镜像名
               ...
               resources:
                 requests:
@@ -271,7 +271,7 @@ spec:
         labels:
           infer.huawei.com/gang-schedule: 'false' # 关闭gang调度，开启时会为每一个workload实例创建PodGroup
       spec:
-        replicas: 1 # decode中workload的pod副本数
+        replicas: 1 # decode中workload的Pod副本数
         podManagementPolicy: Parallel # 此配置可不填，当workload为StatefulSet，且infer.huawei.com/gang-schedule为true时，需配置为Parallel
         selector:
           matchLabels:
@@ -289,7 +289,7 @@ spec:
             schedulerName: volcano # 指定调度器为Volcano
             containers:
             - name: decode
-              image: vllm-ascend:xxx # 自定义vllm镜像名
+              image: vllm-ascend:xxx # 自定义vLLM镜像名
               ...
               resources:
                 requests:
@@ -313,7 +313,7 @@ spec:
         apiVersion: apps/v1
         kind: Deployment # workload类型，当前支持StatefulSet/Deployment
       spec:
-        replicas: 1 # router中workload的pod副本数
+        replicas: 1 # router中workload的Pod副本数
         selector:
           matchLabels:
             app: test-router # 用户自定义，需要与下面labels中app配置保持一致

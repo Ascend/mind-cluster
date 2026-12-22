@@ -15,7 +15,7 @@ Ascend Device Plugin和ClusterD均提供了按照故障频率进行人工隔离�
 
 Ascend Device Plugin和ClusterD的人工隔离芯片功能，理论上涉及的故障码不需要重复。若不想使用Ascend Device Plugin的隔离功能，请参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)章节，将faultCustomization.json文件中的人工隔离芯片相关的配置删除；若不想使用ClusterD的隔离功能，请参见[（可选）配置芯片故障频率](#可选配置芯片故障频率)章节，将人工隔离芯片功能开关关闭。
 
-若Ascend Device Plugin和ClusterD对同一张芯片都进行了人工隔离，需要各自解除隔离。Ascend Device Plugin解除隔离的方法请参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)中“手动恢复强制隔离的芯片”步骤；ClusterD解除隔离的方法请参见[（可选）配置芯片故障频率](#可选配置芯片故障频率)中“手动恢复人工隔离的芯片”步骤。
+若Ascend Device Plugin和ClusterD对同一张芯片都进行了人工隔离，需要各自解除隔离。Ascend Device Plugin解除隔离的方法请参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)中“手动恢复人工隔离的芯片”步骤；ClusterD解除隔离的方法请参见[（可选）配置芯片故障频率](#可选配置芯片故障频率)中“手动恢复人工隔离的芯片”步骤。
 
 <!-- npu="950" id1 -->
 使用Ascend Dynamic Resource Allocation（Ascend DRA）时，请参见[配置Ascend DRA故障级别](#section_dra_chip_faults)，通过故障码表设置每个故障码对应的级别。
@@ -92,7 +92,7 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
 >[!NOTE]
 >
->- 故障的处理策略为ManuallySeparateNPU时，可以参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)中“手动恢复强制隔离的芯片”步骤进行处理。
+>- 故障的处理策略为ManuallySeparateNPU时，可以参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)中“手动恢复人工隔离的芯片”步骤进行处理。
 >- 除可以识别的硬件故障外，faultCustomization.json文件中还包含以下几类故障。
 >   - 无需处理的故障：该类故障出现不影响训练任务及设备，不提供提升故障级别的初始化配置。
 >   - 无法识别出是硬件还是软件类故障：该类故障无法准确识别是硬件还是软件故障，且会影响训练任务。该类故障不提供提升故障级别的初始化配置，建议用户根据实际情况手动配置任务支持的断点续训最大次数和达到最大次数后故障的处理策略，可以参见[（可选）配置芯片故障频率及时长](#可选配置芯片故障频率及时长)进行配置。
@@ -363,66 +363,66 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
     #
     apiVersion: v1
     data:
-    PollInterval: "300"
-    # 修改芯片故障的故障级别
-    faultCode.json: |
-    {
-    "NotHandleFaultCodes":[
-    ...
-    }
-    # 修改芯片故障的故障频率和时长
-    faultCustomization.json: |
-    {
-    "FaultFrequency": [
-     {
-      "EventId": [
-        "80C98000","80B78000","80B58000","80A18008","80A38008","80A58008","80B98000","80B98008","80BB8000",
-        "80BB8008","80BD8000","80BD8008","80C78008","80CB8008","80CD8008","80CF8008","80D98008",
-        "80DF8008","80DE1801","80E01801","80E18008","80E38008","80E39200","80E3A202","80E3A203","80E78000",
-        "80E78008","80F18000","80F18008","80F38008","80F78008","81318008","81338008","813B8008","81478008",
-        "81578008","815F8008","81938008","81958008","81978008"
+      PollInterval: "300"
+      # 修改芯片故障的故障级别
+      faultCode.json: |
+      {
+      "NotHandleFaultCodes":[
+      ...
+      }
+      # 修改芯片故障的故障频率和时长
+      faultCustomization.json: |
+      {
+      "FaultFrequency": [
+      {
+        "EventId": [
+          "80C98000","80B78000","80B58000","80A18008","80A38008","80A58008","80B98000","80B98008","80BB8000",
+          "80BB8008","80BD8000","80BD8008","80C78008","80CB8008","80CD8008","80CF8008","80D98008",
+          "80DF8008","80DE1801","80E01801","80E18008","80E38008","80E39200","80E3A202","80E3A203","80E78000",
+          "80E78008","80F18000","80F18008","80F38008","80F78008","81318008","81338008","813B8008","81478008",
+          "81578008","815F8008","81938008","81958008","81978008"
+        ],
+        "TimeWindow": 86400,
+        "Times": 2,
+        "FaultHandling": "ManuallySeparateNPU"
+      },
+      {
+        "EventId": ["80E18005"],
+        "TimeWindow": 86400,
+        "Times": 3,
+        "FaultHandling": "ManuallySeparateNPU"
+      },
+      {
+        "EventId": ["81078603"],
+        "TimeWindow": 86400,
+        "Times": 5,
+        "FaultHandling": "ManuallySeparateNPU",
+        "ReleaseTimeWindow": 172800
+      }
       ],
-      "TimeWindow": 86400,
-      "Times": 2,
-      "FaultHandling": "ManuallySeparateNPU"
-     },
-     {
-      "EventId": ["80E18005"],
-      "TimeWindow": 86400,
-      "Times": 3,
-      "FaultHandling": "ManuallySeparateNPU"
-     },
-     {
-      "EventId": ["81078603"],
-      "TimeWindow": 86400,
-      "Times": 5,
-      "FaultHandling": "ManuallySeparateNPU",
-      "ReleaseTimeWindow": 172800
-     }
-    ],
-    "FaultDuration": [
-     {
-      "EventId": ["81078603"],
-      "FaultTimeout": 20,
-      "RecoverTimeout": 60,
-      "FaultHandling": "PreSeparateNPU"
-     },
-     {
-      "EventId": ["81B18603"],
-      "FaultTimeout": 5,
-      "RecoverTimeout": 60,
-      "FaultHandling": "PreSeparateNPU"
-     }
-    ]
-   }
+      "FaultDuration": [
+      {
+        "EventId": ["81078603"],
+        "FaultTimeout": 20,
+        "RecoverTimeout": 60,
+        "FaultHandling": "PreSeparateNPU"
+      },
+      {
+        "EventId": ["81B18603"],
+        "FaultTimeout": 5,
+        "RecoverTimeout": 60,
+        "FaultHandling": "PreSeparateNPU"
+      }
+      ]
+      }
     kind: ConfigMap
     metadata:
-    creationTimestamp: "2024-06-20T10:12:07Z"
-    name: mindx-dl-fault-config
-    namespace: kube-system
-    resourceVersion: "52893696"
-    selfLink: /api/v1/namespaces/kube-system/configmaps/mindx-dl-fault-config
-    uid: bba9e17f-41dd-43b3-848e-3d29cb8c595a
+      creationTimestamp: "2024-06-20T10:12:07Z"
+      name: mindx-dl-fault-config
+      namespace: kube-system
+      resourceVersion: "52893696"
+      selfLink: /api/v1/namespaces/kube-system/configmaps/mindx-dl-fault-config
+      uid: bba9e17f-41dd-43b3-848e-3d29cb8c595a
     ```
 
 5. 在mindx-dl-fault-config文件中，在FaultFrequency字段下新增以下代码，设置80CB8002故障在24小时内任务支持的断点续训最大次数为2，达到最大次数后故障的处理策略为ManuallySeparateNPU。
@@ -458,10 +458,10 @@ Ascend Device Plugin从驱动获取到芯片故障码后，将根据故障码对
 
         >[!NOTE]
         >- 若日志出现“load fault customization from configmap complete”，表示手动配置故障频率操作成功。
-        >- 若日志出现“modify  _xxx_  success”，表示ConfigMap中faultCustomization.json里的<i>xxx</i>参数设置成功。
+        >- 若日志出现“modify _xxx_ success”，表示ConfigMap中faultCustomization.json里的<i>xxx</i>参数设置成功。
         >- 若日志出现“insert fault frequency success”，表示记录了一次频率故障发生时间，在频率窗口内，该卡的该故障记录次数达到频率故障触发次数以后，就会上报频率故障对应的故障级别。
 
-8. （可选）手动恢复强制隔离的芯片。故障的处理策略为ManuallySeparateNPU时，故障恢复后该芯片也处于隔离状态，在未达到释放条件时需要手动恢复强制隔离的芯片。
+8. （可选）手动恢复人工隔离的芯片。故障的处理策略为ManuallySeparateNPU时，故障恢复后该芯片也处于隔离状态，在未达到释放条件时需要手动恢复人工隔离的芯片。
     1. 执行以下命令，查找该节点的Ascend Device Plugin上报的device-info-cm。
 
         ```shell
@@ -758,7 +758,7 @@ Ascend DRA根据`faultCode.json`确定故障码对应的故障级别，通过Res
 
     2. 将Data下面的Total字段后面需要解除人工隔离的芯片名称删除。例如：Ascend910-2。
 
-        ```json
+        ```output
         Name:         clusterd-manual-info-cm
         Namespace:    cluster-system
         Labels:       <none>
