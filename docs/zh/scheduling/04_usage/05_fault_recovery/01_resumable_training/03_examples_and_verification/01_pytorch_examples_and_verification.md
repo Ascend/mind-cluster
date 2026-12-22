@@ -371,9 +371,9 @@
     mv MindSpeed-LLM DeepSeek_V4_Flash_for_PyTorch_2.10_code
     ```
 
-2. 获取模型权重。
+2. 获取词表。
 
-    请用户自行下载[DeepSeek-V4-Flash原始模型权重](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Base)（也可从[ModelScope](https://modelscope.cn/models/deepseek-ai/DeepSeek-V4-Flash-Base)获取），放到服务器某目录下，如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash”。以ModelScope为例：
+    本示例首轮训练使用随机初始化，不加载开源模型权重，也不做权重反量化与mcore格式转换，开源模型目录仅用于提供词表。请用户自行下载[DeepSeek-V4-Flash原始模型权重](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Base)（也可从[ModelScope](https://modelscope.cn/models/deepseek-ai/DeepSeek-V4-Flash-Base)获取），放到服务器某目录下，如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash”。以ModelScope为例：
 
     ```shell
     cd /data/atlas_dls/public/dataset
@@ -381,26 +381,7 @@
     git clone https://www.modelscope.cn/deepseek-ai/DeepSeek-V4-Flash-Base.git DeepSeek-V4-Flash
     ```
 
-开源权重为FP8 mixed格式，需按[MindSpeed-LLM的DeepSeek-V4-Flash模型说明](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/examples/mcore/deepseek4_flash/README.md)先反量化为BF16格式，再转换为mcore格式。两个脚本中的路径和切分参数均为示例默认值，需按实际环境修改后再执行：
-
-    1. 反量化脚本`examples/mcore/deepseek4_flash/ckpt_dequant_deepseek4_fp8_to_bf16.sh`需修改2个路径参数：
-
-        - `--input_fp8_hf_path`：开源权重目录，例如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash”。
-        - `--output_hf_path`：BF16权重输出目录，例如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash-bf16”，该目录即下一步的输入目录。
-
-    2. 格式转换脚本`examples/mcore/deepseek4_flash/ckpt_convert_deepseek4_flash_hf2mcore.sh`需修改路径参数和切分参数：
-
-        - `--load-dir`：上一步反量化输出的BF16权重目录。脚本默认值“./model\_from\_hf/deepseek4\_flash\_hf/”与反量化输出目录名不同，必须修改。
-        - `--save-dir`：mcore格式权重输出目录，需与`train_start.sh`中的`CKPT_LOAD_DIR`保持一致，例如“/data/atlas\_dls/public/dataset/DeepSeek-V4-Flash-mcore”。
-        - `--target-tensor-parallel-size`、`--target-pipeline-parallel-size`、`--target-expert-parallel-size`、`--expert-tensor-parallel-size`：需与训练时使用的TP/PP/EP一致。脚本默认TP=1、PP=4、EP=32，本示例训练使用TP=1、PP=1、EP=8，故需分别修改为1、1、8、1。
-
-    3. 两个脚本首行分别为`pip install torchao`和`source /usr/local/Ascend/ascend-toolkit/set_env.sh`，均依赖容器内的Python与CANN环境，需在容器中执行（容器启动方法参见步骤4）。
-
-    ```shell
-    cd /data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
-    bash examples/mcore/deepseek4_flash/ckpt_dequant_deepseek4_fp8_to_bf16.sh
-    bash examples/mcore/deepseek4_flash/ckpt_convert_deepseek4_flash_hf2mcore.sh
-    ```
+    该目录同时用于数据预处理的`--tokenizer-name-or-path`和训练脚本的`TOKENIZER_PATH`。
 
 3. 获取数据集。
 
@@ -494,7 +475,6 @@
         CKPT_SAVE_DIR="/job/code/output/ckpt" # 训练完成后的权重保存路径
         DATA_PATH="/job/data/deepseek4-alpaca/alpaca_text_document" # 数据集路径，填入数据预处理时保存的数据路径
         TOKENIZER_PATH="/job/data/DeepSeek-V4-Flash" # 词表路径，填入下载的开源权重词表路径
-        CKPT_LOAD_DIR="/job/data/DeepSeek-V4-Flash-mcore" # 初始权重加载路径，首次启动从此加载；已有checkpoint时脚本自动改从CKPT_SAVE_DIR加载
 
         if [[ "${RANK}" -eq 0 ]]; then                     # 判断是否是rank，如是则设置其pod_ip为TTP_ADDR
           export TTP_ADDR=$POD_IP
