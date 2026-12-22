@@ -389,9 +389,13 @@ func buildVersionSummary() map[string]string {
 		for _, n := range nodes {
 			if val, ok := n.Annotations[annKey]; ok {
 				var info version.Info
-				json.Unmarshal([]byte(val), &info)
-				distribution[info.Version]++
+				if err := json.Unmarshal([]byte(val), &info); err == nil && info.Version != "" {
+					distribution[info.Version]++
+				}
 			}
+		}
+		if len(distribution) == 0 {
+			continue
 		}
 		summary := version.VersionSummary{
 			Type:         "DaemonSet",

@@ -28,8 +28,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/tools/cache"
+	"k8s.io/client-go/tools/clientcmd"
 	"volcano.sh/apis/pkg/apis/batch/v1alpha1"
 	"volcano.sh/apis/pkg/apis/scheduling/v1beta1"
+	"volcano.sh/apis/pkg/client/clientset/versioned"
 	"volcano.sh/apis/pkg/client/informers/externalversions"
 
 	"ascend-common/api"
@@ -293,18 +295,23 @@ func TestInitVCJobInformer(t *testing.T) {
 	convey.Convey("Test InitVCJobInformer", t, func() {
 		patches := gomonkey.NewPatches()
 		defer patches.Reset()
+		patcher1 := gomonkey.ApplyFunc(clientcmd.BuildConfigFromFlags, mockBuildConfigFromFlags)
+		defer patcher1.Reset()
+
+		patcher2 := gomonkey.ApplyFunc(versioned.NewForConfig, mockNewForConfig)
+		defer patcher2.Reset()
 		_, err := InitClientVolcano()
 		if err != nil {
 			return
 		}
 		called := false
-		patches.ApplyFunc(externalversions.SharedInformerFactory.Start, func(stopCh <-chan struct{}) {
+		factoryType := reflect.TypeOf(externalversions.NewSharedInformerFactory(nil, 0))
+		patches.ApplyMethodFunc(factoryType, "Start", func(stopCh <-chan struct{}) {
 			called = true
 		})
-		patches.ApplyFunc(externalversions.SharedInformerFactory.WaitForCacheSync,
-			func(stopCh <-chan struct{}) map[reflect.Type]bool {
-				return make(map[reflect.Type]bool)
-			})
+		patches.ApplyMethodFunc(factoryType, "WaitForCacheSync", func(stopCh <-chan struct{}) map[reflect.Type]bool {
+			return make(map[reflect.Type]bool)
+		})
 		InitVCJobInformer()
 		convey.So(called, convey.ShouldEqual, true)
 	})
@@ -312,21 +319,26 @@ func TestInitVCJobInformer(t *testing.T) {
 }
 
 func TestInitACJobInformer(t *testing.T) {
-	convey.Convey("Test InitVCJobInformer", t, func() {
+	convey.Convey("Test InitACJobInformer", t, func() {
 		patches := gomonkey.NewPatches()
 		defer patches.Reset()
-		_, err := InitClientVolcano()
+		patcher1 := gomonkey.ApplyFunc(clientcmd.BuildConfigFromFlags, mockBuildConfigFromFlags)
+		defer patcher1.Reset()
+
+		patcher2 := gomonkey.ApplyFunc(versioned.NewForConfig, mockNewForConfig)
+		defer patcher2.Reset()
+		_, err := InitOperatorClient()
 		if err != nil {
 			return
 		}
 		called := false
-		patches.ApplyFunc(ascendexternalversions.SharedInformerFactory.Start, func(stopCh <-chan struct{}) {
+		factoryType := reflect.TypeOf(ascendexternalversions.NewSharedInformerFactory(nil, 0))
+		patches.ApplyMethodFunc(factoryType, "Start", func(stopCh <-chan struct{}) {
 			called = true
 		})
-		patches.ApplyFunc(ascendexternalversions.SharedInformerFactory.WaitForCacheSync,
-			func(stopCh <-chan struct{}) map[reflect.Type]bool {
-				return make(map[reflect.Type]bool)
-			})
+		patches.ApplyMethodFunc(factoryType, "WaitForCacheSync", func(stopCh <-chan struct{}) map[reflect.Type]bool {
+			return make(map[reflect.Type]bool)
+		})
 		InitACJobInformer()
 		convey.So(called, convey.ShouldEqual, true)
 	})
@@ -631,9 +643,9 @@ func TestBuildVersionSummary(t *testing.T) {
 			defer p1.Reset()
 
 			result := buildVersionSummary()
-			convey.So(len(result), convey.ShouldEqual, 4)
+			convey.So(len(result), convey.ShouldEqual, 0)
 			for _, compName := range []string{"ascend-dra", "device-plugin", "k8s-rdma-shared-dp", "noded"} {
-				convey.So(result[compName], convey.ShouldNotBeEmpty)
+				convey.So(result[compName], convey.ShouldBeEmpty)
 			}
 		})
 
@@ -671,8 +683,8 @@ func TestBuildVersionSummary(t *testing.T) {
 			defer p1.Reset()
 
 			result := buildVersionSummary()
-			convey.So(len(result), convey.ShouldEqual, 4)
-			convey.So(result["ascend-dra"], convey.ShouldNotBeEmpty)
+			convey.So(len(result), convey.ShouldEqual, 3)
+			convey.So(result["ascend-dra"], convey.ShouldBeEmpty)
 			convey.So(result["device-plugin"], convey.ShouldNotBeEmpty)
 			convey.So(result["k8s-rdma-shared-dp"], convey.ShouldNotBeEmpty)
 			convey.So(result["noded"], convey.ShouldNotBeEmpty)
@@ -694,7 +706,7 @@ func TestBuildVersionSummary(t *testing.T) {
 			defer p1.Reset()
 
 			result := buildVersionSummary()
-			convey.So(len(result), convey.ShouldEqual, 4)
+			convey.So(len(result), convey.ShouldEqual, 0)
 		})
 	})
 }
