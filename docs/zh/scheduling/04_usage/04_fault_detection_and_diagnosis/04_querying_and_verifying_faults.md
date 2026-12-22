@@ -104,7 +104,7 @@ kubectl describe cm -n cluster-system pingmesh-fault-<nodename>
 1. 使用<b>cat /var/log/mindx-dl.clusterd.clusterd.log | grep "got degradation, slow rank"</b>命令查询日志数据。
 2. 若日志中出现如下图所示数据，则表明出现节点劣化。
 
-    ![落盘clusterd日志过滤got degradation, slow rank的回显，出现该记录表示节点劣化](../../../figures/scheduling/zh-cn_image_0000002490267057.png)
+    ![落盘ClusterD日志过滤got degradation, slow rank的回显，出现该记录表示节点劣化](../../../figures/scheduling/zh-cn_image_0000002490267057.png)
 
 ### 方式三：查询节点侧的慢节点诊断日志
 

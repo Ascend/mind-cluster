@@ -12,7 +12,7 @@
 >
 >静默故障的故障码与级别在publicFaultConfiguration.json中配置，用户可通过publicCustomization.json调整级别，详细请参见[配置公共故障](./08_public_faults.md)。
 
-**表 1** silent_fault_policy.conf的参数说明
+**表1** silent_fault_policy.conf的参数说明
 
 <a name="silent_table01"></a>
 
@@ -23,7 +23,7 @@
 |detect|consecutive_times|int|判定为静默故障需要在判定时间窗内达到的有效重调度次数。取值范围为(0, 10000)，默认配置为3。|
 |detect|hardware_fault_window_seconds|int|重调度前后无硬件故障窗口。取值范围为(3, 86400)，默认配置为30，单位为s（秒）。|
 |detect|window_seconds|int|静默故障判定时间窗。取值范围为[30, 31536000)，默认配置为10800（3小时），单位为s（秒）。|
-|release|fault_free_seconds|int|静默故障自动释放时长。取值包括：<ul><li>-1：不自动解除。</li><li>(0, 31536000)：显式释放时长，单位为s（秒）。</li></ul><p>默认配置为172800（48小时）。判定为静默故障后再次命中会刷新计时，释放时间从最近一次命中重新计算。</p>|
+|release|fault_free_seconds|int|静默故障自动释放时长。取值包括：<ul><li>-1：不自动释放。</li><li>(0, 31536000)：显式释放时长，单位为s（秒）。</li></ul><p>默认配置为172800（48小时）。判定为静默故障后再次命中会刷新计时，释放时间从最近一次命中重新计算。</p>|
 
 >[!NOTE]
 >
@@ -146,7 +146,7 @@
 
 ### 自动释放
 
-命中静默故障后累计fault_free_seconds时长（默认48小时）自动解除；隔离期内再次命中会刷新计时、顺延释放时间，持续反复命中则持续顺延，fault_free_seconds时长内无新命中才真正解除。
+命中静默故障后累计fault_free_seconds时长（默认48小时）自动释放；隔离期内再次命中会刷新计时、顺延释放时间，持续反复命中则持续顺延，fault_free_seconds时长内无新命中才真正释放。
 
 ### 手动解除
 

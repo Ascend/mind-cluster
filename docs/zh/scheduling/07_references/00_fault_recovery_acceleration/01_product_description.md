@@ -12,7 +12,7 @@ MindCluster MindIO Training Fault Tolerance（下文简称MindIO TFT）包括临
 
 ## 产品价值
 
-LLM（Large Language Model）是全球当前科技界竞争的焦点，LLM的训练往往需要长达数十天、甚至数月，Checkpoint是模型训练中断后恢复训练的关键点，Checkpoint过程中，整个集群中的训练任务会停滞，为了提高集群的利用率，Checkpoint的周期都配置得比较长，甚至达到数小时。这导致如果训练任务在即将生成Checkpoint数据的前一刻发生故障，未能生成本次Checkpoint数据，则只能从上一次的Checkpoint数据恢复，上次Checkpoint到故障前一刻的训练迭代需要重新计算，损失较大。MindIO TTP特性，在故障发生后，立即生成一次Checkpoint数据，恢复时也能立即恢复到故障前一刻的状态，减少迭代损失。
+LLM（Large Language Model）是全球当前科技界竞争的焦点，LLM的训练往往需要长达数十天、甚至数月，因此Checkpoint成为模型训练中断后恢复训练的关键点。由于Checkpoint过程中，整个集群中的训练任务会停滞，为了提高集群的利用率，Checkpoint的周期都配置得比较长，甚至达到数小时。这导致如果训练任务在即将生成Checkpoint数据的前一刻发生故障，未能生成本次Checkpoint数据，则只能从上一次的Checkpoint数据恢复，上次Checkpoint到故障前一刻的训练迭代需要重新计算，损失较大。MindIO TTP特性，在故障发生后，立即生成一次Checkpoint数据，恢复时也能立即恢复到故障前一刻的状态，减少迭代损失。
 
 与此同时，LLM训练每一次保存Checkpoint数据并加载数据重新迭代训练所需时间同保存和加载周期Checkpoint类似都比较长，MindIO UCE在线修复，当NPU（Neural-Network Processing Unit）发生UCE故障或网络故障后，首先通过故障清理、故障恢复以及数据回滚等操作实现重新训练，恢复到故障前一刻的状态，节约训练停止重启时间；修复失败后走TTP流程作为保障措施。
 
@@ -20,7 +20,7 @@ LLM（Large Language Model）是全球当前科技界竞争的焦点，LLM的训
 
 ![MindIO TFT 架构图](../../../figures/scheduling/mindio_ttp架构.png)
 
-MindIO TFT的各个功能集成在一个whl包中对外提供，需要通过import模块的方式，修改MindSpeed-LLM等大模型框架适配并使用对应功能。
+MindIO TFT的各个功能集成在一个whl包中对外提供，需要通过import模块的方式，修改MindSpeed LLM等大模型框架适配并使用对应功能。
 
 MindIO TFT的关键点如下：
 
@@ -40,7 +40,7 @@ MindIO TFT的关键点如下：
 
 - Controller模块：负责分布式任务的协同，内部维护状态机，状态机支持不同场景的流程控制；实时收集各个训练进程的训练状态，当训练发生异常后，结合异常类型，触发状态机运作，将状态机对应的Action发送到Processor模块执行。
 - Processor模块：负责与训练框架交互，获取训练进程的训练状态，向Controller汇报，同时负责执行Controller模块下发的对应Action。
-- Adaptor模块：负责完成训练框架对MindIO TTP、MindIO UCE、MindIO ARF特性的适配。目前MindIO TFT已完成对[MindSpeed-LLM](./03_usage_guidance.md#对接mindspeed-llm框架)训练框架的适配。对于其他训练框架，需用户参考并自行适配。
+- Adaptor模块：负责完成训练框架对MindIO TTP、MindIO UCE、MindIO ARF特性的适配。目前MindIO TFT已完成对[MindSpeed LLM](./03_usage_guidance.md#对接mindspeed-llm框架)训练框架的适配。对于其他训练框架，需用户参考并自行适配。
 
 ## **部署形态**
 

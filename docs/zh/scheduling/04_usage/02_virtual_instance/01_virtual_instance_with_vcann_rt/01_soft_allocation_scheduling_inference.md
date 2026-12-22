@@ -12,9 +12,9 @@
 
 ### 场景说明<a name="section1576110260450vcann"></a>
 
-使用软切分虚拟化前，需要提前了解[表1 场景说明](#table62551184461989657)中的场景说明。
+使用软切分虚拟化前，需要了解[表1 场景说明](#table62551184461989657)中的场景说明。
 
-**表 1** 场景说明
+**表1** 场景说明
 
 <a name="table62551184461989657"></a>
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="19.98%" id="mcps1.2.3.1.1"><p>场景</p>
@@ -91,7 +91,7 @@
 
     在软切分虚拟化功能和非软切分虚拟化功能混合部署场景下，若节点不支持软切分虚拟化功能，则需要为节点增加标签huawei.com/scheduler.chip1softsharedev.enable=false。
 
-2. 获取"Ascend-docker-runtime\_\{version\}\_linux-\{arch\}.run"，安装容器引擎插件。
+2. 获取“Ascend-docker-runtime\_\{version\}\_linux-\{arch\}.run”，安装容器引擎插件。
 3. （可选）如果需要查询软切分容器的vNPU利用率指标，请参考[enpu-manager部署说明](https://gitcode.com/openeuler/ubs-virt/tree/master/ubs-virt-enpu/enpu-manager)中的“部署”和“启动服务”章节完成安装和启动，确认服务可用后，再进行后续组件安装。
 
     enpu-manager的安装、卸载和重启约束如下：
@@ -143,7 +143,7 @@
 
         软切分虚拟化实例启动参数说明如下：
 
-       **表 2** Ascend Device Plugin启动参数
+       **表2** Ascend Device Plugin启动参数
 
        <a name="table1064314568229"></a>
 
@@ -151,7 +151,7 @@
        |--|--|--|--|
        |-shareDevCount|uint|1|使用软切分虚拟化功能时，值只能为100。|
        |-softShareDevConfigDir|string|""|软切分虚拟化场景配置目录。|
-       |-useSingleDieMode|bool|false|<term>Atlas A3系列产品</term>是否开启单die直通模式。<ul><li>true：开启单die直通模式。</li><li>false：关闭单die直通模式。</li></ul>使用软切分虚拟化功能时，该参数必须配置为true。|
+       |-useSingleDieMode|bool|false|<term>Atlas A3系列产品</term>是否开启单Die直通模式。<ul><li>true：开启单Die直通模式。</li><li>false：关闭单Die直通模式。</li></ul>使用软切分虚拟化功能时，该参数必须配置为true。|
 
     3. （可选）针对软切分虚拟化功能和非软切分虚拟化功能混合部署场景，需要对Ascend Device Plugin的YAML进行如下修改。
 
@@ -234,7 +234,7 @@
 
 通过命令行使用软切分调度特性流程可以参见[图1](#fig24252498666vcann)。
 
-**图 1** 使用流程<a name="fig24252498666vcann"></a>
+**图1** 使用流程<a name="fig24252498666vcann"></a>
 
 ![命令行使用软切分调度特性的操作流程图，依次为环境准备、准备vCANN-RT、制作镜像、脚本适配、准备任务YAML、下发任务](../../../../figures/scheduling/basic_scheduling_001.png "basic_scheduling_001")
 
@@ -242,14 +242,14 @@
 
 以Ascend Job为例，其原理图如[图2](#fig23698010123)所示。
 
-**图 2** acjob任务调度原理图<a name="fig23698010123"></a>
+**图2** acjob任务调度原理图<a name="fig23698010123"></a>
 
 ![Ascend Job任务调度原理图：组件上报芯片信息，ClusterD整合后创建PodGroup，volcano-scheduler选节点](../../../../figures/scheduling/basic_scheduling_002.PNG "basic_scheduling_002")
 
 各步骤说明如下：
 
 1. 集群调度组件定期上报节点和芯片信息。
-    - kubelet上报节点芯片数量到节点对象（node）中。
+    - kubelet上报节点芯片数量到节点对象（Node）中。
     - Ascend Device Plugin定期上报芯片拓扑信息。
 
         上报软切分NPU信息。将芯片的物理ID上报到device-info-cm中；可调度的芯片百分比总量（allocatable）、已使用的芯片百分比数量（allocated）和芯片的基础信息（device ip和super\_device\_ip）上报到Node中，用于软切分调度。
@@ -279,7 +279,7 @@ npu-smi set -t device-share -i ${id} -d ${value}
 npu-smi info -t device-share -i ${id}
 ```
 
-**表 3 参数说明**
+**表3 参数说明**
 
 |参数|说明|
 |---|---|
@@ -301,7 +301,7 @@ npu-smi info -t device-share -i ${id}
 npu-smi set -t device-share-cfg-recover -d ${value}
 ```
 
-**表 4 参数说明**
+**表4 参数说明**
 
 |参数|说明|
 |---|---|
@@ -353,7 +353,7 @@ npu-smi set -t device-share-cfg-recover -d ${value}
 
 1. 获取相应的YAML文件。
 
-    **表 5** YAML说明
+    **表5** YAML说明
     <table>
     <thead align="left">
     <tr>
@@ -368,34 +368,34 @@ npu-smi set -t device-share-cfg-recover -d ${value}
     <td class="cellrowborder" rowspan="2" align="center" valign="center" width="22%"><p>Ascend Job</p></td>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Atlas A2系列产品</term></p><p><term>Atlas A3系列产品</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>pytorch_acjob_infer_910b_softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_acjob_infer_910b_softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_acjob_infer_910b_softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Ascend 950PR&950DT系列产品</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>pytorch_acjob_infer_950_softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_acjob_infer_950_softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_acjob_infer_950_softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" rowspan="2" align="center" valign="center" width="22%"><p>Volcano Job</p></td>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Atlas A2系列产品</term></p><p><term>Atlas A3系列产品</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-vcjob-910-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-910-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-910-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Ascend 950PR&950DT系列产品</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-vcjob-950-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" rowspan="2" align="center" valign="center" width="22%"><p>Deployment</p></td>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Atlas A2系列产品</term></p><p><term>Atlas A3系列产品</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-deploy-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Ascend 950PR&950DT系列产品</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-deploy-950-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">获取链接</a></p></td>
     </tr>
     </tbody>
     </table>
@@ -533,7 +533,7 @@ ascendjob.mindxdl.gitee.com/default-infer-test-pytorch-910b created
 ```
 
 >[!NOTE]
->如果下发任务成功后，又修改了任务YAML，需要先执行kubectl delete -f <i>XXX</i>.yaml命令删除原任务，再重新下发任务。
+>如果下发任务成功后，又修改了任务YAML，需要先执行kubectl delete -f <i>XXX</i>.yaml命令删除原任务，再下发任务。
 
 ### 查看任务进程<a name="ZH-CN_TOPIC_00000025113470710203"></a>
 
@@ -637,7 +637,6 @@ kubectl delete -f pytorch_acjob_infer_910b_softsharedev.yaml
 回显示例：
 
 ```output
-root@ubuntu:/home/test/yaml# kubectl delete -f pytorch_acjob_infer_910b_softsharedev.yaml
 ascendjob.mindxdl.gitee.com "default-infer-test-pytorch-910b" deleted
 ```
 

@@ -12,21 +12,21 @@
 1. 下载ascend-fd-tk软件包：
 
     ```bash
-    # 下载v26.2.0版本的ascend-fd-tk软件包（因为ascend-fd-tk Whl安装包不区分架构，所以以下示例直接下载aarch64架构的软件包）。
-    wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.2.0/Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
-    unzip Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
+    # 下载v26.3.0版本的ascend-fd-tk软件包（因为ascend-fd-tk Whl安装包不区分架构，所以以下示例直接下载aarch64架构的软件包）。
+    wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.3.0/Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
+    unzip Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
     ```
 
 2. 安装ascend-fd-tk软件包：
 
     ```bash
-    pip3 install ascend_faultdiag_toolkit-26.2.0-py3-none-any.whl
+    pip3 install ascend_faultdiag_toolkit-26.3.0-py3-none-any.whl
     ```
 
     成功回显示例：
 
     ```output
-    Successfully installed ascend-faultdiag-toolkit-26.2.0
+    Successfully installed ascend-faultdiag-toolkit-26.3.0
     ```
 
 3. 验证安装是否成功：
@@ -38,7 +38,7 @@
     成功回显示例：
 
     ```output
-    MindCluster ascend-faultdiag-toolkit诊断工具版本：26.2.0
+    MindCluster ascend-faultdiag-toolkit诊断工具版本：26.3.0
     ```
 
 ## 步骤2：清理缓存

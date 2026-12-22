@@ -13,9 +13,9 @@ NPU的参数面网络故障包括芯片网络相关故障和灵衢总线设备�
 
 参数面网络故障检测由设备管理组件Ascend Device Plugin负责，详细原理如[图1](#fig68743107307)所示。
 
-**图 1** 故障检测<a name="fig68743107307"></a>
+**图1** 故障检测<a name="fig68743107307"></a>
 
-![](../../../../figures/scheduling/故障检测.png "故障检测")
+![参数面网络故障检测原理示意图：NPU网关探测与RoCE驱动Link状态监测结果经DCMI汇总上报](../../../../figures/scheduling/故障检测.png "故障检测")
 
 ### 关键步骤说明<a name="section1787471017308"></a>
 
@@ -47,18 +47,18 @@ Ascend Device Plugin获取到参数面网络故障后，将故障信息写入到
 
 Ascend Device Plugin的故障上报机制如[图2](#fig1587571063011)所示。
 
-**图 2** 故障上报<a name="fig1587571063011"></a>
+**图2** 故障上报<a name="fig1587571063011"></a>
 
-![](../../../../figures/scheduling/故障上报.png "故障上报")
+![Ascend Device Plugin故障上报流程：故障写入device-info-cm后经ConfigMap上报K8s](../../../../figures/scheduling/故障上报.png "故障上报")
 
-### watchdog故障检测<a name="section4599926103917"></a>
+### Watchdog故障检测<a name="section4599926103917"></a>
 
 参数面网络链路异常（参数面网络故障）可能导致任务中正常NPU无法与故障NPU通信，使所有NPU集合通信陷入超时等待状态；并使任务集合通信出现等待超时异常后才退出（默认为30分钟）。
 
-开启watchdog功能（且开启了业务面故障无条件重试能力）可以在参数面网络链路异常发生后，隔离故障NPU，将任务重调度到健康的NPU上，从而实现6分钟内使任务快速退出。
+开启Watchdog功能（且开启了业务面故障无条件重试能力）可以在参数面网络链路异常发生后，隔离故障NPU，将任务重调度到健康的NPU上，从而实现6分钟内使任务快速退出。
 
 >[!NOTE]
->仅支持在PyTorch及MindSpore框架下使用watchdog功能。
+>仅支持在PyTorch及MindSpore框架下使用Watchdog功能。
 
 ### 所需组件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>
 
@@ -108,7 +108,7 @@ NodeD调用DCMI接口启动pingmesh任务，并周期性查询pingmesh结果，�
 <!-- npu="950" id2 -->
 ## 光链路成员端口故障<a name="ZH-CN_TOPIC_0000002511426421"></a>
 
-包括Atlas 950 SuperPoD液冷超节点中的npu到unions及5808的端口故障，以及Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器中的NPU到1825及5808端口的故障等。
+包括Atlas 950 SuperPoD液冷超节点中的NPU到unions及5808的端口故障，以及Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器中的NPU到1825及5808端口的故障等。
 
 ### 检测原理<a name="zh-cn_topic_0000002216292814_section_hangdetectprinciple"></a>
 

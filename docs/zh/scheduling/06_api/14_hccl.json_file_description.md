@@ -41,6 +41,7 @@ hccl.json:
     "version": "1.0"
 }
 ```
+
 <!-- end id1 -->
 
 <!-- npu="A3" id2 -->
@@ -59,7 +60,7 @@ hccl.json:
                 {
                     "device_id": "0",     // NPU的设备ID
                     "device_ip": "xx.xx.xx.xx",  // NPU的设备IP
-                    "super_device_id": "37748736",   //NPU的设备ID
+                    "super_device_id": "37748736",   //NPU在超节点内的设备ID（用于超节点内通信寻址）
                     "rank_id": "0"             // NPU对应的训练rank ID
                 },
 ...
@@ -90,6 +91,7 @@ hccl.json:
     ]
 }
 ```
+
 <!-- end id2 -->
 
 <!-- npu="950" id3 -->
@@ -128,7 +130,7 @@ hccl.json:
               "addr": "....",
               "ports": ["x/x"],
               "plane_id": "xx"
-            },
+            }
           ]
         },
         ...
@@ -137,4 +139,5 @@ hccl.json:
   ]
 }
 ```
+
 <!-- end id3 -->

@@ -28,7 +28,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 重调度模式：将任务调度到健康的芯片上，并隔离故障芯片。
 
-重调度模式默认为**Job级别重调度**，每次故障会停止所有的Pod。但在大规模任务中，停止所有Pod后再重调度的成本较高，存在故障恢复时间过长的问题。除此之外断点续训还提供**Pod级别重调度**功能，用户可根据任务规模配置，在故障时刻只停止故障相关的Pod后重调度少量Pod，从而达成故障的快速恢复。为了进一步缩短故障恢复时间、降低故障影响范围，断点续训还提供进程级别重调度及进程级在线恢复功能。
+重调度模式默认为**Job级别重调度**，每次故障会停止所有的Pod。但在大规模任务中，停止所有Pod后再重调度的成本较高，存在故障恢复时间过长的问题。除此之外断点续训还提供**Pod级别重调度**功能，用户可根据任务规模配置，在故障时刻只停止故障相关的Pod后重调度少量Pod，从而实现故障的快速恢复。为了进一步缩短故障恢复时间、降低故障影响范围，断点续训还提供进程级别重调度及进程级在线恢复功能。
 
 **表 1** 各种重调度级别的差异
 
@@ -36,7 +36,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 |重调度的级别|恢复训练耗时|配置步骤|说明|
 |--|--|--|--|
-|Job级别重调度|Job级重调度的恢复时间较长，随着任务规模增加恢复时间超线性劣化。|<p>Job级重调度操作步骤简单，使用MindCluster的用户仅打开配置开关即可使用。</p><p>关键配置步骤请参见[配置Job级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置job级别重调度)。</p>|为了进一步降低恢复中资源调度时间，用户可以选择在Job级重调度上开启Pod级重调度能力。|
+|Job级别重调度|Job级别重调度的恢复时间较长，随着任务规模增加恢复时间超线性劣化。|<p>Job级别重调度操作步骤简单，使用MindCluster的用户仅打开配置开关即可使用。</p><p>关键配置步骤请参见[配置Job级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置job级别重调度)。</p>|为了进一步降低恢复中资源调度时间，用户可以选择在Job级别重调度上开启Pod级重调度能力。|
 |Pod级别重调度|Pod级重调度可以将资源调度时间缩短，且与任务规模无关。但是，Pod级重调度并不能优化训练初始化过程中的时间开销，整体恢复时间仍然会随着任务规模增加而超线性劣化。|<p>Pod级重调度用户需要额外在训练容器中集成训练进程管理能力，使用MindCluster的用户具备对应进程管理能力后即可使用。</p><p>关键配置步骤请参见[配置Pod级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置pod级别重调度)。</p>|为了进一步降低训练初始化中的恢复时间，用户可以选择在Pod级重调度上开启进程级重调度能力。|
 |进程级别重调度（进程级恢复）|进程级重调度可以减少训练初始化时间，将整体恢复时间缩短，且与任务规模无关或者弱相关。|<p>相比Pod级重调度，进程级重调度用户需要额外在训练框架中集成高可用训练能力，使用MindCluster的用户需要修改训练脚本，并开启对应配置开关后使用。</p><p>关键配置步骤请参见[配置进程级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级别重调度)。</p>|为了解决大规模场景下MTBF时间较短的问题，进一步降低整体恢复时间，用户可以选择在进程级重调度上开启进程级在线恢复能力。|
 |进程级在线恢复|进程级在线恢复比起进程级重调度，恢复训练耗时更低。|<p>相比进程级重调度，进程级在线恢复用户需要配置对应的配置开关后使用。</p><p>关键配置步骤请参见[配置进程级在线恢复](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级在线恢复)。</p>|当前进程级在线恢复支持片上内存故障和网络故障，其余故障场景将回退其他处理方式。|
@@ -110,7 +110,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 ### Pod级别重调度<a name="ZH-CN_TOPIC_0000002511346429"></a>
 
-**Pod级别重调度**即每次故障只停止故障相关的Pod，重新创建并重调度故障相关的Pod后，重启训练任务。如果当前故障不能恢复，则回退至Job级重调度模式。相比于Job级别重调度，Pod级别重调度会减少部分资源调度、Pod创建的时间。
+**Pod级别重调度**即每次故障只停止故障相关的Pod，重新创建并重调度故障相关的Pod后，重启训练任务。如果当前故障不能恢复，则回退至Job级别重调度模式。相比于Job级别重调度，Pod级别重调度会减少部分资源调度、Pod创建的时间。
 
 了解Pod级别重调度的关键配置步骤，请参见[配置Pod级别重调度](../02_configuration/01_configuring_fault_handling_policies.md#配置pod级别重调度)。
 
@@ -165,7 +165,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 **使用约束<a name="zh-cn_topic_0000002039353153_section514611624316"></a>**
 
-- 对于PyTorch训练框架，需配套MindSpeed版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
+- 对于PyTorch训练框架，需配套MindSpeed版本使用，版本配套请参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 对于MindSpore训练框架，需配套MindFormers版本使用，版本配套请参见[MindSpore MindFormers](https://gitcode.com/mindspore/mindformers/tree/master)。
 - 当训练任务的annotation中hccl/rankIndex字段为0的Pod发生故障，且需迁移容器时，不触发Pod级别重调度和进程级别重调度，直接触发Job级别重调度。
 - MindSpore场景下，为保证本功能的正常使用，请将MindSpore和MindIO安装在同一路径下。
@@ -175,7 +175,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 - 只支持acjob类型训练任务。
 - 只支持单容器迁移，不支持按照亲和性迁移。
 - 不支持多模态模型。
-- 不支持开启watchdog功能。
+- 不支持开启Watchdog功能。
 - 不支持在保存Checkpoint期间触发进程级别重调度。
 - Atlas A3训练系列产品场景下，若发生NPU掉卡类、OS断连类的故障，可导致进程级别重调度失败。
 - 当故障发生在HCCL建链阶段时，会导致进程级别重调度失败。如果除训练初始化的HCCL建链外，还存在其他训练阶段的HCCL建链，可参考[配置HCCL主动触发建链](../02_configuration/02_configuring_training_recovery.md#配置hccl主动触发建链)章节进行提前建链，防止故障出现在HCCL建链阶段。
@@ -196,7 +196,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 **重调度原理<a name="zh-cn_topic_0000002039353153_section12206164333619"></a>**
 
-训练过程中如果出现了软硬件故障，将导致训练状态异常。进程级重调度根据配置策略首先销毁故障的训练进程或容器，并通知其他训练容器中的训练进程暂停当前训练任务，然后隔离故障设备，再重新将训练容器调度启动。故障训练容器重新启动后，通知所有容器中的训练进程进行集合通信重建链。建链完成后，将CKPT通过参数面发送给新拉起的训练进程恢复参数，恢复后所有进程重新执行当前step恢复训练。
+训练过程中如果出现了软硬件故障，将导致训练状态异常。进程级重调度根据配置策略首先销毁故障的训练进程或容器，并通知其他训练容器中的训练进程暂停当前训练任务，然后隔离故障设备，再重新将训练容器调度启动。故障训练容器重新启动后，通知所有容器中的训练进程进行集合通信重建链。建链完成后，将CKPT通过参数面发送给新拉起的训练进程恢复参数，恢复后所有进程重新执行当前Step恢复训练。
 
 **图 4** 进程级别重调度原理示意图<a name="fig1373016583373"></a>
 
@@ -212,11 +212,11 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 6. 各个进程进行集合通信建链。
 7. 正常服务器上的NPU通过参数面将CKPT传递到备用服务器上，完成参数状态恢复后继续训练。
 
-**功能适配点<a name="section1446615300284"></a>**
+**适配功能点<a name="section1446615300284"></a>**
 
-在进程级别重调度中，集群大脑会根据全局故障信息决策恢复策略并将策略下发到MindIO，调度器需要支持故障Pod调度，而非整个任务重调度，支持恢复策略依次回退。在训练容器中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。随后，创建DP副本组和优化器副本，以保障模型参数的冗余备份。在异常发生时，通过异常捕获装饰器捕获故障模式，在恢复时执行算子资源清理，节点重启后触发通信重建。通过参数面在线修复和状态回滚，完成进程级重调度恢复。
+在进程级别重调度中，集群大脑ClusterD会根据全局故障信息决策恢复策略并将策略下发到MindIO，调度器需要支持故障Pod调度，而非整个任务重调度，支持恢复策略依次回退。在训练容器中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。随后，创建DP副本组和优化器副本，以保障模型参数的冗余备份。在异常发生时，通过异常捕获装饰器捕获故障模式，在恢复时执行算子资源清理，节点重启后触发通信重建。通过参数面在线修复和状态回滚，完成进程级重调度恢复。
 
-对于非MindSpeed-LLM和MindCluster平台用户，需在框架侧完成[表6](#table1995514113610)的功能适配。
+对于非MindSpeed LLM和MindCluster平台用户，需在框架侧完成[表6](#table1995514113610)的功能适配。
 
 **表 6** 进程级别重调度框架适配功能点
 
@@ -237,7 +237,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="9" valign="top" width="18.13181318131813%" headers="mcps1.2.5.1.3 "><p id="p5119132211596"><a name="p5119132211596"></a>分布式训练框架</p>
 </td>
-<td class="cellrowborder" rowspan="9" valign="top" width="21.862186218621858%" headers="mcps1.2.5.1.4 "><p id="p252632095917"><a name="p252632095917"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="9" valign="top" width="21.862186218621858%" headers="mcps1.2.5.1.4 "><p id="p252632095917"><a name="p252632095917"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row1793717157396"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1122104645414"><a name="p1122104645414"></a>上报优化器更新状态</p>
@@ -286,14 +286,14 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="18.13181318131813%" headers="mcps1.2.5.1.3 "><p id="p488619172591"><a name="p488619172591"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="21.862186218621858%" headers="mcps1.2.5.1.4 "><p id="p1211652412545"><a name="p1211652412545"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="21.862186218621858%" headers="mcps1.2.5.1.4 "><p id="p1211652412545"><a name="p1211652412545"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 <tr id="row18952145365"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p72274605415"><a name="p72274605415"></a>故障Pod调度</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p522104615410"><a name="p522104615410"></a>调度故障Pod，支持调度恢复策略回退。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p11417425315"><a name="p11417425315"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p11417425315"><a name="p11417425315"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 </tbody>
@@ -314,12 +314,12 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 **使用约束<a name="zh-cn_topic_0000002039194017_section1178044918127-duplicate-2"></a>**
 
-- 对于PyTorch训练框架，需配合MindSpeed-LLM 2.3.0版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
+- 对于PyTorch训练框架，需配合MindSpeed LLM 2.3.0版本使用，版本配套请参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 对于MindSpore训练框架，需配合MindFormers master版本使用，版本配套请参见[MindSpore MindFormers](https://gitcode.com/mindspore/mindformers/tree/master)。
 - 只支持PyTorch单算子模式、基于Megatron框架的模型以及acjob类型训练任务。
 - MindSpore场景下，为保证本功能的正常使用，请将MindSpore和MindIO安装在同一路径下。
 - 不支持多模态模型。
-- 不支持开启watchdog功能。
+- 不支持开启Watchdog功能。
 - 训练任务未出迭代时触发热切，可能会造成MindIO阻塞，最后触发Job级别重调度。
 - 当训练任务的annotation中hccl/rankIndex字段为0的Pod发生亚健康故障时，不支持触发亚健康热切。
 - 以下异常情况会回退至Job级别重调度，且任务亚健康处理策略降级为ignore，不再处理亚健康故障：
@@ -367,9 +367,9 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 在亚健康热切中，集群大脑根据亚健康故障信息，为故障Pod设置注解，拉起并调度备份Pod，通知热切策略到MindIO，训练切换到备份Pod后恢复训练。在训练容器中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。在异常发生时，通过异常捕获装饰器捕获故障模式。在新节点启动后，正常节点暂停训练，之后重建通信域，完成新节点参数面恢复，训练状态恢复后完成节点热切换。
 
-对于非MindSpeed-LLM、MindCluster平台用户，需在框架侧完成[表8](#table19955141136104)的功能适配。
+对于非MindSpeed LLM、MindCluster平台用户，需在框架侧完成[表8](#table19955141136104)的功能适配。
 
-**表 8**  亚健康热切框架适配功能点
+**表 8** 亚健康热切框架适配功能点
 
 <a name="table19955141136104"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="18.200000000000003%" id="mcps1.2.5.1.1"><p id="p46603387387"><a name="p46603387387-duplicate-4"></a>适配功能点</p>
@@ -388,7 +388,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="9" valign="top" width="19.670000000000005%" headers="mcps1.2.5.1.3 "><p id="p444112643720"><a name="p444112643720"></a>分布式训练框架</p>
 </td>
-<td class="cellrowborder" rowspan="9" valign="top" width="22.800000000000004%" headers="mcps1.2.5.1.4 "><p id="p7146223174212"><a name="p7146223174212-duplicate-3"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="9" valign="top" width="22.800000000000004%" headers="mcps1.2.5.1.4 "><p id="p7146223174212"><a name="p7146223174212-duplicate-3"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row1793717157396"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1598625612366"><a name="p1598625612366"></a>上报优化器更新状态</p>
@@ -437,14 +437,14 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="19.670000000000005%" headers="mcps1.2.5.1.3 "><p id="p1045122693710"><a name="p1045122693710"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="22.800000000000004%" headers="mcps1.2.5.1.4 "><p id="p64451744113612"><a name="p64451744113612"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/clusterd/pkg/application/recover/hot_switch_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="22.800000000000004%" headers="mcps1.2.5.1.4 "><p id="p64451744113612"><a name="p64451744113612"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/clusterd/pkg/application/recover/hot_switch_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 <tr id="row14716101112393"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1371681114396"><a name="p1371681114396"></a>Pod创建删除</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p071681117390"><a name="p071681117390"></a>通过识别特定注解删除和创建Pod。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p071621117393"><a name="p071621117393"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-operator/pkg/controllers/v1/ascendjob_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p071621117393"><a name="p071621117393"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-operator/pkg/controllers/v1/ascendjob_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 </tbody>
@@ -476,11 +476,11 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 **使用约束<a name="section1915719315116"></a>**
 
 - 本特性不支持MC2开启场景。
-- 不支持开启watchdog功能。
+- 不支持开启Watchdog功能。
 
 **算子级在线恢复支持的产品和框架<a name="section996215473410"></a>**
 
-**表 9**  支持的产品和框架
+**表 9** 支持的产品和框架
 
 <a name="table11647101624213"></a>
 
@@ -527,17 +527,17 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 **使用约束<a name="zh-cn_topic_0000002003193196_section17145122992213"></a>**
 
-- 对于PyTorch训练框架，需配套MindSpeed版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
+- 对于PyTorch训练框架，需配套MindSpeed版本使用，版本配套请参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 对于MindSpore训练框架，需配套MindFormers版本使用，版本配套请参见[MindSpore MindFormers](https://gitcode.com/mindspore/mindformers/tree/master)。
 - 依赖于PyTorch的内存管理机制，仅在PYTORCH\_NO\_NPU\_MEMORY\_CACHING未配置时才能使用此功能。
 - 本功能针对部分片上内存故障场景无法生效，例如HCCL集合通信使用的内存地址故障，仍需通过进程级重调度或更上层的容错方案恢复。
-- 针对MindSpeed-LLM、MindSpeed等模型或训练脚本中定义的全局变量发生故障的场景，详细处理策略请参见[FAQ](https://gitcode.com/Ascend/mind-cluster/issues/368)。
+- 针对MindSpeed LLM、MindSpeed等模型或训练脚本中定义的全局变量发生故障的场景，详细处理策略请参见[FAQ](https://gitcode.com/Ascend/mind-cluster/issues/368)。
 - MindSpore场景下，为保证本功能的正常使用，请将MindSpore和MindIO安装在同一路径下。
 - MindSpore场景下，需要在启动TaskD Manager前设置export TASKD\_PROCESS\_ENABLE="on"。
 - 请勿使用ConfigMap挂载RankTable文件，否则可能会导致任务重调度失败。
 - 不支持多模态模型。
 - 不支持MC2开启场景。
-- 不支持开启watchdog功能。
+- 不支持开启Watchdog功能。
 - 不支持在同一Step中多次（1次以上）出现网络故障和片上内存故障。
 - 当故障发生在HCCL建链阶段时，会导致进程级在线恢复失败。如果除训练初始化的HCCL建链外，还存在其他训练阶段的HCCL建链，可参考[配置HCCL主动触发建链](../02_configuration/02_configuring_training_recovery.md#配置hccl主动触发建链)章节进行提前建链，防止故障出现在HCCL建链阶段。
 - 本功能依赖MindIO组件，使用前请先了解MindIO的[约束限制](../../../../07_references/00_fault_recovery_acceleration/02_installation_and_deployment.md#约束限制)。
@@ -545,7 +545,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 **支持的产品型号及AI框架<a name="zh-cn_topic_0000002003193196_section108582044132214"></a>**
 
-**表 10**  网络故障进程级在线恢复支持的产品和框架
+**表 10** 网络故障进程级在线恢复支持的产品和框架
 
 <a name="zh-cn_topic_0000002003193196_table18104314924"></a>
 
@@ -566,7 +566,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 **进程级在线恢复原理<a name="zh-cn_topic_0000002003193196_section961210366427"></a>**
 
-训练过程中如果出现了片上内存故障或网络故障，将导致训练状态异常。进程级在线恢复首先通知所有训练进程停止当前训练，然后保留当前训练信息并修复故障。修复完成后，所有训练进程回退训练状态到当前上一个Step结束时，正常服务器通过参数面将CKPT传递到故障服务器上，完成参数恢复后重新执行当前Step，然后恢复训练任务。
+训练过程中如果出现了片上内存故障或网络故障，将导致训练状态异常。进程级在线恢复首先通知所有训练进程停止当前训练，然后保留当前训练信息并修复故障。修复完成后，所有训练进程回退训练状态到上一个Step结束时，正常服务器通过参数面将CKPT传递到故障服务器上，完成参数恢复后重新执行当前Step，然后恢复训练任务。
 
 **图 7** 进程级在线恢复原理<a name="fig37536398327"></a>
 
@@ -574,7 +574,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 在以上原理图中，各个步骤的说明如下。
 
-1. 设备出现片上内存故障或网络故障后，MindCluster在服务器上的检测组件上报故障信息到集群大脑ClusterD中。
+1. 设备出现片上内存故障或网络故障后，MindCluster在服务器上的检测组件上报故障信息到集群大脑中。
 2. 片上内存故障或网络故障被CANN软件感知，经训练框架上报给MindIO Processor和MindIO Controller。
 3. MindIO Controller向集群大脑请求决策是否进行Step级别重计算恢复，集群大脑综合集群其他节点的健康状态给出决策。
 4. MindIO Controller通知每个训练进程中的MindIO Processor，调用训练框架停止任务、修复故障，保留通信域信息。
@@ -584,9 +584,9 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 
 在进程级在线恢复中，集群大脑根据故障信息识别网络故障和片上内存故障，下发对应恢复策略，支持恢复策略回退。在训练容器中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。随后，创建DP副本组和优化器副本，以保障模型参数的冗余备份。在异常发生时，通过异常捕获装饰器捕获故障模式，在恢复时针对不同故障执行算子资源清理、UCE模型优化器重建、参数面在线修复、状态回滚，完成进程级在线恢复。
 
-对于非MindSpeed-LLM、MindCluster平台用户，针对不同故障需在框架侧完成以下功能适配。
+对于非MindSpeed LLM、MindCluster平台用户，针对不同故障需在框架侧完成以下功能适配。
 
-**表 12**  进程级在线恢复针对网络故障框架适配功能点
+**表 12** 进程级在线恢复针对网络故障框架适配功能点
 
 <a name="table19955141136101"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="18.61186118611861%" id="mcps1.2.5.1.1"><p id="p46603387387"><a name="p46603387387-duplicate-2"></a>适配功能点</p>
@@ -605,7 +605,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="5" valign="top" width="17.981798179817982%" headers="mcps1.2.5.1.3 "><p id="p12303135518715"><a name="p12303135518715"></a>分布式训练框架</p>
 </td>
-<td class="cellrowborder" rowspan="5" valign="top" width="26.68266826682668%" headers="mcps1.2.5.1.4 "><p id="p1878873515913"><a name="p1878873515913"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="5" valign="top" width="26.68266826682668%" headers="mcps1.2.5.1.4 "><p id="p1878873515913"><a name="p1878873515913"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row149661916713"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1947943212711"><a name="p1947943212711"></a>上报优化器更新状态</p>
@@ -634,20 +634,20 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="17.981798179817982%" headers="mcps1.2.5.1.3 "><p id="p16303135517718"><a name="p16303135517718"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.68266826682668%" headers="mcps1.2.5.1.4 "><p id="p19472244965"><a name="p19472244965"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="26.68266826682668%" headers="mcps1.2.5.1.4 "><p id="p19472244965"><a name="p19472244965"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 <tr id="row7396029145419"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p9480632573"><a name="p9480632573"></a>故障Pod调度</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p84806321578"><a name="p84806321578"></a>调度故障Pod，支持调度恢复策略回退。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p12472134412615"><a name="p12472134412615"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p12472134412615"><a name="p12472134412615"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 </tbody>
 </table>
 
-**表 13**  进程级在线恢复针对片上内存故障框架适配功能点
+**表 13** 进程级在线恢复针对片上内存故障框架适配功能点
 
 <a name="table14662336155516"></a>
 <table><thead align="left"><tr id="row866213619553"><th class="cellrowborder" valign="top" width="17.119999999999997%" id="mcps1.2.5.1.1"><p id="p36629367550"><a name="p36629367550"></a>适配功能点</p>
@@ -666,7 +666,7 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="9" valign="top" width="17.43%" headers="mcps1.2.5.1.3 "><p id="p9527145711216"><a name="p9527145711216"></a>分布式训练框架</p>
 </td>
-<td class="cellrowborder" rowspan="9" valign="top" width="26.68%" headers="mcps1.2.5.1.4 "><p id="p7146223174212"><a name="p7146223174212"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="9" valign="top" width="26.68%" headers="mcps1.2.5.1.4 "><p id="p7146223174212"><a name="p7146223174212"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row566215364551"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p23923716123"><a name="p23923716123"></a>上报优化器更新状态</p>
@@ -715,14 +715,14 @@ Job级别重调度、Pod级别重调度、进程级别重调度可支持当前�
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="17.43%" headers="mcps1.2.5.1.3 "><p id="p65272572124"><a name="p65272572124"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.68%" headers="mcps1.2.5.1.4 "><p id="p14571125414116"><a name="p14571125414116"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="26.68%" headers="mcps1.2.5.1.4 "><p id="p14571125414116"><a name="p14571125414116"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 <tr id="row16621936105516"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p17407378128"><a name="p17407378128"></a>故障Pod调度</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p140173701218"><a name="p140173701218"></a>调度故障Pod，支持调度恢复策略回退。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p957195451114"><a name="p957195451114"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p957195451114"><a name="p957195451114"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 </tbody>
@@ -740,14 +740,14 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 
 了解借轨通信任务暂停与回切功能的详细配置方法，请参见[配置借轨通信任务暂停与回切](../02_configuration/01_configuring_fault_handling_policies.md#配置借轨通信任务暂停与回切)。
 
-- 调用[借轨回切接口](../../../../06_api/04_clusterd/08_link_failover_and_switchback_apis.md)执行借轨回切动作前，请先了解NPU芯片组网关系，保证目标NPU的网络链路正常，如果目标NPU为linkdown状态会导致操作失败。
+- 调用[借轨回切接口](../../../../06_api/04_clusterd/08_link_failover_and_switchback_apis.md)执行借轨回切动作前，请先了解NPU芯片组网关系，保证目标NPU的网络链路正常，如果目标NPU为LinkDown状态会导致操作失败。
 - 以上述组网指南中的接口对接关系为例，对于以下几种情况，调用SwitchNicTrack接口时，指定的dev与op如下：
-    1. 若将device0，device8从QDD8借轨切到QDD7，传参dev为\[device0，device8\]，op为\[true，true\]
-    2. 若将device0，device8从QDD7回切到QDD8，传参dev为\[device0，device8\]，op为\[false，false\]
+    1. 若将device0、device8从QDD8借轨切到QDD7，传参dev为\[device0, device8\]，op为\[true, true\]
+    2. 若将device0、device8从QDD7回切到QDD8，传参dev为\[device0, device8\]，op为\[false, false\]
     3. 如果单独将device0从QDD8的PortA借轨切到QDD7的PortA，传参dev为\[device0\]，op为\[true\]
     4. 如果单独将device0从QDD7的PortA回切到QDD8的PortA，传参dev为\[device0\]，op为\[false\]
-    5. 如果将Leaf1下的全部device借轨切到Leaf2下，传参dev为\[device0，device8，device2，device10，device4，device12，device6，device14 \]，op为\[true，true，true，true，true，true，true，true\]
-    6. 如果将Leaf2下的全部device回切到Leaf1下，传参dev为\[device0，device8，device2，device10，device4，device12，device6，device14 \]，op为\[false，false，false，false，false，false，false，false\]
+    5. 如果将Leaf1下的全部device借轨切到Leaf2下，传参dev为\[device0, device8, device2, device10, device4, device12, device6, device14\]，op为\[true, true, true, true, true, true, true, true\]
+    6. 如果将Leaf2下的全部device回切到Leaf1下，传参dev为\[device0, device8, device2, device10, device4, device12, device6, device14\]，op为\[false, false, false, false, false, false, false, false\]
 
     **图 8** 接口对接关系<a name="fig111354543222"></a>
 
@@ -770,7 +770,7 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 
 **支持的产品型号和AI框架<a name="zh-cn_topic_0000002098609234_section4771115416256"></a>**
 
-**表 14**  支持的产品和框架
+**表 14** 支持的产品和框架
 
 <a name="zh-cn_topic_0000002098609234_table1526819106465"></a>
 
@@ -796,9 +796,9 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 
 在借轨通信任务暂停与回切中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。通过主动调用优雅暂停机制，完成当前卡上任务暂停和任务切换。集群大脑需提供对外接口，接收切换指令并管理借轨通信流程。
 
-对于非MindSpeed-LLM、MindCluster平台用户，需在框架侧完成[表15](#table19955141136102)的功能适配。
+对于非MindSpeed LLM、MindCluster平台用户，需在框架侧完成[表15](#table19955141136102)的功能适配。
 
-**表 15**  借轨通信任务暂停与回切框架适配功能点
+**表 15** 借轨通信任务暂停与回切框架适配功能点
 
 <a name="table19955141136102"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="18.87%" id="mcps1.2.5.1.1"><p id="p46603387387"><a name="p46603387387-duplicate-3"></a>适配功能点</p>
@@ -817,7 +817,7 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 </td>
 <td class="cellrowborder" rowspan="3" valign="top" width="14.719999999999999%" headers="mcps1.2.5.1.3 "><p id="p922524114255"><a name="p922524114255"></a>分布式训练框架</p>
 </td>
-<td class="cellrowborder" rowspan="3" valign="top" width="22.99%" headers="mcps1.2.5.1.4 "><p id="p7146223174212"><a name="p7146223174212-duplicate-2"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="3" valign="top" width="22.99%" headers="mcps1.2.5.1.4 "><p id="p7146223174212"><a name="p7146223174212-duplicate-2"></a><a href="../../../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row1793717157396"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p9871924102517"><a name="p9871924102517"></a>上报优化器更新状态</p>
@@ -836,7 +836,7 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 </td>
 <td class="cellrowborder" valign="top" width="14.719999999999999%" headers="mcps1.2.5.1.3 "><p id="p10461144315257"><a name="p10461144315257"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="22.99%" headers="mcps1.2.5.1.4 "><p id="p10979110172511"><a name="p10979110172511"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="22.99%" headers="mcps1.2.5.1.4 "><p id="p10979110172511"><a name="p10979110172511"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 </tbody>
@@ -852,23 +852,23 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 
 **使用约束<a name="zh-cn_topic_0000002039353153_section514611624316-duplicate-2"></a>**
 
-- 仅支持PyTorch配合MindSpeed-LLM 2.3.0版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
+- 仅支持PyTorch配合MindSpeed LLM 2.3.0版本使用，版本配套请参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 仅支持acjob类型训练任务。
 - 依赖于MindIO的优化器副本，需要存在全量优化器副本，故需要安装MindIO和TaskD配合使用。
 - 当训练任务的annotation中hccl/rankIndex字段为0的Pod发生故障时，不支持触发弹性训练。
 - 不支持多模态模型。
-- 不支持开启watchdog功能。
+- 不支持开启Watchdog功能。
 - 由于弹性训练会额外创建新的通信组，因此可能会导致片上内存占用增加。
 
     增加内存大小计算公式：增加内存最大值（MB）= HCCL\_BUFFSIZE \* 2 \* 9，其中，HCCL\_BUFFSIZE默认为200MB，HCCL\_BUFFSIZE的说明详细请参见《CANN HCCL集合通信库》中的“[HCCL_BUFFSIZE](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/920/commlib/hcclug/docs/zh/user_guide/hccl_env/HCCL_BUFFSIZE.md)”章节。
 
 - 本功能依赖MindIO组件，使用前请先了解MindIO的[约束限制](../../../../07_references/00_fault_recovery_acceleration/02_installation_and_deployment.md#约束限制)。
 
-更多使用约束可参考[MindSpeed-LLM弹性训练功能使用约束](https://gitcode.com/Ascend/MindSpeed-LLM/blob/2.3.0/docs/pytorch/features/high_availability.md)。
+更多使用约束可参考[MindSpeed LLM弹性训练功能使用约束](https://gitcode.com/Ascend/MindSpeed-LLM/blob/2.3.0/docs/pytorch/features/high_availability.md)。
 
 **支持的产品型号和AI框架<a name="zh-cn_topic_0000002039353153_section136131584164-duplicate-2"></a>**
 
-**表 16**  弹性训练支持的产品和框架
+**表 16** 弹性训练支持的产品和框架
 
 <a name="zh-cn_topic_0000002039353153_table1991711954417-duplicate-2"></a>
 
@@ -913,9 +913,9 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 - 当集群大脑检测到故障，且无冗余备份资源时，下发缩容策略到MindIO，执行算子资源清理、缩容重建，以缩容状态继续训练。
 - 当集群大脑检测到有可用资源且新节点成功拉起时，下发扩容策略到MindIO，执行算子资源清理、扩容通信重建、扩容参数面恢复和扩容状态回滚，完成弹性扩容恢复原有规模继续训练。
 
-对于非MindSpeed-LLM和MindCluster平台用户，需在框架侧完成[表17](#table19955141136107)的功能适配。
+对于非MindSpeed LLM和MindCluster平台用户，需在框架侧完成[表17](#table19955141136107)的功能适配。
 
-**表 17**  弹性训练框架适配功能点
+**表 17** 弹性训练框架适配功能点
 
 <a name="table19955141136107"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="7.520000000000001%" id="mcps1.2.6.1.1"><p id="p4637165993110"><a name="p4637165993110"></a>序号</p>
@@ -1071,7 +1071,7 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="18.190000000000005%" headers="mcps1.2.6.1.4 "><p id="p1504404816"><a name="p1504404816"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="21.090000000000003%" headers="mcps1.2.6.1.5 "><p id="p20447192572312"><a name="p20447192572312"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="21.090000000000003%" headers="mcps1.2.6.1.5 "><p id="p20447192572312"><a name="p20447192572312"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 <tr id="row155014017818"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p063755903111"><a name="p063755903111"></a>18</p>
@@ -1080,7 +1080,7 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p18282181818913"><a name="p18282181818913"></a>调度故障Pod。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p10446112592310"><a name="p10446112592310"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p10446112592310"><a name="p10446112592310"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">链接</a></p>
 </td>
 </tr>
 </tbody>
@@ -1095,7 +1095,7 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 - 缩容重建
     1. 基于缩容后成员创建新的全局通信组并记录，后续将替代原全局通信组进行通信。
     2. 记录框架原始DP size、num\_microbatches等参数作为后续扩容恢复使用，并更新为缩容后数据。
-    3. 基于故障Rank信息重建缩容后其他局部通信组，并更新模型、优化器等实例对象中的通信组。
+    3. 基于故障rank信息重建缩容后其他局部通信组，并更新模型、优化器等实例对象中的通信组。
     4. 重建数据集、重新初始化部分框架实例、参数等。
 
 - 扩容通信重建
@@ -1140,6 +1140,6 @@ Atlas A3训练系列产品场景下，MindCluster集群调度组件提供训练�
 
     - loss\_func由每个micro\_batch都要进行DP组内all\_reduce通信修改为缩容训练时不进行通信，原因是缩容后每个DP域内num\_microbatches数量可能不一样，导致前几个DP会多执行一次all\_reduce而卡住。
     - start\_grad\_sync\_wrapper中将梯度缩放因子gradient\_scaling\_factor修改为1.0 / \(arguments.global\_batch\_size / arguments.micro\_batch\_size\)，即在原1/dp\_size基础上再除以num\_microbatches。
-    - forward\_step\_wrapper将入参num\_microbatches修改为1，目的是loss计算时不再除以num\_microbatches，因为在start\_grad\_sync\_wrapper中已经除以了num\_microbatches。
+    - forward\_step\_wrapper将入参num\_microbatches修改为1，目的是Loss计算时不再除以num\_microbatches，因为在start\_grad\_sync\_wrapper中已经除以了num\_microbatches。
     - elastic\_training\_get\_forward\_backward\_func\_wrapper因为loss\_func没有执行DP组内all\_reduce，原生forward\_backward\_func执行完成后，在最后一个PP时将losses\_reduced每个key的和（即所有micro\_batch的lm loss相加）在DP组内执行all\_reduce操作求和。
 <!-- end id6 -->

@@ -76,7 +76,7 @@ sequenceDiagram
            enableReclaimable: false       # 绕过gang保护，允许回收任意训练Pod，例如训练任务的pod
          - name: conformance
            enableNodeOrder: false
-         - name: volcano-npu_v26.2.0_linux-x86_64
+         - name: volcano-npu_v26.3.0_linux-x86_64
        - plugins:
          - name: drf
            enableNodeOrder: false
@@ -138,7 +138,7 @@ sequenceDiagram
    ```
 
    >[!NOTE]
-   >Reclaim方案下，训练队列`reclaimable: true` + `gang.enableReclaimable: false` 允许回收时绕过gang保护驱逐Pod。被回收后训练任务Pod数低于`minAvailable`，通常无法继续训练，对于vcjob场景可以在yaml中增加policies(event: PodEvicted, action: RestartJob)触发级联清理剩余Pod并重启Job。对于acjob场景，可以增加fault-retry-times和fault-scheduling标签触发重调度模块自动级联清理剩余Pod。重建的Pod通过回原节点特性优先回到原节点。
+   >Reclaim方案下，训练队列`reclaimable: true` + `gang.enableReclaimable: false` 允许回收时绕过gang保护驱逐Pod。被回收后训练任务Pod数低于`minAvailable`，通常无法继续训练，对于vcjob场景可以在YAML中增加policies(event: PodEvicted, action: RestartJob)触发级联清理剩余Pod并重启Job。对于acjob场景，可以增加fault-retry-times和fault-scheduling标签触发重调度模块自动级联清理剩余Pod。重建的Pod通过回原节点特性优先回到原节点。
 
 4. 部署推理任务。
 

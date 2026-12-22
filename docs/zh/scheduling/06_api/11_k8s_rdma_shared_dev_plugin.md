@@ -4,7 +4,7 @@
 
 K8s RDMA Shared Dev Plugin启动组件内的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。
 
-**表 1**  健康探针接口
+**表 1** 健康探针接口
 
 | 项目 | 说明 |
 |------|------|
@@ -13,7 +13,7 @@ K8s RDMA Shared Dev Plugin启动组件内的HTTP健康探针服务，用于K8s l
 | 默认端口 | 11257 |
 | 协议 | HTTP（正确配置`--tls-cert-file`和`--tls-private-key-file`参数时为HTTPS） |
 
-**表 2**  响应说明
+**表 2** 响应说明
 
 | 状态码 | 触发条件 | 说明 |
 |--------|---------|------|
@@ -63,7 +63,7 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 }
 ```
 
-**表 3**  顶层配置字段
+**表 3** 顶层配置字段
 
 | 字段 | 是否必选 | 类型 | 默认值 | 说明                                                           |
 |------|---------|------|--------|--------------------------------------------------------------|
@@ -71,7 +71,7 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 | faultDetectPeriod | 否 | int | 0 | 故障检测周期，单位为秒，仅对UB网卡生效。未设置或取值小于1时禁用故障检测功能。                   |
 | configList | 是 | object列表 | - | 资源配置列表，每个元素描述一组RDMA设备的上报规则，列表至少包含1个元素。<p>configList中每个配置对象的字段说明详见[表4](#table_config_list_k8s_rdma_shared_dev_plugin)。</p>                     |
 
-**表 4**  configList配置字段<a name="table_config_list_k8s_rdma_shared_dev_plugin"></a>
+**表 4** configList配置字段<a name="table_config_list_k8s_rdma_shared_dev_plugin"></a>
 
 | 字段 | 是否必选 | 类型 | 默认值 | 说明 |
 |------|---------|------|--------|------|
@@ -80,7 +80,7 @@ K8s RDMA Shared Dev Plugin通过`-config-file`参数指定的JSON配置文件配
 | rdmaHcaMax | 是 | int | - | 设备插件可提供的RDMA资源最大数量，取值不能小于0。UB场景下该字段不生效，可提供的RDMA资源数量由实际发现的UB网卡的RDMA设备数量决定。|
 | selectors | 否 | object | - | 设备选择器，用于过滤目标设备，字段说明详见[表5](#table_selectors_k8s_rdma_shared_dev_plugin)。 |
 
-**表 5**  selectors选择器字段<a name="table_selectors_k8s_rdma_shared_dev_plugin"></a>
+**表 5** selectors选择器字段<a name="table_selectors_k8s_rdma_shared_dev_plugin"></a>
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -103,7 +103,7 @@ K8s RDMA Shared Dev Plugin通过配置文件中的`faultDetectPeriod`参数启�
 
 ConfigMap中Data字段的Key为`DpuInfoCfg`，Value为JSON格式的DPU故障信息，详细说明请参见[表6](#table_dpuconfigmap_k8s_rdma_shared_dev_plugin)。
 
-**表 6**  dpuinfo-\<node-name\> ConfigMap
+**表 6** dpuinfo-\<node-name\> ConfigMap
 <a name="table_dpuconfigmap_k8s_rdma_shared_dev_plugin"></a>
 
 |字段|类型|说明|
@@ -113,7 +113,7 @@ ConfigMap中Data字段的Key为`DpuInfoCfg`，Value为JSON格式的DPU故障信�
 |-NodeEvent|对象|节点级故障事件，例如DPU卡脱落等。详细说明请参见[表8](#table_nodeevent_k8s_rdma_shared_dev_plugin)。|
 |UpdateTime|Unix毫秒时间戳|当前DPU信息的更新时间，用于标识故障信息的最新上报时间。|
 
-**表 7**  DPUList元素字段说明
+**表 7** DPUList元素字段说明
 <a name="table_dpuitem_k8s_rdma_shared_dev_plugin"></a>
 
 |字段|类型|说明|
@@ -126,7 +126,7 @@ ConfigMap中Data字段的Key为`DpuInfoCfg`，Value为JSON格式的DPU故障信�
 |FaultList|列表|该DPU设备上的故障明细列表。数组中的每个元素描述一条故障信息，详细说明请参见[表9](#table_faultdetail_k8s_rdma_shared_dev_plugin)。|
 |AffectedNPU|列表|受该设备故障影响的NPU设备ID列表，仅包含以当前UB网卡作为主网卡的NPU设备ID。|
 
-**表 8**  NodeEvent字段说明
+**表 8** NodeEvent字段说明
 <a name="table_nodeevent_k8s_rdma_shared_dev_plugin"></a>
 
 |字段|类型|说明|
@@ -134,7 +134,7 @@ ConfigMap中Data字段的Key为`DpuInfoCfg`，Value为JSON格式的DPU故障信�
 |NodeName|字符串|节点名称。|
 |FaultList|列表|节点级故障明细列表，详细说明请参见[表9](#table_faultdetail_k8s_rdma_shared_dev_plugin)。|
 
-**表 9**  FaultList字段说明
+**表 9** FaultList字段说明
 <a name="table_faultdetail_k8s_rdma_shared_dev_plugin"></a>
 
 | 字段          |类型|说明|

@@ -1,6 +1,6 @@
 # 特性说明<a name="ZH-CN_TOPIC_0000002511426281vcann"></a>
 
-基于vCANN-RT的虚拟化实例功能，是指通过向vCANN-RT提供软切分配置文件的方式，将物理机配置的NPU（昇腾AI处理器）挂载到容器中使用。
+基于vCANN-RT的虚拟化实例（以下简称软切分虚拟化）功能，是指通过向vCANN-RT提供软切分配置文件的方式，将物理机配置的NPU（昇腾AI处理器）挂载到容器中使用。
 
 基于vCANN-RT的虚拟化实例功能具有以下优点：
 
@@ -61,7 +61,7 @@
 - 在软切分虚拟化场景下，一个容器只能挂载一个NPU。
 - 任务YAML中requests对应的数据表示请求的NPU的AICore百分比，不是真实NPU卡数。
 <!-- npu="A3" id1 -->
-- <term>Atlas A3系列产品</term>使用软切分虚拟化功能时，必须开启单die直通模式，即在Ascend Device Plugin的YAML中，增加启动参数-useSingleDieMode=true。
+- <term>Atlas A3系列产品</term>使用软切分虚拟化功能时，必须开启单Die直通模式，即在Ascend Device Plugin的YAML中，增加启动参数-useSingleDieMode=true。
 <!-- end id1 -->
 - 物理NPU软切分虚拟化后，仅支持将物理NPU挂载到容器，不支持将该物理NPU直通到虚拟机。
 - 在软切分虚拟化场景下，如果所有容器都挂载了相同的物理NPU，则该物理NPU必须采用相同的软切分策略。

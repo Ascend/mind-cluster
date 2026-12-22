@@ -282,7 +282,7 @@ docker run -it -e ASCEND_VISIBLE_DEVICES=100 -e ASCEND_RUNTIME_OPTIONS=VIRTUAL {
 1. 需要先获取“Ascend-docker-runtime\_\{version\}\_linux-\{arch\}.run”，安装容器引擎插件。
 2. 参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)章节，完成各组件的安装。
 
-    虚拟化实例涉及到需要修改相关参数的集群调度组件为Volcano和Ascend Device Plugin，请按如下要求修改并使用对应的YAML安装部署：
+    虚拟化实例涉及需要修改相关参数的集群调度组件为Volcano和Ascend Device Plugin，请按如下要求修改并使用对应的YAML安装部署：
 
     - 亲和性场景：需要安装Volcano。
     - 非亲和性场景：不需要安装Volcano，只会上报设备数量给节点的K8s。
@@ -330,7 +330,7 @@ docker run -it -e ASCEND_VISIBLE_DEVICES=100 -e ASCEND_RUNTIME_OPTIONS=VIRTUAL {
               - name: priority
               - name: gang
               - name: conformance
-              - name: volcano-npu-v26.2.0_linux-aarch64    # 其中26.2.0为MindCluster的版本号，根据不同版本，该处取值不同
+              - name: volcano-npu-v26.3.0_linux-aarch64    # 其中26.3.0为MindCluster的版本号，根据不同版本，该处取值不同
             - plugins:
               - name: drf
               - name: predicates

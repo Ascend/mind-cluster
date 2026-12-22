@@ -5,11 +5,11 @@
 ClusterD启动后，会创建如下ConfigMap：
 
 - cluster-info-node-cm，详细说明请参见[表1](#table25031946405)。
-- cluster-info-device-$\{m\}，详细说明请参见[表2](#table915714719368)。m为从0开始递增的整数。随着集群规模增加，cluster-info-device会按照不超过800KB大小划分成多个configmap。
-- cluster-info-switch-$\{x\}，详细说明请参见[表3](#table9246232250)。x为从0开始递增的整数。随着集群规模增加，cluster-info-switch会按照不超过800KB大小划分成多个configmap。
-- cluster-info-dpu-$\{n\}，详细说明请参见[表4](#table2511346791)。n为从0开始递增的整数。随着集群规模增加，cluster-info-dpu会按照不超过800KB大小划分成多个configmap。
+- cluster-info-device-$\{m\}，详细说明请参见[表2](#table915714719368)。m为从0开始递增的整数。随着集群规模增加，cluster-info-device会按照不超过800KB大小划分成多个ConfigMap。
+- cluster-info-switch-$\{x\}，详细说明请参见[表3](#table9246232250)。x为从0开始递增的整数。随着集群规模增加，cluster-info-switch会按照不超过800KB大小划分成多个ConfigMap。
+- cluster-info-dpu-$\{n\}，详细说明请参见[表4](#table2511346791)。n为从0开始递增的整数。随着集群规模增加，cluster-info-dpu会按照不超过800KB大小划分成多个ConfigMap。
 
-**表 1** cluster-info-node-cm
+**表1** cluster-info-node-cm
 
 <a name="table25031946405"></a>
 
@@ -20,11 +20,11 @@ ClusterD启动后，会创建如下ConfigMap：
 |FaultDevList|节点故障设备列表。|
 |- DeviceType|故障设备类型。|
 |- DeviceId|故障设备ID。|
-|- FaultCode|故障码，由英文和数字拼接而成的字符串，字符串表示故障码的十六进制。|
+|- FaultCode|故障码，由英文和数字拼接而成的字符串，表示故障码的十六进制。|
 |- FaultLevel|故障处理等级。<ul><li>NotHandleFault：无需处理。</li><li>PreSeparateFault：该节点上有任务则不处理，后续调度时不调度任务到该节点。</li><li>SeparateFault：任务重调度。</li></ul>|
 |NodeStatus|节点健康状态，由本节点故障处理等级最严重的设备决定。<ul><li>Healthy：该节点故障处理等级存在且不超过NotHandleFault，该节点为健康节点，可以正常训练。若该节点故障处理等级为PreSeparateFault，且节点有NPU卡正在使用，则该节点为健康节点。任务执行完成后，该节点将变为故障节点。</li><li>UnHealthy：该节点故障处理等级存在SeparateFault，该节点为故障节点，将影响训练任务，立即将任务调离该节点。若该节点故障处理等级为PreSeparateFault，且节点无NPU卡正在使用，则该节点为故障节点，不可将任务调度到该节点。</li></ul>|
 
-**表 2** cluster-info-device-$\{m\}
+**表2** cluster-info-device-$\{m\}
 
 <a name="table915714719368"></a>
 
@@ -46,7 +46,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |RackID|框ID。|
 |ServerIndex|当前节点在超节点中的相对位置。<ul><li>驱动上报的SuperPodID或ServerIndex的值为0xffffffff时，SuperPodID或ServerIndex的取值为-1。</li><li>存在以下情况，SuperPodID或ServerIndex的取值为-2。</li><ul><li>当前设备不支持查询超节点信息。</li><li>因驱动问题导致获取超节点信息失败。</li></ul></ul>|
 
-**表 3** cluster-info-switch-$\{x\}
+**表3** cluster-info-switch-$\{x\}
 
 <a name="table9246232250"></a>
 
@@ -69,7 +69,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |-fault_time|故障发生时间。|
 |-fault_level|故障处理等级。|
 
-**表 4** cluster-info-dpu-$\{n\}
+**表4** cluster-info-dpu-$\{n\}
 
 <a name="table2511346791"></a>
 
@@ -81,7 +81,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |- NodeEvent|节点级故障事件，例如DPU卡脱落等。详细说明请参见[表6](#table2511346793)。|
 |UpdateTime|当前DPU信息的更新时间，格式为Unix毫秒时间戳，用于标识故障信息的最新上报时间。|
 
-**表 5** DPUList元素字段说明
+**表5** DPUList元素字段说明
 
 <a name="table2511346792"></a>
 
@@ -93,9 +93,9 @@ ClusterD启动后，会创建如下ConfigMap：
 |DeviceID|设备ID，十六进制格式。|
 |VendorID|厂商ID，十六进制格式。|
 |FaultList|该DPU设备上的故障明细列表。数组中的每个元素描述一条故障信息，详细说明请参见[表7](#table2511346794)。|
-|AffectedNPU|受该设备故障影响的NPU设备ID列表，仅包含以当前UB网卡作为主网卡的NPU设备ID。|
+|AffectedNPU|受该设备故障影响的NPU设备ID列表，仅包含以当前灵衢总线（UB）网卡作为主网卡的NPU设备ID。|
 
-**表 6** NodeEvent字段说明
+**表6** NodeEvent字段说明
 
 <a name="table2511346793"></a>
 
@@ -104,7 +104,7 @@ ClusterD启动后，会创建如下ConfigMap：
 |NodeName|节点名称。|
 |FaultList|节点级故障明细列表，详细说明请参见[表7](#table2511346794)。|
 
-**表 7** FaultList字段说明
+**表7** FaultList字段说明
 
 <a name="table2511346794"></a>
 
@@ -119,7 +119,7 @@ ClusterD启动后，会创建如下ConfigMap：
 
 该ConfigMap位于用户创建的cluster-system命名空间下，Label为mc-statistic-fault=true。用于展示集群中的故障信息（当前仅展示公共故障信息）。
 
-**表 8** Data数据信息说明
+**表8** Data数据信息说明
 
 |参数|说明|
 |--|--|
@@ -143,7 +143,7 @@ ClusterD启动后，会创建如下ConfigMap：
 
 该ConfigMap位于用户创建的cluster-system命名空间下，Label为app=pingmesh。
 
-**表 9** super-pod-<super-pod-id\>
+**表9** super-pod-<super-pod-id\>
 
 |参数|说明|
 |--|--|
@@ -158,7 +158,7 @@ ClusterD启动后，会创建如下ConfigMap：
 
 该ConfigMap位于用户创建的cluster-system命名空间下。用于展示集群中需要强制释放通信资源的故障任务信息。仅在Atlas 900 A3 SuperPoD超节点进行进程级别重调度时生效。
 
-**表 10** fault-job-info
+**表10** fault-job-info
 
 |参数|说明|取值|
 |--|--|--|
@@ -191,7 +191,7 @@ silent-node.example:
 Events:  <none>
 ```
 
-**表 11** clusterd-manual-info-cm
+**表11** clusterd-manual-info-cm
 
 |参数|说明|
 |--|--|

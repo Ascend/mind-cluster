@@ -28,7 +28,7 @@
 
 通过命令行使用MindCluster集群调度组件部署基于vLLM Proxy的Infer Operator推理任务时，使用流程如[图1](#fig38991911205816)所示。
 
-**图 1** 使用流程<a name="fig38991911205816"></a>
+**图1** 使用流程<a name="fig38991911205816"></a>
 
 ![使用流程图：展示从准备YAML到下发任务、查看结果、删除任务的命令行使用流程](../../../figures/scheduling/infer-operator-use-process.png)
 
@@ -56,16 +56,16 @@ spec:
   replicas: 1 # 推理服务副本数
   template:
     roles:
-    - name: prefill # prefill定义
-      replicas: 1   # prefill副本数
-      workload:     # prefill中实例的CRD类型信息
+    - name: prefill # Prefill定义
+      replicas: 1   # Prefill副本数
+      workload:     # Prefill中实例的CRD类型信息
         apiVersion: apps/v1
         kind: StatefulSet # workload类型，当前支持StatefulSet/Deployment
       metadata:
         labels:
           infer.huawei.com/gang-schedule: 'false' # 关闭gang调度，开启时会为每一个workload实例创建PodGroup
       spec:
-        replicas: 1 # prefill中workload的pod副本数
+        replicas: 1 # Prefill中workload的Pod副本数
         podManagementPolicy: Parallel # 此配置可不填，当workload为StatefulSet，且infer.huawei.com/gang-schedule为true时，需配置为Parallel
         selector:
           matchLabels:
@@ -93,16 +93,16 @@ spec:
                 limits:
                   huawei.com/Ascend910: 8
               ... # 补充容器必要的挂载项与运行命令
-    - name: decode  # decode定义
-      replicas: 1   # decode副本数
-      workload:     # decode中实例的CRD类型信息
+    - name: decode  # Decode定义
+      replicas: 1   # Decode副本数
+      workload:     # Decode中实例的CRD类型信息
         apiVersion: apps/v1
         kind: StatefulSet # workload类型，当前支持StatefulSet/Deployment
       metadata:
         labels:
           infer.huawei.com/gang-schedule: 'false' # 关闭gang调度，开启时会为每一个workload实例创建PodGroup
       spec:
-        replicas: 1 # decode中workload的pod副本数
+        replicas: 1 # Decode中workload的Pod副本数
         podManagementPolicy: Parallel # 此配置可不填，当workload为StatefulSet，且infer.huawei.com/gang-schedule为true时，需配置为Parallel
         selector:
           matchLabels:
@@ -144,7 +144,7 @@ spec:
         apiVersion: apps/v1
         kind: Deployment # workload类型，当前支持StatefulSet/Deployment
       spec:
-        replicas: 1 # router中workload的pod副本数
+        replicas: 1 # router中workload的Pod副本数
         selector:
           matchLabels:
             app: test-router # 用户自定义，需要与下面labels中app配置保持一致
@@ -164,7 +164,7 @@ spec:
 
 下表对InferServiceSet YAML中与MindCluster相关的字段进行说明。
 
-**表 1** YAML参数说明
+**表1** YAML参数说明
 
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="27.16%" ><p>参数</p>
 </th>
@@ -194,7 +194,7 @@ spec:
 <td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 ">
 <ul ><li><span >Parallel</span>：并发调度，默认调度方式，并发创建所有实例。</li><li><span >Priority</span>：优先级调度，按照优先级顺序依次创建不同角色实例。</li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >当需要适配其他服务化平台使用缩P保D特性时，必须开启优先级调度，并配置decode实例优先级高于prefill实例，以确保高优先级实例先于低优先级实例被调度。</p>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >当需要适配其他服务化平台使用缩P保D特性时，必须开启优先级调度，并配置Decode实例优先级高于Prefill实例，以确保高优先级实例先于低优先级实例被调度。</p>
 <p>优先级的配置见priority字段说明。</p>
 </td>
 </tr>
@@ -203,7 +203,7 @@ spec:
 <td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 ">
 数字，取值范围为1-32。
 </td>
-<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >仅开启优先级调度时生效，该字段值越小，优先级越高。P/D分离场景下，建议配置：prefill角色的priority值 > decode角色的priority值。</p>
+<td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >仅开启优先级调度时生效，该字段值越小，优先级越高。P/D分离场景下，建议配置：Prefill角色的priority值 > Decode角色的priority值。</p>
 </td>
 </tr>
 <tr ><td class="cellrowborder" valign="top" width="27.16%" headers="mcps1.2.4.1.1 "><p >infer.huawei.com/gang-schedule</p>
@@ -320,7 +320,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
    my-test-0-router-0-584bd5c9f9-vhwsm   1/1     Running   0          2s
    ```
 
-2. 查看相关推理角色（prefill实例集、decode实例集等）是否创建。
+2. 查看相关推理角色（Prefill实例集、Decode实例集等）是否创建。
 
    ```shell
    kubectl get instanceset -n <namespace>
@@ -504,7 +504,7 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
        qwen-0-router-0-584bd5c9f9-vhwsm   1/1     Running   0          2s
        ```
 
-    2. 查看相关推理角色（prefill实例集、decode实例集等）是否创建。
+    2. 查看相关推理角色（Prefill实例集、Decode实例集等）是否创建。
 
         ```shell
         kubectl get instanceset -n <namespace>
@@ -585,5 +585,5 @@ inferserviceset.mindcluster.huawei.com "my-test" deleted
     参数说明如下：
 
     - -n, --app-name：应用名称，必填。应用名为配置文件中的`deploy_config.job_name`字段。
-    - -ns, --namespace：应用命名空间，选填。默认值为"default"。
+    - -ns, --namespace：应用命名空间，选填。默认值为“default”。
     - -k, --kubeconfig：KubeConfig文件路径，选填。默认值为\~/.kube/config。

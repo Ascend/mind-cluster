@@ -11,7 +11,7 @@
 
 入门示例要求集群环境已搭建完成。
 
-- 所有节点已安装Kubernetes，支持的版本为1.17.x\~1.36.x。（如需安装Volcano组件，请安装1.21.x及以上版本的Kubernetes，具体Kubernetes版本请参见[Volcano官网中对应的Kubernetes版本](https://github.com/volcano-sh/volcano/blob/master/README.md#kubernetes-compatibility)）。如需获取软件包，请参见[Kubernetes社区](https://kubernetes.io/zh-cn/docs/setup/)。
+- 所有节点已安装Kubernetes，支持的版本为1.17.x\~1.36.x（如需安装Volcano组件，请安装1.21.x及以上版本的Kubernetes，具体Kubernetes版本请参见[Volcano官网中对应的Kubernetes版本](https://github.com/volcano-sh/volcano/blob/master/README.md#kubernetes-compatibility)）。如需获取软件包，请参见[Kubernetes社区](https://kubernetes.io/zh-cn/docs/setup/)。
 - 所有节点已安装Docker，支持的版本为18.09.x\~28.5.1。如需获取软件包，请参见[Docker社区或官网](https://docs.docker.com/engine/install/)。
 - 所有节点已经安装配套的固件与驱动。Atlas 800T A2训练服务器固件和驱动安装步骤请参见《[Atlas A2 中心推理和训练硬件 NPU驱动和固件安装指南](https://support.huawei.com/enterprise/zh/doc/EDOC1100621084/426cffd9)》。
 - 检查主机上[npu-smi](https://support.huawei.com/enterprise/zh/doc/EDOC1100621094/426cffd9)以及[hccn_tool工具](https://support.huawei.com/enterprise/zh/doc/EDOC1100621102/426cffd9)是否可正常运行。
@@ -232,7 +232,7 @@
     # 删除测试Pod
     kubectl delete pod npu-test
 
-    # 删除Ascend Device Plugin，若VERSION低于26.1.0版本，yaml文件为device-plugin-910-v${VERSION}.yaml
+    # 删除Ascend Device Plugin，若VERSION低于26.1.0版本，YAML文件为device-plugin-910-v${VERSION}.yaml
     kubectl delete -f device-plugin-v${VERSION}.yaml
     ```
 

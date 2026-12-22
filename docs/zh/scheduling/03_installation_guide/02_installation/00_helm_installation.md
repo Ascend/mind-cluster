@@ -311,9 +311,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
 启用Ascend Dynamic Resource Allocation后，Helm会创建用于健康筛选的两个DeviceClass。`npu-chip-healthy.huawei.com`用于筛选芯片健康的物理整卡，`npu-all-healthy.huawei.com`用于筛选芯片和网络均健康的物理整卡。安装Ascend DRA后，请参见[组件状态确认](../03_confirming_status.md#ZH-CN_TOPIC_0000002511426342)，检查两个DeviceClass是否已创建以及ResourceSlice是否已上报。
 
-<!-- npu="950" id1 -->
 通过Helm安装时，Ascend DRA默认使用镜像内置的`/usr/local/faultCode.json`。如需自定义故障码表，请参见[使用faultCode.json配置Ascend DRA故障级别](../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#section_dra_chip_faults)。Ascend DRA不支持配置热更新或配置升级，修改已挂载的ConfigMap后需重启DRA Pod。
-<!-- end id1 -->
 
 >[!NOTE]
 >若K8s安装时通过`--root-dir`参数（或kubelet配置文件中的`rootDirectory`字段）自定义了kubelet根目录，kubelet会将Pod资源socket放置于`<kubelet根目录>/pod-resources`目录，默认挂载的`/var/lib/kubelet/pod-resources`下将找不到该socket。Helm部署工具暂未开放该目录的配置项，使用Helm安装后，需手动修改Ascend Device Plugin的DaemonSet：将`pod-resource`卷的`hostPath`改为`<kubelet根目录>/pod-resources`，`mountPath`保持`/var/lib/kubelet/pod-resources`不变。`device-plugin`卷默认为`/var/lib/kubelet/device-plugins`，不受`--root-dir`影响，无需修改。
@@ -329,7 +327,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 
 ## 参数说明
 
-**表 1** CRD的可配置参数说明
+**表1** CRD的可配置参数说明
 <a name="table15274931175241"></a>
 <table>
 <thead align="left">
@@ -367,7 +365,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 </tbody>
 </table>
 
-**表 2** 组件的可配置参数说明
+**表2** 组件的可配置参数说明
 <a name="table15274931175242"></a>
 <table>
 <thead align="left">
@@ -467,7 +465,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 </tbody>
 </table>
 
-**表 3** 组件的其他可配置参数
+**表3** 组件的其他可配置参数
 <a name="table15274931175243"></a>
 <table>
 <thead align="left">
@@ -522,9 +520,9 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
 </table>
 
 >[!NOTE]
-> 表3中`<component>`取值为：clusterd、noded、npu-exporter、dpu-exporter、ascend-operator、**ascend-for-volcano.scheduler**、**ascend-for-volcano.controller**、infer-operator、ascend-device-plugin、k8s-rdma-shared-dev-plugin、ascend-dynamic-resource-allocation。以clusterd为例，`<component>.image.repository` 替换为 `clusterd.image.repository`，依此类推。
+> 表3中`<component>`取值为：clusterd、noded、npu-exporter、dpu-exporter、ascend-operator、ascend-for-volcano.scheduler、ascend-for-volcano.controller、infer-operator、ascend-device-plugin、k8s-rdma-shared-dev-plugin、ascend-dynamic-resource-allocation。以clusterd为例，`<component>.image.repository` 替换为 `clusterd.image.repository`，依此类推。
 
-**表 4** Helm部署工具压缩包文件列表说明
+**表4** Helm部署工具压缩包文件列表说明
 <a name="table15274931175244"></a>
 <table>
 <thead align="left">

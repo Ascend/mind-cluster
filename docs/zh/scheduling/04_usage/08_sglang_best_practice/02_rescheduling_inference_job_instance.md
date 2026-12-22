@@ -92,4 +92,4 @@ spec:
     default     my-test-router-xxx-xxx              1/1     Running   0          <time>
     ```
 
-若实例级重调度配置正确，my-test-engine-xxx-xxx会自动被重调度回Running状态，对应的`<time>`值会更新。待SGLang推理服务拉起后，可正常处理推理请求。
+若实例级别重调度配置正确，my-test-engine-xxx-xxx会自动被重调度回Running状态，对应的`<time>`值会更新。待SGLang推理服务拉起后，可正常处理推理请求。

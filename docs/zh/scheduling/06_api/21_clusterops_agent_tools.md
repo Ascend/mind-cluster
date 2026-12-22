@@ -9,7 +9,7 @@
 
 ## 工具清单<a name="sectionclusteropstoolstools"></a>
 
-**表1**  工具清单
+**表1** 工具清单
 
 |工具名|读写|用途|入参|
 |--|--|--|--|
@@ -37,7 +37,7 @@
 
 **接口说明<a name="sectionclusteropstoolscatalogapi"></a>**
 
-**表2**  能力发现接口
+**表2** 能力发现接口
 
 |项目|说明|
 |--|--|
@@ -48,7 +48,7 @@
 
 **响应说明<a name="sectionclusteropstoolscatalogresp"></a>**
 
-**表3**  响应字段
+**表3** 响应字段
 
 |字段|类型|说明|
 |--|--|--|
@@ -84,7 +84,7 @@
 
 **接口说明<a name="sectionclusteropstoolsexecapi"></a>**
 
-**表4**  执行接口
+**表4** 执行接口
 
 |项目|说明|
 |--|--|
@@ -98,16 +98,16 @@
 
 ## 请求参数<a name="sectionclusteropstoolsparams"></a>
 
-**表5**  公共参数
+**表5** 公共参数
 
 |参数|类型|适用工具|默认/约束|
 |--|--|--|--|
 |node|string[]、string或null|除`task_status`、`diagnose`外的三类查询|null表示ServiceAccount可见的全量节点；`[]`表示显式空范围（不读全集群）；单个字符串等价于单元素数组；每项为DNS-1123子域名（1～253字符）；去重保序；上限20000项。|
 |job|string|`task_status`、`diagnose`|必填；任务名（任务CR名称），DNS-1123子域名（1～253字符）。|
 |namespace|string|`task_status`、`diagnose`|默认`default`；DNS-1123标签（1～63字符），不允许点。|
-|refresh|boolean|仅`diagnose`|默认false；忽略缓存强制重新诊断。查询工具传入按未知参数拒绝。|
+|refresh|boolean|仅`diagnose`|默认false；忽略缓存强制重新诊断。查询工具传入时按未知参数拒绝。|
 
-**表6**  各工具适用参数
+**表6** 各工具适用参数
 
 |工具名|node|job|namespace|refresh|
 |--|--|--|--|--|
@@ -126,7 +126,7 @@
 
 所有工具（含`diagnose`）返回同一信封，共6个字段。
 
-**表7**  信封字段
+**表7** 信封字段
 
 |字段|类型|说明|
 |--|--|--|
@@ -137,7 +137,7 @@
 |data|object/null|业务数据：4个查询工具见[查询结果data](#sectionclusteropstoolsdata)，`diagnose`见[诊断工具](#sectionclusteropstoolsdiagnose)；查询工具`status=error`时为null，`diagnose`的业务错误仍保留扁平业务字段（参数/工具错误时为null）。|
 |errors|Issue[]|工具执行失败，或显式`node`中有节点不存在（此时`status=partial`）时非空；其他业务层查询问题不写入，见[错误码与状态映射](#sectionclusteropstoolserrors)。|
 
-**表8**  Issue字段<a name="tableclusteropsissue"></a>
+**表8** Issue字段<a name="tableclusteropsissue"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -150,7 +150,7 @@
 **status取值说明<a name="sectionclusteropstoolsenvelopestatus"></a>**
 
 - `ok`：本次范围内读取完整且解析无误；空业务数组/空节点对象表示“范围内确实没有记录”。
-- `partial`：查询已执行，但有可用数据不完整。典型情形包括：部分节点未被设备事实覆盖；节点摘要中的条目无法给出可用的健康状态；分片读取失败；资源字段缺失；显式`node`中存在不属于当前集群的节点（`errors[]`合并给出`TARGET_NOT_FOUND`、`message`为`node <name> not found`，多节点为`node <name1>,<name2> not found`）。`cluster-info-node-cm`的数据值为空串时，表示当前不存在节点级故障，不计入上述缺口。`data`保留已读部分；其他缺口原因仅记录在服务端日志。
+- `partial`：查询已执行，但可用数据不完整。典型情形包括：部分节点未被设备事实覆盖；节点摘要中的条目无法给出可用的健康状态；分片读取失败；资源字段缺失；显式`node`中存在不属于当前集群的节点（`errors[]`合并给出`TARGET_NOT_FOUND`、`message`为`node <name> not found`，多节点为`node <name1>,<name2> not found`）。`cluster-info-node-cm`的数据值为空串时，表示当前不存在节点级故障，不计入上述缺口。`data`保留已读部分；其他缺口原因仅记录在服务端日志。
 - `error`：工具没有执行完成（参数非法、工具不存在、未预期异常），或显式`node`**全部**不在集群内（`TARGET_NOT_FOUND`，message`all requested nodes were not found: node <name1>,<name2> not found`）；`errors`说明原因。查询工具此时`data=null`；`diagnose`的业务错误（任务不存在、并发、超时、失败）仍返回扁平`data`（含`error`/`final_text`）。
 
 >[!NOTE]
@@ -162,7 +162,7 @@
 
 ### faulty_device<a name="sectionclusteropstoolsfaulty"></a>
 
-**表9**  faulty_device的data字段
+**表9** faulty_device的data字段
 
 |字段|类型|说明|
 |--|--|--|
@@ -178,7 +178,7 @@
 |public_faults|array|公共故障，字段见[表13](#tableclusteropspublicfaultrecord)；无记录时为`[]`。|
 |node_health|object|节点健康，字段见[表14](#tableclusteropsnodehealth)；节点健康状态不可读，或该节点无节点级故障记录时省略。|
 
-**表10**  devices[]字段<a name="tableclusteropsfaultrecord"></a>
+**表10** devices[]字段<a name="tableclusteropsfaultrecord"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -194,22 +194,22 @@
 |字段|类型|说明|
 |--|--|--|
 |fault_code|string/null|故障码。|
-|fault_handling|string/null|故障处理等级（如`SeparateNPU`、`PreSeparateNPU`）；优先取故障码级等级，缺失时取条目级等级。|
+|fault_handling|string/null|故障等级（如`SeparateNPU`、`PreSeparateNPU`）；优先取故障码级等级，缺失时取条目级等级。|
 |last_time|string/null|该故障码最近一次故障时间（UTC，RFC3339）；来源未提供可识别时间时为null。|
 
-**表11**  switch[]字段<a name="tableclusteropsswitchrecord"></a>
+**表11** switch[]字段<a name="tableclusteropsswitchrecord"></a>
 
 |字段|类型|说明|
 |--|--|--|
 |device_id|string|交换机告警标识，如`switch:0:3`。|
-|fault_handling|string/null|故障处理等级，取交换机来源的等级（如`PreSeparateNPU`、`NotHandle`）。|
+|fault_handling|string/null|故障等级，取交换机来源的等级（如`PreSeparateNPU`、`NotHandle`）。|
 |fault_code|string/null|故障码。|
 |last_time|string/null|最近一次告警时间（UTC）。|
 
 >[!NOTE]
 >Switch来源没有故障类型维度，该记录不输出`fault_type`字段（字段不存在，不是null）。
 
-**表12**  dpu[]字段<a name="tableclusteropsdpurecord"></a>
+**表12** dpu[]字段<a name="tableclusteropsdpurecord"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -219,17 +219,17 @@
 |last_time|string/null|最近一次故障时间（UTC）。|
 |affected_npu|array|仅DPU设备故障携带：受该DPU故障影响的NPU设备ID列表；DPU节点事件不输出该字段。|
 
-**表13**  public_faults[]字段<a name="tableclusteropspublicfaultrecord"></a>
+**表13** public_faults[]字段<a name="tableclusteropspublicfaultrecord"></a>
 
 |字段|类型|说明|
 |--|--|--|
 |device_id|string|生产者原值（芯片物理ID，如`5`），与`devices[]`的`npu_name`命名不同。|
 |fault_type|string/null|公共故障类型；`public`/`publicfault`/`public_fault`归一为`PublicFault`，`NPU`/`Node`/`Network`/`Storage`等原样保留。|
-|fault_handling|string/null|故障级别。|
+|fault_handling|string/null|故障等级。|
 |fault_code|string/null|故障码。|
 |last_time|string/null|故障产生时间（UTC）。|
 
-**表14**  node_health字段<a name="tableclusteropsnodehealth"></a>
+**表14** node_health字段<a name="tableclusteropsnodehealth"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -237,13 +237,13 @@
 
 ### isolated_device<a name="sectionclusteropstoolsisolated"></a>
 
-**表15**  isolated_device的data字段
+**表15** isolated_device的data字段
 
 |字段|类型|说明|
 |--|--|--|
 |node|object|以节点名为键的节点容器；`data.node.<节点名>.devices[]`为隔离设备记录，见[表16](#tableclusteropsisolationcard)。隔离CM中没有该节点的key时不出现在`data.node`；key存在但`Total`为空时出现且`devices`为`[]`。|
 
-**表16**  devices[]字段<a name="tableclusteropsisolationcard"></a>
+**表16** devices[]字段<a name="tableclusteropsisolationcard"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -257,7 +257,7 @@
 
 ### cluster_resource<a name="sectionclusteropstoolsresource"></a>
 
-**表17**  cluster_resource的data字段
+**表17** cluster_resource的data字段
 
 |字段|类型|说明|
 |--|--|--|
@@ -270,7 +270,7 @@
 |cpu|object|CPU资源块，见[表18](#tableclusteropscpu)。|
 |Ascend910 / npu|object|每个存在的整卡资源键各建一个桶，见[表19](#tableclusteropsnoderesource)；两个键都存在时两个桶同时输出，不合并、不换算。|
 
-**表18**  cpu字段<a name="tableclusteropscpu"></a>
+**表18** cpu字段<a name="tableclusteropscpu"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -279,7 +279,7 @@
 |used_cores|float|该节点上Running Pod的普通容器`requests[cpu]`之和，按核输出；无请求时为0。|
 |idle_cores|float/null|`allocatable_cores − used_cores`；allocatable不可知时为null，负数保留并记日志。|
 
-**表19**  整卡资源桶字段<a name="tableclusteropsnoderesource"></a>
+**表19** 整卡资源桶字段<a name="tableclusteropsnoderesource"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -309,7 +309,7 @@
 
 ### task_status<a name="sectionclusteropstoolstask"></a>
 
-**表20**  task_status的data字段
+**表20** task_status的data字段
 
 |字段|类型|说明|
 |--|--|--|
@@ -319,7 +319,7 @@
 |status|string|任务状态：`running`、`completed`、`failed`、`pending`、`unknown`。|
 |pods|array|当前任务实例的实时Pod，见[表21](#tableclusteropspods)；恒为数组，无可核验Pod时为`[]`。|
 
-**表21**  pods[]字段<a name="tableclusteropspods"></a>
+**表21** pods[]字段<a name="tableclusteropspods"></a>
 
 |字段|类型|说明|
 |--|--|--|
@@ -327,11 +327,11 @@
 |status|string|归一后的Pod状态：`running`、`pending`、`completed`、`failed`、`unknown`；Running但容器处于`CrashLoopBackOff`时原样输出`CrashLoopBackOff`。|
 
 >[!NOTE]
->任务状态只由ACJob/VCJob对象的`status`归一，**不从Pod推断**；Pod只用于展示。对象状态不可判定时`status=unknown`且信封为`partial`。
+>任务状态只由AscendJob/Volcano Job对象的`status`归一，**不从Pod推断**；Pod只用于展示。对象状态不可判定时`status=unknown`且信封为`partial`。
 
 ## 诊断工具（diagnose）<a name="sectionclusteropstoolsdiagnose"></a>
 
-**表22**  诊断工具入参
+**表22** 诊断工具入参
 
 |参数|类型|必填|说明|
 |--|--|--|--|
@@ -341,9 +341,9 @@
 
 `diagnose`的`data`与旧`/diag`的扁平业务字段一一对应：`pods`、`collected`、`diag_report`、`diag_report_text`、`diag_input_dir`、`diag_output_dir`、`incomplete_nodes`、`empty_nodes`、`final_text`、`cached`、`cached_note`、`llm_error`、`error`；字段含义与[Agent Core、Node Collector与Kubectl Plugin](20_clusterops_agent.md#sectionascendclusteropshttp)中的`/diag`响应说明一致。
 
-`POST /tools/diagnose`（`kubectl clusterops tool diagnose`）在业务结果之上自动执行旧版展示：有模型时总结，无模型时回退为确定性报告文本，因此可执行诊断业务的HTTP响应中`final_text`始终存在；`cached=true`时优先复用缓存中的`final_text`。通过`TOOL_REGISTRY.execute()`直接调用时，只返回原始业务`data`，不执行总结，`final_text`仅在缓存结果本身带有该字段时保留。
+`POST /tools/diagnose`（`kubectl clusterops tool diagnose`）在业务结果之上自动执行旧版展示：有模型时总结，无模型时回退为确定性报告文本，因此执行诊断业务的HTTP响应中`final_text`始终存在；`cached=true`时优先复用缓存中的`final_text`。通过`TOOL_REGISTRY.execute()`直接调用时，只返回原始业务`data`，不执行总结，`final_text`仅在缓存结果本身带有该字段时保留。
 
-**表23**  诊断工具的status与错误码
+**表23** 诊断工具的status与错误码
 
 |场景|status|error code|
 |--|--|--|
@@ -356,7 +356,7 @@
 
 ## 错误码与状态映射<a name="sectionclusteropstoolserrors"></a>
 
-**表24**  `errors[]`错误码
+**表24** `errors[]`错误码
 
 |错误码|HTTP状态|典型场景|
 |--|--|--|
@@ -366,7 +366,7 @@
 |`INTERNAL_ERROR`|500|未预期内部异常；诊断失败、超时、并发冲突也归此码。|
 
 >[!NOTE]
->除显式目标不存在外，业务层查询问题**不会**出现在`errors[]`，也不改变HTTP状态，只记服务端日志。日志中的业务码包括：`SOURCE_NOT_FOUND`（来源缺失）、`SOURCE_FORBIDDEN`（无权限）、`SOURCE_INVALID`（内容损坏、字段非法）、`SOURCE_UNAVAILABLE`（超时/不可达/分页中断）；`cluster_resource`对读取间隙仍会记日志`TARGET_NOT_FOUND`。它们的影响由`status=partial`和字段null表达。
+>除显式目标不存在外，业务层查询问题**不会**出现在`errors[]`，也不改变HTTP状态，只记服务端日志。日志中的业务码包括：`SOURCE_NOT_FOUND`（来源缺失）、`SOURCE_FORBIDDEN`（无权限）、`SOURCE_INVALID`（内容损坏、字段非法）、`SOURCE_UNAVAILABLE`（超时/不可达/分页中断）；`cluster_resource`对读取缺口仍会记日志`TARGET_NOT_FOUND`。它们的影响由`status=partial`和字段null表达。
 
 ## 查询行为边界<a name="sectionclusteropstoolsbounds"></a>
 
@@ -392,7 +392,7 @@
 
 ## Kubectl Plugin使用<a name="sectionclusteropstoolscli"></a>
 
-**表25**  查询相关子命令
+**表25** 查询相关子命令
 
 |命令|说明|
 |--|--|
@@ -435,6 +435,6 @@ kubectl clusterops tool diagnose --param job=train-a --json
 
 ## 与旧/diag接口的关系<a name="sectionclusteropstoolsdiag"></a>
 
-- `POST /diag`保持不变：返回旧诊断JSON，不带工具信封，供`kubectl ascend_diag`使用。
+- `POST /diag`保持不变：返回旧诊断JSON，不带工具信封，供`kubectl ascend-diag`使用。
 - `POST /tools/diagnose`是同一诊断链的信封化入口，HTTP响应的`data`字段与`/diag`业务字段一一对应（含`final_text`），供`kubectl clusterops tool diagnose`使用；直接调用Registry（`TOOL_REGISTRY.execute()`）得到不含新总结的原始`data`。
 - 两者共用同一诊断服务函数；`/diag`不经过工具注册表，因此不受工具参数模型约束。

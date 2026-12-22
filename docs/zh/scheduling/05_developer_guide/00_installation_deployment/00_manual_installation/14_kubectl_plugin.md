@@ -11,7 +11,7 @@ Kubectl Plugin是集群运维Agent特性的客户端命令行工具，包含 `ku
 
 2. 将软件包上传至用户机服务器并解压。解压后插件文件位于kubectl-plugin子目录下，目录结构如下。
 
-    ```shell
+    ```text
     Ascend-mindxdl-ascend-clusterops-agent_{version}_linux.zip
     └── kubectl-plugin/              # Kubectl Plugin
         ├── install.sh               # 一键安装脚本

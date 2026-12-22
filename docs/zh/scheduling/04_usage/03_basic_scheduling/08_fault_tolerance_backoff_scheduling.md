@@ -85,7 +85,7 @@ metadata:
 
 >[!NOTE]
 >
->- 发生Pod重调度时，按"单Pod调度→逻辑框内所有Pod重调度→逻辑超节点重调度→Job重调度"逐级升级：先单Pod调度；3个session内框内无冗余资源，则将整个逻辑框的所有Pod重调度；6个session内超节点内无冗余逻辑框，则将整个逻辑超节点重调度；12个session仍调度失败，则回退到Job重调度。参见[逻辑超节点亲和性调度](./01_affinity_scheduling/04_node_based_affinity.md#逻辑超节点亲和性调度)和[逻辑框亲和性调度](./01_affinity_scheduling/04_node_based_affinity.md#逻辑框亲和性调度)的故障重调度说明。
+>- 发生Pod重调度时，按“单Pod调度→逻辑框内所有Pod重调度→逻辑超节点重调度→Job重调度”逐级升级：先单Pod调度；3个session内框内无冗余资源，则将整个逻辑框的所有Pod重调度；6个session内超节点内无冗余逻辑框，则将整个逻辑超节点重调度；12个session仍调度失败，则回退到Job重调度。参见[逻辑超节点亲和性调度](./01_affinity_scheduling/04_node_based_affinity.md#逻辑超节点亲和性调度)和[逻辑框亲和性调度](./01_affinity_scheduling/04_node_based_affinity.md#逻辑框亲和性调度)的故障重调度说明。
 >- Pod错误芯片退避为临时退避，窗口过短，则窗口结束后任务仍可能调度到原故障节点；窗口过长时，框内及超节点内均无冗余资源，回退到Job重调度（整体重新调度），可能会影响进程级重调度场景恢复时长。
 >- ascend-for-volcano组件从26.3.0之前版本升级到26.3.0及之后版本后，默认在10s内不允许调度亚健康资源，在无冗余场景下，可能会导致任务调度延迟10s；在Pod级重调度场景，可能会降级为Job级重调度。
 >- ascend-for-volcano组件从26.3.0之前版本升级到26.3.0及之后版本后，对于有静默故障的节点，任务默认配置为600s内不允许调度到该节点。

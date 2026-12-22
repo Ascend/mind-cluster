@@ -19,7 +19,7 @@ Ascend DRA组件的核心职责包括：
 
 Ascend DRA组件的完整生命周期包含如下六个阶段：
 
-![Ascend DRA生命周期](../../../figures/scheduling/ascend_dra_life_cycle.png "Ascend DRA生命周期")
+![Ascend DRA六阶段生命周期流程图：部署与发现、用户提交、调度、Prepare设备分配、容器运行、Unprepare设备释放](../../../figures/scheduling/ascend_dra_life_cycle.png "Ascend DRA生命周期")
 
 <a name="fig_dra_life_cycle"></a>
 
@@ -35,7 +35,7 @@ Ascend DRA组件的完整生命周期包含如下六个阶段：
 在部署和使用Ascend DRA组件前，需要确保相关组件已经安装，若没有安装，可以参考[安装部署](../../03_installation_guide/02_installation/00_helm_installation.md)章节进行操作。
 
 - Kubernetes集群版本为1.36.x。
-- 计算节点的容器运行时支持CDI，如containerd 1.7.0及以上版本，不支持以cri-dockerd作为容器运行时。
+- 计算节点的容器运行时支持CDI，如Containerd 1.7.0及以上版本，不支持以cri-dockerd作为容器运行时。
 - Ascend DRA组件通过CDI机制向业务容器注入NPU设备，不安装也不依赖Ascend Docker Runtime。
 - （可选）Volcano调度器。使用Volcano调度DRA任务时，ascend-volcano-plugin会对DRA任务旁路NPU专用调度逻辑。
 - NPU节点已安装NPU驱动与固件，且设备运行正常。

@@ -32,7 +32,7 @@ MindCluster支持训练在线压测特性，即在训练过程中可以调用在
 
 ### 使用约束<a name="zh-cn_topic_0000002039194017_section1178044918127"></a>
 
-- 对于PyTorch训练框架，需配合MindSpeed-LLM 2.3.0版本使用，版本配套请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
+- 对于PyTorch训练框架，需配合MindSpeed LLM 2.3.0版本使用，版本配套请参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。
 - 对于MindSpore训练框架，需配合MindFormers master版本使用，版本配套请参见[MindSpore MindFormers](https://gitcode.com/mindspore/mindformers/tree/master)。
 - 请在训练正常迭代后，再进行在线压测指令的下发。
 - 确保已开启进程级恢复相关功能特性。
@@ -71,7 +71,7 @@ MindCluster支持训练在线压测特性，即在训练过程中可以调用在
 
 在在线压测中，框架首先初始化MindIO服务，启动服务后优化器更新时会上报对应状态到MindIO。通过主动调用优雅暂停机制，完成当前卡上任务暂停，暂停后进行硬件压力测试，测试完成后继续训练。集群大脑需提供对外接口，接收压测指令并管理压测流程。
 
-对于非MindSpeed-LLM、MindCluster平台用户，需在框架侧完成[表2](#table19955141136103)的功能适配。
+对于非MindSpeed LLM、MindCluster平台用户，需在框架侧完成[表2](#table19955141136103)的功能适配。
 
 **表 2** 在线压测框架适配功能点
 
@@ -92,7 +92,7 @@ MindCluster支持训练在线压测特性，即在训练过程中可以调用在
 </td>
 <td class="cellrowborder" rowspan="3" valign="top" width="18.01%" headers="mcps1.2.5.1.3 "><p id="p1855311819317"><a name="p1855311819317"></a>分布式训练框架</p>
 </td>
-<td class="cellrowborder" rowspan="3" valign="top" width="23.75%" headers="mcps1.2.5.1.4 "><p id="p10701822403"><a name="p10701822403"></a><a href="../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed-LLM框架</a></p>
+<td class="cellrowborder" rowspan="3" valign="top" width="23.75%" headers="mcps1.2.5.1.4 "><p id="p10701822403"><a name="p10701822403"></a><a href="../../07_references/00_fault_recovery_acceleration/03_usage_guidance.md#对接非mindspeed-llm框架">对接非MindSpeed LLM框架</a></p>
 </td>
 </tr>
 <tr id="row1793717157396"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1960918515317"><a name="p1960918515317"></a>上报优化器更新状态</p>
@@ -111,7 +111,7 @@ MindCluster支持训练在线压测特性，即在训练过程中可以调用在
 </td>
 <td class="cellrowborder" valign="top" width="18.01%" headers="mcps1.2.5.1.3 "><p id="p6553121803118"><a name="p6553121803118"></a>AI平台</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.75%" headers="mcps1.2.5.1.4 "><p id="p1660265933015"><a name="p1660265933015"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">链接</a></p>
+<td class="cellrowborder" valign="top" width="23.75%" headers="mcps1.2.5.1.4 "><p id="p1660265933015"><a name="p1660265933015"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">om_controller.go</a></p>
 </td>
 </tr>
 </tbody>

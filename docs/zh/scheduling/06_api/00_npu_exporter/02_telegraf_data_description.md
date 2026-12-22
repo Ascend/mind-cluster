@@ -1,6 +1,6 @@
 # Telegraf数据信息说明<a name="ZH-CN_TOPIC_0000002511426775"></a>
 
-运行Telegraf后，会显示监测的昇腾AI处理器的数据信息，回显示例如下，仅供参考，以实际回显为准。数据信息的详细说明参见下文或[数据信息说明.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e6517cddb8cca5da83fbf64e0f2e009210c1f704/%E6%95%B0%E6%8D%AE%E4%BF%A1%E6%81%AF%E8%AF%B4%E6%98%8E.xlsx)。
+运行Telegraf后，会显示监测的昇腾AI处理器的数据信息，回显示例如下，仅供参考，以实际回显为准。数据信息的详细说明参见下文或[数据信息说明.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/78d862e27be45672fda90bafd9ec8f93c84f874f/%E6%95%B0%E6%8D%AE%E4%BF%A1%E6%81%AF%E8%AF%B4%E6%98%8E.xlsx)。
 
 ```output
 ...
@@ -58,7 +58,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 
 ## 版本数据信息<a name="section170316521436141"></a>
 
-**表 1**  版本数据信息
+**表 1** 版本数据信息
 
 <a name="table81981837143713"></a>
 
@@ -68,7 +68,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 
 ## 节点基本信息<a name="section170316521436120"></a>
 
-**表 2**  节点基本信息
+**表 2** 节点基本信息
 
 |类别|数据信息名称|数据信息说明|单位|支持的产品形态|
 |------|-------------|-------------|------|---------------|
@@ -76,7 +76,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 
 ## NPU数据信息<a name="section1442282202316"></a>
 
-**表 3**  NPU数据信息
+**表 3** NPU数据信息
 
 <a name="table18223172210289"></a>
 <table><thead align="left"><tr id="row8223722122814"><th class="cellrowborder" valign="top" width="9.8%" id="mcps1.2.6.1.1"><p id="p14952185417289"><a name="p14952185417289"></a><a name="p14952185417289"></a>类别</p>
@@ -204,7 +204,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p547061925610"><a name="p547061925610"></a><a name="p547061925610"></a><span id="ph1415520117467"><a name="ph1415520117467"></a><a name="ph1415520117467"></a>昇腾AI处理器</span>错误码。</p>
 <p id="p2011915418141"><a name="p2011915418141"></a><a name="p2011915418141"></a>当昇腾AI处理器上没有错误码时，不会上报该字段。</p>
-<div class="note" id="note71551511134616"><a name="note71551511134616"></a><a name="note71551511134616"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul01551011174616"></a><a name="ul01551011174616"></a><ul id="ul01551011174616"><li>Prometheus场景：若该<span id="ph4155141154620"><a name="ph4155141154620"></a><a name="ph4155141154620"></a>昇腾AI处理器</span>上同时存在多个错误码，由于Prometheus格式限制，当前只支持上报前十个出现的错误码。X的取值范围：1~9</li><li>Telegraf场景：最多支持上报128个错误码。</li><li>错误码的详细说明，请参见<a href="../../07_references/05_appendix.md#芯片故障码参考文档">芯片故障码参考文档</a>章节。</li></ul>
+<div class="note" id="note71551511134616"><a name="note71551511134616"></a><a name="note71551511134616"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><a name="ul01551011174616"></a><a name="ul01551011174616"></a><ul id="ul01551011174616"><li>Prometheus场景：若该<span id="ph4155141154620"><a name="ph4155141154620"></a><a name="ph4155141154620"></a>昇腾AI处理器</span>上同时存在多个错误码，由于Prometheus格式限制，当前只支持上报前十个出现的错误码。X的取值范围：1~9。</li><li>Telegraf场景：最多支持上报128个错误码。</li><li>错误码的详细说明，请参见<a href="../../07_references/05_appendix.md#芯片故障码参考文档">芯片故障码参考文档</a>章节。</li></ul>
 </div></div>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p2470171915560"><a name="p2470171915560"></a><a name="p2470171915560"></a>-</p>
@@ -293,7 +293,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 
 ## 利用率数据信息<a name="section1379685784315"></a>
 
-**表 4**  利用率数据信息
+**表 4** 利用率数据信息
 
 | 类别 | 数据信息名称 | 数据信息说明 | 单位 | 支持的产品形态 |
 | --- | --- | --- | --- | --- |
@@ -305,7 +305,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="A3,910b,310p" id2 -->
 ## vNPU数据信息<a name="section814111613432"></a>
 
-**表 5**  vNPU数据信息
+**表 5** vNPU数据信息
 
 <a name="table176992573417"></a>
 <table><thead align="left"><tr id="row147006579418"><th class="cellrowborder" valign="top" width="9.8009800980098%" id="mcps1.2.6.1.1"><p id="p1380213250210"><a name="p1380213250210"></a><a name="p1380213250210"></a>类别</p>
@@ -356,7 +356,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="950,A3,910b,910" id4 -->
 ## network_bandwidth数据信息<a name="section1358881214551"></a>
 
-**表 6**  network_bandwidth数据信息
+**表 6** network_bandwidth数据信息
 
 <a name="table133306180110"></a>
 <table><thead align="left"><tr id="row1033041814119"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.6.1.1"><p id="p9187428181111"><a name="p9187428181111"></a><a name="p9187428181111"></a>类别</p>
@@ -413,7 +413,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="950,A3,910b,910" id6 -->
 ## network_link数据信息<a name="section1358881214552"></a>
 
-**表 7**  network_link数据信息
+**表 7** network_link数据信息
 
 <a name="table133306180111"></a>
 <table><thead align="left"><tr id="row1033041814119"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.6.1.1"><p id="p9187428181111"><a name="p9187428181111"></a><a name="p9187428181111"></a>类别</p>
@@ -479,7 +479,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="950,A3,910b,910" id8 -->
 ## 片上内存数据信息<a name="section177232045203114"></a>
 
-**表 8**  片上内存数据信息
+**表 8** 片上内存数据信息
 
 <a name="table728745315300"></a>
 <table><thead align="left"><tr id="row72881853103019"><th class="cellrowborder" valign="top" width="9.21%" id="mcps1.2.6.1.1"><p id="p11126227312"><a name="p11126227312"></a><a name="p11126227312"></a>类别</p>
@@ -614,7 +614,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="A3,910b" id10 -->
 ## HCCS数据信息<a name="section039816240252"></a>
 
-**表 9**  HCCS数据信息
+**表 9** HCCS数据信息
 
 <a name="table9399845122516"></a>
 <table><thead align="left"><tr id="row153998454253"><th class="cellrowborder" valign="top" width="8.950000000000001%" id="mcps1.2.6.1.1"><p id="p94879162267"><a name="p94879162267"></a><a name="p94879162267"></a>类别</p>
@@ -691,7 +691,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <tr id="row1853162231416"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p153161253161412"><a name="p153161253161412"></a><a name="p153161253161412"></a>HCCS</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p549352091516"><a name="p549352091516"></a><a name="p549352091516"></a>npu_chip_info_hccs_bandwidth_info_tx_X</p>
-<p id="p2493172021511"><a name="p2493172021511"></a><a name="p2493172021511"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）。</p>
+<p id="p2493172021511"><a name="p2493172021511"></a><a name="p2493172021511"></a>X范围：1~7（<term>Atlas A2训练系列产品</term>、Atlas 900 A3 SuperPoD超节点）、2~7（Atlas 9000 A3 SuperPoD集群算力系统）</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p3493152051511"><a name="p3493152051511"></a><a name="p3493152051511"></a>HCCS单链路发送数据带宽，采集失败时上报-1。</p>
 </td>
@@ -715,7 +715,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="910b" id12 -->
 ## PCIe数据信息<a name="section1240520241824136"></a>
 
-**表 10**  PCIe数据信息
+**表 10** PCIe数据信息
 
 <a name="table1341911380255"></a>
 <table><thead align="left"><tr id="row941993842520"><th class="cellrowborder" valign="top" width="9.85%" id="mcps1.2.6.1.1"><p id="p5917122513215"><a name="p5917122513215"></a><a name="p5917122513215"></a>类别</p>
@@ -796,7 +796,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="A3,910b,910" id14 -->
 ## RoCE数据信息<a name="section184516450323"></a>
 
-**表 11**  RoCE数据信息
+**表 11** RoCE数据信息
 
 <a name="table1562691116332"></a>
 <table><thead align="left"><tr id="row126261011133318"><th class="cellrowborder" valign="top" width="9.01%" id="mcps1.2.6.1.1"><p id="p149115619355"><a name="p149115619355"></a><a name="p149115619355"></a>类别</p>
@@ -943,7 +943,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p8152653183414"><a name="p8152653183414"></a><a name="p8152653183414"></a>npu_chip_roce_new_pkt_rty_num</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p21521153143412"><a name="p21521153143412"></a><a name="p21521153143412"></a>RoCE发送的重传的数量统计。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p21521153143412"><a name="p21521153143412"></a><a name="p21521153143412"></a>RoCE发送的重传数量统计。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p5152353173416"><a name="p5152353173416"></a><a name="p5152353173416"></a>-</p>
 </td>
@@ -1009,7 +1009,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="950,A3" id16 -->
 ## SIO数据信息<a name="section7109037161515"></a>
 
-**表 12**  SIO数据信息
+**表 12** SIO数据信息
 
 <a name="table1910972371718"></a>
 <table><thead align="left"><tr id="row10109122321710"><th class="cellrowborder" valign="top" width="9.509999999999998%" id="mcps1.2.6.1.1"><p id="p18120184111178"><a name="p18120184111178"></a><a name="p18120184111178"></a>类别</p>
@@ -1051,7 +1051,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="950,A3,910b,910" id18 -->
 ## 光模块数据信息<a name="section1517163183510"></a>
 
-**表 13**  光模块数据信息
+**表 13** 光模块数据信息
 
 <a name="table1379935213357"></a>
 <table><thead align="left"><tr id="row1279915521353"><th class="cellrowborder" valign="top" width="9.08%" id="mcps1.2.6.1.1"><p id="p570012555368"><a name="p570012555368"></a><a name="p570012555368"></a>类别</p>
@@ -1150,7 +1150,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="910,310p" id20 -->
 ## DDR数据信息<a name="section114607361931169"></a>
 
-**表 14**  DDR数据信息
+**表 14** DDR数据信息
 
 <a name="table1251541123212"></a>
 <table><thead align="left"><tr id="row152510419324"><th class="cellrowborder" valign="top" width="11.288871112888712%" id="mcps1.2.6.1.1"><p id="p191542026122120"><a name="p191542026122120"></a><a name="p191542026122120"></a>类别</p>
@@ -1195,7 +1195,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 <!-- npu="950" id22 -->
 ## UB数据信息<a name="section998877563214"></a>
 
-**表 15**  UB数据信息
+**表 15** UB数据信息
 
 <a name="table998877563214"></a>
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="8.150815081508151%"><p>类别</p>
@@ -1576,7 +1576,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_core_mib_rxpausepkts_X_Y</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>RX pause帧总报文数。X为Udie ID，Y为Port ID</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>RX Pause帧总报文数。X为Udie ID，Y为Port ID</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
@@ -1585,7 +1585,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_core_mib_txpausepkts_X_Y</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>TX pause帧总报文数。X为Udie ID，Y为Port ID</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>TX Pause帧总报文数。X为Udie ID，Y为Port ID</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
@@ -1655,7 +1655,7 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 
 该组指标与[vNPU数据信息](#section814111613432)中的`vnpu_pod_*`指标来源不同：前者来自enpu-manager，仅适用于软切分场景；后者由DCMI采集。两者不可混算，HBM相关指标单位为Byte（1 KB = 1024 Byte）。
 
-**表 16**  软切分利用率数据信息
+**表 16** 软切分利用率数据信息
 
 <table>
 <thead align="left">
@@ -1692,10 +1692,10 @@ Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt
 
 ## 调用的HDK接口<a name="section345820153363"></a>
 
-NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据信息调用的HDK接口请参考[NPU Exporter调用的HDK接口.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/f350849c4f413a14f1dbd929fca76129a0e222e4/NPU-Exporter%E8%B0%83%E7%94%A8%E7%9A%84HDK%E6%8E%A5%E5%8F%A3.xlsx)。查找数据信息对应的HDK接口，可参考如下步骤。
+NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据信息调用的HDK接口请参考[NPU Exporter调用的HDK接口.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/874d9c0f2da7d1f6afc77ac578de206f13d82dbc/NPU-Exporter%E8%B0%83%E7%94%A8%E7%9A%84HDK%E6%8E%A5%E5%8F%A3.xlsx)。查找数据信息对应的HDK接口，可参考如下步骤。
 
 1. 登录[昇腾计算文档](https://support.huawei.com/enterprise/zh/category/ascend-computing-pid-1557196528909?submodel=doc)中心，选择并单击对应产品名称，进入文档界面。例如Atlas 800I A2推理服务器产品的用户，单击“Atlas 800I A2”。
-2. 在左侧导航栏找到“二次开发”，根据接口的类型选择对应文档。
+2. 在左侧导航栏选择“二次开发”，根据接口的类型选择对应文档。
     - DCMI接口选择“API参考”，单击进入《[DCMI API参考](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference)》。
     - HCCN Tool接口选择“接口参考”，单击进入《[Atlas A2 中心推理和训练硬件 HCCN Tool 接口参考](https://support.huawei.com/enterprise/zh/doc/EDOC1100621102/426cffd9)》。
 

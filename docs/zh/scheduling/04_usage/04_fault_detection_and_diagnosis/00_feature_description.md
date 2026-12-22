@@ -8,7 +8,7 @@
 
 当前已支持200+故障的检测。支持的故障类型请参见[表1](#zh-cn_topic_0000002039699773_table9980135316395)，详细的故障说明请参见[典型故障.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/186ce3d9ebf9580a60537bfdbc7d5895b1ff7be7/%E5%85%B8%E5%9E%8B%E6%95%85%E9%9A%9C.xlsx)。
 
-**表 1** 故障类型说明
+**表1** 故障类型说明
 
 <a name="zh-cn_topic_0000002039699773_table9980135316395"></a>
 
@@ -18,9 +18,9 @@
 |芯片故障|<p>DCMI接口上报的芯片故障和设备网络探测工具hccn_tool检测到的芯片网络故障。</p><p>故障码说明请参见[芯片故障码参考文档](../../07_references/05_appendix.md#芯片故障码参考文档)。</p>|
 |参数面网络故障|包括芯片网络相关故障和灵衢总线设备故障。<ul><li>芯片网络相关故障：芯片之间进行参数交换的专用网络出现故障，如NPU网口故障。</li><li>灵衢总线设备故障：<term>Atlas A3训练系列产品</term>的灵衢总线设备发生故障。</li></ul>|
 |业务面故障|<p>训练任务异常退出，导致Pod的Status变为Failed状态。</p><p>可执行<strong>kubectl describe pod <em>{pod名称} </em>-n <em>{NAMESPACE}</em> \|grep Status:</strong>命令，查看当前Pod的Status是否为Failed状态。回显示例如下：<pre class="screen"><strong>Status:       Failed</strong></pre></p>|
-|公共故障|公共故障指的是其他故障发送方（非MindCluster组件）提供的故障，公共故障包括以下几种类型：NPU故障、节点故障、网络故障和存储故障。|
+|公共故障|公共故障指的是其他故障发送方（非MindCluster组件）提供的故障，包括以下几种类型：NPU故障、节点故障、网络故障和存储故障。|
 |pingmesh灵衢网络故障|灵衢网络故障是针对超节点内部（包括节点内和节点间）的HCCS网络提供的NPU网络故障检测。|
 |性能劣化故障|MindCluster结合MindStudio提供的profiling能力对集群中的性能劣化故障（慢节点）提供诊断功能。该功能提供动态打点和打点数据持久化功能、可动态启停，无需重启任务进行诊断，对训练无损耗。|
 |任务卡死故障|任务卡死故障是指NPU上有进程运行，但进程因计算卡死、内存卡死或通信卡死等原因长时间未取得实质性进展的异常状态。|
-|光链路成员端口故障|参数面光链路成员端口故障是指NPU上的参数面光链路成员端口故障，适用于union、5808故障、出UBOE口故障等。由于Ascend Device Plugin无法感知远端故障，只能通过故障码设备和端口状态综合判断，因而包含多个级别的故障码。|
+|光链路成员端口故障|光链路成员端口故障是指NPU上的参数面光链路成员端口故障，适用于union、5808故障、出UBOE口故障等。由于Ascend Device Plugin无法感知远端故障，只能通过故障码设备和端口状态综合判断，因而包含多个级别的故障码。|
 |UB网卡故障|UB网卡故障是指Atlas 950 SuperPoD液冷超节点、Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器中使用的UB网卡的故障，包括UB端口故障、UB通道降lane、HCA端口故障、Bond成员故障和DPU掉卡故障，由K8s RDMA Shared Dev Plugin组件负责检测。|

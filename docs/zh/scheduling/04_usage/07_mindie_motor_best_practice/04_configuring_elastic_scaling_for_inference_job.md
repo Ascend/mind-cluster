@@ -31,7 +31,7 @@ MindIE CMotor推理任务中，用户可通过配置Job级别弹性扩缩容功�
 
 ## 创建扩缩容规则ConfigMap<a name="zh-cn_topic_0000002356673977_section476902931213"></a>
 
-用户需要设置特定的扩缩容规则，将其以ConfigMap的形式部署到k8s集群中，示例如下。
+用户需要设置特定的扩缩容规则，将其以ConfigMap的形式部署到K8s集群中，示例如下。
 
 > [!NOTE]
 > 以下示例中以 `#` 开头的注释仅用于说明字段含义，应用ConfigMap前请删除所有以 `#` 开头的注释行，否则应用解析elastic_scaling.json字符串时会因JSON解析失败。
@@ -92,9 +92,9 @@ metadata:
 
 |参数|说明|取值|是否必填|
 |--|--|--|--|
-|metadata.name|承载scaling-rule的ConfigMap的名称。<p>用户可以自行设置，Job的label “mind-cluster/scaling-rule”的值需要与之对应，表明该Job受该scaling-rule控制。</p>|string|是|
+|metadata.name|承载scaling-rule的ConfigMap的名称。<p>用户可以自行设置，Job的label“mind-cluster/scaling-rule”的值需要与之对应，表明该Job受该scaling-rule控制。</p>|string|是|
 |metadata.namespace|承载scaling-rule的ConfigMap的命名空间。<p>用户可以自行设置，但需要与推理任务保持一致。如果不设置，那么命名空间默认是“default”。</p>|string|否|
-|group_name|group组名称。<p>Job的label “mind-cluster/group-name”，需要与之对应，表明该Job属于该group组。</p>|string|是|
+|group_name|group组名称。<p>Job的label“mind-cluster/group-name”，需要与之对应，表明该Job属于该group组。</p>|string|是|
 |group_num|group组目标Job数量。<p>若当前运行中的该group下的Job数量未达该目标，会尝试拉起该group下的一个Job。</p>|string|是|
 |server_num_per_group|group组目标Job的副本数。<p>不同group_list中相同group_name下，该值需保持一致。</p>|string|是|
 

@@ -29,9 +29,9 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 >
 >- image-name:tag：镜像名称与标签，请根据实际情况修改。
 >- 用户在使用过程中，请勿重复定义和在容器镜像中固定ASCEND_VISIBLE_DEVICES、ASCEND_RUNTIME_OPTIONS和ASCEND_VNPU_SPECS环境变量。
->- 使用动态虚拟化时，若发生服务器重启，则此场景下可能无法自动销毁vnpu，需用户自己手动销毁。
+>- 使用动态虚拟化时，若发生服务器重启，则此场景下可能无法自动销毁vNPU，需用户手动销毁。
 
-**表 1** 参数解释
+**表1** 参数解释
 
 |参数|说明|举例|
 |--|--|--|
@@ -62,7 +62,7 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 
       虚拟化实例启动参数说明如下：
 
-      **表 2** Ascend Device Plugin启动参数
+      **表2** Ascend Device Plugin启动参数
 
       <a name="table1064314568229"></a>
 
@@ -117,7 +117,7 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 
 ### 使用说明<a name="section10769161412815"></a>
 
-**表 3** 场景说明
+**表3** 场景说明
 
 <a name="table625511844619"></a>
 <table><thead align="left"><tr id="row9255148204610"><th class="cellrowborder" valign="top" width="19.98%" id="mcps1.2.3.1.1"><p id="p4381442125317"><a name="p4381442125317"></a><a name="p4381442125317"></a>场景</p>
@@ -175,13 +175,13 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 <tr id="row1854910515540"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p12256108124616"><a name="p12256108124616"></a><a name="p12256108124616"></a>K8s场景会自动创建、销毁与挂载vNPU，不能与非K8s场景创建、销毁、挂载vNPU混用。</p>
 </td>
 </tr>
-<tr id="row151011624135113"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p18102182414515"><a name="p18102182414515"></a><a name="p18102182414515"></a>进行动态虚拟化的节点不能对芯片的CPU进行设置。详情请参考<span id="ph373734654014"><a name="ph373734654014"></a><a name="ph373734654014"></a>《Atlas 中心推理卡 npu-smi 命令参考》中的"信息查询（info）&gt;<a href="https://support.huawei.com/enterprise/zh/doc/EDOC1100621087/41c2fd3a" target="_blank" rel="noopener noreferrer">查询所有芯片的AI CPU、control CPU和data CPU数量</a>"</span>章节。</p>
+<tr id="row151011624135113"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p18102182414515"><a name="p18102182414515"></a><a name="p18102182414515"></a>进行动态虚拟化的节点不能对芯片的CPU进行设置。详情请参考<span id="ph373734654014"><a name="ph373734654014"></a><a name="ph373734654014"></a>《Atlas 中心推理卡 npu-smi 命令参考》中的“信息查询（info）&gt;<a href="https://support.huawei.com/enterprise/zh/doc/EDOC1100621087/41c2fd3a" target="_blank" rel="noopener noreferrer">查询所有芯片的AI CPU、control CPU和data CPU数量</a>”</span>章节。</p>
 </td>
 </tr>
 </tbody>
 </table>
 
-**表 4** 虚拟化实例模板与vNPU类型关系表
+**表4** 虚拟化实例模板与vNPU类型关系表
 
 <a name="table47415104403"></a>
 <table><thead align="left"><tr id="row67416101402"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.5.1.1"><p id="p117491014400"><a name="p117491014400"></a><a name="p117491014400"></a>NPU类型</p>
@@ -298,7 +298,7 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 
 通过命令行使用动态vNPU调度特性流程可以参见[图1](#zh-cn_topic_0000001559979444_fig242524985412)。
 
-**图 1** 使用流程<a name="zh-cn_topic_0000001559979444_fig242524985412"></a>
+**图1** 使用流程<a name="zh-cn_topic_0000001559979444_fig242524985412"></a>
 
 ![动态vNPU调度使用流程图：制作推理镜像、脚本适配、准备任务YAML、下发任务后查看调度结果](../../../../../figures/scheduling/使用流程-3.png "使用流程-3")
 
@@ -310,14 +310,14 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 
 vcjob任务原理图如[图2](#fig1918122131712)所示。
 
-**图 2** vcjob任务调度原理图<a name="fig1918122131712"></a>
+**图2** vcjob任务调度原理图<a name="fig1918122131712"></a>
 
 ![vcjob任务调度原理图：组件上报节点和芯片信息，Volcano创建PodGroup后为任务选择节点](../../../../../figures/scheduling/vcjob任务调度原理图-4.png "vcjob任务调度原理图-4")
 
 各步骤说明如下：
 
 1. 集群调度组件定期上报节点和芯片信息。
-    - kubelet上报节点芯片数量到节点对象（node）中。
+    - kubelet上报节点芯片数量到节点对象（Node）中。
     - Ascend Device Plugin定期上报AICore数量到Node中。
     - 当节点上存在故障时，NodeD定期上报节点健康状态、节点硬件故障信息到node-info-cm中，将共享存储故障上报到ClusterD的公共故障中。
 
@@ -332,7 +332,7 @@ vcjob任务原理图如[图2](#fig1918122131712)所示。
 
 deploy任务原理图如[图3](#fig349112913199)所示。
 
-**图 3** deploy任务调度原理图<a name="fig349112913199"></a>
+**图3** deploy任务调度原理图<a name="fig349112913199"></a>
 
 ![deploy任务调度原理图：组件上报节点和芯片信息，kube-controller创建Pod后由Volcano调度](../../../../../figures/scheduling/deploy任务调度原理图-5.png "deploy任务调度原理图-5")
 
@@ -392,7 +392,7 @@ deploy任务原理图如[图3](#fig349112913199)所示。
 
 1. 获取相应的YAML文件。
 
-    **表 5** YAML说明
+    **表5** YAML说明
 
     <a name="table0265132716351"></a>
     <table><thead align="left"><tr id="row132651727163516"><th class="cellrowborder" valign="top" width="15.36%" id="mcps1.2.5.1.1"><p id="p1447515933616"><a name="p1447515933616"></a><a name="p1447515933616"></a>任务类型</p>
@@ -411,14 +411,14 @@ deploy任务原理图如[图3](#fig349112913199)所示。
     </td>
     <td class="cellrowborder" valign="top" width="37.769999999999996%" headers="mcps1.2.5.1.3 "><p id="p142651427103519"><a name="p142651427103519"></a><a name="p142651427103519"></a>infer-deploy-dynamic.yaml</p>
     </td>
-    <td class="cellrowborder" valign="top" width="28.67%" headers="mcps1.2.5.1.4 "><p id="p1826522718352"><a name="p1826522718352"></a><a name="p1826522718352"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-dynamic.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+    <td class="cellrowborder" valign="top" width="28.67%" headers="mcps1.2.5.1.4 "><p id="p1826522718352"><a name="p1826522718352"></a><a name="p1826522718352"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-dynamic.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
     </td>
     </tr>
     <tr id="row9265727173515"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p191941452171418"><a name="p191941452171418"></a><a name="p191941452171418"></a>Volcano Job</p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p15629131423715"><a name="p15629131423715"></a><a name="p15629131423715"></a>infer-vcjob-dynamic.yaml</p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p1626592713355"><a name="p1626592713355"></a><a name="p1626592713355"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-dynamic.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p1626592713355"><a name="p1626592713355"></a><a name="p1626592713355"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-dynamic.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
     </td>
     </tr>
     </tbody>
@@ -465,9 +465,9 @@ deploy任务原理图如[图3](#fig349112913199)所示。
     ```
 
     > [!NOTE]
-    > 对于Atlas A2/A3系列产品，`ring-controller.atlas` 需设置为 `ascend-910b`，且不需要配置 `vnpu-dvpp` 和 `vnpu-level`（Atlas A2/A3系列产品不支持dvpp和level配置降级）。
+    > 对于<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>，`ring-controller.atlas` 需设置为 `ascend-910b`，且不需要配置 `vnpu-dvpp` 和 `vnpu-level`（<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>不支持DVPP和level配置降级）。
 
-    **表 6** infer-deploy-dynamic.yaml参数说明
+    **表6** infer-deploy-dynamic.yaml参数说明
 
     <a name="table116201128162111"></a>
     <table><thead align="left"><tr id="row362062812113"><th class="cellrowborder" valign="top" width="33.33333333333333%" id="mcps1.2.4.1.1"><p id="p11620628192119"><a name="p11620628192119"></a><a name="p11620628192119"></a>参数</p>
@@ -534,7 +534,7 @@ deploy任务原理图如[图3](#fig349112913199)所示。
    >- 表中“vnpu-level”列的“其他值”表示除去“low”和“high”后的任意取值。
    >- 整卡场景下vnpu-dvpp与vnpu-level可以取任意值。
 
-    **表 7** <term>Atlas推理系列产品</term>dvpp和level作用结果表
+    **表7** <term>Atlas推理系列产品</term>DVPP和level作用结果表
 
     <a name="table83781115185619"></a>
     <table><thead align="left"><tr id="row1837817157565"><th class="cellrowborder" valign="top" width="17.2982701729827%" id="mcps1.2.7.1.1"><p id="p11560216112"><a name="p11560216112"></a><a name="p11560216112"></a>产品型号</p>
@@ -741,7 +741,7 @@ deployment.apps/resnetinfer1-1-deploy created
 ```
 
 >[!NOTE]
->如果下发任务成功后，又修改了任务YAML，需要先执行kubectl delete -f _XXX_.yaml命令删除原任务，再重新下发任务。
+>如果下发任务成功后，又修改了任务YAML，需要先执行kubectl delete -f _XXX_.yaml命令删除原任务，再下发任务。
 
 #### 查看任务进程<a name="ZH-CN_TOPIC_0000002511347071"></a>
 
@@ -758,7 +758,7 @@ deployment.apps/resnetinfer1-1-deploy created
     ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
     ...
-    default          resnetinfer1-1-deploy-xxx                      1/1     Running   0          8s
+    default          resnetinfer1-1-deploy-xxx                  1/1     Running   0          8s
     ...
     ```
 

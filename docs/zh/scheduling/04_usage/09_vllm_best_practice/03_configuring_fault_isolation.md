@@ -1,6 +1,6 @@
 # 配置故障隔离<a name="ZH-CN_TOPIC_0000002516596047"></a>
 
-vLLM Ascend提供的[原生代理脚本](https://github.com/vllm-project/vllm-ascend/blob/main/examples/disaggregated_prefill_v1/load_balance_proxy_layerwise_server_example.py)将vLLM服务封装为实例对象，并根据实例对象的负载分数分别建立Prefill实例堆和Decode实例堆（小根堆是一种特殊的数据结构，堆顶的元素是整个堆里最小的。）当请求到达代理时，该代理会从实例堆中选择实例（即负载分数最小的），选择该实例后会对负载分数进行更新，从而实现实例的负载均衡。
+vLLM Ascend提供的[原生代理脚本](https://github.com/vllm-project/vllm-ascend/blob/main/examples/disaggregated_prefill_v1/load_balance_proxy_layerwise_server_example.py)将vLLM服务封装为实例对象，并根据实例对象的负载分数分别建立Prefill实例堆和Decode实例堆（小根堆是一种特殊的数据结构，堆顶的元素是整个堆里最小的）。当请求到达代理时，该代理会从实例堆中选择实例（即负载分数最小的），选择该实例后会对负载分数进行更新，从而实现实例的负载均衡。
 
 由于原生代理脚本中未对实例进行是否可服务的探测与处理，因此在原生代理脚本基础上，增加了故障隔离功能。故障隔离功能的目的是将无法正常运行的服务隔离开来，防止流量到达故障实例从而无法服务。同时增加健康探测功能，用于辅助故障隔离功能。
 
@@ -8,7 +8,7 @@ vLLM Ascend提供的[原生代理脚本](https://github.com/vllm-project/vllm-as
 
 在代理脚本中，增加了实例对象的失败次数和故障检查。具体流程如[图1](#fig158696279554)所示。
 
-**图 1** 故障隔离流程图<a name="fig158696279554"></a>
+**图1** 故障隔离流程图<a name="fig158696279554"></a>
 
 ![故障隔离流程图：从堆中选取实例并路由请求，失败则失败次数加1，超过3次标记故障并将负载分数设为无穷大](../../../figures/scheduling/故障隔离流程图.png "故障隔离流程图")
 
@@ -27,7 +27,7 @@ vLLM Ascend提供的[原生代理脚本](https://github.com/vllm-project/vllm-as
 
 在代理脚本中，默认开启健康探测协程，会对所有实例对象进行探测，根据探测结果进行后续处理，具体流程如[图2](#fig175216161511)所示。
 
-**图 2** 健康探测流程图<a name="fig175216161511"></a>
+**图2** 健康探测流程图<a name="fig175216161511"></a>
 
 ![健康探测流程图：每5s探测所有实例，请求失败则失败次数加1，发起请求成功且已标记故障的实例负载分数重置为0并恢复正常](../../../figures/scheduling/健康探测流程图.png "健康探测流程图")
 

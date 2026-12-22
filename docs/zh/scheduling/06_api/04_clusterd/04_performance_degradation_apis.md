@@ -7,7 +7,7 @@
 外部调用修改各类数据动态打点开关状态。
 
 >[!NOTE]
->如果通过ClusterD提供的gRPC接口这种方式开启或修改轻量profiling获取落盘数据，创建的data-trace-<任务名称\> ConfigMap的生命周期会随着任务的删除而删除。当任务不存在的时候，该接口会调用失败。
+>如果通过ClusterD提供的gRPC接口这种方式开启或修改轻量profiling获取落盘数据，创建的data-trace-<任务名称\> ConfigMap的生命周期会随着任务的删除而删除。当任务不存在时，该接口会调用失败。
 
 **函数原型<a name="section1472624833519"></a>**
 

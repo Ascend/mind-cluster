@@ -212,11 +212,11 @@ spec:
 
 拉起训练任务后，用户可以通过`kubectl get acjob`命令查看acjob任务的运行状态，当前运行状态有以下几种。
 
-**表 1**  acjob任务运行状态说明
+**表 1** acjob任务运行状态说明
 
 |状态名称|说明|
 |--|--|
-|Created|Job已经创建，但其中一个或多个子资源(Pod/Service)尚未就绪。|
+|Created|Job已经创建，但其中一个或多个子资源（Pod/Service）尚未就绪。|
 |Running|Job的所有子资源(Pod/Service)已经调度并启动。|
 |Restarting|Job的一个或多个子资源(Pod/Service)运行失败，但是根据重启策略正在重新启动。|
 |Succeeded|Job的所有子资源(Pod/Service)处于成功终止阶段。|
@@ -224,7 +224,7 @@ spec:
 
 ## 任务异常条件说明<a name="zh-cn_topic_0000002377698613_section177175313295"></a>
 
-当任务出现异常时，AscendJob 的 status.conditions 字段会记录详细的异常信息。每个 condition 包含以下字段：
+当任务出现异常时，Ascend Job的status.conditions字段会记录详细的异常信息。每个condition包含以下字段：
 
 |字段|类型|说明|
 |--|--|--|
@@ -278,12 +278,12 @@ status:
 使用以下命令查看任务的详细状态和异常信息：
 
 ```bash
-# 查看 AscendJob 的状态
+# 查看Ascend Job的状态
 kubectl get acjob -n <namespace> <job-name> -o yaml
 
-# 查看 AscendJob 的状态摘要
+# 查看Ascend Job的状态摘要
 kubectl get acjob -n <namespace> <job-name> -o jsonpath={.status.conditions}
 
-# 查看 AscendJob 的最新状态
+# 查看Ascend Job的最新状态
 kubectl get acjob -n <namespace> <job-name> -o jsonpath={.status.conditions[-1]}
 ```

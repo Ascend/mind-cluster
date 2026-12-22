@@ -9,7 +9,7 @@
 >[!NOTE]
 ><i>\{version\}</i>表示软件版本号，例如v26.3.0。<i>\{arch\}</i>表示CPU架构，取值包括x86_64或aarch64。
 
-**表 1** 各组件软件包
+**表1** 各组件软件包
 
 <a name="table13465342493"></a>
 
@@ -38,14 +38,14 @@
 >[!NOTE]
 ><i>\{version\}</i>表示软件版本号，例如v26.3.0。<i>\{arch\}</i>表示CPU架构，取值包括x86_64或aarch64。
 
-1. 下载软件包对应的[数字签名文件](https://gitcode.com/Ascend/mind-cluster/releases)，文件名以`.sha256sum`结尾。
-2. 将软件包与数字签名文件放在同一目录下，执行以下命令进行校验。
+1. 下载软件包对应的[校验和文件](https://gitcode.com/Ascend/mind-cluster/releases)，文件名以`.sha256sum`结尾。
+2. 将软件包与校验和文件放在同一目录下，执行以下命令进行校验。
    以Ascend Device Plugin组件为例，目录结构如下：
 
    ```output
    .
    ├── Ascend-mindxdl-device-plugin_{version}_linux-{arch}.zip  // 软件包
-   └── Ascend-mindxdl-device-plugin_{version}_linux-{arch}.zip.sha256sum  // 数字签名文件
+   └── Ascend-mindxdl-device-plugin_{version}_linux-{arch}.zip.sha256sum  // 校验和文件
    ```
 
    执行如下命令校验软件包完整性：
@@ -64,7 +64,7 @@
 
 集群调度提供Ascend Docker Runtime、NPU Exporter、Ascend Device Plugin、K8s RDMA Shared Dev Plugin、Volcano、Ascend Operator、NodeD、ClusterD和Ascend Dynamic Resource Allocation等开源组件。如果用户需要了解源码或定制开发组件，则可根据[表2](#table978944123012)获取相应组件源码。
 
-**表 2** 获取组件源码
+**表2** 获取组件源码
 
 <a name="table978944123012"></a>
 
