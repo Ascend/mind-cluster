@@ -7959,6 +7959,29 @@
                 ]
             }
         },
+        "0x81498005": {
+            "attribute": {
+                "class": "Hardware",
+                "component": "NPU",
+                "module": "AA",
+                "cause_zh": "DVPP AA 总线错误",
+                "description_zh": "DVPP AA 总线错误(包含bus error、parity)。",
+                "suggestion_zh": [
+                    "1. 无需操作；"
+                ],
+                "cause_en": "DVPP AA bus error",
+                "description_en": "DVPP AA bus error (including bus error and parity error).",
+                "suggestion_en": [
+                    "1. No operation is required."
+                ]
+            },
+            "source_file": "NPU_OS",
+            "regex": {
+                "in": [
+                    "Event id=0x81498005"
+                ]
+            }
+        },
         "0x80C9800A": {
             "attribute": {
                 "class": "Hardware",
@@ -33296,7 +33319,7 @@
             "source_file": "CANN_Plog",
             "regex": {
                 "in": [
-                    ["halEschedSubmitEventSync", "Sync event not success"],
+                    ["Sync event not success"],
                     ["Sync event failed"],
                     ["Unable to invoke the halEschedSubmitEvent"]
                 ]
