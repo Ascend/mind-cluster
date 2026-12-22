@@ -78,6 +78,10 @@ func InitNetwork(conf *common.TaskNetConfig, logger *hwlog.CustomLogger) (*NetIn
 			conf.Pos.Role, conf.Pos.ServerRank, conf.Pos.ProcessRank)
 		netIns.downEndpoint, err = newDownStreamEndpoint(netIns)
 		if err != nil {
+			netIns.netlogger.Errorf("newDownStreamEndpoint failed, err=%v", err)
+			// roll back allocated resources to avoid leaking the goroutine pool
+			netIns.grPool.Close()
+			netIns.cancel()
 			return nil, err
 		}
 	}
@@ -87,6 +91,12 @@ func InitNetwork(conf *common.TaskNetConfig, logger *hwlog.CustomLogger) (*NetIn
 		netIns.upEndpoint, err = newUpStreamEndpoint(netIns)
 		if err != nil {
 			netIns.netlogger.Errorf("newUpStreamEndpoint failed, err=%v", err)
+			// roll back allocated resources to avoid leaking the goroutine pool
+			netIns.grPool.Close()
+			netIns.cancel()
+			if netIns.downEndpoint != nil {
+				netIns.downEndpoint.close()
+			}
 			return nil, err
 		}
 	}

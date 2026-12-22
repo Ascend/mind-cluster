@@ -276,7 +276,7 @@ func (mhd *MsgHandler) receiveGoroutine(tool *net.NetInstance, ctx context.Conte
 		select {
 		case <-ctx.Done():
 			hwlog.RunLog.Debug("Mgr ReceiveMsg exit")
-			break
+			return
 		default:
 			msg, msgBody, err := mhd.Receiver.ReceiveMsg(mhd.MsgQueue, tool)
 			if err != nil {

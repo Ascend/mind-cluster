@@ -77,13 +77,23 @@ func (up *upStreamEndpoint) resetNet() {
 	up.netInstance.upClientInited.Store(false)
 	if up.stream != nil {
 		err := up.stream.CloseSend()
-		up.netInstance.netlogger.Errorf("close upstream error: %v, role=%s, srvRank=%s, processRank=%s",
-			err, up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		if err != nil {
+			up.netInstance.netlogger.Errorf("close upstream error: %v, role=%s, srvRank=%s, processRank=%s",
+				err, up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		} else {
+			up.netInstance.netlogger.Infof("close upstream stream success, role=%s, srvRank=%s, processRank=%s",
+				up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		}
 	}
 	if up.upStreamCoon != nil {
 		err := up.upStreamCoon.Close()
-		up.netInstance.netlogger.Errorf("close client connection error: %v, role=%s, srvRank=%s, processRank=%s",
-			err, up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		if err != nil {
+			up.netInstance.netlogger.Errorf("close client connection error: %v, role=%s, srvRank=%s, processRank=%s",
+				err, up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		} else {
+			up.netInstance.netlogger.Infof("close client connection success, role=%s, srvRank=%s, processRank=%s",
+				up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		}
 	}
 }
 
@@ -248,6 +258,12 @@ func (up *upStreamEndpoint) join() error {
 	ack, err := up.upStreamClient.Register(context.Background(),
 		common.RegisterReqFrame(&up.netInstance.config.Pos))
 	if err != nil || ack == nil || ack.Code != 0 {
+		// register failed: release the just-dialed connection, otherwise the
+		// next join() retry dials a new connection while this one leaks
+		if closeErr := conn.Close(); closeErr != nil {
+			up.netInstance.netlogger.Errorf("close leaked upstream connection failed, err=%v, role=%s, srvRank=%s, processRank=%s",
+				closeErr, up.netInstance.config.Pos.Role, up.netInstance.config.Pos.ServerRank, up.netInstance.config.Pos.ProcessRank)
+		}
 		if ack == nil {
 			up.netInstance.netlogger.Error("register ack is nil")
 			return errors.New("register ack is nil")

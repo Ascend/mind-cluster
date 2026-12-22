@@ -43,12 +43,15 @@ func (msd *MsgSender) SendMessage(tool *net.NetInstance, req SendGrpcMsg) {
 	for resendTimes := 0; resendTimes < constant.MaxResendTimes; resendTimes++ {
 		ack, err := tool.SyncSendMessage(req.Uuid, req.MsgType, req.MsgBody, req.Dst)
 		if err != nil {
-			hwlog.RunLog.Errorf("mgr send message failed %v", err)
+			hwlog.RunLog.Errorf("mgr send message failed, uuid=%s, msgType=%s, dst=%v, retry=%d/%d, err=%v",
+				req.Uuid, req.MsgType, req.Dst, resendTimes+1, constant.MaxResendTimes, err)
 			time.Sleep(time.Second * constant.ResendSeconds)
 			continue
 		}
-		hwlog.RunLog.Infof("mgr send message success  %v", ack)
+		hwlog.RunLog.Infof("mgr send message success, uuid=%s, msgType=%s, dst=%v, ack=%v",
+			req.Uuid, req.MsgType, req.Dst, ack)
 		return
 	}
-	hwlog.RunLog.Errorf("mgr resend message more times than limit %v", constant.MaxResendTimes)
+	hwlog.RunLog.Errorf("mgr resend message more times than limit %d, uuid=%s, msgType=%s, dst=%v, msgBody=%s",
+		constant.MaxResendTimes, req.Uuid, req.MsgType, req.Dst, req.MsgBody)
 }
