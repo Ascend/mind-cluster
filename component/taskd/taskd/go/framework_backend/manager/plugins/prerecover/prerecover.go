@@ -27,20 +27,34 @@ import (
 	pluginutils "taskd/framework_backend/manager/plugins/utils"
 )
 
+type signalKey struct {
+	uuid       string
+	signalType string
+	actions    string
+}
+
+// currentSignalKey combines the UUID, signal type, and actions to distinguish globalFault notifications.
+func (s *preRecoverPlugin) currentSignalKey() signalKey {
+	return signalKey{
+		uuid:       s.signalInfo.Uuid,
+		signalType: s.signalInfo.SignalType,
+		actions:    s.signalInfo.Command[constant.Actions],
+	}
+}
+
 // preRecoverPlugin preRecover plugin define
 type preRecoverPlugin struct {
 	hasToken        bool
 	shot            storage.SnapShot
 	signalInfo      *pluginutils.SignalInfo
 	HasSendMessages map[string]string
-	lastUuid        string
+	lastSignal      signalKey
 }
 
 // New creates an object
 func New() infrastructure.ManagerPlugin {
 	return &preRecoverPlugin{
 		HasSendMessages: make(map[string]string),
-		lastUuid:        "",
 	}
 }
 
@@ -76,24 +90,30 @@ func (s *preRecoverPlugin) Predicate(shot storage.SnapShot) (infrastructure.Pred
 		}, nil
 	}
 
-	if s.signalInfo.SignalType == clusterdconstant.StopTrainSignalType {
-		hwlog.RunLog.Info("get stop_train signal, apply for the token")
-		return infrastructure.PredicateResult{
-			PluginName:      s.Name(),
-			CandidateStatus: constant.CandidateStatus,
-			PredicateStream: map[string]string{constant.ResumeTrainingAfterFaultStream: ""},
-		}, nil
-	}
-	if (s.signalInfo.SignalType == clusterdconstant.PreExitProcessSignalType ||
-		s.signalInfo.SignalType == clusterdconstant.GlobalFaultSignalType) && s.signalInfo.Uuid != s.lastUuid {
-		hwlog.RunLog.Infof("get %s signal, apply for the token", s.signalInfo.SignalType)
-		return infrastructure.PredicateResult{
-			PluginName:      s.Name(),
-			CandidateStatus: constant.CandidateStatus,
-			PredicateStream: map[string]string{constant.ResumeTrainingAfterFaultStream: ""},
-		}, nil
+	switch s.signalInfo.SignalType {
+	case clusterdconstant.StopTrainSignalType:
+		return s.applyForToken(), nil
+	case clusterdconstant.PreExitProcessSignalType:
+		if s.signalInfo.Uuid != s.lastSignal.uuid {
+			return s.applyForToken(), nil
+		}
+	case clusterdconstant.GlobalFaultSignalType:
+		// Retry can fall back to recover with the same UUID but different globalFault actions.
+		if s.currentSignalKey() != s.lastSignal {
+			return s.applyForToken(), nil
+		}
 	}
 	return infrastructure.PredicateResult{CandidateStatus: constant.UnselectStatus}, nil
+}
+
+// applyForToken marks the plugin as a candidate for the fault recovery stream token.
+func (s *preRecoverPlugin) applyForToken() infrastructure.PredicateResult {
+	hwlog.RunLog.Infof("get %s signal, apply for the token", s.signalInfo.SignalType)
+	return infrastructure.PredicateResult{
+		PluginName:      s.Name(),
+		CandidateStatus: constant.CandidateStatus,
+		PredicateStream: map[string]string{constant.ResumeTrainingAfterFaultStream: ""},
+	}
 }
 
 // Release releases token
@@ -114,14 +134,14 @@ func (s *preRecoverPlugin) Handle() (infrastructure.HandleResult, error) {
 	}
 	if s.signalInfo.SignalType == clusterdconstant.GlobalFaultSignalType ||
 		s.signalInfo.SignalType == clusterdconstant.ChangeStrategySignalType {
-		s.lastUuid = s.signalInfo.Uuid
+		s.lastSignal = s.currentSignalKey()
 		hwlog.RunLog.Info("get release token signal, need to release token")
 		s.hasToken = false
 		s.HasSendMessages = make(map[string]string)
 		return infrastructure.HandleResult{Stage: constant.HandleStageFinal}, nil
 	}
 	if s.signalInfo.SignalType == clusterdconstant.PreExitProcessSignalType {
-		s.lastUuid = s.signalInfo.Uuid
+		s.lastSignal = s.currentSignalKey()
 		hwlog.RunLog.Info("get pre_exit_process signal, need to exit fault process")
 		s.hasToken = false
 		return infrastructure.HandleResult{Stage: constant.HandleStageFinal}, nil
@@ -142,7 +162,7 @@ func (s *preRecoverPlugin) PullMsg() ([]infrastructure.Msg, error) {
 	msgs := make([]infrastructure.Msg, 0)
 	if s.signalInfo.SignalType == clusterdconstant.PreExitProcessSignalType {
 		msgs = append(msgs, s.signalInfo.GetMsgs()...)
-		s.lastUuid = s.signalInfo.Uuid
+		s.lastSignal.uuid = s.signalInfo.Uuid
 		hwlog.RunLog.Infof("pull msgs: %+v", msgs)
 		return msgs, nil
 	}

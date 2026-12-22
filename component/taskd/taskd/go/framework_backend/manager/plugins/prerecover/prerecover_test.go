@@ -89,7 +89,7 @@ type fieldsTestPreRecoverPluginPredicate struct {
 	shot            storage.SnapShot
 	signalInfo      *pluginutils.SignalInfo
 	HasSendMessages map[string]string
-	lastUuid        string
+	lastSignal      signalKey
 }
 type argsTestPreRecoverPluginPredicate struct {
 	shot storage.SnapShot
@@ -111,7 +111,7 @@ func TestPreRecoverPluginPredicate(t *testing.T) {
 				hasToken:        tt.fields.hasToken,
 				shot:            tt.fields.shot,
 				HasSendMessages: tt.fields.HasSendMessages,
-				lastUuid:        tt.fields.lastUuid,
+				lastSignal:      tt.fields.lastSignal,
 			}
 			got, err := s.Predicate(tt.args.shot)
 			if (err != nil) != tt.wantErr {
@@ -156,14 +156,14 @@ func getArgsTestPreRecoverPluginPredicateTestCases() []testsTestPreRecoverPlugin
 		{
 			name: "case 4: apply token for global_fault signal",
 			fields: fieldsTestPreRecoverPluginPredicate{HasSendMessages: make(map[string]string),
-				lastUuid: "randomUuid"},
+				lastSignal: signalKey{signalType: clusterdconstant.PreExitProcessSignalType, actions: "[]"}},
 			args:    getArgsTestPreRecoverPluginPredicate(clusterdconstant.GlobalFaultSignalType),
 			want:    candidateResult,
 			wantErr: false},
 		{
 			name: "case 5: apply token for pre_exit_process signal",
 			fields: fieldsTestPreRecoverPluginPredicate{HasSendMessages: make(map[string]string),
-				lastUuid: "randomUuid"},
+				lastSignal: signalKey{uuid: "previous-uuid"}},
 			args:    getArgsTestPreRecoverPluginPredicate(clusterdconstant.PreExitProcessSignalType),
 			want:    candidateResult,
 			wantErr: false},
@@ -341,7 +341,6 @@ type fieldsTestPreRecoverPluginGetSignalInfo struct {
 	shot            storage.SnapShot
 	signalInfo      *pluginutils.SignalInfo
 	HasSendMessages map[string]string
-	lastUuid        string
 }
 
 var testsTestPreRecoverPluginGetSignalInfoCases = []struct {
@@ -398,11 +397,53 @@ func TestPreRecoverPluginGetSignalInfo(t *testing.T) {
 				shot:            tt.fields.shot,
 				signalInfo:      tt.fields.signalInfo,
 				HasSendMessages: tt.fields.HasSendMessages,
-				lastUuid:        tt.fields.lastUuid,
 			}
 			if err := s.getSignalInfo(); (err != nil) != tt.wantErr {
 				t.Errorf("getSignalInfo() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
 	}
+}
+
+func TestRetryFallbackToRecover(t *testing.T) {
+	plugin := New()
+	checkGlobalFault := func(uuid string, actions ...string) {
+		t.Helper()
+		shot := getArgsTestPreRecoverPluginPredicate(clusterdconstant.GlobalFaultSignalType).shot
+		command := shot.ClusterInfos.Clusters[constant.ClusterDRank].Command
+		command[constant.Uuid] = uuid
+		command[constant.Actions] = utils.ObjToString(actions)
+		command[constant.NodeRankIds] = utils.ObjToString([]string{"1"})
+
+		result, err := plugin.Predicate(shot)
+		if err != nil || result.CandidateStatus != constant.CandidateStatus {
+			t.Fatalf("expected candidate for uuid=%s actions=%v, got %+v, err=%v", uuid, actions, result, err)
+		}
+		handled, err := plugin.Handle()
+		if err != nil || handled.Stage != constant.HandleStageFinal {
+			t.Fatalf("Handle() = %+v, err=%v", handled, err)
+		}
+		msgs, err := plugin.PullMsg()
+		if err != nil || len(msgs) != len(actions) {
+			t.Fatalf("PullMsg() = %+v, want one message per action %v, err=%v", msgs, actions, err)
+		}
+		for i, action := range actions {
+			if got := msgs[i].Body.Extension[constant.Actions]; got != utils.ObjToString([]string{action}) {
+				t.Errorf("message %d actions = %s, want %s", i, got, action)
+			}
+		}
+		result, err = plugin.Predicate(shot)
+		if err != nil || result.CandidateStatus != constant.UnselectStatus {
+			t.Fatalf("expected duplicate to be skipped, got %+v, err=%v", result, err)
+		}
+	}
+
+	checkGlobalFault("A", clusterdconstant.OnGlobalRankAction)
+	preExit := getArgsTestPreRecoverPluginPredicate(clusterdconstant.PreExitProcessSignalType).shot
+	preExit.ClusterInfos.Clusters[constant.ClusterDRank].Command[constant.Uuid] = "A"
+	if result, err := plugin.Predicate(preExit); err != nil || result.CandidateStatus != constant.UnselectStatus {
+		t.Fatalf("expected preExit with the same UUID to be skipped, got %+v, err=%v", result, err)
+	}
+	checkGlobalFault("A", clusterdconstant.OnGlobalRankAction, clusterdconstant.FaultNodesExitAction)
+	checkGlobalFault("B", clusterdconstant.OnGlobalRankAction, clusterdconstant.FaultNodesExitAction)
 }
