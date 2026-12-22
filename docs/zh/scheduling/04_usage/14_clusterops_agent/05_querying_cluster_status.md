@@ -38,7 +38,7 @@ kubectl clusterops tool faulty_device --param node=worker-a
 
 示例（数据为示意）：
 
-```text
+```output
 NODE      SOURCE   DEVICE        TYPE             HANDLING      CODES      LAST_TIME                  EXTRA
 worker-a  devices  Ascend910-3   CardUnhealthy    SeparateNPU   00776711   2026-11-09T02:11:26Z       superpod=1/0/3
 NODE_HEALTH
@@ -59,7 +59,7 @@ kubectl clusterops tool isolated_device --param node=worker-a
 
 表格模式逐卡输出隔离记录（不输出汇总数）：
 
-```text
+```output
 NODE      DEVICE        FAULT_LEVEL           FAULT_CODE   LAST_SEPARATE_TIME
 worker-a  Ascend910-6   ManuallySeparateNPU   00776711     2026-11-09T02:11:26Z
 ```
@@ -83,7 +83,7 @@ kubectl clusterops tool cluster_resource --param node=worker-a
 
 表格模式按节点、按资源类型输出明细（不输出全集群汇总）：
 
-```text
+```output
 NODE      RESOURCE   CAPACITY   ALLOCATABLE   USED   IDLE   FAULT   ISOLATED
 worker-a  cpu        128.0      120.0         2.0    118.0
 worker-a  Ascend910  8          7             1      6      1       1
@@ -115,7 +115,7 @@ kubectl clusterops tool task_status --param job=train-a --param namespace=traini
 
 表格模式输出任务行与Pod清单：
 
-```text
+```output
 job: train-a ns=default type=acjob status=running
 pod                status
 train-a-worker-0   running

@@ -190,7 +190,7 @@ spec:
 > [!NOTE]
 >
 >- 资源名称格式为`<resourcePrefix>/<resourceName>`，需要在K8s RDMA Shared Dev Plugin的配置文件中定义（详见[配置文件说明](../../06_api/11_k8s_rdma_shared_dev_plugin.md#ZH-CN_TOPIC_config_k8s_rdma_shared_dev_plugin)）。
->- 完整任务yaml参考[acjob-8npu.yaml](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/samples/train/with-dpu-training/rdma-shared/acjob-8npu.yaml)。
+>- 完整任务YAML参考[acjob-8npu.yaml](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/samples/train/with-dpu-training/rdma-shared/acjob-8npu.yaml)。
 
 ### 检查业务Pod状态<a name="ZH-CN_TOPIC_biz_pod_status_check"></a>
 
@@ -204,14 +204,14 @@ kubectl get pod rdma-app -o wide
 
 ```output
 NAME       READY   STATUS    RESTARTS   AGE   IP            NODE
-rdma-app   1/1     Running   0          10s   10.244.1.*   compute-node-1
+rdma-app   1/1     Running   0          10s   10.244.1.*    compute-node-1
 ```
 
 ## 独占模式（beta特性）<a name="ZH-CN_TOPIC_ub_excl_alloc_k8s_rdma_shared_dev_plugin"></a>
 
 为组件增加`-ub-excl-mode`启动参数后，组件工作在独占模式，开启方法与参数说明请参见[独占模式配置](../../05_developer_guide/00_installation_deployment/00_manual_installation/11_k8s_rdma_shared_dev_plugin.md#section187410285361)。
 
-独占模式下，kubelet选择设备，K8s RDMA Shared Dev Plugin按Allocate请求中的设备ID挂载相应的设备，一个DPU字符设备只会分配给一个Pod使用。
+独占模式下，kubelet选择设备，K8s RDMA Shared Dev Plugin按Allocate请求中的设备ID挂载相应的设备，一个RDMA字符设备只会分配给一个Pod使用。
 
 ## 验证Pod内RDMA设备<a name="ZH-CN_TOPIC_biz_pod_rdma_verify"></a>
 
@@ -235,7 +235,7 @@ rdma-app   1/1     Running   0          10s   10.244.1.*   compute-node-1
 
 2. 检查RDMA网卡设备及对应的网络接口挂载情况。
 
-   1. 检查Infiniband设备信息。
+   1. 检查InfiniBand设备信息。
 
       ```shell
       ibv_devices

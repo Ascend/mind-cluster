@@ -4,9 +4,9 @@
 
 >[!NOTE]
 >
->- 本章节以在Atlas 950 SuperPoD液冷超节点上训练DeepSeek-V4-Flash模型为例，说明MindSpore **动态图（PyNative）**场景下**Job级重调度**与**Pod级重调度**的使用方法。
+>- 本章节以在Atlas 950 SuperPoD液冷超节点上训练DeepSeek-V4-Flash模型为例，说明MindSpore **动态图（PyNative）**场景下**Job级别重调度**与**Pod级别重调度**的使用方法。
 >- 示例中的模型、数据集与并行配置仅用于演示操作流程，实际使用时请根据业务替换。
->- 如需使用Atlas A2系列产品/Atlas A3系列产品 及MindSpore **静态图**能力，请使用26.2.0版本的[MindSpore场景示例](https://gitcode.com/Ascend/mind-cluster/blob/v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)及其配套版本，本章节不再提供该部分内容。
+>- 如需使用<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>及MindSpore **静态图**能力，请使用26.2.0版本的[MindSpore场景示例](https://gitcode.com/Ascend/mind-cluster/blob/v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)及其配套版本，本章节不再提供该部分内容。
 
 ## 制作镜像<a name="ZH-CN_TOPIC_0000002511426469-mindspore"></a>
 
@@ -20,7 +20,7 @@
 
 请按照表1所示，获取对应操作系统的软件包，并准备镜像构建所需的Dockerfile文件与脚本文件。软件包名称中{version}表示版本号、{arch}表示架构。
 
-**表1**  准备软件包
+**表1** 准备软件包
 
 <a name="zh-cn_topic_mindspore_a5_pkg_table"></a>
 <table><thead align="left"><tr id="zh-cn_topic_mindspore_a5_pkg_row_head">
@@ -136,7 +136,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c3"><a name="zh-cn_topic_mindspore_a5_pkg_r10c3"></a>MindSpore训练框架。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p1"></a>从<a href="https://www.mindspore.cn/versions" target="_blank" rel="noopener noreferrer">MindSpore下载页</a>获取与Atlas 950 SuperPoD液冷超节点配套的whl包放到"v26.3.0/pkgs/wheels/"目录下</p>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p1"></a>从<a href="https://www.mindspore.cn/versions" target="_blank" rel="noopener noreferrer">MindSpore下载页</a>获取与Atlas 950 SuperPoD液冷超节点配套的whl包放到"v26.3.0/pkgs/wheels/"目录下。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_mindspore_a5_pkg_row11">
@@ -374,7 +374,7 @@
 
 模型脚本需要适配CKPT之后才可以使用断点续训功能，脚本适配大致流程和逻辑如[图1](#fig_mindspore_a5_adapt)所示。
 
-**图1**  脚本适配流程
+**图1** 脚本适配流程
 
 <a name="fig_mindspore_a5_adapt"></a>
 ![断点续训脚本适配流程图，展示模型脚本完成CKPT适配后接入断点续训功能的主要步骤与先后顺序](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
@@ -423,7 +423,7 @@ mv mindformers DeepSeekV4_for_MS_code
 1. 下载数据集。请自行从[DagsHub](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens)下载`wiki.train.tokens`，并放到服务器目录下，如“/data/atlas_dls/public/code/DeepSeekV4_for_MS_code/dataset”。
 
 2. 转换数据集。
-    1. 创建数据集转换脚本。访问MindFormers仓库[《如何将wiki数据集转换为jsonl格式》](https://gitee.com/mindspore/mindformers/issues/ICOKGY)，复制评论区中的脚本内容，保存为“/data/atlas_dls/public/code/DeepSeekV4_for_MS_code/dataset/gen_wiki_json.py”。
+    1. 创建数据集转换脚本。访问MindFormers仓库[如何将wiki数据集转换为jsonl格式](https://gitee.com/mindspore/mindformers/issues/ICOKGY)，复制评论区中的脚本内容，保存为“/data/atlas_dls/public/code/DeepSeekV4_for_MS_code/dataset/gen_wiki_json.py”。
 
     2. 下载tokenizer文件。从[DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash)下载tokenizer文件（DeepSeek-V4-Pro与DeepSeek-V4-Flash的tokenizer相同），放到服务器目录下，如“/data/atlas_dls/public/code/DeepSeekV4_for_MS_code/dataset/DeepSeek-V4-Flash”。
 
@@ -514,7 +514,7 @@ bash /job/code/scripts/msrun_launcher.sh "python run_mindformer.py --config conf
 
 #### TaskD Manager<a name="section_mindspore_a5_manager"></a>
 
-使用TaskD完成Pod级重调度，还需拉起TaskD Manager。
+使用TaskD完成Pod级别重调度，还需拉起TaskD Manager。
 
 1. 创建`manager.py`文件，放在调用训练脚本时的当前目录下，`manager.py`文件内容如下所示。
 
@@ -616,7 +616,7 @@ bash /job/code/scripts/msrun_launcher.sh "python run_mindformer.py --config conf
 
 集群调度组件为用户提供训练任务YAML示例，用户需要根据使用的功能、模型类型、训练框架和任务类型等，选择相应的YAML示例并根据实际环境修改后才可使用。
 
-**表2**  训练任务YAML示例
+**表2** 训练任务YAML示例
 
 <a name="zh-cn_topic_mindspore_a5_yaml_table"></a>
 <table><thead align="left"><tr id="zh-cn_topic_mindspore_a5_yaml_row_head">
@@ -747,7 +747,7 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
 ## 构造故障并验证故障处理<a name="section_mindspore_a5_verify"></a>
 
-本章节提供Job级重调度与Pod级重调度的验证方法，用户可根据任务YAML中实际配置的故障处理策略，快速跳转到对应验证章节。
+本章节提供Job级别重调度与Pod级别重调度的验证方法，用户可根据任务YAML中实际配置的故障处理策略，快速跳转到对应验证章节。
 
 **快速导航**
 
@@ -865,8 +865,8 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
 >[!NOTE]
 >
->- 请务必在Worker Pod（rank 1）上构造故障。rank 0 Pod故障会直接触发Job级重调度，无法观察到Pod级重调度现象。
->- 未开启`pod-rescheduling`时，任意Pod故障都按Job级重调度处理。
+>- 请务必在Worker Pod（rank 1）上构造故障。rank 0 Pod故障会直接触发Job级别重调度，无法观察到Pod级别重调度现象。
+>- 未开启`pod-rescheduling`时，任意Pod故障都按Job级别重调度处理。
 
 **测试操作**
 

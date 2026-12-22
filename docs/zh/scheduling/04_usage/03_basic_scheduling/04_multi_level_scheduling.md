@@ -34,7 +34,7 @@
 
 通过命令行使用多级调度特性流程可以参见[图1](#fig2425249866601duoji)。
 
-**图 1** 使用流程<a name="fig2425249866601duoji"></a>
+**图1** 使用流程<a name="fig2425249866601duoji"></a>
 
 ![多级调度使用流程：安装集群调度组件、配置节点网络拓扑标签与Volcano启动参数后准备任务YAML并下发任务](../../../figures/scheduling/多级调度使用流程.png "多级调度使用流程")
 
@@ -52,7 +52,7 @@
 
   资源树中的网络层级可以参考Volcano的[网络拓扑感知调度](https://volcano.sh/docs/keyfeatures/networktopologyaware/)特性中的HyperNode定义。
 
-  **图 2** 资源树样例<a name="fig69396965487duoji"></a>
+  **图2** 资源树样例<a name="fig69396965487duoji"></a>
 
   ![三层交换机S0~S6级联的资源树样例：node0与node1同属交换机S0通信效率最高，node0与node4跨三层交换机通信效率最低](../../../figures/scheduling/资源树.PNG "资源树")
 
@@ -161,7 +161,7 @@ Ascend Device Plugin组件会通过昇腾硬件驱动自动获取有效的节点
 
 #### 通过脚本添加节点标签
 
-手动通过kubectl命令的方式添加节点标签效率较低，且容易出现错误。为此，MindCluster提供了自动化部署脚本方式添加节点标签，替代繁琐的手动操作。用户只需提供基本的标签配置信息，脚本即可自动通过kubectl命令完成添加或者删除节点标签的操作。
+手动通过kubectl命令的方式添加节点标签效率较低，且容易出现错误。为此，MindCluster提供了自动化部署脚本用于添加节点标签，替代繁琐的手动操作。用户只需提供基本的标签配置信息，脚本即可自动通过kubectl命令完成添加或者删除节点标签的操作。
 
 **前提条件**
 
@@ -346,7 +346,7 @@ root（default拓扑树，groupid=0，共8个节点）
 
 多级调度任务是在整卡调度方式的基础上进行额外配置，通过以下YAML示例进行说明。
 
-**表 1** YAML示例
+**表1** YAML示例
 
 <a name="table57051049102614duoji"></a>
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="8.799999999999999%" id="mcps1.2.7.1.1"><p>任务类型</p>
@@ -369,7 +369,7 @@ root（default拓扑树，groupid=0，共8个节点）
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="10.280000000000001%" headers="mcps1.2.7.1.5 "><p id="p3707749162616"><a name="p3707749162616"></a><a name="p3707749162616"></a>示例默认为双机任务。</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable
+<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable
 ">获取YAML</a></p>
 </td>
 </tr>
@@ -383,16 +383,16 @@ root（default拓扑树，groupid=0，共8个节点）
 
 #### YAML参数说明<a name="ZH-CN_TOPIC_000000251196386duoji"></a>
 
-本章节仅提供多级调度需要使用的YAML参数，详细的任务YAML参数说明请参见[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)。
+本章节仅提供多级调度需要使用的YAML参数，详细的任务YAML参数说明请参见[acjob任务YAML参数说明](../../06_api/15_yaml_configuration.md#acjob)。
 
-**表 2** YAML参数说明
+**表2** YAML参数说明
 
 <a name="table159746356276duoji"></a>
 
 |参数|取值|说明|
 |--|--|--|
 |huawei.com/schedule_policy|multilevel|多级调度任务需要指定该唯一调度策略。|
-|huawei.com/affinity-config|<p>level1=x,level2=y,...</p><p>其中x,y...为对应的网络层级子任务大小。</p>|<p>配置任务的多级调度的亲和性层级。取值含义及调度效果参见[配置示例](#配置示例)。</p><p>要求满足格式为leveli=ni样式的字符串的拼接，中间使用英文逗号分隔。其中，i为网络层级序号，ni为该网络层级子任务的副本数量。例如，对于总副本数量为8的任务“level1=2,level2=4”，表示任务Pod中每2个Pod分配到有相同level1标签的节点上，每4个Pod分配到有相同level2标签的节点上。</p><p>网络层级配置需要满足以下要求：<ul><li>任务层级大于1层时，层级n的值必须是n-1的整数倍。</li><li>任务总副本数量必须是所有层级的整数倍。</li><li>任务层级配置必须从level1开始，从小到大连续的。</li></ul></p>|
+|huawei.com/affinity-config|<p>level1=x,level2=y,...</p><p>其中x,y...为对应的网络层级子任务大小。</p>|<p>配置任务的多级调度的亲和性层级。取值含义及调度效果参见[配置示例](#配置示例)。</p><p>要求满足格式为leveli=ni样式的字符串的拼接，中间使用英文逗号分隔。其中，i为网络层级序号，ni为该网络层级子任务的副本数量。例如，对于总副本数量为8的任务“level1=2,level2=4”，表示任务Pod中每2个Pod分配到有相同level1标签的节点上，每4个Pod分配到有相同level2标签的节点上。</p><p>网络层级配置需要满足以下要求：<ul><li>任务层级大于1层时，层级n的值必须是n-1的整数倍。</li><li>任务总副本数量必须是所有层级的整数倍。</li><li>任务层级配置必须从level1开始，从小到大连续。</li></ul></p>|
 
 #### 配置YAML<a name="ZH-CN_TOPIC_00000025113471duoji"></a>
 

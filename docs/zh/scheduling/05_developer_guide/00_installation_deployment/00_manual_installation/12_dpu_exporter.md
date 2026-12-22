@@ -9,7 +9,7 @@
 
 在安装DPU Exporter前，需要提前了解相关约束，具体说明请参见[表1](#table1050718522712)。
 
-**表 1**  约束说明
+**表1** 约束说明
 
 <a name="table1050718522712"></a>
 <table><thead align="left"><tr id="row2050719520273"><th class="cellrowborder" valign="top" width="29.970000000000002%" id="mcps1.2.3.1.1"><p id="p1950795152712"><a name="p1950795152712"></a><a name="p1950795152712"></a>约束场景</p>
@@ -239,7 +239,7 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
     2. 参考如下内容，写入dpu-exporter.service文件中。
 
-        <pre>
+        ```ini
         [Unit]
         Description=Ascend dpu exporter
         Documentation=hiascend.com
@@ -255,7 +255,8 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
         Type=forking
 
         [Install]
-        WantedBy=multi-user.target</pre>
+        WantedBy=multi-user.target
+        ```
 
         DPU Exporter默认侦听端口8083，可通过修改"dpu-exporter.service"文件的"ExecStart"字段中的启动参数"-port"修改侦听端口。
 
@@ -270,7 +271,7 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
     2. 参考以下示例，并将其写入dpu-exporter.timer文件中。
 
-        <pre>
+        ```ini
         [Unit]
         Description=Timer for DPU Exporter Service
 
@@ -280,7 +281,8 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
         Unit=dpu-exporter.service
 
         [Install]
-        WantedBy=timers.target</pre>
+        WantedBy=timers.target
+        ```
 
     3. 按"Esc"键，输入:wq!保存并退出。
 
@@ -314,7 +316,7 @@ DPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
 ## 参数说明<a name="section2042611570393"></a>
 
-**表 2** DPU Exporter启动参数
+**表2** DPU Exporter启动参数
 
 <a name="table872410431915"></a>
 

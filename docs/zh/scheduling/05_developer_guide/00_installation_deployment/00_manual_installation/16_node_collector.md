@@ -32,7 +32,7 @@
    - 更新采集契约：采集契约（collect_manifest.yaml）默认内置在镜像内，如需现场调整，可通过Kubectl Plugin执行以下命令将本地采集契约写入集群ConfigMap。
 
      ```shell
-     kubectl ascend_diag --collect-manifest {collect_manifest.yaml}
+     kubectl ascend-diag --collect-manifest {collect_manifest.yaml}
      ```
 
 4. 在管理节点的YAML所在路径，执行以下命令，启动Node Collector。

@@ -6,7 +6,7 @@
 
 调度器的调度流程主要包括任务校验、节点预选、节点优选、昇腾AI处理器选择、提交分配结果。Volcano的亲和性调度代码实现请参考[ascend-for-volcano](https://gitcode.com/Ascend/mind-cluster/tree/master/component/ascend-for-volcano)开源代码仓，用户可参考代码在其调度器中集成亲和性调度策略。下文以<term>Atlas训练系列产品</term>的昇腾AI处理器为例，介绍Volcano的调度流程。
 
-**图 1** Volcano调度流程<a name="fig17808636817"></a>
+**图1** Volcano调度流程<a name="fig17808636817"></a>
 
 ![Volcano亲和性调度流程：任务校验、节点预选、节点优选、昇腾AI处理器选择、提交分配结果5个步骤的先后关系](../../../../figures/scheduling/Volcano调度流程.png "Volcano调度流程")
 
@@ -26,7 +26,7 @@
 
 **具体实现<a name="section158817331130"></a>**
 
-具体代码实现请参考开源代码中[ValidNPUJob](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/base/frame.go)方法。ValidNPUJob用于校验用户下发配置的合理性，此时不会校验集群环境上的真实资源是否充足，而是单纯校验任务的关键字段是否完整，字段的值域是否正确，字段之间是否匹配。
+具体代码实现请参考开源代码中[ValidNPUJob](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/base/frame.go)方法。ValidNPUJob用于校验用户下发配置的合理性，此时不会校验集群环境上的真实资源是否充足，而是单纯校验任务的关键字段是否完整，字段的值域是否正确，字段之间是否匹配。
 
 ## 节点预选<a name="ZH-CN_TOPIC_0000002479386932"></a>
 
@@ -38,7 +38,7 @@
 
 **具体实现<a name="section185864321413"></a>**
 
-具体代码实现请参考开源代码中[CheckNodeNPUByTask](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go)方法。其中通过GetTaskReqNPUNum方法获取到训练任务请求的昇腾AI处理器数量，再通过GetUsableTopFromNode方法获取到节点可用NPU资源。JudgeNodeAndTaskNPU方法实现了判断节点NPU资源是否满足任务需求的功能。
+具体代码实现请参考开源代码中[CheckNodeNPUByTask](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go)方法。其中通过GetTaskReqNPUNum方法获取到训练任务请求的昇腾AI处理器数量，再通过GetUsableTopFromNode方法获取到节点可用NPU资源。JudgeNodeAndTaskNPU方法实现了判断节点NPU资源是否满足任务需求的功能。
 
 ## 节点优选<a name="ZH-CN_TOPIC_0000002479226940"></a>
 
@@ -50,7 +50,7 @@
 
 **具体实现<a name="section15355114514519"></a>**
 
-具体代码实现请参考开源代码中[ScoreBestNPUNodes](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go)方法，其中getNodeBestScore方法实现了根据亲和性确定节点优先级。在选择节点时，优先检测是否配置了交换机亲和性调度和逻辑超节点亲和性调度。既没有配置交换机亲和性调度，又没有逻辑超节点亲和性调度，则使用普通节点优选原则。
+具体代码实现请参考开源代码中[ScoreBestNPUNodes](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go)方法，其中getNodeBestScore方法实现了根据亲和性确定节点优先级。在选择节点时，优先检测是否配置了交换机亲和性调度和逻辑超节点亲和性调度。既没有配置交换机亲和性调度，又没有逻辑超节点亲和性调度，则使用普通节点优选原则。
 
 **普通节点优选原则<a name="section1797111616358"></a>**
 
@@ -66,7 +66,7 @@ affScoreList\[3\] = \[\]int\{8,8,8,0,1,2,3,4\}
 
 部分产品的总芯片数量不一致，或者存在HCCS环等情况，该二维数组存在微调，但是总体逻辑都一致。
 
-**交换机亲和性调度节点优化原则<a name="section413414337304"></a>**
+**交换机亲和性调度节点优选原则<a name="section413414337304"></a>**
 
 集群调度组件通过basic-tor配置文件，获取整个集群的节点与交换机的对应关系；通过Ascend Device Plugin组件上报的芯片使用信息，获取所有的Spine网络空闲交换机下的节点资源。Spine网络空闲交换机，即交换机下没有任务，或者只有不使用Spine网络的填充任务的交换机。
 
@@ -75,13 +75,13 @@ affScoreList\[3\] = \[\]int\{8,8,8,0,1,2,3,4\}
 - 划分方式1：按照Leaf交换机下的节点划分，如\[node1,node2,node3,node4\]一组。
 - 划分方式2：按照Leaf交换机下的相对位置划分，如\[node1,node5,node9,node13,node17,node21\]一组。
 
-**图 2** 划分二维数组<a name="fig177844214611"></a>
+**图2** 划分二维数组<a name="fig177844214611"></a>
 
 ![交换机亲和性调度二维数组划分示意：按Leaf交换机下节点横向划分与按节点相对位置竖向划分两种方式](../../../../figures/scheduling/划分二维数组.png "划分二维数组")
 
 **表 1** 节点优选原则
 
-|任务类型|任务说明|节点优化原则|
+|任务类型|任务说明|节点优选原则|
 |--|--|--|
 |填充任务|该任务只能下发在一个交换机下|从二维数组的末尾开始选取第一个满足任务部署的交换机，如果遍历完二维数组还不存在满足条件的，则任务等待。|
 |大模型任务|该任务可以跨多个交换机，且一定满足交换机亲和性|从二维数组的开头选取完整的交换机资源，如果资源足够，则调度成功；如果资源不足，分为以下两种情况：<ul><li>使用交换机亲和性1.0，则将剩下的交换机资源，按照Leaf交换机下的相对位置划分成二维数组，每个数组轮番选中一个，直到资源满足或者某一个数组中的数据已经被取完。</li><li>若是交换机亲和性2.0，则每个数组轮番选中一个，直到资源满足或者所有数组中的数据都被选取完。若资源仍然不足，还可以选Spine网络非空闲的交换机下的节点，且一个任务最多包含两个Spine网络非空闲的交换机。</li></ul>|
@@ -89,10 +89,10 @@ affScoreList\[3\] = \[\]int\{8,8,8,0,1,2,3,4\}
 
 **逻辑超节点亲和性调度<a name="section941034517442"></a>**
 
-1. 根据任务的逻辑超节点大小，将剩余超节点分成3个队列。队列1是大于或等于逻辑超节点+备用节点数的超节点；队列2是大于或等于逻辑超节点大小，小于逻辑超节点+备用节点数大小的超节点；队列3是小于逻辑超节点大小的超节点。
+1. 根据任务的逻辑超节点大小，将剩余超节点分成3个队列。队列1是大于或等于逻辑超节点+预留节点数的超节点；队列2是大于或等于逻辑超节点大小，小于逻辑超节点+预留节点数大小的超节点；队列3是小于逻辑超节点大小的超节点。
 2. 优先使用队列1的数据，将队列1拆分成一个三维数组。以逻辑超节点大小为16，所需逻辑超节点个数为2，预留节点数为2为例。首先按照超节点可用节点数，将其放入一个二维数组中，每个二维数组中，放置的是相同节点数的多个超节点，因此整体是一个三维数组。此时超节点选取的先后顺序如[图3](#fig0751121511273)所示，即优先使用可用节点数为18的超节点，不满足的话，就按照超节点可用节点18、26、19、27，一直到33的顺序，查找可用超节点。如果还找不到，后续需要按照超节点可用节点数34、35、36、37……46、47、48的顺序优选超节点。
 
-    **图 3** 超节点优选顺序<a name="fig0751121511273"></a>
+    **图3** 超节点优选顺序<a name="fig0751121511273"></a>
 
     ![逻辑超节点优选顺序示意：队列1按超节点可用节点数18、26、19、27直至33的顺序依次选取超节点](../../../../figures/scheduling/超节点优选顺序.png "超节点优选顺序")
 
@@ -107,10 +107,10 @@ affScoreList\[3\] = \[\]int\{8,8,8,0,1,2,3,4\}
 <!-- npu="950" id1 -->
 **逻辑框亲和性调度<a name="section941034517443"></a>**
 
-1. 根据任务的逻辑框大小，将任务所需节点数转化为所需逻辑框的数量，以逻辑框大小为16，任务所需芯片总数64为例，则逻辑框数量X=4。
+1. 根据任务的逻辑框大小，将任务所需节点数转化为所需逻辑框的数量，以逻辑框大小为16，任务所需芯片总数64为例，则逻辑框数量X = 4。
 2. 框亲和性调度是将任务所需的X个逻辑框优先调度到一个物理框内，以当前超节点中物理框分别剩余可用节点为2、4、6、8为例，任务会被优先调度到剩余可用节点为8的物理框中。
 
-    **图 4** 逻辑框优选顺序<a name="fig_logic_frame_select_order"></a>
+    **图4** 逻辑框优选顺序<a name="fig_logic_frame_select_order"></a>
 
     ![逻辑框优选顺序示意：物理框剩余可用节点为2、4、6、8时优先选择剩余8个节点的物理框](../../../../figures/scheduling/逻辑框优选顺序.png "逻辑框优选顺序")
 
@@ -127,5 +127,5 @@ Volcano框架根据节点优选得到分数后为Pod任务选择最优的节点�
 
 **具体实现<a name="section94176351465"></a>**
 
-具体代码实现请参考开源代码中[UseAnnotation](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go)方法，其中selectNPUFromNode方法实现了根据亲和性从node上选取昇腾AI处理器的功能。
+具体代码实现请参考开源代码中[UseAnnotation](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go)方法，其中selectNPUFromNode方法实现了根据亲和性从node上选取昇腾AI处理器的功能。
 <!-- end id1 -->

@@ -9,11 +9,11 @@
 
 <a name="zh-cn_topic_0000002479387566_table_hangdetectionconfig"></a>
 
-**表 1** hangDetectionConfig.json字段说明
+**表1** hangDetectionConfig.json字段说明
 
 |参数|说明|默认值|
 |--|--|--|
-|Enabled|是否开启卡死故障检测。设为false，表示不开启；设为true，表示开启。|true|
+|Enabled|是否开启任务卡死检测。设为false，表示不开启；设为true，表示开启。|true|
 |AICoreUtilization|AICore利用率阈值，单位为%。|5|
 |HbmMemoryDelta|HBM显存使用率增量阈值，单位为%。|0|
 |TrafficDelta|网络通信流量增量阈值，单位为包/分钟。|100|

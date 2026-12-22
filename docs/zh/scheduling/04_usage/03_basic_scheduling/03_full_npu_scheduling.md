@@ -1,5 +1,7 @@
 # 整卡调度<a name="ZH-CN_TOPIC_0000002479387138"></a>
 
+本文介绍整卡调度特性，涵盖前提条件、实现原理、制作镜像、脚本适配、准备任务YAML以及下发任务和查看调度结果的操作步骤。
+
 ## 使用前必读<a name="ZH-CN_TOPIC_0000002511347093"></a>
 
 **前提条件<a name="section52051339787"></a>**
@@ -15,7 +17,7 @@
 - 针对故障恢复场景，需要确保每个节点都有任务运行所需的模型脚本信息，建议使用共享存储方案，比如NFS（Network File System），用户可以参见[安装NFS](../../07_references/02_common_operations.md#安装nfs)。
 - 针对训练场景：对于超大规模集群调度场景，支持批量创建Pod和批量调度功能。
    - 若要使用批量创建Pod功能，安装Ascend Operator组件时需使用openFuyao定制Kubernetes组件。
-   - 若要使用批量调度功能，安装Volcano组件时需使用openFuyao定制Kubernetes和volcano-ext组件，并开启批量调度功能，相关任务参数yaml配置可参见[任务YAML配置说明](../../06_api/15_yaml_configuration.md)。
+   - 若要使用批量调度功能，安装Volcano组件时需使用openFuyao定制Kubernetes和volcano-ext组件，并开启批量调度功能，相关任务参数YAML配置可参见[任务YAML配置说明](../../06_api/15_yaml_configuration.md)。
    - 批量调度功能适用于超大规模集群场景，在此场景下请根据实际需要扩展MindCluster组件分配的CPU和内存资源，防止MindCluster组件出现性能不足或者超出分配内存使用，导致组件被Kubernetes驱逐。
 
 **使用方式<a name="section179431435174811"></a>**
@@ -26,8 +28,8 @@
 **使用说明<a name="section577625973520"></a>**
 
 - 资源监测可以和训练、推理场景下的所有特性一起使用。
-- 集群中同时跑多个任务，每个任务使用的特性可以不同。
-- 故障卡热恢复特性可以搭配整卡调度特性一起使用，可将Ascend Device Plugin的启动参数“-hotReset”取值设置为“0”开启故障恢复特性。
+- 集群中同时运行多个任务，每个任务使用的特性可以不同。
+- 离线热复位功能可以搭配整卡调度一起使用，可将Ascend Device Plugin的启动参数“-hotReset”取值设置为“0”开启离线热复位功能。
 
 **支持的产品形态<a name="section169961844182917"></a>**
 
@@ -45,9 +47,9 @@
 
 通过命令行使用Volcano和其他调度器的使用流程一致。使用其他调度器准备任务YAML需要参考[通过命令行使用（其他调度器）](#通过命令行使用其他调度器)章节创建任务YAML。使用其他调度器的其余操作和使用Volcano一致，可以参考[通过命令行使用（Volcano）](#通过命令行使用volcano)进行操作。
 
-**图 1** 整卡调度使用流程<a name="fig107864120214"></a>
+**图1** 整卡调度使用流程<a name="fig107864120214"></a>
 
-![](../../../figures/scheduling/整卡调度使用流程.PNG "整卡调度使用流程")
+![整卡调度三种使用场景流程图：命令行使用Volcano、命令行使用其他调度器与集成后使用三条操作路径](../../../figures/scheduling/整卡调度使用流程.PNG "整卡调度使用流程")
 
 1. 脚本适配时，用户可根据实际情况选择通过环境变量或文件配置资源信息。
 2. 在准备任务YAML时，下发的任务YAML需要根据具体的NPU型号，选择不同的YAML进行修改适配。选择YAML时可以参考[准备任务YAML](#准备任务yaml)，根据实际情况选择合适的YAML。
@@ -60,9 +62,9 @@
 
 acjob任务原理图如[图2](#fig5188536014)所示。
 
-**图 2** acjob任务调度原理图<a name="fig5188536014"></a>
+**图2** acjob任务调度原理图<a name="fig5188536014"></a>
 
-![](../../../figures/scheduling/acjob任务调度原理图.png "acjob任务调度原理图")
+![acjob任务调度原理图：组件上报节点芯片信息经ClusterD汇总，volcano-scheduler选节点后写入hccl.json并建立通信](../../../figures/scheduling/acjob任务调度原理图.png "acjob任务调度原理图")
 
 各步骤说明如下：
 
@@ -87,9 +89,9 @@ acjob任务原理图如[图2](#fig5188536014)所示。
 
 vcjob任务的原理图如[图3](#fig8717151315416)所示。
 
-**图 3** vcjob任务调度原理图<a name="fig8717151315416"></a>
+**图3** vcjob任务调度原理图<a name="fig8717151315416"></a>
 
-![](../../../figures/scheduling/vcjob任务调度原理图.png "vcjob任务调度原理图")
+![vcjob任务调度原理图：volcano-controller创建PodGroup与Pod，volcano-scheduler选节点后挂载芯片并写入hccl.json](../../../figures/scheduling/vcjob任务调度原理图.png "vcjob任务调度原理图")
 
 各步骤说明如下：
 
@@ -114,9 +116,9 @@ vcjob任务的原理图如[图3](#fig8717151315416)所示。
 
 deploy任务原理图如[图4](#fig06571541566)所示。
 
-**图 4** deploy任务调度原理图<a name="fig06571541566"></a>
+**图4** deploy任务调度原理图<a name="fig06571541566"></a>
 
-![](../../../figures/scheduling/deploy任务调度原理图.png "deploy任务调度原理图")
+![deploy任务调度原理图：kube-controller创建Pod、volcano-controller创建PodGroup后由volcano-scheduler选节点并挂载芯片](../../../figures/scheduling/deploy任务调度原理图.png "deploy任务调度原理图")
 
 各步骤说明如下：
 
@@ -179,7 +181,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     1. 进入“/data/atlas\_dls/public”目录，将数据集上传到任意位置，如“/data/atlas\_dls/public/dataset/resnet50/imagenet”。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/resnet50/imagenet# pwd
+        pwd
         ```
 
         回显示例如下：
@@ -191,7 +193,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     2. 执行**du -sh**命令，查看数据集大小。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/resnet50/imagenet# du -sh
+        du -sh
         ```
 
         回显示例如下：
@@ -219,7 +221,6 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 6. 进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支。获取“samples/train/basic-training/without-ranktable/pytorch”目录中的train\_start.sh，在“/data/atlas\_dls/public/code/ResNet50\_ID4149\_for\_PyTorch/scripts”路径下，构造如下的目录结构。
 
     ```text
-    root@ubuntu:/data/atlas_dls/public/code/ResNet50_ID4149_for_PyTorch/scripts#
     scripts/
          ├── train_start.sh
     ```
@@ -232,7 +233,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     1. 进入“/data/atlas\_dls/public”目录，将数据集上传到任意位置，如“/data/atlas\_dls/public/dataset/imagenet”。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/imagenet# pwd
+        pwd
         ```
 
         回显示例如下：
@@ -244,7 +245,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     2. 执行**du -sh**命令，查看数据集大小。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/imagenet# du -sh
+        du -sh
         ```
 
         回显示例如下：
@@ -258,7 +259,6 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 6. 进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支。获取“samples/train/basic-training/without-ranktable/mindspore”目录中的“train\_start.sh”文件，结合训练代码中“scripts”目录，在host上构造如下的目录结构。
 
     ```text
-    root@ubuntu:/data/atlas_dls/public/code/ResNet50_for_MindSpore_2.0_code/scripts/#
     scripts/
     ├── docker_start.sh
     ├── run_standalone_train_gpu.sh
@@ -310,7 +310,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     1. 进入“/data/atlas\_dls/public”目录，将数据集上传到任意位置，如“/data/atlas\_dls/public/dataset/resnet50/imagenet”。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/resnet50/imagenet# pwd
+        pwd
         ```
 
         回显示例如下：
@@ -322,7 +322,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     2. 执行**du -sh**命令，查看数据集大小。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/resnet50/imagenet# du -sh
+        du -sh
         ```
 
         回显示例如下：
@@ -335,7 +335,6 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 5. 进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支。获取“samples/train/basic-training/ranktable”目录中的train\_start.sh、rank\_table.sh和utils.sh文件，在“/data/atlas\_dls/public/code/ResNet50\_ID4149\_for\_PyTorch/scripts”路径下，构造如下的目录结构。
 
     ```text
-    root@ubuntu:/data/atlas_dls/public/code/ResNet50_ID4149_for_PyTorch/scripts#
     scripts/
          ├── train_start.sh
          ├── utils.sh
@@ -350,7 +349,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     1. 进入“/data/atlas\_dls/public”目录，将数据集上传到任意位置，如“/data/atlas\_dls/public/dataset/imagenet”。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/imagenet# pwd
+        pwd
         ```
 
         回显示例如下：
@@ -362,7 +361,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     2. 执行**du -sh**命令，查看数据集大小。
 
         ```shell
-        root@ubuntu:/data/atlas_dls/public/dataset/imagenet# du -sh
+        du -sh
         ```
 
         回显示例如下：
@@ -376,7 +375,6 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 6. 进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支。获取“samples/train/basic-training/ranktable”目录中的“train\_start.sh”、“utils.sh”和“rank\_table.sh”文件，结合训练代码中“scripts”目录，在host上构造如下的目录结构。
 
     ```text
-    root@ubuntu:/data/atlas_dls/public/code/ResNet50_for_MindSpore_2.0_code/scripts/#
     scripts/
     ├── cache_util.sh
     ├── docker_start.sh
@@ -417,7 +415,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id4 -->
 
 <!-- npu="910b" id5 -->
-**表 1** <term>Atlas A2训练系列产品</term>支持的YAML
+**表1** <term>Atlas A2训练系列产品</term>支持的YAML
 
 <a name="table529015783811"></a>
 <table><thead align="left"><tr id="row52903576386"><th class="cellrowborder" valign="top" width="8.8%" id="mcps1.2.7.1.1"><p id="p129019578385"><a name="p129019578385"></a><a name="p129019578385"></a>任务类型</p>
@@ -446,7 +444,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p1129285753810"><a name="p1129285753810"></a><a name="p1129285753810"></a>示例默认为双机2卡任务。</p>
 </td>
-<td class="cellrowborder" rowspan="6" valign="top" width="15.000000000000002%" headers="mcps1.2.7.1.6 "><p id="p17292357133814"><a name="p17292357133814"></a><a name="p17292357133814"></a>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" rowspan="6" valign="top" width="15.000000000000002%" headers="mcps1.2.7.1.6 "><p id="p17292357133814"><a name="p17292357133814"></a><a name="p17292357133814"></a>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 <div class="note" id="note14933145219586"><a name="note14933145219586"></a><a name="note14933145219586"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p1027616512420"><a name="p1027616512420"></a><a name="p1027616512420"></a><span id="ph9014016509"><a name="ph9014016509"></a><a name="ph9014016509"></a>下文的{<em id="zh-cn_topic_0000001519959665_i1914312018209"><a name="zh-cn_topic_0000001519959665_i1914312018209"></a><a name="zh-cn_topic_0000001519959665_i1914312018209"></a>xxx</em>}即取“910”字符作为芯片型号数值。</span></p>
 </div></div>
 </td>
@@ -479,7 +477,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id5 -->
 
 <!-- npu="910" id6 -->
-**表 2** <term>Atlas训练系列产品</term>支持的YAML
+**表2** <term>Atlas训练系列产品</term>支持的YAML
 
 <a name="table18698184918261"></a>
 <table><thead align="left"><tr id="row6698849162611"><th class="cellrowborder" valign="top" width="10.000000000000002%" id="mcps1.2.7.1.1"><p id="p15698549192614"><a name="p15698549192614"></a><a name="p15698549192614"></a>任务类型</p>
@@ -506,7 +504,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p269913494266"><a name="p269913494266"></a><a name="p269913494266"></a>示例默认为双机16卡任务。</p>
 </td>
-<td class="cellrowborder" rowspan="4" valign="top" width="13.000000000000004%" headers="mcps1.2.7.1.6 "><p id="p369974917262"><a name="p369974917262"></a><a name="p369974917262"></a>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" rowspan="4" valign="top" width="13.000000000000004%" headers="mcps1.2.7.1.6 "><p id="p369974917262"><a name="p369974917262"></a><a name="p369974917262"></a>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr id="row670044914266"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="p2070054918265"><a name="p2070054918265"></a><a name="p2070054918265"></a><span id="ph177001649182618"><a name="ph177001649182618"></a><a name="ph177001649182618"></a>MindSpore</span></p>
@@ -535,7 +533,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id6 -->
 
 <!-- npu="A3" id7 -->
-**表 3** <term>Atlas A3训练系列产品</term>支持的YAML
+**表3** <term>Atlas A3训练系列产品</term>支持的YAML
 
 <a name="table57051049102614"></a>
 <table><thead align="left"><tr id="row107051249172610"><th class="cellrowborder" valign="top" width="8.799999999999999%" id="mcps1.2.7.1.1"><p id="p8705114972617"><a name="p8705114972617"></a><a name="p8705114972617"></a>任务类型</p>
@@ -563,7 +561,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p167072049132613"><a name="p167072049132613"></a><a name="p167072049132613"></a>示例默认为单机16卡任务。</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p1670794911264"><a name="p1670794911264"></a><a name="p1670794911264"></a>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p1670794911264"><a name="p1670794911264"></a><a name="p1670794911264"></a>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 <p id="p1770716492268"><a name="p1770716492268"></a><a name="p1770716492268"></a></p>
 </td>
 </tr>
@@ -579,7 +577,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id7 -->
 
 <!-- npu="950" id8 -->
-**表 4** <term>Ascend 950PR&950DT系列产品</term>支持的YAML
+**表4** <term>Ascend 950PR&950DT系列产品</term>支持的YAML
 <a name="table5290157950yaml"></a>
 <table>
     <thead align="left">
@@ -600,7 +598,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>pytorch_standalone_acjob_950.yaml</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>示例默认为单机8卡任务。</p></td>
             <td class="cellrowborder" rowspan="1" valign="top" width="15%" headers="mcps1.2.7.1.6 ">
-                <p>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+                <p>选择相应的训练框架后，<a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
             </td>
         </tr>
         <tr>
@@ -610,7 +608,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>atlas_950_pytorch_vcjob.yaml</p></td>
             <td class="cellrowborder" rowspan="2" valign="top" width="10.280000000000001%" headers="mcps1.2.7.1.5 "><p>示例默认为单机8卡任务。</p></td>
             <td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 ">
-                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
             </td>
         </tr>
         <tr>
@@ -636,7 +634,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id8 -->
 
 <!-- npu="950,A3,910b,310p" id15 -->
-**表 5** 推理任务类型与硬件型号对应YAML文件
+**表5** 推理任务类型与硬件型号对应YAML文件
 
 <a name="zh-cn_topic_0000001609074213_table15169151021912"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001609074213_row16169201019192"><th class="cellrowborder" valign="top" width="18.48%" id="mcps1.2.5.1.1"><p id="zh-cn_topic_0000001609074213_p4169191017192"><a name="zh-cn_topic_0000001609074213_p4169191017192"></a><a name="zh-cn_topic_0000001609074213_p4169191017192"></a>任务类型</p>
@@ -655,13 +653,13 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" width="42.59%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001609074213_p1116971091915"><a name="zh-cn_topic_0000001609074213_p1116971091915"></a><a name="zh-cn_topic_0000001609074213_p1116971091915"></a>infer-deploy-310p-1usoc.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p784716567219"><a name="p784716567219"></a><a name="p784716567219"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-310p-1usoc.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p784716567219"><a name="p784716567219"></a><a name="p784716567219"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-310p-1usoc.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD液冷超节点</p><p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p><p>Atlas 350加速卡</p></td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p>infer-deploy-950.yaml</p></td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001609074213_row17169201091917"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000001609074213_p14853125832110"><a name="zh-cn_topic_0000001609074213_p14853125832110"></a><a name="zh-cn_topic_0000001609074213_p14853125832110"></a>其他类型推理节点</p>
@@ -669,7 +667,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000001609074213_p51692100191"><a name="zh-cn_topic_0000001609074213_p51692100191"></a><a name="zh-cn_topic_0000001609074213_p51692100191"></a>infer-deploy.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p74352718168"><a name="p74352718168"></a><a name="p74352718168"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p74352718168"><a name="p74352718168"></a><a name="p74352718168"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr id="row114428221610"><td class="cellrowborder" rowspan="2" valign="top" width="18.48%" headers="mcps1.2.5.1.1 "><p id="p9442102131620"><a name="p9442102131620"></a><a name="p9442102131620"></a>Volcano Job任务</p>
@@ -680,13 +678,13 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" width="42.59%" headers="mcps1.2.5.1.3 "><p id="p8442112171619"><a name="p8442112171619"></a><a name="p8442112171619"></a>infer-vcjob-910.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p15442424164"><a name="p15442424164"></a><a name="p15442424164"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-910.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p15442424164"><a name="p15442424164"></a><a name="p15442424164"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-910.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD液冷超节点</p><p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p><p>Atlas 350加速卡</p></td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p>infer-vcjob-950.yaml</p></td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 </tbody>
@@ -709,7 +707,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id11 -->
 
 <!-- npu="910b" id12 -->
-**表 6** <term>Atlas A2训练系列产品</term>支持的YAML
+**表6** <term>Atlas A2训练系列产品</term>支持的YAML
 
 <a name="table62591594016"></a>
 <table><thead align="left"><tr id="row72551515403"><th class="cellrowborder" valign="top" width="9.35%" id="mcps1.2.7.1.1"><p id="p72510154400"><a name="p72510154400"></a><a name="p72510154400"></a>任务类型</p>
@@ -740,7 +738,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <p id="p8271715184013"><a name="p8271715184013"></a><a name="p8271715184013"></a></p>
 <p id="p7271115194015"><a name="p7271115194015"></a><a name="p7271115194015"></a></p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p142781511408"><a name="p142781511408"></a><a name="p142781511408"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p142781511408"><a name="p142781511408"></a><a name="p142781511408"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 <p id="p71901195499"><a name="p71901195499"></a><a name="p71901195499"></a></p>
 <p id="p151911091496"><a name="p151911091496"></a><a name="p151911091496"></a></p>
 </td>
@@ -762,7 +760,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="12.26%" headers="mcps1.2.7.1.5 "><p id="p142910157401"><a name="p142910157401"></a><a name="p142910157401"></a>示例默认为单机16卡任务。</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p7243709503"><a name="p7243709503"></a><a name="p7243709503"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p7243709503"><a name="p7243709503"></a><a name="p7243709503"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr id="row32915158403"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="p7291515164014"><a name="p7291515164014"></a><a name="p7291515164014"></a><span id="ph102941514401"><a name="ph102941514401"></a><a name="ph102941514401"></a>MindSpore</span></p>
@@ -775,7 +773,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id12 -->
 
 <!-- npu="910" id13 -->
-**表 7** <term>Atlas训练系列产品</term>支持的YAML
+**表7** <term>Atlas训练系列产品</term>支持的YAML
 
 <a name="table21811158146"></a>
 <table><thead align="left"><tr id="row10181111518146"><th class="cellrowborder" valign="top" width="9.35%" id="mcps1.2.7.1.1"><p id="p51941552181410"><a name="p51941552181410"></a><a name="p51941552181410"></a>任务类型</p>
@@ -802,7 +800,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="12.280000000000001%" headers="mcps1.2.7.1.5 "><p id="p16627332172713"><a name="p16627332172713"></a><a name="p16627332172713"></a>示例默认为单机8卡任务。</p>
 </td>
-<td class="cellrowborder" rowspan="8" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p6510121394114"><a name="p6510121394114"></a><a name="p6510121394114"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/910" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" rowspan="8" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p6510121394114"><a name="p6510121394114"></a><a name="p6510121394114"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/910" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr id="row66819525592"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="zh-cn_topic_0000001609074269_p85061291815"><a name="zh-cn_topic_0000001609074269_p85061291815"></a><a name="zh-cn_topic_0000001609074269_p85061291815"></a><span id="ph13573184092614"><a name="ph13573184092614"></a><a name="ph13573184092614"></a>MindSpore</span></p>
@@ -861,7 +859,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id13 -->
 
 <!-- npu="950" id14 -->
-**表 8** <term>Ascend 950PR&950DT系列产品</term>支持的YAML
+**表8** <term>Ascend 950PR&950DT系列产品</term>支持的YAML
 <a name="table950yaml"></a>
 <table>
     <thead align="left">
@@ -882,7 +880,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>atlas_950_pytorch_vcjob.yaml</p></td>
             <td class="cellrowborder" rowspan="2" valign="top" width="12.26%" headers="mcps1.2.7.1.5 "><p>示例默认为单机8卡任务。</p></td>
             <td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 ">
-                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
             </td>
         </tr>
         <tr>
@@ -896,7 +894,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- end id14 -->
 
 <!-- npu="950,A3,910b,310p" id16 -->
-**表 9** 推理任务类型与硬件型号对应YAML文件
+**表9** 推理任务类型与硬件型号对应YAML文件
 
 <a name="zh-cn_topic_0000001609074213_table15169151021912"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001609074213_row16169201019192"><th class="cellrowborder" valign="top" width="18.48%" id="mcps1.2.5.1.1"><p id="zh-cn_topic_0000001609074213_p4169191017192"><a name="zh-cn_topic_0000001609074213_p4169191017192"></a><a name="zh-cn_topic_0000001609074213_p4169191017192"></a>任务类型</p>
@@ -917,7 +915,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" width="42.59%" headers="mcps1.2.5.1.3 "><p id="p10861813135419"><a name="p10861813135419"></a><a name="p10861813135419"></a>pytorch_acjob_infer_310p_with_ranktable.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p1986116136544"><a name="p1986116136544"></a><a name="p1986116136544"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_acjob_infer_310p_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p1986116136544"><a name="p1986116136544"></a><a name="p1986116136544"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_acjob_infer_310p_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr id="row18446115212811"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1611216221297"><a name="p1611216221297"></a><a name="p1611216221297"></a><span id="ph10342125017508"><a name="ph10342125017508"></a><a name="ph10342125017508"></a>Atlas 800I A2推理服务器</span></p>
@@ -926,13 +924,13 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p4446185212815"><a name="p4446185212815"></a><a name="p4446185212815"></a>pytorch_multinodes_acjob_infer_<em id="i232224205019"><a name="i232224205019"></a><a name="i232224205019"></a>{</em><em id="i133214249507"><a name="i133214249507"></a><a name="i133214249507"></a>xxx}</em>b_with_ranktable.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p962512301913"><a name="p962512301913"></a><a name="p962512301913"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_910b_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p962512301913"><a name="p962512301913"></a><a name="p962512301913"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_910b_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 <tr>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD液冷超节点</p><p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p><p>Atlas 350加速卡</p></td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p>pytorch_multinodes_acjob_infer_950_with_ranktable.yaml</p></td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_950_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_950_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></p>
 </td>
 </tr>
 </tbody>
@@ -943,8 +941,8 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
 本章节提供使用整卡调度配置YAML的操作示例。在操作前，用户需要了解YAML示例的参数说明，再进行操作。
 
-- 使用Ascend Job的用户，请参考[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)。
-- 使用Volcano Job的用户，请参考[vcjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#vcjob)。
+- 使用Ascend Job的用户，请参考[acjob任务YAML参数说明](../../06_api/15_yaml_configuration.md#acjob)。
+- 使用Volcano Job的用户，请参考[vcjob任务YAML参数说明](../../06_api/15_yaml_configuration.md#vcjob)。
 - 配置调度策略，请参考[huawei.com/schedule_policy配置说明](../../06_api/15_yaml_configuration.md#schedule_policy)。
 
 #### 配置YAML<a name="ZH-CN_TOPIC_0000002511347101"></a>
@@ -1155,12 +1153,12 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     ...
              # 可选，（训练场景）使用组件为PyTorch和MindSpore框架生成RankTable文件，需要新增以下加粗字段，设置hccl.json文件保存路径
             <strong>- name: ranktable           # 请勿修改此参数的默认值，Ascend Operator会用于检查是否开启文件挂载hccl.json</strong>
-              <strong>hostPath:                 #请使用hostpath挂载或NFS挂载</strong>
-                <strong>path: /user/mindx-dl/ranktable/default.default-test-pytorch   # 共享存储或者本地存储路径，/user/mindx-dl/ranktable/为前缀路径，必须和Ascend Operator挂载的Ranktable根目录保持一致。default.default-test-pytorch为后缀路径，建议改为:namespace.job-name</strong></pre>
+              <strong>hostPath:                 #请使用hostPath挂载或NFS挂载</strong>
+                <strong>path: /user/mindx-dl/ranktable/default.default-test-pytorch   # 共享存储或者本地存储路径，/user/mindx-dl/ranktable/为前缀路径，必须和Ascend Operator挂载的RankTable根目录保持一致。default.default-test-pytorch为后缀路径，建议改为:namespace.job-name</strong></pre>
 
 ### 下发任务<a name="ZH-CN_TOPIC_0000002511427065"></a>
 
-1. 如果任务创建到非默认的命名空间，则需要根据实际情况创建命名空间。如任务部署在vcjob命名空间下，因此需要在管理节点执行以下命令，为任务创建命名空间。
+1. 如果任务创建到非默认的命名空间，则需要根据实际情况创建命名空间。如任务部署在vcjob命名空间下，则需要在管理节点执行以下命令，为任务创建命名空间。
 
     ```shell
     kubectl create namespace vcjob
@@ -1342,7 +1340,7 @@ xx "xxx" deleted
 
 ## 通过命令行使用（其他调度器）<a name="ZH-CN_TOPIC_0000002511427069"></a>
 
-通过命令行使用（其他调度器）和通过命令行使用（Volcano）使用流程一致，只有任务YAML有所不同，用户可以准备好相应YAML后参考[通过命令行使用（Volcano）](#通过命令行使用volcano)章节使用。Ascend Device Plugin已经按k8s设备插件机制将昇腾硬件上报到Node.Resource下，只需在创建任务时，指定所需的昇腾硬件资源即可。
+通过命令行使用（其他调度器）和通过命令行使用（Volcano）使用流程一致，只有任务YAML有所不同，用户可以准备好相应YAML后参考[通过命令行使用（Volcano）](#通过命令行使用volcano)章节使用。Ascend Device Plugin已经按K8s设备插件机制将昇腾硬件上报到Node.Resource下，只需在创建任务时，指定所需的昇腾硬件资源即可。
 
 **操作步骤**
 
@@ -1382,7 +1380,7 @@ xx "xxx" deleted
 
 集成操作中会涉及很多接口，请用户根据实际情况去相关官网了解接口的详细信息，本文档不再进行二次说明。
 
-- K8s相关接口请根据编程语言找到对应的K8s的[官方API库](https://github.com/kubernetes-client)了解相关内容。
+- K8s相关接口请根据编程语言查找对应的K8s的[官方API库](https://github.com/kubernetes-client)了解相关内容。
 - Ascend Job可参考[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)中的参数说明，了解相关内容。
 - Volcano Job相关接口可参见《云容器实例 API参考》中“[创建Volcano Job](https://support.huaweicloud.com/api-cci/createBatchVolcanoShV1alpha1NamespacedJob.html)”章节了解相关内容。
 - 下文的\{_xxx_\}即取“910”字符作为芯片型号数值。

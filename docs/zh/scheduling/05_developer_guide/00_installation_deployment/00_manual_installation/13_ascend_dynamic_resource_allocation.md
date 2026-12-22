@@ -9,7 +9,7 @@
 
 在安装DRA驱动前，需要提前了解相关约束，具体说明请参见[表1](#table124141536dra01)。
 
-**表 1**  约束说明
+**表1** 约束说明
 
 <a name="table124141536dra01"></a>
 <table><thead align="left"><tr id="row0414dra240011"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.3.1.1"><p id="p0414dra240011"><a name="p0414dra240011"></a><a name="p0414dra240011"></a>约束场景</p>
@@ -25,7 +25,7 @@
 </tr>
 <tr id="row0414dra240015"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.3.1.1 "><p id="p0414dra240015"><a name="p0414dra240015"></a><a name="p0414dra240015"></a>容器运行时</p>
 </td>
-<td class="cellrowborder" valign="top" width="75%" headers="mcps1.2.3.1.2 "><p id="p0414dra240016"><a name="p0414dra240016"></a><a name="p0414dra240016"></a>组件通过CDI（Container Device Interface）向业务容器注入NPU设备，要求计算节点的容器运行时支持CDI，如containerd 1.7.0及以上版本；不支持以cri-docker（cri-dockerd）作为容器运行时。</p>
+<td class="cellrowborder" valign="top" width="75%" headers="mcps1.2.3.1.2 "><p id="p0414dra240016"><a name="p0414dra240016"></a><a name="p0414dra240016"></a>组件通过CDI（Container Device Interface）向业务容器注入NPU设备，要求计算节点的容器运行时支持CDI，如Containerd 1.7.0及以上版本；不支持以cri-docker（cri-dockerd）作为容器运行时。</p>
 </td>
 </tr>
 <tr id="row0414dra240017"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.3.1.1 "><p id="p0414dra240017"><a name="p0414dra240017"></a><a name="p0414dra240017"></a>NPU驱动</p>
@@ -166,7 +166,7 @@
     > [!NOTE]
     > 按设备健康状态筛选物理整卡的两个DeviceClass当前为概念验证（POC）特性。
 
-    **表 2**  DeviceClass说明
+    **表2** DeviceClass说明
 
     <a name="table_dra_deviceclass_list"></a>
 
@@ -188,7 +188,7 @@
 
 ## 参数说明<a name="section2042611570393"></a>
 
-**表 3** DRA驱动启动参数
+**表3** DRA驱动启动参数
 
 <a name="table20426115dra02"></a>
 <table><thead align="left"><tr id="row0414dra240031"><th class="cellrowborder" valign="top" width="30%" id="mcps1.2.5.1.1"><p id="p0414dra240031"><a name="p0414dra240031"></a><a name="p0414dra240031"></a>参数</p>

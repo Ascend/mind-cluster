@@ -25,5 +25,5 @@ ascend-fd version
 回显示例：
 
 ```output
-ascend-fd v26.2.0
+ascend-fd v26.3.0
 ```

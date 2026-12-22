@@ -136,7 +136,7 @@ Ascend Operator启动组件内的HTTP健康探针服务，用于K8s livenessProb
 | 405 Method Not Allowed | 请求方法非GET | K8s livenessProbe默认使用GET |
 | 503 Service Unavailable | 自定义健康检查失败 | 响应体包含具体错误信息 |
 
-**K8s livenessProbe 配置示例：**
+**K8s livenessProbe配置示例：**
 
 ```yaml
 livenessProbe:

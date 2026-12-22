@@ -1,16 +1,12 @@
 # 代际升级适配指导
 
-## 使用前必读
+本文旨在为用户提供从<term>Atlas A3系列产品</term>升级到<term>Ascend 950PR&950DT系列产品</term>后，使用基础调度特性时的适配参考与指导。
 
-本节内容旨在为用户提供从老代际产品升级到新代际产品后，使用基础调度特性时的适配参考与指导。
-
-## <term>Atlas A3系列产品</term>升级至<term>Ascend 950PR&950DT系列产品</term>
-
-### 安装部署MindCluster
+## 安装部署MindCluster
 
 使用<term>Ascend 950PR&950DT系列产品</term>需安装26.0.0以上版本的MindCluster组件。MindCluster各组件安装部署方式可参考[安装部署](../../03_installation_guide/menu_installation_guide.md)章节。
 
-### 制作业务镜像
+## 制作业务镜像
 
 推荐从[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub)根据用户的系统架构（ARM或者x86\_64）、训练/推理框架（PyTorch、MindIE）以及设备的芯片型号下载所需的训练/推理基础镜像。
 
@@ -18,11 +14,11 @@
 >基础镜像中不包含推理模型、脚本等文件，因此，用户需要根据自己的需求进行定制化修改（如加入推理脚本代码、模型等）后才能使用。
 >升级到<term>Ascend 950PR&950DT系列产品</term>需选择带有“950”代际关键词的镜像。
 
-### 准备任务YAML
+## 准备任务YAML
 
 从<term>Atlas A3系列产品</term>升级至<term>Ascend 950PR&950DT系列产品</term>场景下，任务YAML可能的修改点请参见[表1](#zh-cn_topic_0000001609074213_table5589101114528)，若其中可选配置项未使用，可忽略。[表2](#zh-cn_topic_0000001609074213_table5589101114529)以Atlas 950 SuperPoD液冷超节点为例，提供了YAML文件的具体配置样例。
 
-**表 1** YAML文件变更参数说明
+**表1** YAML文件变更参数说明
 
 <a name="zh-cn_topic_0000001609074213_table5589101114528"></a>
 <table>
@@ -79,7 +75,7 @@
 </tbody>
 </table>
 
-**表 2** <term>Ascend 950PR&950DT系列产品</term>任务YAML文件样例参考
+**表2** <term>Ascend 950PR&950DT系列产品</term>任务YAML文件样例参考
 
 <a name="zh-cn_topic_0000001609074213_table5589101114529"></a>
 
@@ -101,7 +97,7 @@
 <td>Atlas 950 SuperPoD液冷超节点</td>
 <td>PyTorch</td>
 <td>pytorch_multinodes_acjob_950.yaml</td>
-<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/train/basic-training/without-ranktable/pytorch/pytorch_multinodes_acjob_950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
+<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/train/basic-training/without-ranktable/pytorch/pytorch_multinodes_acjob_950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
 </tr>
 
 <tr>
@@ -109,7 +105,7 @@
 <td>Atlas 950 SuperPoD液冷超节点 <br/> Atlas 850E风冷超节点 <br/> Atlas 850风冷超节点 <br/> Atlas 350加速卡</td>
 <td>PyTorch</td>
 <td>a950_superpod_pytorch_vcjob.yaml</td>
-<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/train/basic-training/ranktable/yaml/950/a950_superpod_pytorch_vcjob.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
+<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/train/basic-training/ranktable/yaml/950/a950_superpod_pytorch_vcjob.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
 </tr>
 
 <tr>
@@ -117,7 +113,7 @@
 <td>Atlas 950 SuperPoD液冷超节点 <br/> Atlas 850E风冷超节点 <br/> Atlas 850风冷超节点 <br/> Atlas 350加速卡</td>
 <td>PyTorch</td>
 <td>a950_superpod_pytorch_deployment.yaml</td>
-<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/train/basic-training/ranktable/yaml/950/a950_superpod_pytorch_deployment.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
+<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/train/basic-training/ranktable/yaml/950/a950_superpod_pytorch_deployment.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
 </tr>
 
 <tr>
@@ -126,21 +122,21 @@
 <td>Atlas 950 SuperPoD液冷超节点 <br/> Atlas 850E风冷超节点 <br/> Atlas 850风冷超节点 <br/> Atlas 350加速卡</td>
 <td>-</td>
 <td>pytorch_multinodes_acjob_infer_950_with_ranktable.yaml</td>
-<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_950_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
+<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_950_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
 </tr>
 <tr>
 <td>Volcano Job</td>
 <td>Atlas 950 SuperPoD液冷超节点 <br/> Atlas 850E风冷超节点 <br/> Atlas 850风冷超节点 <br/> Atlas 350加速卡</td>
 <td>-</td>
 <td>infer-vcjob-950.yaml</td>
-<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
+<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
 </tr>
 <tr>
 <td>Deployment</td>
 <td>Atlas 950 SuperPoD液冷超节点 <br/> Atlas 850E风冷超节点 <br/> Atlas 850风冷超节点 <br/> Atlas 350加速卡</td>
 <td>-</td>
 <td>infer-deploy-950.yaml</td>
-<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
+<td><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-950.yaml" target="_blank" rel="noopener noreferrer">获取YAML</a></td>
 </tr>
 </tbody>
 </table>

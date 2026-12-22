@@ -10,9 +10,9 @@
 
 |访问方式|协议|方法|作用|所属组件|
 |--|--|--|--|--|
-|`http://podIP:11251/healthz`|http|Get|健康检查端口|volcano-controller|
-|`http://podIP:11251/healthz`|http|Get|健康检查端口|volcano-scheduler|
-|`http://volcano-scheduler-serviceIP:8080/metrics`|http|Get|Prometheus信息收集端口|volcano-scheduler|
+|`http://podIP:11251/healthz`|HTTP|GET|健康检查端口|volcano-controller|
+|`http://podIP:11251/healthz`|HTTP|GET|健康检查端口|volcano-scheduler|
+|`http://volcano-scheduler-serviceIP:8080/metrics`|HTTP|GET|Prometheus信息收集端口|volcano-scheduler|
 
 >[!NOTE]
 >
@@ -244,7 +244,7 @@
 </tbody>
 </table>
 
-**表 3**  huawei.com/schedule\_policy配置说明
+**表 3** huawei.com/schedule\_policy配置说明
 
 <a name="table1120511613153"></a>
 
@@ -259,7 +259,7 @@
 |chip2-node16|1个节点16张卡，每2张卡在1个互联环上。例如，Atlas 800T A3超节点服务器。|
 |chip2-node8-sp|1个节点8张卡，每2张卡在1个互联环上，多个服务器形成超节点。例如，Atlas 9000 A3 SuperPoD集群算力系统。|
 |chip2-node16-sp|1个节点16张卡，每2张卡在1个互联环上，多个服务器形成超节点。例如，Atlas 900 A3 SuperPoD超节点。|
-|chip4-node16|1个节点16张卡，每4张卡都在1个互联环上。例如，Atlas 350加速卡共16张卡，每4张卡通过UB扣板连接。|
+|chip4-node16|1个节点16张卡，每4张卡在1个互联环上。例如，Atlas 350加速卡共16张卡，每4张卡通过UB扣板连接。|
 |chip1-node8|1个节点8张卡，每张卡之间无互联。例如，Atlas 350加速卡共8张卡，每张卡之间无互联。|
 |chip1-node16|1个节点16张卡，每张卡之间无互联。例如，Atlas 350加速卡共16张卡，每张卡之间无互联。|
 |chip8-node8-sp|1个节点8张卡，8张卡都在1个互联环上，多个服务器形成超节点。例如，Atlas 850E风冷超节点/Atlas 850风冷超节点。|
@@ -475,7 +475,7 @@
 </tr>
 <tr id="row16233175083617"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p5523142033819"><a name="p5523142033819"></a><a name="p5523142033819"></a>huawei.com/skip-ascend-plugin</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>允许一些特殊任务（如不需要NPU资源的任务）绕过 Ascend-for-volcano的默认检查逻辑。</p>
+<td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>允许一些特殊任务（如不需要NPU资源的任务）绕过Ascend-for-volcano的默认检查逻辑。</p>
 <div class="note" id="note_skip_ascend_plugin"><a name="note_skip_ascend_plugin"></a><a name="note_skip_ascend_plugin"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="p_skip_ascend_plugin"><a name="p_skip_ascend_plugin"></a><a name="p_skip_ascend_plugin"></a>本参数将日落，后续非NPU Pod不配置本参数也可正常调度。</p>
 </div></div>
 </td>
@@ -596,7 +596,7 @@
 
 **tor-share-cm<a name="section98191810400"></a>**
 
-**表 1**  tor-share-cm
+**表 1** tor-share-cm
 
 <a name="table185653715301"></a>
 <table><thead align="left"><tr id="row1857037203020"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p385703733012"><a name="p385703733012"></a><a name="p385703733012"></a>名称</p>
@@ -810,11 +810,11 @@
 </tbody>
 </table>
 
-**reset-config-<任务名称\><a name="section3394547123916"></a>**
+**reset-config-<job-name\><a name="section3394547123916"></a>**
 
-MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写入reset-config-<任务名称\> ConfigMap中，并映射到容器内。TaskD读取后进行相应的故障检测与处理。
+MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写入reset-config-<job-name\> ConfigMap中，并映射到容器内。TaskD读取后进行相应的故障检测与处理。
 
-**表 3**  reset-config-_<job-name\>_
+**表 3** reset-config-_<job-name\>_
 
 <a name="table1213115712136"></a>
 <table><thead align="left"><tr id="row3132772132"><th class="cellrowborder" valign="top" width="13.940000000000003%" id="mcps1.2.6.1.1"><p id="p207081513112812"><a name="p207081513112812"></a><a name="p207081513112812"></a>字段名称</p>
@@ -951,7 +951,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 
 该ConfigMap用于记录任务重调度历史信息，默认情况下会保存任务最近的十次重调度记录，当ConfigMap内容超过950KB时会依次删除每个任务中发生时间最早的记录。当任务的<span id="ph525518226127"><a name="ph525518226127"></a><a name="ph525518226127"></a>fault-scheduling</span>取值为external-force-pod-failed时，该任务不记录重调度原因，即此ConfigMap中不生成对应的任务重调度记录。
 
-**表 4**  任务字段说明
+**表 4** 任务字段说明
 
 <a name="table589619361579"></a>
 <table><thead align="left"><tr id="row15897183618711"><th class="cellrowborder" valign="top" width="7.5200000000000005%" id="mcps1.2.6.1.1"><p id="p1389711365712"><a name="p1389711365712"></a><a name="p1389711365712"></a>字段名称</p>
@@ -1010,7 +1010,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 </tbody>
 </table>
 
-**表 5**  RescheduleRecords说明
+**表 5** RescheduleRecords说明
 
 <a name="table1578964348"></a>
 <table><thead align="left"><tr id="row4327416646"><th class="cellrowborder" valign="top" width="7.5200000000000005%" id="mcps1.2.6.1.1"><p id="p112821723049"><a name="p112821723049"></a><a name="p112821723049"></a>字段名称</p>
@@ -1060,7 +1060,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 </tbody>
 </table>
 
-**表 6**  ReasonOfTask说明
+**表 6** ReasonOfTask说明
 
 <a name="table8680019155817"></a>
 <table><thead align="left"><tr id="row165113075818"><th class="cellrowborder" valign="top" width="7.5200000000000005%" id="mcps1.2.6.1.1"><p id="p25183025820"><a name="p25183025820"></a><a name="p25183025820"></a>字段名称</p>
@@ -1081,14 +1081,14 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 </td>
 <td class="cellrowborder" valign="top" width="24.740000000000002%" headers="mcps1.2.6.1.3 "><p id="p1968114193584"><a name="p1968114193584"></a><a name="p1968114193584"></a>重调度原因</p>
 </td>
-<td class="cellrowborder" valign="top" width="21.5%" headers="mcps1.2.6.1.4 "><p id="p58011850228"><a name="p58011850228"></a><a name="p58011850228"></a>字符串</p><a name="ul1968191912589"></a><a name="ul1968191912589"></a><ul id="ul1968191912589"><li>pod-failed：pod运行失败</li><li>NodeUnhealthy：节点不健康</li><li>CardUnhealthy：计算卡不健康</li><li>SubHealthFault：亚健康故障</li><li>RelationFaultSeparate：关联故障隔离</li></ul>
+<td class="cellrowborder" valign="top" width="21.5%" headers="mcps1.2.6.1.4 "><p id="p58011850228"><a name="p58011850228"></a><a name="p58011850228"></a>字符串</p><a name="ul1968191912589"></a><a name="ul1968191912589"></a><ul id="ul1968191912589"><li>pod-failed：Pod运行失败</li><li>NodeUnhealthy：节点不健康</li><li>CardUnhealthy：计算卡不健康</li><li>SubHealthFault：亚健康故障</li><li>RelationFaultSeparate：关联故障隔离</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="23.119999999999997%" headers="mcps1.2.6.1.5 "><p id="p1968191912589"><a name="p1968191912589"></a><a name="p1968191912589"></a>-</p>
 </td>
 </tr>
 <tr id="row9681171915810"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p1681191915581"><a name="p1681191915581"></a><a name="p1681191915581"></a>PodName</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p668219192585"><a name="p668219192585"></a><a name="p668219192585"></a>触发重调度的pod</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p668219192585"><a name="p668219192585"></a><a name="p668219192585"></a>触发重调度的Pod</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p186822019105812"><a name="p186822019105812"></a><a name="p186822019105812"></a>字符串</p>
 </td>
@@ -1120,7 +1120,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 
 **basic-tor-node-cm<a name="section18148132883914"></a>**
 
-**表 1**  basic-tor-node-cm
+**表 1** basic-tor-node-cm
 
 <a name="table18901255141213"></a>
 <table><thead align="left"><tr id="row11911955131210"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p4911455191214"><a name="p4911455191214"></a><a name="p4911455191214"></a>名称</p>
@@ -1153,7 +1153,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 </tr>
 <tr id="row293165511123"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1693115512128"><a name="p1693115512128"></a><a name="p1693115512128"></a>server_list</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p893855191217"><a name="p893855191217"></a><a name="p893855191217"></a>集群节点按交换机为单位划分的集合</p>
+<td class="cellrowborder" valign="top" width="26.75%" headers="mcps1.2.5.1.2 "><p id="p893855191217"><a name="p893855191217"></a><a name="p893855191217"></a>集群节点以交换机为单位划分的集合</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.25%" headers="mcps1.2.5.1.3 "><p id="p17931955191211"><a name="p17931955191211"></a><a name="p17931955191211"></a>-</p>
 </td>
@@ -1221,7 +1221,7 @@ MindCluster集群调度组件通过K8s将设备和训练任务状态等信息写
 
 **volcano-scheduler-configmap<a name="section42181344193715"></a>**
 
-**表 1**  volcano-scheduler-configmap字段说明
+**表 1** volcano-scheduler-configmap字段说明
 
 <a name="table1864354211112"></a>
 <table><thead align="left"><tr id="row464317427117"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p10644942131117"><a name="p10644942131117"></a><a name="p10644942131117"></a>名称</p>

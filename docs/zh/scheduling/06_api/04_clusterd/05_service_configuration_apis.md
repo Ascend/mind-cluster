@@ -129,7 +129,7 @@ ClusterD会生成global-ranktable，在RankTable字段中作为返回消息。gl
     }
     ```
 
-**表 1**  global-ranktable字段说明
+**表1** global-ranktable字段说明
 
 <a name="table5843145110294"></a>
 

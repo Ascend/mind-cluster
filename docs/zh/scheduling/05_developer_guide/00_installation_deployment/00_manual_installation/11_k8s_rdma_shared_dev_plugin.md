@@ -79,9 +79,9 @@
 
 ## NPU-DPU亲和关系获取<a name="section_npu_dpu_affinity"></a>
 
-K8s RDMA Shared Dev Plugin组件会获取NPU与UB网卡的亲和关系，用于DPU资源信息及故障关联上报。
+K8s RDMA Shared Dev Plugin组件会获取NPU与DPU的亲和关系，用于DPU资源信息及故障关联上报。
 
-1. 亲和关系优先由驱动接口获取：组件启动时通过DCMI的拓扑查询接口获取各NPU与UB网卡的亲和关系（数据来源与Ascend Device Plugin的[NPU-NIC亲和自动发现](./04_ascend_device_plugin.md#section_npu_nic_auto_discovery)一致），之后每5分钟轮询一次节点上的有效网卡数量，仅当数量变化时重新查询；查询失败时保留上一次的有效结果。
+1. 亲和关系优先由驱动接口获取：组件启动时通过DCMI的拓扑查询接口获取各NPU与DPU的亲和关系（数据来源与Ascend Device Plugin的[NPU-DPU亲和自动发现](./04_ascend_device_plugin.md#section_npu_nic_auto_discovery)一致），之后每5分钟轮询一次节点上的有效网卡数量，仅当数量变化时重新查询；查询失败时保留上一次的有效结果。
 2. 当驱动不支持该查询接口或查询失败时，组件回退读取镜像内置的配置文件`/etc/rdma-plugin/npu-nic-mapping.json`完成NPU ID到DPU设备的映射。
 3. `-deviceResetTimeout`用于配置组件启动时等待驱动（DCMI）初始化完成的最大时长，取值范围为[10, 600]，单位为秒，默认值为600，参数详情请参见[表1](#table1862682843615)。
 
@@ -95,7 +95,7 @@ Volcano与rdma-dp独占模式配合使用时目前仅支持满DPU卡调度。
 
 ## 参数说明<a name="section1851191618363"></a>
 
-**表 1** K8s RDMA Shared Dev Plugin启动参数
+**表1** K8s RDMA Shared Dev Plugin启动参数
 
 <a name="table1862682843615"></a>
 <table><thead align="left"><tr id="row462602873615"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p14626028143612"><a name="p14626028143612"></a><a name="p14626028143612"></a>参数</p>

@@ -94,7 +94,7 @@ mindie           mindie-server-0                     1/1     Running   0        
 
 ### 查看推理卡故障重调度结果<a name="ZH-CN_TOPIC_0000002511347069"></a>
 
-当推理任务运行中出现故障时(可以通过业务代码主动触发报错)，Volcano会将该任务调度到其他NPU上。
+当推理任务运行中出现故障时（可以通过业务代码主动触发报错），Volcano会将该任务调度到其他NPU上。
 
 执行以下命令，查看任务运行状况。
 
@@ -102,7 +102,7 @@ mindie           mindie-server-0                     1/1     Running   0        
 kubectl get pod --all-namespaces
 ```
 
-查看任务Pod，可以看到任务被删除之后重新创建，原Pod状态Error后被删除，新的任务Pod被创建，Pod状态从Pending到ContainerCreating再到Running， AGE从0秒开始，表示故障重调度特性运行成功。
+查看任务Pod，可以看到任务被删除之后重新创建，原Pod状态Error后被删除，新的任务Pod被创建，Pod状态从Pending到ContainerCreating再到Running，AGE从0秒开始，表示故障重调度特性运行成功。
 
 ```output
 NAMESPACE        NAME                             READY   STATUS    RESTARTS   AGE

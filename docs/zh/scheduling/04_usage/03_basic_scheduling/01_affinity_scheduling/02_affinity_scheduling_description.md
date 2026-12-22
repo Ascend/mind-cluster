@@ -19,7 +19,7 @@
 
 **图 1** 昇腾AI处理器互联方式<a name="fig19751440101616"></a>
 
-![](../../../../figures/scheduling/昇腾AI处理器互联方式.png "昇腾AI处理器互联方式")
+![昇腾AI处理器三种互联方式的拓扑示意：卡内互联、HCCS环内互联与PCIe环间互联](../../../../figures/scheduling/昇腾AI处理器互联方式.png "昇腾AI处理器互联方式")
 
 不同的硬件产品内部，可能包含这三种互联方式的一种或多种，具体的调度策略如下所示：
 
@@ -28,14 +28,14 @@
 |硬件形态|昇腾AI处理器互联方式|减少网络拥塞|减少资源碎片|
 |--|--|--|--|
 |<term>Atlas训练系列产品</term>|4个昇腾AI处理器通过HCCS互联；HCCS环间昇腾AI处理器通过PCIe互联。|申请4个及以下昇腾AI处理器的任务调度到一个HCCS环上。|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
-|<p>Atlas 200T A2 Box16异构子框</p><p>Atlas 200I A2 Box16异构子框</p>|8个昇腾AI处理器通过HCCS互联；HCCS环间昇腾AI处理器通过PCIe互联。|<ul><li>申请8个及以下昇腾AI处理器的任务调度到一个HCCS环上</li><li>申请8个以上昇腾AI处理器的任务平均调度到两个环上。</li></ul>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
+|<p>Atlas 200T A2 Box16异构子框</p><p>Atlas 200I A2 Box16异构子框</p>|8个昇腾AI处理器通过HCCS互联；HCCS环间昇腾AI处理器通过PCIe互联。|<ul><li>申请8个及以下昇腾AI处理器的任务调度到一个HCCS环上。</li><li>申请8个以上昇腾AI处理器的任务平均调度到两个环上。</li></ul>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |<p>Atlas 900 A3 SuperPoD超节点</p><p>A200T A3 Box8超节点服务器</p><p>Atlas 800I A3超节点服务器</p><p>Atlas 800T A3超节点服务器</p>|2个昇腾AI处理器通过SIO互联，形成8个HiAM模组；每个HiAM模组通过HCCS互联。|申请的昇腾AI处理器个数为偶数时，必须调度到同一个HiAM模组上。|-|
 |Atlas 800推理服务器（型号：3000）（插Atlas 300I推理卡）|每张推理卡内4个昇腾AI处理器互联，推理卡间不互联。|申请的昇腾AI处理器的个数小于4，且配置了按推理卡调度时，该任务一定调度到一张推理卡上。|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |Atlas 800推理服务器（型号：3000）（插Atlas 300I Duo推理卡）|每张推理卡内2个昇腾AI处理器通过HCCS互联，推理卡间通过PCIe互联。|<p>分布式推理调度，必须将任务调度到整张Atlas 300I Duo推理卡。</p><p>若任务需要的昇腾AI处理器数量为单数时，使用单个昇腾AI处理器的部分，将优先调度到剩余昇腾AI处理器数量为1的Atlas 300I Duo推理卡。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |服务器（插Atlas 350加速卡）（4P mesh 8/16卡）|每个Atlas 350加速卡中包含1个昇腾AI处理器，每4个Atlas 350加速卡通过扣板组成FullMesh互联。|<p>单机/分布式任务调度，必须将任务调度到整张Atlas 350加速卡内的1个或多个4P中。</p><p>若任务需要的昇腾AI处理器数量为单数时，使用单个昇腾AI处理器的部分，将优先调度到剩余昇腾AI处理器数量为1的Atlas 350加速卡。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |<p>Atlas 650E服务器</p><p>Atlas 650服务器</p>|每个服务器内8个昇腾AI处理器通过UBC形成8P mesh，服务器间通过PCIe互联。|<p>单机任务调度，必须将任务调度到某个服务器中。</p><p>若任务需要的昇腾AI处理器数量为单数时，使用单个昇腾AI处理器的部分，将优先调度到剩余昇腾AI处理器数量为1的服务器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 |<p>Atlas 850E风冷超节点</p><p>Atlas 850风冷超节点</p>|每个服务器内8个昇腾AI处理器通过HCCS互联组成mesh全连接，服务器间通过5808交换机互联，每个交换机下最多连接16个服务器，最多128个昇腾AI处理器。|<p>单机任务可申请昇腾AI处理器的数量为1-8，需要优先占满整个节点；分布式任务每个节点固定为8个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源（优先级依次为：优先占满节点、优先剩余保留节点、优先占满超节点）。|
-|Atlas 950 SuperPoD液冷超节点|每个Atlas 950 SuperPoD液冷超节点内8个昇腾AI处理器通过HCCS互联组成mesh全连接，构成1D-FullMesh中的X轴。机架内8个OS共64个昇腾AI处理器通过LRS实现2D全互联，构成2D-FullMesh中的Y轴。机架间通过LRS输出UB x128 IO用于Z轴连接，形成3D-FullMesh中的Z轴。|<p>单机任务可申请昇腾AI处理器的数量为1-8，需要优先占满整个节点；分布式任务每个节点固定为8个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源（优先级依次为：优先占满节点、优先剩余保留节点、优先占满超节点）。|
+|Atlas 950 SuperPoD液冷超节点|每个Atlas 950 SuperPoD液冷超节点内8个昇腾AI处理器通过HCCS互联组成mesh全连接，构成1D-FullMesh中的X轴。机架内8个OS共64个昇腾AI处理器通过LRS实现2D全互联，构成2D-FullMesh中的Y轴。机架间通过LRS输出UB x128 I/O用于Z轴连接，形成3D-FullMesh中的Z轴。|<p>单机任务可申请昇腾AI处理器的数量为1-8，需要优先占满整个节点；分布式任务每个节点固定为8个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源（优先级依次为：优先占满节点、优先剩余保留节点、优先占满超节点）。|
 |Atlas 950 SuperPoD Flex液冷超节点|每个Atlas 950 SuperPoD Flex液冷超节点内，单节点共16个昇腾AI处理器，每8个昇腾AI处理器通过UBC形成1个8P mesh（单节点共2个8P mesh）；8P mesh间及服务器间通过5808交换机互联。|<p>单机任务可申请昇腾AI处理器的数量由huawei.com/schedule.mode决定：为soft（缺省值）时支持1-16；为hard时仅支持申请1-8和16。</p><p>分布式任务：配置huawei.com/schedule_policy为chip8-node16-sp时，每个节点固定为16个昇腾AI处理器；未配置huawei.com/schedule_policy时，默认采用芯片亲和性调度策略，huawei.com/schedule.mode为soft（缺省值）时处理器数量足够即可调度，为hard时仅支持申请1-8和16个昇腾AI处理器。</p>|若两个资源的网络情况一致，则选择调度后产生的资源碎片少的资源。|
 
 >[!NOTE]
@@ -51,7 +51,7 @@
 
 **图 2** 节点间网络<a name="fig1728811518184"></a>
 
-![](../../../../figures/scheduling/节点间网络.png "节点间网络")
+![节点间组网示意：Spine-Leaf双层互联与单层Leaf连接，以及灵衢总线设备组成的超节点网络](../../../../figures/scheduling/节点间网络.png "节点间网络")
 
 **表 2** **节点间亲和性调度**
 
@@ -100,7 +100,7 @@
 **通用降级规则<a name="section_downgrade_rules"></a>**
 
 - 任务每持续1个回退时间（`huawei.com/scheduler.downgrade.timeout`，参见[Volcano启动参数](../../../05_developer_guide/00_installation_deployment/00_manual_installation/05_volcano.md#row_scheduler_downgrade_timeout)）无法调度，任务亲和性降级档位加1。
-- 降级档位由每个任务全部Pod pending的时长确定。Volcano同一调度session内不会连续下调。
+- 降级档位由每个任务全部Pod Pending的时长确定。Volcano同一调度session内不会连续下调。
 - 任务首次按降级后的约束完成调度后，当前档位固定，不再继续降级。仅Job级重调度（本次调度范围内全部任务重新待调度）会将档位重置为原始配置，并按已累计的等待时长重新推导。
 - 任务全部完成调度后，降级档位仍保留；后续该任务的部分Pod重新待调度时，未调度的Pod沿用已生效档位，不会继续降级。
 
@@ -108,7 +108,7 @@
 
 - 本功能仅支持在MindCluster 26.3.0及以上版本中使用。
 - 仅使用超节点调度策略（`huawei.com/schedule_policy`配置为`chip2-node16-sp`、`chip2-node8-sp`、`chip8-node8-sp`或`chip8-node8-ra64-sp`）以及多级调度策略（`multilevel`）的任务生效，其他调度策略即使配置降级窗口也不会降级。
-- 降级特性默认开启。可通过Volcano启动参数或任务注解`huawei.com/scheduler.downgrade.timeout`配置降级窗口并关闭降级开关，任务级别配置优先于全局配置。开启后与job级重调度、Pod级重调度及进程级恢复兼容。
+- 降级特性默认开启。可通过Volcano启动参数或任务注解`huawei.com/scheduler.downgrade.timeout`配置降级窗口并关闭降级开关，任务级别配置优先于全局配置。开启后与Job级重调度、Pod级重调度及进程级恢复兼容。
 - 任务调度最小副本数（`huawei.com/schedule_minAvailable`）需要等于任务副本数，参见[亲和性调度约束](#section_affinity_scheduling_constraints)。
 
 **配置降级窗口<a name="section_downgrade_config"></a>**
@@ -165,7 +165,7 @@ metadata:
 多级调度任务通过`huawei.com/affinity-config`声明层级拓扑约束（如`level1=2,level2=4`）。开启亲和性自动降级后，任务持续无法按原始层级调度时，按`level1`、`level2`……由低到高（由细到粗）的顺序逐档放宽约束，直至全部层级约束消失（等价于整卡调度）。
 
 - 每经过一个回退时间（`huawei.com/scheduler.downgrade.timeout`），对当前待降层级的ReqNode逐档减半；某层ReqNode降至1（约束消失）后，开始降上一层级，依此类推。
-- 减半后若破坏"上层ReqNode是下层整数倍"关系，该层直接降到1。
+- 减半后若破坏“上层ReqNode是下层的整数倍”关系，该层直接降到1。
 - 全部中间层级ReqNode均为1后，层级约束完全失效，退化为整卡调度。
 
 `huawei.com/scheduler.downgrade.effected-config`取值为JSON对象，键为层级名、值为生效后的ReqNode，如`{"level1":1,"level2":2}`。

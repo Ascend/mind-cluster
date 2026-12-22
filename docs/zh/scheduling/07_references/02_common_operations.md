@@ -108,7 +108,7 @@ NFS（Network File System）允许网络中的计算机之间共享资源。在�
 
 4. 在“/etc/exports”文件末尾追加以下内容，根据需要配置允许的IP地址并加固相关权限设置。
 
-    ```shell
+    ```text
     /data/atlas_dls 业务IP地址（配置必要的权限）
     ```
 
@@ -215,7 +215,7 @@ NFS允许网络中的计算机之间共享资源。在集群调度场景下，�
 
 4. 执行**vi /etc/exports**命令，在文件末尾追加以下内容，根据需要配置允许的IP地址并加固相关权限设置。
 
-    ```shell
+    ```text
     /data/atlas_dls 业务IP地址（配置必要的权限）
     ```
 
@@ -552,7 +552,7 @@ DpuInfoCfg:
 |<p>Ascend-cann-<em>{chip_type}</em>-ops_<em>{version}</em>_linux-<em>{arch}</em>.run</p>|<p>CANN算子包。</p><p>CANN 8.5.0之前版本该包名为Ascend-cann-kernels-<em>{chip_type}</em>_<em>{version}</em>_linux-<em>{arch}</em>.run</p>|[获取链接](https://www.hiascend.com/developer/download/community/result?module=cann)|
 |apex-0.1+ascend-cp3x-cp3x-linux_<em>{arch}</em>.whl|<p>混合精度模块。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p>|请参见<span>《Ascend Extension for PyTorch 软件安装指南》中的“[安装APEX模块](https://gitcode.com/Ascend/apex/blob/master/docs/zh/installing_apex.md)”章节</span>，根据实际情况编译APEX软件包。|
 |<ul><li><span>x86_64</span>：torch-<em>v{version}</em>+cpu.cxx11.abi-cp3x-cp3x-linux_x86_64.whl</li><li><span>ARM</span>：torch-<em>v{version}</em>-cp3x-cp3x-manylinux_2_17_aarch64.manylinux2014_aarch64.whl</li></ul>|<p>官方<span>PyTorch</span>包。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p><p><em>{version}</em>表示<span>PyTorch</span>版本号，当前可支持<span>PyTorch</span> 2.1.0~2.7.1。</p>|<p>[获取链接](https://download.pytorch.org/whl/torch/)</p><p>请根据实际情况选择要安装的<span>PyTorch</span>版本。</p>|
-|<p>torch_npu-<em>v{version}</em><em>.</em>post<em>{version}</em>-cp3x-cp3x-manylinux_2_17_<em>{arch}</em>.manylinux2014_<em>{arch}</em>.whl</p>|<p><span>Ascend Extension for PyTorch</span>插件。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p>|<p>[获取链接](https://www.hiascend.com/document/detail/zh/Pytorch/600/configandinstg/instg/insg_0001.html)</p><ul><li>请选择与<span>PyTorch</span>配套的TorchNPU版本。</li><li>如果使用MindSpeed-LLM代码仓上的<span>PyTorch</span>模型，需要使用<span>Ascend Extension for PyTorch</span> 2.1.0及以上版本。</li></ul>|
+|<p>torch_npu-<em>v{version}</em><em>.</em>post<em>{version}</em>-cp3x-cp3x-manylinux_2_17_<em>{arch}</em>.manylinux2014_<em>{arch}</em>.whl</p>|<p><span>Ascend Extension for PyTorch</span>插件。</p><p>软件包中的cp3x表示Python版本号，例如x为10表示Python 3.10。</p>|<p>[获取链接](https://www.hiascend.com/document/detail/zh/Pytorch/600/configandinstg/instg/insg_0001.html)</p><ul><li>请选择与<span>PyTorch</span>配套的TorchNPU版本。</li><li>如果使用MindSpeed LLM代码仓上的<span>PyTorch</span>模型，需要使用<span>Ascend Extension for PyTorch</span> 2.1.0及以上版本。</li></ul>|
 |Dockerfile|制作镜像需要。|参考[Dockerfile编写示例](#zh-cn_topic_0000001497364957_li104026527188)|
 |dllogger-master|PyTorch日志工具。|[获取链接](https://github.com/NVIDIA/dllogger)|
 |ascend_install.info|驱动安装信息文件。|从host拷贝“/etc/ascend_install.info”文件。|
@@ -1167,7 +1167,7 @@ DpuInfoCfg:
     # 请在此处使用bash语法编写脚本代码，清除不需要保留在容器中的安装包、脚本、代理配置等
     # 本脚本将会在正式构建过程结束后被执行
     #
-    # 注：本脚本运行结束后会被自动清除，不会残留在镜像中；脚本所在位置和Working Dir位置为/root
+    # 注：本脚本运行结束后会被自动清除，不会残留在镜像中；脚本所在位置和Working Dir位置为/tmp
     #--------------------------------------------------------------------------------
 
     rm -f ascend_install.info
@@ -1522,8 +1522,9 @@ DpuInfoCfg:
 
     # 安装Toolkit包和OPS包
     RUN umask 0022 && \
-        groupadd xxx（自定义用户，需要与驱动安装指定的一致） && \
-        useradd -g xxx（自定义用户，需要与驱动安装指定的一致） -s /usr/sbin/nologin（禁止用户登录，示例为Ubuntu系统） -m -d /home/xxx xxx（自定义用户，需要与驱动安装指定的一致） && \
+    # 自定义用户，需要与驱动安装指定的一致
+        groupadd xxx && \
+        useradd -g xxx -s /usr/sbin/nologin（禁止用户登录，示例为Ubuntu系统） -m -d /home/xxx xxx && \
         chmod +x ${TOOLKIT_PKG} &&\
         ./${TOOLKIT_PKG} --quiet --install --install-for-all --whitelist=nnrt --force &&\
         rm ${TOOLKIT_PKG} &&\

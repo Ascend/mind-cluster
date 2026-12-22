@@ -43,7 +43,7 @@
             source_labels: [__meta_kubernetes_namespace]
             regex: npu-exporter
           - source_labels: [__meta_kubernetes_pod_node_name]
-            target_label: job    # 默认将k8s的nodeName映射为指标标签中的job标签，可按需修改。
+            target_label: job    # 默认将K8s的nodeName映射为指标标签中的job标签，可按需修改。
             replacement: ${1}
     ...
     ```
@@ -169,7 +169,7 @@
         ```
 
 4. <a name="li15822115020428"></a>NPU Exporter通过Prometheus Operator对接Prometheus。
-    1. 获取[npu-exporter-svc.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/utils/prometheus/prometheus_operator/npu-exporter-svc.yaml)和[servicemonitor.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/utils/prometheus/prometheus_operator/servicemonitor.yaml)。
+    1. 获取[npu-exporter-svc.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/utils/prometheus/prometheus_operator/npu-exporter-svc.yaml)和[servicemonitor.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/utils/prometheus/prometheus_operator/servicemonitor.yaml)。
 
         >[!NOTE]
         >若已经提前安装Prometheus，需要确保servicemonitor.yaml的以下字段，和已经部署的Prometheus中serviceMonitorSelector配置的matchLabels标签一致。

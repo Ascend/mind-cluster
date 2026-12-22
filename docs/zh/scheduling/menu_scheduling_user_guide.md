@@ -1,4 +1,4 @@
-# MindCluster 集群调度用户指南
+# MindCluster集群调度用户指南
 
 - [简介](./01_introduction/_menu_introduction.md)
   - [概述](./01_introduction/00_overview.md)
@@ -90,7 +90,7 @@
     <!-- end id8 -->
     - [重调度](./04_usage/03_basic_scheduling/05_rescheduling.md)
     <!-- npu="950" id9 -->
-    - [DPU任务调度](./04_usage/03_basic_scheduling/06_dpu_scheduling.md)
+    - [DPU调度](./04_usage/03_basic_scheduling/06_dpu_scheduling.md)
     <!-- end id9 -->
     <!-- npu="950,A3" id10 -->
     - [代际升级适配指导](./04_usage/03_basic_scheduling/07_Intergenerational_upgrade.md)
@@ -159,7 +159,7 @@
     - [使用前必读](./04_usage/07_mindie_motor_best_practice/00_before_you_start.md)
     - [部署MindIE CMotor](./04_usage/07_mindie_motor_best_practice/01_deploying_mindie_motor.md)
     - [配置推理任务重调度](./04_usage/07_mindie_motor_best_practice/02_rescheduling_inference_job.md)
-    - [配置推理任务场景下的离线复位](./04_usage/07_mindie_motor_best_practice/03_configuring_offline_reset_for_inference_job.md)
+    - [配置推理任务场景下的离线热复位](./04_usage/07_mindie_motor_best_practice/03_configuring_offline_reset_for_inference_job.md)
     - [配置推理任务的弹性扩缩容](./04_usage/07_mindie_motor_best_practice/04_configuring_elastic_scaling_for_inference_job.md)
     <!-- npu="910b" id48 -->
     - [配置推理任务交换机亲和性](./04_usage/07_mindie_motor_best_practice/05_configuring_switch_affinity_for_inference_job.md)
@@ -331,7 +331,7 @@
   - [Container Manager](./06_api/18_container-manager.md)
   <!-- end id39 -->
   <!-- npu="950" id38 -->
-  - [UB Host Device Cni](./06_api/19_ub_host_device_cni.md)
+  - [UB Host Device CNI](./06_api/19_ub_host_device_cni.md)
   <!-- end id38 -->
   - [Agent Core、Node Collector与Kubectl Plugin](./06_api/20_clusterops_agent.md)
   - [Agent Core查询工具接口](./06_api/21_clusterops_agent_tools.md)

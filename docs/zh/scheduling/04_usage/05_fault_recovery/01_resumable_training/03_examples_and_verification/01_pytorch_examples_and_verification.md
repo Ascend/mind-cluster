@@ -11,14 +11,14 @@
 >[!NOTE]
 >
 >- 以下示例使用MindSpeed-LLM 26.3.0分支。
->- Atlas 850E超节点、Atlas 850超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
+>- Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
 >   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
 >     - RPM格式软件包（如openEuler）：[archive/rpm/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/rpm/unifiedbus/common/)
 >     - DEB格式软件包（如Ubuntu）：[archive/deb/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/deb/unifiedbus/common/)
 >     - 安装方法请参见[容器基础镜像集成UMDK安装指导](../../../../07_references/02_common_operations.md#容器基础镜像集成umdk安装指导)，软件包版本需与宿主机驱动版本配套。
->   - 安装Ascend Docker Runtime，默认挂载ub\_driver.list中的UB驱动相关内容。ub\_driver.list中的文件依赖宿主机的glibc版本，目前支持的OS版本和glibc版本如下：
->     - 宿主机：openEuler24.03（glibc2.38）
->     - 容器内：openEuler24.03（glibc2.38）、Ubuntu24.04（glibc2.39）。
+>   - 安装Ascend Docker Runtime，默认挂载ub\_driver.list中的UB驱动相关内容。ub\_driver.list中的文件依赖宿主机的Glibc版本，目前支持的OS版本和Glibc版本如下：
+>     - 宿主机：openEuler 24.03（Glibc 2.38）
+>     - 容器内：openEuler 24.03（Glibc 2.38）、Ubuntu24.04（Glibc 2.39）
 
 **准备软件包<a name="zh-cn_topic_0000002039339945_section18254161612586"></a>**
 
@@ -565,7 +565,7 @@
 </thead>
 <tbody><tr id="row4503174412371"><td class="cellrowborder" valign="top" width="15.393078615723146%" headers="mcps1.2.8.1.1 "><p id="p09365292408"><a name="p09365292408"></a>Ascend Job</p>
 </td>
-<td class="cellrowborder" valign="top" width="16.173234646929384%" headers="mcps1.2.8.1.2 "><a name="ul129364297402"></a><ul id="ul129364297402"><li><span id="ph157633217501"><a name="ph157633217501"></a>Atlas 950 SuperPoD超节点</span></li><li>Atlas 900 A3 SuperPoD集群基础单元</li></ul>
+<td class="cellrowborder" valign="top" width="16.173234646929384%" headers="mcps1.2.8.1.2 "><a name="ul129364297402"></a><ul id="ul129364297402"><li><span id="ph157633217501"><a name="ph157633217501"></a>Atlas 950 SuperPoD液冷超节点</span></li><li>Atlas 900 A3 SuperPoD集群基础单元</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="8.521704340868173%" headers="mcps1.2.8.1.3 "><p id="p319343422611"><a name="p319343422611"></a><span id="ph310231710274"><a name="ph310231710274"></a>PyTorch</span></p>
 </td>

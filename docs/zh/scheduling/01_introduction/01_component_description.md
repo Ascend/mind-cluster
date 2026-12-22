@@ -32,8 +32,8 @@
 
 ![Ascend Docker Runtime上下游依赖架构图，展示install、runtime、hook&&cli、destroy模块协作挂载昇腾驱动文件](../../figures/scheduling/01_introduction/01_component_description/ascend_docker_runtime.png "组件上下游依赖")
 
-1. install模块：部署时，修改docker/containerd/cri-o的配置文件，将容器运行时改为昇腾容器运行时。
-2. runtime模块：修改容器配置文件，使能hook、destroy钩子函数，并做好vNPU切分，芯片设备文件解析等挂载前的准备工作。
+1. install模块：部署时，修改Docker/Containerd/CRI-O的配置文件，将容器运行时改为昇腾容器运行时。
+2. runtime模块：修改容器配置文件，使能hook、destroy钩子函数，并做好vNPU切分、芯片设备文件解析等挂载前的准备工作。
 3. hook&&cli：容器创建前被调用，负责整理芯片设备文件、驱动文件、用户自定义文件，并将其挂载到容器中。
 4. destroy：容器销毁前被调用，负责销毁创建出来的vNPU。
 
@@ -226,7 +226,7 @@
 
 **应用场景<a name="section15761025111720"></a>**
 
-Checkpoint是模型中断训练后恢复的关键点，其密集程度以及保存和恢复的性能较为关键，可以提高训练系统的有效吞吐率。MindIO ACP针对Checkpoint的加速方案，支持昇腾产品在LLM模型领域扩展市场空间。
+Checkpoint是模型中断训练后恢复的关键点，其密集程度以及保存和恢复的性能较为关键，可以提高训练系统的有效吞吐率。MindIO ACP是针对Checkpoint的加速方案，支持昇腾产品在LLM模型领域扩展市场空间。
 
 **组件功能<a name="section1112014512117"></a>**
 
@@ -354,7 +354,7 @@ Kubernetes需要感知RDMA网络设备资源信息来实现资源调度。为了
 2. 上报RDMA设备的类型、数量和状态给kubelet。
 3. 通过hinicadm5工具进行RDMA设备的故障检测。
 4. RDMA设备故障上报，通过ClusterD进行故障汇总。
-5. RDMA设备故障上报，volcano通过Configmap获取故障信息。
+5. RDMA设备故障上报，Volcano通过ConfigMap获取故障信息。
 
 ## UB Host Device CNI<a name="ZH-CN_TOPIC_0000002524312661"></a>
 
@@ -494,16 +494,16 @@ Ascend Dynamic Resource Allocation是昇腾NPU的Kubernetes动态资源分配DRA
 
 **应用场景<a name="section15761025111720"></a>**
 
-用户需要按任务维度快速触发集群运维Agent，同时要求调用方式简便、安全。MindCluster提供Kubectl Plugin，将故障诊断能力封装为kubectl命令，用户无需登录各节点即可通过 `kubectl ascend_diag` 命令一键触发诊断，并可通过 `kubectl clusterops` 命令管理LLM服务配置。
+用户需要按任务维度快速触发集群运维Agent，同时要求调用方式简便、安全。MindCluster提供Kubectl Plugin，将故障诊断能力封装为kubectl命令，用户无需登录各节点即可通过 `kubectl ascend-diag` 命令一键触发诊断，并可通过 `kubectl clusterops` 命令管理LLM服务配置。
 
 **组件功能<a name="section1112014512117"></a>**
 
-- kubectl ascend_diag：按任务名触发集群运维Agent，支持 --refresh参数强制刷新诊断结果，支持 --json参数输出完整JSON响应，支持 --collect-manifest参数更新集群采集契约。
+- kubectl ascend-diag：按任务名触发集群运维Agent，支持 --refresh参数强制刷新诊断结果，支持 --json参数输出完整JSON响应，支持 --collect-manifest参数更新集群采集契约。
 - kubectl clusterops：支持创建和清除LLM服务配置（--create-llm-config / --clear-llm-config）。
-- 复用本机kubeconfig鉴权，通过kubectl port-forward访问Agent Core服务，无需单独暴露入口或下发密钥。
+- 复用本机kubeconfig认证，通过kubectl port-forward访问Agent Core服务，无需单独暴露入口或下发密钥。
 - 纯标准库实现，无需pip安装，执行安装脚本即可使用。
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-1. 用户执行 `kubectl ascend_diag` 命令，插件复用本机kubeconfig通过port-forward将诊断请求转发至Agent Core。
+1. 用户执行 `kubectl ascend-diag` 命令，插件复用本机kubeconfig通过port-forward将诊断请求转发至Agent Core。
 2. Agent Core按任务维度完成节点采集调度、日志清洗与集中诊断后，返回诊断报告，插件在终端展示结果。

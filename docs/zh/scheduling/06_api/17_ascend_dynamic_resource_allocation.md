@@ -1,10 +1,10 @@
 # Ascend Dynamic Resource Allocation<a name="ZH-CN_TOPIC_0000002511426dra"></a>
 
-Ascend Dynamic Resource Allocation（简称Ascend DRA）组件基于K8s动态资源分配（Dynamic Resource Allocation）机制，以kubelet插件方式运行在每个计算节点上，负责枚举本节点NPU设备、向API Server上报ResourceSlice、并在kubelet驱动下完成ResourceClaim的Prepare/Unprepare。本文说明其健康检查接口、ResourceSlice格式和节点故障注解。
+Ascend Dynamic Resource Allocation（简称Ascend DRA）组件基于K8s动态资源分配（Dynamic Resource Allocation）机制，以kubelet插件方式运行在每个计算节点上，负责枚举本节点NPU设备、向API Server上报ResourceSlice、并在kubelet驱动下完成ResourceClaim的Prepare/Unprepare。本文说明该组件的健康检查接口、ResourceSlice格式和节点故障注解。
 
 ## 健康检查<a name="section_dra_healthz"></a>
 
-Ascend DRA启动内置的HTTP健康探针服务，用于K8s livenessProbe机制探测组件存活状态。探针服务与业务逻辑解耦，使用独立端口，支持HTTP与HTTPS两种协议。
+Ascend DRA启动内置的HTTP健康检查服务，用于K8s livenessProbe机制探测组件存活状态。探针服务与业务逻辑解耦，使用独立端口，支持HTTP与HTTPS两种协议。
 
 **表1** 健康探针接口
 

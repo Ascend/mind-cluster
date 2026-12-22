@@ -53,9 +53,9 @@
     回显示例如下，出现**Running**表示组件启动成功。
 
     ```output
-    NAME                                         READY   STATUS    RESTARTS   AGE
+    NAME                                          READY   STATUS    RESTARTS   AGE
     ...
-    infer-operator-8322455ba7b-hwmjw      1/1    Running  0         11s
+    infer-operator-manager-8322455ba7b-hwmjw      1/1     Running   0          11s
     ```
 
 >[!NOTE]
@@ -67,7 +67,7 @@
 
 ## 参数说明<a name="section91521925121114"></a>
 
-**表 1** Infer Operator启动参数
+**表1** Infer Operator启动参数
 
 <a name="table11614104894618"></a>
 <table><thead align="left"><tr id="row2614114884616"><th class="cellrowborder" valign="top" width="30%" id="mcps1.2.5.1.1"><p id="p961416489463"><a name="p961416489463"></a><a name="p961416489463"></a>参数</p>
@@ -142,7 +142,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz001c-infer-operator"><a name="phz001c-infer-operator"></a><a name="phz001c-infer-operator"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-infer-operator"><a name="phz001d-infer-operator"></a><a name="phz001d-infer-operator"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-infer-operator"><a name="phz001d-infer-operator"></a><a name="phz001d-infer-operator"></a>是否启用健康检查服务。K8s部署时由组件YAML配置启用（true）。</p>
 <a name="ulhz001-infer-operator"></a><a name="ulhz001-infer-operator"></a><ul id="ulhz001-infer-operator"><li>true：启用。</li><li>false：禁用。</li></ul>
 </td>
 </tr>
@@ -179,7 +179,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz005c-infer-operator"><a name="phz005c-infer-operator"></a><a name="phz005c-infer-operator"></a>60</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz005d-infer-operator"><a name="phz005d-infer-operator"></a><a name="phz005d-infer-operator"></a>容器快照超时时间，取值范围1~600，单位为分钟。</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz005d-infer-operator"><a name="phz005d-infer-operator"></a><a name="phz005d-infer-operator"></a>容器快照超时时间，取值范围为1~600，单位为分钟。</p>
 </td>
 </tr>
 <tr id="row2615144813463"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p1061594884617"><a name="p1061594884617"></a><a name="p1061594884617"></a>-h或者-help</p>

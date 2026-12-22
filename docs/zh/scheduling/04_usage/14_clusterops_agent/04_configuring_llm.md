@@ -43,7 +43,7 @@ llm-secret updated, effective immediately
 
 - `api-key`为必填项，由大模型服务商提供。
 - `base-url`和`model`为必填项，由大模型服务商提供，可通过`--base-url`、`--model`参数或`LLM_BASE_URL`、`LLM_MODEL`环境变量提供，否则命令将进入交互式输入；留空将报错退出。
-- 配置通过k8s Secret `llm-secret`存储，默认命名空间`mindx-dl`，可通过环境变量`ASCEND_CLUSTEROPS_NS`覆盖。
+- 配置通过K8s Secret `llm-secret`存储，默认命名空间`mindx-dl`，可通过环境变量`ASCEND_CLUSTEROPS_NS`覆盖。
 
 ## 清除LLM配置<a name="sectionfaultdiagnosisllmclear"></a>
 

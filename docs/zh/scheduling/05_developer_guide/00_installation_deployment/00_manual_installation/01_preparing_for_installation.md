@@ -34,7 +34,7 @@
 >- 如果不在宿主机上创建用户，Dockerfile会默认在容器内创建UID为9000的用户，容器内进程以该UID运行并映射到宿主机，需确保宿主机上该UID未被其他用户占用。
 >- 针对容器启动用户为hwMindX的组件，主容器（业务容器）及Pod级securityContext中的`runAsUser`、`runAsGroup`、`fsGroup`等字段，请确保已将其值修改为实际使用的UID和GID。`runAsUser`需指定为实际使用的UID，`runAsGroup`、`fsGroup`需指定为实际使用的GID。**initContainer中的`runAsUser: 0`（root）保持不变**，因为initContainer需要以root权限创建日志目录并执行`chown`命令；如需修改启动用户，仅需将initContainer命令中的`chown 9000:9000`修改为实际使用的UID:GID（参见上文"使用环境中已有用户"）。
 
-**表 1**  组件用户说明
+**表1** 组件用户说明
 
 <a name="table125971501113"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0299839362_row86431704617"><th class="cellrowborder" valign="top" width="20.962096209620963%" id="mcps1.2.4.1.1"><p id="zh-cn_topic_0299839362_p464201754614"><a name="zh-cn_topic_0299839362_p464201754614"></a><a name="zh-cn_topic_0299839362_p464201754614"></a>组件</p>
@@ -146,7 +146,7 @@ TaskD之外的其他组件安装可跳过本章节。
 
 2. 根据所使用组件的具体情况，创建相应的日志目录。用户名需使用[创建用户](#ZH-CN_TOPIC_0000002511346353)步骤所创建出来的用户，此处以hwMindX用户为例，请根据实际情况将以下命令中的hwMindX替换为实际使用的用户名。若宿主机上未创建用户，`chown`命令中需使用数字UID替代用户名，例如`chown 9000:9000 /var/log/mindx-dl/clusterd`。对于已安装的组件修改启动用户时，需使用`chown -R`递归修改日志目录属主，否则目录下已有的日志文件仍属于原用户，可能导致新用户无法读取。
 
-    **表 1** 集群调度组件日志路径列表
+    **表1** 集群调度组件日志路径列表
 
     <a name="table957112617314"></a>
     <table><thead align="left"><tr id="row2057210616310"><th class="cellrowborder" valign="top" width="21.93%" id="mcps1.2.5.1.1"><p id="p10572761231"><a name="p10572761231"></a><a name="p10572761231"></a>组件</p>
@@ -201,7 +201,7 @@ TaskD之外的其他组件安装可跳过本章节。
     </tr>
     <tr id="row189638410329"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p7963164113217"><a name="p7963164113217"></a><a name="p7963164113217"></a><span id="ph11742444163719"><a name="ph11742444163719"></a><a name="ph11742444163719"></a>TaskD</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen929012103313"><a name="screen929012103313"></a><a name="screen929012103313"></a>mkdir  -m 750  <em id="i15660102313617"><a name="i15660102313617"></a><a name="i15660102313617"></a>训练脚本目录</em>/taskd_log
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen929012103313"><a name="screen929012103313"></a><a name="screen929012103313"></a>mkdir -m 750  <em id="i15660102313617"><a name="i15660102313617"></a><a name="i15660102313617"></a>训练脚本目录</em>/taskd_log
    chown <em id="i4956143053617"><a name="i4956143053617"></a><a name="i4956143053617"></a>由用户自行定义</em> <em id="i6187123720366"><a name="i6187123720366"></a><a name="i6187123720366"></a>训练脚本目录</em>/taskd_log </pre>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><a name="ul9461980353"></a><a name="ul9461980353"></a><ul id="ul9461980353"><li>目录属主由用户自定义。注意：安装TaskD的用户属组、调用TaskD的运行用户属组请保持一致。</li><li><span id="ph1524182517352"><a name="ph1524182517352"></a><a name="ph1524182517352"></a>TaskD</span>在运行过程中可以自动创建对应日志目录，日志目录前缀一般为任务YAML中执行<strong id="b5881131073711"><a name="b5881131073711"></a><a name="b5881131073711"></a>bash命令</strong>或拉起训练时所在目录。</li></ul>
@@ -317,7 +317,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     >- [表1](#table202738181704)中各节点标签的详细说明请参见[K8s原生对象说明](../../../06_api/12_k8s.md)章节。
     >- 请按[表1](#table202738181704)，根据节点类型，配置所列出的所有标签。
 
-    **表 1**  节点对应的标签信息
+    **表1** 节点对应的标签信息
 
     <a name="table202738181704"></a>
     <table><thead align="left"><tr id="row627331819017"><th class="cellrowborder" valign="top" width="40%" id="mcps1.2.3.1.1"><p id="p19273918201"><a name="p19273918201"></a><a name="p19273918201"></a>节点类型</p>
@@ -347,7 +347,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     kubectl create ns mindx-dl
     ```
 
-- MindCluster上报超节点信息、pingmesh配置信息、公共故障信息需手动创建名为cluster-system命名空间。请在K8s的管理节点执行如下命令。
+- MindCluster上报超节点信息、pingmesh配置信息、公共故障信息需手动创建名为cluster-system的命名空间。请在K8s的管理节点执行如下命令。
 
     ```shell
     kubectl create ns cluster-system
@@ -376,7 +376,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 1. 在[获取软件包](./00_obtaining_software_packages.md)章节，获取需要安装的集群调度组件软件包。
 2. 将软件包解压后，上传到制作镜像服务器的任意目录。以Ascend Operator为例，放到“/home/ascend-operator”目录，目录结构如下。
 
-    ```text
+    ```output
     total 41388
     drwxr-xr-x 2 root root     4096 Aug 26 20:20 ./
     drwxr-xr-x 6 root root     4096 Aug 26 20:20 ../
@@ -406,7 +406,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
        openeuler/openeuler              24.03-lts               2fc1d956e7ed        2 years ago         205MB
        ```
 
-    - 如果需要安装Volcano，则需要检查alpine镜像是否存在。执行**docker images | grep alpine**命令检查，回显示例如下，ARM架构和x86\_64架构镜像大小有差异。
+    - 如果需要安装Volcano，则需要检查Alpine镜像是否存在。执行**docker images | grep alpine**命令检查，回显示例如下，ARM架构和x86\_64架构镜像大小有差异。
 
         ```output
         alpine            latest              a24bb4013296        2 years ago         5.57MB
@@ -420,7 +420,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
     若上述基础镜像不存在，使用[表1](#table17241135718196)中相关命令拉取基础镜像（拉取镜像需要服务器能访问互联网）。
 
-    **表 1**  获取基础镜像命令
+    **表1** 获取基础镜像命令
 
     <a name="table17241135718196"></a>
     <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="20%"><p>基础镜像</p>
@@ -465,7 +465,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 
 4. 进入组件解压目录，执行**docker build**命令制作镜像，命令参考如下[表2](#table998719467243)。
 
-    **表 2**  各组件镜像制作命令
+    **表2** 各组件镜像制作命令
 
     <a name="table998719467243"></a>
     <table><thead align="left"><tr id="row4988174618246"><th class="cellrowborder" valign="top" width="12.941294129412938%" id="mcps1.2.5.1.1"><p id="p14926203952810"><a name="p14926203952810"></a><a name="p14926203952810"></a>节点产品类型</p>
@@ -579,7 +579,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
     <tr id="row141082412331"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p1410824123311"><a name="p1410824123311"></a><a name="p1410824123311"></a><span id="ph1410824123312"><a name="ph1410824123312"></a><a name="ph1410824123312"></a>Agent Core/Node Collector</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>Agent Core和Node Collector共用同一个镜像ascend-clusterops-agent，一个镜像即可满足两个组件的部署。在软件包解压目录执行以下命令。</p>
-    <p>由于基础镜像python:3.13-slim的限制，构建该镜像要求Docker版本不低于<b>20.10.10</b>（推荐24.0及以上版本）。该基础镜像使用新版glibc（2.41），其apt-get会调用clone3系统调用；Docker版本低于20.10.10时默认seccomp策略会将clone3系统调用返回ENOSYS，导致构建过程中执行<b>apt-get update</b>时报“Problem executing scripts APT::Update::Post-Invoke”错误，镜像构建失败。</p>
+    <p>由于基础镜像python:3.13-slim的限制，构建该镜像要求Docker版本不低于<b>20.10.10</b>（推荐24.0及以上版本）。该基础镜像使用新版Glibc（2.41），其apt-get会调用clone3系统调用；Docker版本低于20.10.10时默认seccomp策略会将clone3系统调用返回ENOSYS，导致构建过程中执行<b>apt-get update</b>时报“Problem executing scripts APT::Update::Post-Invoke”错误，镜像构建失败。</p>
     <pre class="screen" id="screen141082412331"><a name="screen141082412331"></a><a name="screen141082412331"></a>docker build --no-cache -t ascend-clusterops-agent:<em id="i141082412331"><a name="i141082412331"></a><a name="i141082412331"></a>{tag}</em> .</pre>
     <p>构建命令在软件包解压目录执行（组件Whl与Dockerfile同层）。该镜像以python:3.13-slim为基础镜像，构建前请提前下载<a href="https://gitcode.com/Ascend/mind-cluster/releases">Ascend-mindxdl-faultdiag_<i>{version}</i>_linux-<i>{arch}</i>.zip</a>，解压后仅提取其中ascend_faultdiag-*.whl，放到软件包解压目录（与Dockerfile同目录），否则镜像内无法安装ascend-fd，诊断功能不可用。</p>
     <p>Agent Core和Node Collector的组件包为通用架构，构建镜像时还需服务器能访问互联网，镜像内pip会自动安装运行依赖。软件包解压目录（与Dockerfile同目录）中需放置ascend_faultdiag-*.whl，构建时Dockerfile会自动挑选与目标架构匹配的wheel（默认x86_64，检测到aarch64时选aarch64架构），匹配架构的wheel缺失时镜像构建会直接报错。</p>
@@ -618,7 +618,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 5. 满足以下场景可以跳过本步骤。
 
     - 已将制作好的集群调度组件镜像上传到私有镜像仓库，各节点可以通过私有镜像仓库拉取集群调度组件的镜像。
-    - 已在安装集群调度组件各节点制作好了组件对应的镜像。
+    - 已在安装集群调度组件的各节点制作好了组件对应的镜像。
 
     如不满足上述场景，则需要手动分发各组件镜像到各个节点。以NodeD组件为例，使用离线镜像包的方式，分发镜像到其他节点。
 
@@ -653,7 +653,7 @@ K8s集群中，如果将包含昇腾AI处理器的节点作为K8s的管理节点
 1. 确保服务器能访问互联网后，访问[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub)。
 2. <a name="li1381232414410"></a>在搜索栏输入下表中的镜像名称进行搜索，并按镜像tag拉取镜像。拉取的镜像需重命名后方可用于组件启动YAML部署，具体操作请参考[步骤3](#li14816124549)。
 
-    **表 3**  镜像列表
+    **表3** 镜像列表
 
     <a name="table981217243412"></a>
     <table><thead align="left"><tr id="row1781262416419"><th class="cellrowborder" valign="top" width="28.689999999999998%" id="mcps1.2.5.1.1"><p id="p168129241348"><a name="p168129241348"></a><a name="p168129241348"></a>组件</p>

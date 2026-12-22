@@ -4,7 +4,7 @@
 
 ## 版本号格式
 
-ascend-fd版本号格式为 `X.Y.Z`，例如 `26.2.0`。
+ascend-fd版本号格式为 `X.Y.Z`，例如 `26.3.0`。
 
 ## 默认路径汇总
 
@@ -39,4 +39,4 @@ ascend-fd版本号格式为 `X.Y.Z`，例如 `26.2.0`。
 
 ## 已支持故障
 
-请参见[MindCluster 26.2.0 故障诊断类型](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e848e26bd72843dbafe3cc2e96cb040154c3b3d9/%E6%95%85%E9%9A%9C%E8%AF%8A%E6%96%AD%E7%B1%BB%E5%9E%8B.xlsx)。
+请参见[MindCluster 26.3.0 故障诊断类型](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e85d74818b265a4727aafec02b714f63d87dcedb/%E6%95%85%E9%9A%9C%E8%AF%8A%E6%96%AD%E7%B1%BB%E5%9E%8B.xlsx)。

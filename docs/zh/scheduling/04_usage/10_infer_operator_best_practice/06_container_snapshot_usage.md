@@ -13,7 +13,7 @@
 | 名称   | 要求                                               |
 |------|--------------------------------------------------|
 | OS   | openEuler 24.03 LTS SP1及以上版本或HCE3.0，安装3.19版本CRIU |
-| 容器引擎   | containerd 1.6及以上，建议1.6                          |
+| 容器引擎   | Containerd 1.6及以上，建议1.6                          |
 
 **前提条件**
 
@@ -147,18 +147,16 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 在之前配置的快照路径下查看快照：
 
 ```shell
-[root@master]# cd /user/snapshot
-[root@master]# ls default/my-test-hb-0-hybrid/
-0 1 snapshot_status.json
-[root@master]# ls default/my-test-hb-0-hybrid/0
-container.id image rootfs-diff.digest rootfs-diff.tar rootfs-external-diff.tar
+cd /user/snapshot
+ls default/my-test-hb-0-hybrid/
+ls default/my-test-hb-0-hybrid/0
 ```
 
 如果没有生成快照文件，在对应计算节点上的Ascend Docker Runtime日志中查看故障：
 
 ```shell
-[root@worker]# cd /var/log/ascend-docker-runtime
-[root@worker]# tail -f runtime-run.log
+cd /var/log/ascend-docker-runtime
+tail -f runtime-run.log
 ```
 
 ### 构造Pod故障并发生重调度
@@ -184,9 +182,9 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 如果Pod重启失败，在对应计算节点上Ascend Docker Runtime的restore日志中查看故障：
 
 ```shell
-[root@worker]# cd /var/log/ascend-docker-runtime/restore
-[root@worker]# cd k8s.io_{容器id}/work
-[root@worker]# tail -f restore.log
+cd /var/log/ascend-docker-runtime/restore
+cd k8s.io_{容器id}/work
+tail -f restore.log
 ```
 
 ### 查看Ascend Docker Runtime日志

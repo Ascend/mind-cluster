@@ -13,7 +13,7 @@
 
 #### 准备软件包<a name="zh-cn_topic_0000002194466236_section8281518121516"></a>
 
-**表 1** 准备软件包
+**表1** 准备软件包
 
 <a name="zh-cn_topic_0000002194466236_table232305471415"></a>
 
@@ -69,7 +69,7 @@
                   if args.manual_gc:
                       if args.manual_gc_interval != 0 and iteration % args.manual_gc_interval == 0:
                           gc.collect()
-
+                  <br>
                   if is_profile_enabled():
                       prof.step()
                   <strong>step_id +=1  # 训练step加一，用于标识下一step</strong>
@@ -387,7 +387,7 @@
 
 #### 准备软件包<a name="zh-cn_topic_0000002194466236_section8281518121516-duplicate-2"></a>
 
-**表 2** 准备软件包
+**表2** 准备软件包
 
 <a name="zh-cn_topic_0000002194466236_table232305471415-duplicate-2"></a>
 
@@ -435,14 +435,14 @@
               prof.start()
           <strong>step_id = iteration</strong>
           while iteration < args.train_iters:
-             <strong>stream = torch.npu.current_stream()      # 获取当前环境的执行流，用于获取NPU侧时间</strong>
+              <strong>stream = torch.npu.current_stream()      # 获取当前环境的执行流，用于获取NPU侧时间</strong>
               <strong>range_id = torch.npu.mstx.range_start(f"step {step_id}", stream) # 标识当前训练step的开始</strong>
               ……
               ……
               if args.manual_gc:
                   if args.manual_gc_interval != 0 and iteration % args.manual_gc_interval == 0:
                       gc.collect()
-
+              <br>
               if is_profile_enabled():
                   prof.step()
               <strong>step_id +=1  # 训练step加一，用于标识下一step</strong>
@@ -649,7 +649,7 @@
                        initial_epoch=config.runner_config.initial_epoch)</pre>
 
       >[!NOTE]
-      >以上代码init_taskd_worker(rank,5000,"ms")中的入参5000为/user/cluster-info/profiling的上限大小，详细说明请参见[def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866)中"upper\_limit\_of\_disk\_in\_mb"参数。
+      >以上代码init_taskd_worker(rank,5000,"ms")中的入参5000为/user/cluster-info/profiling的上限大小，详细说明请参见[def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866)中“upper\_limit\_of\_disk\_in\_mb”参数。
 
   4. 修改任务YAML。详细请参见[PyTorch场景的步骤6](#li5236890yaml)。
   5. 开启轻量profiling获取落盘数据。详细请参见[PyTorch场景的步骤7](#li52986890profiling)。
@@ -760,7 +760,7 @@ ClusterD与FD-OL（Fault Diagnose Online）框架在同一进程中，都部署�
     ---
     ```
 
-    **表 3** YAML文件回显说明
+    **表3** YAML文件回显说明
 
     <a name="zh-cn_topic_0000002278667326_table1834456175114"></a>
 
@@ -819,7 +819,7 @@ ClusterD与FD-OL（Fault Diagnose Online）框架在同一进程中，都部署�
         kubectl edit cm -n cluster-system pingmesh-config
         ```
 
-        **表 4** pingmesh-config文件参数说明
+        **表4** pingmesh-config文件参数说明
 
         <a name="zh-cn_topic_0000002313236861_table15591134151811"></a>
 
@@ -829,4 +829,4 @@ ClusterD与FD-OL（Fault Diagnose Online）框架在同一进程中，都部署�
         |global|-|集群配置信息。|
         |"1"|超节点ID|超节点ID为1的配置示例，用户可根据实际情况进行修改或新增。当配置了某个超节点后，NodeD会采用超节点的配置信息而忽略global配置信息。|
         |activate|<ul><li>on：开启</li><li>off：关闭</li></ul>|是否启用pingmesh功能。|
-        |task_interval|[1~60]|pingmesh任务间隔时间。单位为秒。|
+        |task_interval|[1~60]|pingmesh任务间隔时间，单位为秒。|

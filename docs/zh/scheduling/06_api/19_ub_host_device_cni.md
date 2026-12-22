@@ -8,7 +8,7 @@ UB Host Device CNI由Multus CNI调用，将宿主机UB网卡移入Pod网络命�
 
 NAD的配置及使用方法请参见[Multus CNI官方文档](https://github.com/k8snetworkplumbingwg/multus-cni/blob/master/docs/how-to-use.md)。host-device插件的通用配置字段请参见[host-device官方文档](https://www.cni.dev/plugins/current/main/host-device/)。UB Host Device CNI的扩展字段及配置约束请参见[表1](#table_ub_host_device_cni_fields)。
 
-**表 1**  UB Host Device CNI字段约束<a name="table_ub_host_device_cni_fields"></a>
+**表 1** UB Host Device CNI字段约束<a name="table_ub_host_device_cni_fields"></a>
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -27,7 +27,7 @@ NAD的配置及使用方法请参见[Multus CNI官方文档](https://github.com/
 
 NAD资源YAML文件（`k8s-rdma-shared-dp-nad.yaml`）中预定义了以下16个NAD，每个NAD的`metadata.name`、`spec.config.name`和`spec.config.device`需采用相同的网卡名称。
 
-**表 2**  预定义NAD名称
+**表 2** 预定义NAD名称
 
 | 分组 | NAD名称（与宿主机网卡名一致） |
 |------|---------------------------|
