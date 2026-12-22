@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option go_package = ".;rackopt";
+package rackopt;
+
+message GetSuperPodVirtualRacksRequest {
+  string superPodId = 1; // physical super pod id
+}
+
+message GetSuperPodVirtualRacksResponse {
+  int32 code = 1;       // 0=success, non-zero=failure
+  string info = 2;      // error or message
+  string resultJson = 3; // Python script output (migrationPlan)
+}
+
+service RackOpt {
+  rpc GetSuperPodVirtualRacks(GetSuperPodVirtualRacksRequest)
+      returns (GetSuperPodVirtualRacksResponse) {}
+}

@@ -24,13 +24,19 @@ func deepCopyNodeDevice(device *api.NodeDevice) *api.NodeDevice {
 		return nil
 	}
 	copyDevice := &api.NodeDevice{
-		ServerType: device.ServerType,
-		ServerID:   device.ServerID,
-		NodeName:   device.NodeName,
-		DeviceMap:  make(map[string]string, len(device.DeviceMap)),
+		ServerType:      device.ServerType,
+		ServerID:        device.ServerID,
+		NodeName:        device.NodeName,
+		RackID:          device.RackID,
+		AcceleratorType: device.AcceleratorType,
+		DeviceMap:       make(map[string]string, len(device.DeviceMap)),
+		NpuInfoMap:      make(map[string]*api.NpuInfo, len(device.NpuInfoMap)),
 	}
 	for k, v := range device.DeviceMap {
 		copyDevice.DeviceMap[k] = v
+	}
+	for k, v := range device.NpuInfoMap {
+		copyDevice.NpuInfoMap[k] = deepCopyNpuInfo(v)
 	}
 	return copyDevice
 }

@@ -59,7 +59,7 @@ func deepCopyNpuInfo(npuInfo *api.NpuInfo) *api.NpuInfo {
 	}
 	copyNpuInfo := &api.NpuInfo{
 		PhyId:     npuInfo.PhyId,
-		LevelList: make([]api.LevelElement, len(npuInfo.LevelList)),
+		LevelList: make([]api.LevelElement, 0, len(npuInfo.LevelList)),
 	}
 	for _, each := range npuInfo.LevelList {
 		copyNpuInfo.LevelList = append(copyNpuInfo.LevelList, each)
