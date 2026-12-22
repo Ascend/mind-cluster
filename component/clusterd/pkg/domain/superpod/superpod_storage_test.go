@@ -37,16 +37,30 @@ func TestDeepCopyNodeDevice(t *testing.T) {
 	clearHistory()
 	convey.Convey("Testing deepCopyNodeDevice", t, func() {
 		original := &api.NodeDevice{
-			NodeName: node1,
+			NodeName:        node1,
+			ServerID:        "server-1",
+			RackID:          "rack-1",
+			AcceleratorType: api.Ascend800ia5SuperPod,
 			DeviceMap: map[string]string{
 				device1: superDevice1,
 				device2: superDevice2,
+			},
+			NpuInfoMap: map[string]*api.NpuInfo{
+				"0": {PhyId: "0"},
 			},
 		}
 		device := deepCopyNodeDevice(original)
 		convey.So(device, convey.ShouldNotBeNil)
 		convey.So(device.NodeName, convey.ShouldEqual, original.NodeName)
+		convey.So(device.ServerID, convey.ShouldEqual, original.ServerID)
+		convey.So(device.RackID, convey.ShouldEqual, original.RackID)
+		convey.So(device.AcceleratorType, convey.ShouldEqual, original.AcceleratorType)
 		convey.So(device.DeviceMap, convey.ShouldResemble, original.DeviceMap)
+		convey.So(device.NpuInfoMap, convey.ShouldNotBeNil)
+		convey.So(device.NpuInfoMap["0"].PhyId, convey.ShouldEqual, "0")
+
+		original.RackID = "rack-modified"
+		convey.So(device.RackID, convey.ShouldEqual, "rack-1")
 
 		device = deepCopyNodeDevice(nil)
 		convey.So(device, convey.ShouldBeNil)
