@@ -1,6 +1,6 @@
 # 配置恢复加速<a name="ZH-CN_TOPIC_0000002479386506"></a>
 
-本章按训练回滚损失时间、故障发现和资源处理时间、集合通信时间、CKPT加载时间、编译和初始化时间组织恢复加速配置。watchdog用于缩短故障发现和资源处理时间中的故障检测时间，详细请参见[配置watchdog故障检测](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#配置watchdog故障检测)。恢复加速原理请参见[恢复加速原理](../01_solutions_principles/02_recovery_acceleration.md)。
+本章按训练回滚损失时间、故障发现和资源处理时间、集合通信时间、CKPT加载时间、编译和初始化时间组织恢复加速配置。Watchdog用于缩短故障发现和资源处理时间中的故障检测时间，详细请参见[配置Watchdog故障检测](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#配置watchdog故障检测)。恢复加速原理请参见[恢复加速原理](../01_solutions_principles/02_recovery_acceleration.md)。
 
 ## 配置减少训练状态回滚
 
@@ -57,7 +57,7 @@
 
 **配置存储CKPT加载<a name="zh-cn_topic_0000002111866386_section1296017551704"></a>**
 
-从存储加载CKPT可基于AI框架提供的加载接口进行加载，用户需要传入需要加载的文件路径到AI框架中。以MindSpeed-LLM框架为例，用户如果需要配置从存储加载CKPT功能，可参考以下示例。
+从存储加载CKPT可基于AI框架提供的加载接口进行加载，用户需要传入需要加载的文件路径到AI框架中。以MindSpeed LLM框架为例，用户如果需要配置从存储加载CKPT功能，可参考以下示例。
 
 在任务YAML中，新增--load /data/ckpt/XXX \参数，开启存储CKPT加载。其中“--load”是训练进程恢复的统一开关，打开后训练进程恢复才生效。
 
@@ -127,7 +127,6 @@ metadata:
      ...
      <strong>recover-strategy: "dump"       # 任务可用恢复策略为保存临终遗言</strong>
  ...
-
 ...
 spec:
   replicaSpecs:
@@ -314,7 +313,7 @@ spec:
 
 **（可选）关闭参数面传参恢复<a name="zh-cn_topic_0000002181310402_section199132050405"></a>**
 
-在进程级别重调度和进程级在线恢复特性中，如果用户想要关闭该功能，修改为从存储CKPT加载参数恢复，需修改任务YAML。以使用进程级重调度且关闭参数面传参恢复为例，示例如下。
+在进程级别重调度和进程级在线恢复特性中，如果用户想要关闭该功能，修改为从存储CKPT加载参数恢复，需修改任务YAML。以使用进程级别重调度且关闭参数面传参恢复为例，示例如下。
 
 <pre codetype="yaml">
 ...
@@ -423,7 +422,7 @@ spec:
 
 ## 配置缩短训练拉起时间
 
-以下配置分别用于缩短集合通信时间和编译及初始化时间。故障发现和资源处理时间中的故障检测时间优化请参见[配置watchdog故障检测](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#配置watchdog故障检测)指南。对应原理请参见[缩短训练拉起时间](../01_solutions_principles/02_recovery_acceleration.md#缩短训练拉起时间)。
+以下配置分别用于缩短集合通信时间和编译及初始化时间。故障发现和资源处理时间中的故障检测时间优化请参见[配置Watchdog故障检测](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#配置watchdog故障检测)指南。对应原理请参见[缩短训练拉起时间](../01_solutions_principles/02_recovery_acceleration.md#缩短训练拉起时间)。
 
 ### 配置集合通信初始化优化（PyTorch）
 
@@ -638,7 +637,7 @@ export MS_COMPILER_CACHE_PATH=xxx  # 设置图编译缓存路径</pre>
 
 ### 配置HCCL主动触发建链<a name="ZH-CN_TOPIC_0000002511346489"></a>
 
-当故障发生在HCCL建链阶段时，会导致进程级别重调度或进程级别在线恢复失败。如果除训练初始化的HCCL建链外，还存在其他训练阶段的HCCL建链，可参考以下步骤进行提前建链，防止故障出现在HCCL建链阶段。
+当故障发生在HCCL建链阶段时，会导致进程级别重调度或进程级在线恢复失败。如果除训练初始化的HCCL建链外，还存在其他训练阶段的HCCL建链，可参考以下步骤进行提前建链，防止故障出现在HCCL建链阶段。
 
 **PyTorch单算子场景<a name="section145466566911"></a>**
 

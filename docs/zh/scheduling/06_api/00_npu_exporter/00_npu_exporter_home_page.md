@@ -19,7 +19,7 @@ NPU Exporter的基本信息页面。
 
 ## 响应说明<a name="zh-cn_topic_0000001497524785_section1433551894112"></a>
 
-返回一个简单的html页面。
+返回一个简单的HTML页面。
 
 ```html
 <html>

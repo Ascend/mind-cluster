@@ -4,7 +4,7 @@
 
 MindCluster组件使用的环境变量说明如[表1](#table1132513610543)所示。
 
-**表 1** 环境变量说明
+**表1** 环境变量说明
 
 <a name="table1132513610543"></a>
 
@@ -32,7 +32,7 @@ MindCluster组件使用的环境变量说明如[表1](#table1132513610543)所示
 |MINDX_SERVER_DOMAIN|容器创建时由Ascend Operator写入|是|字符串|表示任务与ClusterD通信的域名，默认值为"clusterd-grpc-svc.mindx-dl.svc.cluster.local"|
 |MINDX_TASK_ID|容器创建时Ascend Operator写入|否|MindIE推理任务场景下，取值为acjob任务中label字段下jobID字段的值|TaskD向ClusterD注册gRPC服务和TaskD profiling功能保存日志需要提供MINDX_TASK_ID信息|
 |GROUP_BASE_DIR|任务启动脚本中写入|否|文件夹路径|表示TaskD组件的并行域信息导出路径|
-|MINDIO_WAIT_MINDX_TIME|任务YAML中写入|否|数字字符串，取值范围为[1, 3600]|不开启进程级重调度，开启弹性训练时等待故障Pod调度的超时时间|
+|MINDIO_WAIT_MINDX_TIME|任务YAML中写入|否|数字字符串，取值范围为[1, 3600]|不开启进程级别重调度，开启弹性训练时等待故障Pod调度的超时时间|
 |RAS_NET_ROOT_PATH|用户配置|否|ClusterD和NodeD共享目录的根路径|在慢网络诊断场景下ClusterD和NodeD通过共享存储进行交互，详细请参见[慢网络诊断](../04_usage/04_fault_detection_and_diagnosis/02_fault_types/05_performance_degradation.md#慢网络诊断)|
 |REPLICA_TYPE|容器创建时由Ascend Operator写入|是|Master、Scheduler、Chief或Worker|Pod副本类型|
 
@@ -40,7 +40,7 @@ MindCluster组件使用的环境变量说明如[表1](#table1132513610543)所示
 
 Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应的环境变量，该环境变量的相关说明如下表所示。
 
-**表 2** Ascend Operator注入的训练环境变量
+**表2** Ascend Operator注入的训练环境变量
 
 <a name="table154271816163912"></a>
 <table><thead align="left"><tr id="row2428151693919"><th class="cellrowborder" valign="top" width="12.379999999999999%" id="mcps1.2.6.1.1"><p id="p13428016113914"><a name="p13428016113914"></a><a name="p13428016113914"></a>框架名称</p>
@@ -195,7 +195,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" width="27.77%" headers="mcps1.2.6.1.3 "><p id="p13907155719207"><a name="p13907155719207"></a><a name="p13907155719207"></a>标记当前Pod是否挂载了芯片。</p>
 </td>
-<td class="cellrowborder" valign="top" width="19.79%" headers="mcps1.2.6.1.4 "><a name="ul590735782017"></a><a name="ul590735782017"></a><ul id="ul590735782017"><li>true：当前pod已挂载芯片。</li><li>false：当前pod未挂载芯片。</li></ul>
+<td class="cellrowborder" valign="top" width="19.79%" headers="mcps1.2.6.1.4 "><a name="ul590735782017"></a><a name="ul590735782017"></a><ul id="ul590735782017"><li>true：当前Pod已挂载芯片。</li><li>false：当前Pod未挂载芯片。</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="23.189999999999998%" headers="mcps1.2.6.1.5 "><p id="p1090715782017"><a name="p1090715782017"></a><a name="p1090715782017"></a>-</p>
 </td>
@@ -240,7 +240,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p1171010224518"><a name="p1171010224518"></a><a name="p1171010224518"></a>与Scheduler通信的端口</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p13871613144013"><a name="p13871613144013"></a><a name="p13871613144013"></a>1024～65535范围内的端口号。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p13871613144013"><a name="p13871613144013"></a><a name="p13871613144013"></a>1024~65535范围内的端口号。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p136821316145311"><a name="p136821316145311"></a><a name="p136821316145311"></a>Scheduler Pod对应svc中名称为ascendjob-port的值，默认取值为2222。</p>
 </td>
@@ -279,7 +279,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p151133465910"><a name="p151133465910"></a><a name="p151133465910"></a>HIGH_AVAILABILITY</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p1911315414598"><a name="p1911315414598"></a><a name="p1911315414598"></a>MindSpeed-LLM进程级恢复功能开关。</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p1911315414598"><a name="p1911315414598"></a><a name="p1911315414598"></a>MindSpeed LLM进程级恢复功能开关。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p61131485917"><a name="p61131485917"></a><a name="p61131485917"></a>任务可用的恢复策略。</p>
 <a name="ul2113204145911"></a><a name="ul2113204145911"></a><ul id="ul2113204145911"><li>retry：进程级在线恢复。</li><li>recover：进程级别重调度。</li><li>dump：保存临终遗言。</li><li>elastic-training：弹性训练。</li></ul>
@@ -311,7 +311,7 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p18182105963210"><a name="p18182105963210"></a><a name="p18182105963210"></a>MindSpore启动进程级恢复开关。</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><pre class="screen" id="screen15182185953212"><a name="screen15182185953212"></a><a name="screen15182185953212"></a>{TTP:1,UCE:1,ARF:1,HCCE:1,RSC:1}    # 字符串类型，分别开启临终遗言、<span id="ph15161018131912"><a name="ph15161018131912"></a><a name="ph15161018131912"></a>片上内存</span>故障的进程级在线恢复、进程级别重调度、网络故障的进程级在线恢复和Pod级别重调度</pre><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">上述字段的详细说明请参见<a href="https://www.mindspore.cn/docs/zh-CN/stable/api_python/env_var_list.html#%E4%B8%89%E6%96%B9%E5%BA%93">MindSpore文档</a>中“MS_ENABLE_TFT”环境变量。</div></div>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><pre class="screen" id="screen15182185953212"><a name="screen15182185953212"></a><a name="screen15182185953212"></a>{TTP:1,UCE:1,ARF:1,HCCE:1,RSC:1} # 字符串类型，分别开启临终遗言、<span id="ph15161018131912"><a name="ph15161018131912"></a><a name="ph15161018131912"></a>片上内存</span>故障的进程级在线恢复、进程级别重调度、网络故障的进程级在线恢复和Pod级别重调度</pre><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">上述字段的详细说明请参见<a href="https://www.mindspore.cn/docs/zh-CN/stable/api_python/env_var_list.html#%E4%B8%89%E6%96%B9%E5%BA%93">MindSpore文档</a>中“MS_ENABLE_TFT”环境变量。</div></div>
 </td>
 </tr>
 </tbody>
@@ -319,7 +319,9 @@ Ascend Operator为不同AI框架的分布式训练任务（acjob）提供相应�
 
 ## Ascend Docker Runtime环境变量说明<a name="section109964810209"></a>
 
-Ascend Docker Runtime为容器注入相应的环境变量。
+Ascend Docker Runtime为容器注入相应的环境变量，该环境变量的相关说明请参见下表。
+
+**表3** Ascend Docker Runtime向容器中注入的环境变量
 
 <a name="table974781182117"></a>
 
@@ -331,7 +333,7 @@ Ascend Docker Runtime为容器注入相应的环境变量。
 
 Ascend Device Plugin为容器注入相应的环境变量，该环境变量的相关说明请参见下表。
 
-**表 3** Ascend Device Plugin向容器中注入的环境变量
+**表4** Ascend Device Plugin向容器中注入的环境变量
 
 <a name="table4446195872218"></a>
 
@@ -358,7 +360,7 @@ Ascend Device Plugin为容器注入相应的环境变量，该环境变量的相
 
 使用TaskD组件时可以配置的环境变量。如需了解其他来自源码的环境变量，请参见[PyTorch相关资料](https://pytorch.ac.cn/#google_vignette)。
 
-**表 5** TaskD环境变量说明
+**表5** TaskD环境变量说明
 
 <a name="table13568156155815"></a>
 
@@ -372,31 +374,31 @@ Ascend Device Plugin为容器注入相应的环境变量，该环境变量的相
 |RESTART_FAULT_PROCESS_TYPE|TaskD通知MindIO重启故障进程的类型。|字符串|取值为“worker”或“pod”。<ul><li>worker：不退出Pod，只重启故障进程</li><li>pod：重启Pod</li></ul>|
 |TASKD_PROCESS_ENABLE|TaskD组件开启进程级别重调度、进程级在线恢复、进程级别原地恢复和弹性训练功能的开关。|字符串|取值为“on”或“off”。<ul><li>on：开启本功能</li><li>off：关闭本功能</li></ul>默认值为“on”。|
 |LOCAL_PROXY_ENABLE|是否开启本地代理（安全加固需要）。|字符串|取值为“on”或“off”。<ul><li>on：开启本功能</li><li>off：关闭本功能</li></ul>默认值为“off”，通信安全加固场景需要设置为“on”。|
-|HCCL_ASYNC_ERROR_HANDLING|是否开启watchdog功能。|字符串|取值如下：<ul><li>0：表示关闭故障检测和进程退出功能。</li><li>1：表示开启故障检测和进程退出功能。</li><li>2：表示仅开启故障检测功能。</li></ul>默认值为1。|
+|HCCL_ASYNC_ERROR_HANDLING|是否开启Watchdog功能。|字符串|取值如下：<ul><li>0：表示关闭故障检测和进程退出功能。</li><li>1：表示开启故障检测和进程退出功能。</li><li>2：表示仅开启故障检测功能。</li></ul>默认值为1。|
 |TASKD_PROCESS_INTERVAL|设置TaskD Manager主流程处理间隔。|字符串|取值范围为100~1000，单位为毫秒。默认值为100。|
 |TASKD_REPORT_FAULT_TIMEOUT|设置TaskD Agent上报业务故障给TaskD Manager的超时时间。若超时后，故障仍然存在，则TaskD Agent退出。|字符串|取值范围为300~600，单位为秒。默认值为-1，表示不设置超时时间。|
 <!-- end id2 -->
 
 ## NodeD环境变量说明<a name="section10131935141216"></a>
 
-**表 6** NodeD环境变量说明
+**表6** NodeD环境变量说明
 
 <a name="table11131133571214"></a>
 
 |环境变量名称|功能|取值|说明|
 |--|--|--|--|
-|XDL_IP|用于获取Pod所在host的IP地址，慢节点使用，用于记录、匹配慢节点信息。|合法的IP地址，格式为字符串，要求为常规IPv4或IPv6格式。|部署NodeD组件的YAML中写入该环境变量。|
+|XDL_IP|用于获取Pod所在Host的IP地址，慢节点使用，用于记录、匹配慢节点信息。|合法的IP地址，格式为字符串，要求为常规IPv4或IPv6格式。|部署NodeD组件的YAML中写入该环境变量。|
 
 <!-- npu="950,A3,910b" id3 -->
 ## MindIO TFT环境变量说明<a name="section10131935156854"></a>
 
-**表 7** MindIO TFT环境变量说明
+**表7** MindIO TFT环境变量说明
 
 <a name="table11131133598564"></a>
 
 |环境变量名称|说明|取值范围|缺省值|
 |--|--|--|--|
-|TTP_LOG_PATH|MindIO TFT日志路径。禁止配置软链接，日志文件名补充为ttp_log.log，建议日志路径中包含日期时间，避免多次训练记录在同一个日志中，造成循环覆写。推荐在训练启动脚本中按如下方式配置日志路径：<br> `date_time=$(date +%Y-%m-%d-%H_%M_%S)` <br> `export TTP_LOG_PATH=logs/${date_time}` <br>当使用共享存储时，建议按照节点配置日志路径：<br>`export TTP_LOG_PATH=logs/${nodeId}`|文件夹路径。|logs|
+|TTP_LOG_PATH|MindIO TFT日志路径。禁止配置软链接，日志文件名补充为ttp_log.log，建议日志路径中包含日期时间，避免多次训练记录在同一个日志中，造成循环覆写。推荐在训练启动脚本中按如下方式配置日志路径：<br> `date_time=$(date +%Y-%m-%d-%H_%M_%S)` <br> `export TTP_LOG_PATH=logs/${date_time}` <br>当使用共享存储时，建议按照节点配置日志路径：<br>`export TTP_LOG_PATH=logs/${NODE_NAME}`|文件夹路径。|logs|
 |TTP_LOG_LEVEL|MindIO TFT日志等级。<ul><li>DEBUG：细节信息，仅当诊断问题时适用。</li><li>INFO：确认程序按预期运行。</li><li>WARNING：表明有已经或即将发生的意外，程序仍按预期进行。</li><li>ERROR：由于严重的问题，程序的某些功能已经不能正常执行。</li></ul>|<ul><li>DEBUG</li><li>INFO</li><li>WARNING</li><li>ERROR</li></ul>|INFO|
 |TTP_LOG_MODE|MindIO TFT日志模式。<ul><li>ONLY_ONE：所有MindIO TFT进程写一个日志。</li><li>PER_PROC：每个MindIO TFT进程写独立日志，日志文件路径为 {TTP_LOG_PATH}/ttp_log.log.{pid}。</li></ul>|<ul><li>ONLY_ONE</li><li>PER_PROC（若非指定ONLY_ONE，则默认为PER_PROC）</li></ul>|PER_PROC|
 |TTP_LOG_STDOUT|MindIO TFT日志记录方式。<ul><li>0：将MindIO TFT运行日志记录到对应的日志文件中。</li><li>1：直接打印MindIO TFT运行日志，不在本地存储。</li></ul>|<ul><li>0</li><li>1</li></ul>|0|
@@ -407,14 +409,14 @@ Ascend Device Plugin为容器注入相应的环境变量，该环境变量的相
 |TTP_ACCLINK_CHECK_PERIOD_HOURS|开启TLS认证后，MindIO TFT检查证书有效性的周期，单位：h。|[24, 720]|168|
 |TTP_ACCLINK_CERT_CHECK_AHEAD_DAYS|开启TLS认证后，MindIO TFT检查证书过期日提前告警的时长，单位：天。需满足证书过期提前告警时长不小于巡检周期，保证及时发现证书过期风险并告警。|[7, 180]，且需满足TTP_ACCLINK_CERT_CHECK_AHEAD_DAYS * 24 ≥ TTP_ACCLINK_CHECK_PERIOD_HOURS。|30|
 |TTP_NORMAL_ACTION_TIME_LIMIT|故障恢复流程中，执行rebuild/repair/rollback回调函数的超时时间，单位：s。|[30, 1800]|180|
-|MINDIO_FOR_MINDSPORE|表示是否启用MindSpore开关，传入True（不区分大小写）或1时，开启MindSpore开关，其他值关闭MindSpore开关。|<ul><li>True（不区分大小写）或1：启用MindSpore。</li><li>其他：关闭MindSpore。</li></ul>|False|
+|MINDIO_FOR_MINDSPORE|表示是否启用MindSpore开关。|<ul><li>True（不区分大小写）或1：开启MindSpore开关。</li><li>其他：关闭MindSpore开关。</li></ul>|False|
 |MINDX_TASK_ID|MindIO ARF特性使用，MindCluster任务ID，由ClusterD配置，无需用户干预。|字符串。|-|
 |TORCHELASTIC_USE_AGENT_STORE|PyTorch环境变量，控制创建TCP Store Server还是Client，MindIO TFT在临终Checkpoint保存且Torch Agent TCP Store Server连接失败场景下使用。|<ul><li>True：创建Client。</li><li>False：创建Server。</li></ul>|-|
 |TTP_STOP_CLEAN_BEFORE_DUMP|MindIO TFT特性使用，控制MindIO TTP在保存临终Checkpoint前是否做stop&clean操作。|<ul><li>0：关闭临终前stop&clean操作。</li><li>1：启用临终前stop&clean操作。</li></ul>|0|
 
 ## MindIO ACP环境变量说明<a name="section10131935198741"></a>
 
-**表 8** MindIO ACP环境变量说明
+**表8** MindIO ACP环境变量说明
 
 <a name="table11131133598741"></a>
 

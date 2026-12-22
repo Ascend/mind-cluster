@@ -3,7 +3,7 @@
 本章节介绍Ascend Operator组件的安装部署方法。
 
 - 使用整卡调度（训练）、静态vNPU调度（训练）、断点续训或弹性训练的用户，必须安装Ascend Operator组件。如果使用Volcano组件作为调度器，需要先安装Volcano组件，否则Ascend Operator会启动失败。
-- 使用整卡调度（推理）和重调度特性，下发acjob类型的分布式推理任务，必须安装Ascend Operator。
+- 使用整卡调度（推理）和重调度特性，下发AscendJob类型的分布式推理任务，必须安装Ascend Operator。
 - 仅使用容器化支持和资源监测、芯片故障恢复或重调度（单机任务）的用户，可以不安装Ascend Operator，请直接跳过本章节。
 - 启动Ascend Operator之前，需要先启动Volcano。Ascend Operator需要感知PodGroup资源。
 - Ascend Operator组件允许创建的单个AscendJob任务的最大副本数量为20000。
@@ -212,7 +212,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p17205159154413"><a name="p17205159154413"></a><a name="p17205159154413"></a>300</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p172054590445"><a name="p172054590445"></a><a name="p172054590445"></a>清除已完成acjob的扫描间隔，单位秒。取值范围为[300,86400]，不在取值范围内使用默认值300。</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p172054590445"><a name="p172054590445"></a><a name="p172054590445"></a>清除已完成AscendJob的扫描间隔，单位秒。取值范围为[300,86400]，不在取值范围内使用默认值300。</p>
 </td>
 </tr>
 <tr id="rowhz001-ascend-operator"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz001-ascend-operator"><a name="phz001-ascend-operator"></a><a name="phz001-ascend-operator"></a>--enable-healthz</p>

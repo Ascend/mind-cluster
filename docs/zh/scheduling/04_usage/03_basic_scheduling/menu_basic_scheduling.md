@@ -20,7 +20,7 @@
 <!-- end id1 -->
 - [重调度](./05_rescheduling.md)
 <!-- npu="950" id2 -->
-- [DPU任务调度](./06_dpu_scheduling.md)
+- [DPU调度](./06_dpu_scheduling.md)
 <!-- end id2 -->
 <!-- npu="950,A3" id3 -->
 - [代际升级适配指导](./07_Intergenerational_upgrade.md)

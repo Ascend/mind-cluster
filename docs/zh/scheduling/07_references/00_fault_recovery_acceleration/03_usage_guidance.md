@@ -5,19 +5,19 @@
 
 安装MindIO TFT SDK之后，需要在框架中启动MindIO TFT模块，并在训练过程中同步优化器数据更新状态到该模块。
 
-## 对接MindSpeed-LLM框架
+## 对接MindSpeed LLM框架
 
 **前提条件**
 
 - 使用前请先了解MindIO TFT的[约束限制](./02_installation_and_deployment.md#约束限制)。
-- MindSpeed-LLM框架准备参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.2.0)。匹配的Megatron-LM的版本为 **core\_v0.12.1**。
+- MindSpeed LLM框架准备参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.3.0)。匹配的Megatron-LM的版本为 **core\_v0.12.1**。
 
-> [!NOTE] 说明
+> [!NOTE]
 >
-> - 本次发布包配套MindSpeed-LLM的 **26.2.0** 分支，环境、代码、数据集准备请用户参考MindSpeed-LLM仓库的相关指导说明，并确保其安全性。
-> - MindIO TFT对接MindSpeed-LLM框架，目前支持MindIO TTP、MindIO UCE和MindIO ARF功能。
+> - 本次发布包配套MindSpeed LLM的 **26.3.0** 分支，环境、代码、数据集准备请用户参考MindSpeed LLM仓库的相关指导说明，并确保其安全性。
+> - MindIO TFT对接MindSpeed LLM框架，目前支持MindIO TTP、MindIO UCE和MindIO ARF功能。
 > - 对于PyTorch类框架，安装或开启MindCluster后，跳过[步骤1](#step_tft_li001)对“torchrun”文件的修改，由MindCluster控制进程退出。
-> - MindSpeed-LLM框架开启MindIO ACP周期性Checkpoint加速功能时，与MindIO TFT特性不兼容，无法同时安装使用。
+> - MindSpeed LLM框架开启MindIO ACP周期性Checkpoint加速功能时，与MindIO TFT特性不兼容，无法同时安装使用。
 
 **操作步骤**
 
@@ -215,11 +215,11 @@
 
             对于分布式优化器而言，由于增加了优化器副本，导致静态内存有所增加。但是集群规模越大时，DP Size越大，平均到单卡的显存增加量很小，这样可以避免OOM，因此推荐在大集群中使用。根据显存情况选择开启与否，调节参数。
 
-        - **enable-hbmfault-repair**：MindIO UCE功能开关，默认关闭，配置后对片上内存和网络状态进行故障检测，并完成在线修复，实现进程级在线恢复功能。本开关在开启 `enable-high-availability` 时生效。此特性依赖PyTorch的内存管理机制，仅在PyTorch的环境变量 `PYTORCH_NO_NPU_MEMORY_CACHING` 未配置，即开启内存复用机制时，才可使用此特性，若 `export PYTORCH_NO_NPU_MEMORY_CACHING = 1`，则无法使用此特性。
+        - **enable-hbmfault-repair**：MindIO UCE功能开关，默认关闭，配置后对片上内存和网络状态进行故障检测，并完成在线修复，实现进程级在线恢复功能。本开关在开启 `enable-high-availability` 时生效。此特性依赖PyTorch的内存管理机制，仅在PyTorch的环境变量 `PYTORCH_NO_NPU_MEMORY_CACHING` 未配置，即开启内存复用机制时，才可使用此特性，若 `export PYTORCH_NO_NPU_MEMORY_CACHING=1`，则无法使用此特性。
         - **enable-worker-reboot**：MindIO ARF功能开关，默认关闭，配置后在发生一般性故障时，进行进程级重调度修复，继续训练。本开关在开启 `enable-high-availability` 时生效。
         - **distributed-optimizer-no-replica**：开启高可用特性后，分布式优化器默认增加优化器副本，会导致片上内存使用增加，开启该开关后，分布式优化器不增加副本内存占用；在MindIO UCE和MindIO ARF场景下，直接使用周期Checkpoint进行在线修复。
 
-        **表 1<a id="table_tft_03"></a>**  原生优化器与使用MindIO TFT后优化器参数的理论数值变化
+        **表1<a id="table_tft_03"></a>** 原生优化器与使用MindIO TFT后优化器参数的理论数值变化
 
         |优化器|原生|使用MindIO TFT|说明|
         |--|--|--|--|
@@ -238,9 +238,9 @@ MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练�
 **操作步骤**
 
 - 当Python环境不是安装在共享存储中时，为了便于大集群使用，可以将MindIO TFT SDK集成到镜像中，通过镜像安装Pod时，已经安装好MindIO TFT SDK。
-- MindIO TFT服务Controller模块与Processor模块存在心跳报文，在K8s做网络隔离时，需要将通信端口添加到创建Pod时配置的yaml文件中。
+- MindIO TFT服务Controller模块与Processor模块存在心跳报文，在K8s做网络隔离时，需要将通信端口添加到创建Pod时配置的YAML文件中。
 
-    修改创建Pod时配置的yaml文件。此处以“pod.yaml”为例。
+    修改创建Pod时配置的YAML文件。此处以“pod.yaml”为例。
 
     1. 打开“pod.yaml”文件。
 
@@ -272,7 +272,7 @@ MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练�
     export PROCESSOR_ADDR
     ```
 
-## 对接非MindSpeed-LLM框架
+## 对接非MindSpeed LLM框架
 
 **前提条件**
 
@@ -287,7 +287,7 @@ MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练�
 
 相关特性所需的功能适配点如[表2](#table_tft_04)所示，各功能适配点对应的代码参考链接如[表3](#table_tft_05)所示。
 
-**表 2<a id="table_tft_04"></a>**  特性及功能适配点
+**表2<a id="table_tft_04"></a>** 特性及功能适配点
 
 |特性|需要的功能适配点序号|
 |--|--|
@@ -298,7 +298,7 @@ MindIO TFT以SDK形式提供服务，不存在常驻进程。服务随着训练�
 |亚健康热切|1、2、3、4、5、9、10、11、12|
 |在线压测/借轨回切|1、2、12|
 
-**表 3<a id="table_tft_05"></a>**  相关功能的代码参考链接
+**表3<a id="table_tft_05"></a>** 相关功能的代码参考链接
 
 |序号|适配功能点|参考代码|
 |--|--|--|

@@ -36,16 +36,16 @@ spec:
   replicas: 1 # 推理服务副本数
   template:
     roles:
-    - name: prefill # prefill定义
-      replicas: 1   # prefill副本数
-      workload:     # prefill中实例的CRD类型信息
+    - name: prefill # Prefill定义
+      replicas: 1   # Prefill副本数
+      workload:     # Prefill中实例的CRD类型信息
         apiVersion: apps/v1
         kind: StatefulSet # workload类型，当前支持StatefulSet/Deployment
       metadata:
         labels:
           <strong>infer.huawei.com/gang-schedule: 'true' # 亲和性调度场景要求开启gang调度</strong>
       spec:
-        replicas: 1 # prefill中workload的pod副本数
+        replicas: 1 # Prefill中workload的Pod副本数
         <strong>podManagementPolicy: Parallel # workload为StatefulSet且开启gang调度时，需配置为Parallel</strong>
         selector:
           matchLabels:
@@ -64,7 +64,7 @@ spec:
             schedulerName: volcano # 指定调度器为Volcano
             containers:
             - name: prefill
-              image: vllm-ascend:xxx # 自定义vllm镜像名
+              image: vllm-ascend:xxx # 自定义vLLM镜像名
               ...
               resources:
                 requests:
@@ -72,16 +72,16 @@ spec:
                 limits:
                   huawei.com/npu: 8
               ... # 补充容器必要的挂载项与运行命令
-    - name: decode  # decode定义
-      replicas: 1   # decode副本数
-      workload:     # decode中实例的CRD类型信息
+    - name: decode  # Decode定义
+      replicas: 1   # Decode副本数
+      workload:     # Decode中实例的CRD类型信息
         apiVersion: apps/v1
         kind: StatefulSet # workload类型，当前支持StatefulSet/Deployment
       metadata:
         labels:
           <strong>infer.huawei.com/gang-schedule: 'true' # 亲和性调度场景要求开启gang调度</strong>
       spec:
-        replicas: 1 # decode中workload的pod副本数
+        replicas: 1 # Decode中workload的Pod副本数
         <strong>podManagementPolicy: Parallel # workload为StatefulSet且开启gang调度时，需配置为Parallel</strong>
         selector:
           matchLabels:
@@ -100,7 +100,7 @@ spec:
             schedulerName: volcano # 指定调度器为Volcano
             containers:
             - name: decode
-              image: vllm-ascend:xxx # 自定义vllm镜像名
+              image: vllm-ascend:xxx # 自定义vLLM镜像名
               ...
               resources:
                 requests:

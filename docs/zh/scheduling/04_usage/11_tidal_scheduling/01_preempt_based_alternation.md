@@ -36,7 +36,7 @@ sequenceDiagram
 
 ## 操作步骤<a name="section_steps_preempt"></a>
 
-1. 创建PriorityClass。关于PriorityClass相关字段的详细说明，请参见[k8s官方文档](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
+1. 创建PriorityClass。关于PriorityClass相关字段的详细说明，请参见[K8s官方文档](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)。
 
    ```yaml
    # 推理任务：高优先级，可抢占低优先级资源
@@ -78,7 +78,7 @@ sequenceDiagram
            enablePreemptable: false      # 绕过gang保护，允许抢占任意训练Pod
          - name: conformance
            enableNodeOrder: false
-         - name: volcano-npu_v26.2.0_linux-x86_64
+         - name: volcano-npu_v26.3.0_linux-x86_64
        - plugins:
          - name: drf
            enableNodeOrder: false

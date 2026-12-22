@@ -12,9 +12,9 @@
 
 ### 约束限制
 
-- 当前基于MindIO+MindSpeed-llm的高可用特性提供高可用示例以帮助用户快速体验该特性，当前仅完成了基础模型和基础训练特性的适配，暂未进行全量训练特性兼容，如用户对某个训练特性存在兼容需求，请在社区提出ISSUE后我们将快速完成适配。
+- 当前基于MindIO+MindSpeed LLM的高可用特性提供高可用示例以帮助用户快速体验该特性，当前仅完成了基础模型和基础训练特性的适配，暂未进行全量训练特性兼容，如用户对某个训练特性存在兼容需求，请在社区提出ISSUE后我们将快速完成适配。
 - MindIO提供TTP、UCE和ARF三种特性，其中MindIO TTP支持在Atlas 800训练服务器（型号：9000）上使用，MindIO UCE和MindIO ARF不支持该型号设备。
-- 众多大模型框架都支持ZeRO（Zero Redundancy Optimizer，零冗余优化器）来减少对显存的使用，当前MindIO TFT仅支持开启ZeRO-1，支持DP（Data Parallelism，数据并行） Size为偶数，同时使用不同的功能对DP Size有不同的限制：
+- 众多大模型框架都支持ZeRO（Zero Redundancy Optimizer，零冗余优化器）来减少对显存的使用，当前MindIO TFT仅支持开启ZeRO-1，支持DP（Data Parallelism，数据并行）Size为偶数，同时使用不同的功能对DP Size有不同的限制：
     - MindIO TTP功能
         - 为了保证故障发生后，有完整的优化器状态数据，要求DP Size能被副本数整除。
         - 开启MoE（Mixture of Experts，混合专家结构）前要求稠密层DP Size大于1；开启MoE后要求稠密层和稀疏层DP Size都大于1。
@@ -26,7 +26,7 @@
 
     - 分布式优化器在开启ZeRO特性后，优化器状态数据全局只有一份，无数据冗余。MindIO TFT通过增加优化器状态冗余数据副本，保证故障场景下优化器状态数据的完整性，但同时该方案会导致片上内存使用增加。在原有的模型配置基础上，直接使用MindIO TFT可能会导致模型训练启动过程中出现片上内存OOM（Out Of Memory，内存不足）异常。在此情况下，需要通过扩容增加训练作业的片上内存总量。
 
-        增加副本对应增加的片上内存大小计算公式：增加片上内存总量（GB） = 模型参数量N（B） \* 12 \* 副本数。其中，模型参数量的单位为B（十亿），通过以上公式，计算出需要增加的片上内存，扩容后，再使用MindIO TFT。
+        增加副本对应增加的片上内存大小计算公式：增加片上内存总量（GB） = 模型参数量N（B） \* 12 \* 副本数，其中，模型参数量的单位为B（十亿），通过以上公式，计算出需要增加的片上内存，扩容后，再使用MindIO TFT。
 
 - 训练容错框架中有一个Active Controller与两个Backup Controller，为了保证Active Controller在多张卡发生故障时，能够顺利切换到Backup Controller完成临终保存，需要状态正常的卡的数量大于world\_size的一半。
 - MindIO TFT会对优化器状态数据做副本。MindIO UCE或MindIO ARF修复时，寻找有效副本修复故障卡。当训练集群故障较多且通过副本仍无法拼凑出一个完整副本时，系统将从Step在线修复退化为在线加载周期Checkpoint修复。
@@ -34,17 +34,16 @@
 - MindIO TTP不使用MindIO ACP（Async Checkpoint Persistence，异步Checkpoint保存）功能。MindIO TTP完成临终Checkpoint保存后会结束训练进程。为确保在进程退出前，临终Checkpoint已经保存到持久化存储，约束MindIO TTP写数据不使用异步Checkpoint保存方式，而是直接写入到持久化存储。
 - MindIO TFT目前不支持级联故障场景。例如：当MindIO TTP正在保存时，如果出现其他故障，就会保存失败。
 - MindIO TFT会增加显存占用，详情请参见[表1 原生优化器与开启故障快速恢复特性后优化器参数的理论数值变化](./03_usage_guidance.md#table_tft_03)。
-- MindIO TFT的UCE快恢功能支持以下内存空间范围出现UCE故障：（1）模型参数 （2）优化器参数。
+- MindIO TFT的UCE快恢功能支持以下内存空间范围出现UCE故障：（1）模型参数（2）优化器参数。
 - 默认开启TLS（Transport Layer Security，传输层安全性协议）安全特性，关闭可能导致伪造Controller连接影响训练进程。
 - MindIO ARF需要多个节点（≥2），不支持Controller节点发生故障，不支持级联故障；MindIO ARF修复失败后，由MindCluster控制后续流程。
 - 日志保存路径默认在运行脚本同级目录下“logs/ttp\_log.log”文件，可在运行脚本里自行配置，默认日志级别为“INFO”，单日志文件大小限制为10MB，写方式为单个追加写，单日志文件达到大小上限后会新建滚动日志文件，滚动日志文件数量限制为5个，多个文件循环写覆盖旧文件。
-- 训练过程中，请勿在主进程申请大量内存后通过`fork`方式创建子进程，否则可能导致MindIO Processor心跳丢失，进而影响MindIO TFT功能的正常运行。建议使用`forkserver`方式创建子进程。
 
 ## 安装前准备
 
 ### 组网规划
 
-**图 1**  部署逻辑示意图
+**图 1** 部署逻辑示意图
 
 ![深度学习平台部署逻辑图：管理节点、计算节点与存储节点经业务面、存储面、参数面三类网络连接，MindIO TFT仅部署在计算节点](../../../figures/scheduling/部署逻辑示意图ttp.png "部署逻辑示意图")
 
@@ -69,7 +68,7 @@
 
 安装前，需要检查以下硬件配置，如[表1](#table_tft_01)所示。
 
-**表 1<a id="table_tft_01"></a>**  硬件环境
+**表1<a id="table_tft_01"></a>** 硬件环境
 
 |类型|配置参考|
 |--|--|
@@ -81,16 +80,16 @@
 
 安装前，需要完成以下环境的安装，如[表2](#table_tft_02)所示。
 
-**表 2<a id="table_tft_02"></a>**  软件环境
+**表2<a id="table_tft_02"></a>** 软件环境
 
 |软件|版本|安装位置|获取方式|
 |--|--|--|--|
 |操作系统|<ul><li>CentOS 7.6</li><li>Ubuntu 18.04</li><li>Ubuntu 20.04</li><li>Ubuntu 22.04</li></ul>|所有节点|-|
 |Python|3.8 ~ 3.12|计算节点|用户安装|
 |Torch|2.7.1|计算节点|用户安装|
-|TorchNPU|26.2.0|计算节点|用户安装|
-|CANN|9.2.0|计算节点|用户安装|
-|驱动与固件|26.2.0|计算节点|用户安装|
+|TorchNPU|26.3.0|计算节点|用户安装|
+|CANN|9.3.0|计算节点|用户安装|
+|驱动与固件|26.3.0|计算节点|用户安装|
 
 ### 准备软件包
 
@@ -98,7 +97,7 @@
 
 请参考本章获取所需软件包，下载本软件即表示您同意《[软件许可协议2.0](https://www.hiascend.com/legal/softlicense)》的条款和条件。
 
-**表 3**  软件下载
+**表3** 软件下载
 
 |组件名称|软件包|获取地址|
 |--|--|--|
@@ -166,7 +165,7 @@
     unzip Ascend-mindxdl-mindio_{version}_linux-{arch}.zip
     ```
 
-    **表 4**  解压后文件
+    **表4** 解压后文件
 
     |文件|说明|
     |--|--|

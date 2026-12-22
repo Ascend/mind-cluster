@@ -2,9 +2,9 @@
 
 > [!NOTE]
 >
-> - MindIO ACP SDK端支持宿主机和容器内部署。
+> - MindIO ACP SDK支持宿主机和容器内部署。
 > - 容器场景的镜像制作、镜像部署、镜像安全加固等由用户负责。
-> - 只支持DeepSpeed框架、X1框架、MindSpeed-LLM、K8s的固定版本。
+> - 只支持DeepSpeed框架、X1框架、MindSpeed LLM、K8s的固定版本。
 > - 在使用MindIO ACP服务时，启动训练任务的用户需要和启动MindIO ACP守护进程的用户属于同一个主组。
 
 安装MindIO ACP SDK之后，为了使用MindIO ACP的缓存加速能力，将训练模型中使用到的Python文件中的Torch的load/save函数，替换为MindIO ACP SDK的load/save函数。
@@ -119,7 +119,7 @@
         vim pipe/module.py
         ```
 
-    2. 替换torch.save和torch.load，替换方式参见[步骤3.2](#step_acp_li002)  \~ [步骤3.3](#step_acp_li003)。
+    2. 替换torch.save和torch.load，替换方式参见[步骤3.2](#step_acp_li002) \~ [步骤3.3](#step_acp_li003)。
 
 5. <a id="step_acp_li004"></a>修改state\_dict\_factory.py文件。
     1. 打开state\_dict\_factory.py文件。
@@ -128,9 +128,9 @@
         vim state_dict_factory.py
         ```
 
-    2. 替换torch.save和torch.load，替换方式参见[步骤3.2](#step_acp_li002)  \~ [步骤3.3](#step_acp_li003)。
+    2. 替换torch.save和torch.load，替换方式参见[步骤3.2](#step_acp_li002) \~ [步骤3.3](#step_acp_li003)。
 
-6. 完成[步骤3](#step_acp_li001)  \~ [步骤5](#step_acp_li004)的.py文件修改，DeepSpeed即可使用MindIO ACP服务。
+6. 完成[步骤3](#step_acp_li001) \~ [步骤5](#step_acp_li004)的.py文件修改，DeepSpeed即可使用MindIO ACP服务。
 
 ## Torch对接X1框架
 
@@ -202,17 +202,17 @@
 
     3. 按“Esc”键，输入 **:wq!**，按“Enter”保存并退出编辑。
 
-## Torch对接MindSpeed-LLM框架
+## Torch对接MindSpeed LLM框架
 
 **前提条件**
 
 - 使用前请先了解MindIO ACP特性的[约束限制](./02_installation_and_deployment.md#约束限制)章节。
-- MindSpeed-LLM框架准备请参见[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。匹配的Megatron-LM版本为 **core\_v0.12.1**。
+- MindSpeed LLM框架准备请参见[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0)。匹配的Megatron-LM版本为 **core\_v0.12.1**。
 
 > [!NOTE]
 >
-> - 本次发布包配套MindSpeed-LLM的 **2.3.0** 分支，环境、代码、数据集准备请用户参考MindSpeed-LLM仓库的相关指导说明，并确保其安全性。
-> - MindSpeed-LLM框架开启MindIO ACP周期性Checkpoint加速功能时，与MindIO TFT特性不兼容，无法同时安装使用。
+> - 本次发布包配套MindSpeed LLM的 **2.3.0** 分支，环境、代码、数据集准备请用户参考MindSpeed LLM仓库的相关指导说明，并确保其安全性。
+> - MindSpeed LLM框架开启MindIO ACP周期性Checkpoint加速功能时，与MindIO TFT特性不兼容，无法同时安装使用。
 
 **操作步骤**
 
@@ -370,20 +370,20 @@
 
         周期性Checkpoint加速功能相关参数说明如下：
 
-        - **MINDIO\_AUTO\_PATCH\_MEGATRON**：MindIO ACP框架自动patch Megatron的源码，用于启用加速周期性Checkpoint特性。
+        - **MINDIO\_AUTO\_PATCH\_MEGATRON**：MindIO ACP框架自动patch Megatron的源码，用于启用周期性Checkpoint加速特性。
         - **GLOO\_SOCKET\_IFNAME**：根据主节点高速网卡实际情况进行配置。
         - **LD\_LIBRARY\_PATH**：CANN包驱动的so库地址，请根据CANN实际的安装路径进行修改。
         - **set\_env.sh文件路径**：请根据CANN实际的安装路径进行修改。
 
     3. 按“Esc”键，输入 **:wq!**，按“Enter”保存并退出编辑。
 
-5. 完成[步骤3](#step_acp_li005)  \~ [步骤4](#step_acp_li006)的文件修改，MindSpeed-LLM即可使用MindIO ACP加速周期性Checkpoint特性。
+5. 完成[步骤3](#step_acp_li005) \~ [步骤4](#step_acp_li006)的文件修改，MindSpeed LLM即可使用MindIO ACP加速周期性Checkpoint特性。
 
 ## 对接K8s
 
 在容器中使用MindIO ACP加速服务时，需要将SDK安装到对应的容器中。
 
-1. 修改创建Pod的yaml文件，下面以“/home/testuser/mygpt.yaml”文件为例，增加映射卷配置。
+1. 修改创建Pod的YAML文件，下面以“/home/testuser/mygpt.yaml”文件为例，增加映射卷配置。
     1. 打开mygpt.yaml文件。
 
         ```bash
@@ -396,7 +396,7 @@
         > - 如果volumeMounts和volumes不存在，直接在文件中添加全部内容。
         > - 如果volumeMounts和volumes已存在，只需在volumeMounts和volumes内部添加其后面的内容。
 
-        - （可选）如果环境中[使用了DPC访问存储](./07_appendixes.md#可选使用dpc文件访问存储加速checkpoint加载)，增加卷在容器中的映射路径，内容如下：
+        - （可选）如果环境中[使用了DPC访问存储](./07_appendixes.md#可选使用dpc文件系统访问存储加速checkpoint加载)，增加卷在容器中的映射路径，内容如下：
 
             ```yaml
             volumeMounts:
@@ -408,7 +408,7 @@
             > [!NOTE]
             > “/opt/oceanstor/dataturbo/sdk/lib/libdpc\_nds.so”不可随意更改。
 
-        - （可选）如果环境中[使用了DPC访问存储](./07_appendixes.md#可选使用dpc文件访问存储加速checkpoint加载)，增加宿主机需要映射的卷声明，增加内容如下：
+        - （可选）如果环境中[使用了DPC访问存储](./07_appendixes.md#可选使用dpc文件系统访问存储加速checkpoint加载)，增加宿主机需要映射的卷声明，增加内容如下：
 
             ```yaml
             volumes:

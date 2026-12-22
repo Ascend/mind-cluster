@@ -21,7 +21,7 @@
     - 所有podGroupSize等于1的实例属于一个PodGroup。
     - 每个podGroupSize大于1的实例单独属于独立的PodGroup。
 
-    例如，prefill实例的podGroupSize为1、replicas为2，decode实例的podGroupSize为2、replicas为2时，volcano-controller将会创建3个PodGroup，其中2个prefill实例同属于1个PodGroup，而每个decode实例对应一个PodGroup，即2个PodGroup。
+    例如，Prefill实例的podGroupSize为1、replicas为2，Decode实例的podGroupSize为2、replicas为2时，volcano-controller将会创建3个PodGroup，其中2个Prefill实例同属于1个PodGroup，而每个Decode实例对应一个PodGroup，即2个PodGroup。
 
 5. volcano-scheduler根据节点内存、CPU及标签、亲和性为Pod选择合适的节点，并在Pod的annotation上写入选择的芯片信息以及节点硬件信息。
 6. kubelet创建容器时，调用Ascend Device Plugin挂载芯片，Ascend Device Plugin或volcano-scheduler在Pod的annotation上写入芯片和节点硬件信息。Ascend Docker Runtime协助挂载相应资源。
@@ -38,7 +38,7 @@
 
 通过命令行使用MindCluster集群调度组件部署基于AIBrix的vLLM推理任务时，使用流程如[图1](#fig38991911205815)所示。
 
-**图 1** 使用流程<a name="fig38991911205815"></a>
+**图1** 使用流程<a name="fig38991911205815"></a>
 
 ![基于AIBrix的vLLM推理任务命令行部署流程图，依次为准备任务YAML、下发与查看推理任务、删除任务](../../../figures/scheduling/使用流程-16.png "使用流程-16")
 
@@ -76,9 +76,9 @@ spec:
         app: "my-test"
     spec:
       roles:
-        - name: "prefill"         # prefill定义
-          replicas: 1             # prefill副本数
-          podGroupSize: 1         # prefill Pod副本数
+        - name: "prefill"         # Prefill定义
+          replicas: 1             # Prefill副本数
+          podGroupSize: 1         # Prefill Pod副本数
           stateful: true          # 当前仅支持设置为true
           template:
             metadata:
@@ -90,8 +90,8 @@ spec:
                 <strong>pod-rescheduling: "on"         # 如果podGroupSize为1，pod-rescheduling需要配置为"on"；如果podGroupSize大于1，则不需要配置，删除该参数</strong>
               annotations:
                 <strong>huawei.com/schedule_policy: "chip2-node16-sp"</strong>
-                <strong>huawei.com/schedule_minAvailable: "1" # Gang调度策略下最小调度的副本数，在StormService中所有podGroupSize为1的实例会组成一个podGroup进行调度，其最小调度的副本数范围为[1, 实例replicas之和]，建议配置为实例replicas之和；podGroupSize大于1的实例各自组成一个podGroup，其最小调度的副本数范围为[1, podGroupSize]，建议配置为podGroupSize。例如，prefill实例的podGroupSize为1，decode实例的podGroupSize为2，则prefill实例的最小调度副本数设置为prefill实例的replicas，decode实例的最小调度副本数设置为decode实例的podGroupSize</strong>
-                <strong>huawei.com/recover_policy_path: "pod"  # pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。因为当前podGroup中的每一个Pod都是一个独立的实例，所以其故障处理不能扩散到其他实例。（当使用vcjob时，需要配置该策略：policies: -event:PodFailed -action:RestartTask）</strong>
+                <strong>huawei.com/schedule_minAvailable: "1" # Gang调度策略下最小调度的副本数，在StormService中所有podGroupSize为1的实例会组成一个PodGroup进行调度，其最小调度的副本数范围为[1, 实例replicas之和]，建议配置为实例replicas之和；podGroupSize大于1的实例各自组成一个PodGroup，其最小调度的副本数范围为[1, podGroupSize]，建议配置为podGroupSize。例如，Prefill实例的podGroupSize为1，Decode实例的podGroupSize为2，则Prefill实例的最小调度副本数设置为Prefill实例的replicas，Decode实例的最小调度副本数设置为Decode实例的podGroupSize</strong>
+                <strong>huawei.com/recover_policy_path: "pod"  # pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。因为当前PodGroup中的每一个Pod都是一个独立的实例，所以其故障处理不能扩散到其他实例。（当使用vcjob时，需要配置该策略：policies: -event:PodFailed -action:RestartTask）</strong>
             spec:
               schedulerName: volcano           # 指定调度器为Volcano
               nodeSelector:
@@ -106,9 +106,9 @@ spec:
                     requests:
                       "huawei.com/Ascend910": 16
         ...
-        - name: decode       # decode定义
-          replicas: 1        # decode副本数
-          podGroupSize: 2    # decode pod副本数
+        - name: decode       # Decode定义
+          replicas: 1        # Decode副本数
+          podGroupSize: 2    # Decode Pod副本数
           stateful: true
           template:
             metadata:
@@ -119,7 +119,7 @@ spec:
                 fault-scheduling: "force"    # 开启重调度
               annotations:
                 <strong>huawei.com/schedule_policy: "chip2-node16-sp"</strong>
-                <strong>huawei.com/schedule_minAvailable: "2" # 见prefill实例参数说明</strong>
+                <strong>huawei.com/schedule_minAvailable: "2" # 见Prefill实例参数说明</strong>
             spec:
               schedulerName: volcano
               nodeSelector:
@@ -158,8 +158,8 @@ spec:
 |schedulerName|取值为“volcano”。|配置调度器为Volcano。|
 |sp-block|指定逻辑超节点芯片数量。<p>需要是节点芯片数量的整数倍，且P/D实例的总芯片数量是其整数倍。</p>|指定sp-block字段，集群调度组件会在物理超节点上根据切分策略划分出逻辑超节点，用于任务的亲和性调度。若用户未指定该字段，Volcano调度时会将此任务的逻辑超节点大小指定为任务配置的NPU总数。<br/>详细说明请参见[灵衢总线设备节点网络说明](../03_basic_scheduling/01_affinity_scheduling/03_ascend_ai_processor_based_affinity.md#atlas-900-a3-superpod超节点)。<ul><li>仅支持在Atlas 800I A3超节点服务器中使用该字段。</li></ul>|
 |pod-rescheduling|<ul><li>on：开启Pod级别重调度。</li><li>其他值或不使用该字段：关闭Pod级别重调度。</li></ul>|Pod级重调度，表示任务发生故障后，不会删除PodGroup内的所有任务Pod，而是将发生故障的Pod进行删除，由控制器重新创建新Pod后进行重调度。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">如果podGroupSize为1，pod-rescheduling需要配置为"on"；podGroupSize大于1时，不配置该参数。</div></div>|
-|huawei.com/schedule\_minAvailable|数字类型字符串|Gang调度策略下最小调度的副本数。在StormService中，<ul><li>所有podGroupSize为1的实例会组成一个podGroup进行调度，其最小调度的副本数范围为\[1, 实例replicas之和\]，建议配置为实例replicas之和。</li><li>podGroupSize大于1的实例各自组成一个podGroup，其最小调度副本数范围为\[1, podGroupSize\]，建议配置为podGroupSize。</li></ul>例如，prefill实例的podGroupSize为1，decode实例的podGroupSize为2，那么prefill实例的最小调度副本数设置为prefill实例的replicas，decode实例的最小调度副本数设置为decode实例的podGroupSize。|
-|huawei.com/recover\_policy\_path|"pod"|pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。因为当前podGroup中的每一个Pod都是一个独立的实例，所以其故障处理不能扩散到其他实例。（当使用vcjob时，需要配置该策略：policies: -event:PodFailed -action:RestartTask）|
+|huawei.com/schedule\_minAvailable|数字类型字符串|Gang调度策略下最小调度的副本数。在StormService中，<ul><li>所有podGroupSize为1的实例会组成一个PodGroup进行调度，其最小调度的副本数范围为\[1, 实例replicas之和\]，建议配置为实例replicas之和。</li><li>podGroupSize大于1的实例各自组成一个PodGroup，其最小调度副本数范围为\[1, podGroupSize\]，建议配置为podGroupSize。</li></ul>例如，Prefill实例的podGroupSize为1，Decode实例的podGroupSize为2，那么Prefill实例的最小调度副本数设置为Prefill实例的replicas，Decode实例的最小调度副本数设置为Decode实例的podGroupSize。|
+|huawei.com/recover\_policy\_path|"pod"|pod-rescheduling为"on"时任务执行恢复的路径。设置为"pod"，表明Pod级重调度失败时，不升级到Job级重调度。因为当前PodGroup中的每一个Pod都是一个独立的实例，所以其故障处理不能扩散到其他实例。（当使用vcjob时，需要配置该策略：policies: -event:PodFailed -action:RestartTask）|
 |huawei.com/Ascend910|<ul><li>Atlas 800I A2推理服务器：8</li><li>Atlas 900 A3 SuperPoD超节点、Atlas 800I A3超节点服务器：16</li></ul>|请求的NPU数量。当前仅支持整机调度，请根据实际硬件卡数进行修改。|
 |env\[name==ASCEND\_VISIBLE\_DEVICES\].valueFrom.fieldRef.fieldPath|取值为metadata.annotations\['huawei.com/Ascend910'\]，和环境上实际的芯片类型保持一致。| Ascend Docker Runtime会获取该参数值，用于给容器挂载相应类型的NPU。<div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody">该参数只支持使用Volcano调度器的整卡调度特性，使用静态vNPU调度和其他调度器的用户需要删除示例YAML中该参数的相关字段。</div></div>|
 |fault-scheduling|<ul><li>grace：配置任务采用优雅删除模式，并在过程中先优雅删除原Pod，15分钟后若还未成功，使用强制删除原Pod。</li><li>force：配置任务采用强制删除模式，在过程中强制删除原Pod。</li><li>off、无（无fault-scheduling字段）或其他值：该推理任务不使用故障重调度特性。</li></ul>|-|
@@ -303,7 +303,7 @@ spec:
     参数说明如下：
 
     - -n, --app-name：应用名称，必填。
-    - -ns, --namespace：应用命名空间，选填。默认值为"default"。
+    - -ns, --namespace：应用命名空间，选填。默认值为“default”。
     - -k, --kubeconfig：KubeConfig文件路径，选填。默认值为\~/.kube/config。
 
     >[!NOTE]
@@ -331,7 +331,7 @@ spec:
     >
     >- <模型名称>取决于vLLM用于设定模型名称的启动参数`served_model_name`。
 
-13. （可选）删除推理任务。若用户需要删除任务，可以执行该步骤。
+13. （可选）删除任务。若用户需要删除任务，可以执行该步骤。
 
     ```shell
     python main.py delete -n my-test -ns vllm-test
@@ -340,5 +340,5 @@ spec:
     参数说明如下：
 
     - -n, --app-name：应用名称，必填。
-    - -ns, --namespace：应用命名空间，选填。默认值为"default"。
+    - -ns, --namespace：应用命名空间，选填。默认值为“default”。
     - -k, --kubeconfig：KubeConfig文件路径，选填。默认值为\~/.kube/config。

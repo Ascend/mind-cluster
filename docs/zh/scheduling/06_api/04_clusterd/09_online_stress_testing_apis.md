@@ -19,7 +19,7 @@ rpc StressTest(StressTestParam) returns (Status) {}
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|StressTestParam|<p>message StressTestParam {</p><p>string jobID = 1;</p><p>map<string, StressOpList> stressParam = 2;</p><p>repeated int64 allNodesOps = 3;</p>}<p>message StressOpList {<p>repeated int64 ops = 1;</p>}</p>|<p>**StressTestParam.jobID**：任务ID。</p><p>**StressTestParam.stressParam**：用户下发压测指令的节点与操作。key为node name，value为该节点要执行的压测操作。</p><p>**StressTestParam.allNodesOps**：若用户要对任务的所有节点进行压测，则该字段表示所有节点要执行的压测操作。allNodesOps字段优先级高于stressParam。其中，0表示“aic”压测；1表示“p2p”压测。</p><p>**StressOpList.ops**：该节点要执行的压测操作。0表示“aic”压测；1表示“p2p”压测。</p>|
+|StressTestParam|<p>message StressTestParam {</p><p>string jobID = 1;</p><p>map<string, StressOpList> stressParam = 2;</p><p>repeated int64 allNodesOps = 3;</p>}<p>message StressOpList {<p>repeated int64 ops = 1;</p>}</p>|<p>**StressTestParam.jobID**：任务ID。</p><p>**StressTestParam.stressParam**：用户下发压测指令的节点与操作。key为node name，value为该节点要执行的压测操作。</p><p>**StressTestParam.allNodesOps**：若用户要对任务的所有节点进行压测，则该字段表示所有节点要执行的压测操作。allNodesOps字段优先级高于stressParam。其中，0表示“AIC”压测；1表示“p2p”压测。</p><p>**StressOpList.ops**：该节点要执行的压测操作。0表示“AIC”压测；1表示“p2p”压测。</p>|
 
 **返回值说明<a name="section146221236193515"></a>**
 
@@ -49,7 +49,7 @@ rpc SubscribeStressTestResponse(StressTestRequest) returns (stream StressTestRes
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|StressTestResponse|<p>message StressTestResponse {</p><p>string jobID;</p><p>string msg;</p>}|<p>**StressTestResponse.jobID**：任务ID。</p><p>**StressTestResponse.msg**：压测的执行结果。</p>|
+|StressTestResponse|<p>message StressTestResponse {</p><p>string jobID = 1;</p><p>string msg = 2;</p>}|<p>**StressTestResponse.jobID**：任务ID。</p><p>**StressTestResponse.msg**：压测的执行结果。</p>|
 
 ## SubscribeNotifyExecStressTest<a name="ZH-CN_TOPIC_0000002479386800"></a>
 
@@ -73,7 +73,7 @@ rpc SubscribeNotifyExecStressTest(ClientInfo) returns (stream StressTestRankPara
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|StressTestRankParams|<p>message StressTestRankParams {</p><p>map<string, StressOpList> stressParam = 1;</p><p>string jobId = 2;</p>}|<p>**StressTestRankParams.stressParam**：key为该节点上要执行压测的global RankID，value为对应的压测操作，0表示“aic”压测；1表示“p2p”压测。</p><p>**StressTestRankParams.jobId**：任务ID。</p>|
+|StressTestRankParams|<p>message StressTestRankParams {</p><p>map<string, StressOpList> stressParam = 1;</p><p>string jobId = 2;</p>}|<p>**StressTestRankParams.stressParam**：key为该节点上要执行压测的global RankID，value为对应的压测操作，0表示“AIC”压测；1表示“p2p”压测。</p><p>**StressTestRankParams.jobId**：任务ID。</p>|
 
 **返回值说明<a name="section69806312314"></a>**
 
@@ -97,7 +97,7 @@ rpc ReplyStressTestResult(StressTestResult) returns (Status) {}
 
 |参数|类型（Protobuf定义）|说明|
 |--|--|--|
-|StressTestResult|<p>message StressTestResult {</p><p>string jobId = 1;</p><p>map<string, StressTestRankResult> stressResult = 2;</p>}<p>message StressTestRankResult {<p>map<string, StressTestOpResult> rankResult = 1;</p>}</p><p>message StressTestOpResult {<p>string code = 1;</p><p>string result = 2;</p>}</p>|<p>**StressTestResult.jobId**：任务ID。</p><p>**StressTestResult.stressResult**：指令执行的结果。key为执行压测的global RankID；value为执行压测的结果。</p><p>**StressTestRankResult.rankResult**：某张卡执行压测的结果。key为压测的操作，0表示“aic”压测；1表示“p2p”压测。value为对应的结果。</p><p>**StressTestOpResult.code**：压测结果的错误码。<ul><li>0表示执行成功，无故障</li><li>1表示压测失败，可正常恢复训练</li><li>2表示发现压测故障，需要隔离对应节点</li><li>3表示压测超时，该节点任务退出重启</li><li>4表示压测电压未恢复，该节点任务退出重启</li></ul></p><p>**StressTestOpResult.result**：压测结果的描述信息。</p>|
+|StressTestResult|<p>message StressTestResult {</p><p>string jobId = 1;</p><p>map<string, StressTestRankResult> stressResult = 2;</p>}<p>message StressTestRankResult {<p>map<string, StressTestOpResult> rankResult = 1;</p>}</p><p>message StressTestOpResult {<p>string code = 1;</p><p>string result = 2;</p>}</p>|<p>**StressTestResult.jobId**：任务ID。</p><p>**StressTestResult.stressResult**：指令执行的结果。key为执行压测的global RankID；value为执行压测的结果。</p><p>**StressTestRankResult.rankResult**：某张卡执行压测的结果。key为压测的操作，0表示“AIC”压测；1表示“p2p”压测。value为对应的结果。</p><p>**StressTestOpResult.code**：压测结果的错误码。<ul><li>0表示执行成功，无故障</li><li>1表示压测失败，可正常恢复训练</li><li>2表示发现压测故障，需要隔离对应节点</li><li>3表示压测超时，该节点任务退出重启</li><li>4表示压测电压未恢复，该节点任务退出重启</li></ul></p><p>**StressTestOpResult.result**：压测结果的描述信息。</p>|
 
 **返回值说明<a name="section69806312314"></a>**
 

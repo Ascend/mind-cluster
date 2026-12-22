@@ -23,7 +23,7 @@ Container Manager启动时会先注册DCMI故障订阅接口，故障发生时�
 
 NPU发生故障时，将该信息上报给NPU驱动的故障管理框架。故障管理框架收到故障信息后，通过DCMI接口上报给Container Manager，如[图1](#fig610813710515)所示。
 
-**图 1** 故障检测原理图<a name="fig610813710515"></a>
+**图1** 故障检测原理图<a name="fig610813710515"></a>
 
 ![故障检测原理图：NPU故障管理框架经DCMI接口向Container Manager上报故障与恢复事件的处理链路](../../../figures/scheduling/故障检测原理图.png "故障检测原理图")
 
@@ -35,7 +35,7 @@ NPU发生故障时，将该信息上报给NPU驱动的故障管理框架。故�
 
 **默认故障码配置<a name="section44743445012"></a>**
 
-Container Manager启动后，会默认按照如下配置作为当前故障处理依据：
+Container Manager启动后，会默认将如下配置作为当前故障处理依据：
 
 ```json
 {
@@ -100,7 +100,7 @@ Container Manager启动后，会默认按照如下配置作为当前故障处理
 
 Container Manager从驱动获取到芯片故障码后，根据故障码对设备及业务的影响将故障划分为以下六种级别，详细说明请参见[表1](#zh-cn_topic_0000002171521445_table7618951152212)。若用户需要修改故障码的故障级别，请参见[（可选）配置芯片故障级别](#可选配置芯片故障级别)。
 
-**表 1** 故障级别及处理说明
+**表1** 故障级别及处理说明
 
 <a name="zh-cn_topic_0000002171521445_table7618951152212"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000002171521445_row461812518228"><th class="cellrowborder" valign="top" width="23.830000000000002%" id="mcps1.2.4.1.1"><p id="zh-cn_topic_0000002171521445_p12618851162220"><a name="zh-cn_topic_0000002171521445_p12618851162220"></a><a name="zh-cn_topic_0000002171521445_p12618851162220"></a>故障级别</p>
@@ -113,7 +113,7 @@ Container Manager从驱动获取到芯片故障码后，根据故障码对设备
 </thead>
 <tbody><tr id="zh-cn_topic_0000002171521445_row961811511228"><td class="cellrowborder" valign="top" width="23.830000000000002%" headers="mcps1.2.4.1.1 "><p id="zh-cn_topic_0000002171521445_p7618125114229"><a name="zh-cn_topic_0000002171521445_p7618125114229"></a><a name="zh-cn_topic_0000002171521445_p7618125114229"></a>NotHandleFault</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.73%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000002171521445_p1261835110227"><a name="zh-cn_topic_0000002171521445_p1261835110227"></a><a name="zh-cn_topic_0000002171521445_p1261835110227"></a>该类故障判定为无需处理，但该类故障仍可能对业务产生影响，如果遇到实际影响业务的故障，请按需调整为其他故障等级。</p>
+<td class="cellrowborder" valign="top" width="44.73%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000002171521445_p1261835110227"><a name="zh-cn_topic_0000002171521445_p1261835110227"></a><a name="zh-cn_topic_0000002171521445_p1261835110227"></a>该类故障判定为无需处理，但该类故障仍可能对业务产生影响，如果遇到实际影响业务的故障，请按需调整为其他故障级别。</p>
 </td>
 <td class="cellrowborder" valign="top" width="31.44%" headers="mcps1.2.4.1.3 "><p id="zh-cn_topic_0000002171521445_p719714273546"><a name="zh-cn_topic_0000002171521445_p719714273546"></a><a name="zh-cn_topic_0000002171521445_p719714273546"></a>暂不处理。</p>
 </td>
@@ -218,7 +218,7 @@ Container Manager在感知到芯片处于RestartRequest、RestartBusiness、Free
 按容器是否属于分布式任务，容器恢复分为普通容器恢复和分布式任务容器恢复：
 
 - 普通容器恢复：适用于未参与分布式任务的容器。由本节点的Container Manager单独完成容器停止与恢复，不涉及跨节点协调。
-- 分布式任务容器恢复：适用于任务包含多个容器，需要开启分布式协调，进行同步启停的场景。由Leader节点的Container Manager跨节点统一协调任务的启停，保证整个分布式任务的一致性恢复。支持分布式任务容器恢复时，需通过`-leaderIp`和`-leaderAddrs`等启动参数配置Leader节点和普通节点，详细说明参见[分布式任务容器恢复](#分布式任务恢复)。
+- 分布式任务容器恢复：适用于任务包含多个容器，需要开启分布式协调，进行同步启停的场景。由Leader节点的Container Manager跨节点统一协调任务的启停，保证整个分布式任务的一致性恢复。支持分布式任务容器恢复时，需通过`-leaderIp`和`-leaderAddrs`等启动参数配置Leader节点和普通节点，详细说明参见[分布式任务容器恢复](#分布式任务容器恢复)。
 
 容器启停过程中，会发生状态变化：
 
@@ -231,7 +231,7 @@ Container Manager在感知到芯片处于RestartRequest、RestartBusiness、Free
 >
 >- Container Manager仅恢复由它本身停止的容器。
 >- 上述涉及到的容器启停过程中的容器状态，仅为Container Manager自定义，非容器运行时给出的官方定义。
->- 在containerd场景下，如果容器的task不存在，则会停止失败。
+>- 在Containerd场景下，如果容器的task不存在，则会停止失败。
 >- 容器恢复通过设备配置或ASCEND_VISIBLE_DEVICES环境变量识别NPU挂载，容器拉起时必须显式配置。
 
 ### 普通容器恢复<a name="普通容器恢复"></a>

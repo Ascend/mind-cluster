@@ -31,16 +31,16 @@ spec:
   replicas: 1 # 推理服务副本数
   template:
     roles:
-    - name: prefill # prefill定义
-      replicas: 1   # prefill副本数
-      workload:     # prefill中实例的CRD类型信息
+    - name: prefill # Prefill定义
+      replicas: 1   # Prefill副本数
+      workload:     # Prefill中实例的CRD类型信息
         apiVersion: apps/v1
         kind: StatefulSet # workload类型，当前支持StatefulSet/Deployment
       metadata:
         labels:
           infer.huawei.com/gang-schedule: 'false' # 关闭gang调度，开启时会为每一个workload实例创建PodGroup
       spec:
-        replicas: 1 # prefill中workload的pod副本数
+        replicas: 1 # Prefill中workload的Pod副本数
         podManagementPolicy: Parallel # 此配置可不填，当workload为StatefulSet，且infer.huawei.com/gang-schedule为true时，需配置为Parallel
         selector:
           matchLabels:
@@ -58,7 +58,7 @@ spec:
             schedulerName: volcano # 指定调度器为Volcano
             containers:
             - name: prefill
-              image: vllm-ascend:xxx # 自定义vllm镜像名
+              image: vllm-ascend:xxx # 自定义vLLM镜像名
               ...
               resources:
                 requests:
@@ -66,16 +66,16 @@ spec:
                 limits:
                   huawei.com/Ascend910: 8
               ... # 补充容器必要的挂载项与运行命令
-    - name: decode  # decode定义
-      replicas: 1   # decode副本数
-      workload:     # decode中实例的CRD类型信息
+    - name: decode  # Decode定义
+      replicas: 1   # Decode副本数
+      workload:     # Decode中实例的CRD类型信息
         apiVersion: apps/v1
         kind: StatefulSet # workload类型，当前支持StatefulSet/Deployment
       metadata:
         labels:
           infer.huawei.com/gang-schedule: 'false' # 关闭gang调度，开启时会为每一个workload实例创建PodGroup
       spec:
-        replicas: 1 # decode中workload的pod副本数
+        replicas: 1 # Decode中workload的Pod副本数
         podManagementPolicy: Parallel # 此配置可不填，当workload为StatefulSet，且infer.huawei.com/gang-schedule为true时，需配置为Parallel
         selector:
           matchLabels:
@@ -93,7 +93,7 @@ spec:
             schedulerName: volcano # 指定调度器为Volcano
             containers:
             - name: decode
-              image: vllm-ascend:xxx # 自定义vllm镜像名
+              image: vllm-ascend:xxx # 自定义vLLM镜像名
               ...
               resources:
                 requests:
@@ -117,7 +117,7 @@ spec:
         apiVersion: apps/v1
         kind: Deployment # workload类型，当前支持StatefulSet/Deployment
       spec:
-        replicas: 1 # router中workload的pod副本数
+        replicas: 1 # router中workload的Pod副本数
         selector:
           matchLabels:
             app: test-router # 用户自定义，需要与下面labels中app配置保持一致

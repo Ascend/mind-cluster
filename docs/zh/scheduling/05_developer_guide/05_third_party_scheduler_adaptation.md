@@ -8,7 +8,7 @@ Ascend Device Plugin向节点上报芯片、故障和拓扑信息；第三方调
 
 1. Ascend Device Plugin启动后，向节点上报以下信息：
     - 节点注解`huawei.com/npu.base-device-infos`：节点上实际存在的芯片基础信息（JSON，key为芯片名，如`Ascend910-0`），调度器可据此确定节点实际卡数，详见[集群调度组件对Node annotation使用说明](../06_api/12_k8s.md#section9144358124519)。
-    - 节点注解`huawei.com/npu.topology`：节点内芯片（卡槽）的拓扑关系，取值为JSON二维数组。例如`[[0,1],[2,3]]`表示0号卡和1号卡网络更亲和、2号卡和3号卡网络更亲和，详见[npu.topology 注解说明](../06_api/12_k8s.md#section-npu-topology)。
+    - 节点注解`huawei.com/npu.topology`：节点内芯片（卡槽）的拓扑关系，取值为JSON二维数组。例如`[[0,1],[2,3]]`表示0号卡和1号卡网络更亲和、2号卡和3号卡网络更亲和，详见[npu.topology注解说明](../06_api/12_k8s.md#section-npu-topology)。
     - 节点标签`huawei.com/topotree.superpodid`、`huawei.com/topotree.rackid`：分别表示超节点ID和机框ID，详见[集群调度对Node label使用说明](../06_api/12_k8s.md#section121401114162912)。
     - ConfigMap `mindx-dl-deviceinfo-{nodeName}`（`kube-system`命名空间）：故障芯片信息，字段为`huawei.com/<资源名>-Unhealthy`等，详见[DeviceInfoCfg](../06_api/02_ascend_device_plugin.md#section11555858123711)。
 2. 第三方调度器读取上述节点注解、ConfigMap和标签，得到节点的实际卡数和健康卡数，再减去已分配的卡数（统计节点上已调度Pod的`huawei.com/<资源名>`注解），得到节点的空闲卡数。
@@ -23,7 +23,7 @@ Ascend Device Plugin向节点上报芯片、故障和拓扑信息；第三方调
 - 第三方调度器将分配的芯片ID列表写入Pod注解，具体请参见[第三方调度器适配](#section-write-annotations)。
 - 业务Pod通过Downward API注入`ASCEND_VISIBLE_DEVICES`，具体请参见[通过Downward API注入ASCEND_VISIBLE_DEVICES](#section-ascend-docker-runtime)。
 
-## 第三方调度器适配<a name="section-write-annotations"></a>
+## 适配步骤<a name="section-write-annotations"></a>
 
 ### 获取调度信息<a name="section-get-scheduling-info"></a>
 
@@ -110,7 +110,7 @@ env:
     回显示例如下，表示当前容器分配到了0号NPU芯片。
 
     ```output
-    0
+    Ascend910-0,Ascend910-1
     ```
 
     执行以下命令查看设备节点：
@@ -122,7 +122,7 @@ env:
     回显示例如下：
 
     ```output
-    /dev/davinci0 /dev/davinci_manager
+    /dev/davinci0 /dev/davinci1 /dev/davinci_manager
     ```
 
 ## 约束与注意事项<a name="section-constraints"></a>

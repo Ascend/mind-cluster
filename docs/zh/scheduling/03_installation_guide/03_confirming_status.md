@@ -1,6 +1,6 @@
 # 组件状态确认<a name="ZH-CN_TOPIC_0000002479386390"></a>
 
-本章节介绍MindCluster各组件安装完成后的状态确认方法，通过执行查询命令并比对回显示例判断组件是否安装成功、功能是否正常。
+MindCluster各组件安装完成后，可通过执行查询命令并比对回显示例，确认组件是否安装成功、功能是否正常。
 
 ## Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002511426307"></a>
 
@@ -398,6 +398,7 @@
          huawei.com/Ascend310P-VPro:    1
        ...
        ```
+
 <!-- end id1 -->
 
 <!-- npu="950" id2 -->
@@ -484,6 +485,7 @@
       huawei.com/ub_rdma:           8  # K8s已感知到该节点可供分配的RDMA共享设备总个数为8
     ...
     ```
+
 <!-- end id2 -->
 
 <!-- npu="950,A3,910b,910,310p" id3 -->
@@ -610,6 +612,7 @@
     [INFO]     2023/03/20 17:48:34.964296 1       ascend-operator/main.go:101    starting manager
     ...
     ```
+
 <!-- end id3 -->
 
 <!-- npu="950,A3,910b" id4 -->
@@ -642,6 +645,7 @@
     [INFO]     2026/03/20 16:22:12.668888 1       hwlog/api.go:164    infer-operator.log's logger init success
     ...
     ```
+
 <!-- end id4 -->
 
 <!-- npu="950,A3,910b,910,310p" id5 -->
@@ -752,6 +756,7 @@
     [INFO]     2025/11/25 22:46:59.315101 378     devmgr/hwdevmgr.go:365    subscribe device fault event success
     ...
     ```
+
 <!-- end id5 -->
 
 <!-- npu="950" id6 -->
@@ -846,6 +851,7 @@
     [2026-08-26 11:46:23.604187][INFO]     460     logger/logger.go:79    starting prometheus metrics server on :8083
     ...
     ```
+
 <!-- end id6 -->
 
 <!-- npu="950,A3,910b" id7 -->
@@ -1000,7 +1006,7 @@ Kubectl Plugin为安装在用户机上的客户端命令行工具，不包含Pod
 1. 执行以下命令，查看插件是否可用。
 
     ```shell
-    kubectl ascend_diag --help
+    kubectl ascend-diag --help
     kubectl clusterops --help
     ```
 
@@ -1037,8 +1043,8 @@ Kubectl Plugin为安装在用户机上的客户端命令行工具，不包含Pod
     --model MODEL        LLM model name (prompted; or env LLM_MODEL)
     ```
 
-2. （可选）执行以下命令，触发一次集群运维Agent，确认诊断链路正常。
+2. （可选）执行以下命令，触发一次集群运维Agent，确认诊断链路正常。其中{job\_name}为训练任务的名称（即job CR的名称）。
 
     ```shell
-    kubectl ascend_diag --job {job_name}
+    kubectl ascend-diag --job {job_name}
     ```

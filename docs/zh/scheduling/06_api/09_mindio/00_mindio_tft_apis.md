@@ -240,7 +240,7 @@ mindio_ttp.framework_ttp.tft_set_optimizer_replica(rank: int, replica_info: list
 
 **接口功能**
 
-装饰器，对MindSpeed-LLM的train方法进行装饰，捕获训练状态异常以及上报处理，对于用户的其他训练框架，本接口仅提供参考示例功能。
+装饰器，对MindSpeed LLM的train方法进行装饰，捕获训练状态异常以及上报处理，对于用户的其他训练框架，本接口仅提供参考示例功能。
 
 **接口格式**
 
@@ -265,7 +265,7 @@ mindio_ttp.framework_ttp.tft_exception_handler(func: Callable)
 训练框架设置的参数集合。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，设置功能已经由MindIO TFT完成适配，不需要调用。
+> 对于MindSpeed LLM训练框架，设置功能已经由MindIO TFT完成适配，不需要调用。
 
 **接口格式**
 
@@ -290,7 +290,7 @@ mindio_ttp.framework_ttp.tft_set_step_args(args)
 注册框架侧rename回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -330,7 +330,7 @@ mindio_ttp.framework_ttp.tft_register_rename_handler(func: Callable, ctx = None)
 注册框架侧dump回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -350,7 +350,7 @@ mindio_ttp.framework_ttp.tft_register_save_ckpt_handler(func: Callable, ctx = No
 |参数|说明|取值要求|
 |--|--|--|
 |step|dump优化器数据时对应的step。|正整数。|
-|save_info|不同优化器参与保存临终遗言时的rank list，其中每个元素是一个字典，字典按照ATTENTION（0）、MOE（1）的索引顺序排列。|[<br>{<br>"type": int,   # 优化器类型 <br>"ranks": list, # 参与对应优化器保存临终遗言时的rank列表<br>},<br>]|
+|save_info|不同优化器参与保存临终Checkpoint时的rank list，其中每个元素是一个字典，字典按照ATTENTION（0）、MOE（1）的索引顺序排列。|[<br>{<br>"type": int,   # 优化器类型 <br>"ranks": list, # 参与对应优化器保存临终Checkpoint时的rank列表<br>},<br>]|
 |args|tft_set_step_args设置的参数。|由注册方决定。|
 |ctx|回调函数上下文。|由注册方决定。|
 
@@ -397,7 +397,7 @@ mindio_ttp.framework_ttp.tft_register_exit_handler(func: Callable, ctx = None)
 在恢复过程中注册停止训练的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -430,7 +430,7 @@ mindio_ttp.framework_ttp.tft_register_stop_handler(func: Callable, ctx = None)
 在恢复过程中注册清理残留算子执行的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -464,7 +464,7 @@ mindio_ttp.framework_ttp.tft_register_clean_handler(func: Callable, ctx = None)
 注册MindIO ARF重新建组的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -499,7 +499,7 @@ mindio_ttp.framework_ttp.tft_register_rebuild_group_handler(func: Callable, ctx 
 
 > [!NOTE]
 >
-> - 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> - 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 > - MindIO TFT已在回调函数中对模型优化器中的变量进行重建与覆写，用户在框架中自定义的其他参与计算的变量，需在repair中自行实现对其的重建与覆写。
 
 **接口格式**
@@ -537,7 +537,7 @@ mindio_ttp.framework_ttp.tft_register_repair_handler(func: Callable, ctx = None)
 注册rollback回滚函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -571,7 +571,7 @@ mindio_ttp.framework_ttp.tft_register_rollback_handler(func: Callable, ctx = Non
 注册同步回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经由MindIO TFT完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -597,7 +597,7 @@ mindio_ttp.framework_ttp.tft_register_stream_sync_handler(func: Callable, ctx=No
 训练框架向Processor注册升级流程回滚的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -623,7 +623,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_rollback_handler(func: Callabl
 训练框架向Processor注册升级流程修复的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -648,7 +648,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_repair_handler(func: Callable,
 训练框架向Processor注册升级流程重建通信组的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -674,7 +674,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_rebuild_handler(func: Callable
 训练框架向Processor注册降级流程重建修复的回调函数。
 
 > [!NOTE]
-> 对于MindSpeed-LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
+> 对于MindSpeed LLM训练框架，回调函数已经完成适配；而对于其他框架，用户需要自行确保回调函数的安全性。
 
 **接口格式**
 
@@ -805,7 +805,7 @@ str类型。
 
 - retry：执行UCE修复。
 - recover：执行ARF修复。
-- dump：执行临终遗言。
+- dump：执行临终Checkpoint。
 - unknown：未找到修复类型。
 
 ## tft\_is\_reboot\_node
@@ -940,7 +940,7 @@ mindio_ttp.framework_ttp.tft_register_decrypt_handler(decryptor: Callable)
 |--|--|--|
 |cipherText|需要解密的私钥口令。|由注册方决定。|
 
-**回调函数返回值**为plainText : str，即解密后的私钥口令。
+**回调函数返回值**为plainText: str，即解密后的私钥口令。
 
 **返回值**
 
@@ -1099,7 +1099,7 @@ mindio_ttp.controller_ttp.tft_register_mindx_callback(action: str, func: Callabl
 
 |参数|说明|取值要求|
 |--|--|--|
-|code|action执行结果。|<ul><li>0：成功。</li><li>400：普通错误。</li><li>401：MindCluster task id不存在。</li><li>402：模型错误。</li><li>403：顺序错误。</li><li>404：Processor未全部准备就绪。</li></ul>|
+|code|action执行结果。|<ul><li>0：成功。</li><li>400：普通错误。</li><li>401：MindCluster task ID不存在。</li><li>402：模型错误。</li><li>403：顺序错误。</li><li>404：Processor未全部准备就绪。</li></ul>|
 |msg|训练是否停止的消息。|str。|
 |error_rank_dict|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号。</li><li>errorType为故障类型：</li><ul><li>0：UCE故障。</li><li>1：非UCE故障。</li></ul></ul>|
 
@@ -1108,7 +1108,7 @@ mindio_ttp.controller_ttp.tft_register_mindx_callback(action: str, func: Callabl
 |参数|说明|取值要求|
 |--|--|--|
 |error_rank_dict|发生故障的卡信息。|<int key, int errorType>字典：<ul><li>key为故障卡的rank号。</li><li>errorType为故障类型：</li><ul><li>0：UCE故障。</li><li>1：非UCE故障。</li></ul></ul>|
-|strategy_list|基于当前可用的副本信息，MindIO TFT支持的修复策略列表。|list，支持的修复策略可选值如下（str）：<ul><li>retry：执行UCE修复。</li><li>recover：执行ARF修复。</li><li>dump：执行临终遗言。</li><li>exit：退出。</li></ul>|
+|strategy_list|基于当前可用的副本信息，MindIO TFT支持的修复策略列表。|list，支持的修复策略可选值如下（str）：<ul><li>retry：执行UCE修复。</li><li>recover：执行ARF修复。</li><li>dump：执行临终Checkpoint。</li><li>exit：退出。</li></ul>|
 
 **表 13<a id="table_tft_17"></a>** action为report\_result时回调函数参数
 
@@ -1297,7 +1297,7 @@ mindio_ttp.framework_ttp.ReportState
 
 |参数|是否必选|说明|取值要求|
 |--|--|--|--|
-|ReportState|必选|区分上报的训练状态类型：<ul><li>RS_NORMAL：正常状态。</li><li>RS_UCE：UCE错误。</li><li>RS_UCE_CORRUPTED：片上内存 MULTI BIT ECC故障。</li><li>RS_HCCL_FAILED：HCCL重计算失败。</li><li>RS_UNKNOWN：其他错误。</li><li>RS_INIT_FINISH：在MindSpore框架中，ARF新启动的节点在训练进程完成初始化后抛出的异常。</li><li>RS_PREREPAIR_FINISH：ARF新启动的节点抛出的异常。</li><li>RS_STEP_FINISH：亚健康热切中step级暂停已经完成抛出的异常。</li></ul>|<ul><li>RS_NORMAL.value：ttp_c2python_api.ReportState_RS_NORMAL。</li><li>RS_UCE.value：ttp_c2python_api.ReportState_RS_UCE。</li><li>RS_UCE_CORRUPTED：ttp_c2python_api.ReportState_RS_UCE_CORRUPTED。</li><li>RS_HCCL_FAILED.value: ttp_c2python_api.ReportState_RS_HCCL_FAILED。</li><li>RS_UNKNOWN.value：ttp_c2python_api.ReportState_RS_UNKNOWN。</li><li>RS_INIT_FINISH：ttp_c2python_api.ReportState_RS_INIT_FINISH。</li><li>RS_PREREPAIR_FINISH.value：ttp_c2python_api.ReportState_RS_PREREPAIR_FINISH。</li><li>RS_STEP_FINISH：ttp_c2python_api.ReportState_RS_STEP_FINISH。</li></ul>|
+|ReportState|必选|区分上报的训练状态类型：<ul><li>RS_NORMAL：正常状态。</li><li>RS_UCE：UCE错误。</li><li>RS_UCE_CORRUPTED：片上内存 MULTI BIT ECC故障。</li><li>RS_HCCL_FAILED：HCCL重计算失败。</li><li>RS_UNKNOWN：其他错误。</li><li>RS_INIT_FINISH：在MindSpore框架中，ARF新启动的节点在训练进程完成初始化后抛出的异常。</li><li>RS_PREREPAIR_FINISH：ARF新启动的节点抛出的异常。</li><li>RS_STEP_FINISH：亚健康热切中step级暂停已经完成抛出的异常。</li></ul>|<ul><li>RS_NORMAL.value：ttp_c2python_api.ReportState_RS_NORMAL。</li><li>RS_UCE.value：ttp_c2python_api.ReportState_RS_UCE。</li><li>RS_UCE_CORRUPTED：ttp_c2python_api.ReportState_RS_UCE_CORRUPTED。</li><li>RS_HCCL_FAILED.value：ttp_c2python_api.ReportState_RS_HCCL_FAILED。</li><li>RS_UNKNOWN.value：ttp_c2python_api.ReportState_RS_UNKNOWN。</li><li>RS_INIT_FINISH：ttp_c2python_api.ReportState_RS_INIT_FINISH。</li><li>RS_PREREPAIR_FINISH.value：ttp_c2python_api.ReportState_RS_PREREPAIR_FINISH。</li><li>RS_STEP_FINISH：ttp_c2python_api.ReportState_RS_STEP_FINISH。</li></ul>|
 
 **返回值**
 

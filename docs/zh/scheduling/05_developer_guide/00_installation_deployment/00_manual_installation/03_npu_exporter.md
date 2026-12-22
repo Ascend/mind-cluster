@@ -12,7 +12,7 @@
 
 在安装NPU Exporter前，需要提前了解相关约束，具体说明请参见[表1](#table105071852271)。
 
-**表 1**  约束说明
+**表1** 约束说明
 
 <a name="table105071852271"></a>
 <table><thead align="left"><tr id="row2050719520272"><th class="cellrowborder" valign="top" width="29.970000000000002%" id="mcps1.2.3.1.1"><p id="p1950795152711"><a name="p1950795152711"></a><a name="p1950795152711"></a>约束场景</p>
@@ -39,7 +39,7 @@
 <p id="p9507651272"><a name="p9507651272"></a><a name="p9507651272"></a></p>
 </td>
 <td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p6555101612381"><a name="p6555101612381"></a><a name="p6555101612381"></a>DCMI动态库目录权限要求如下：</p>
-<p id="p950745102715"><a name="p950745102715"></a><a name="p950745102715"></a><span id="ph1496251019288"><a name="ph1496251019288"></a><a name="ph1496251019288"></a>NPU Exporter</span>调用的DCMI动态库其所有父目录，需要满足属主为root，其他属主程序无法运行；同时，这些文件及其目录需满足group和other不具备写权限。</p>
+<p id="p950745102715"><a name="p950745102715"></a><a name="p950745102715"></a><span id="ph1496251019288"><a name="ph1496251019288"></a><a name="ph1496251019288"></a>NPU Exporter</span>调用的DCMI动态库及其所有父目录，需要满足属主为root，其他属主程序无法运行；同时，这些文件及其目录需满足group和other不具备写权限。</p>
 </td>
 </tr>
 <tr id="row1650710572715"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p195079518272"><a name="p195079518272"></a><a name="p195079518272"></a>DCMI动态库路径深度必须小于20。</p>
@@ -108,7 +108,7 @@
   | 5s         | npu                                                    |
   | 10s        | ddr                                                    |
   | 60s        | sio, hbm, hccs, pcie, vnpu, roce, optical, network, ub |
-  | 86400s(一天) | nodeBase                                               |
+  | 86400s（一天）| nodeBase                                               |
 
 ### 26.3.0兼容性说明
 
@@ -319,7 +319,6 @@ NPU Exporter支持两种安装方式，用户可根据实际情况选择其中�
                 - name: isulad
                   hostPath:
                     path: /run/isulad.sock
-
         ...</pre>
 
     - **Docker场景**：删除原有容器运行时的挂载文件，新增dockershim.sock文件的挂载目录，并对以下加粗代码进行修改。
@@ -456,7 +455,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
 1. 使用root用户登录服务器。
 2. 将NPU Exporter软件包上传至服务器的任意目录（如“/home/ascend-npu-exporter”）并进行解压操作。
-3. (可选)创建配置文件目录/user/mind-cluster/npu-exporter-config(不可变更为其他目录)，并将NPU Exporter软件包解压目录下的metricConfiguration.json和pluginConfiguration.json文件，拷贝到该目录下。
+3. （可选）创建配置文件目录/user/mind-cluster/npu-exporter-config(不可变更为其他目录)，并将NPU Exporter软件包解压目录下的metricConfiguration.json和pluginConfiguration.json文件，拷贝到该目录下。
 
     ```shell
     mkdir -p /user/mind-cluster/npu-exporter-config
@@ -532,7 +531,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
     2. 参考如下内容，写入npu-exporter.service文件中。
 
-        <pre>
+        ```ini
         [Unit]
         Description=Ascend npu exporter
         Documentation=hiascend.com
@@ -550,7 +549,8 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
         Group=hwMindX
 
         [Install]
-        WantedBy=multi-user.target</pre>
+        WantedBy=multi-user.target
+        ```
 
         NPU Exporter默认情况下只侦听127.0.0.1，可通过修改启动参数“-ip”和“npu-exporter.service”文件的“ExecStart”字段修改需要侦听的IP地址。
 
@@ -573,7 +573,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
     2. 参考以下示例，并将其写入npu-exporter.timer文件中。
 
-        <pre>
+        ```ini
         [Unit]
         Description=Timer for NPU Exporter Service
 
@@ -582,7 +582,8 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
         Unit=npu-exporter.service
 
         [Install]
-        WantedBy=timers.target</pre>
+        WantedBy=timers.target
+        ```
 
     3. 按“Esc”键，输入:wq!保存并退出。
 
@@ -622,7 +623,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 
 ## 参数说明<a name="section2042611570392"></a>
 
-**表 2** NPU Exporter启动参数
+**表2** NPU Exporter启动参数
 
 <a name="table872410431914"></a>
 
@@ -638,7 +639,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 |-logFile|string|/var/log/mindx-dl/npu-exporter/npu-exporter.log| 日志文件。<p>单个日志文件超过20 MB时会触发自动转储功能，文件大小上限不支持修改。转储后文件的命名格式为：npu-exporter-触发转储的时间.log，如：npu-exporter-2023-10-07T03-38-24.402.log。</p>                                                                                                                                                                                                                                                                                                                                                                     |
 |-maxBackups|int|30| 转储后日志文件保留个数上限，取值范围为1~180，单位为个。                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 |-containerMode|string|docker| 设置容器运行时类型。<ul><li>设置为docker表示当前环境使用Docker作为容器运行时。</li><li>设置为containerd表示当前环境使用Containerd作为容器运行时。</li><li>设置为“isula”表示当前环境使用iSula作为容器运行时。</li><li>设置为crio表示当前环境使用CRI-O作为容器运行时。</li></ul>                                                                                                                                                                                                                                                                                                                                                  |
-|-containerd|string|<ul><li>(Docker)unix：/run/docker/containerd/docker-containerd.sock</li><li>(Containerd)unix：///run/containerd/containerd.sock</li><li>(iSula)unix：///run/isulad.sock</li></ul>| containerd daemon进程endpoint，用于与Containerd通信。CRI-O模式不支持此参数，同时指定时启动参数校验报错。<ul><li>若containerMode=docker，则默认值为/run/docker/containerd/docker-containerd.sock；连接失败后，自动尝试连接：unix：///run/containerd/containerd.sock和unix:///run/docker/containerd/containerd.sock。</li><li>若containerMode=containerd，则默认值为/run/containerd/containerd.sock。</li><li>若containerMode=isula，则默认值为/run/isulad.sock。</li></ul><p>一般情况下使用默认值即可。若用户自行修改了Containerd的sock文件路径则需要进行相应路径的修改。</p><p>可通过**ps aux \| grep containerd**命令查询Containerd的sock文件路径是否修改。</p> |
+|-containerd|string|<ul><li>(Docker)unix：/run/docker/containerd/docker-containerd.sock</li><li>(Containerd)unix：///run/containerd/containerd.sock</li><li>(iSula)unix：///run/isulad.sock</li></ul>| Containerd daemon进程endpoint，用于与Containerd通信。CRI-O模式不支持此参数，同时指定时启动参数校验报错。<ul><li>若containerMode=docker，则默认值为/run/docker/containerd/docker-containerd.sock；连接失败后，自动尝试连接：unix：///run/containerd/containerd.sock和unix:///run/docker/containerd/containerd.sock。</li><li>若containerMode=containerd，则默认值为/run/containerd/containerd.sock。</li><li>若containerMode=isula，则默认值为/run/isulad.sock。</li></ul><p>一般情况下使用默认值即可。若用户自行修改了Containerd的sock文件路径则需要进行相应路径的修改。</p><p>可通过**ps aux \| grep containerd**命令查询Containerd的sock文件路径是否修改。</p> |
 |-endpoint|string|<ul><li>(Docker)unix：///var/run/dockershim.sock</li><li>(Containerd)unix：///run/containerd/containerd.sock</li><li>(iSula)unix：///run/isulad.sock</li><li>(CRI-O)unix:///var/run/crio/crio.sock</li></ul>| CRI server的sock地址：<ul><li>若containerMode=docker，将连接到Dockershim获取容器列表，默认值/var/run/dockershim.sock；</li><li>若containerMode=containerd，默认值/run/containerd/containerd.sock。</li><li>若containerMode=isula，则默认值为/run/isulad.sock。</li><li>若containerMode=crio，则默认值为unix:///var/run/crio/crio.sock。</li></ul><p>一般情况下使用默认值即可，若使用自定义sock路径，可通过此参数显式指定。</p><p>未显式指定endpoint且为非CRI-O模式时，连接失败后自动尝试连接unix:///run/cri-dockerd.sock。CRI-O模式或显式指定endpoint时，不回退连接其他socket</p>                                                                                                                                                    |
 |-limitIPConn|int|5| 每个IP的TCP限制数的取值范围为1~128。                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 |-limitTotalConn|int|20| 程序总共的TCP限制数的取值范围为1~512。                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -652,7 +653,7 @@ NPU Exporter组件以镜像方式运行时需使用特权容器、root用户和�
 |-platform|string|Prometheus| 指定对接平台。<ul><li>Prometheus：对接Prometheus</li><li>Telegraf：对接Telegraf</li></ul>                                                                                                                                                                                                                                                                                                                                                                                                                         |
 |-poll_interval|duration(int)|1| Telegraf数据上报的间隔时间，单位：秒。此参数在对接Telegraf平台时才起作用，即需要指定-platform=Telegraf时才生效，否则该参数不生效。                                                                                                                                                                                                                                                                                                                                                                                                                   |
 |-profilingTime|int|200| 配置采集PCIe带宽时间，单位：毫秒，取值范围为1~2000。                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-|-hccsBWProfilingTime|int|200| HCCS链路带宽采样时长，取值范围1~1000，单位：毫秒。                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+|-hccsBWProfilingTime|int|200| HCCS链路带宽采样时长，取值范围为1~1000，单位：毫秒。                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 |-deviceResetTimeout|int|600| 组件启动时，若芯片数量不足，等待驱动上报完整芯片的最大时长，单位为秒，取值范围为10~600。<ul><li><term>Atlas A2训练系列产品</term>、Atlas 800I A2推理服务器、A200I A2 Box异构组件：建议配置为150秒。</li><li><term>Atlas A3训练系列产品</term>、Atlas 800I A3超节点服务器：建议配置为360秒。</li><li><term>Ascend 950PR&950DT系列产品</term>：建议配置为600秒。</li></ul>                                                                                                                                                                       |
 |-textMetricsFilePath|string|无| 指定自定义指标文件的路径，其约束说明详细请参见[约束说明](../../../06_api/00_npu_exporter/03_custom_metrics_file.md#约束说明)。                                                                                                                                                                                                                                                                                                                                                                                                       |
 |-enableLegacyMetrics|bool|false| 指定是否开启Atlas 350加速卡旧版本Prometheus网络类指标格式，默认为false不开启。                                                                                                                                                                                                                                                                                                                                                                                                                                                  |

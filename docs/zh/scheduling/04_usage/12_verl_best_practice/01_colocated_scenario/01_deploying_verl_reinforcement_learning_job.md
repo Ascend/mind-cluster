@@ -13,8 +13,8 @@
 4. Ascend Operator为任务创建PodGroup。
 5. volcano-scheduler根据节点NPU数量、可用芯片、拓扑、标签和亲和性为Pod选择节点，并将分配的芯片信息写入Pod annotation。
 6. kubelet创建容器时调用Ascend Device Plugin挂载NPU，Ascend Docker Runtime协助把设备挂载进容器。
-7. Master和Worker容器执行启动脚本，启动脚本中执行ray集群的初始化操作，创建ray head及worker节点，使得verl框架能够基于ray识别到可用资源。
-8. ray集群中NPU总数达到任务所需资源后，训练脚本通过`ray job submit`自动提交verl任务开始训练。
+7. Master和Worker容器执行启动脚本，启动脚本中执行Ray集群的初始化操作，创建Ray head及worker节点，使得verl框架能够基于Ray识别到可用资源。
+8. Ray集群中NPU总数达到任务所需资源后，训练脚本通过`ray job submit`自动提交verl任务开始训练。
 
 ## 通过命令行使用
 
@@ -45,7 +45,7 @@
 
 2. 模型准备。
 
-    模型权重需自行从huggingface或其他平台下载，本示例使用[Qwen3-32B模型](https://www.modelscope.cn/models/Qwen/Qwen3-32B)。
+    模型权重需自行从Huggingface或其他平台下载，本示例使用[Qwen3-32B模型](https://www.modelscope.cn/models/Qwen/Qwen3-32B)。
 
     用户可自定义放置路径，但需在YAML文件中的挂载目录做相应修改。
 
@@ -63,15 +63,15 @@
 
     需要准备或修改的文件如下所示，可从[示例仓库](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/verl/grpo)获取基础示例文件，再根据实际场景进行定制修改：
 
-    **表 1**  文件说明
+    **表 1** 文件说明
 
     | 文件 | 作用 |
     | --- | --- |
     | `verl-grpo-910b.yaml` | verl任务定义 |
-    | `start_grpo.sh` | 容器启动脚本，负责初始化ray集群并拉起训练任务 |
-    | `run_grpo_qwen3_32b_a3b_megatron.sh` | 训练启动脚本，通过ray job submit提交verl任务 |
+    | `start_grpo.sh` | 容器启动脚本，负责初始化Ray集群并拉起训练任务 |
+    | `run_grpo_qwen3_32b_a3b_megatron.sh` | 训练启动脚本，通过`ray job submit`提交verl任务 |
 
-    用户通过verl-grpo-910b.yaml部署任务，YAML中配置了Pod启动后将调用`start_grpo.sh`初始化ray集群，在集群资源满足任务时，调用`run_grpo_qwen3_32b_a3b_megatron.sh`拉起verl任务。
+    用户通过verl-grpo-910b.yaml部署任务，YAML中配置了Pod启动后将调用`start_grpo.sh`初始化Ray集群，在集群资源满足任务时，调用`run_grpo_qwen3_32b_a3b_megatron.sh`拉起verl任务。
 
     示例镜像已集成可用的`start_grpo.sh`与`run_grpo_qwen3_32b_a3b_megatron.sh`，位于容器/verl目录下，用于拉起A2场景的单节点Qwen3-32B模型的GRPO强化学习任务，用户可根据需要自行定制修改脚本。
 
@@ -255,7 +255,7 @@
 
     `verl-grpo-910b.yaml`当前挂载关系如下，用户可根据实际情况修改：
 
-    **表 2**  挂载关系
+    **表 2** 挂载关系
 
     | 宿主机路径 | 容器内路径 | 用途 |
     | --- | --- | --- |
@@ -268,7 +268,7 @@
 
     **其他关键参数说明**
 
-    **表 3**  verl-grpo-910b.yaml参数说明
+    **表 3** verl-grpo-910b.yaml参数说明
 
     | 参数 | 示例值 | 说明 |
     | --- | --- | --- |
@@ -285,7 +285,7 @@
     | `ray-dash-port` | `8888` | Ray Dashboard端口。 |
     | `hostNetwork` | `false` | 是否使用宿主机网络。 |
 
-    **表 4**  start_grpo.sh参数说明
+    **表 4** start_grpo.sh参数说明
 
     | 变量 | 示例值 | 说明 |
     | --- | --- | --- |
@@ -308,7 +308,7 @@
     - `LOCAL_WORLD_SIZE`：每节点卡数
     - `MINDX_TASK_ID`：任务ID
 
-    **表 5**  run_grpo_qwen3_32b_a3b_megatron.sh参数说明
+    **表 5** run_grpo_qwen3_32b_a3b_megatron.sh参数说明
 
     | 参数 | 示例值 | 说明 |
     | --- | --- | --- |
@@ -344,8 +344,8 @@
 
         ```output
         NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
-        default     verl-test-master-0            1/1     Running   0          <time>
-        default     verl-test-worker-0            1/1     Running   0          <time>
+        default     mindspeed-rl-master-0         1/1     Running   0          <time>
+        default     mindspeed-rl-worker-0         1/1     Running   0          <time>
         ```
 
     3. 查看容器日志。

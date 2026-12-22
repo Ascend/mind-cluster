@@ -81,7 +81,7 @@
         kubectl apply -f noded-container-snapshot-v{version}.yaml
         ```
 
-        快照路径`/user/snapshot`须根据实际情况配置，且为共享存储路径。此外，若宿主机上Ascend Docker Runtime和驱动等组件未安装在默认路径，请将yaml挂载项中`/usr/local/Ascend/driver`和`/usr/local/Ascend/Ascend-Docker-Runtime`等路径一并修改为正确的安装路径，容器内的挂载路径无需修改。
+        快照路径`/user/snapshot`须根据实际情况配置，且为共享存储路径。此外，若宿主机上Ascend Docker Runtime和驱动等组件未安装在默认路径，请将YAML挂载项中`/usr/local/Ascend/driver`和`/usr/local/Ascend/Ascend-Docker-Runtime`等路径一并修改为正确的安装路径，容器内的挂载路径无需修改。
 
         ```yaml
       ...
@@ -142,7 +142,7 @@
 
 ## 参数说明<a name="section1851191618362"></a>
 
-**表 1** NodeD启动参数
+**表1** NodeD启动参数
 
 <a name="table1862682843614"></a>
 <table><thead align="left"><tr id="row462602873614"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p14626028143611"><a name="p14626028143611"></a><a name="p14626028143611"></a>参数</p>
@@ -246,7 +246,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p962817282367"><a name="p962817282367"></a><a name="p962817282367"></a>/var/log/mindx-dl/noded/noded.log</p>
 </td>
-<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p1862816283365"><a name="p1862816283365"></a><a name="p1862816283365"></a>日志文件。单个日志文件超过20 MB时会触发自动转储功能，文件大小上限不支持修改。转储后文件的命名格式为：noded-触发转储的时间.log，如：noded-2023-10-07T03-38-24.402.log。</p>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p1862816283365"><a name="p1862816283365"></a><a name="p1862816283365"></a>日志文件。单个日志文件超过20MB时会触发自动转储功能，文件大小上限不支持修改。转储后文件的命名格式为：noded-触发转储的时间.log，如：noded-2023-10-07T03-38-24.402.log。</p>
 </td>
 </tr>
 <tr id="row1862892813363"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p10628202814365"><a name="p10628202814365"></a><a name="p10628202814365"></a>-maxBackups</p>

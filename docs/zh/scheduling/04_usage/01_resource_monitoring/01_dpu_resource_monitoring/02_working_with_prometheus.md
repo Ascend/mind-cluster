@@ -19,7 +19,7 @@
     >- 获取镜像前，请确保能够正常访问互联网。
     >- 若不使用集群调度提供的prometheus.yaml，需要参考该YAML在相应位置加上app: prometheus字段，否则可能出现DPU Exporter连接超时。
 
-3. prometheus.yaml默认包含获取NPU-Exporter metrics的相关配置，用户需将其中的job替换为获取DPU Exporter metrics的配置。以下为获取DPU Exporter metrics的相关配置，DPU Exporter部署在dpu-exporter命名空间下，服务端口为8083。
+3. prometheus.yaml默认包含获取NPU Exporter metrics的相关配置，用户需将其中的job替换为获取DPU Exporter metrics的配置。以下为获取DPU Exporter metrics的相关配置，DPU Exporter部署在dpu-exporter命名空间下，服务端口为8083。
 
     ```yaml
     ...
