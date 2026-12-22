@@ -71,3 +71,35 @@ func TestWorkerInfo_DeepCopy(t *testing.T) {
 		})
 	})
 }
+
+func TestWorkerInfo_SetHeartBeatConcurrentWithDeepCopy(t *testing.T) {
+	convey.Convey("SetHeartBeat and DeepCopy should not race", t, func() {
+		workerInfo := &WorkerInfo{
+			Status:    map[string]string{},
+			HeartBeat: time.Now(),
+			Pos:       &common.Position{Role: "worker"},
+			RWMutex:   sync.RWMutex{},
+		}
+		var wg sync.WaitGroup
+		for i := 0; i < 4; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for j := 0; j < 500; j++ {
+					workerInfo.SetHeartBeat(time.Now())
+				}
+			}()
+		}
+		for i := 0; i < 4; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for j := 0; j < 500; j++ {
+					_ = workerInfo.DeepCopy()
+				}
+			}()
+		}
+		wg.Wait()
+		convey.So(workerInfo.HeartBeat, convey.ShouldHappenAfter, time.Now().Add(-time.Minute))
+	})
+}

@@ -97,6 +97,13 @@ func (w *WorkerInfo) SetStatusVal(statusType string, statusVal string) {
 	w.Status[statusType] = statusVal
 }
 
+// SetHeartBeat update the worker heartbeat under the same lock as DeepCopy
+func (w *WorkerInfo) SetHeartBeat(t time.Time) {
+	w.RWMutex.Lock()
+	defer w.RWMutex.Unlock()
+	w.HeartBeat = t
+}
+
 // DeepCopy return a deep copy of WorkerInfo
 func (w *WorkerInfo) DeepCopy() *WorkerInfo {
 	w.RWMutex.RLock()

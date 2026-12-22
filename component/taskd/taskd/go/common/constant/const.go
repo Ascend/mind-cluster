@@ -245,14 +245,9 @@ const (
 	Exp     = "Exception"
 )
 
-// MuMark mutex locker for marker
-var MuMark sync.Mutex
-
-// MuApi mutex locker for api
-var MuApi sync.Mutex
-
-// MuKernal mutex locker for kernel
-var MuKernal sync.Mutex
+// MuProfilingRecords mutex locker for all profiling record slices
+// (ProfileRecordsMark / ProfileRecordsApi / ProfileRecordsKernel)
+var MuProfilingRecords sync.Mutex
 
 // All profiling execute result code definition
 const (
