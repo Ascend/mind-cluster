@@ -83,6 +83,7 @@ function mv_file() {
   cp "$CUR_DIR"/clusterd.yaml "$TOP_DIR"/output/clusterd-"${build_version}".yaml
   cp "$CUR_DIR"/fdConfig.yaml "$TOP_DIR"/output/
   cp "$CUR_DIR"/agreement.txt "$TOP_DIR"/output/
+  cp -r "$TOP_DIR"/pkg/application/rackopt/migration-analysis "$TOP_DIR"/output/
   sed -i "s#output/clusterd#clusterd#" "$TOP_DIR"/output/Dockerfile
   sed -i "s#output/clusterd#clusterd#" "$TOP_DIR"/output/Dockerfile.openeuler
   change_mod
@@ -91,6 +92,8 @@ function mv_file() {
 function change_mod() {
   chmod 400 "$TOP_DIR"/output/*
   chmod 500 "${TOP_DIR}/output/${output_name}"
+  chmod 500 "$TOP_DIR"/output/migration-analysis
+  chmod -R a=,u+rX "$TOP_DIR"/output/migration-analysis
 }
 
 function main() {

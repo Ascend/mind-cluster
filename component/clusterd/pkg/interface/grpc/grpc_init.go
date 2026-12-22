@@ -20,6 +20,7 @@ import (
 	"clusterd/pkg/application/jobinfo"
 	"clusterd/pkg/application/profiling"
 	"clusterd/pkg/application/publicfault"
+	rackoptapp "clusterd/pkg/application/rackopt"
 	"clusterd/pkg/application/recover"
 	"clusterd/pkg/common/constant"
 	grpcconfig "clusterd/pkg/interface/grpc/config"
@@ -27,6 +28,7 @@ import (
 	"clusterd/pkg/interface/grpc/job"
 	pbprofiling "clusterd/pkg/interface/grpc/profiling"
 	"clusterd/pkg/interface/grpc/pubfault"
+	rackoptpb "clusterd/pkg/interface/grpc/rackopt"
 	"clusterd/pkg/interface/grpc/recover"
 )
 
@@ -76,6 +78,7 @@ func (server *ClusterInfoMgrServer) Start(ctx context.Context, useProxy bool) er
 	configSvc := config.NewBusinessConfigServer(ctx)
 	faultSvc := fault.NewFaultServer(ctx)
 	jobSvc := jobinfo.NewJobServer(ctx)
+	rackOptSvc := rackoptapp.NewRackOptServer()
 	ipStr := os.Getenv("POD_IP")
 	if useProxy {
 		ipStr = "127.0.0.1"
@@ -105,6 +108,7 @@ func (server *ClusterInfoMgrServer) Start(ctx context.Context, useProxy bool) er
 	grpcconfig.RegisterConfigServer(server.grpcServer, configSvc)
 	grpcfault.RegisterFaultServer(server.grpcServer, faultSvc)
 	job.RegisterJobServer(server.grpcServer, jobSvc)
+	rackoptpb.RegisterRackOptServer(server.grpcServer, rackOptSvc)
 
 	go func() {
 		if err := server.grpcServer.Serve(limitedListener); err != nil {
