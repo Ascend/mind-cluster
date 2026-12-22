@@ -29,6 +29,7 @@ import (
 
 func TestInitOperatorClient(t *testing.T) {
 	convey.Convey("Test Init operator Client", t, func() {
+		operatorClient = nil
 		convey.Convey("Should return error when BuildConfigFromFlags fails", func() {
 			patches := gomonkey.NewPatches()
 			defer patches.Reset()
