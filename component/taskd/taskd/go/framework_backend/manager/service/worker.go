@@ -52,7 +52,7 @@ func (mpc *MsgProcessor) workerHandler(dataPool *storage.DataPool, data storage.
 			return err
 		}
 	case constant.KeepAlive:
-		workerInfo.HeartBeat = time.Now()
+		workerInfo.SetHeartBeat(time.Now())
 	default:
 		return fmt.Errorf("unknown message type: %v", data.Body.MsgType)
 	}

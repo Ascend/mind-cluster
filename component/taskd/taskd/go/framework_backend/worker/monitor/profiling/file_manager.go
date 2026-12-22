@@ -60,7 +60,9 @@ func SetUsageUpperLimit(upperLimitInMB int) {
 
 // SaveProfilingDataIntoFile save current profiling data to file
 func SaveProfilingDataIntoFile(rank int) error {
-	if len(ProfileRecordsMark) == 0 && len(ProfileRecordsApi) == 0 && len(ProfileRecordsKernel) == 0 {
+	// read slice lengths under the same locks the writers use to avoid data race
+	markLen, apiLen, kernelLen := profilingRecordLens()
+	if markLen == 0 && apiLen == 0 && kernelLen == 0 {
 		hwlog.RunLog.Debug("Profiling Records is all empty, will do nothing")
 		return nil
 	}
@@ -179,30 +181,27 @@ func writeLongStringToFileWithBuffer(file *os.File, bytes []byte) error {
 
 func writeToBytes() []byte {
 	var buffer bytes.Buffer
-	estimatedSize := (len(ProfileRecordsMark) + len(ProfileRecordsApi) +
-		len(ProfileRecordsKernel)) * constant.DefaultRecordLength
+	// compute estimated size under the same locks the writers use to avoid data race
+	markLen, apiLen, kernelLen := profilingRecordLens()
+	estimatedSize := (markLen + apiLen + kernelLen) * constant.DefaultRecordLength
 	if estimatedSize < constant.LeastBufferSize { // 最小预分配4KB
 		estimatedSize = constant.LeastBufferSize
 	}
 	buffer.Grow(estimatedSize)
-	constant.MuMark.Lock()
-	defer constant.MuMark.Unlock()
+	constant.MuProfilingRecords.Lock()
+	defer constant.MuProfilingRecords.Unlock()
 	for _, v := range ProfileRecordsMark {
 		buffer.Write(v.Marshal())
 		buffer.WriteByte(constant.LineSeperator)
 	}
 	ProfileRecordsMark = make([]MsptiActivityMark, 0)
 
-	constant.MuApi.Lock()
-	defer constant.MuApi.Unlock()
 	for _, v := range ProfileRecordsApi {
 		buffer.Write(v.Marshal())
 		buffer.WriteByte(constant.LineSeperator)
 	}
 	ProfileRecordsApi = make([]MsptiActivityApi, 0)
 
-	constant.MuKernal.Lock()
-	defer constant.MuKernal.Unlock()
 	for _, v := range ProfileRecordsKernel {
 		buffer.Write(v.Marshal())
 		buffer.WriteByte(constant.LineSeperator)

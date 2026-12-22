@@ -241,6 +241,21 @@ var ProfileRecordsApi = make([]MsptiActivityApi, 0)
 // ProfileRecordsKernel cache all Kernel kind records
 var ProfileRecordsKernel = make([]MsptiActivityKernel, 0)
 
+// profilingRecordLens read slice lengths under the same lock the writers use
+// to avoid data race. Returned order: mark, api, kernel.
+func profilingRecordLens() (int, int, int) {
+	constant.MuProfilingRecords.Lock()
+	defer constant.MuProfilingRecords.Unlock()
+	return len(ProfileRecordsMark), len(ProfileRecordsApi), len(ProfileRecordsKernel)
+}
+
+// profilingMarkLen read the mark slice length under the same lock the writer uses
+func profilingMarkLen() int {
+	constant.MuProfilingRecords.Lock()
+	defer constant.MuProfilingRecords.Unlock()
+	return len(ProfileRecordsMark)
+}
+
 // MsptiActivityRegisterCallbacksWrapper to register callbacks to mspti
 func MsptiActivityRegisterCallbacksWrapper() error {
 	if result := C.msptiActivityRegisterCallbacksWrapper(); result != C.MSPTI_SUCCESS {
@@ -348,7 +363,7 @@ func dealBufferCompleted(buffer *C.uint8_t, size C.size_t, validSize C.size_t) {
 				handleActivityRecord(pRecord)
 			} else if status == C.MSPTI_ERROR_MAX_LIMIT_REACHED {
 				hwlog.RunLog.Infof("there is no more records in the buffer,the current mark size is %v, count is: %v",
-					len(ProfileRecordsMark), count)
+					profilingMarkLen(), count)
 				break
 			} else if status == C.MSPTI_ERROR_INVALID_PARAMETER {
 				hwlog.RunLog.Warnf("given buffer is nil, code: %v", status)
@@ -421,19 +436,19 @@ func handleKernelRecord(pRecord *C.msptiActivity) {
 }
 
 func appendKernel(kernel MsptiActivityKernel) {
-	constant.MuKernal.Lock()
-	defer constant.MuKernal.Unlock()
+	constant.MuProfilingRecords.Lock()
+	defer constant.MuProfilingRecords.Unlock()
 	ProfileRecordsKernel = append(ProfileRecordsKernel, kernel)
 }
 
 func appendApi(api MsptiActivityApi) {
-	constant.MuApi.Lock()
-	defer constant.MuApi.Unlock()
+	constant.MuProfilingRecords.Lock()
+	defer constant.MuProfilingRecords.Unlock()
 	ProfileRecordsApi = append(ProfileRecordsApi, api)
 }
 
 func appendMark(mark MsptiActivityMark) {
-	constant.MuMark.Lock()
-	defer constant.MuMark.Unlock()
+	constant.MuProfilingRecords.Lock()
+	defer constant.MuProfilingRecords.Unlock()
 	ProfileRecordsMark = append(ProfileRecordsMark, mark)
 }

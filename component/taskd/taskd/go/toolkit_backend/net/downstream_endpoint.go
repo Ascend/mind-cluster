@@ -182,7 +182,12 @@ func (de *downStreamEndpoint) startServer() (*downStreamEndpoint, error) {
 	proto.RegisterTaskNetServer(de.server, de)
 	go func() {
 		err = de.server.Serve(listen)
-		de.netInstance.netlogger.Errorf("downstream server serve failed, err=%v", err)
+		if err != nil {
+			de.netInstance.netlogger.Errorf("downstream server serve failed, err=%v", err)
+		} else {
+			de.netInstance.netlogger.Infof("downstream server serve stopped normally, role=%s, srvRank=%s, processRank=%s",
+				de.netInstance.config.Pos.Role, de.netInstance.config.Pos.ServerRank, de.netInstance.config.Pos.ProcessRank)
+		}
 	}()
 
 	// Wait for grpc server ready
