@@ -17,8 +17,9 @@
 package dcmi
 
 const (
-	// DcmiSpodReserveLen is max number of reserve (spod_info) for A5
-	DcmiSpodReserveLen = 6
+	// DcmiSpodReserveLen is the number of reserved fields of spod_info after
+	// super_pod_intercon_type was moved out of reserve
+	DcmiSpodReserveLen = 5
 	// MaxUrmaDevCnt is max count of urma device on the device for A5
 	MaxUrmaDevCnt = 128
 )

@@ -99,6 +99,7 @@ func (hdm *HwDevManager) getProductInfo() *ProductBase {
 		serverIndex:    uint32(hdm.manager.GetServerIndex()),
 		chassisID:      uint32(hdm.manager.GetRackID()),
 		superPodType:   uint32(hdm.manager.GetSuperPodType()),
+		interconType:   uint32(hdm.manager.GetInterconType()),
 		nodeInternalIP: hdm.manager.GetNodeInternalIPInK8s(),
 		cardType:       common.ParamOption.CardType,
 		mainBoardId:    mainBoardId,
@@ -115,6 +116,9 @@ func (hdm *HwDevManager) getLevelList(dev *common.NpuDevice) []api.RankLevel {
 	if dev == nil {
 		hwlog.RunLog.Error("input parameter dev is empty")
 		return nil
+	}
+	if npuCommon.Is960Chip(common.ParamOption.RealCardType) {
+		return hdm.getModelLevelList(dev)
 	}
 	if npuBase.productInfo = hdm.getProductInfo(); npuBase.productInfo == nil {
 		return nil

@@ -49,8 +49,13 @@ const (
 	DieIdBitMask  = 0xC
 	// DieIdBitShift Bit mask for die ID: extract bit3 and bit2 from eid[EidIdxDie]
 	DieIdBitShift = 2
-	// UboeBitMask Bit mask for UBOE flag: check bit3 + bit2 of eid[EidIdxFe]
+	// The high two bits of eid[14] distinguish UBOE and UBG addresses.
+	eidNetworkTypeIndex = 14
+	// UboeBitMask selects the UBOE flag bits.
 	UboeBitMask = 0xC
+	uboeEidFlag = 0xC
+	ubgEidMask  = 0xC
+	ubgEidFlag  = 0x08
 	// FeMask mask for low 7 bits (0b01111111)
 	FeMask = 0x7F
 	// phyPortMask mask for low 6 bits 0b00111111
@@ -124,15 +129,19 @@ func GetFeIdByEid(eid string) int {
 	return int(v & int64(FeMask))
 }
 
-// IsUboeEid determines whether the EID represents a UBOE device by checking bit3 of eid[14] bit3 and bit2
+// IsUboeEid identifies UBOE addresses by the network type bits in eid[14].
 func IsUboeEid(eid string) bool {
-	ch := eid[EidIdxUboeFirstByteEnd:EidIdxUboeFirstByteEnd+1]
-	v, err := strconv.ParseInt(ch, HexBase, IntBitSize)
-	if err != nil {
-		return false
-	}
-	// bit3 and bit2 -> 0b1100
-	return (v & UboeBitMask) == UboeBitMask
+	return matchEidNetworkType(eid, UboeBitMask, uboeEidFlag)
+}
+
+// IsUbgEid identifies UBG addresses by the network type bits in eid[14].
+func IsUbgEid(eid string) bool {
+	return matchEidNetworkType(eid, ubgEidMask, ubgEidFlag)
+}
+
+func matchEidNetworkType(eid string, mask, flag uint64) bool {
+	v, err := strconv.ParseUint(eid[eidNetworkTypeIndex:eidNetworkTypeIndex+1], HexBase, IntBitSize)
+	return err == nil && (v&mask) == flag
 }
 
 // GetUboeIPv4ByEid UBOE IP: eid[12:14].eid[24:26].eid[26:28].eid[28:30]

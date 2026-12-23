@@ -198,6 +198,9 @@ type CgoSuperPodInfo struct {
 	RackId uint32
 	// SuperPodType for A5
 	SuperPodType uint32
+	// InterconType is the super pod interconnect type (super_pod_intercon_type),
+	// 4 means UBG networking
+	InterconType uint32
 	Reserve      []uint32
 }
 

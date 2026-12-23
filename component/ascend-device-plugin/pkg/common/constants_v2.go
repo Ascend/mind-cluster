@@ -114,6 +114,8 @@ const (
 	UrmaFeId2 = 2
 	// UrmaFeId3 for level 2 ubg
 	UrmaFeId3 = 3
+	// UrmaFeId4 identifies URMA function entity 4.
+	UrmaFeId4 = 4
 	// UrmaFeId8 for level 2 uboe
 	UrmaFeId8 = 8
 	// UrmaFeId9 for level 2 uboe
@@ -145,6 +147,21 @@ const (
 	DieID0 = 0
 	//DieID1 die id 1
 	DieID1 = 1
+)
+
+var (
+	// Ascend960PodDie0PgPorts defines the die 0 PG members for Ascend960 PoD levels 0 and 1.
+	Ascend960PodDie0PgPorts = []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}
+	// Ascend960PodDie1PgPorts defines the die 1 PG members for Ascend960 PoD levels 0 and 1.
+	Ascend960PodDie1PgPorts = []int{4, 5, 6, 7, 8, 9, 10, 11}
+	// Ascend960ServerDie0PgPorts defines the die 0 PG members for Ascend960 Server levels 0 and 1.
+	Ascend960ServerDie0PgPorts = []int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}
+	// Ascend960ServerDie1PgPorts defines the die 1 PG members for Ascend960 Server levels 0 and 1.
+	Ascend960ServerDie1PgPorts = []int{8, 9, 10, 11, 12, 13, 14, 15}
+	// Ascend960UbgPorts lists the die 1 UBG ports for Ascend960 level 2.
+	Ascend960UbgPorts = []int{16, 17, 18, 19}
+	// Ascend960ServerUboePorts lists the die 1 UBoE ports for Ascend960 Server level 2.
+	Ascend960ServerUboePorts = []int{18, 19}
 )
 
 // IsPodSuperPodType reports whether the given super pod type is a POD form for the Ascend950/960 generations.
