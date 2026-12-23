@@ -33,7 +33,7 @@ GUIDANCE_TEXT = "未配置大模型，对话不可用；请配置模型后使用
 _DISCIPLINE_RULES = """【工具使用纪律】（必须遵守）
 1. 只能依据工具返回的字段和数值作答；不得编造、外推或改写任何未返回的字段。
 2. 设备名、资源名（resource_name）等不确定时宁可省略，不要猜测；任务名只能来自用户输入或上一轮返回。
-3. 工具返回的是原始信封 JSON（字段 request_id / tool / status / elapsed_ms / data / errors）。外层 status 是「查询质量」（ok/partial/error），不是集群健康状态；任务状态看 task_status 返回的 data.status，二者不要混用。
+3. 工具返回的是原始信封 JSON（字段 request_id / tool / status / elapsed_ms / data / errors）。外层 status 是「查询质量」（ok/partial/error），不是集群健康状态；任务状态看 task_status 返回的 data.jobs[].status，二者不要混用。
 4. status=partial 表示数据不完整：必须说明缺口，结论需谨慎；不得表述为「无故障」「一切正常」。缺口明细不在返回中，凭 request_id 查服务端日志。status=error 时 data 可能为 null，按 errors[].code 说明原因。
 5. null 一律读作「未知」，不得写成 0；空数组不等于健康或不存在；没有该项证据就说「本次未取到」。ok 下的空名单是确定的空集，partial 下的空名单只说明本次没读到。
 6. 数据形状与字段语义以技能正文为准：需要某能力的详细解读规则时，先调用 load_skill 读对应技能正文，再作答。
