@@ -38,6 +38,7 @@ import logging
 from typing import List, Optional, Set
 
 from agent_core.datasources.query_context import QueryContext, get_gateway
+from agent_core.http_status import HttpStatus
 from agent_core.query_schemas import QueryFailure, QueryIssue
 
 logger = logging.getLogger(__name__)
@@ -97,7 +98,7 @@ def validate_target_nodes(ctx: QueryContext) -> List[QueryIssue]:
         raise QueryFailure(
             "TARGET_NOT_FOUND",
             f"{ALL_NODES_MISSING}: {detail}",
-            http_status=404,
+            http_status=HttpStatus.NOT_FOUND,
             path="node",
         )
     ctx.requested_nodes = [name for name in requested if name not in missing]
