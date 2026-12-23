@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Type
 
 from agent_core.datasources.query_context import QueryContext
+from agent_core.http_status import HttpStatus
 from agent_core.query_schemas import QueryFailure
 from agent_core.tools.diagnosis_adapter import DiagnosisContext
 from agent_core.tools.schemas import ToolDescriptor
@@ -122,7 +123,7 @@ class ToolRegistry:
     def get(self, name: str) -> ToolDefinition:
         definition = self._definitions.get(name)
         if definition is None:
-            raise QueryFailure("TOOL_NOT_FOUND", f"unknown tool: {name!r}", http_status=404)
+            raise QueryFailure("TOOL_NOT_FOUND", f"unknown tool: {name!r}", http_status=HttpStatus.NOT_FOUND)
         return definition
 
     def names(self) -> List[str]:
@@ -166,7 +167,9 @@ class ToolRegistry:
         except (ValidationError, AttributeError, TypeError) as exc:
             # A handler returning the wrong shape is a server bug, not an invalid argument.
             raise QueryFailure(
-                "INTERNAL_ERROR", "tool result does not match its output schema", http_status=500
+                "INTERNAL_ERROR",
+                "tool result does not match its output schema",
+                http_status=HttpStatus.INTERNAL_SERVER_ERROR,
             ) from exc
         if hasattr(output, "elapsed_ms"):
             output.elapsed_ms = int((time.monotonic() - started) * 1000)

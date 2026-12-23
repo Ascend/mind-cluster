@@ -27,6 +27,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, Callable, Dict, List, Optional
 
+from agent_core.http_status import HttpStatus
 from agent_core.query_schemas import NodeQuery, QueryFailure
 
 # Fixed, non-configurable safety limits (implementation detail, not part of the contract).
@@ -59,7 +60,10 @@ class QueryContext:
         if isinstance(request, NodeQuery) and request.node is not None:
             if len(request.node) > MAX_TARGETS:
                 raise QueryFailure(
-                    "INVALID_ARGUMENT", f"node exceeds the limit of {MAX_TARGETS}", http_status=422, path="node"
+                    "INVALID_ARGUMENT",
+                    f"node exceeds the limit of {MAX_TARGETS}",
+                    http_status=HttpStatus.UNPROCESSABLE_ENTITY,
+                    path="node",
                 )
             # de-duplicate while preserving order; the caller's model is not mutated
             self.requested_nodes = list(dict.fromkeys(request.node))

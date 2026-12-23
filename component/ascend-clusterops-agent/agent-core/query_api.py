@@ -32,6 +32,7 @@ from typing import Any, Dict, Optional
 
 from agent_core.datasources.query_context import QueryContext
 from agent_core.diagnosis_presentation import present_diagnosis, summarize_diagnosis
+from agent_core.http_status import HttpStatus
 from agent_core.query_schemas import QueryFailure
 from agent_core.tools import (
     QUERY_POLICY,
@@ -107,7 +108,7 @@ def _validation_error_response(request: Request, exc: RequestValidationError) ->
         tool=tool_name,
         code="INVALID_ARGUMENT",
         message=message,
-        http_status=422,
+        http_status=HttpStatus.UNPROCESSABLE_ENTITY,
         path=path,
         definition=_lookup(tool_name),
     )
@@ -133,7 +134,7 @@ router = APIRouter(tags=["tools"], route_class=ToolEnvelopeRoute)
 
 def _status_for(result: Any) -> int:
     """``partial`` and ``ok`` are both 200; a tool-returned error is always 500."""
-    return 500 if result.status == "error" else 200
+    return HttpStatus.INTERNAL_SERVER_ERROR if result.status == "error" else HttpStatus.OK
 
 
 def _lookup(name: str) -> Optional[ToolDefinition]:
@@ -155,7 +156,7 @@ def _execute_tool(tool_name: str, payload: Dict[str, Any]) -> JSONResponse:
             tool=tool_name,
             code="TOOL_NOT_FOUND",
             message=f"unknown tool: {tool_name!r}",
-            http_status=404,
+            http_status=HttpStatus.NOT_FOUND,
             elapsed_ms=_elapsed_ms(timer_started),
         )
 
@@ -192,7 +193,7 @@ def _execute_tool(tool_name: str, payload: Dict[str, Any]) -> JSONResponse:
             tool=tool_name,
             code="INVALID_ARGUMENT",
             message=message,
-            http_status=422,
+            http_status=HttpStatus.UNPROCESSABLE_ENTITY,
             path=path,
             invocation=invocation,
             elapsed_ms=_elapsed_ms(timer_started),
@@ -204,7 +205,7 @@ def _execute_tool(tool_name: str, payload: Dict[str, Any]) -> JSONResponse:
             tool=tool_name,
             code="INTERNAL_ERROR",
             message=f"internal error (request_id={_request_id(invocation)})",
-            http_status=500,
+            http_status=HttpStatus.INTERNAL_SERVER_ERROR,
             invocation=invocation,
             elapsed_ms=_elapsed_ms(timer_started),
             definition=definition,
@@ -216,7 +217,7 @@ def _execute_tool(tool_name: str, payload: Dict[str, Any]) -> JSONResponse:
 @router.get("/tools")
 def list_tools() -> JSONResponse:
     catalog = ToolCatalog(request_id=uuid.uuid4().hex, tools=TOOL_REGISTRY.describe())
-    return JSONResponse(status_code=200, content=catalog.model_dump(mode="json"))
+    return JSONResponse(status_code=HttpStatus.OK, content=catalog.model_dump(mode="json"))
 
 
 @router.post("/tools/{tool_name}")
@@ -232,7 +233,7 @@ def execute_tool(
                 tool=tool_name,
                 code="TOOL_NOT_FOUND",
                 message=f"unknown tool: {tool_name!r}",
-                http_status=404,
+                http_status=HttpStatus.NOT_FOUND,
                 elapsed_ms=_elapsed_ms(timer_started),
             )
         invocation: Any = ToolInvocation() if definition.execution_policy != QUERY_POLICY else None
@@ -240,7 +241,7 @@ def execute_tool(
             tool=tool_name,
             code="INVALID_ARGUMENT",
             message="request body must be a JSON object",
-            http_status=422,
+            http_status=HttpStatus.UNPROCESSABLE_ENTITY,
             invocation=invocation,
             elapsed_ms=_elapsed_ms(timer_started),
             definition=definition,
