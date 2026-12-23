@@ -63,7 +63,10 @@ type BaseGenerator struct {
 	timestamp      uint64
 	cmStatus       utils.RankTableStatus
 	fileStatus     utils.RankTableStatus
-	rtMu           sync.Mutex
+	// rtMu serializes rank table file and configmap writes of this generator,
+	// statusMu protects the status fields (configmapExist/timestamp/cmStatus/fileStatus/Status).
+	rtMu     sync.Mutex
+	statusMu sync.RWMutex
 
 	servers        *sync.Map
 	rankTabler     generator.RankTableGenerator
@@ -99,11 +102,15 @@ func NewBaseGenerator(job *mindxdlv1.AscendJob, version string, r generator.Rank
 
 // GetTimeStamp is used to get the timestamp of the last update
 func (r *BaseGenerator) GetTimeStamp() uint64 {
+	r.statusMu.RLock()
+	defer r.statusMu.RUnlock()
 	return r.timestamp
 }
 
 // SetTimeStamp is used to set the timestamp of the last update
 func (r *BaseGenerator) SetTimeStamp(timestamp uint64) {
+	r.statusMu.Lock()
+	defer r.statusMu.Unlock()
 	r.timestamp = timestamp
 }
 
@@ -119,41 +126,57 @@ func (r *BaseGenerator) Unlock() {
 
 // GetConfigmapExist is used to get the configmap exist status.
 func (r *BaseGenerator) GetConfigmapExist() utils.ConfigmapCheck {
+	r.statusMu.RLock()
+	defer r.statusMu.RUnlock()
 	return r.configmapExist
 }
 
 // SetConfigmapExist is used to set the configmap exist status.
 func (r *BaseGenerator) SetConfigmapExist(exist utils.ConfigmapCheck) {
+	r.statusMu.Lock()
+	defer r.statusMu.Unlock()
 	r.configmapExist = exist
 }
 
 // SetStatus is used to set the status of ranktable.
 func (r *BaseGenerator) SetStatus(status utils.RankTableStatus) {
+	r.statusMu.Lock()
+	defer r.statusMu.Unlock()
 	r.Status = status
 }
 
 // GetStatus is used to get the status of ranktable.
 func (r *BaseGenerator) GetStatus() utils.RankTableStatus {
+	r.statusMu.RLock()
+	defer r.statusMu.RUnlock()
 	return r.Status
 }
 
 // SetFileStatus is used to set the status of ranktable in file.
 func (r *BaseGenerator) SetFileStatus(status utils.RankTableStatus) {
+	r.statusMu.Lock()
+	defer r.statusMu.Unlock()
 	r.fileStatus = status
 }
 
 // GetFileStatus is used to get the status of ranktable in file.
 func (r *BaseGenerator) GetFileStatus() utils.RankTableStatus {
+	r.statusMu.RLock()
+	defer r.statusMu.RUnlock()
 	return r.fileStatus
 }
 
 // SetConfigmapStatus is used to set the status of ranktable in configmap.
 func (r *BaseGenerator) SetConfigmapStatus(status utils.RankTableStatus) {
+	r.statusMu.Lock()
+	defer r.statusMu.Unlock()
 	r.cmStatus = status
 }
 
 // GetConfigmapStatus is used to get the status of ranktable in configmap.
 func (r *BaseGenerator) GetConfigmapStatus() utils.RankTableStatus {
+	r.statusMu.RLock()
+	defer r.statusMu.RUnlock()
 	return r.cmStatus
 }
 
@@ -178,12 +201,16 @@ func (r *BaseGenerator) WriteToFile() error {
 		return nil
 	}
 	hwlog.RunLog.Infof("start write info into file: %s", r.path)
-	if err := func() error {
+	if err := func() (err error) {
 		f, err := os.OpenFile(r.path, os.O_RDWR|os.O_CREATE|os.O_TRUNC, defaultPerm)
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() {
+			if closeErr := f.Close(); err == nil {
+				err = closeErr
+			}
+		}()
 		_, err = commonutils.CheckPath(r.path)
 		if err != nil {
 			return err
@@ -213,12 +240,16 @@ func (r *BaseGenerator) WriteToFile() error {
 
 func (r *BaseGenerator) writeVersion() error {
 	versionPath := path.Join(r.dir, versionFile)
-	if err := func() error {
+	if err := func() (err error) {
 		f, err := os.OpenFile(versionPath, os.O_RDWR|os.O_CREATE|os.O_TRUNC, defaultPerm)
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() {
+			if closeErr := f.Close(); err == nil {
+				err = closeErr
+			}
+		}()
 		_, err = commonutils.CheckPath(versionPath)
 		if err != nil {
 			return err
@@ -250,6 +281,9 @@ func (r *BaseGenerator) DeleteFile() error {
 
 // ToString is used to get the string of ranktable.
 func (r *BaseGenerator) ToString() (string, error) {
+	// Status is marshaled here, so it must be read under statusMu like the other status accesses.
+	r.statusMu.RLock()
+	defer r.statusMu.RUnlock()
 	b, err := json.Marshal(r.rankTabler)
 	if err != nil {
 		return "", err
@@ -429,7 +463,12 @@ func PodUIDSetChanged(m *sync.Map, pods []*corev1.Pod) bool {
 func (r *BaseGenerator) GatherServerList() {
 	r.ServerList = make([]*Server, 0)
 	r.servers.Range(func(key, value interface{}) bool {
-		r.ServerList = append(r.ServerList, value.(*Server))
+		server, ok := value.(*Server)
+		if !ok {
+			hwlog.RunLog.Errorf("ranktable server cache of pod(%v) holds unexpected type %T, skip it", key, value)
+			return true
+		}
+		r.ServerList = append(r.ServerList, server)
 		return true
 	})
 

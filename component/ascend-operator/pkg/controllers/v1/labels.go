@@ -48,7 +48,7 @@ func (r *ASJobReconciler) setPodLabels(job *mindxdlv1.AscendJob, podTemplate *co
 		podTemplate.Labels[commonv1.JobRoleLabel] = "master"
 	}
 	podTemplate.Labels[podVersionLabel] = strconv.FormatInt(int64(defaultPodVersion), decimal)
-	if version, ok := r.versions[job.GetUID()]; ok {
+	if version, ok := r.getVersion(job.GetUID()); ok {
 		podTemplate.Labels[podVersionLabel] = strconv.FormatInt(int64(version), decimal)
 	}
 	for key, value := range labelsMap {

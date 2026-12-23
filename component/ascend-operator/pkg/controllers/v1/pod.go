@@ -243,7 +243,7 @@ func (r *ASJobReconciler) patchPodRankIndex(p *corev1.Pod, rankIndex uint64) {
 
 func (r *ASJobReconciler) genRankTable(ji *jobInfo) {
 	hwlog.RunLog.Infof("generating rank table for job %s", ji.name)
-	rtg, ok := r.rtGenerators[ji.mtObj.GetUID()]
+	rtg, ok := r.getRankTableGenerator(ji.mtObj.GetUID())
 	if !ok {
 		hwlog.RunLog.Warnf("rank table generator not found for job %s", ji.name)
 		return
@@ -305,7 +305,8 @@ func (r *ASJobReconciler) buildNewRankTable(
 	}
 
 	if err := r.cachePods(rtg, allocatedPods); err != nil {
-		hwlog.RunLog.Errorf("%v", err)
+		hwlog.RunLog.Errorf("failed to cache pods for job<%s/%s>, err: %v",
+			ji.mtObj.GetNamespace(), ji.mtObj.GetName(), err)
 		return
 	}
 
@@ -381,9 +382,13 @@ func (r *ASJobReconciler) setOnePodOneNode(allocatedPods []*corev1.Pod) {
 
 func (r *ASJobReconciler) saveRankTable(rtg generator.RankTableGenerator,
 	jobName, namespace string, uid types.UID) {
+	start := time.Now()
 	r.saveRankTableFile(rtg)
+	fileCost := time.Since(start)
 	r.saveRankTableConfigmap(rtg, jobName, namespace, uid)
 	rtg.SetTimeStamp(uint64(time.Now().Unix()))
+	hwlog.RunLog.Infof("job<%s/%s> save rank table finished, file cost: %v, configmap cost: %v",
+		namespace, jobName, fileCost, time.Since(start)-fileCost)
 }
 
 func (r *ASJobReconciler) saveRankTableFile(rtg generator.RankTableGenerator) {
@@ -504,9 +509,11 @@ func (r *ASJobReconciler) createHotSwitchPod(oldPod *corev1.Pod, pi *podInfo,
 	newPi.spec.Template.Annotations[api.PodTypeKey] = api.PodTypeBackup
 	newPi.spec.Template.Annotations[api.BackupSourcePodNameKey] = oldPod.Name
 
+	start := time.Now()
 	err := r.createNewPod(newPi, replicas)
 	if err != nil {
-		hwlog.RunLog.Errorf("create hotswitch pod failed, err: %v", err)
+		hwlog.RunLog.Errorf("hotswitch: job<%s/%s> create backup pod<%s> for old pod<%s/%s> failed, err: %v",
+			pi.job.Namespace, pi.job.Name, newPodName, oldPod.Namespace, oldPod.Name, err)
 		return err
 	}
 
@@ -520,7 +527,8 @@ func (r *ASJobReconciler) createHotSwitchPod(oldPod *corev1.Pod, pi *podInfo,
 		hwlog.RunLog.Errorf("patch hotswitch old pod %s/%s annotations failed, err: %v", oldPod.Namespace, oldPod.Name, err)
 		return err
 	}
-	hwlog.RunLog.Infof("patch hotswitch old pod %s/%s annotations success", oldPod.Namespace, oldPod.Name)
+	hwlog.RunLog.Infof("hotswitch: job<%s/%s> traceID<%s> create backup pod and patch old pod<%s/%s> annotations success, cost: %v",
+		pi.job.Namespace, pi.job.Name, newPodName, oldPod.Namespace, oldPod.Name, time.Since(start))
 	return nil
 }
 

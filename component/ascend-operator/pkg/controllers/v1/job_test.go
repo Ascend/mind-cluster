@@ -108,8 +108,8 @@ func TestReconcileJob(t *testing.T) {
 		},
 	}
 	ji.mtObj.SetUID("test")
-	rc.versions["test"] = 0
-	rc.backoffLimits["test"] = 5
+	rc.setVersion("test", 0)
+	rc.setBackoffLimit("test", 5)
 	convey.Convey("reconcileJob", t, func() {
 		testReconcileJobUpdateFailed(rc, ji)
 		testReconcileJobPodGroupAndRepSyncedSuccess(rc, ji)
@@ -186,8 +186,8 @@ func testReconcileJobPodGroupAndRepSyncedSuccess(rc *ASJobReconciler, ji *jobInf
 					"handle out of limit Job failed")
 			})
 		defer patch1.Reset()
-		rc.versions = make(map[types.UID]int32)
-		rc.backoffLimits = make(map[types.UID]int32)
+		rc.versions.Delete(types.UID("test"))
+		rc.backoffLimits.Delete(types.UID("test"))
 		err := rc.reconcileJob(ji)
 		convey.So(err, convey.ShouldResemble, errors.New("handle out of limit Job failed"))
 	})

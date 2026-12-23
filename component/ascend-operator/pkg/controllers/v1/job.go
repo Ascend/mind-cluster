@@ -89,8 +89,8 @@ func (r *ASJobReconciler) reconcileJob(ji *jobInfo) error {
 		return err
 	}
 
-	version, ok := r.versions[ji.mtObj.GetUID()]
-	backoffLimit, backoffLimitOk := r.backoffLimits[ji.mtObj.GetUID()]
+	version, ok := r.getVersion(ji.mtObj.GetUID())
+	backoffLimit, backoffLimitOk := r.getBackoffLimit(ji.mtObj.GetUID())
 	if !ok || (backoffLimitOk && backoffLimit > 0 && version > backoffLimit) {
 		hwlog.RunLog.Warnf("Job %s has failed because it has reached the specified backoff limit", ji.name)
 		err = r.handleFinishedJob(ji, true, conditionInfo{
@@ -384,7 +384,7 @@ func (r *ASJobReconciler) handleFinishedJob(ji *jobInfo, needUpdateCond bool, co
 	if r.Config.EnableGangScheduling {
 		r.Recorder.Event(ji.rtObj, corev1.EventTypeNormal, "JobTerminated", "Job has been terminated. Deleting PodGroup")
 		if err := r.DeletePodGroup(ji.mtObj); err != nil {
-			hwlog.RunLog.Errorf("delete pg failed, err: %s", err)
+			hwlog.RunLog.Errorf("job<%s> delete pg failed, err: %s", ji.jobKey, err)
 			r.Recorder.Eventf(ji.rtObj, corev1.EventTypeWarning, "FailedDeletePodGroup", "Error deleting: %v", err)
 			return err
 		} else {

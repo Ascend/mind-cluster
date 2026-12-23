@@ -64,19 +64,15 @@ import (
 	"ascend-common/api"
 	mindxdlv1 "ascend-operator/pkg/api/v1"
 	"ascend-operator/pkg/ranktable"
-	"ascend-operator/pkg/ranktable/generator"
 	_ "ascend-operator/pkg/testtool"
 	"ascend-operator/pkg/utils"
 )
 
 func newCommonReconciler() *ASJobReconciler {
 	rc := &ASJobReconciler{
-		Client:        &fakeClient{},
-		recorder:      &fakeRecorder{},
-		apiReader:     &fakeReader{},
-		versions:      make(map[types.UID]int32),
-		backoffLimits: make(map[types.UID]int32),
-		rtGenerators:  map[types.UID]generator.RankTableGenerator{},
+		Client:    &fakeClient{},
+		recorder:  &fakeRecorder{},
+		apiReader: &fakeReader{},
 	}
 	rc.JobController = common.JobController{
 		Controller:          rc,
@@ -390,8 +386,7 @@ func TestWriteRanktableToCm(t *testing.T) {
 			convey.So(err, convey.ShouldNotBeNil)
 		})
 		convey.Convey("02-ranktable generaotor not found should return error", func() {
-			r.rtGenerators = map[types.UID]generator.RankTableGenerator{
-				"111": ranktable.NewGenerator(&mindxdlv1.AscendJob{})}
+			r.setRankTableGenerator(types.UID("111"), ranktable.NewGenerator(&mindxdlv1.AscendJob{}))
 			err := r.writeRanktableToCm("job", "default", "111")
 			convey.So(err, convey.ShouldBeNil)
 		})
@@ -569,7 +564,8 @@ func TestSetFaultRetryTimesToBackoffLimits(t *testing.T) {
 			err := r.setFaultRetryTimesToBackoffLimits(job)
 			convey.So(err, convey.ShouldBeNil)
 			expected := 3
-			convey.So(r.backoffLimits[job.UID], convey.ShouldEqual, expected)
+			backoffLimit, _ := r.getBackoffLimit(job.UID)
+			convey.So(backoffLimit, convey.ShouldEqual, expected)
 		})
 	})
 }
@@ -588,7 +584,7 @@ func TestOnPodDeleteFunc(t *testing.T) {
 	convey.Convey("TestOnPodDeleteFunc", t, func() {
 		r := newCommonReconciler()
 		job := newCommonAscendJob()
-		r.versions[job.UID] = 1
+		r.setVersion(job.UID, 1)
 		fn := r.onPodDeleteFunc()
 		trueValue := true
 		pod := &corev1.Pod{}
@@ -624,7 +620,8 @@ func TestOnPodDeleteFunc(t *testing.T) {
 			res := fn(event.DeleteEvent{Object: pod})
 			convey.So(res, convey.ShouldEqual, true)
 			expected := 2
-			convey.So(r.versions[job.UID], convey.ShouldEqual, expected)
+			version, _ := r.getVersion(job.UID)
+			convey.So(version, convey.ShouldEqual, expected)
 		})
 	})
 }
@@ -666,7 +663,8 @@ func TestOnOwnerCreateFunc(t *testing.T) {
 			deploy := newDeployWithLabel("deploy-uid-1", atlasLabel)
 			res := fn(event.CreateEvent{Object: deploy})
 			convey.So(res, convey.ShouldEqual, true)
-			convey.So(r.rtGenerators[deploy.UID], convey.ShouldNotBeNil)
+			_, ok := r.getRankTableGenerator(deploy.UID)
+			convey.So(ok, convey.ShouldBeTrue)
 		})
 		convey.Convey("06-ascend job without labels should return true", func() {
 			res := fn(event.CreateEvent{Object: newCommonAscendJob()})
@@ -686,7 +684,8 @@ func TestOnOwnerCreateFunc(t *testing.T) {
 			sts := newStsWithLabel("sts-uid-1", atlasLabel)
 			res := fn(event.CreateEvent{Object: sts})
 			convey.So(res, convey.ShouldEqual, true)
-			convey.So(r.rtGenerators[sts.UID], convey.ShouldNotBeNil)
+			_, ok := r.getRankTableGenerator(sts.UID)
+			convey.So(ok, convey.ShouldBeTrue)
 		})
 	})
 }
