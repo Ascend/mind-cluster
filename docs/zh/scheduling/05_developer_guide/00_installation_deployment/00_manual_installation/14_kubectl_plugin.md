@@ -1,6 +1,6 @@
 # Kubectl Plugin<a name="ZH-CN_TOPIC_0000002524428760"></a>
 
-Kubectl Plugin是集群运维Agent特性的客户端命令行工具，包含 `kubectl ascend-diag` 和 `kubectl clusterops` 两个命令，安装在用户机上。Kubectl Plugin将故障诊断能力封装为kubectl命令，用户通过 `kubectl ascend-diag` 命令一键触发诊断；通过 `kubectl clusterops` 命令发现和调用Agent Core的全部工具（四类只读查询、通用工具入口、诊断），并管理LLM服务配置。工具接口的完整说明请参见[查询工具接口](../../../06_api/21_clusterops_agent_tools.md)。
+Kubectl Plugin是集群运维Agent特性的客户端命令行工具，包含 `kubectl ascend-diag` 和 `kubectl clusterops` 两个命令，安装在用户机上。Kubectl Plugin将故障诊断能力封装为kubectl命令，用户通过 `kubectl ascend-diag` 命令一键触发诊断；通过 `kubectl clusterops` 命令获取工具清单并执行Agent Core工具（四类只读查询、诊断），并管理LLM服务配置。工具接口的完整说明请参见[查询工具接口](../../../06_api/21_clusterops_agent_tools.md)。
 
 - 使用[集群运维Agent](../../../01_introduction/02_feature_description.md#ZH-CN_TOPIC_0000002524312690)特性的用户，必须安装Kubectl Plugin。
 - Kubectl Plugin为纯Python标准库实现的客户端工具，无需pip安装。
@@ -124,7 +124,7 @@ Kubectl Plugin是集群运维Agent特性的客户端命令行工具，包含 `ku
 
     完整的诊断输出说明与真实样例请参见[使用故障诊断](../../../04_usage/14_clusterops_agent/03_using_fault_diagnosis.md)。
 
-7. （可选）验证查询功能。执行以下命令确认能力目录与查询链路正常。
+7. （可选）验证查询功能。执行以下命令确认工具清单与查询链路正常。
 
     ```shell
     kubectl clusterops tools

@@ -90,8 +90,8 @@ relcache/pathmap快照按顺序填充分片存储，分片0写满后写分片1�
 | 方法 | 路径 | 监听面 | 接口 |
 |------|------|------|------|
 | POST | `/diag` | 9700（CLI，集群内） | 诊断接口 |
-| GET | `/tools` | 9700（CLI，集群内） | 工具能力发现 |
-| POST | `/tools/{name}` | 9700（CLI，集群内） | 工具统一执行 |
+| GET | `/tools` | 9700（CLI，集群内） | 获取工具清单 |
+| POST | `/tools/{name}` | 9700（CLI，集群内） | 工具执行 |
 | POST | `/chat/stream` | 30443（对外，容器侧9743） | 对话接口 |
 | POST | `/api/v1/auth/check` | 30443（对外，容器侧9743） | token校验 |
 | GET | `/ui` | 30443（对外，容器侧9743） | WebUI界面入口 |
@@ -100,7 +100,7 @@ relcache/pathmap快照按顺序填充分片存储，分片0写满后写分片1�
 >
 > 监听面为该接口的主入口：`/diag`、`/tools`、`/tools/{name}`主走9700（集群内），同时可经业务监听面（30443，容器侧9743）携带有效WebUI token访问；`/chat/stream`、`/api/v1/auth/check`、`/ui`仅在业务面提供服务，9700上返回404。
 
-Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionascendclusteropsdiag)（`POST /diag`）、[对话接口](#sectionascendclusteropschat)（`POST /chat/stream`）与[WebUI界面](#sectionascendclusteropswebui)（`GET /ui`），以及[共享token校验接口](#sectionascendclusteropsauthtoken)（`POST /api/v1/auth/check`）。此外还提供能力发现与统一执行接口（`GET /tools`、`POST /tools/{name}`），4个只读查询工具和诊断工具的请求/响应契约，请参见[查询工具接口](21_clusterops_agent_tools.md)。
+Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionascendclusteropsdiag)（`POST /diag`）、[对话接口](#sectionascendclusteropschat)（`POST /chat/stream`）与[WebUI界面](#sectionascendclusteropswebui)（`GET /ui`），以及[共享token校验接口](#sectionascendclusteropsauthtoken)（`POST /api/v1/auth/check`）。此外还提供获取工具清单与工具执行接口（`GET /tools`、`POST /tools/{name}`），4个只读查询工具和诊断工具的请求/响应契约，请参见[查询工具接口](21_clusterops_agent_tools.md)。
 
 ### 诊断接口<a name="sectionascendclusteropsdiag"></a>
 
@@ -131,6 +131,8 @@ Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionasce
 | collected | array | 各节点采集与清洗结果（节点、host_ip、是否成功等）。 |
 | diag_report | object | ascend-fd诊断报告。 |
 | diag_report_text | string | 确定性诊断报告文本（含未完成节点等补充说明）。 |
+| diag_input_dir | string | 诊断输入目录。 |
+| diag_output_dir | string | 诊断输出目录。 |
 | incomplete_nodes | array | 采集不完整的节点列表。 |
 | empty_nodes | array | 未采集到日志的节点列表。 |
 | final_text | string | 诊断报告文本，为LLM智能总结或确定性诊断报告。 |
@@ -359,9 +361,13 @@ kubectl ascend-diag --job job-x --refresh
 kubectl ascend-diag --collect-manifest ./collect_manifest.yaml
 ```
 
+>[!NOTE]
+>
+> 当前按命名空间（`-n`或`--namespace`）和任务名（`--job`）识别任务，不区分任务类型。若同一命名空间下不同类型（例如ACJob和VCJob）存在同名任务，请自行确认所选任务，避免误诊断其他类型任务。
+
 ### kubectl clusterops<a name="sectionascendclusteropsclusterops"></a>
 
-`kubectl clusterops`除配置和清除LLM服务配置外，还提供能力发现与通用工具入口（`tools`、`tool`）；四类查询和诊断工具统一经`kubectl clusterops tool <name>`调用，不再提供按工具划分的别名子命令。子命令、参数写法、返回体与退出码请参见[查询工具接口](21_clusterops_agent_tools.md#sectionclusteropstoolscli)；旧诊断入口`kubectl ascend-diag`保持不变。
+`kubectl clusterops`除配置和清除LLM服务配置外，还提供获取工具清单与工具执行入口（`tools`、`tool`）；四类查询和诊断工具统一经`kubectl clusterops tool <name>`调用，不再提供按工具划分的别名子命令。子命令、参数写法、返回体与退出码请参见[查询工具接口](21_clusterops_agent_tools.md#sectionclusteropstoolscli)；旧诊断入口`kubectl ascend-diag`保持不变。
 
 配置和清除LLM服务配置的参数如下。
 
