@@ -23,6 +23,7 @@ Ascend ClusterOps Agent（集群运维Agent）把 ascend-faultdiag（离线日�
 
 接口与使用说明统一维护在用户文档中，本README只保留组件级信息：
 
+- [快速入门](../../docs/zh/scheduling/04_usage/14_clusterops_agent/quick_start.md)（WebUI 网页对话、kubectl 命令行与部署指南）
 - 接口参考：[Agent Core、Node Collector与Kubectl Plugin](../../docs/zh/scheduling/06_api/20_clusterops_agent.md)、[查询工具接口](../../docs/zh/scheduling/06_api/21_clusterops_agent_tools.md)
 - 特性指南：[集群运维Agent](../../docs/zh/scheduling/04_usage/14_clusterops_agent/00_before_you_start.md)
 
