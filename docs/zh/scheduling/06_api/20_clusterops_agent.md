@@ -100,7 +100,7 @@ relcache/pathmap快照按顺序填充分片存储，分片0写满后写分片1�
 >
 > 监听面为该接口的主入口：`/diag`、`/tools`、`/tools/{name}`主走9700（集群内），同时可经业务监听面（30443，容器侧9743）携带有效WebUI token访问；`/chat/stream`、`/api/v1/auth/check`、`/ui`仅在业务面提供服务，9700上返回404。
 
-Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionascendclusteropsdiag)（`POST /diag`）、[对话接口](#sectionascendclusteropschat)（`POST /chat/stream`）与[WebUI界面](#sectionascendclusteropswebui)（`GET /ui`），以及[共享token校验接口](#sectionascendclusteropsauthtoken)（`POST /api/v1/auth/check`）。此外还提供获取工具清单与工具执行接口（`GET /tools`、`POST /tools/{name}`），4个只读查询工具和诊断工具的请求/响应契约，请参见[查询工具接口](21_clusterops_agent_tools.md)。
+Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionascendclusteropsdiag)（`POST /diag`）主走9700监听面；[业务监听面接口](#sectionascendclusteropsbiz)统一适用[认证方式](#sectionascendclusteropsauth)与[响应约定](#sectionascendclusteropsresponse)，包括[对话接口](#sectionascendclusteropschat)（`POST /chat/stream`）、[WebUI界面](#sectionascendclusteropswebui)（`GET /ui`）与[共享token校验接口](#sectionascendclusteropsauthtoken)（`POST /api/v1/auth/check`）。此外还提供获取工具清单与工具执行接口（`GET /tools`、`POST /tools/{name}`），4个只读查询工具和诊断工具的请求/响应契约，请参见[查询工具接口](21_clusterops_agent_tools.md)。
 
 ### 诊断接口<a name="sectionascendclusteropsdiag"></a>
 
@@ -143,13 +143,51 @@ Agent Core的HTTP接口详情，均见本节下文：[诊断接口](#sectionasce
 
 >[!NOTE]
 >
-> 9700为集群内部端口，不对外暴露；集群外请通过Kubectl Plugin（`kubectl ascend-diag`，经`kubectl port-forward`访问）调用该接口，参见[Kubectl Plugin](#sectionascendclusteropskubectl)。
+> 9700为集群内部端口，不对外暴露；集群外请通过Kubectl Plugin（`kubectl ascend-diag`，经`kubectl port-forward`访问）调用该接口，参见[Kubectl Plugin](#sectionascendclusteropskubectl)。也可经业务监听面（30443）携带有效token直接调用，认证要求见[认证方式](#sectionascendclusteropsauth)。
 
-### 对话接口<a name="sectionascendclusteropschat"></a>
+### 业务监听面接口<a name="sectionascendclusteropsbiz"></a>
+
+#### 认证方式<a name="sectionascendclusteropsauth"></a>
+
+业务监听面（30443）上需要token的接口通过请求头携带共享token，与WebUI登录共用同一token（获取方式参见[WebUI登录与凭据](../04_usage/14_clusterops_agent/07_https_access.md)）：
+
+- token按UTF-8编码后经base64转化，放入`Authorization: Bearer <base64>`，并携带`X-WebUI-Token-Encoding: base64`。
+- 服务端按token原值精确校验，不去除空白、不改变大小写。
+- 同一个请求出现多个`Authorization`头会被拒绝。
+
+>[!NOTE]
+>
+> `X-WebUI-Token-Encoding`为可选请求头：不带该头时，`Authorization`中的值按token原值处理，组件生成的token仅含ASCII字符，原值形式合法；token含非ASCII字符时须使用base64形式。
+
+使用示例：
+
+```shell
+curl -k https://<节点IP>:30443/api/v1/auth/check \
+  -X POST \
+  -H "Authorization: Bearer <token的base64值>" \
+  -H "X-WebUI-Token-Encoding: base64"
+```
+
+#### 响应约定<a name="sectionascendclusteropsresponse"></a>
+
+业务监听面（30443）各接口的认证失败响应与通用状态码如下：
+
+**表8** 业务监听面响应约定
+
+| 场景 | 状态码 | 响应 |
+|------|------|------|
+| 认证失败（token缺失或无效） | 200 | 携带`X-WebUI-Auth: unauthenticated`响应头：接口返回JSON错误体`{"ok": false, "error": {"code": "UNAUTHENTICATED", "message": "共享 token 无效或缺失"}}`，WebUI页面入口返回登录页 |
+| 访问不存在的路径 | 404 | `{"detail": "Not Found"}` |
+| 超出速率限制 | 429 | `{"detail": "Too Many Requests"}`，限流规则参见[WebUI登录与凭据](../04_usage/14_clusterops_agent/07_https_access.md) |
+| 服务端内部异常（响应开始前） | 500 | `{"detail": "Internal Server Error"}` |
+
+认证失败不使用错误状态码，调用方需检查响应体或`X-WebUI-Auth`响应头；异常发生在响应已开始之后时不返回500，响应中断，对话接口的流中错误以SSE `error`事件表达（见[对话接口](#sectionascendclusteropschat)）。
+
+#### 对话接口<a name="sectionascendclusteropschat"></a>
 
 Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一次请求发送一条消息，响应为SSE流式事件，`session_id`相同的请求复用同一份会话记忆。请求/响应契约如下。
 
-**表8** 对话接口
+**表9** 对话接口
 
 | 项目 | 说明 |
 |------|------|
@@ -157,9 +195,9 @@ Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一�
 | 方法 | POST |
 | 对外端口 | 30443（NodePort，容器侧9743；与WebUI、`/api/v1/*`同一业务监听面）。 |
 | 协议 | HTTPS |
-| 认证 | 请求头`Authorization: Bearer <共享WebUI token>`，与WebUI登录共用同一token。 |
+| 认证 | 请求头携带共享WebUI token，格式见[认证方式](#sectionascendclusteropsauth)。 |
 
-**表9** 请求参数
+**表10** 请求参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
@@ -168,7 +206,7 @@ Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一�
 
 参数校验失败返回422，`detail`数组逐项说明校验失败原因。
 
-**表10** 响应事件（SSE）
+**表11** 响应事件（SSE）
 
 每帧两行：`event: <事件名>`与`data: <JSON载荷>`（心跳为SSE注释帧，除外）。事件顺序为`start` →（`token`零或多条，或`tool_call`后跟`tool_result`，可多轮）→ `done`；失败轮次在`done`前多一个`error`。已建立流的响应恒为HTTP 200，业务成败由事件表达；参数校验失败返回422，超过速率上限返回429，对话链路未初始化返回503，认证失败返回HTTP 200与JSON错误（见下文）。
 
@@ -184,12 +222,12 @@ Agent Core的对话式运维接口，WebUI界面即基于该接口实现。一�
 流的其他行为：
 
 - 心跳：空闲等待期间服务端每15秒发送一个SSE注释帧（`: keep-alive`，不含`event`/`data`行，客户端应忽略），用于避免代理按空闲超时断开连接。
-- 认证失败：token缺失或无效时返回HTTP 200与JSON错误体`{"ok": false, "error": {"code": "UNAUTHENTICATED", "message": "共享 token 无效或缺失"}}`，`X-WebUI-Auth`响应头值为`unauthenticated`，不进入SSE流。
+- 认证失败：返回HTTP 200与认证失败响应（见[响应约定](#sectionascendclusteropsresponse)），不进入SSE流。
 - 会话记忆：仅存于Agent Core进程内存，服务重启后丢失；进程存活期间同一`session_id`延续上下文，被打断的轮次不重放、不续传。
 
 >[!NOTE]
 >
-> 集群外直接调用需先获取共享WebUI token，HTTPS接入细节参见[HTTPS安全接入](../04_usage/14_clusterops_agent/07_https_access.md)；通过WebUI界面使用对话能力的操作说明参见[使用WebUI对话式运维](../04_usage/14_clusterops_agent/06_using_webui.md)。
+> 集群外直接调用需先获取共享WebUI token，接入细节参见[WebUI登录与凭据](../04_usage/14_clusterops_agent/07_https_access.md)；通过WebUI界面使用对话能力的操作说明参见[使用WebUI对话式运维](../04_usage/14_clusterops_agent/06_using_webui.md)。
 
 使用示例：
 
@@ -200,11 +238,11 @@ curl -kN -X POST https://<节点IP>:30443/chat/stream \
   -d '{"session_id":"demo-1","message":"集群里有哪些工具"}'
 ```
 
-### WebUI界面<a name="sectionascendclusteropswebui"></a>
+#### WebUI界面<a name="sectionascendclusteropswebui"></a>
 
 Agent Core内置的WebUI参考界面入口，浏览器访问并登录后即可使用对话式运维能力（底层即上文[对话接口](#sectionascendclusteropschat)）。
 
-**表11** WebUI界面接口
+**表12** WebUI界面接口
 
 | 项目 | 说明 |
 |------|------|
@@ -214,18 +252,18 @@ Agent Core内置的WebUI参考界面入口，浏览器访问并登录后即可�
 | 协议 | HTTPS |
 | 认证 | 未携带token或token无效时返回HTTP 200与登录页HTML；携带有效token时返回参考界面。 |
 
-**表12** WebUI相关路径
+**表13** WebUI相关路径
 
 | 路径 | 访问要求与行为 |
 |------|------|
 | /ui、/ui/、/ui/index.html | 界面入口，行为见上表。 |
 | /ui/login、/ui/login.html | 登录路由与登录页，匿名访问；在登录页输入共享token，校验通过后载入界面。 |
 | /ui/下的.js、.css | 界面静态资源，匿名访问。 |
-| /ui/下其余HTML及带扩展名文件 | 需有效token；token无效时返回HTTP 200与JSON错误信息，`X-WebUI-Auth`响应头标识认证失败。 |
+| /ui/下其余HTML及带扩展名文件 | 需有效token；token无效时的响应见[响应约定](#sectionascendclusteropsresponse)。 |
 
 >[!NOTE]
 >
-> 界面使用说明参见[使用WebUI对话式运维](../04_usage/14_clusterops_agent/06_using_webui.md)，token获取与HTTPS接入细节参见[HTTPS安全接入](../04_usage/14_clusterops_agent/07_https_access.md)。9700为CLI诊断端口，不提供WebUI页面。
+> 界面使用说明参见[使用WebUI对话式运维](../04_usage/14_clusterops_agent/06_using_webui.md)，token获取与接入细节参见[WebUI登录与凭据](../04_usage/14_clusterops_agent/07_https_access.md)。9700为CLI诊断端口，不提供WebUI页面。
 
 使用示例：
 
@@ -236,11 +274,11 @@ curl -k -H "Authorization: Bearer <WebUI token>" https://<节点IP>:30443/ui/
 
 `-k` 跳过自签证书校验。第一条不带token，返回HTTP 200与登录页HTML；第二条带token，返回参考界面。裸`/ui`在带token时会307重定向到`/ui/`（curl默认不跟随），示例直接用`/ui/`。
 
-### 共享token校验接口（POST /api/v1/auth/check）<a name="sectionascendclusteropsauthtoken"></a>
+#### 共享token校验接口（POST /api/v1/auth/check）<a name="sectionascendclusteropsauthtoken"></a>
 
 用于 WebUI 登录页和脚本校验共享 token，无请求体。
 
-**表13** 共享token校验接口
+**表14** 共享token校验接口
 
 | 项目 | 说明 |
 |------|------|
@@ -249,28 +287,15 @@ curl -k -H "Authorization: Bearer <WebUI token>" https://<节点IP>:30443/ui/
 | 端口 | 9743（对外默认 NodePort 30443） |
 | 协议 | HTTPS |
 
-**表14** 请求头说明
+请求头要求见[认证方式](#sectionascendclusteropsauth)。
 
-| 参数 | 必填 | 说明 |
-|------|------|------|
-| Authorization | 是 | `Bearer <token>` |
-| X-WebUI-Token-Encoding | 否 | token 含非 ASCII 字符时设为 `base64`，Authorization 中放 UTF-8 编码后的 base64 |
-
-响应示例：
-
-校验通过：
+响应示例（校验通过）：
 
 ```json
 {"ok": true}
 ```
 
-校验失败：
-
-```json
-{"ok": false, "error": {"code": "UNAUTHENTICATED", "message": "共享 token 无效或缺失"}}
-```
-
-校验失败仍返回 200，并携带响应头 `X-WebUI-Auth: unauthenticated`；调用方需检查响应体。
+校验失败的响应见[响应约定](#sectionascendclusteropsresponse)。
 
 使用示例：
 
@@ -279,7 +304,7 @@ curl -k https://<节点IP>:30443/api/v1/auth/check \
   -X POST -H "Authorization: Bearer <token>"
 ```
 
-`-k` 用于跳过自签证书校验。token 按原值精确匹配，响应不会回显 token。
+`-k`用于跳过自签证书校验，响应不会回显token。
 
 ## 诊断结果缓存<a name="sectionascendclusteropscache"></a>
 
