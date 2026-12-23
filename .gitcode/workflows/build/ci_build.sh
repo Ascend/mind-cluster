@@ -19,8 +19,8 @@ export GOROOT=/opt/buildtools/go_1.26.1
 export GO111MODULE='auto'
 export GOSUMDB=sum.golang.google.cn
 export GOPROXY="https://repo.huaweicloud.com/repository/goproxy/"
-export PYTHON_HOME=/usr/local/python3.7.5/bin
-export PATH=${PYTHON_HOME}:$GOROOT/bin:$PATH
+export PYTHON_HOME="${CI_BUILD_PYTHON_HOME:-/usr/local/python3.7.5/bin}"
+export PATH="$PYTHON_HOME:$GOROOT/bin:$PATH"
 export GOPATH=${WORKSPACE}
 
 function update_version_number() {

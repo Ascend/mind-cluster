@@ -1,0 +1,76 @@
+name: 冒烟通过归档子任务
+
+on:
+  workflow_call:
+    inputs:
+      context:
+        description: 主入口传入的本轮构建参数
+        required: true
+        type: string
+
+jobs:
+  Archive:
+    name: 归档本轮冒烟通过产物
+    select: selected_by_default
+    runs-on: [self-hosted, x86, cpu=16]
+    container:
+      image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:mindcluster_openeuler_2403_20261119
+    steps:
+      - name: set prefix
+        id: set_prefix
+        shell: bash
+        env:
+          CONTEXT: ${{ inputs.context }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          context = json.loads(os.environ["CONTEXT"])
+          snapshot = "mind-cluster/daily/actions_migration/version_snapshot/mind-cluster-" + context["version"] + "-" + context["run_id"] + "/"
+          with open(os.environ["ATOMGIT_OUTPUT"], "a") as output:
+              output.write("snapshot_prefix=" + snapshot + "\n")
+          print("snapshot_prefix: " + snapshot)
+          PY
+
+      - name: Download build artifact
+        uses: download-artifact
+        with:
+          pattern: nightly-build-*
+          path: .nightly/archive/
+          merge-multiple: true
+
+      - name: compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'start archive smoke-passed artifact'
+          mkdir -p artifacts_passed
+          for artifact in .nightly/archive/artifacts_*.zip; do
+            unzip -o "$artifact" -d artifacts_passed
+          done
+
+      - name: 上传本轮通过快照
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: artifacts_passed/
+          object-prefix: ${{ steps.set_prefix.outputs.snapshot_prefix }}
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+
+      - name: 更新通过产物最新入口
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: artifacts_passed/
+          object-prefix: mind-cluster/daily/actions_migration/version_snapshot/latest/mind-cluster/
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
