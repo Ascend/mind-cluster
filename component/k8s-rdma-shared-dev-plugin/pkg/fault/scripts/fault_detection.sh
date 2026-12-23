@@ -120,6 +120,10 @@ function check_ub_lane() {
 	fi
 }
 
+# 最大探测卡槽数：当前支持 8 个槽位（hinic0~hinic7）。
+# card_num 是当前存活卡数量，掉卡后卡号可能不连续，不能用作遍历上界。
+MAX_CARD_PROBE=8
+
 function check_dpu_card_drop() {
 	hca=$1
 
@@ -137,7 +141,7 @@ function check_dpu_card_drop() {
 		return
 	fi
 
-	for((i=0;i<$card_num;i++))
+	for((i=0;i<MAX_CARD_PROBE;i++))
 	do
 		cfg_template_index=$(hinicadm5 cfg_template -i hinic$i 2>/dev/null | grep -oP "Current[^0-9]*\K[0-9]+")
 		# 配置模板为如下格式：
