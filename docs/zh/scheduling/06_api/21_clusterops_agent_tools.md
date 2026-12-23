@@ -202,7 +202,7 @@
 
 ## 查询结果data<a name="sectionclusteropstoolsdata"></a>
 
-三类节点查询的节点级数据统一挂在`data.node`下，键为节点名、按节点名排序；`task_status`按任务聚合。节点对象只包含该工具实际存在的属性。
+三类节点查询的节点级数据统一挂在`data.node`下，键为节点名、按节点名排序；`task_status`的`data.jobs[]`按任务项返回该名称命中的全部任务对象。节点对象只包含该工具实际存在的属性。
 
 各表的“取值来源”列给出字段对应的数据源字段；计算得到的字段在来源列中注明。
 
@@ -470,11 +470,7 @@
 
 |字段|类型|取值来源|说明|
 |---|---|---|---|
-|namespace|string|请求参数`namespace`|任务命名空间。|
-|job_name|string|请求参数`job`|任务名。|
-|job_type|string|命中的任务对象类型|`acjob`或`vcjob`。任务对象不存在或未命中支持的任务类型时，JSON响应中该字段为`null`；按名称同时命中ACJob和VCJob时也为`null`，且`data.status=unknown`。|
-|status|string|AscendJob的`status.conditions[].type`；Volcano Job的`status.state.phase`|任务状态，取值为`running`/`completed`/`failed`/`pending`/`unknown`。|
-|pods|array|Pod的`metadata.ownerReferences[].uid`与任务对象的`metadata.uid`一致|当前任务实例的实时Pod，见[表22](#tableclusteropspods)；恒为数组，无可核验Pod时为`[]`。|
+|jobs|array|请求参数`namespace`、`job`及命中的任务对象|按名称命中的全部任务项，按ACJob、VCJob固定顺序排列；每项含`namespace`、`job_name`、`job_type`、`status`、`pods`。单任务命中时列表长度为1，同名多类型命中时包含多项；无命中时为`[]`。|
 
 **表22** pods[]字段
 
@@ -485,9 +481,11 @@
 |pod_name|string|Pod的`metadata.name`|Pod名称。|
 |status|string|Pod的`status.phase`；容器的`status.containerStatuses[].state.waiting.reason`、`status.initContainerStatuses[].state.waiting.reason`|Pod状态，取值为`running`/`pending`/`completed`/`failed`/`unknown`/`CrashLoopBackOff`。|
 
+`data.jobs[]`任务项字段：`namespace`（请求的命名空间）、`job_name`（请求的任务名）、`job_type`（命中的任务对象类型，`acjob`或`vcjob`）、`status`（AscendJob的`status.conditions[].type`；Volcano Job的`status.state.phase`归一后的任务状态：`running`/`completed`/`failed`/`pending`/`unknown`）、`pods`（该任务项的实时Pod，见[表22](#tableclusteropspods)）。`pods`的`metadata.ownerReferences[].uid`与对应任务项的`metadata.uid`一致时才算该任务项的Pod；恒为数组，无可核验Pod时为`[]`。
+
 > [!NOTE]
 >
-> 任务状态以任务对象的状态为准，不从Pod推断；Pod只用于展示。对象状态不可判定时`data.status=unknown`，返回体的`status`为`partial`。
+> 任务状态以任务对象自身状态为准，不从Pod推断；Pod只用于展示。同名ACJob和VCJob同时命中时，`data.jobs[]`分别返回每项任务及其状态，不合并为一个状态，也不因此标记`partial`。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`；任务不存在时`data.jobs=[]`、返回体`status=partial`。
 
 **响应示例**
 
@@ -498,14 +496,18 @@
   "status": "ok",
   "elapsed_ms": 41,
   "data": {
-    "namespace": "training",
-    "job_name": "train-a",
-    "job_type": "acjob",
-    "status": "running",
-    "pods": [
+    "jobs": [
       {
-        "pod_name": "train-a-worker-0",
-        "status": "running"
+        "namespace": "training",
+        "job_name": "train-a",
+        "job_type": "acjob",
+        "status": "running",
+        "pods": [
+          {
+            "pod_name": "train-a-worker-0",
+            "status": "running"
+          }
+        ]
       }
     ]
   },
@@ -624,12 +626,12 @@
     - CM中不属于当前Node列表的残留节点不返回。
   - `isolated_device`：隔离CM可读且当前Node列表中的节点名单可完整解析即`ok`；CM不存在视为合法空集；CM中不在Node列表的残留节点不返回。
   - `cluster_resource`：Node/Pod列表完整、请求节点都存在、`capacity/allocatable`可解析且`capacity≥allocatable`即`ok`。请求节点存在但没有任何整卡资源键时，不生成该节点的条目，状态仍为`ok`；指定的节点只带不受支持的NPU类资源时为`partial`。JSON响应中`fault`字段为`null`表示对应资源类型的设备信息不可读或无法判定；`isolated`字段为`null`表示隔离名单不可读、Node范围无法判定、该节点的隔离名单解析不完整，或隔离设备无法归属到该资源类型。
-  - `task_status`：任务类型唯一、任务对象UID可核验、状态可判定且Pod列表完整才为`ok`；否则`partial`。
+  - `task_status`：已返回的全部任务项中，每个任务对象UID可核验、任务状态可判定（不为`unknown`），且Pod列表完整，返回体才为`ok`。同名ACJob/VCJob双命中本身不构成`partial`；任一任务项缺UID或状态无法判定、任务CR读取有缺口或Pod列表不完整时返回`partial`，已返回任务项仍各自保留其字段和状态。
 - **读取中断**：分页在某一页失败后停止翻页并保留已读数据；按指定节点逐个读取时，遇到非404失败即停止后续读取并保留已读节点。以上均体现在`status=partial`，不进入`errors[]`；但Node列表本身未读完时，`faulty_device`、`isolated_device`按上一条整体不返回节点数据。
 - **节点级故障与芯片级故障**：`mindx-dl/cluster-info-device-{m}`节点条目内`DeviceList`的`-Fault[]`，或`kube-system/mindx-dl-deviceinfo-{node}`的`DeviceInfoCfg`中`DeviceInfo.DeviceList`的`-Fault[]`，其中`npu_name`为空表示节点级事实（JSON响应中`chip_type`字段为`null`），非空表示芯片级；`mindx-dl/cluster-info-node-cm`的`FaultDevList[]`全部是节点级事实。工具按来源返回的`npu_name`判定层级，不额外推断。节点级补源只在设备信息中没有节点级条目时读取。
 - **故障/隔离统计**：`cluster_resource`的`fault`和`isolated`独立统计。`fault`统计设备故障记录中的故障卡，`isolated`统计ClusterD隔离名单中的隔离卡，同一张卡可以同时计入两个字段。它们不从`capacity`和`allocatable`的差值推算，也不要求`capacity`、`allocatable`、`fault`、`isolated`之间满足加减关系。无法判定某资源类型的统计时，JSON响应中对应字段为`null`，例如Node范围无法判定时`fault`和`isolated`均为`null`，不会以`0`表示未知；`capacity`、`allocatable`、`used`、`idle`等其他字段仍按已读取的数据返回。
 - **预隔离**：`fault_handling=PreSeparateNPU`保留在`faulty_device`的`devices[].faults[]`中，不单独计数，也不计为已隔离卡（隔离只认ClusterD名单）。
-- **任务状态推断**：只读任务对象自身`status`；Pod不参与判定。对象不存在或类型冲突时，JSON响应中`data.status=unknown`、`data.pods=[]`，返回体`status`为`partial`。
+- **任务状态推断**：只读每个任务对象自身的`status`；Pod不参与判定。同名ACJob/VCJob同时命中时，JSON响应在`data.jobs[]`中逐项返回各自的任务状态；单个任务项状态无法判定时该项`status=unknown`，返回体`status=partial`。任务不存在时`data.jobs=[]`，返回体`status=partial`。
 
 ## Kubectl Plugin使用<a name="sectionclusteropstoolscli"></a>
 

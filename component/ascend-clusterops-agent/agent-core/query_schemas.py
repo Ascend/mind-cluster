@@ -272,14 +272,25 @@ class ResourceData(BaseModel):
     node: Dict[str, NodeResourceData] = Field(default_factory=dict)
 
 
-class JobData(BaseModel):
-    """The job object's own status plus its live Pods; ``pods`` is always an array."""
+class Job(BaseModel):
+    """One task object found for one ``namespace``/``job_name``; type + normalized status + live Pods."""
 
     namespace: str
     job_name: str
-    job_type: Optional[str] = None
+    job_type: str
     status: str
     pods: List[JobPod] = Field(default_factory=list)
+
+
+class JobData(BaseModel):
+    """All task objects found for one queried job name.
+
+    Every item carries its own ``namespace`` / ``job_name`` / ``job_type`` / ``status`` /
+    ``pods``; a single task is simply a one-item list, with no second single-task field
+    set to keep in sync.
+    """
+
+    jobs: List[Job] = Field(default_factory=list)
 
 
 # --------------------------------------------------------------------------- #

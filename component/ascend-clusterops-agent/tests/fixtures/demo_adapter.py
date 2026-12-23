@@ -165,13 +165,17 @@ RESOURCE_DATA: Dict[str, Any] = {
 }
 
 JOB_DATA: Dict[str, Any] = {
-    "namespace": "default",
-    "job_name": "train-stub",
-    "job_type": "ACJob",
-    "status": "Running",
-    "pods": [
-        {"pod_name": "train-stub-worker-0", "status": "Running"},
-        {"pod_name": "train-stub-worker-1", "status": "CrashLoopBackOff"},
+    "jobs": [
+        {
+            "namespace": "default",
+            "job_name": "train-stub",
+            "job_type": "acjob",
+            "status": "running",
+            "pods": [
+                {"pod_name": "train-stub-worker-0", "status": "running"},
+                {"pod_name": "train-stub-worker-1", "status": "CrashLoopBackOff"},
+            ],
+        }
     ],
 }
 

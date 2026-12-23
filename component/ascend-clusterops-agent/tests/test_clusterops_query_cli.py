@@ -820,6 +820,36 @@ def test_generic_human_output_uses_the_known_renderer(fake_tool_api, monkeypatch
     assert "no fault devices or node health records" in captured.out
 
 
+def test_generic_task_status_renders_every_task(fake_tool_api, monkeypatch, capsys):
+    data = {
+        "jobs": [
+            {
+                "namespace": "ns-a",
+                "job_name": "train-a",
+                "job_type": "acjob",
+                "status": "running",
+                "pods": [{"pod_name": "ac-worker", "status": "running"}],
+            },
+            {
+                "namespace": "ns-a",
+                "job_name": "train-a",
+                "job_type": "vcjob",
+                "status": "failed",
+                "pods": [{"pod_name": "vc-worker", "status": "failed"}],
+            },
+        ],
+    }
+    fake_tool_api["responses"][("POST", "/tools/task_status")] = (200, _result("ok", tool="task_status", data=data))
+
+    code, captured = _run(monkeypatch, capsys, ["tool", "task_status", "--param", "job=train-a"])
+
+    assert code == 0
+    assert "type=acjob status=running" in captured.out
+    assert "ac-worker" in captured.out
+    assert "type=vcjob status=failed" in captured.out
+    assert "vc-worker" in captured.out
+
+
 def test_generic_human_output_falls_back_for_unknown_renderer(fake_tool_api, catalog, monkeypatch, capsys):
     future = {
         "name": "future_tool",

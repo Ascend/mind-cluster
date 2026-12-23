@@ -21,6 +21,10 @@ The job's own object is the only status source: ``AcJob.status.conditions`` for
 AscendJob and ``Job.status.state.phase`` for Volcano Job. Live Pods are read only to
 publish ``pods[]``; they never feed the job status. There is no fallback source: no
 job-summary, hccl.json or relcache read.
+
+A name may match more than one task type in the same namespace. Every hit is returned
+in ``data.jobs[]`` (fixed ACJob-then-VCJob order); a single-task query is simply a
+one-item list, with no second single-task field set to keep in sync.
 """
 
 from __future__ import annotations
@@ -29,7 +33,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from agent_core.datasources.query_context import QueryContext, get_gateway
-from agent_core.query_schemas import JobData, JobPod, JobQuery, JobQueryResult
+from agent_core.query_schemas import Job, JobData, JobPod, JobQuery, JobQueryResult
 from agent_core.tools.envelope import build_result, log_source_issue
 
 TOOL = "task_status"
@@ -49,7 +53,7 @@ class _TaskObject:
     plural: str
 
 
-# Read order is fixed; a name hitting both types is a conflict, never a guess.
+# Read order is fixed and is also the output order of ``data.jobs``: ACJob first, VCJob second.
 _TASK_OBJECTS = (
     _TaskObject("acjob", "mindxdl.gitee.com", "v1", "ascendjobs"),
     _TaskObject("vcjob", "batch.volcano.sh", "v1alpha1", "jobs"),
@@ -148,10 +152,13 @@ def _vcjob_status(obj: Dict[str, Any]) -> str:
     return _VCJOB_PHASES.get(phase, "unknown")
 
 
-def _read_task_object(
-    request: JobQuery, ctx: QueryContext
-) -> Tuple[Optional[Tuple[_TaskObject, Dict[str, Any]]], bool]:
-    """Read both task types; return the unique hit and whether a type read gap exists."""
+def _read_task_objects(request: JobQuery, ctx: QueryContext) -> Tuple[List[Tuple[_TaskObject, Dict[str, Any]]], bool]:
+    """Read both task types; return every hit and whether a type read gap exists.
+
+    A name can legitimately match both ACJob and VCJob in one namespace. Returning all
+    hits lets ``task_status`` show every task instead of collapsing them into an
+    unactionable ``unknown``/``partial`` response.
+    """
     gateway = get_gateway(ctx)
     found: List[Tuple[_TaskObject, Dict[str, Any]]] = []
     gap = False
@@ -162,44 +169,41 @@ def _read_task_object(
             found.append((spec, read.items[0]))
         elif read.status != "missing":
             gap = True  # forbidden/timeout: cannot rule out this type, but not "not found"
-    if len(found) != 1:
-        log_source_issue(
-            TOOL,
-            "target",
-            "missing",
-            "SOURCE_NOT_FOUND",
-            f"{request.namespace}/{request.job!r} matches {len(found)} task objects; job_type stays null",
-        )
-        return None, gap
-    return found[0], gap
+    return found, gap
 
 
 def task_status(request: JobQuery, ctx: QueryContext) -> JobQueryResult:
-    unique, read_gap = _read_task_object(request, ctx)
-    if unique is None:
+    found, read_gap = _read_task_objects(request, ctx)
+    if not found:
         # No type can be confirmed: the Pods cannot be attributed, so they are not read.
         return build_result(
             JobQueryResult,
             TOOL,
             ctx,
-            JobData(namespace=request.namespace, job_name=request.job, status="unknown"),
+            JobData(),
             complete=False,
         )
-
-    spec, obj = unique
-    job_uid = (obj.get("metadata") or {}).get("uid")
-    job_status = _acjob_status(obj) if spec.job_type == "acjob" else _vcjob_status(obj)
 
     pods = get_gateway(ctx).list_pods(request.namespace)
     log_source_issue(TOOL, "pods", pods.status, pods.error_code, pods.message)
     pods_complete = pods.ok and pods.listing_complete
 
-    data = JobData(
-        namespace=request.namespace,
-        job_name=request.job,
-        job_type=spec.job_type,
-        status=job_status,
-        pods=_job_pods(pods.items, job_uid),
-    )
-    complete = not read_gap and bool(job_uid) and job_status != "unknown" and pods_complete
+    tasks: List[Job] = []
+    tasks_complete = True
+    for spec, obj in found:
+        job_uid = (obj.get("metadata") or {}).get("uid")
+        job_status = _acjob_status(obj) if spec.job_type == "acjob" else _vcjob_status(obj)
+        tasks_complete = tasks_complete and bool(job_uid) and job_status != "unknown"
+        tasks.append(
+            Job(
+                namespace=request.namespace,
+                job_name=request.job,
+                job_type=spec.job_type,
+                status=job_status,
+                pods=_job_pods(pods.items, job_uid),
+            )
+        )
+
+    data = JobData(jobs=tasks)
+    complete = not read_gap and pods_complete and tasks_complete
     return build_result(JobQueryResult, TOOL, ctx, data, complete=complete)
