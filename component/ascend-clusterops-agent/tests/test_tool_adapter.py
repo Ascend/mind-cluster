@@ -150,7 +150,7 @@ def test_ok_envelope_passes_through():
     fake = _FakeRegistry(result=envelope)
     outcome = tool_adapter.ToolAdapter(registry=fake).invoke("task_status", {"job": "train-stub"})
     assert outcome.ok is True and outcome.error is None
-    assert outcome.result["data"]["job_name"] == "train-stub"
+    assert outcome.result["data"]["jobs"][0]["job_name"] == "train-stub"
     name, args, invocation = fake.seen[0]
     assert name == "task_status" and args == {"job": "train-stub"}
     assert getattr(invocation, "request_id", ""), "每次调用都要带 request_id"
