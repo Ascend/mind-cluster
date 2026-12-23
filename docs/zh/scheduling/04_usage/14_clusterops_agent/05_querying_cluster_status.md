@@ -401,13 +401,25 @@ train-a-worker-1   running
 
 第一行是任务行，`ns=default`表示任务位于`default`命名空间；下面的`pod`和`status`两列是当前任务实例的Pod清单，不是其他任务的Pod。
 
+同名同namespace同时命中ACJob和VCJob时，按任务逐项输出，任务块之间以空行分隔。示例：
+
+```output
+job: train-a ns=default type=acjob status=running
+pod                status
+train-a-worker-0   running
+
+job: train-a ns=default type=vcjob status=failed
+pod                status
+train-a-worker-9   failed
+```
+
 任务行字段含义如下。
 
 | 字段 | 说明 |
 |---|---|
 | job | 任务名 |
 | ns | 任务所在命名空间 |
-| type | 任务类型：`acjob`或`vcjob`；无法唯一确认时为`-` |
+| type | 任务类型：`acjob`或`vcjob` |
 | status | 任务状态，取值为`running`/`completed`/`failed`/`pending`/`unknown` |
 
 Pod清单字段含义如下。
@@ -442,12 +454,12 @@ kubectl clusterops tool task_status --param job=train-a --param namespace=traini
 
 | 表格/列 | 返回JSON中的字段 |
 |---|---|
-| 任务行job | `data.job_name` |
-| 任务行ns | `data.namespace` |
-| 任务行type | `data.job_type` |
-| 任务行status | `data.status` |
-| Pod清单pod | `data.pods[].pod_name` |
-| Pod清单status | `data.pods[].status` |
+| 任务行job | `data.jobs[].job_name` |
+| 任务行ns | `data.jobs[].namespace` |
+| 任务行type | `data.jobs[].job_type` |
+| 任务行status | `data.jobs[].status` |
+| Pod清单pod | `data.jobs[].pods[].pod_name` |
+| Pod清单status | `data.jobs[].pods[].status` |
 
 JSON输出示例如下（数据仅供参考）：
 
@@ -458,18 +470,22 @@ JSON输出示例如下（数据仅供参考）：
   "status": "ok",
   "elapsed_ms": 10,
   "data": {
-    "namespace": "training",
-    "job_name": "train-a",
-    "job_type": "acjob",
-    "status": "running",
-    "pods": [
+    "jobs": [
       {
-        "pod_name": "train-a-worker-0",
-        "status": "running"
-      },
-      {
-        "pod_name": "train-a-worker-1",
-        "status": "running"
+        "namespace": "training",
+        "job_name": "train-a",
+        "job_type": "acjob",
+        "status": "running",
+        "pods": [
+          {
+            "pod_name": "train-a-worker-0",
+            "status": "running"
+          },
+          {
+            "pod_name": "train-a-worker-1",
+            "status": "running"
+          }
+        ]
       }
     ]
   },
@@ -480,12 +496,12 @@ JSON输出示例如下（数据仅供参考）：
 响应体解读：
 
 - `status=ok`表示本次范围内读取完整且解析无误；`status`取值说明见[理解返回结果](#理解返回结果)。
-- `data`中的`namespace`和`job_name`分别对应任务行的`ns`和`job`；`job_type`和`status`分别对应`type`和`status`。`data.pods`中每条记录对应Pod清单的一行，其`pod_name`和`status`分别对应`pod`与`status`列。这里的`status`表示任务状态，Pod的`status`只表示该Pod的状态。
+- `data.jobs[]`按名称列出全部命中的任务项，每项包含`namespace`、`job_name`、`job_type`、`status`、`pods`；单任务命中时列表长度为1，同名ACJob和VCJob同时命中时包含2项，按ACJob、VCJob顺序排列。`data.jobs[]`中的`namespace`和`job_name`分别对应任务行的`ns`和`job`；`job_type`和`status`分别对应`type`和`status`。`data.jobs[].pods[]`中每条记录对应Pod清单的一行，其`pod_name`和`status`分别对应`pod`与`status`列。这里的任务`status`来自对应任务对象自身，Pod的`status`只表示该Pod的状态，不表示任务状态。
 - `errors`为空数组表示本次查询没有上报执行错误。
 
 > [!NOTE]
 >
-> 任务状态取自ACJob/VCJob对象自身的`status`字段，不根据Pod状态推断；任务对象不存在、同时存在同名ACJob和VCJob对象，或无法确定任务状态时，显示`unknown`。
+> 任务状态取自ACJob/VCJob对象自身的`status`字段，不根据Pod状态推断。同名ACJob和VCJob同时存在时不构成类型冲突：`data.jobs[]`分别列出每个任务及其状态。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`；任务不存在时`data.jobs=[]`、返回体`status=partial`。
 
 ## 使用故障诊断工具<a name="sectionclusteropsquerydiagnose"></a>
 
@@ -771,7 +787,7 @@ JSON输出示例如下（数据仅供参考）：
 | 指定的节点部分不存在 | `status=partial`，`errors[]`合并为一条`node <name1>,<name2> not found`（单节点为`node <name> not found`），存在的节点正常返回 |
 | 集群无节点级故障（`cluster-info-node-cm`数据值为空串） | `status=ok`，`data.node`中不包含`node_health` |
 | 部分节点存在节点级故障 | `status=ok`，有节点级故障记录的节点包含`node_health`，其余节点不包含该字段 |
-| 指定的任务不存在 | `task_status`返回`status=partial`，`data.status=unknown`，`data.pods=[]`；`diagnose`返回`status=error`，`data.error`提示任务不存在，`data.pods=[]`，`errors[]`中给出错误说明 |
+| 指定的任务不存在 | `task_status`返回`status=partial`，`data.jobs=[]`；`diagnose`返回`status=error`，`data.error`提示任务不存在，`data.pods=[]`，`errors[]`中给出错误说明 |
 | 参数或工具错误 | `status=error`，`errors[].code`为`INVALID_ARGUMENT`/`TOOL_NOT_FOUND`/`INTERNAL_ERROR` |
 
 `errors[]`只在工具执行失败、或指定的`node`节点部分不存在时非空，字段定义见[查询工具接口](../../06_api/21_clusterops_agent_tools.md#tableclusteropsissue)。例如，指定的节点部分不存在时，其中一项可能为：

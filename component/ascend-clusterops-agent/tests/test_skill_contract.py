@@ -89,7 +89,7 @@ REQUIRED_PHRASES = {
     "faulty-device": ("data.node", "devices[]", "faults[]", "switch", "dpu", "public_faults", "node_health"),
     "isolated-device": ("data.node", "devices[]", "fault_level", "last_separate_time", "由明细统计得出"),
     "cluster-resource": ("data.node", "cpu", "fault", "isolated", "由明细求和"),
-    "task-status": ("job_type", "data.pods", "CrashLoopBackOff", "恒为数组"),
+    "task-status": ("data.jobs", "job_type", "pods", "CrashLoopBackOff", "恒为数组"),
     "diagnose": ("final_text", "llm_error", "incomplete_nodes", "INTERNAL_ERROR"),
 }
 

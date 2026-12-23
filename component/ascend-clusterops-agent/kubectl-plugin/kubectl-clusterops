@@ -391,17 +391,21 @@ def _print_query(result, tool: str) -> None:
         if not nodes:
             print("no resource records")
     elif tool == "task_status":
-        print(
-            f"job: {data.get('job_name', '')} ns={data.get('namespace', '')} "
-            f"type={data.get('job_type') or '-'} status={data.get('status', 'unknown')}"
-        )
-        pods = data.get("pods") or []
-        if pods:
-            print(_row(["pod", "status"]))
-            for pod in pods:
-                print(_row([pod.get("pod_name") or "", pod.get("status") or ""]))
-        else:
-            print("no pods")
+        jobs = data.get("jobs") or []
+        for index, job in enumerate(jobs):
+            if index:
+                print()
+            print(
+                f"job: {job.get('job_name', '')} ns={job.get('namespace', '')} "
+                f"type={job.get('job_type') or '-'} status={job.get('status', 'unknown')}"
+            )
+            pods = job.get("pods") or []
+            if pods:
+                print(_row(["pod", "status"]))
+                for pod in pods:
+                    print(_row([pod.get("pod_name") or "", pod.get("status") or ""]))
+            else:
+                print("no pods")
     else:
         print(json.dumps(data, ensure_ascii=False, indent=2))
 

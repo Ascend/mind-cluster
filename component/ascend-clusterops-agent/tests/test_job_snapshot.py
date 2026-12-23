@@ -110,8 +110,8 @@ def run(objects=None, pods=(), pods_result=None):
 def test_acjob_conditions_normalize_to_the_public_status(conditions, expected):
     result, _ = run(objects={("ascendjobs", "train-a"): acjob(conditions=conditions)})
 
-    assert result.data.job_type == "acjob"
-    assert result.data.status == expected
+    assert result.data.jobs[0].job_type == "acjob"
+    assert result.data.jobs[0].status == expected
     assert result.status == ("partial" if expected == "unknown" else "ok")
 
 
@@ -151,15 +151,15 @@ OFFICIAL_VCJOB_PHASES = {
 def test_vcjob_phase_normalizes_to_the_public_status(phase, expected):
     result, _ = run(objects={("jobs", "train-a"): vcjob(phase=phase)})
 
-    assert result.data.job_type == "vcjob"
-    assert result.data.status == expected
-    assert result.status == "ok"
+    assert result.data.jobs[0].job_type == "vcjob"
+    assert result.data.jobs[0].status == expected
+    assert result.status == ("partial" if expected == "unknown" else "ok")
 
 
 def test_unrecognized_vcjob_phase_stays_unknown():
     result, _ = run(objects={("jobs", "train-a"): vcjob(phase="NotAJobPhase")})
 
-    assert result.data.status == "unknown"
+    assert result.data.jobs[0].status == "unknown"
     assert result.status == "partial"
 
 
@@ -167,7 +167,7 @@ def test_unmapped_vcjob_phase_is_logged(caplog):
     with caplog.at_level(logging.WARNING):
         result, _ = run(objects={("jobs", "train-a"): vcjob(phase="NotAJobPhase")})
 
-    assert result.data.status == "unknown"
+    assert result.data.jobs[0].status == "unknown"
     assert result.status == "partial"
     assert "SOURCE_INVALID" in caplog.text
     assert "unmapped Volcano Job phase 'NotAJobPhase'" in caplog.text
@@ -194,7 +194,7 @@ def test_pods_are_matched_by_controller_uid_deduplicated_and_sorted():
     result, _ = run(objects={("ascendjobs", "train-a"): acjob()}, pods=pods)
 
     assert result.status == "ok"
-    assert [(record.pod_name, record.status) for record in result.data.pods] == [
+    assert [(record.pod_name, record.status) for record in result.data.jobs[0].pods] == [
         ("worker-0", "running"),
         ("worker-1", "completed"),
     ]
@@ -206,8 +206,8 @@ def test_crash_loop_backoff_is_published_verbatim_for_a_running_pod(field):
     crashing["status"][field] = [{"state": {"waiting": {"reason": "CrashLoopBackOff"}}}]
     result, _ = run(objects={("ascendjobs", "train-a"): acjob()}, pods=[crashing])
 
-    assert result.data.status == "running"  # the job status never carries a container reason
-    assert result.data.pods[0].status == "CrashLoopBackOff"
+    assert result.data.jobs[0].status == "running"  # the job status never carries a container reason
+    assert result.data.jobs[0].pods[0].status == "CrashLoopBackOff"
     assert result.status == "ok"
 
 
@@ -216,7 +216,7 @@ def test_non_crash_waiting_reason_keeps_the_phase_status():
     failed = pod("worker-1", "pod-b", phase="Failed")
     result, _ = run(objects={("ascendjobs", "train-a"): acjob()}, pods=[pulling, failed])
 
-    assert [(record.pod_name, record.status) for record in result.data.pods] == [
+    assert [(record.pod_name, record.status) for record in result.data.jobs[0].pods] == [
         ("worker-0", "pending"),
         ("worker-1", "failed"),
     ]
@@ -227,23 +227,50 @@ def test_missing_task_object_is_unknown_and_never_reads_pods():
 
     assert result.status == "partial"
     assert result.data.model_dump() == {
-        "namespace": "default",
-        "job_name": "train-a",
-        "job_type": None,
-        "status": "unknown",
-        "pods": [],
+        "jobs": [],
     }
     assert ctx.gateway.pod_reads == 0
 
 
-def test_a_name_matching_both_task_types_is_a_conflict_not_a_guess():
-    result, ctx = run(objects={("ascendjobs", "train-a"): acjob(), ("jobs", "train-a"): vcjob()})
+def test_a_name_matching_both_task_types_returns_all_tasks(caplog):
+    caplog.set_level(logging.INFO, logger=task_status_module.__name__)
+    result, ctx = run(
+        objects={
+            ("ascendjobs", "train-a"): acjob(uid="uid-acjob"),
+            ("jobs", "train-a"): vcjob(uid="uid-vcjob", phase="Failed"),
+        },
+        pods=[
+            pod("acjob-worker", "pod-a", owner_uid="uid-acjob", phase="Running"),
+            pod("vcjob-worker", "pod-b", owner_uid="uid-vcjob", phase="Failed"),
+        ],
+    )
+
+    assert result.status == "ok"
+    assert [(job.job_type, job.status) for job in result.data.jobs] == [
+        ("acjob", "running"),
+        ("vcjob", "failed"),
+    ]
+    assert [[record.pod_name for record in job.pods] for job in result.data.jobs] == [
+        ["acjob-worker"],
+        ["vcjob-worker"],
+    ]
+    assert ctx.gateway.pod_reads == 1
+    assert "matches 2 task objects" not in caplog.text
+
+
+def test_multiple_task_objects_with_unknown_status_is_partial():
+    result, _ = run(
+        objects={
+            ("ascendjobs", "train-a"): acjob(uid="uid-acjob"),
+            ("jobs", "train-a"): vcjob(uid="uid-vcjob", phase="InPlaceRestarting"),
+        }
+    )
 
     assert result.status == "partial"
-    assert result.data.job_type is None
-    assert result.data.status == "unknown"
-    assert result.data.pods == []
-    assert ctx.gateway.pod_reads == 0
+    assert [(job.job_type, job.status) for job in result.data.jobs] == [
+        ("acjob", "running"),
+        ("vcjob", "unknown"),
+    ]
 
 
 @pytest.mark.parametrize("failure", ["forbidden", "unavailable"])
@@ -255,8 +282,34 @@ def test_unreadable_other_task_type_still_reports_the_unique_hit_as_partial(fail
     result, _ = run(objects=objects)
 
     assert result.status == "partial"
-    assert result.data.job_type == "acjob"
-    assert result.data.status == "running"
+    assert [(job.job_type, job.status) for job in result.data.jobs] == [("acjob", "running")]
+
+
+@pytest.mark.parametrize("failure", ["forbidden", "unavailable"])
+def test_both_task_types_unreadable_is_partial_without_reading_pods(failure):
+    objects = {
+        ("ascendjobs", "train-a"): SourceReadResult(
+            status=failure, source_id="s1", error_code="SOURCE_" + failure.upper()
+        ),
+        ("jobs", "train-a"): SourceReadResult(status=failure, source_id="s2", error_code="SOURCE_" + failure.upper()),
+    }
+    result, ctx = run(objects=objects, pods=[pod("worker-0", "pod-a", phase="Running")])
+
+    assert result.status == "partial"
+    assert result.data.jobs == []
+    assert ctx.gateway.pod_reads == 0
+
+
+def test_object_without_uid_keeps_status_but_withholds_pods():
+    result, _ = run(
+        objects={("ascendjobs", "train-a"): acjob(uid=None, conditions=(("Failed", "True"),))},
+        pods=[pod("worker-0", "pod-a", phase="Running")],
+    )
+
+    assert result.status == "partial"
+    assert result.data.jobs[0].job_type == "acjob"
+    assert result.data.jobs[0].status == "failed"
+    assert result.data.jobs[0].pods == []
 
 
 def test_incomplete_pod_listing_keeps_observed_pods_and_is_partial():
@@ -272,7 +325,7 @@ def test_incomplete_pod_listing_keeps_observed_pods_and_is_partial():
     result, _ = run(objects={("ascendjobs", "train-a"): acjob()}, pods_result=pods_result)
 
     assert result.status == "partial"
-    assert [(record.pod_name, record.status) for record in result.data.pods] == [("worker-0", "running")]
+    assert [(record.pod_name, record.status) for record in result.data.jobs[0].pods] == [("worker-0", "running")]
 
 
 def test_http_exposes_only_public_job_fields(monkeypatch):
@@ -291,5 +344,43 @@ def test_http_exposes_only_public_job_fields(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
-    assert set(payload["data"]) == {"namespace", "job_name", "job_type", "status", "pods"}
-    assert payload["data"]["pods"] == [{"pod_name": "worker-0", "status": "running"}]
+    assert set(payload["data"]) == {"jobs"}
+    assert payload["data"]["jobs"] == [
+        {
+            "namespace": "default",
+            "job_name": "train-a",
+            "job_type": "acjob",
+            "status": "running",
+            "pods": [{"pod_name": "worker-0", "status": "running"}],
+        }
+    ]
+
+
+def test_http_multiple_task_objects_returns_all_tasks(monkeypatch):
+    request = JobQuery(job="train-a", namespace="default")
+    ctx = QueryContext(request)
+    ctx.gateway = FakeGateway(
+        ctx,
+        objects={
+            ("ascendjobs", "train-a"): acjob(uid="uid-acjob"),
+            ("jobs", "train-a"): vcjob(uid="uid-vcjob", phase="Failed"),
+        },
+        pods=[
+            pod("acjob-worker", "pod-a", owner_uid="uid-acjob", phase="Running"),
+            pod("vcjob-worker", "pod-b", owner_uid="uid-vcjob", phase="Failed"),
+        ],
+    )
+    monkeypatch.setattr(query_api, "QueryContext", lambda *_args, **_kwargs: ctx)
+    app = FastAPI()
+    app.include_router(query_api.router)
+    response = TestClient(app).post("/tools/task_status", json=request.model_dump())
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    assert [(job["job_type"], job["status"]) for job in payload["data"]["jobs"]] == [
+        ("acjob", "running"),
+        ("vcjob", "failed"),
+    ]
+    assert payload["data"]["jobs"][0]["pods"] == [{"pod_name": "acjob-worker", "status": "running"}]
+    assert payload["data"]["jobs"][1]["pods"] == [{"pod_name": "vcjob-worker", "status": "failed"}]
