@@ -166,6 +166,7 @@ stages:
             with:
               allow-unsafe-pr-checkout: true
               ref: ${{ atomgit.event.pull_request.merge_commit_sha || '' }}
+              fetch-depth: 0
           - name: gitleaks install
             run: |
               wget -q --no-host-directories -c --no-check-certificate https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta-codecheck/gitleaks
@@ -175,7 +176,7 @@ stages:
               ln -sf /usr/local/bin/python3.11 /usr/bin/python
               python --version
           - name: run pre-commit
-            uses: openlibing/pre-commit-action@v1.0.0
+            uses: openlibing/pre-commit-action@v1.1.0
 
       SCA:
         permissions:
