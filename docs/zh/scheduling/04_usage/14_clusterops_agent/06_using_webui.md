@@ -10,7 +10,7 @@
 https://<节点IP>:30443/ui/
 ```
 
-首次访问需在登录页输入管理员提供的共享WebUI token（从Kubernetes Secret `agent-core-webui-token` 获取）；自签名证书首次访问会有浏览器告警，确认后继续。token获取方式与证书说明参见[HTTPS安全接入](./07_https_access.md)。
+首次访问需在登录页输入管理员提供的共享WebUI token（从Kubernetes Secret `agent-core-webui-token` 获取）；自签名证书首次访问会有浏览器告警，确认后继续。token获取方式与证书说明参见[WebUI登录与凭据](./07_https_access.md)。
 
 页面为 “新建会话按钮 + 对话区 + 底部输入框” 布局。点击 “＋ 新建会话” 开始新话题；在输入框输入问题后点击 “发送” 或按Enter（Shift+Enter换行）。页面示例参见本文档底部截图。
 
