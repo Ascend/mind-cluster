@@ -1,0 +1,98 @@
+name: 每夜组件构建子任务
+
+on:
+  workflow_call:
+    inputs:
+      context:
+        description: 主入口传入的本轮构建参数
+        required: true
+        type: string
+      servicename:
+        description: 旧入口启用的组件
+        required: true
+        type: string
+      runs_on_arch:
+        description: 构建架构，取值为 x86 或 arm
+        required: true
+        type: string
+
+jobs:
+  Compile:
+    name: 编译打包并发布本轮组件
+    runs-on:
+      - self-hosted
+      - default
+      - ${{ inputs.runs_on_arch }}
+      - cpu=16
+    container:
+      image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_${{ inputs.runs_on_arch }}:mindcluster_openeuler_2403_20261119
+      options: --user root
+    env:
+      CONTEXT: ${{ inputs.context }}
+      SERVICE: ${{ inputs.servicename }}
+      ARCH: ${{ inputs.runs_on_arch }}
+    steps:
+      - name: 下载 MindIO 的 spdlog 依赖
+        if: ${{ inputs.servicename == 'mindio' }}
+        uses: obs-download
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          key: blueImageDependency/spdlog-1.12.0.zip
+          path: .nightly/dependencies/
+          enable-checkpoint: false
+          fail-on-error: true
+
+      - name: 下载 Helm 部署工具的 yq 依赖
+        if: ${{ inputs.servicename == 'helm-deploy-tool' }}
+        uses: obs-download
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          key: blueImageDependency/yq_linux_arm64
+          path: .nightly/dependencies/
+          enable-checkpoint: false
+          fail-on-error: true
+
+      - name: 准备源码和依赖
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          umask 022
+          mkdir -p .nightly
+          git clone --no-checkout --single-branch --depth 1 -b "$ATOMGIT_REF_NAME" "https://gitcode.com/$ATOMGIT_REPOSITORY.git" .nightly/workflow
+          git -C .nightly/workflow fetch --depth 1 origin "$ATOMGIT_SHA"
+          git -C .nightly/workflow checkout "$ATOMGIT_SHA" -- .gitcode/workflows/scripts
+          bash .nightly/workflow/.gitcode/workflows/scripts/nightly_prepare.sh
+
+      - name: 编译并整理本轮制品
+        id: package
+        shell: bash
+        run: bash .nightly/workflow/.gitcode/workflows/scripts/nightly_build.sh
+
+      - name: 上传本轮制品到 OBS
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: .nightly/upload/
+          object-prefix: ${{ steps.package.outputs.object_prefix }}
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+
+      - name: 上传构建制品
+        uses: upload-artifact
+        with:
+          name: nightly-build-${{ inputs.servicename }}-${{ inputs.runs_on_arch }}
+          path: .nightly/artifacts/
+          if-no-files-found: error
+          overwrite: true

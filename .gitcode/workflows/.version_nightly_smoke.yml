@@ -1,0 +1,187 @@
+name: 每夜冒烟子任务
+
+on:
+  workflow_call:
+    inputs:
+      runner_label:
+        required: true
+        type: string
+        description: 本组静态 Runner 标签
+      runner_os_label:
+        required: true
+        type: string
+        description: 本组静态 Runner 的 OS 标签
+      testcase_config_file:
+        required: true
+        type: string
+        description: 测试仓内的冒烟 INI 路径
+      image_label:
+        type: string
+        default: ""
+        description: 可选测试环境镜像标签
+      obs_bucket:
+        required: true
+        type: string
+        description: 本轮构建产物所在的 OBS 桶
+      obs_prefix:
+        required: true
+        type: string
+        description: 本轮构建产物的 OBS 前缀
+      task_id:
+        required: true
+        type: string
+        description: 含运行标识的冒烟任务名称
+      executor_branch:
+        type: string
+        default: master
+        description: 执行器分支或标签
+      testcase_branch:
+        type: string
+        default: main
+        description: 测试仓分支或标签
+      env_deploy_model:
+        type: string
+        default: Dislocated
+        description: 测试环境部署模式
+      env_device_resource:
+        required: true
+        type: string
+        description: 本组静态测试机资源 JSON
+      log_conf:
+        type: string
+        default: ""
+        description: 可选日志配置
+
+jobs:
+  Smoke:
+    permissions:
+      repository: read
+      id-token: write
+    name: 执行冒烟并检查测试结果
+    select: selected_by_default
+    runs-on:
+      - self-hosted
+      - ${{ inputs.runner_label }}
+      - ${{ inputs.runner_os_label }}
+    steps:
+      # The Action supports using the current directory as the testcase repository.
+      # Check out here so only the local download script copy needs to be patched.
+      - name: 获取流水线工作区
+        uses: checkout
+        with:
+          repository: https://gitcode.com/Ascend/pytest-infra.git
+          ref: ${{ inputs.testcase_branch }}
+          persist-credentials: false
+      - name: 拉取本次使用的测试仓代码
+        uses: setup-node
+        with:
+          node-version: '20'
+      - name: 设置本组冒烟配置与工作目录
+        id: prepare
+        shell: bash
+        env:
+          TASK_ID: ${{ inputs.task_id }}
+          OBS_BUCKET: ${{ inputs.obs_bucket }}
+          OBS_PREFIX: ${{ inputs.obs_prefix }}
+        run: |
+          set -euo pipefail
+          printf 'workspace=%s\n' "${TASK_ID//./-}" >> "$ATOMGIT_OUTPUT"
+          git log -1 --format='测试仓提交：%H'
+          node <<'JS'
+          const fs = require('fs');
+          const { OBS_BUCKET: bucket, OBS_PREFIX: prefix } = process.env;
+          const location = /^(mind-cluster[/]daily[/]actions_migration[/]version[/][0-9]+(?:[.][0-9]+)*)[/]([0-9]{8}[.][0-9]+)$/.exec(prefix || '');
+          if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket || '') || !location) {
+            throw new Error('Invalid current-run OBS location');
+          }
+          const file = 'testcase/mindcluster/dl/01_download_Install/cluster_download.sh';
+          const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+          const productPath = /^OBS_PATH=.*$/m;
+          const productRun = /^latest_folder=.*$/m;
+          if (!productPath.test(source) || !productRun.test(source)) {
+            throw new Error('Test download script changed: missing product package location');
+          }
+          const updated = source.replace(productPath, () => 'OBS_PATH="obs://' + bucket + '/' + location[1] + '"')
+            .replace(productRun, () => 'latest_folder="' + location[2] + '"');
+          fs.writeFileSync(file, updated);
+          fs.chmodSync(file, 0o600);
+          console.log('本组被测包来源：obs://' + bucket + '/' + prefix + '/');
+          JS
+      - name: 调度并执行本组冒烟
+        id: smoke
+        uses: openlibing/test-action/pytest-orch@v1.0.13
+        with:
+          workspace: ${{ steps.prepare.outputs.workspace }}
+          testcase-config-file: ${{ inputs.testcase_config_file }}
+          scheduler-secret: ${{ secrets.SCHEDULER_SECRET }}
+          executor-branch: ${{ inputs.executor_branch }}
+          image-label: ${{ inputs.image_label }}
+          archive-log-dir: /tmp/pytest-orch/${{ steps.prepare.outputs.workspace }}/nightly-artifacts
+          env-deploy-model: ${{ inputs.env_deploy_model }}
+          env-device-resource: ${{ inputs.env_device_resource }}
+          log-conf: ${{ inputs.log_conf }}
+          max-workers: "1"
+      - name: 上传全部用例执行日志
+        id: upload-case-logs
+        identifier: upload-case-logs
+        if: ${{ always() && steps.smoke.outputs.case-logs != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有用例执行日志
+          path: ${{ steps.smoke.outputs.case-logs }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: 上传全部用例环境日志
+        id: upload-case-env-log
+        identifier: upload-case-env-log
+        if: ${{ always() && steps.smoke.outputs.case-env-log != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有用例环境日志
+          path: ${{ steps.smoke.outputs.case-env-log }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: 上传失败用例执行日志
+        id: upload-case-logs-fail
+        identifier: upload-case-logs-fail
+        if: ${{ always() && steps.smoke.outputs.case-logs-fail != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有失败用例执行日志
+          path: ${{ steps.smoke.outputs.case-logs-fail }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: 上传失败用例环境日志
+        id: upload-case-env-log-fail
+        identifier: upload-case-env-log-fail
+        if: ${{ always() && steps.smoke.outputs.case-env-log-fail != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有失败用例环境日志
+          path: ${{ steps.smoke.outputs.case-env-log-fail }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: cleanup case-logs dirs
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          CASE_LOGS: ${{ steps.smoke.outputs.case-logs }}
+          CASE_ENV_LOG: ${{ steps.smoke.outputs.case-env-log }}
+          CASE_LOGS_FAIL: ${{ steps.smoke.outputs.case-logs-fail }}
+          CASE_ENV_LOG_FAIL: ${{ steps.smoke.outputs.case-env-log-fail }}
+        shell: bash
+        run: |
+          for d in "$CASE_LOGS" "$CASE_ENV_LOG" "$CASE_LOGS_FAIL" "$CASE_ENV_LOG_FAIL"; do
+            if [ -n "$d" ]; then
+              echo "removing: $d"
+              rm -rf -- "$d" || true
+            fi
+          done
