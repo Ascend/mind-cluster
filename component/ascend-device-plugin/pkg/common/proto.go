@@ -286,6 +286,9 @@ type SuperPodInfo struct {
 	RackId     int32
 	// SuperPodType for A5
 	SuperPodType int32
+	// InterconType is the super pod interconnect type (super_pod_intercon_type),
+	// 4 means UBG networking
+	InterconType int32
 	Reserve      []int32
 }
 

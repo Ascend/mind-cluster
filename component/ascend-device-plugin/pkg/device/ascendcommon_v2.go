@@ -26,6 +26,16 @@ func (tool *AscendTools) GetSuperPodType() int32 {
 	return tool.superPodType
 }
 
+// SetInterconType caches the interconnect type reported by DCMI.
+func (tool *AscendTools) SetInterconType(interconType int32) {
+	tool.interconType = interconType
+}
+
+// GetInterconType returns the cached interconnect type.
+func (tool *AscendTools) GetInterconType() int32 {
+	return tool.interconType
+}
+
 // SetSuperPodSize setting the type of super pod
 func (tool *AscendTools) SetSuperPodSize(superPodSize int32) {
 	tool.superPodSize = superPodSize

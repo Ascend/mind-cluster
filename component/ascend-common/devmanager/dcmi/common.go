@@ -213,6 +213,7 @@ func convertSuperPodInfo(cSuperPodInfo C.struct_dcmi_spod_info) common.CgoSuperP
 		ServerId:     uint32(cSuperPodInfo.server_id),
 		RackId:       uint32(cSuperPodInfo.chassis_id),
 		SuperPodType: uint32(cSuperPodInfo.super_pod_type),
+		InterconType: uint32(cSuperPodInfo.super_pod_intercon_type),
 	}
 
 	for i := uint32(0); i < DcmiSpodReserveLen; i++ {

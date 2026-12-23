@@ -380,6 +380,7 @@ func (hdm *HwDevManager) getSuperPodInfo() common.SuperPodInfo {
 				ServerId:     int32(superPodInfo.ServerId),
 				RackId:       int32(superPodInfo.RackId),
 				SuperPodType: int32(superPodInfo.SuperPodType),
+				InterconType: int32(superPodInfo.InterconType),
 			}
 			for i := 0; i < len(superPodInfo.Reserve); i++ {
 				result.Reserve = append(result.Reserve, int32(superPodInfo.Reserve[i]))
@@ -400,10 +401,13 @@ func (hdm *HwDevManager) setSuperPodInfo() {
 		hwlog.RunLog.Infof("get rack id: %d", superPodInfo.RackId)
 		hdm.manager.SetRackID(superPodInfo.RackId)
 		hwlog.RunLog.Infof("get super pod type: %d", superPodInfo.SuperPodType)
-		if _, exist := hcclTopoFilePathMap[superPodInfo.SuperPodType]; !exist {
+		if _, exist := hcclTopoFilePathMap[superPodInfo.SuperPodType]; !exist &&
+			!npuCommon.Is960Chip(common.ParamOption.RealCardType) {
 			hwlog.RunLog.Warnf("device super pod type[%d] invalid", superPodInfo.SuperPodType)
 		}
 		hdm.manager.SetSuperPodType(superPodInfo.SuperPodType)
+		hwlog.RunLog.Infof("get interconnect type: %d", superPodInfo.InterconType)
+		hdm.manager.SetInterconType(superPodInfo.InterconType)
 		hwlog.RunLog.Infof("get super pod size: %d", superPodInfo.ScaleType)
 		hdm.manager.SetSuperPodSize(superPodInfo.ScaleType)
 	}

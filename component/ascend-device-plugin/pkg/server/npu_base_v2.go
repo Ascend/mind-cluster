@@ -67,6 +67,11 @@ const (
 	podPlanePortCount = 6
 )
 
+const (
+	interconTypeUboe = 2
+	interconTypeUbg  = 4
+)
+
 // level1 (superpod) Port groups
 var (
 	// ServerLevel1Ports defines the port list used for server Level‑1.
@@ -101,6 +106,7 @@ type ProductBase struct {
 	serverIndex    uint32
 	chassisID      uint32
 	superPodType   uint32
+	interconType   uint32
 	nodeInternalIP string
 	topoFilePath   string
 	cardType       string

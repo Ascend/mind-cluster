@@ -107,6 +107,7 @@ type AscendTools struct {
 	rackID int32
 	// superPodType for A5
 	superPodType int32
+	interconType int32
 	// superPodSize for A5
 	superPodSize int32
 	// nodeInternalIP for A5
@@ -151,6 +152,8 @@ type DevManager interface {
 	SetSuperPodType(int32)
 	// GetSuperPodType for A5
 	GetSuperPodType() int32
+	SetInterconType(int32)
+	GetInterconType() int32
 	// SetSuperPodSize for A5
 	SetSuperPodSize(int32)
 	// GetSuperPodSize for A5

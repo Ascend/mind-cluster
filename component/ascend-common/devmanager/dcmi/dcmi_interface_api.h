@@ -399,7 +399,9 @@ extern "C"
         unsigned int chassis_id;
         /* super_pod_type for A5 */
         unsigned int super_pod_type;
-        unsigned int reserve[6];
+        /* super_pod_intercon_type, 4 means UBG networking */
+        unsigned int super_pod_intercon_type;
+        unsigned int reserve[5];
     };
 
     struct dcmi_dms_fault_event
