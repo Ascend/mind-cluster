@@ -51,7 +51,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
-	"sigs.k8s.io/controller-runtime/pkg/log"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -77,11 +76,7 @@ func NewReconciler(mgr manager.Manager, enableGangScheduling bool, jobScanInterv
 		Scheme:          mgr.GetScheme(),
 		apiReader:       mgr.GetAPIReader(),
 		recorder:        mgr.GetEventRecorderFor(api.ControllerName),
-		versions:        make(map[types.UID]int32),
-		backoffLimits:   make(map[types.UID]int32),
-		rtGenerators:    make(map[types.UID]generator.RankTableGenerator),
 		jobScanInterval: getJobScanInterval(jobScanInterval),
-		ttlRequeues:     sync.Map{},
 	}
 
 	cfg := mgr.GetConfig()
@@ -94,18 +89,15 @@ func NewReconciler(mgr manager.Manager, enableGangScheduling bool, jobScanInterv
 	priorityClassInformer := sharedInformers.Scheduling().V1beta1().PriorityClasses()
 	r.scaler = scaling.New(kubeClientSet, pgLister)
 	r.JobController = common.JobController{
-		Controller:                  r,
-		Config:                      common.JobControllerConfiguration{EnableGangScheduling: enableGangScheduling},
-		WorkQueue:                   workqueue.NewRateLimitingQueue(workqueue.DefaultControllerRateLimiter()),
-		Recorder:                    r.recorder,
-		PodLister:                   sharedInformers.Core().V1().Pods().Lister(),
-		ServiceLister:               sharedInformers.Core().V1().Services().Lister(),
-		KubeClientSet:               kubeClientSet,
-		VolcanoClientSet:            volcanoClientSet,
-		PriorityClassLister:         priorityClassInformer.Lister(),
-		PriorityClassInformerSynced: priorityClassInformer.Informer().HasSynced,
-		PodControl:                  control.RealPodControl{KubeClient: kubeClientSet, Recorder: r.recorder},
-		ServiceControl:              control.RealServiceControl{KubeClient: kubeClientSet, Recorder: r.recorder},
+		Controller:          r,
+		Config:              common.JobControllerConfiguration{EnableGangScheduling: enableGangScheduling},
+		WorkQueue:           workqueue.NewRateLimitingQueue(workqueue.DefaultControllerRateLimiter()),
+		Recorder:            r.recorder,
+		KubeClientSet:       kubeClientSet,
+		VolcanoClientSet:    volcanoClientSet,
+		PriorityClassLister: priorityClassInformer.Lister(),
+		PodControl:          control.RealPodControl{KubeClient: kubeClientSet, Recorder: r.recorder},
+		ServiceControl:      control.RealServiceControl{KubeClient: kubeClientSet, Recorder: r.recorder},
 	}
 
 	return r
@@ -115,18 +107,90 @@ func NewReconciler(mgr manager.Manager, enableGangScheduling bool, jobScanInterv
 type ASJobReconciler struct {
 	common.JobController
 	client.Client
-	Scheme        *runtime.Scheme
-	recorder      record.EventRecorder
-	apiReader     client.Reader
-	scaler        *scaling.Controller
-	versions      map[types.UID]int32
-	backoffLimits map[types.UID]int32
-	rtGenerators  map[types.UID]generator.RankTableGenerator
-	batchMgr      batchCreateManager
+	Scheme    *runtime.Scheme
+	recorder  record.EventRecorder
+	apiReader client.Reader
+	scaler    *scaling.Controller
+	// versions stores the current pod version of each job, keyed by job UID
+	versions sync.Map
+	// backoffLimits stores the backoff limit of each job, keyed by job UID
+	backoffLimits sync.Map
+	// rtGenerators stores the rank table generator of each job, keyed by job UID
+	rtGenerators sync.Map
+	batchMgr     batchCreateManager
 	// jobScanInterval is the scan interval for cleaning up completed job info (in seconds).
 	jobScanInterval int
 	// ttlRequeues carries per-job TTL requeue durations keyed by job key
 	ttlRequeues sync.Map
+}
+
+// getVersion returns the cached pod version of the job.
+func (r *ASJobReconciler) getVersion(uid types.UID) (int32, bool) {
+	value, ok := r.versions.Load(uid)
+	if !ok {
+		return 0, false
+	}
+	version, ok := value.(int32)
+	return version, ok
+}
+
+// setVersion updates the cached pod version of the job.
+func (r *ASJobReconciler) setVersion(uid types.UID, version int32) {
+	r.versions.Store(uid, version)
+}
+
+// getBackoffLimit returns the cached backoff limit of the job.
+func (r *ASJobReconciler) getBackoffLimit(uid types.UID) (int32, bool) {
+	value, ok := r.backoffLimits.Load(uid)
+	if !ok {
+		return 0, false
+	}
+	backoffLimit, ok := value.(int32)
+	return backoffLimit, ok
+}
+
+// setBackoffLimit updates the cached backoff limit of the job.
+func (r *ASJobReconciler) setBackoffLimit(uid types.UID, backoffLimit int32) {
+	r.backoffLimits.Store(uid, backoffLimit)
+}
+
+// getRankTableGenerator returns the rank table generator of the job.
+func (r *ASJobReconciler) getRankTableGenerator(uid types.UID) (generator.RankTableGenerator, bool) {
+	value, ok := r.rtGenerators.Load(uid)
+	if !ok {
+		return nil, false
+	}
+	rtg, ok := value.(generator.RankTableGenerator)
+	return rtg, ok
+}
+
+// setRankTableGenerator caches the rank table generator of the job.
+func (r *ASJobReconciler) setRankTableGenerator(uid types.UID, rtg generator.RankTableGenerator) {
+	r.rtGenerators.Store(uid, rtg)
+}
+
+// removeRankTableGenerator removes the rank table generator of the job and deletes its rank table file.
+func (r *ASJobReconciler) removeRankTableGenerator(uid types.UID) {
+	value, ok := r.rtGenerators.LoadAndDelete(uid)
+	if !ok {
+		return
+	}
+	rtg, ok := value.(generator.RankTableGenerator)
+	if !ok {
+		return
+	}
+	if err := rtg.DeleteFile(); err != nil {
+		hwlog.RunLog.Errorf("failed to delete ranktable, err: %v", err)
+	}
+}
+
+// cleanupJobCache removes all cached states of a job: pod version, backoff limit, pending TTL requeue
+// and the rank table generator (together with its file).
+func (r *ASJobReconciler) cleanupJobCache(uid types.UID, jobKey string) {
+	r.removeRankTableGenerator(uid)
+	r.versions.Delete(uid)
+	r.backoffLimits.Delete(uid)
+	r.ttlRequeues.Delete(jobKey)
 }
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
@@ -163,8 +227,7 @@ func (r *ASJobReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl
 
 	if ascendjob.GetDeletionTimestamp() != nil {
 		hwlog.RunLog.Infof("reconcile cancelled，job<%s> has been deleted", req.NamespacedName)
-		delete(r.versions, ascendjob.UID)
-		delete(r.backoffLimits, ascendjob.UID)
+		r.cleanupJobCache(ascendjob.UID, req.NamespacedName.String())
 		return ctrl.Result{}, nil
 	}
 
@@ -193,12 +256,18 @@ func (r *ASJobReconciler) getAndCleanRequeueAfter(ascendjob *mindxdlv1.AscendJob
 			ascendjob.GetName(), err)
 		return 0
 	}
-	if value, ok := r.ttlRequeues.LoadAndDelete(jobKey); ok {
-		requeueAfter := value.(time.Duration)
-		if requeueAfter > 0 {
-			hwlog.RunLog.Infof("Job<%s> TTL requeue after %v", req.NamespacedName, requeueAfter)
-			return requeueAfter
-		}
+	value, ok := r.ttlRequeues.LoadAndDelete(jobKey)
+	if !ok {
+		return 0
+	}
+	requeueAfter, ok := value.(time.Duration)
+	if !ok {
+		hwlog.RunLog.Errorf("Job<%s> ttlRequeues holds unexpected type %T, ignore it", req.NamespacedName, value)
+		return 0
+	}
+	if requeueAfter > 0 {
+		hwlog.RunLog.Infof("Job<%s> TTL requeue after %v", req.NamespacedName, requeueAfter)
+		return requeueAfter
 	}
 	return 0
 }
@@ -227,7 +296,7 @@ func (r *ASJobReconciler) scanExpiredTTLJobs(ctx context.Context) {
 		}
 		expireTime, ok := ttlExpireTime(&job.Spec.RunPolicy, &job.Status)
 		if !ok || time.Now().Before(expireTime) {
-			hwlog.RunLog.Infof("Job %s/%s TTL expires in %v", job.Namespace, job.Name, time.Until(expireTime))
+			hwlog.RunLog.Debugf("Job %s/%s TTL expires in %v", job.Namespace, job.Name, time.Until(expireTime))
 			continue
 		}
 		if err := r.Delete(ctx, job); err != nil {
@@ -418,7 +487,7 @@ func (r *ASJobReconciler) onOwnerCreateFunc() func(event.CreateEvent) bool {
 			return false
 		}
 
-		r.rtGenerators[e.Object.GetUID()] = ranktable.NewGenerator(ascendJob)
+		r.setRankTableGenerator(e.Object.GetUID(), ranktable.NewGenerator(ascendJob))
 		hwlog.RunLog.Infof("create rtGenerator for %s %s", ascendJob.TypeMeta.Kind, ascendJob.Name)
 		return true
 	}
@@ -433,19 +502,19 @@ func (r *ASJobReconciler) ascendJobCreateFunc(e event.CreateEvent) bool {
 	hwlog.RunLog.Info(msg)
 	err := util.UpdateJobConditions(&ascendJob.Status, commonv1.JobCreated, "JobCreated", msg)
 	if err != nil {
-		log.Log.Error(err, "append job condition error")
+		hwlog.RunLog.Errorf("Job<%s/%s> append job condition error: %v", ascendJob.Namespace, ascendJob.Name, err)
 		return false
 	}
-	r.versions[ascendJob.UID] = defaultPodVersion
-	r.backoffLimits[ascendJob.UID] = unsetBackoffLimits
+	r.setVersion(ascendJob.UID, defaultPodVersion)
+	r.setBackoffLimit(ascendJob.UID, unsetBackoffLimits)
 	if ascendJob.Spec.RunPolicy.BackoffLimit != nil {
-		r.backoffLimits[ascendJob.UID] = *ascendJob.Spec.RunPolicy.BackoffLimit
+		r.setBackoffLimit(ascendJob.UID, *ascendJob.Spec.RunPolicy.BackoffLimit)
 	} else if err = r.setFaultRetryTimesToBackoffLimits(ascendJob); err != nil {
 		hwlog.RunLog.Errorf("failed to get fault-retry-times, error: %v", err)
 		return false
 	}
 	if frame, err := mindxdlv1.GetJobFramework(ascendJob); err == nil {
-		r.rtGenerators[ascendJob.UID] = ranktable.NewGenerator(ascendJob)
+		r.setRankTableGenerator(ascendJob.UID, ranktable.NewGenerator(ascendJob))
 		hwlog.RunLog.Infof("create rtGenerator for frame %s Job %s", frame, ascendJob.Name)
 	}
 	return true
@@ -462,27 +531,21 @@ func (r *ASJobReconciler) setFaultRetryTimesToBackoffLimits(ascendJob *mindxdlv1
 			hwlog.RunLog.Errorf("failed to convert string to int, error: %v", err)
 			return err
 		}
-		r.backoffLimits[ascendJob.UID] = int32(faultRetryTimes)
+		r.setBackoffLimit(ascendJob.UID, int32(faultRetryTimes))
 	}
 	return nil
 }
 
 func (r *ASJobReconciler) onOwnerDeleteFunc() func(deleteEvent event.DeleteEvent) bool {
 	return func(e event.DeleteEvent) bool {
-		if rtg, ok := r.rtGenerators[e.Object.GetUID()]; ok {
-			if err := rtg.DeleteFile(); err != nil {
-				hwlog.RunLog.Errorf("failed to delete ranktable, err: %v", err)
-			}
-			delete(r.rtGenerators, e.Object.GetUID())
-		}
 		ascendJob, ok := e.Object.(*mindxdlv1.AscendJob)
 		if !ok {
+			r.removeRankTableGenerator(e.Object.GetUID())
 			return false
 		}
 		msg := fmt.Sprintf("Job %s is deleted.", e.Object.GetName())
 		hwlog.RunLog.Info(msg)
-		delete(r.versions, ascendJob.UID)
-		delete(r.backoffLimits, ascendJob.UID)
+		r.cleanupJobCache(ascendJob.UID, ascendJob.Namespace+"/"+ascendJob.Name)
 		return true
 	}
 }
@@ -508,9 +571,9 @@ func (r *ASJobReconciler) onPodDeleteFunc() func(event.DeleteEvent) bool {
 		if controllerRef == nil {
 			return true
 		}
-		currentVersion, ok := r.versions[controllerRef.UID]
+		currentVersion, ok := r.getVersion(controllerRef.UID)
 		if ok && int32(versionNumber) == currentVersion {
-			r.versions[controllerRef.UID]++
+			r.setVersion(controllerRef.UID, currentVersion+1)
 		}
 		r.handleHotswitchPodDelete(e)
 		return true
@@ -529,17 +592,27 @@ func (r *ASJobReconciler) handleHotswitchPodDelete(e event.DeleteEvent) {
 	}
 }
 
+// hotswitchJobKey returns the job (namespace/name) which the hot-switch pod belongs to.
+func hotswitchJobKey(pod *v1.Pod) string {
+	if jobName := pod.Labels[commonv1.JobNameLabel]; jobName != "" {
+		return fmt.Sprintf("%s/%s", pod.Namespace, jobName)
+	}
+	return fmt.Sprintf("%s/%s", pod.Namespace, getJobKeyByPod(pod))
+}
+
 func handleOldPodDeleted(pod *v1.Pod, r *ASJobReconciler) {
 	if r == nil {
 		hwlog.RunLog.Errorf("hotswitch: reconciler is nil")
 		return
 	}
-	hwlog.RunLog.Infof("hotswitch: old pod deleted,podName: %s", pod.Name)
-	newPodName := pod.Annotations[api.BackupNewPodNameKey]
+	start := time.Now()
+	jobKey, traceID := hotswitchJobKey(pod), pod.Annotations[api.BackupNewPodNameKey]
+	hwlog.RunLog.Infof("hotswitch: job<%s> traceID<%s> old pod<%s/%s> deleted", jobKey, traceID, pod.Namespace, pod.Name)
 	ctx := context.TODO()
 	newPod := &v1.Pod{}
-	if err := r.Get(ctx, types.NamespacedName{Namespace: pod.Namespace, Name: newPodName}, newPod); err != nil {
-		hwlog.RunLog.Errorf("hotswitch: could not find newPod: %s", newPod.Name)
+	if err := r.Get(ctx, types.NamespacedName{Namespace: pod.Namespace, Name: traceID}, newPod); err != nil {
+		hwlog.RunLog.Errorf("hotswitch: job<%s> traceID<%s> could not find new pod<%s/%s>, err: %v",
+			jobKey, traceID, pod.Namespace, traceID, err)
 		return
 	}
 	original := newPod.DeepCopy()
@@ -548,16 +621,16 @@ func handleOldPodDeleted(pod *v1.Pod, r *ASJobReconciler) {
 	patch := client.MergeFrom(original)
 	err := r.Patch(context.TODO(), newPod, patch)
 	if err != nil {
-		hwlog.RunLog.Errorf("hotswitch: delete annotations[podType、backupSourcePodName] failed, pod: %s/%s,err:%v",
-			newPod.Namespace, newPod.Name, err)
+		hwlog.RunLog.Errorf("hotswitch: job<%s> traceID<%s> delete annotations[podType、backupSourcePodName] failed, pod: %s/%s,err:%v",
+			jobKey, traceID, newPod.Namespace, newPod.Name, err)
 		return
 	}
-	hwlog.RunLog.Infof("hotswitch: delete annotations[podType、backupSourcePodName] success, pod: %s/%s",
-		newPod.Namespace, newPod.Name)
+	hwlog.RunLog.Infof("hotswitch: job<%s> traceID<%s> delete annotations[podType、backupSourcePodName] success, pod: %s/%s, cost: %v",
+		jobKey, traceID, newPod.Namespace, newPod.Name, time.Since(start))
 
 	// genn ranktable again in hotswitch scene
 	jobId := getJobKeyByPod(pod)
-	rtg, ok := r.rtGenerators[jobId]
+	rtg, ok := r.getRankTableGenerator(jobId)
 	if !ok {
 		hwlog.RunLog.Warnf("rank table generator not found for job %s", jobId)
 		return
@@ -565,6 +638,8 @@ func handleOldPodDeleted(pod *v1.Pod, r *ASJobReconciler) {
 	rtg.SetStatus(utils.InitialRTStatus)
 	rtg.SetFileStatus(utils.InitialRTStatus)
 	rtg.SetConfigmapStatus(utils.InitialRTStatus)
+	hwlog.RunLog.Infof("hotswitch: job<%s> traceID<%s> ranktable status reset, total cost: %v",
+		jobKey, traceID, time.Since(start))
 }
 
 func handleNewPodDeleted(pod *v1.Pod, r *ASJobReconciler) {
@@ -572,12 +647,14 @@ func handleNewPodDeleted(pod *v1.Pod, r *ASJobReconciler) {
 		hwlog.RunLog.Errorf("hotswitch: reconciler is nil")
 		return
 	}
+	start := time.Now()
+	jobKey, oldPodName := hotswitchJobKey(pod), pod.Annotations[api.BackupSourcePodNameKey]
+	hwlog.RunLog.Infof("hotswitch: job<%s> traceID<%s> new pod<%s/%s> deleted", jobKey, pod.Name, pod.Namespace, pod.Name)
 	ctx := context.TODO()
-	hwlog.RunLog.Infof("hotswitch: new pod deleted,podName: %s", pod.Name)
-	oldPodName := pod.Annotations[api.BackupSourcePodNameKey]
 	oldPod := &v1.Pod{}
 	if err := r.Get(ctx, types.NamespacedName{Namespace: pod.Namespace, Name: oldPodName}, oldPod); err != nil {
-		hwlog.RunLog.Errorf("hotswitch: get old pod err: %s", oldPodName)
+		hwlog.RunLog.Errorf("hotswitch: job<%s> traceID<%s> get old pod<%s/%s> err: %v",
+			jobKey, pod.Name, pod.Namespace, oldPodName, err)
 		return
 	}
 	original := oldPod.DeepCopy()
@@ -586,12 +663,12 @@ func handleNewPodDeleted(pod *v1.Pod, r *ASJobReconciler) {
 	patch := client.MergeFrom(original)
 	err := r.Patch(context.TODO(), oldPod, patch)
 	if err != nil {
-		hwlog.RunLog.Errorf("hotswitch: delete annotations[inHotSwitchFlow、backupNewPodName] failed, pod: %s/%s,err:%v",
-			oldPod.Namespace, oldPod.Name, err)
+		hwlog.RunLog.Errorf("hotswitch: job<%s> traceID<%s> delete annotations[inHotSwitchFlow、backupNewPodName] failed, pod: %s/%s,err:%v",
+			jobKey, pod.Name, oldPod.Namespace, oldPod.Name, err)
 		return
 	}
-	hwlog.RunLog.Infof("hotswitch: delete annotations[inHotSwitchFlow、backupNewPodName] success, pod: %s/%s",
-		oldPod.Namespace, oldPod.Name)
+	hwlog.RunLog.Infof("hotswitch: job<%s> traceID<%s> delete annotations[inHotSwitchFlow、backupNewPodName] success, pod: %s/%s, cost: %v",
+		jobKey, pod.Name, oldPod.Namespace, oldPod.Name, time.Since(start))
 }
 
 // ControllerName get controller name
@@ -709,7 +786,7 @@ func (r *ASJobReconciler) writeRanktableToCm(jobName, namespace string, uid type
 	if err != nil {
 		return err
 	}
-	rtg, ok := r.rtGenerators[uid]
+	rtg, ok := r.getRankTableGenerator(uid)
 	if !ok {
 		return fmt.Errorf("ranktable generaotor not found for job %s", jobName)
 	}

@@ -485,7 +485,7 @@ func TestGenRankTable(t *testing.T) {
 			args: args{ji: newJobInfo(acjob)}},
 	}
 	r := newCommonReconciler()
-	r.rtGenerators = map[types.UID]generator.RankTableGenerator{testUid: rtg}
+	r.setRankTableGenerator(testUid, rtg)
 	patch1 := gomonkey.ApplyPrivateMethod(r, "saveRankTable", func(r *ASJobReconciler,
 		rtg generator.RankTableGenerator,
 		jobName, namespace string, uid types.UID) {
@@ -512,7 +512,7 @@ func newReconcilerWithRtg() *ASJobReconciler {
 	acjob.UID = testUid
 	rtg := ranktable.NewGenerator(acjob)
 	r := newCommonReconciler()
-	r.rtGenerators = map[types.UID]generator.RankTableGenerator{testUid: rtg}
+	r.setRankTableGenerator(testUid, rtg)
 	return r
 }
 
@@ -638,7 +638,7 @@ func TestGenRankTablePodSetChanged(t *testing.T) {
 		acjob.UID = testUid
 		rtg := ranktable.NewGenerator(acjob)
 		rtg.SetStatus(utils.CompletedRTStatus)
-		r.rtGenerators = map[types.UID]generator.RankTableGenerator{testUid: rtg}
+		r.setRankTableGenerator(testUid, rtg)
 
 		pod := &corev1.Pod{
 			ObjectMeta: metav1.ObjectMeta{
@@ -670,7 +670,7 @@ func TestGenRankTablePodSetChanged(t *testing.T) {
 		acjob.UID = testUid + "_02"
 		rtg := ranktable.NewGenerator(acjob)
 		rtg.SetStatus(utils.CompletedRTStatus)
-		r.rtGenerators = map[types.UID]generator.RankTableGenerator{testUid + "_02": rtg}
+		r.setRankTableGenerator(testUid+"_02", rtg)
 
 		validAnno := newValidDeviceAnno()
 		now := metav1.Now()
@@ -715,7 +715,7 @@ func TestGenRankTablePodSetChanged(t *testing.T) {
 		acjob.UID = testUid + "_03"
 		rtg := ranktable.NewGenerator(acjob)
 		rtg.SetStatus(utils.CompletedRTStatus)
-		r.rtGenerators = map[types.UID]generator.RankTableGenerator{testUid + "_03": rtg}
+		r.setRankTableGenerator(testUid+"_03", rtg)
 
 		now := metav1.Now()
 		terminatingPod := &corev1.Pod{
@@ -743,7 +743,7 @@ func TestGenRankTablePodSetChanged(t *testing.T) {
 		acjob.UID = testUid + "_04"
 		rtg := ranktable.NewGenerator(acjob)
 		rtg.SetStatus(utils.CompletedRTStatus)
-		r.rtGenerators = map[types.UID]generator.RankTableGenerator{testUid + "_04": rtg}
+		r.setRankTableGenerator(testUid+"_04", rtg)
 
 		validAnno := newValidDeviceAnno()
 		now := metav1.Now()

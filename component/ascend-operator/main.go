@@ -132,6 +132,7 @@ func main() {
 		return
 	}
 	report.ReportVersionToConfigMap(mgr.GetClient(), ctx, info, "ascend-operator")
+	logEffectiveConfig()
 	hwlog.RunLog.Info("starting manager")
 	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
 		hwlog.RunLog.Errorf("problem running manager, err: %s", err)
@@ -139,15 +140,25 @@ func main() {
 	}
 }
 
+// logEffectiveConfig prints the effective configuration once, after out-of-range values fall back to defaults.
+func logEffectiveConfig() {
+	hwlog.RunLog.Infof("effective config: logLevel=%d, logFile=%s, maxAge=%d, maxBackups=%d, isCompress=%t, "+
+		"kubeApiQps=%g, kubeApiBurst=%d, enableGangScheduling=%t, jobScanInterval=%d, "+
+		"enableHealthz=%t, healthzAddress=%s",
+		hwLogConfig.LogLevel, hwLogConfig.LogFileName, hwLogConfig.MaxAge, hwLogConfig.MaxBackups,
+		hwLogConfig.IsCompress, QPS, Burst, enableGangScheduling, jobScanInterval,
+		hzFlags.EnableHealthz, hzFlags.HealthzAddress)
+}
+
 func initKubeConfig() *rest.Config {
 	kubeConfig := ctrl.GetConfigOrDie()
 
 	if QPS <= 0 || QPS > maxQPS {
-		hwlog.RunLog.Warnf("kubeApiQps is invalid, require (0, %f) use default value %f", maxQPS, defaultQPS)
+		hwlog.RunLog.Warnf("kubeApiQps %f is invalid, require (0, %f) use default value %f", QPS, maxQPS, defaultQPS)
 		QPS = defaultQPS
 	}
 	if Burst <= 0 || Burst > maxBurst {
-		hwlog.RunLog.Warnf("kubeApiBurst is invalid, require (0, %d) use default value %d", maxBurst, defaultBurst)
+		hwlog.RunLog.Warnf("kubeApiBurst %d is invalid, require (0, %d) use default value %d", Burst, maxBurst, defaultBurst)
 		Burst = defaultBurst
 	}
 
