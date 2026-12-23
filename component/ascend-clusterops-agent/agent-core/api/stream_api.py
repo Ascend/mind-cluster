@@ -98,10 +98,15 @@ async def post_chat_stream(turn: ChatTurn) -> StreamingResponse:
         # 每轮一个队列，两头各接一端：工具集往里写帧，翻译器从里读帧（显式交接，不用 ContextVar）。
         queue: asyncio.Queue = asyncio.Queue()
         graph = build_graph(llm, _tools.with_emitter(_queue_emitter(queue)), _checkpointer)
-    except Exception:
+    except Exception as exc:
         # 装配失败（密钥格式错、图校验失败等）和「没有模型」同样是逐轮状态：HTTP 200 + error 帧，
         # 绝不能是 500——前端的 ReadableStream 解析不了非 SSE 的错误页。
-        logger.warning("chat stream build failed (session=%s)", _short_key(turn.session_id), exc_info=True)
+        logger.warning(
+            "chat stream build failed (session=%s): %s: %s",
+            _short_key(turn.session_id),
+            exc.__class__.__name__,
+            _short_error(exc),
+        )
         return _sse(_degraded_stream(turn.session_id))
     return _sse(_turn_stream(graph, turn.session_id, turn.message, queue))
 
@@ -165,7 +170,9 @@ def _failure_frame(exc: BaseException, session_id: str) -> str:
         logger.warning("chat turn hit the superstep ceiling (session=%s)", _short_key(session_id))
         return events.frame(events.EVENT_ERROR, {"message": "本轮超出最大推理步数，请缩小问题范围后重试"})
     # 异常首行可能带内网地址与路径，所以帧里只给固定文案。
-    logger.warning("chat turn failed (%s): %s", _short_error(exc), exc, exc_info=True)
+    # 服务端日志只留一行「异常类型 + 首行原因」：此类 “模型不可用” 失败栈多为 httpx/openai/langgraph
+    # 的第三方帧（实测近 200 行），无 traceback 也可定位。
+    logger.warning("chat turn failed (%s: %s)", exc.__class__.__name__, _short_error(exc))
     return events.frame(events.EVENT_ERROR, {"message": "模型服务不可用，请稍后重试或查看组件日志。"})
 
 

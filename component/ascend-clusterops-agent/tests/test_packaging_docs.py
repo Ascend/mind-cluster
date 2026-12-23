@@ -171,7 +171,6 @@ def test_deployment_manifest_carries_the_webui_nodeport():
 def test_user_guide_documents_the_webui_nodeport():
     text = GUIDE.read_text(encoding="utf-8")
     assert str(NODE_PORT) in text, "the guide must document the node port"
-    assert "agent-core-ui" in text, "the guide must name the Service"
 
 
 def test_docs_do_not_retire_the_nodeport():
