@@ -25,6 +25,11 @@ job-summary, hccl.json or relcache read.
 A name may match more than one task type in the same namespace. Every hit is returned
 in ``data.jobs[]`` (fixed ACJob-then-VCJob order); a single-task query is simply a
 one-item list, with no second single-task field set to keep in sync.
+
+When both task types are definitively absent for the requested namespace/name, the
+target does not exist: raise ``TARGET_NOT_FOUND`` (HTTP 404) instead of returning an
+empty ``data.jobs`` list. If a task-type read failed, the absence cannot be asserted
+and the result stays ``partial`` with an empty list.
 """
 
 from __future__ import annotations
@@ -33,7 +38,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from agent_core.datasources.query_context import QueryContext, get_gateway
-from agent_core.query_schemas import Job, JobData, JobPod, JobQuery, JobQueryResult
+from agent_core.query_schemas import Job, JobData, JobPod, JobQuery, JobQueryResult, QueryFailure
 from agent_core.tools.envelope import build_result, log_source_issue
 
 TOOL = "task_status"
@@ -175,13 +180,22 @@ def _read_task_objects(request: JobQuery, ctx: QueryContext) -> Tuple[List[Tuple
 def task_status(request: JobQuery, ctx: QueryContext) -> JobQueryResult:
     found, read_gap = _read_task_objects(request, ctx)
     if not found:
-        # No type can be confirmed: the Pods cannot be attributed, so they are not read.
-        return build_result(
-            JobQueryResult,
-            TOOL,
-            ctx,
-            JobData(),
-            complete=False,
+        if read_gap:
+            # A source read failed, so neither type can be confirmed absent; this is not "not found".
+            return build_result(
+                JobQueryResult,
+                TOOL,
+                ctx,
+                JobData(),
+                complete=False,
+            )
+        # Both task types were definitively read as absent. The Pods cannot be attributed,
+        # so they are not read; the requested target itself does not exist.
+        raise QueryFailure(
+            "TARGET_NOT_FOUND",
+            f"task {request.namespace}/{request.job} not found",
+            http_status=404,
+            path="job",
         )
 
     pods = get_gateway(ctx).list_pods(request.namespace)
