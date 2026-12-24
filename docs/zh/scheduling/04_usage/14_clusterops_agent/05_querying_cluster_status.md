@@ -501,7 +501,7 @@ JSON输出示例如下（数据仅供参考）：
 
 > [!NOTE]
 >
-> 任务状态取自ACJob/VCJob对象自身的`status`字段，不根据Pod状态推断。同名ACJob和VCJob同时存在时不构成类型冲突：`data.jobs[]`分别列出每个任务及其状态。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`；任务不存在时`data.jobs=[]`、返回体`status=partial`。
+> 任务状态取自ACJob/VCJob对象自身的`status`字段，不根据Pod状态推断。同名ACJob和VCJob同时存在时不构成类型冲突：`data.jobs[]`分别列出每个任务及其状态。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`。任务不存在时返回`status=error`（`errors[0].code=TARGET_NOT_FOUND`）；任务对象读取失败（无权限、超时等）时返回`status=partial`。
 
 ## 使用故障诊断工具<a name="sectionclusteropsquerydiagnose"></a>
 
@@ -772,8 +772,8 @@ JSON输出示例如下（数据仅供参考）：
 `faulty_device`的`data.node.<节点名>`下包含`devices`，`switch`，`dpu`，`public_faults`四个列表字段，分别对应表格`SOURCE`列的四种取值；`node_health`是节点健康对象。其他工具的字段见[查询工具接口](../../06_api/21_clusterops_agent_tools.md#sectionclusteropstoolsdata)。
 
 - `status=ok`：本次范围内读取完整且解析无误；`data`中的空数组、空节点对象表示“范围内确实没有记录”。
-- `status=partial`：查询已执行，但结果不完整。可能缺少部分节点、节点健康或资源字段，此时已读取的部分数据仍会返回。指定的`node`节点中有节点不属于当前集群时，`errors[]`会合并给出`node <name1>,<name2> not found`（单节点为`node <name> not found`）；Node列表未能完整读取（如分页中断，只读到部分节点）时，`faulty_device`、`isolated_device`因无法确定节点范围而不返回节点数据（`data.node={}`），`cluster_resource`仍按已读到的Node/Pod数据返回，因为其容量数据直接来自已读到的Node和Pod对象。未在`errors[]`中说明的原因需查看agent-core日志。
-- `status=error`：查询工具没有执行完成（参数非法、工具不存在、内部异常），或指定的`node`节点**全部**不在集群内（`errors[0].message=all requested nodes were not found: node <name1>,<name2> not found`）。上述情况下没有业务数据，返回JSON的`data`字段为`null`，错误信息在`errors[]`中。表格模式下只输出错误信息。
+- `status=partial`：查询已执行，但结果不完整。可能缺少部分节点、节点健康或资源字段，此时已读取的部分数据仍会返回。指定的`node`节点中有节点不属于当前集群时，`errors[]`会合并给出`node <name1>,<name2> not found`（单节点为`node <name> not found`）；Node列表未能完整读取（如分页中断，只读到部分节点）时，`faulty_device`、`isolated_device`因无法确定节点范围而不返回节点数据（`data.node={}`），`cluster_resource`仍按已读到的Node/Pod数据返回，因为其容量数据直接来自已读到的Node和Pod对象。`task_status`的任务对象读取失败、无法确认是否存在时也返回`status=partial`、`data.jobs=[]`。未在`errors[]`中说明的原因需查看agent-core日志。
+- `status=error`：查询工具没有执行完成（参数非法、工具不存在、内部异常），或指定的`node`节点**全部**不在集群内（`errors[0].message=all requested nodes were not found: node <name1>,<name2> not found`），或`task_status`指定的`namespace`/`job`在两类任务对象中都不存在（`errors[0].code=TARGET_NOT_FOUND`，`errors[0].message=task <namespace>/<job> not found`）。上述情况下没有业务数据，返回JSON的`data`字段为`null`，错误信息在`errors[]`中。表格模式下只输出错误信息。
 
 常见返回情况：
 
@@ -787,10 +787,10 @@ JSON输出示例如下（数据仅供参考）：
 | 指定的节点部分不存在 | `status=partial`，`errors[]`合并为一条`node <name1>,<name2> not found`（单节点为`node <name> not found`），存在的节点正常返回 |
 | 集群无节点级故障（`cluster-info-node-cm`数据值为空串） | `status=ok`，`data.node`中不包含`node_health` |
 | 部分节点存在节点级故障 | `status=ok`，有节点级故障记录的节点包含`node_health`，其余节点不包含该字段 |
-| 指定的任务不存在 | `task_status`返回`status=partial`，`data.jobs=[]`；`diagnose`返回`status=error`，`data.error`提示任务不存在，`data.pods=[]`，`errors[]`中给出错误说明 |
+| 指定的任务不存在 | `task_status`返回`status=error`、`data=null`，`errors[0].code=TARGET_NOT_FOUND`、`errors[0].path=job`、`errors[0].message=task <namespace>/<job> not found`；`diagnose`返回`status=error`，`data.error`提示任务不存在，`data.pods=[]`，`errors[]`中给出错误说明 |
 | 参数或工具错误 | `status=error`，`errors[].code`为`INVALID_ARGUMENT`/`TOOL_NOT_FOUND`/`INTERNAL_ERROR` |
 
-`errors[]`只在工具执行失败、或指定的`node`节点部分不存在时非空，字段定义见[查询工具接口](../../06_api/21_clusterops_agent_tools.md#tableclusteropsissue)。例如，指定的节点部分不存在时，其中一项可能为：
+`errors[]`只在工具执行失败、指定的`node`节点部分不存在、或`task_status`指定的任务不存在时非空，字段定义见[查询工具接口](../../06_api/21_clusterops_agent_tools.md#tableclusteropsissue)。例如，指定的节点部分不存在时，其中一项可能为：
 
 ```json
 {

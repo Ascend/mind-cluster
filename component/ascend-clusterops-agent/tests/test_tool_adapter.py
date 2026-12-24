@@ -228,6 +228,7 @@ class _QueryFailure(Exception):
         (ConnectionError("refused"), "task_status", tool_adapter.INTERNAL_ERROR),
         (_QueryFailure("INTERNAL_ERROR", "内部错误"), "diagnose", tool_adapter.INTERNAL_ERROR),
         (_QueryFailure("TOOL_NOT_FOUND", "没有这个能力"), "faulty_device", tool_adapter.TOOL_NOT_FOUND),
+        (_QueryFailure("TARGET_NOT_FOUND", "任务不存在"), "task_status", tool_adapter.TARGET_NOT_FOUND),
         (ValueError("plain"), "task_status", tool_adapter.INTERNAL_ERROR),
     ],
 )

@@ -176,7 +176,7 @@
 |status|string|取值为`ok`/`partial`/`error`。`ok`表示执行成功且数据完整，`partial`表示已执行但数据不完整，`error`表示未执行完成；不表示设备健康或任务成败。|
 |elapsed_ms|int|服务端耗时（毫秒）。|
 |data|object|业务数据：4个查询工具见[查询结果data](#sectionclusteropstoolsdata)，`diagnose`见[诊断工具](#sectionclusteropstoolsdiagnose)。查询工具在`status=error`时，JSON响应中该字段为`null`，表示没有业务数据，与空对象不同。|
-|errors|array|Issue对象数组，每个元素的字段见[表9](#tableclusteropsissue)；无错误时为`[]`，工具执行失败，或`node`中指定的节点不存在时非空。|
+|errors|array|Issue对象数组，每个元素的字段见[表9](#tableclusteropsissue)；无错误时为`[]`，工具执行失败、`node`中指定的节点不存在，或`task_status`指定的任务不存在时非空。|
 
 **表9** Issue字段
 
@@ -186,7 +186,7 @@
 |---|---|---|
 |code|string|执行失败码，见[错误码与状态映射](#sectionclusteropstoolserrors)。|
 |source_id|string|用于标识失败涉及的数据来源；未提供时，JSON响应中该字段为`null`。|
-|path|string|出错位置，取值为出错字段的路径，例如`node.0`表示`node`数组的第1项。节点不存在时为`node`，没有具体位置时，JSON响应中该字段为`null`。|
+|path|string|出错位置，取值为出错字段的路径，例如`node.0`表示`node`数组的第1项。节点不存在时为`node`，任务不存在时为`job`，没有具体位置时，JSON响应中该字段为`null`。|
 |message|string|可读说明。|
 |retryable|boolean|是否可重试，当前固定为false。|
 
@@ -194,11 +194,11 @@
 
 - `ok`：本次范围内读取完整且解析无误；空业务数组/空节点对象表示“范围内确实没有记录”。
 - `partial`：查询已执行，但返回的数据不完整，`data`保留已读部分；具体判定条件见[查询行为边界](#sectionclusteropstoolsbounds)。
-- `error`：工具没有执行完成，或诊断业务失败。参数非法、工具不存在、未预期异常，或`node`中指定的节点**全部**不在集群内时，JSON响应中的`data`字段为`null`，原因见`errors[]`；`diagnose`的诊断业务已执行但失败、超时或并发冲突时，`data`仍包含诊断业务字段，失败原因见`data.error`和`errors[]`。
+- `error`：工具没有执行完成，或诊断业务失败。参数非法、工具不存在、未预期异常、`node`中指定的节点**全部**不在集群内，或`task_status`指定的`namespace`/`job`未命中任何任务对象时，JSON响应中的`data`字段为`null`，原因见`errors[]`；`diagnose`的诊断业务已执行但失败、超时或并发冲突时，`data`仍包含诊断业务字段，失败原因见`data.error`和`errors[]`。
 
 > [!NOTE]
 >
-> 读取返回体的固定顺序：先看`status`，再看`errors`，最后看`data`。只有`status=ok`时，空业务数组才可解释为“本次完整范围内没有记录”；`partial`时`errors`可能给出不存在的节点，其余缺口原因需查服务端日志（业务层日志不带`request_id`，只能按`tool`与时间定位）。
+> 读取返回体的固定顺序：先看`status`，再看`errors`，最后看`data`。只有`status=ok`时，空业务数组才可解释为“本次完整范围内没有记录”；`partial`时`errors`可能给出部分不存在的节点，其余缺口原因需查服务端日志（业务层日志不带`request_id`，只能按`tool`与时间定位）。
 
 ## 查询结果data<a name="sectionclusteropstoolsdata"></a>
 
@@ -470,7 +470,7 @@
 
 |字段|类型|取值来源|说明|
 |---|---|---|---|
-|jobs|array|请求参数`namespace`、`job`及命中的任务对象|按名称命中的全部任务项，按ACJob、VCJob固定顺序排列；每项含`namespace`、`job_name`、`job_type`、`status`、`pods`。单任务命中时列表长度为1，同名多类型命中时包含多项；无命中时为`[]`。|
+|jobs|array|请求参数`namespace`、`job`及命中的任务对象|按名称命中的全部任务项，按ACJob、VCJob固定顺序排列；每项含`namespace`、`job_name`、`job_type`、`status`、`pods`。单任务命中时列表长度为1，同名多类型命中时包含多项；两类任务对象均未命中时返回`status=error`、`data=null`（`TARGET_NOT_FOUND`），不返回空数组。|
 
 **表22** pods[]字段
 
@@ -485,7 +485,7 @@
 
 > [!NOTE]
 >
-> 任务状态以任务对象自身状态为准，不从Pod推断；Pod只用于展示。同名ACJob和VCJob同时命中时，`data.jobs[]`分别返回每项任务及其状态，不合并为一个状态，也不因此标记`partial`。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`；任务不存在时`data.jobs=[]`、返回体`status=partial`。
+> 任务状态以任务对象自身状态为准，不从Pod推断；Pod只用于展示。同名ACJob和VCJob同时命中时，`data.jobs[]`分别返回每项任务及其状态，不合并为一个状态，也不因此标记`partial`。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`。任务不存在时返回`status=error`（`errors[0].code=TARGET_NOT_FOUND`）；任务对象读取失败（无权限、超时等）时返回`status=partial`。
 
 **响应示例**
 
@@ -512,6 +512,27 @@
     ]
   },
   "errors": []
+}
+```
+
+任务不存在时（HTTP状态码404）：
+
+```json
+{
+  "request_id": "d4e5f6a7b8c949009a0b1c2d3e4f5a6b",
+  "tool": "task_status",
+  "status": "error",
+  "elapsed_ms": 6,
+  "data": null,
+  "errors": [
+    {
+      "code": "TARGET_NOT_FOUND",
+      "source_id": null,
+      "path": "job",
+      "message": "task training/missing-job not found",
+      "retryable": false
+    }
+  ]
 }
 ```
 
@@ -585,7 +606,7 @@
 
 ## 错误码与状态映射<a name="sectionclusteropstoolserrors"></a>
 
-`errors[]`只承载执行失败和显式指定节点不存在两类情况。其错误码与HTTP状态、返回体`status`、`data`的对应关系如下。
+`errors[]`只承载执行失败、显式指定的节点不存在，以及`task_status`指定的任务不存在三类情况。其错误码与HTTP状态、返回体`status`、`data`的对应关系如下。
 
 **表25** `errors[]`错误码
 
@@ -593,7 +614,7 @@
 |---|---|---|---|
 |`INVALID_ARGUMENT`|`error`|422|参数类型、取值或未知参数校验失败。|
 |`TOOL_NOT_FOUND`|`error`|404|对应工具不存在。|
-|`TARGET_NOT_FOUND`|`error`|404|`node`中指定的节点全部不在集群内。|
+|`TARGET_NOT_FOUND`|`error`|404|`node`中指定的节点全部不在集群内；或`task_status`查询的`namespace`/`job`未命中任何任务对象。|
 |`TARGET_NOT_FOUND`|`partial`|200|`node`中指定的节点部分不存在。|
 |`INTERNAL_ERROR`|`error`|500|未预期内部异常；诊断失败、超时、并发冲突也归此码。|
 
@@ -602,14 +623,15 @@
 - `status=error`时，JSON响应中的`data`字段为`null`（`diagnose`的业务失败除外，见[status取值说明](#sectionclusteropstoolsenvelopestatus)），`errors[]`中至少有一条issue，其`code`为表25中的错误码。
 - `status=partial`时，`data`保留已读部分，HTTP状态为200；只有`TARGET_NOT_FOUND`（部分节点不存在）这种情况会在`errors[]`中给出错误码，其余`partial`场景的`errors[]`为空。
 
-`TARGET_NOT_FOUND`的两种返回：
+`TARGET_NOT_FOUND`的返回：
 
 - `node`中指定的节点全部不在集群内：`status=error`，HTTP状态为404，JSON响应中的`data`字段为`null`，`errors[0].message=all requested nodes were not found: node <name1>,<name2> not found`。
 - `node`中指定的节点部分不存在：`status=partial`，HTTP状态为200，`errors[]`合并为一条issue，其`message=node <name1>,<name2> not found`（单节点为`message=node <name> not found`），存在的节点在`data`中正常返回。
+- `task_status`指定的`namespace`/`job`在ACJob和VCJob两类任务对象中都不存在：`status=error`，HTTP状态为404，JSON响应中的`data`字段为`null`，`errors[0]`的`code=TARGET_NOT_FOUND`、`path=job`、`message=task <namespace>/<job> not found`。若任务对象读取失败（无权限、超时等）而无法确认是否存在，则仍返回`status=partial`、`data.jobs=[]`、`errors=[]`，不能当作任务不存在。
 
 > [!NOTE]
 >
-> 除指定的节点不存在外，业务层查询问题不会出现在`errors[]`，也不改变HTTP状态，只记服务端日志。日志中的业务码包括`SOURCE_NOT_FOUND`（来源缺失）/`SOURCE_FORBIDDEN`（无权限）/`SOURCE_INVALID`（内容损坏、字段非法）/`SOURCE_UNAVAILABLE`（超时/不可达/分页中断）。它们的影响通过`status=partial`或JSON响应中`data`下的对应字段为`null`体现；该值为`null`表示不可知，不代表`0`或没有记录。
+> 除指定的节点不存在、指定的任务不存在外，业务层查询问题不会出现在`errors[]`，也不改变HTTP状态，只记服务端日志。日志中的业务码包括`SOURCE_NOT_FOUND`（来源缺失）/`SOURCE_FORBIDDEN`（无权限）/`SOURCE_INVALID`（内容损坏、字段非法）/`SOURCE_UNAVAILABLE`（超时/不可达/分页中断）。它们的影响通过`status=partial`或JSON响应中`data`下的对应字段为`null`体现；该值为`null`表示不可知，不代表`0`或没有记录。
 
 ## 查询行为边界<a name="sectionclusteropstoolsbounds"></a>
 
@@ -626,12 +648,12 @@
     - CM中不属于当前Node列表的残留节点不返回。
   - `isolated_device`：隔离CM可读且当前Node列表中的节点名单可完整解析即`ok`；CM不存在视为合法空集；CM中不在Node列表的残留节点不返回。
   - `cluster_resource`：Node/Pod列表完整、请求节点都存在、`capacity/allocatable`可解析且`capacity≥allocatable`即`ok`。请求节点存在但没有任何整卡资源键时，不生成该节点的条目，状态仍为`ok`；指定的节点只带不受支持的NPU类资源时为`partial`。JSON响应中`fault`字段为`null`表示对应资源类型的设备信息不可读或无法判定；`isolated`字段为`null`表示隔离名单不可读、Node范围无法判定、该节点的隔离名单解析不完整，或隔离设备无法归属到该资源类型。
-  - `task_status`：已返回的全部任务项中，每个任务对象UID可核验、任务状态可判定（不为`unknown`），且Pod列表完整，返回体才为`ok`。同名ACJob/VCJob双命中本身不构成`partial`；任一任务项缺UID或状态无法判定、任务CR读取有缺口或Pod列表不完整时返回`partial`，已返回任务项仍各自保留其字段和状态。
+  - `task_status`：已返回的全部任务项中，每个任务对象UID可核验、任务状态可判定（不为`unknown`），且Pod列表完整，返回体才为`ok`。同名ACJob/VCJob双命中本身不构成`partial`；任一任务项缺UID或状态无法判定、任务CR读取有缺口或Pod列表不完整时返回`partial`，已返回任务项仍各自保留其字段和状态。任务不存在的错误返回及读取失败时的返回口径见[错误码与状态映射](#sectionclusteropstoolserrors)。
 - **读取中断**：分页在某一页失败后停止翻页并保留已读数据；按指定节点逐个读取时，遇到非404失败即停止后续读取并保留已读节点。以上均体现在`status=partial`，不进入`errors[]`；但Node列表本身未读完时，`faulty_device`、`isolated_device`按上一条整体不返回节点数据。
 - **节点级故障与芯片级故障**：`mindx-dl/cluster-info-device-{m}`节点条目内`DeviceList`的`-Fault[]`，或`kube-system/mindx-dl-deviceinfo-{node}`的`DeviceInfoCfg`中`DeviceInfo.DeviceList`的`-Fault[]`，其中`npu_name`为空表示节点级事实（JSON响应中`chip_type`字段为`null`），非空表示芯片级；`mindx-dl/cluster-info-node-cm`的`FaultDevList[]`全部是节点级事实。工具按来源返回的`npu_name`判定层级，不额外推断。节点级补源只在设备信息中没有节点级条目时读取。
 - **故障/隔离统计**：`cluster_resource`的`fault`和`isolated`独立统计。`fault`统计设备故障记录中的故障卡，`isolated`统计ClusterD隔离名单中的隔离卡，同一张卡可以同时计入两个字段。它们不从`capacity`和`allocatable`的差值推算，也不要求`capacity`、`allocatable`、`fault`、`isolated`之间满足加减关系。无法判定某资源类型的统计时，JSON响应中对应字段为`null`，例如Node范围无法判定时`fault`和`isolated`均为`null`，不会以`0`表示未知；`capacity`、`allocatable`、`used`、`idle`等其他字段仍按已读取的数据返回。
 - **预隔离**：`fault_handling=PreSeparateNPU`保留在`faulty_device`的`devices[].faults[]`中，不单独计数，也不计为已隔离卡（隔离只认ClusterD名单）。
-- **任务状态推断**：只读每个任务对象自身的`status`；Pod不参与判定。同名ACJob/VCJob同时命中时，JSON响应在`data.jobs[]`中逐项返回各自的任务状态；单个任务项状态无法判定时该项`status=unknown`，返回体`status=partial`。任务不存在时`data.jobs=[]`，返回体`status=partial`。
+- **任务状态推断**：只读每个任务对象自身的`status`；Pod不参与判定。同名ACJob/VCJob同时命中时，JSON响应在`data.jobs[]`中逐项返回各自的任务状态。
 
 ## Kubectl Plugin使用<a name="sectionclusteropstoolscli"></a>
 
