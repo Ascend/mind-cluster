@@ -25,7 +25,7 @@ import pytest
 from agent_core import query_api
 from agent_core.datasources.query_context import QueryContext
 from agent_core.datasources.gateway import SourceReadResult
-from agent_core.query_schemas import JobQuery
+from agent_core.query_schemas import JobQuery, QueryFailure
 from agent_core.tools import task_status as task_status_module
 from agent_core.tools.task_status import task_status
 from fastapi import FastAPI
@@ -222,13 +222,19 @@ def test_non_crash_waiting_reason_keeps_the_phase_status():
     ]
 
 
-def test_missing_task_object_is_unknown_and_never_reads_pods():
-    result, ctx = run()
+def test_missing_task_object_is_target_not_found_and_never_reads_pods():
+    request = JobQuery(job="train-a", namespace="default")
+    ctx = QueryContext(request)
+    ctx.gateway = FakeGateway(ctx)
 
-    assert result.status == "partial"
-    assert result.data.model_dump() == {
-        "jobs": [],
-    }
+    with pytest.raises(QueryFailure) as caught:
+        task_status(request, ctx)
+
+    error = caught.value
+    assert error.code == "TARGET_NOT_FOUND"
+    assert error.http_status == 404
+    assert error.path == "job"
+    assert error.message == "task default/train-a not found"
     assert ctx.gateway.pod_reads == 0
 
 
@@ -384,3 +390,28 @@ def test_http_multiple_task_objects_returns_all_tasks(monkeypatch):
     ]
     assert payload["data"]["jobs"][0]["pods"] == [{"pod_name": "acjob-worker", "status": "running"}]
     assert payload["data"]["jobs"][1]["pods"] == [{"pod_name": "vcjob-worker", "status": "failed"}]
+
+
+def test_http_missing_task_is_404_target_not_found(monkeypatch):
+    request = JobQuery(job="missing-job", namespace="training")
+    ctx = QueryContext(request)
+    ctx.gateway = FakeGateway(ctx)
+    monkeypatch.setattr(query_api, "QueryContext", lambda *_args, **_kwargs: ctx)
+    app = FastAPI()
+    app.include_router(query_api.router)
+    response = TestClient(app).post("/tools/task_status", json=request.model_dump())
+
+    assert response.status_code == 404
+    payload = response.json()
+    assert payload["tool"] == "task_status"
+    assert payload["status"] == "error"
+    assert payload["data"] is None
+    assert payload["errors"] == [
+        {
+            "code": "TARGET_NOT_FOUND",
+            "source_id": None,
+            "path": "job",
+            "message": "task training/missing-job not found",
+            "retryable": False,
+        }
+    ]

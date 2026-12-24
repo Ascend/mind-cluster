@@ -36,31 +36,33 @@ allowed-tools: [task_status]
 
 **返回是工具层原始信封 JSON**，不经过任何摘要或改写：`request_id`、`tool`、`status`、`elapsed_ms`、`data`、`errors[]`。下面的字段路径就是 JSON 里的实际路径，直接用路径引用，不要把整段 JSON 贴给用户。返回超过长度上限时末尾会带一句「已截断」声明：被截断的部分没有输出，不代表为空或不存在，需要完整数据请缩小查询范围或改用 kubectl 查询，并把这一点写进结论。
 
-`data` 是任务级对象（无节点分组）：
+成功时 `data` 是任务级对象（无节点分组）：
 
 - `data.jobs[]`：按名称命中的**全部任务项**，每项含 `namespace`、`job_name`、`job_type`、`status`、`pods[]`，按 ACJob、VCJob 的固定顺序排列；单任务命中时也包含一项
 
 解读要点：
 
 - **始终以 `data.jobs[]` 为准**：单任务是长度为 1 的列表，同名多类型时是多项；不要只读取第一项，也不要把多个任务合并成一个状态。
-- **不要把外层 `status` 当任务状态**：外层是查询质量（`ok`/`partial`/`error`），任务状态看 `data.jobs[].status`；任务失败（`failed`）不代表查询失败。
-- **`data.jobs[].status=unknown` 的来源**：① 任务对象存在但状态不可判定；② 对象读取失败无法确认（权限/超时）。如果 `data.jobs` 为空，则可能是两类对象都不存在，或都读取失败；回答必须区分“未找到”和“无法确认”，不得把读取失败说成任务不存在。
-- **`data.jobs[].pods` 恒为数组**：目标不存在、归属无法核验或 Pod 列表不完整时是 `[]`，字段不会缺失，可直接读取。
+- **不要把外层 `status` 当任务状态**：外层只表示查询质量（`ok`/`partial`/`error`），任务状态只看 `data.jobs[].status`。
+- **`data.jobs[].status=unknown` 的情况**：命中的任务对象存在，但其状态不可判定，该项 `status=unknown`，外层 `status=partial`。
+- **任务对象读取失败**：权限不足或超时时无法确认该类型任务是否存在，返回 `status=partial`；两类都未命中时 `data.jobs=[]`，另一类已命中时仍返回已命中的任务项。
+- **任务确实不存在**：`errors[0].code=TARGET_NOT_FOUND` 表示 ACJob 和 VCJob 两类对象都明确不存在。此时应明确告知用户该 namespace 下没有该任务，并建议核对任务名和 namespace。
+- **`data.jobs[].pods` 恒为数组**：任务对象存在但归属无法核验或 Pod 列表不完整时是 `[]`，字段不会缺失，可直接读取。
 - **`CrashLoopBackOff` 只出现在 `pods[].status`，是 Pod 级状态，不是任务状态**：任务状态只随任务对象变化，不要用 Pod 状态反推任务状态，也不要把任务本身说成"CrashLoopBackOff"。
 - 旧口径的 ranktable 状态、rank/server 计数、server 与设备分布、调度原因列表都不在返回中；用户追问时如实说明本工具不提供，不要编造。
 
 ## 无数据与异常提示
 
-- 外层 `status` 是**查询质量**而非任务成败：`ok` 说明本次结果完整；`partial` 说明只查到一部分——先给已观察到的结果，再说缺口，**缺口明细不在返回中**（`errors[]` 仍为空，只能凭 `request_id` 查服务端日志）；`error` 说明执行失败（`data` 为 null，按 `errors[].code` 说明原因，不要回答"任务不存在/一切正常"）。
-- `errors[]` 只承载执行失败（`INVALID_ARGUMENT` / `TOOL_NOT_FOUND` / `INTERNAL_ERROR`），条目含 `code` 与 `message`，`retryable` 恒为 `false`，不要据此自动重试。
+- 外层 `status` 是**查询质量**而非任务成败：`ok` 说明本次结果完整；`partial` 说明只查到一部分——先给已观察到的结果，再说缺口，**缺口明细不在返回中**（`errors[]` 仍为空，只能凭 `request_id` 查服务端日志）；`error` 表示本次没有可用的任务结果，`data` 为 `null`，按 `errors[].code` 说明原因。其中 `TARGET_NOT_FOUND` 表示该 namespace 下确实没有这个任务，其它 `error` 不要猜成“任务不存在/一切正常”。
+- `errors[]` 只承载执行失败（`INVALID_ARGUMENT` / `TOOL_NOT_FOUND` / `TARGET_NOT_FOUND` / `INTERNAL_ERROR`），条目含 `code` 与 `message`，`retryable` 恒为 `false`，不要据此自动重试。
 - 仅 `status=ok` 时空 Pod 列表才可读作"当前没有关联 Pod"。
 - 只读技能：不执行重启、删除或其他变更；需要动作时引导用户走命令行或变更流程。
 
 ## 回答格式（三段式，缺一不可）
 
-1. **总结**：1~3 句直接回答，先给结论（任务是 running/failed/无法确认）。
+1. **总结**：1~3 句直接回答，先给结论（任务是 running/failed/无法确认，或该 namespace 下不存在该任务）。
 2. **依据**：逐条列出结论出处，写清工具名与字段路径（如 `task_status` → `data.jobs[].status`、`data.jobs[].pods[].status`），数值与状态必须与返回一致。
-3. **说明与建议**：先交代本次缺口与限制（`data.jobs` 为空、`partial`、截断、命名空间可能不对），再给下一步建议（要查失败原因用 `diagnose`、要看节点资源用 `cluster_resource`）。
+3. **说明与建议**：若 `errors[0].code=TARGET_NOT_FOUND`，明确说明该 namespace 下未找到该任务，建议核对任务名和 namespace；若为 `partial`（例如 `data.jobs` 为空或状态缺口）或发生截断，先交代本次缺口与限制，并建议核对任务名和 namespace 等可能原因。
 
 三段都要写，也不要把整段信封 JSON 贴给用户。
 
