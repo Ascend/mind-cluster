@@ -6,7 +6,7 @@
 >
 >- 本章节以在Atlas 950 SuperPoD液冷超节点上训练DeepSeek-V4-Flash模型为例，说明MindSpore **动态图（PyNative）**场景下**Job级别重调度**与**Pod级别重调度**的使用方法。
 >- 示例中的模型、数据集与并行配置仅用于演示操作流程，实际使用时请根据业务替换。
->- 如需使用<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>及MindSpore **静态图**能力，请使用26.2.0版本的[MindSpore场景示例](https://gitcode.com/Ascend/mind-cluster/blob/v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)及其配套版本，本章节不再提供该部分内容。
+>- 如需使用MindSpore **静态图**的Job级和Pod级重调度，请参见26.2.0版本的[MindSpore场景示例](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)；如需使用除Job级和Pod级重调度外的其它故障处理，请参见26.1.0版本的[验证故障处理](https://gitcode.com/Ascend/mind-cluster/blob/branch_v26.1.0/docs/zh/scheduling/04_usage/04_resumable_training/05_verifying_fault_handling_policies.md)。本章节不再提供该部分内容。
 
 ## 制作镜像<a name="ZH-CN_TOPIC_0000002511426469-mindspore"></a>
 

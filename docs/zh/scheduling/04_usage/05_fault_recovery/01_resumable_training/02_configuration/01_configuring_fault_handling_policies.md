@@ -1,5 +1,9 @@
 # 配置故障处理<a name="ZH-CN_TOPIC_0000002479386478"></a>
 
+>[!NOTE]
+>
+>26.3.0版本资料中，MindSpore场景仅提供动态图（PyNative）Job级和Pod级重调度的配置步骤。如需使用MindSpore静态图的Job级和Pod级重调度，请参见26.2.0版本的[配置故障处理](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/02_configuration/01_configuring_fault_handling_policies.md)；如需使用除Job级和Pod级重调度外的其它故障处理，请参见26.1.0版本的[配置故障处理](https://gitcode.com/Ascend/mind-cluster/blob/branch_v26.1.0/docs/zh/scheduling/04_usage/04_resumable_training/03_configuration/02_configuring_fault_handling_policies.md)。
+
 ## 故障处理行为说明
 
 断点续训消费故障检测特性提供的故障级别和资源状态，并结合任务YAML中启用的故障处理能力，确定对应的处理行为。公共故障级别、故障码、检测阈值和检测条件请参见[配置故障级别](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md)，本节不重复配置。
@@ -209,10 +213,6 @@ metadata:
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-
-# 可选，MindSpore框架下，使用进程级别重调度需配置以下命令
-RUN pip3 install $MINDIO_TTP_PKG
-RUN pip3 install $TASKD_WHL
 ```
 
 **准备任务YAML<a name="zh-cn_topic_0000002134293721_section2492121411271"></a>**
@@ -292,10 +292,6 @@ metadata:
            export MASTER_ADDR=${POD_IP}
            python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
         fi
-        # MindSpore框架下
-        if [[ "${MS_SCHED_HOST}" == "${POD_IP}" ]]; then
-           python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &   # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-        fi
         ```
 <!-- end id1 -->
 
@@ -309,16 +305,11 @@ metadata:
 使用Dockerfile构建容器镜像，新增启动命令。示例如下。
 
 ```dockerfile
-# MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，MINDSPORE_WHL为MindSpore的whl安装包的路径，请根据实际情况填写
+# MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，MINDIO_TTP_PKG为MindIO的whl安装包的路径，请根据实际情况填写
 # 可选，PyTorch框架下，使用亚健康热切时必须配置以下命令
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-
-# 可选，MindSpore框架下，使用亚健康热切需配置以下命令
-RUN pip3 install $MINDIO_TTP_PKG
-RUN pip3 install $TASKD_WHL
-RUN pip3 install $MINDSPORE_WHL
 ```
 
 **准备任务YAML<a name="zh-cn_topic_0000002134174097_section98717593512-duplicate-2"></a>**
@@ -380,13 +371,6 @@ metadata:
     fi
 
     torchrun ...
-
-    # MindSpore框架下
-    if [[ "${MS_SCHED_HOST}" == "${POD_IP}" ]]; then
-        python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &   # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-    fi
-
-    msrun ...
     ```
 
     >[!NOTE]
@@ -436,10 +420,6 @@ export HCCL_OP_RETRY_PARAMS="MaxCnt:3, HoldTime:5000, IntervalTime:1000"    # �
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-
-# 可选，MindSpore框架下，使用进程级在线恢复需配置以下命令
-RUN pip3 install $TASKD_WHL
-RUN pip3 install $MINDIO_TTP_PKG
 ```
 
 **准备任务YAML<a name="zh-cn_topic_0000002134174097_section98717593512"></a>**
@@ -501,26 +481,6 @@ spec:
                  <strong>name: taskd-port</strong>
 ...</pre>
 
-MindSpore场景下，用户需修改模型参数配置YAML。打开QWEN3\_for\_MS\_code/configs/qwen3/pretrain\_qwen3\_32b\_4k.yaml文件，在代码中增加以下加粗字段。
-
-<pre codetype="yaml">
-# mindspore context init config
-context:
-  mode: 0  #0--Graph Mode; 1-Pynative Mode
-  device_target: "Ascend"
-  graph_kernel_flags: "--disable_pass=cluster.floatstatus_fusion,preprocess.depend_elimination"
-  max_call_depth: 10000
-  max_device_memory: "59GB"
-  mempool_block_size: "59GB"
-  save_graphs: True
-  save_graphs_path: "./graph"
-  device_id: 0
-  jit_config:
-    jit_level: "O1"
-  memory_optimize_level: "00"
-  <strong>ascend_config:</strong>
-    <strong>hccl_watchdog: False</strong></pre>
-
 **适配训练脚本<a name="zh-cn_topic_0000002134174097_section189248183358"></a>**
 
 1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
@@ -552,10 +512,6 @@ context:
            export MASTER_ADDR=${POD_IP}
            python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
         fi
-        # MindSpore框架下
-        if [[ "${MS_SCHED_HOST}" == "${POD_IP}" ]]; then
-           python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &   # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-        fi
         ```
 
 2. （可选）在启动脚本（例如train\_start.sh）中，新增--max\_restarts参数，示例如下。
@@ -574,12 +530,6 @@ context:
         ```shell
         export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"   # 开启HCCL算子的重执行特性（算子级在线恢复）。重执行是指当执行通信算子时报SDMA或者RDMA CQE类型的错误，HCCL会尝试重新执行此通信算子。
         export HCCL_ASYNC_ERROR_HANDLING=0
-        ```
-
-    - MindSpore（基于MindFormers）场景下，用户需修改训练启动脚本msrun\_launcher.sh文件，在代码中增加如下字段，示例如下。
-
-        ```shell
-        export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"  # 此环境变量用于配置是否开启HCCL算子的重执行特性。重执行是指当执行通信算子时报SDMA或者RDMA CQE类型的错误，HCCL会尝试重新执行此通信算子。
         ```
 
 >[!NOTE]
@@ -749,161 +699,6 @@ context:
                      <strong>name: taskd-port</strong>
     ...</pre>
 
-#### MindSpore场景（基于MindFormers）<a name="ZH-CN_TOPIC_0000002511346443"></a>
-
-本章节将指导用户了解配置借轨通信任务暂停与回切的关键步骤。借轨通信任务暂停与回切的特性介绍、使用约束、支持的产品型号及原理请参见[借轨通信任务暂停与回切](../01_solutions_principles/01_fault_handling.md#借轨通信任务暂停与回切)。
-
-**前提条件<a name="zh-cn_topic_0000002194466236_section138036504533-duplicate-2"></a>**
-
-- 在相应节点上完成以下组件的安装：Ascend Docker Runtime、Ascend Operator、ClusterD、Ascend Device Plugin和Volcano（以上MindCluster组件版本均需与TaskD配套），详细安装步骤请参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)。
-- 在容器内安装MindSpore（2.7.0及以上版本）、CANN（8.2.RC1及以上版本）、TaskD和MindIO（7.1.RC1及以上版本），详情请参见[制作MindFormers训练镜像（MindSpore框架）](../03_examples_and_verification/02_mindspore_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469-mindspore)。
-
-**操作步骤<a name="section9479182019317"></a>**
-
-1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager，在管理进程中拉起TaskD Proxy，在训练进程内部拉起TaskD Worker。
-    1. 拉起TaskD Manager。
-        1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
-
-            ```Python
-            from taskd.api import init_taskd_manager, start_taskd_manager
-            import os
-
-            job_id=os.getenv("MINDX_TASK_ID")
-            node_nums=XX         # 用户填入任务节点总数
-            proc_per_node=XX     # 用户填入任务每个节点的训练进程数量
-
-            init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-            start_taskd_manager()
-            ```
-
-            >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
-
-        2. 在训练脚本中增加以下代码拉起TaskD Manager。
-
-            ```shell
-            export TASKD_PROCESS_ENABLE="on"
-            if [[ "${MS_SCHED_HOST}" == "${POD_IP}" ]]; then
-                python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &   # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-            fi
-
-            msrun ...
-            ```
-
-    2. 拉起TaskD Worker。修改./mindformers/trainer/base\_trainer.py文件，增加如下加粗字段。
-
-        <pre codetype="Python">
-        def training_process(
-                self,
-                config: Optional[Union[dict, MindFormerConfig, ConfigArguments, TrainingArguments]] = None,
-                network: Optional[Union[Cell, PreTrainedModel]] = None,
-                dataset: Optional[Union[BaseDataset, GeneratorDataset]] = None,
-                optimizer: Optional[Optimizer] = None,
-                callbacks: Optional[Union[Callback, List[Callback]]] = None,
-                compute_metrics: Optional[Union[dict, set]] = None,
-                **kwargs):
-            ……
-            ……
-            logger.info(".........Starting Training Model..........")
-            if get_real_rank() % 8 == 0:
-                pprint(config)
-            logger.info(".........Model Compiling, Please Wait a Moment...........")
-            ......
-            <strong>try:</strong>
-                <strong>rank = get_rank()</strong>
-                <strong>from taskd.api.taskd_worker_api import init_taskd_worker</strong>
-                <strong>from taskd.api.taskd_worker_api import start_taskd_worker</strong>
-                <strong>init_taskd_worker(rank,5000,"ms")</strong>
-                <strong>start_taskd_worker()</strong>
-            <strong>except Exception as e:</strong>
-                <strong>print("failed to call mindcluster taskd")</strong>
-            model.train(config.runner_config.epochs, dataset,
-                        callbacks=callbacks,
-                        dataset_sink_mode=config.runner_config.sink_mode,
-                        sink_size=config.runner_config.sink_size,
-                        initial_epoch=config.runner_config.initial_epoch)</pre>
-
-2. 修改训练框架代码，打开借轨开关。
-
-    编辑启动脚本QWEN3\_for\_MS\_code/scripts/msrun\_launcher.sh文件，在代码中增加如下字段。
-
-    ```shell
-    export MS_ENABLE_TFT="{TTP:1,TSP:1}"           # 开启临终遗言和借轨回切
-    export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"  # 此环境变量用于配置是否开启HCCL算子的重执行特性。重执行是指当执行通信算子时报SDMA或者RDMA CQE类型的错误，HCCL会尝试重新执行此通信算子。
-    ```
-
-    >[!NOTE]
-    >如果训练中出现报错“the libtaskd.so has not been loaded”，则需在训练脚本中导入LD\_PRELOAD环境变量。该环境变量允许系统提前加载指定的so文件。示例如下。
-    >
-    >```shell
-    >export LD_PRELOAD=/usr/local/Ascend/cann/lib64/libmspti.so:/usr/local/python3.10.5/lib/python3.10/site-packages/taskd/python/cython_api/libs/libtaskd.so:$LD_PRELOAD
-    >```
-    >
-    >- libmspti.so：该so由MindStudio提供，集成在CANN包内。当使用默认安装路径时，路径为：/usr/local/Ascend/cann/lib64/libmspti.so。
-    >- libtaskd.so：该so由TaskD组件提供，安装该whl包后，路径为：TaskD所在路径/taskd/python/cython\_api/libs/libtaskd.so。TaskD所在路径可通过以下命令进行查询。回显中的Location字段即为TaskD所在路径。
-    >
-    >     ```shell
-    >     pip show taskd
-    >     ```
-
-3. 修改任务YAML。
-
-    在任务YAML中新增以下加粗字段，开启进程级在线恢复，并修改必要的配置。
-
-    <pre codetype="yaml">
-    ...
-        labels:
-          ...
-          <strong>fault-scheduling: "grace"</strong>
-      ...
-    ...
-        annotations:
-          ...
-          <strong>recover-strategy: "retry"    # 任务可用恢复策略，取值为retry，表示开启进程级在线恢复</strong>
-      ...
-    ...
-    spec:
-      replicaSpecs:
-        Master:
-          template:
-            spec:
-              containers:
-              - name: ascend # do not modify
-                ...
-                args:
-                  - |
-                    ...
-                    bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
-                      ...
-                env:
-                  <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
-                    <strong>valueFrom:</strong>
-                      <strong>fieldRef:</strong>
-                        <strong>fieldPath: status.podIP         # 用于MindIO通信，如果不配置此参数会影响训练任务的正常拉起。</strong>
-                <strong>ports:</strong>
-                  <strong>- containerPort: 9601                 # 在所有的Pod下增加TaskD通信使用的端口9601</strong>
-                    <strong>name: taskd-port</strong>
-    ...
-        Worker:
-          template:
-            spec:
-              containers:
-              - name: ascend # do not modify
-                ...
-                args:
-                  - |
-                    ...
-                    bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
-                      ...
-                env:
-                  <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
-                    <strong>valueFrom:</strong>
-                      <strong>fieldRef:</strong>
-                        <strong>fieldPath: status.podIP         # 用于MindIO通信，如果不配置此参数会影响训练任务的正常拉起。</strong>
-                <strong>ports:</strong>
-                  <strong>- containerPort: 9601                 # 在所有的Pod下增加TaskD通信使用的端口9601</strong>
-                    <strong>name: taskd-port</strong>
-    ...</pre>
 <!-- end id5 -->
 
 <!-- npu="A3,910b" id6 -->
