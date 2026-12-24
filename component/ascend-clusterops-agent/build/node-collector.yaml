@@ -57,7 +57,7 @@ spec:
       # 不用 hostNetwork: agent 走 pod IP (CNI pod-to-pod), 不占宿主网络命名空间
       containers:
       - name: node-collector
-        image: ascend-clusterops-agent:v26.2.0
+        image: ascend-clusterops-agent:v26.3.0
         # 权限最小化: privileged 仅因 npu-smi/驱动访问/msnpureport 需要 (与 npu-exporter/device-plugin
         # 一致, 仓库内 Ascend DaemonSet 均如此; 进一步降级见设计风险节)。其余全部收紧:
         # seccomp=RuntimeDefault, 只读根文件系统, 只读挂载宿主日志/驱动。
