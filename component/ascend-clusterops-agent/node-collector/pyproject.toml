@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "node-collector"
-version = "26.2.0"
+version = "26.3.0"
 description = "ascend-clusterops-agent: node-collector (DaemonSet)"
 requires-python = ">=3.9"
 dependencies = [
