@@ -33,8 +33,8 @@
 # 单元测试从 tests/run_dt.sh 进入, 通过 mock/fake 隔离 Kubernetes、LLM 与外部命令。
 #
 # 注意事项:
-#   - 版本号默认 v26.2.0; 若组件根目录存在 service_config.ini, 则读取其中版本号
-#     (格式同其他发行包: 首行 key=value, 取 '=' 后的内容, 最终形如 v26.2.0)。
+#   - 版本号默认 v26.3.0; 若组件根目录存在 service_config.ini, 则读取其中版本号
+#     (格式同其他发行包: 首行 key=value, 取 '=' 后的内容, 最终形如 v26.3.0)。
 #   - ascend_faultdiag-*.whl 不打包进 zip。构建镜像前需用户自行下载, 放到
 #     Dockerfile 同目录 (仓库内为 build/, 交付包解压后为解压目录)。
 # ============================================================================
@@ -45,10 +45,10 @@ COMPONENT_DIR="$(realpath "${CUR_DIR}/..")"
 PY="${PY:-python3}"
 
 VER_FILE="${COMPONENT_DIR}"/service_config.ini
-build_version="v26.2.0"
+build_version="v26.3.0"
 if [ -f "$VER_FILE" ]; then
   line=$(sed -n '1p' "$VER_FILE" 2>&1)
-  # 取 '=' 后的内容作为版本号, 最终形如 v26.2.0
+  # 取 '=' 后的内容作为版本号, 最终形如 v26.3.0
   build_version="v"${line#*=}
 fi
 # whl 中间产物目录 (复制进 output/)
