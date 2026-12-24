@@ -289,6 +289,10 @@ spec:
 </tr>
 </tbody></table>
 
+>[!NOTE]
+>
+>`roles[].services[].spec.type` 支持 `ClusterIP` 和 `NodePort`。通过 InferServiceSet 会创建多个名称为 `<InferServiceSet名称>-<序号>` 的 InferService，同一角色在各 InferService 中如果配置相同的 `nodePort`，会在节点上产生端口冲突；因此使用 `NodePort` 时，Infer Operator 会将配置的 `nodePort` 加上 InferService 名称末尾的数字作为端口偏移，生成实际下发端口（例如配置 `nodePort: 30080` 且 InferService 名称为 `<名称>-1` 时，实际端口为 `30081`），结果须在 30000-32767 范围内。通过 InferServiceSet 创建的名称自动满足 `-<数字>` 规则；直接创建 InferService 时，名称必须以 `-<数字>` 结尾，否则校验失败。不需要端口偏移时请使用 `ClusterIP`。
+
 ### 下发任务
 
 执行以下命令，下发InferServiceSet任务。其中，<job-yaml\>为InferServiceSet任务的YAML文件。

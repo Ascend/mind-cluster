@@ -23,7 +23,6 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -37,11 +36,13 @@ import (
 	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/client-go/tools/record"
 	"k8s.io/client-go/util/retry"
+	"k8s.io/client-go/util/workqueue"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/event"
+	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	ascendapi "ascend-common/api"
@@ -54,12 +55,11 @@ const minPriority = 1
 
 // InferServiceReconciler reconciles a InferService object
 type InferServiceReconciler struct {
-	client        client.Client
-	scheme        *runtime.Scheme
-	recorder      record.EventRecorder
-	counter       atomic.Uint64
-	startTime     time.Time
-	deletedEvents sync.Map
+	client    client.Client
+	scheme    *runtime.Scheme
+	recorder  record.EventRecorder
+	counter   atomic.Uint64
+	startTime time.Time
 }
 
 // NewInferServiceReconciler returns a new InferServiceReconciler
@@ -111,9 +111,9 @@ func (r *InferServiceReconciler) validateRoles(is *apiv1.InferService) error {
 		}
 		// Check priority range if priority scheduling is enabled
 		if is.Spec.Roles[i].Priority != nil &&
-			(*is.Spec.Roles[i].Priority < minPriority || *is.Spec.Roles[i].Priority > common.MaxRoleReplicas) {
+			(*is.Spec.Roles[i].Priority < minPriority || *is.Spec.Roles[i].Priority > common.MaxRoleTypeCount) {
 			return fmt.Errorf("role %s priority %d is out of valid range [%d, %d]",
-				role.Name, role.Priority, minPriority, common.MaxRoleReplicas)
+				role.Name, *role.Priority, minPriority, common.MaxRoleTypeCount)
 		}
 	}
 
@@ -175,9 +175,6 @@ func (r *InferServiceReconciler) getInferService(ctx context.Context, req ctrl.R
 		hwlog.RunLog.Warnf("unable to get InferService %s: %v, may be deleted", req.NamespacedName, err)
 		if errors.IsNotFound(err) {
 			hwlog.RunLog.Infof("InferService %s not found, skip reconcile", req.NamespacedName)
-			r.emitDeletedEvent(&apiv1.InferService{
-				ObjectMeta: metav1.ObjectMeta{Name: req.Name, Namespace: req.Namespace},
-			}, req.NamespacedName, fmt.Sprintf("InferService %s/%s deleted", req.Namespace, req.Name))
 			return nil, nil
 		}
 		return nil, err
@@ -185,12 +182,9 @@ func (r *InferServiceReconciler) getInferService(ctx context.Context, req ctrl.R
 
 	if !(is.DeletionTimestamp == nil || is.DeletionTimestamp.IsZero()) {
 		hwlog.RunLog.Infof("InferService %s is being deleted", req.NamespacedName)
-		r.emitDeletedEvent(is, req.NamespacedName, fmt.Sprintf("InferService %s/%s deleted", is.Namespace, is.Name))
 		return nil, nil
 	}
 
-	// The object exists again (possibly recreated), so a future deletion must emit a new event.
-	r.deletedEvents.Delete(req.NamespacedName)
 	return is, nil
 }
 
@@ -413,6 +407,19 @@ func readyConditionTransitioned(oldConditions []metav1.Condition, newCondition m
 	return oldCondition.Status != newCondition.Status
 }
 
+// handleDeleteEvent records a Deleted event when the InferService object itself is deleted.
+func (r *InferServiceReconciler) handleDeleteEvent(_ context.Context, e event.DeleteEvent,
+	_ workqueue.RateLimitingInterface) {
+	obj, ok := e.Object.(*apiv1.InferService)
+	if !ok {
+		return
+	}
+	r.emitEvent(&apiv1.InferService{
+		ObjectMeta: metav1.ObjectMeta{Name: obj.Name, Namespace: obj.Namespace},
+	}, corev1.EventTypeNormal, common.InferServiceDeletedReason,
+		fmt.Sprintf("InferService %s/%s deleted", obj.Namespace, obj.Name))
+}
+
 // emitEvent records an event for the given object; it is a no-op when no recorder is configured
 func (r *InferServiceReconciler) emitEvent(obj runtime.Object, eventType, reason, msg string) {
 	if r.recorder == nil {
@@ -430,17 +437,6 @@ func (r *InferServiceReconciler) createdWhileRunning(is *apiv1.InferService) boo
 		return false
 	}
 	return is.CreationTimestamp.Time.After(r.startTime)
-}
-
-// emitDeletedEvent records a Deleted event once per object name. Reconciles for an
-// already vanished object would otherwise emit duplicates, and the minimal reference
-// object carries no UID for event aggregation. The marker is cleared when the object
-// is observed existing again, so a recreated object still gets its own Deleted event.
-func (r *InferServiceReconciler) emitDeletedEvent(obj runtime.Object, key types.NamespacedName, msg string) {
-	if _, loaded := r.deletedEvents.LoadOrStore(key, struct{}{}); loaded {
-		return
-	}
-	r.emitEvent(obj, corev1.EventTypeNormal, common.InferServiceDeletedReason, msg)
 }
 
 // updateStatusWithRetry updates the status of the InferService with retry on conflict
@@ -749,6 +745,7 @@ func filterInstanceSetEvents() predicate.Funcs {
 func (r *InferServiceReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&apiv1.InferService{}).
+		Watches(&apiv1.InferService{}, handler.Funcs{DeleteFunc: r.handleDeleteEvent}).
 		Owns(&apiv1.InstanceSet{}, builder.WithPredicates(filterInstanceSetEvents())).
 		Named(common.InferServiceControllerName).
 		Complete(r)

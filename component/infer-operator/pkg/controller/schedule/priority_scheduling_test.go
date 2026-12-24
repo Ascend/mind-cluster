@@ -42,6 +42,17 @@ func init() {
 // TestShouldScheduleErrors tests the ShouldSchedule function with error scenarios.
 func TestShouldScheduleErrors(t *testing.T) {
 	convey.Convey("Test ShouldSchedule error scenarios", t, func() {
+		convey.Convey("Should treat missing scheduling strategy label as Parallel", func() {
+			instanceSet := createPriorityInstanceSet("test-role", common.SchedulingStrategyParallel, false)
+			delete(instanceSet.Labels, common.PrioritySchedulingStrategyLabelKey)
+			fakeClient := createFakeClient(instanceSet)
+
+			ctx := context.Background()
+			shouldSchedule, err := ShouldSchedule(ctx, fakeClient, instanceSet)
+			convey.So(err, convey.ShouldBeNil)
+			convey.So(shouldSchedule, convey.ShouldBeTrue)
+		})
+
 		convey.Convey("Should return error when scheduling strategy is unknown", func() {
 			instanceSet := createPriorityInstanceSet("test-role", "unknown-strategy", false)
 			fakeClient := createFakeClient(instanceSet)

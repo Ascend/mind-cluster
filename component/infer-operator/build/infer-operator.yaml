@@ -239,8 +239,11 @@ spec:
                         priority:
                           description: priority is the priority of the InstanceSet
                           format: int32
+                          maximum: 32
+                          minimum: 1
                           type: integer
                         replicas:
+                          default: 1
                           description: replicas is the number of desired replicas
                             for the InstanceSet
                           format: int32
@@ -813,8 +816,11 @@ spec:
                     priority:
                       description: priority is the priority of the InstanceSet
                       format: int32
+                      maximum: 32
+                      minimum: 1
                       type: integer
                     replicas:
+                      default: 1
                       description: replicas is the number of desired replicas for
                         the InstanceSet
                       format: int32
@@ -1376,8 +1382,11 @@ spec:
               priority:
                 description: priority is the priority of the InstanceSet
                 format: int32
+                maximum: 32
+                minimum: 1
                 type: integer
               replicas:
+                default: 1
                 description: replicas is the number of desired replicas for the InstanceSet
                 format: int32
                 minimum: 0

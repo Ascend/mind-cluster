@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"reflect"
 	"strconv"
-	"sync"
 	"sync/atomic"
 	"time"
 
@@ -34,11 +33,13 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	"k8s.io/client-go/util/retry"
+	"k8s.io/client-go/util/workqueue"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	"sigs.k8s.io/controller-runtime/pkg/event"
+	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	"ascend-common/common-utils/hwlog"
@@ -48,12 +49,11 @@ import (
 
 // InferServiceSetReconciler reconciles a InferServiceSet object
 type InferServiceSetReconciler struct {
-	client        client.Client
-	scheme        *runtime.Scheme
-	recorder      record.EventRecorder
-	counter       atomic.Uint64
-	startTime     time.Time
-	deletedEvents sync.Map
+	client    client.Client
+	scheme    *runtime.Scheme
+	recorder  record.EventRecorder
+	counter   atomic.Uint64
+	startTime time.Time
 }
 
 // NewInferServiceSetReconciler returns a new InferServiceSetReconciler
@@ -117,9 +117,6 @@ func (r *InferServiceSetReconciler) getInferServiceSet(ctx context.Context, req 
 		hwlog.RunLog.Warnf("unable to get InferServiceSet %s: %v, may be deleted", req.NamespacedName, err)
 		if errors.IsNotFound(err) {
 			hwlog.RunLog.Infof("InferServiceSet %s not found, skip reconcile", req.NamespacedName)
-			r.emitDeletedEvent(&apiv1.InferServiceSet{
-				ObjectMeta: metav1.ObjectMeta{Name: req.Name, Namespace: req.Namespace},
-			}, req.NamespacedName, fmt.Sprintf("InferServiceSet %s/%s deleted", req.Namespace, req.Name))
 			return nil, nil
 		}
 		return nil, err
@@ -127,12 +124,9 @@ func (r *InferServiceSetReconciler) getInferServiceSet(ctx context.Context, req 
 
 	if !(iss.DeletionTimestamp == nil || iss.DeletionTimestamp.IsZero()) {
 		hwlog.RunLog.Infof("InferServiceSet %s is being deleted", req.NamespacedName)
-		r.emitDeletedEvent(iss, req.NamespacedName, fmt.Sprintf("InferServiceSet %s/%s deleted", iss.Namespace, iss.Name))
 		return nil, nil
 	}
 
-	// The object exists again (possibly recreated), so a future deletion must emit a new event.
-	r.deletedEvents.Delete(req.NamespacedName)
 	return iss, nil
 }
 
@@ -342,6 +336,19 @@ func (r *InferServiceSetReconciler) createReadyCondition(readyReplicas, totalRep
 	}
 }
 
+// handleDeleteEvent records a Deleted event when the InferServiceSet object itself is deleted.
+func (r *InferServiceSetReconciler) handleDeleteEvent(_ context.Context, e event.DeleteEvent,
+	_ workqueue.RateLimitingInterface) {
+	obj, ok := e.Object.(*apiv1.InferServiceSet)
+	if !ok {
+		return
+	}
+	r.emitEvent(&apiv1.InferServiceSet{
+		ObjectMeta: metav1.ObjectMeta{Name: obj.Name, Namespace: obj.Namespace},
+	}, corev1.EventTypeNormal, common.InferServiceSetDeletedReason,
+		fmt.Sprintf("InferServiceSet %s/%s deleted", obj.Namespace, obj.Name))
+}
+
 // emitEvent records an event for the given object; it is a no-op when no recorder is configured
 func (r *InferServiceSetReconciler) emitEvent(obj runtime.Object, eventType, reason, msg string) {
 	if r.recorder == nil {
@@ -359,17 +366,6 @@ func (r *InferServiceSetReconciler) createdWhileRunning(iss *apiv1.InferServiceS
 		return false
 	}
 	return iss.CreationTimestamp.Time.After(r.startTime)
-}
-
-// emitDeletedEvent records a Deleted event once per object name. Reconciles for an
-// already vanished object would otherwise emit duplicates, and the minimal reference
-// object carries no UID for event aggregation. The marker is cleared when the object
-// is observed existing again, so a recreated object still gets its own Deleted event.
-func (r *InferServiceSetReconciler) emitDeletedEvent(obj runtime.Object, key types.NamespacedName, msg string) {
-	if _, loaded := r.deletedEvents.LoadOrStore(key, struct{}{}); loaded {
-		return
-	}
-	r.emitEvent(obj, corev1.EventTypeNormal, common.InferServiceSetDeletedReason, msg)
 }
 
 // updateStatusWithRetry updates the status of the InferServiceSet with retry on conflict
@@ -514,6 +510,7 @@ func filterInferServiceEvents() predicate.Funcs {
 func (r *InferServiceSetReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&apiv1.InferServiceSet{}).
+		Watches(&apiv1.InferServiceSet{}, handler.Funcs{DeleteFunc: r.handleDeleteEvent}).
 		Owns(&apiv1.InferService{}, builder.WithPredicates(filterInferServiceEvents())).
 		Named(common.InferServiceSetControllerName).
 		Complete(r)

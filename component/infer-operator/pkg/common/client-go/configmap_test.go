@@ -19,6 +19,7 @@ package util
 import (
 	"context"
 	"fmt"
+	"os"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -423,6 +424,10 @@ func TestInitCMInformer(t *testing.T) {
 func TestGetCurrentNamespace(t *testing.T) {
 	convey.Convey("Test getCurrentNamespace", t, func() {
 		convey.Convey("Should return default namespace when file not found", func() {
+			patches := gomonkey.ApplyFunc(os.ReadFile, func(string) ([]byte, error) {
+				return nil, os.ErrNotExist
+			})
+			defer patches.Reset()
 			namespace := getCurrentNamespace()
 			convey.So(namespace, convey.ShouldEqual, common.DefaultNamespace)
 		})

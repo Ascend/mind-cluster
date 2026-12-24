@@ -1231,25 +1231,21 @@ func TestISSUpdateStatusEvents(t *testing.T) {
 
 func TestGetInferServiceSetDeletedEvents(t *testing.T) {
 	convey.Convey("Test getInferServiceSet deleted events", t, func() {
+		ctx := context.Background()
 		req := ctrl.Request{
 			NamespacedName: types.NamespacedName{Name: "test", Namespace: "default"},
 		}
 
-		convey.Convey("not found emits deleted event with minimal reference", func() {
+		convey.Convey("not found does not emit deleted event", func() {
 			reconciler, fakeRecorder := newInferServiceSetEventReconciler()
-			result, err := reconciler.getInferServiceSet(context.Background(), req)
+			result, err := reconciler.getInferServiceSet(ctx, req)
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(result == nil, convey.ShouldBeTrue)
-			e, ok := nextFakeEvent(fakeRecorder)
-			convey.So(ok, convey.ShouldBeTrue)
-			convey.So(e, convey.ShouldContainSubstring, corev1.EventTypeNormal)
-			convey.So(e, convey.ShouldContainSubstring, common.InferServiceSetDeletedReason)
-			convey.So(e, convey.ShouldContainSubstring, "InferServiceSet default/test deleted")
-			_, ok = nextFakeEvent(fakeRecorder)
+			_, ok := nextFakeEvent(fakeRecorder)
 			convey.So(ok, convey.ShouldBeFalse)
 		})
 
-		convey.Convey("deletion timestamp emits deleted event", func() {
+		convey.Convey("deletion timestamp does not emit deleted event", func() {
 			now := metav1.Now()
 			iss := &apiv1.InferServiceSet{
 				ObjectMeta: metav1.ObjectMeta{
@@ -1260,9 +1256,19 @@ func TestGetInferServiceSetDeletedEvents(t *testing.T) {
 				},
 			}
 			reconciler, fakeRecorder := newInferServiceSetEventReconciler(iss)
-			result, err := reconciler.getInferServiceSet(context.Background(), req)
+			result, err := reconciler.getInferServiceSet(ctx, req)
 			convey.So(err, convey.ShouldBeNil)
 			convey.So(result == nil, convey.ShouldBeTrue)
+			_, ok := nextFakeEvent(fakeRecorder)
+			convey.So(ok, convey.ShouldBeFalse)
+		})
+
+		convey.Convey("parent delete event emits deleted event once", func() {
+			reconciler, fakeRecorder := newInferServiceSetEventReconciler()
+			iss := &apiv1.InferServiceSet{
+				ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "default"},
+			}
+			reconciler.handleDeleteEvent(ctx, event.DeleteEvent{Object: iss}, nil)
 			e, ok := nextFakeEvent(fakeRecorder)
 			convey.So(ok, convey.ShouldBeTrue)
 			convey.So(e, convey.ShouldContainSubstring, corev1.EventTypeNormal)
@@ -1270,49 +1276,6 @@ func TestGetInferServiceSetDeletedEvents(t *testing.T) {
 			convey.So(e, convey.ShouldContainSubstring, "InferServiceSet default/test deleted")
 			_, ok = nextFakeEvent(fakeRecorder)
 			convey.So(ok, convey.ShouldBeFalse)
-		})
-
-		convey.Convey("repeated not found emits deleted event only once", func() {
-			reconciler, fakeRecorder := newInferServiceSetEventReconciler()
-			for i := 0; i < 3; i++ {
-				_, err := reconciler.getInferServiceSet(context.Background(), req)
-				convey.So(err, convey.ShouldBeNil)
-			}
-			e, ok := nextFakeEvent(fakeRecorder)
-			convey.So(ok, convey.ShouldBeTrue)
-			convey.So(e, convey.ShouldContainSubstring, common.InferServiceSetDeletedReason)
-			_, ok = nextFakeEvent(fakeRecorder)
-			convey.So(ok, convey.ShouldBeFalse)
-		})
-
-		convey.Convey("recreated object clears dedupe marker for a later deletion", func() {
-			ctx := context.Background()
-			iss := &apiv1.InferServiceSet{
-				ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "default"},
-			}
-			reconciler, fakeRecorder := newInferServiceSetEventReconciler(iss)
-			_, err := reconciler.getInferServiceSet(ctx, req)
-			convey.So(err, convey.ShouldBeNil)
-
-			convey.So(reconciler.client.Delete(ctx, iss), convey.ShouldBeNil)
-			_, err = reconciler.getInferServiceSet(ctx, req)
-			convey.So(err, convey.ShouldBeNil)
-			e, ok := nextFakeEvent(fakeRecorder)
-			convey.So(ok, convey.ShouldBeTrue)
-			convey.So(e, convey.ShouldContainSubstring, common.InferServiceSetDeletedReason)
-
-			recreated := &apiv1.InferServiceSet{
-				ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "default"},
-			}
-			convey.So(reconciler.client.Create(ctx, recreated), convey.ShouldBeNil)
-			_, err = reconciler.getInferServiceSet(ctx, req)
-			convey.So(err, convey.ShouldBeNil)
-			convey.So(reconciler.client.Delete(ctx, recreated), convey.ShouldBeNil)
-			_, err = reconciler.getInferServiceSet(ctx, req)
-			convey.So(err, convey.ShouldBeNil)
-			e, ok = nextFakeEvent(fakeRecorder)
-			convey.So(ok, convey.ShouldBeTrue)
-			convey.So(e, convey.ShouldContainSubstring, common.InferServiceSetDeletedReason)
 		})
 	})
 }
