@@ -272,7 +272,7 @@ spec:
       serviceAccountName: agent-core
       containers:
       - name: agent-core
-        image: ascend-clusterops-agent:v26.2.0
+        image: ascend-clusterops-agent:v26.3.0
         ports:
         - containerPort: 9700 # HTTP (kubectl 插件 / CLI)
         - containerPort: 9710 # gRPC 上报 (node-collector → agent)
