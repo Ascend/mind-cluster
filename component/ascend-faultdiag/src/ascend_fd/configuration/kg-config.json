@@ -5582,14 +5582,18 @@
                 {"dst_code": "AISW_CANN_DRV_PCIE_018"},
                 {"dst_code": "AISW_CANN_GE_033"}
             ],
-            "source_file": "OS",
+            "source_file": "OS | NPU_Host",
             "regex": {
                 "in": [
                     ["[ERROR] [drv_soft_fault]","Heartbeat lost","(device="],
-                    ["[drv_soft_fault] [ERROR]","Heartbeat lost","(device="]
+                    ["[drv_soft_fault] [ERROR]","Heartbeat lost","(device="],
+                    ["[ERROR] [drv_soft_fault]","Heartbeat lost! (device_id="],
+                    ["[drv_soft_fault] [ERROR]","Heartbeat lost! (device_id="],
+                    ["Event id=0x40f84e00"],
+                    ["event_id=0x40f84e00"]
                 ]
             },
-            "attr_regex": "Heartbeat lost! \\(device=(?P<source_device>\\d{0,4});"
+            "attr_regex": "(?:(?:Heartbeat lost! \\()?device(?:_id)?=|name=\"dev)(?P<source_device>\\d{1,4})(?:;|_heartbeat\")"
         },
         "0x80C98008": {
             "attribute": {
