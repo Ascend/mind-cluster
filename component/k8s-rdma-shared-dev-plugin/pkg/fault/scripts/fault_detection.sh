@@ -143,7 +143,7 @@ function check_dpu_card_drop() {
 
 	for((i=0;i<MAX_CARD_PROBE;i++))
 	do
-		cfg_template_index=$(hinicadm5 cfg_template -i hinic$i 2>/dev/null | grep -oP "Current[^0-9]*\K[0-9]+")
+		cfg_template_index=$(hinicadm5 cfg_template -i hinic$i 2>/dev/null | grep "Current" | grep -oP "Cfg template index[^0-9]*\K[0-9]+")
 		# 配置模板为如下格式：
 		# "Template[ 1]: ETH_2X400GR4_4DAVID_2HOST"
 		cfg_template=$(hinicadm5 cfg_template -i hinic$i 2>/dev/null | grep -oP "Template\[ ${cfg_template_index}\]: \K\S+")
