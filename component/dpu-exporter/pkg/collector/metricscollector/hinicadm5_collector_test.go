@@ -158,6 +158,7 @@ type collectorMockDmgr struct {
 
 func (m *collectorMockDmgr) AutoInit() error                  { return nil }
 func (m *collectorMockDmgr) GetDpuList() []device.DPU         { return m.dpuList }
+func (m *collectorMockDmgr) RefreshDpuList()                  {}
 func (m *collectorMockDmgr) GetCardType() string              { return m.cardType }
 func (m *collectorMockDmgr) ListDir(string) ([]string, error) { return m.listFiles, m.listErr }
 

@@ -23,6 +23,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"ascend-common/common-utils/hwlog"
@@ -64,6 +65,10 @@ const (
 	rdmaPathLogDomain  = "rdma_path"
 	rdmaPathNotFoundID = 0
 	rdmaPathInvalidID  = 1
+
+	dpuListRefreshLogDomain  = "dpu_list_refresh"
+	dpuListRefreshExecFailID = 0
+	dpuListRefreshEmptyID    = 1
 )
 
 // HwDpuManager implements DeviceManager for Huawei DPU hardware.
@@ -75,7 +80,11 @@ type HwDpuManager struct {
 	hinicadm5Path string
 	sysfsBasePath string
 	rdmaPath      string
-	dpuList       []DPU
+
+	// dpuListMu guards dpuList, which is re-scanned by RefreshDpuList while
+	// collectors read it concurrently.
+	dpuListMu sync.RWMutex
+	dpuList   []DPU
 }
 
 // NewHwDpuManager creates a HwDpuManager with default paths
@@ -152,20 +161,75 @@ func NewHwDpuManagerWithPath(hinicadm5Path, sysfsBasePath, rdmaPath string) *HwD
 func (m *HwDpuManager) AutoInit() error {
 	output, err := m.ExecHinicadm5(infoSubCmd)
 	if err != nil {
-		return fmt.Errorf("failed to execute hinicadm5 info: %w", err)
+		return fmt.Errorf("failed to execute hinicadm5 info: %w, output: %s", err, output)
 	}
 	dpuList := parseHinicadm5Info(output)
 	if len(dpuList) == 0 {
 		return fmt.Errorf("no DPU devices detected")
 	}
-	m.dpuList = dpuList
+	m.setDpuList(dpuList)
 	logger.Infof("discovered %d DPU cards", len(dpuList))
 	return nil
 }
 
 // GetDpuList returns the discovered DPU list
 func (m *HwDpuManager) GetDpuList() []DPU {
+	m.dpuListMu.RLock()
+	defer m.dpuListMu.RUnlock()
 	return m.dpuList
+}
+
+// setDpuList replaces the discovered DPU list
+func (m *HwDpuManager) setDpuList(dpuList []DPU) {
+	m.dpuListMu.Lock()
+	m.dpuList = dpuList
+	m.dpuListMu.Unlock()
+}
+
+// RefreshDpuList implements DeviceManager.RefreshDpuList — re-runs `hinicadm5 info`
+// and replaces the discovered DPU list so hot-plug/unplug is picked up by the
+// periodic refresh. hinicadm5 exits non-zero when any card's info is unreadable
+// (e.g. a reset card fails its ioctl) while its output still enumerates the
+// healthy cards, so the output is parsed regardless of the exit code: any
+// parseable non-empty list is adopted, and the previous list is kept only when
+// a round yields no parseable cards.
+func (m *HwDpuManager) RefreshDpuList() {
+	output, err := m.ExecHinicadm5(infoSubCmd)
+	dpuList := parseHinicadm5Info(output)
+	if len(dpuList) == 0 {
+		// Nothing parseable this round — keep the last known topology and mark
+		// the keep-old decision explicitly so a frozen list is not mistaken
+		// for a successful refresh.
+		if err != nil {
+			hwlog.RunLog.WarnfWithLimit(dpuListRefreshLogDomain, dpuListRefreshExecFailID,
+				"refresh dpu list: hinicadm5 info failed with no parseable cards, keep previous list (count=%d): %v, output: %s",
+				len(m.GetDpuList()), err, output)
+		} else {
+			hwlog.RunLog.WarnfWithLimit(dpuListRefreshLogDomain, dpuListRefreshEmptyID,
+				"refresh dpu list: no DPU devices detected, keep previous list (count=%d)",
+				len(m.GetDpuList()))
+		}
+		return
+	}
+	if err != nil {
+		// Partial output: the command failed but still enumerated the healthy
+		// cards — adopt it so topology shrink is not masked by the exit code.
+		hwlog.RunLog.WarnfWithLimit(dpuListRefreshLogDomain, dpuListRefreshExecFailID,
+			"refresh dpu list: hinicadm5 info incomplete (%v), adopted %d cards from partial output",
+			err, len(dpuList))
+	}
+	oldCount := len(m.GetDpuList())
+	m.setDpuList(dpuList)
+	// Rate-limited counters reset only when their condition is resolved:
+	// exec failure clears on a clean exit, empty parse on any parseable list.
+	if err == nil {
+		hwlog.ResetErrCnt(dpuListRefreshLogDomain, dpuListRefreshExecFailID)
+	}
+	hwlog.ResetErrCnt(dpuListRefreshLogDomain, dpuListRefreshEmptyID)
+	if oldCount != len(dpuList) {
+		logger.Infof("refresh dpu list: discovered %d DPU cards, previous count: %d",
+			len(dpuList), oldCount)
+	}
 }
 
 // ExecCommand implements DeviceManager.ExecCommand — delegates to hinicadm5
@@ -175,14 +239,12 @@ func (m *HwDpuManager) ExecCommand(args ...string) (string, error) {
 
 // ExecHinicadm5 executes the hinicadm5 command with given args and returns stdout.
 // This is the Huawei-specific method per the class diagram.
+// It deliberately does not log failures itself: callers own the log level and
+// rate limiting, so one shared (domain, id) counter is not reset by success
+// reported from an unrelated invocation site.
 func (m *HwDpuManager) ExecHinicadm5(args ...string) (string, error) {
 	cmd := exec.Command(m.hinicadm5Path, args...)
-	output, err := execWithTimeout(cmd, cmdTimeout)
-	if err != nil {
-		logger.Errorf("hinicadm5 %s failed: %v, output: %s", strings.Join(args, " "),
-			err, output)
-	}
-	return output, err
+	return execWithTimeout(cmd, cmdTimeout)
 }
 
 // ensureRdmaPath resolves the rdma binary again when the initial lookup failed.

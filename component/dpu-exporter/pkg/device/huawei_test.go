@@ -207,6 +207,81 @@ func TestHwDpuManagerExecAndAutoInit(t *testing.T) {
 	}
 }
 
+// TestRefreshDpuList covers the re-scan outcomes of RefreshDpuList:
+// any parseable output replaces the list (hot-plug/unplug picked up, even when
+// the command exits non-zero), while a round with no parseable cards keeps the
+// previously discovered list.
+func TestRefreshDpuList(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "hinicadm5")
+	writeScript := func(content string) {
+		if err := os.WriteFile(script, []byte(content), 0o755); err != nil {
+			t.Fatalf("write fake hinicadm5 failed: %v", err)
+		}
+	}
+	writeScript(fakeHinicadm5Script(fakeInfoOutput))
+	m := NewHwDpuManagerWithPath(script, sysfsNetBase, defaultRdmaPaths[0])
+	if err := m.AutoInit(); err != nil {
+		t.Fatalf("AutoInit error = %v", err)
+	}
+
+	// scan result identical → list unchanged
+	m.RefreshDpuList()
+	if got := len(m.GetDpuList()); got != 1 {
+		t.Fatalf("after same-output refresh, GetDpuList len = %d, want 1", got)
+	}
+
+	// new card detected → list updated
+	const twoCards = `Card num:2
+Device Information:
+     Card         UB Entity
+|----hinic0(CAL_2X400G_UB_EXP)
+          |--------0000f(NIC:ens1f0)
+|----hinic1(CAL_2X400G_UB_EXP)
+          |--------00010(NIC:ens1p1)`
+	writeScript(fakeHinicadm5Script(twoCards))
+	m.RefreshDpuList()
+	list := m.GetDpuList()
+	if len(list) != 2 {
+		t.Fatalf("after add-device refresh, GetDpuList len = %d, want 2", len(list))
+	}
+	if list[1].CardName != "hinic1" {
+		t.Errorf("card 1 = %s, want hinic1", list[1].CardName)
+	}
+
+	// non-zero exit with parseable partial output (production incident: a reset
+	// card fails its ioctl while healthy cards are still enumerated) → adopted
+	partial := `Card num:1
+Device Information:
+     Card         UB Entity
+|----hinic1(CAL_2X400G_POD)
+          |--------00017(NIC:ens0p2)`
+	writeScript("#!/bin/sh\necho \"exec cmd(61) ioctl failed(-1)!\" >&2\ncat <<'EOF'\n" +
+		partial + "\nEOF\nexit 255\n")
+	m.RefreshDpuList()
+	list = m.GetDpuList()
+	if len(list) != 1 {
+		t.Fatalf("after failed refresh with parseable output, GetDpuList len = %d, want 1 (partial output adopted)", len(list))
+	}
+	if list[0].CardName != "hinic1" {
+		t.Errorf("card 0 = %s, want hinic1 (adopted from partial output)", list[0].CardName)
+	}
+
+	// exec failure with no parseable output → previous list kept
+	writeScript("#!/bin/sh\nexit 1\n")
+	m.RefreshDpuList()
+	if got := len(m.GetDpuList()); got != 1 {
+		t.Errorf("after failed refresh, GetDpuList len = %d, want 1 (previous list kept)", got)
+	}
+
+	// empty scan → previous list kept
+	writeScript(fakeHinicadm5Script("Card num:0\nnothing"))
+	m.RefreshDpuList()
+	if got := len(m.GetDpuList()); got != 1 {
+		t.Errorf("after empty refresh, GetDpuList len = %d, want 1 (previous list kept)", got)
+	}
+}
+
 // TestExecRdma covers success, failure, empty path and timeout.
 func TestExecRdma(t *testing.T) {
 	ok := newFakeCommandManager(t, "#!/bin/sh\necho \"args:$*\"\necho warning >&2\n")

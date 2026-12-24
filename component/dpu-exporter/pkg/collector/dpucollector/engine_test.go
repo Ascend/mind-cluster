@@ -50,6 +50,7 @@ func (m *mockDeviceManager) GetDpuList() []device.DPU {
 	atomic.AddInt32(&m.callCount, 1)
 	return m.list
 }
+func (m *mockDeviceManager) RefreshDpuList()                       {}
 func (m *mockDeviceManager) ExecCommand(...string) (string, error) { return "", nil }
 func (m *mockDeviceManager) ExecRdma(...string) (string, error)    { return "", nil }
 func (m *mockDeviceManager) ReadSysfs(string) (string, error)      { return "", nil }
