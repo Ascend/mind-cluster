@@ -117,7 +117,6 @@ metadata:
 # MindCluster断点续训适配脚本，TASKD_WHL为TaskD whl安装包的路径，请根据实际情况填写
 # 可选，PyTorch框架下，使用Pod级别重调度或进程级别重调度时必须配置以下命令
 RUN pip install $TASKD_WHL
-RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 
 # 可选，MindSpore框架下，使用Pod级别重调度需配置以下命令
 RUN pip install $TASKD_WHL
@@ -139,6 +138,9 @@ metadata:
 ...
            containers:
 ...
+             env:
+               <strong>- name: TASKD_PROCESS_ENABLE          # Pod级别重调度需关闭进程级恢复开关。</strong>
+                 <strong>value: "off"</strong>
              <strong>ports:</strong>
                <strong>- containerPort: 9601</strong>
                  <strong>name: taskd-port</strong>
@@ -160,8 +162,11 @@ metadata:
 
      其中，--max_restarts表示配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。
 
-2. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
-    1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
+2. 拉起TaskD Manager。
+
+    - PyTorch场景：根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取[samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash](https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash)目录下的`scripts/train_start.sh`和`manager.py`。样例已内置TaskD patch注入、libtaskd.so预加载、`TASKD_PROCESS_ENABLE`和manager拉起，无需再手工修改`torch/distributed/run.py`或添加manager启动代码。Pod级别重调度场景需在任务YAML的env中设置`TASKD_PROCESS_ENABLE="off"`（样例默认`on`），由该变量关闭进程级恢复开关。
+
+    - MindSpore场景：创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
 
         ```Python
         from taskd.api import init_taskd_manager, start_taskd_manager
@@ -178,20 +183,12 @@ metadata:
         >[!NOTE]
         >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
 
-    2. 在训练脚本（例如train\_start.sh）中增加以下代码，拉起TaskD Manager。在以下代码中：
-
-        - TASKD\_SO\_PATH和export LD\_PRELOAD两条语句的作用是将安装TaskD后libtaskd.so的路径配置到环境变量LD\_PRELOAD中。如果这两条语句配置不成功，可通过手动执行pip show taskd命令获取Location的值拼接上/taskd/python/cython\_api/libs/libtaskd.so，然后通过export设置。
-        - TASKD\_PROCESS\_ENABLE环境变量配置说明：若任务YAML中`recover-strategy`未配置恢复策略且未开启亚健康热切，需要配置**export TASKD\_PROCESS\_ENABLE="off"**；若`recover-strategy`配置了恢复策略或开启了亚健康热切，则无需配置**export TASKD\_PROCESS\_ENABLE="off"**。
+        在训练脚本（例如train\_start.sh）中增加以下代码，拉起TaskD Manager。在以下代码中，TASKD\_SO\_PATH和export LD\_PRELOAD两条语句的作用是将安装TaskD后libtaskd.so的路径配置到环境变量LD\_PRELOAD中。如果这两条语句配置不成功，可通过手动执行pip show taskd命令获取Location的值拼接上/taskd/python/cython\_api/libs/libtaskd.so，然后通过export设置。
 
         ```shell
         TASKD_SO_PATH="$(pip show taskd | awk '/^Location: / {print $2"/taskd/python/cython_api/libs/libtaskd.so"}')"
         export LD_PRELOAD=$TASKD_SO_PATH:$LD_PRELOAD
         export TASKD_PROCESS_ENABLE="off"
-        # PyTorch框架下
-        if [[ "${RANK}" == 0 ]]; then
-            export MASTER_ADDR=${POD_IP}
-            python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-        fi
         # MindSpore框架下
         if [[ "${MS_SCHED_HOST}" == "${POD_IP}" ]]; then
             python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &   # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
@@ -263,36 +260,9 @@ metadata:
 
      其中，--max_restarts表示配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。
 
-2. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
-    1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
+2. 拉起TaskD Manager。
 
-        ```Python
-        from taskd.api import init_taskd_manager, start_taskd_manager
-        import os
-
-        job_id=os.getenv("MINDX_TASK_ID")
-        node_nums=XX          # 用户填入任务节点总数
-        proc_per_node=XX     # 用户填入任务每个节点的训练进程数量
-
-        init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-        start_taskd_manager()
-        ```
-
-        >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
-
-    2. 在训练脚本（例如train\_start.sh）中增加以下代码，拉起TaskD Manager。在以下代码中，TASKD\_SO\_PATH和export LD\_PRELOAD两条语句的作用是将安装TaskD后libtaskd.so的路径配置到环境变量LD\_PRELOAD中。如果这两条语句配置不成功，可通过手动执行pip show taskd命令获取Location的值拼接上/taskd/python/cython\_api/libs/libtaskd.so，然后通过export设置。
-
-        ```shell
-        TASKD_SO_PATH="$(pip show taskd | awk '/^Location: / {print $2"/taskd/python/cython_api/libs/libtaskd.so"}')"
-        export LD_PRELOAD=$TASKD_SO_PATH:$LD_PRELOAD
-        export TASKD_PROCESS_ENABLE="on"
-        # PyTorch框架下
-        if [[ "${RANK}" == 0 ]]; then
-           export MASTER_ADDR=${POD_IP}
-           python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-        fi
-        ```
+    根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取[samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash](https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash)目录下的`scripts/train_start.sh`和`manager.py`。样例已内置TaskD patch注入、libtaskd.so预加载、`TASKD_PROCESS_ENABLE`和manager拉起，无需再手工修改`torch/distributed/run.py`或添加manager启动代码；进程级别重调度场景保持`TASKD_PROCESS_ENABLE`默认值`on`即可。
 <!-- end id1 -->
 
 <!-- npu="A3,910b" id2 -->
@@ -309,7 +279,6 @@ metadata:
 # 可选，PyTorch框架下，使用亚健康热切时必须配置以下命令
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
-RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 ```
 
 **准备任务YAML<a name="zh-cn_topic_0000002134174097_section98717593512-duplicate-2"></a>**
@@ -340,52 +309,7 @@ metadata:
 
 **适配训练脚本<a name="zh-cn_topic_0000002098654822_section17330181621710-duplicate-2"></a>**
 
-在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
-
-1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
-
-    ```Python
-    from taskd.api import init_taskd_manager, start_taskd_manager
-    import os
-
-    job_id=os.getenv("MINDX_TASK_ID")
-    node_nums=XX          # 用户填入任务节点总数
-    proc_per_node=XX     # 用户填入任务每个节点的训练进程数量
-
-    init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-    start_taskd_manager()
-    ```
-
-    >[!NOTE]
-    >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
-
-2. 在训练脚本中增加以下代码拉起TaskD Manager。
-
-    ```shell
-    export TASKD_PROCESS_ENABLE="on"
-
-    # PyTorch框架下
-    if [[ "${RANK}" == 0 ]]; then
-        export MASTER_ADDR=${POD_IP}
-        python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-    fi
-
-    torchrun ...
-    ```
-
-    >[!NOTE]
-    >如果训练中出现报错“the libtaskd.so has not been loaded”，则需在训练脚本中导入LD\_PRELOAD环境变量。该环境变量允许系统提前加载指定的so文件。示例如下。
-    >
-    >```shell
-    >export LD_PRELOAD=/usr/local/Ascend/cann/lib64/libmspti.so:/usr/local/lib/python3.10/dist-packages/taskd/python/cython_api/libs/libtaskd.so:$LD_PRELOAD
-    >```
-    >
-    >- libmspti.so：该so由MindStudio提供，集成在CANN包内。当使用默认安装路径时，路径为：/usr/local/Ascend/cann/lib64/libmspti.so。
-    >- libtaskd.so：该so由TaskD组件提供，安装该whl包后，路径为：TaskD所在路径/taskd/python/cython\_api/libs/libtaskd.so。TaskD所在路径可通过以下命令进行查询。回显中的Location字段即为TaskD所在路径。
-    >
-    >     ```shell
-    >     pip show taskd
-    >     ```
+在分布式环境初始化完成，能够获取到全局rank之后，根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取[samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash](https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash)目录下的`scripts/train_start.sh`和`manager.py`。样例已内置TaskD patch注入、libtaskd.so预加载、`TASKD_PROCESS_ENABLE`（默认`on`）和manager拉起，无需再手工修改`torch/distributed/run.py`或添加manager启动代码。
 <!-- end id2 -->
 
 <!-- npu="950,A3,910b" id3 -->
@@ -419,7 +343,6 @@ export HCCL_OP_RETRY_PARAMS="MaxCnt:3, HoldTime:5000, IntervalTime:1000"    # �
 # 可选，PyTorch框架下，使用Pod级别重调度、进程级别重调度或进程级在线恢复时必须配置以下命令
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
-RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 ```
 
 **准备任务YAML<a name="zh-cn_topic_0000002134174097_section98717593512"></a>**
@@ -449,8 +372,7 @@ spec:
             args:
               - |
                 ...
-                bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
-                  ...
+                cd /job/code; bash scripts/train_start.sh
             env:
               <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
                 <strong>valueFrom:</strong>
@@ -469,8 +391,7 @@ spec:
             args:
               - |
                 ...
-                bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
-                  ...
+                cd /job/code; bash scripts/train_start.sh
             env:
               <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
                 <strong>valueFrom:</strong>
@@ -548,67 +469,20 @@ spec:
 **前提条件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>**
 
 - 在相应节点上完成以下组件的安装：Ascend Docker Runtime、Ascend Operator、ClusterD、Ascend Device Plugin和Volcano（以上MindCluster组件版本均需与TaskD配套），详细安装步骤请参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)。
-- 在容器内安装TorchNPU（7.1.RC1及以上版本）、CANN（8.2.RC1及以上版本）、TaskD和MindIO（7.1.RC1及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
+- 在容器内安装TorchNPU（2.10.0及以上版本）、CANN（9.2.0及以上版本）、TaskD和MindIO（26.3.0及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
 
 **操作步骤<a name="section188080175496"></a>**
 
-1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager，在训练进程内部拉起TaskD Worker。
+1. 准备启动脚本和TaskD Manager。
 
-    1. 拉起TaskD Manager。
-        1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本）。manager.py文件内容如下所示。
+    进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取[samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash](https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash)目录下的`scripts/train_start.sh`和`manager.py`文件，在管理节点构造成如下目录结构。
 
-            ```Python
-            from taskd.api import init_taskd_manager, start_taskd_manager
-            import os
-
-            job_id=os.getenv("MINDX_TASK_ID")
-            node_nums=XX         # 用户填入任务节点总数
-            proc_per_node=XX     # 用户填入任务每个节点的训练进程数量
-
-            init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-            start_taskd_manager()
-            ```
-
-            >[!NOTE]
-            >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
-
-        2. 在训练脚本中增加以下代码，拉起TaskD Manager。
-
-            ```shell
-            sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-            export TASKD_PROCESS_ENABLE="on"
-            if [[ "${RANK}" == 0 ]]; then
-                export MASTER_ADDR=${POD_IP}
-                python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-            fi
-
-            torchrun ...
-            ```
-
-    2. 拉起TaskD Worker。
-
-        修改QWEN3\_for\_PyTorch\_2.7\_code/mindspeed\_llm/training/training.py文件，增加如下加粗字段。
-
-        <pre codetype="Python">
-        def pretrain(train_valid_test_dataset_provider,
-                     model_provider,
-                     model_type,
-                     forward_step_func,
-                     process_non_loss_data_func=None,
-                     extra_args_provider=None,
-                     args_defaults={}):
-            print_rank_0('time to initialize megatron (seconds): {:.3f}'.format(
-                time.time() - _TRAIN_START_TIME))
-            print_datetime('after megatron is initialized')
-            <strong>import torch.distributed as dist</strong>
-            <strong>if dist.is_initialized():</strong>
-               <strong>rank = dist.get_rank()</strong>
-               <strong>from taskd.api.taskd_worker_api import init_taskd_worker</strong>
-               <strong>from taskd.api.taskd_worker_api import start_taskd_worker</strong>
-               <strong>init_taskd_worker(rank,5000,"pt")</strong>
-               <strong>start_taskd_worker()</strong>
-            app_metrics['app_model_init_finish_time'] = one_logger_utils.get_timestamp_in_ms()
-            one_logger_utils.on_pretrain_start()</pre>
+    ```text
+    root@ubuntu:/data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code#
+    scripts/
+    └── train_start.sh
+    manager.py
+    ```
 
     >[!NOTE]
     >如果训练中出现报错“the libtaskd.so has not been loaded”，则需在训练脚本中导入LD\_PRELOAD环境变量。该环境变量允许系统提前加载指定的so文件。示例如下。
@@ -624,21 +498,12 @@ spec:
     >     pip show taskd
     >     ```
 
-2. 修改训练框架代码。
-    1. 进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取“samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/Qwen3”目录下的train\_start.sh文件，在管理节点构造成如下的目录结构。
+2. 配置训练启动脚本train\_start.sh，在代码中增加如下字段，示例如下。
 
-        ```text
-        root@ubuntu:/data/atlas_dls/public/code/QWEN3_for_PyTorch_2.7_code/scripts#
-        scripts/
-        └── train_start.sh
-        ```
-
-    2. 配置训练启动脚本train\_start.sh，在代码中增加如下字段。
-
-        ```shell
-        # 开启HCCL算子的重执行特性。重执行是指当执行通信算子时报SDMA或者RDMA CQE类型的错误，HCCL会尝试重新执行此通信算子。
-        export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"
-        ```
+    ```shell
+    # 开启HCCL算子的重执行特性。重执行是指当执行通信算子时报SDMA或者RDMA CQE类型的错误，HCCL会尝试重新执行此通信算子。
+    export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"
+    ```
 
 3. 修改任务YAML。
 
@@ -667,8 +532,7 @@ spec:
                  args:
                    - |
                      ...
-                     bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
-                       ...
+                     cd /job/code; bash scripts/train_start.sh
                  env:
                    <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
                      <strong>valueFrom:</strong>
@@ -687,8 +551,7 @@ spec:
                  args:
                    - |
                      ...
-                     bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
-                       ...
+                     cd /job/code; bash scripts/train_start.sh
                  env:
                    <strong>- name: POD_IP                        # 配置MindIO的通信地址。</strong>
                      <strong>valueFrom:</strong>
@@ -932,66 +795,6 @@ spec:
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1799893511398"><a name="p1799893511398"></a>-</p>
 </td>
 </tr>
-<tr id="row448045664010"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1848011565403"><a name="p1848011565403"></a>--enable-high-availability（MindSpeed LLM侧参数）</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p948075615409"><a name="p948075615409"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p1748045664018"><a name="p1748045664018"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p548025618403"><a name="p548025618403"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p448016564402"><a name="p448016564402"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p9480145674013"><a name="p9480145674013"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p124809565404"><a name="p124809565404"></a>√</p>
-</td>
-</tr>
-<tr id="row112463954119"><td class="cellrowborder" valign="top" width="15.24%"><p id="p76389163416"><a name="p76389163416"></a>--enable-hbmfault-repair（MindSpeed LLM侧参数）</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p1124699204118"><a name="p1124699204118"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p192469924110"><a name="p192469924110"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p1824619916411"><a name="p1824619916411"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p724719904114"><a name="p724719904114"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p1424720924114"><a name="p1424720924114"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p32471934114"><a name="p32471934114"></a>-</p>
-</td>
-</tr>
-<tr id="row3150821154117"><td class="cellrowborder" valign="top" width="15.24%"><p id="p7151102124114"><a name="p7151102124114"></a>--enable-worker-reboot（MindSpeed LLM侧参数）</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p815192144117"><a name="p815192144117"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p315110217417"><a name="p315110217417"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p31511721114110"><a name="p31511721114110"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p115118211413"><a name="p115118211413"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p10151142164119"><a name="p10151142164119"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p10151221164119"><a name="p10151221164119"></a>-</p>
-</td>
-</tr>
-<tr id="row4799183364111"><td class="cellrowborder" valign="top" width="15.24%"><p id="p7799233154115"><a name="p7799233154115"></a>--enable-elastic-training（MindSpeed LLM侧参数）</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p2799133324116"><a name="p2799133324116"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p1079915338414"><a name="p1079915338414"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p127999338410"><a name="p127999338410"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p1280083317415"><a name="p1280083317415"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p11800143320417"><a name="p11800143320417"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p1780063324111"><a name="p1780063324111"></a>√</p>
-</td>
-</tr>
 <tr id="row1551285114419"><td class="cellrowborder" valign="top" width="15.24%"><p id="p12512175154117"><a name="p12512175154117"></a>max_restarts</p>
 </td>
 <td class="cellrowborder" valign="top" width="13%"><p id="p7512125115416"><a name="p7512125115416"></a>-</p>
@@ -1053,10 +856,6 @@ spec:
 |recover-strategy|训练任务YAML的metadata.annotations| 任务可用恢复策略。<ul><li>retry：进程级在线恢复。</li><li>recover：进程级别重调度。</li><li>recover-in-place：进程级原地恢复。</li><li>elastic-training：弹性训练。</li><li>dump：保存临终遗言。</li><li>exit：退出训练。</li></ul>                                                                                                          |
 |PROCESS_RECOVER|训练任务YAML的spec.replicaSpecs.{ Master \|Scheduler\| Worker}.template.spec.containers.env| 进程级别重调度及进程级在线恢复TaskD侧总开关。<ul><li>on：开启。</li><li>off：关闭。</li></ul>                                                                                                                                                                                                      |
 |ENABLE_RESTART_FAULT_PROCESS|启动训练YAML的spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args| TaskD组件开启故障进程原地恢复功能的开关。<ul><li>on：开启本功能；</li><li>其他值：关闭本功能</li></ul> |
-|--enable-high-availability|训练脚本pretrain_gpt.py的启动参数| 故障快速恢复特性开关，默认关闭，配置后即开启临终遗言功能。                                                                                                                                                                                                                                                        |
-|--enable-hbmfault-repair|训练脚本pretrain_gpt.py的启动参数| 进程级在线恢复功能开关，默认关闭，配置后对片上内存进行故障检测，并完成在线修复。需同时开启--enable-high-availability。                                                                                                                                                                                                               |
-|--enable-worker-reboot|训练脚本pretrain_gpt.py的启动参数| 进程级别重调度功能开关，默认关闭。配置后在发生一般性故障时，进行进程级别重调度。需同时开启--enable-high-availability。                                                                                                                                                                                                                |
-|--enable-elastic-training|训练脚本pretrain_gpt.py的启动参数| 弹性训练功能开关，默认关闭。                                                                                                                                                                                                                                                                       |
 |max_restarts|启动训练的shell脚本（例如train_start.sh）中| 配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。                                                                                                                                                                                                                     |
 |monitor_interval|启动训练的shell脚本（例如train_start.sh）中| 配置监测训练进程状态的时间间隔，单位为秒，取值为整数。不配置该参数时默认为5秒。                                                                                                                                                                                                                                             |
 |HIGH_AVAILABILITY|Ascend Operator注入容器的环境变量中| Ascend Operator根据任务类型自动注入该环境变量，使用2.3.0版本MindSpeed LLM会自动读取该环境变量，无需在train_start.sh中手动添加--enable-high-availability、--enable-hbmfault-repair、--enable-worker-reboot和--enable-elastic-training参数开启对应功能。                                                                                  |
