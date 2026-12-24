@@ -512,6 +512,10 @@ func (d *DeploymentHandler) parseDeploymentWithScheme(raw runtime.RawExtension) 
 	if err := json.Unmarshal(raw.Raw, &spec); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal RawExtension to DeploymentSpec: %w", err)
 	}
+	if spec.Replicas == nil {
+		defaultReplicas := common.DefaultReplicas
+		spec.Replicas = &defaultReplicas
+	}
 	return &spec, nil
 }
 

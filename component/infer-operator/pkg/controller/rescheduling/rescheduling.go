@@ -88,6 +88,16 @@ func (r *Rescheduler) SetupWithManager(ctx context.Context, mgr ctrl.Manager) er
 	return nil
 }
 
+func (r *Rescheduler) clearFaultWorkLoadRecord(namespace, workLoadName, instanceSetName string) {
+	key := faultWorkLoad{
+		NamespacedName:  types.NamespacedName{Namespace: namespace, Name: workLoadName},
+		instanceSetName: instanceSetName,
+	}
+	r.Lock()
+	defer r.Unlock()
+	delete(r.faultWorkLoadMap, key)
+}
+
 func (r *Rescheduler) CleanupWithInstanceSetDeletion(instanceSet types.NamespacedName) {
 	r.Lock()
 	defer r.Unlock()
@@ -267,12 +277,14 @@ func (r *Rescheduler) processFaultEvent(pod *corev1.Pod) error {
 	}
 	err := r.client.Get(ctx, instanceSetNamespacedName, &instanceSet)
 	if err != nil {
+		r.clearFaultWorkLoadRecord(pod.Namespace, workLoadName, instanceSetName)
 		return fmt.Errorf("failed to get instance set %s/%s: %v, rescheduling may not work",
 			instanceSetNamespacedName.Namespace, instanceSetNamespacedName.Name, err)
 	}
 	// 4. trigger instanceSet reconcile
 	err = r.triggerInstanceSetReconcile(ctx, &instanceSet, pod, workLoadName)
 	if err != nil {
+		r.clearFaultWorkLoadRecord(pod.Namespace, workLoadName, instanceSetName)
 		return fmt.Errorf("failed to trigger instance set reconcile for pod %s/%s: %v, rescheduling may not work",
 			pod.Namespace, pod.Name, err)
 	}

@@ -53,13 +53,16 @@ type ScalingPolicy struct {
 type InstanceSetSpec struct {
 	Name string `json:"name,omitempty"`
 	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:default=1
 	Replicas           *int32               `json:"replicas,omitempty"`
 	Services           []ServiceSpec        `json:"services,omitempty"`
 	WorkloadTypeMeta   WorkloadType         `json:"workload,omitempty"`
 	WorkloadObjectMeta ObjectMeta           `json:"metadata,omitempty"`
 	InstanceSpec       runtime.RawExtension `json:"spec,omitempty"`
 	ScalingPolicy      *ScalingPolicy       `json:"scalingPolicy,omitempty"`
-	Priority           *int32               `json:"priority,omitempty"`
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=32
+	Priority *int32 `json:"priority,omitempty"`
 }
 
 // InstanceSetStatus defines the observed state of InstanceSet
