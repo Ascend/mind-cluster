@@ -149,9 +149,10 @@ func InitDpuList(group *sync.WaitGroup, ctx context.Context, n *DpuCollector) {
 	}()
 }
 
-// refreshDpuList queries the device manager and updates the cache
+// refreshDpuList re-scans the hardware via the device manager and updates the cache
 func refreshDpuList(n *DpuCollector) {
 	begin := time.Now()
+	n.dmgr.RefreshDpuList()
 	dpuList := n.dmgr.GetDpuList()
 	n.cache.SetDpuList(dpuList)
 	logger.Infof("refresh dpu list, count: %d, time cost: %v", len(dpuList), time.Since(begin))
