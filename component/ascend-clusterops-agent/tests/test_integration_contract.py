@@ -62,10 +62,11 @@ DOCUMENTED_DATA_MODELS = {
 DOCUMENTED_ENVELOPE_FIELDS = {"request_id", "tool", "status", "elapsed_ms", "data", "errors"}
 DOCUMENTED_STATUSES = {"ok", "partial", "error"}
 
-# One public code per failure kind: the three envelope codes plus the two framework-owned ones.
+# One public code per failure kind: the four envelope codes plus the two framework-owned ones.
 DOCUMENTED_ERROR_CODES = {
     adapter.INVALID_ARGUMENT,
     adapter.TOOL_NOT_FOUND,
+    adapter.TARGET_NOT_FOUND,
     adapter.INTERNAL_ERROR,
     adapter.TOOL_UNAVAILABLE,
     adapter.TOOL_TIMEOUT,
