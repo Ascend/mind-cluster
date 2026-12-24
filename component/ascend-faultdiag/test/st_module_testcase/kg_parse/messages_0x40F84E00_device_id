@@ -1,0 +1,2 @@
+Dec 24 02:30:51 master-65-107 kernel: [ascend] [ERROR] [drv_soft_fault] [hb_read_one_device_count 183] <kworker/79:1H:18600,18600> Heartbeat lost! (device_id=0; old_count=3893; current_count=3893; lost_count=4; total_lost_count=4; miss_read_count=0).
+Dec 24 02:30:52 master-65-107 kernel: [ascend] [drv_soft_fault] [ERROR] [hb_read_one_device_count 183] <kworker/79:1H:18600,18600> Heartbeat lost! (device_id=1; old_count=3893; current_count=3893; lost_count=4; total_lost_count=4; miss_read_count=0).
