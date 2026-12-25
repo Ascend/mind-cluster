@@ -14,12 +14,97 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+import json
 import logging
+import os
+import shlex
 import time
+from dataclasses import dataclass
 
 from presmoke.set_env import MIND_CLUSTER_YAML_DIR
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class CoreWorkload:
+    """Read the component image from the first regular container in the original Pod template."""
+
+    namespace: str
+    kind: str
+    name: str
+    match_labels: dict
+    pod_spec: dict
+
+    @property
+    def image(self) -> str:
+        return self.pod_spec['containers'][0]['image']
+
+    def kubectl_args(self) -> str:
+        resource = f'{self.kind.lower()}/{self.name}'
+        return f'{shlex.quote(resource)} -n {shlex.quote(self.namespace)}'
+
+
+def inspect_image(client, image: str) -> list[str]:
+    """Record the local Docker ID and any registry digests before apply."""
+    fmt = '{{.Id}}{{range .RepoDigests}} docker-pullable://{{.}}{{end}}'
+    command = f'docker image inspect --format {shlex.quote(fmt)} {shlex.quote(image)}'
+    ids = client.run_checked(command, timeout=10).split()
+    if not ids or not ids[0].startswith('sha256:'):
+        raise RuntimeError(f'Cannot identify local image {image}')
+    return ids
+
+
+def needs_daily_restore(client, target: CoreWorkload) -> bool:
+    """Recognize a previous PR by the main image only."""
+    resource = target.kubectl_args()
+    live = json.loads(client.run_checked(f'kubectl get {resource} -o json', timeout=10))
+    containers = live['spec']['template']['spec'].get('containers', [])
+    current = containers[0].get('image') if containers else None
+    if current == target.image:
+        return False
+    registry = os.getenv('PRESMOKE_IMAGE_REGISTRY', '').strip().rstrip('/')
+    if current and registry and current.startswith(registry + '/'):
+        original = current[len(registry) + 1 :]
+    elif current and current.endswith('-presmoke'):
+        original = current.removesuffix('-presmoke')
+    else:
+        original = None
+    if original and original.rsplit(':', 1)[0] == target.image.rsplit(':', 1)[0]:
+        return True
+    raise RuntimeError(f'{resource}: expected {target.image}, got {current}')
+
+
+def verify_workload_pods(client, target: CoreWorkload, image_ids: list[str]) -> list[dict]:
+    """Require every active Pod to be Ready and running the expected image."""
+    resource = target.kubectl_args()
+    selector = shlex.quote(','.join(f'{key}={value}' for key, value in target.match_labels.items()))
+    query = f'kubectl get pods -n {shlex.quote(target.namespace)} -l {selector}'
+    try:
+        client.run_checked(f'kubectl rollout status {resource} --timeout=40s', timeout=45)
+    except RuntimeError:
+        result = client.execute_command(f'{query} -o wide', timeout=5)
+        detail = result['stdout'] or result['stderr']
+        client.logger.error('Rollout failed for %s: %s', resource, client.redact(detail))
+        raise
+
+    items = json.loads(client.run_checked(f'{query} -o json', timeout=10))['items']
+    pods = [pod for pod in items if not pod['metadata'].get('deletionTimestamp')]
+    if not pods:
+        raise RuntimeError(f'No active Pods for {resource} with selector {selector}')
+
+    for pod in pods:
+        name = pod['metadata']['name']
+        status = pod['status']
+        if not any(c['type'] == 'Ready' and c['status'] == 'True' for c in status.get('conditions', [])):
+            raise RuntimeError(f'{name} is not Ready')
+        actual_ids = {
+            c['imageID'].removeprefix('docker://') for c in status.get('containerStatuses', []) if c.get('imageID')
+        }
+        if actual_ids.isdisjoint(image_ids):
+            raise RuntimeError(f'{name}: expected {target.image} {image_ids}, got {actual_ids}')
+    client.logger.info('%s: verified %d Ready Pods running %s', resource, len(pods), target.image)
+    return pods
 
 
 class K8sTool:
@@ -111,17 +196,6 @@ class K8sTool:
         return False
 
     @staticmethod
-    def check_pg_info(case, pod_group_name, info, timeout=30):
-        cur_time = time.time()
-        while time.time() - cur_time < timeout:
-            infos = case.k8s_manager.exec_command("kubectl describe pg %s | grep %s " % (pod_group_name, info))
-            if infos and info in infos:
-                case.logger.info("pg %s info is %s" % (pod_group_name, infos))
-                return
-            time.sleep(5)
-        raise RuntimeError("pg not exist")
-
-    @staticmethod
     def check_acjob_status(case, pod_name, status='Pending', timeout=30):
         cur_time = time.time()
         namespace = case.k8s_manager.exec_command("kubectl get acjob -A| grep %s |awk '{print $1}'" % (pod_name))
@@ -135,28 +209,6 @@ class K8sTool:
         raise RuntimeError("the status of acjob is not %s" % status)
 
     @staticmethod
-    def check_device_info_cm_fault_code(case, device_name, timeout=30):
-        cur_time = time.time()
-        while time.time() - cur_time < timeout:
-            device_info_cm = case.k8s_manager.exec_command(
-                "kubectl get acjob -A| grep %s |awk '{print $1}'" % (device_name)
-            )
-            if device_info_cm and "fault_code" in device_info_cm:
-                case.logger.info("fault inject success!")
-                return device_info_cm
-            else:
-                time.sleep(5)
-        return False
-
-    @staticmethod
-    def check_pod_env(case, job_name):
-        operator_env = case.k8s_manager.exec_command(
-            "kubectl get pod %s -o jsonpath='{{.spec.containers[0].env}} && ll'"
-        )
-        for item in ("LOCAL_RANK", "MASTER_ADDR", "WORLD_SIZE", "LOCAL_WORLD_SIZE", "MASTER_PORT"):
-            assert operator_env.find(item) != -1, case.logger.error("ascend-operator inject env failed")
-
-    @staticmethod
     def check_pod_deleted(case, job_name, timeout=30):
         cur_time = time.time()
         while time.time() - cur_time < timeout:
@@ -166,31 +218,6 @@ class K8sTool:
             else:
                 time.sleep(5)
         return False
-
-    @staticmethod
-    def check_all_device_available(case, work_num=16):
-        for idx in range(1, 1 + work_num):
-            device_name = "work%s" % idx
-            device_info_configmap = case.k8s_manager.exec_command(
-                "kubectl get cm -n kube-system mindx-dl-deviceinfo-%s -o json" % device_name
-            )
-            if device_info_configmap and "fault_code" in device_info_configmap:
-                case.logger.error("fault at work %s not recovered" % device_name)
-                return False
-            else:
-                case.logger.info("fault all recovered")
-                return True
-
-    @staticmethod
-    def all_worker_execute_func(case, func, *args, **kwargs):
-        workers = case.k8s_manager.exec_command("kubectl get nodes | grep work | awk '{print$1}'")
-        try:
-            for worker in range(workers):
-                func(case, worker, *args, **kwargs)
-        except Exception:
-            return False
-        else:
-            return True
 
     @staticmethod
     def apply_yaml_by_file(case, yaml_path):
@@ -234,14 +261,6 @@ class K8sTool:
             f"\"useClusterInfoManager\":\"true\"/g' \"{volcano_yaml_path}\""
         )
         K8sTool.restart_volcano(case.k8s_manager)
-
-    @staticmethod
-    def fault_inject(case):
-        case.k8s_manager.master.exec_command(
-            f"bash {case._fault_inject_file_path} --fault_pod_name "
-            f"{case._fault_pod} --card_num 8 "
-            f"--card_unhealthy \"npu-0\""
-        )
 
     @staticmethod
     def restart_volcano(k8s_manager):
@@ -314,12 +333,3 @@ class K8sTool:
             all_node_names.append(node.node_name)
         all_node_names = list(dict.fromkeys(all_node_names))
         K8sTool.uncordon_node(case, all_node_names)
-
-    @staticmethod
-    def check_pod_start_time(case, pod_name, namespace="default"):
-        cmd = (
-            f"kubectl get pods {pod_name} -n {namespace} "
-            f"-o jsonpath='{{.metadata.name}}{{\"\\t\"}}{{.metadata.creationTimestamp}}{{\"\\n\"}}'"
-        )
-
-        return case.k8s_manager.exec_command(cmd)

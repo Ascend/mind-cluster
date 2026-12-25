@@ -27,46 +27,26 @@ class K8sNode(ClassCLI):
         self.role = ""
         self.version = ""
         self.SSH_connect = None
-        self.SFTP_connect = None
         self.npu_type = ""
         self.__init_device(ip, username, password)
-        self.__init_sftp(ip, username, password)
         self.logger = logging.getLogger("k8s-mindcluster")
         logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
-    def exec_command(self, command, timeout=30, waitstr=None, path=None, inputList=None):
+    def exec_command(self, command, timeout=30, path=None, inputList=None):
         err_str = "stderr"
         out_str = "stdout"
-        ret = self.SSH_connect.execute_command(
-            command, timeout=timeout, waitstr=waitstr, path=path, inputList=inputList
-        )
+        ret = self.execute_command(command, timeout=timeout, path=path, inputList=inputList)
         if err_str in ret and ret['rc'] != 0:
-            self.logger.warning("command: %s => %s", command, ret[err_str])
+            self.logger.warning("command: %s => %s", self.redact(command), self.redact(ret[err_str]))
         return ret[out_str] if out_str in ret else None
 
-    def execute_command(self, command, timeout=30, waitstr=None, path=None, inputList=None):
-        ret = self.SSH_connect.execute_command(
-            command, timeout=timeout, waitstr=waitstr, path=path, inputList=inputList
-        )
-        return ret
-
-    def net_down_and_recover(self, interval_time=5, node_ip=""):
-        network_name = self.exec_command("ip route | grep %s | awk -F '[ \\t*]' '{print $3}'" % node_ip)
-        self.exec_command(f"ifconfig {network_name} down && sleep {interval_time} && ifconfig {network_name} up")
-
-    def get_wait_str(self):
-        return self.SSH_connect.get_wait_str()
-
-    def sftp_transfer_folder(self):
-        pass
+    def execute_command(self, command, timeout=30, path=None, inputList=None):
+        return self.SSH_connect.execute_command(command, timeout=timeout, path=path, inputList=inputList)
 
     def __init_device(self, ip, username, password):
         SSH_connect = ClassCLI(ip, username, password)
         SSH_connect.login()
         self.SSH_connect = SSH_connect
-
-    def __init_sftp(self, ip, username, password):
-        self.SFTP_connect = None
 
     @staticmethod
     def set_accelerator_type(case, node_name, node_num, accelerator_type, all_nodes=False):

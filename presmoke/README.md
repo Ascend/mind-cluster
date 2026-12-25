@@ -1,42 +1,70 @@
-# 前冒烟编写须知
+# MindCluster PR 前冒烟
 
-- [简介](#简介)
-- [目录结构](#目录结构)
-- [环境部署](#环境部署)
-- [快速入门](#用例编写)
+前冒烟用 Python `unittest` 验证 PR 涉及的组件和基础功能。
 
-# 简介
+## 目录和公共方法
 
-    前冒烟为在提起PR时的门禁流水中的最后一部分，对PR代码进行测试，将构建产物部署在前冒烟环境上，进行基本功能的测试，确认PR代码的合入对项目的基础功能没有影响。
+- [cases/](cases/) 按一级、二级、三级领域存放新用例。[cases/testcases/](cases/testcases/) 保留原有的部署、调度、训练和恢复场景。
+- [set_env.py](set_env.py) 在 Python 导入时读取环境变量。[tools/](tools/) 提供公共方法。
 
-# 目录结构
+| tools 下的文件 | 用途 |
+| --- | --- |
+| `ssh_client.py`、`command_tools.py` | 通过 SSH 执行命令。用 `execute_command` 获取退出码和输出，要求命令成功时用 `run_checked`。 |
+| `node_client.py`、`cluster_client.py` | 建立节点连接，提供集群命令入口。 |
+| `common.py`、`component_deploy/` | 识别架构、选择安装包、构建镜像、部署和恢复组件。 |
+| `kubernetes_tools.py`、`job_tools.py` | 操作 Kubernetes 资源，检查 Pod、运行镜像、作业落点和通信表。 |
+| `training_tools.py`、`kwok/` | 前者读取训练日志，后者模拟节点和故障。 |
 
-```text
-└─ tests
-   └─ st
-      ├─ lib
-      └─ testcases
-         ├─ testcases4module001
-         │  ├─ resource_for_case_001
-         │  │  └─ xxx.yaml
-         │  └─ test_case_001.py
+## 怎么写用例
+
+参考 [unittest 骨架](case_templates/example_case.py)。在 `setUp` 准备资源，在 `test_*` 执行操作并断言。每创建一个资源就用 `self.addCleanup(清理函数, 参数)` 登记清理，后续步骤失败也能回收。多条用例共享的资源放在 `setUpClass`，用 `addClassCleanup` 回收。
+
+[NodeD](cases/component_apply/yaml_deployment/noded/noded_deploy.py) 是部署专用示例。[deploy_for_test](cases/component_apply/yaml_deployment/common.py) 已封装日构检查、组件部署、结果校验和恢复登记。
+
+## 本地测试
+
+在 Linux 测试机的仓库根目录执行，使用 Bash 和 Python 3.10+，安装 `paramiko` 和 `PyYAML`。
+
+### 1. 准备构建产物/冒烟包文件（安装部署/参数校验用例需要）
+
+| 场景 | 需要准备什么 |
+| --- | --- |
+| YAML 部署 | 把本轮同架构的 ZIP 放在 `$HOME/presmoke-packages/` 顶层，例如 `Ascend-mindxdl-noded_26.3.0_linux-aarch64.zip`。同一组件只放一份。 |
+| 启动参数校验 | 本次构建的可执行文件及依赖，如 `component/noded/output/noded`。也可从 ZIP 解压。直接测参数解析时无需部署清单。 |
+| 设备发现 | 在已部署的节点上用 `npu-smi` 和 `kubectl` 查询设备和上报信息，无需准备安装包。 |
+| 调度、训练、推理 | 使用已部署的集群，按用例准备任务 YAML、镜像及必要的模型和数据。 |
+
+### 2. 设置环境变量
+
+在同一个终端按需设置。直接在本机校验启动参数或只读查询设备时，下面两组都可以跳过。
+
+**使用 SSH 执行命令时**，设置登录信息。下面以测试机 SSH 回连本机为例。
+
+```bash
+export ipv4_address=192.0.2.10  # 示例，请替换为测试机本机的 IPv4 地址
+export username=xxx    # 本机 SSH 登录用户，默认使用当前用户
+export password=xxx             # 隐藏输入，避免将密码写入命令历史
 ```
 
-# 环境部署
+**运行独立 YAML 部署用例时**，除 SSH 信息外，还要设置以下目录。
 
-  介绍前冒烟测试方式。
+```bash
+export PR_OUTPUT_DIR=/home/update/cluster       # 构建产物存放目录
+export BACKUP_YAML_DIR=/home/update/yamls       # 冒烟YAML备份目录
+export MIND_CLUSTER_YAML_DIR=/workspace/yamls   # 组件部署YAML工作目录
+cp "$BACKUP_YAML_DIR"/*.yaml "${MIND_CLUSTER_YAML_DIR:?}/"
+```
 
-## 测试方式
+### 3. 执行用例
 
-### 环境说明
+以NodeD的安装部署用例为例。确认 SSH、kubectl 和 Docker 指向同一台空闲测试机。安装器会重建 `/workspace/dlPackage` 和 `/workspace/dlDeployPackages` 下对应组件的目录。
 
-  在个人环境上直接进行模拟测试，将组件部署上去进行python -m unittest相应py脚本即可
+```bash
+# 只测 某一个用例
+python3 -m unittest discover -s presmoke/cases/component_apply/yaml_deployment/noded -p "*.py" -v
 
-### 测试规则
+# 测全部独立部署用例
+python3 -m unittest discover -s presmoke/cases/component_apply/yaml_deployment -p "*_deploy.py" -v
+```
 
-  在跑前冒烟用例前，会将本次PR产物进行部署，用例先后顺序由unittest规则决定
-
-# 用例编写
-
-  用例模板文件位于tests/st/testcases/templates/ 下，遵循unittest框架原则，在启动测试用例前使用setup部署相关前置条件，如清除残留任务，设置环境变量，修改节点标签
-等；使用test函数作为每一个测试用例进行开发，base_dir变量需设置为当前py文件所在位置，把resource文件夹放在py文件同级的位置，命名标准为resources_{py文件编号}；
+`-s` 指定用例目录，`-p` 匹配文件名。不要在整个 `cases/` 上匹配 `*.py`，部分旧脚本导入时就会连接集群。结束后核对执行条数、测试结果和日构恢复情况。

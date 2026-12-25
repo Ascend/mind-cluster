@@ -16,7 +16,7 @@
 # ==============================================================================
 import os.path
 import re
-import time
+import shlex
 
 from presmoke.tools.component_deploy.base_deployer import Installer
 from presmoke.tools.component_deploy.version_compatibility import VOLCANO_K8S_RANGE
@@ -43,6 +43,7 @@ logrotate_content = """/var/log/mindx-dl/volcano-*/*.log{
 
 class VolcanoInstaller(Installer):
     component_name = 'volcano'
+    dockerfiles = {'vc-controller-manager': 'Dockerfile-controller', 'vc-scheduler': 'Dockerfile-scheduler'}
 
     def get_yaml_path(self):
         """pick the volcano deployment yaml for the cluster k8s version.
@@ -101,27 +102,13 @@ class VolcanoInstaller(Installer):
         )
         return same_version_files[0]
 
-    def docker_build_with_retry(self, tag, docker_file_name, build_dir, max_retries=3, retry_delay=20):
-        for attempt in range(max_retries):
-            out = self.module.execute_command(
-                'docker build -q -t {} -f {} .'.format(tag, docker_file_name), path=build_dir
+    def build_images(self, images, build_dir):
+        names = [image.rsplit('/', 1)[-1].split(':')[0] for image in images]
+        if sorted(names) != sorted(self.dockerfiles):
+            raise RuntimeError(f'Expected one Volcano controller and one scheduler image, got {images}')
+        for name, image in zip(names, images):
+            self.module.run_checked(
+                f'docker build -q -t {shlex.quote(image)} -f {self.dockerfiles[name]} .', path=build_dir, timeout=60
             )
-            if not out:
-                time.sleep(retry_delay)
-            else:
-                self.module.logger.info("Docker build successful on attempt {}".format(attempt + 1))
-                return
-
-    def build_images(self):
-        build_dir = os.path.dirname(self.get_yaml_path())
-        for tag, save_name in self.images.items():
-            full_tag = self.module.ip + ":{}/".format(self.registry_port) + tag
-            self.image_tags.append(full_tag)
-            docker_file_name = 'Dockerfile-scheduler'
-            if 'controller' in tag:
-                docker_file_name = 'Dockerfile-controller'
-            try:
-                self.docker_build_with_retry(full_tag, docker_file_name, build_dir)
-            except Exception as e:
-                raise e
-            self.module.execute_command('docker save -o {} {}'.format(save_name, full_tag), path=build_dir)
+            save_name = f'{name}_{self.arch}.tar'
+            self.module.run_checked(f'docker save -o {save_name} {shlex.quote(image)}', path=build_dir, timeout=30)
