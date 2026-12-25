@@ -77,6 +77,7 @@ func (sHandle *ScheduleHandler) InitNPUSession(ssn *framework.Session) error {
 	sHandle.ClusterCache.AffinityCache = sHandle.AffinityCache
 	sHandle.reconcileTimingState(ssn.Jobs)
 	sHandle.startFaultHandler(ssn)
+	sHandle.startDefragHandler(ssn)
 	sHandle.preStartPlugin(ssn)
 	return nil
 }
@@ -693,6 +694,11 @@ func (sHandle *ScheduleHandler) BeforeCloseHandler() {
 			klog.V(util.LogErrorLev).Infof("PreStopPlugin  %s.", util.SafePrint(err))
 		}
 	}
+	if sHandle.DefragHandle != nil {
+		if err := sHandle.DefragHandle.PreStopAction(&sHandle.ScheduleEnv); err != nil {
+			klog.V(util.LogErrorLev).Infof("PreStopDefragPlugin  %s.", util.SafePrint(err))
+		}
+	}
 
 	sHandle.saveCacheToCm()
 
@@ -722,6 +728,15 @@ func (sHandle *ScheduleHandler) startFaultHandler(ssn *framework.Session) {
 	if preErr := sHandle.FaultHandle.Execute(&sHandle.ScheduleEnv, ssn); preErr != nil {
 		klog.V(util.LogWarningLev).Infof("PreStartAction failed by %s", preErr)
 		return
+	}
+}
+
+func (sHandle *ScheduleHandler) startDefragHandler(ssn *framework.Session) {
+	if sHandle.DefragHandle == nil {
+		return
+	}
+	if err := sHandle.DefragHandle.Execute(&sHandle.ScheduleEnv, ssn); err != nil {
+		klog.V(util.LogWarningLev).Infof("DefragHandler execute failed: %s", err)
 	}
 }
 

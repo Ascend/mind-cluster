@@ -26,6 +26,7 @@ const (
 	HwPreName           = "huawei.com/"
 	NPUUnhealthySuffix  = "-Unhealthy"
 	NPUNetworkUnhealthy = "-NetworkUnhealthy"
+	NPURecoveringSuffix = "-Recovering"
 	// DeviceFaultCmKeySuffix is the annotation suffix carrying the device fault
 	// list (a JSON array of device faults) reported by the fault monitor.
 	DeviceFaultCmKeySuffix = "-Fault"
