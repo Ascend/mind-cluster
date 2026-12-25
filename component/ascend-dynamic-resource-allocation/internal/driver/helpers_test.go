@@ -105,6 +105,7 @@ type pluginMethodPatches struct {
 	mode             *gomonkey.Patches
 	registerService  *gomonkey.Patches
 	publishResources *gomonkey.Patches
+	reconcileStartup *gomonkey.Patches
 	stop             *gomonkey.Patches
 }
 
@@ -117,6 +118,9 @@ func (p *pluginMethodPatches) Reset() {
 	}
 	if p.publishResources != nil {
 		p.publishResources.Reset()
+	}
+	if p.reconcileStartup != nil {
+		p.reconcileStartup.Reset()
 	}
 	if p.stop != nil {
 		p.stop.Reset()
@@ -136,6 +140,9 @@ func patchPluginMethods(p *pluginMethodPatches, modeErr, registerErr, publishErr
 		func(_ *plugin.ResourcePublisher, _ context.Context, _ resourceslice.DriverResources) error {
 			return publishErr
 		})
+	p.reconcileStartup = gomonkey.ApplyMethod(
+		reflect.TypeOf(&plugin.AscendDraPlugin{}), "ReconcileStartup",
+		func(_ *plugin.AscendDraPlugin, _ map[string]struct{}) error { return nil })
 	p.stop = gomonkey.ApplyMethod(
 		reflect.TypeOf(&kubeletplugin.Helper{}), "Stop",
 		func(_ *kubeletplugin.Helper) {
