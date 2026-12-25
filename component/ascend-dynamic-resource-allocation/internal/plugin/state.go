@@ -79,6 +79,8 @@ type DeviceState struct {
 	checkpoint         *Checkpoint
 	draOption          *flags.DRAOption
 	dynamicVNPUManager DynamicVNPUInterface
+	currentDevices     map[string]struct{}
+	deviceInventorySet bool
 }
 
 func (s *DeviceState) preparedDeviceNames(pool string) map[string]struct{} {
@@ -180,6 +182,98 @@ func (s *DeviceState) ValidateMode(preset bool) error {
 	return nil
 }
 
+// ReconcileStartup rebuilds CDI specs after a node reboot for physical NPU
+// claims whose allocated devices are still present. Missing devices are
+// removed from local ownership; a subsequent Prepare for the stale allocation
+// returns a clear device-not-present error.
+func (s *DeviceState) ReconcileStartup(currentDevices map[string]struct{}, bootID string) error {
+	s.Lock()
+	defer s.Unlock()
+	if s.checkpoint == nil || s.checkpoint.V1 == nil {
+		return errors.New("checkpoint is not loaded")
+	}
+	s.currentDevices = make(map[string]struct{}, len(currentDevices))
+	for name := range currentDevices {
+		s.currentDevices[strings.ToLower(name)] = struct{}{}
+	}
+	s.deviceInventorySet = true
+	if bootID != "" && bootID == s.checkpoint.V1.BootID {
+		hwlog.RunLog.Info("node boot ID unchanged; skipping startup reconciliation")
+		return nil
+	}
+	// Work on a copy: failed CDI generation or checkpoint persistence must not
+	// leave the in-memory ownership map ahead of durable state.
+	data, err := json.Marshal(s.checkpoint)
+	if err != nil {
+		return fmt.Errorf("clone checkpoint: %w", err)
+	}
+	updated := newCheckpoint()
+	if err := json.Unmarshal(data, updated); err != nil {
+		return fmt.Errorf("clone checkpoint: %w", err)
+	}
+	claims := updated.V1.PreparedClaims
+	recovered, removed := 0, 0
+	for uid, devices := range claims {
+		allPresent := len(devices) > 0
+		containsVNPU := false
+		for _, d := range devices {
+			if d == nil {
+				allPresent = false
+				continue
+			}
+			if d.DynamicVNPU || isVNPUDeviceName(d.DeviceName) || isVNPUDeviceName(d.CDIDeviceName) {
+				containsVNPU = true
+				break
+			}
+			if _, ok := s.currentDevices[strings.ToLower(d.DeviceName)]; !ok {
+				allPresent = false
+			}
+		}
+		if containsVNPU {
+			hwlog.RunLog.Infof("startup CDI recovery skipped for vNPU claim %s (out of scope)", uid)
+			continue
+		}
+		if !allPresent {
+			missing := make([]string, 0)
+			for _, d := range devices {
+				if d == nil {
+					continue
+				}
+				if _, ok := s.currentDevices[strings.ToLower(d.DeviceName)]; !ok {
+					missing = append(missing, d.DeviceName)
+				}
+			}
+			hwlog.RunLog.Warnf("removing stale prepared claim %s; allocated devices not present on node: %v", uid, missing)
+			if err := s.specs.DeleteClaimSpec(uid); err != nil {
+				return fmt.Errorf("delete CDI spec for missing-device claim %s: %w", uid, err)
+			}
+			delete(claims, uid)
+			removed++
+			continue
+		}
+		ids, err := s.specs.WriteClaimSpec(uid, devices.DeviceNames())
+		if err != nil {
+			return fmt.Errorf("rebuild CDI spec for claim %s: %w", uid, err)
+		}
+		if len(ids) != len(devices) {
+			return fmt.Errorf("rebuild CDI spec for claim %s: device count mismatch", uid)
+		}
+		for i := range devices {
+			devices[i].CdiDeviceIds = []string{ids[i]}
+		}
+		recovered++
+	}
+	if bootID != "" {
+		updated.V1.BootID = bootID
+	}
+	if err := s.checkpointManager.CreateCheckpoint(consts.DriverPluginCheckpointFile, updated); err != nil {
+		return fmt.Errorf("persist startup reconciliation: %w", err)
+	}
+	s.checkpoint = updated
+	hwlog.RunLog.Infof("startup checkpoint reconciliation complete: recovered=%d removed=%d", recovered, removed)
+	return nil
+}
+
 // isPreparedDeviceModeCompatible distinguishes preset assignments from dynamically created vNPUs.
 func isPreparedDeviceModeCompatible(preset bool, preparedDevice *PreparedDevice) bool {
 	return preset != preparedDevice.DynamicVNPU
@@ -198,7 +292,31 @@ func (s *DeviceState) Prepare(claim *resourceapi.ResourceClaim) (PreparedDevices
 	claimUID := string(claim.UID)
 	preparedClaims := s.checkpoint.V1.PreparedClaims
 	if preparedClaims[claimUID] != nil {
-		return preparedClaims[claimUID], nil
+		preparedDevices := preparedClaims[claimUID]
+		for _, prepared := range preparedDevices {
+			if prepared != nil && (prepared.DynamicVNPU || isVNPUDeviceName(prepared.DeviceName) || isVNPUDeviceName(prepared.CDIDeviceName)) {
+				return preparedDevices, nil
+			}
+		}
+		cdiDeviceIDs, err := s.specs.WriteClaimSpec(claimUID, preparedDevices.DeviceNames())
+		if err != nil {
+			return nil, fmt.Errorf("rebuild CDI spec for prepared claim %s: %w", claimUID, err)
+		}
+		if len(cdiDeviceIDs) != len(preparedDevices) {
+			return nil, errors.New("CDI device count differs from prepared devices")
+		}
+		previousIDs := make([][]string, len(preparedDevices))
+		for i, pd := range preparedDevices {
+			previousIDs[i] = append([]string(nil), pd.CdiDeviceIds...)
+			pd.CdiDeviceIds = []string{cdiDeviceIDs[i]}
+		}
+		if err := s.checkpointManager.CreateCheckpoint(consts.DriverPluginCheckpointFile, s.checkpoint); err != nil {
+			for i, pd := range preparedDevices {
+				pd.CdiDeviceIds = previousIDs[i]
+			}
+			return nil, fmt.Errorf("unable to sync CDI IDs to checkpoint: %w", err)
+		}
+		return preparedDevices, nil
 	}
 	preparedDevices, err := s.prepareDevices(claim)
 	if err != nil {
@@ -288,6 +406,11 @@ func (s *DeviceState) prepareDevices(claim *resourceapi.ResourceClaim) (Prepared
 	for _, result := range claim.Status.Allocation.Devices.Results {
 		if result.Driver != consts.DriverName {
 			continue
+		}
+		if s.deviceInventorySet && !isVNPUDeviceName(result.Device) {
+			if _, ok := s.currentDevices[strings.ToLower(result.Device)]; !ok {
+				return preparedDevices, fmt.Errorf("allocated device %q is not present on this node", result.Device)
+			}
 		}
 		preparedDevice := &PreparedDevice{
 			Device: drapbv1.Device{

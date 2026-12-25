@@ -20,6 +20,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"strings"
 
 	resourceapi "k8s.io/api/resource/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -197,3 +199,14 @@ func (adp *AscendDraPlugin) HandleError(ctx context.Context, err error, msg stri
 }
 
 // ReconcileStartup completes recovery before kubelet can call Prepare.
+// It rebuilds CDI specs for checkpointed physical devices after a node reboot.
+// Device names are the physical IDs discovered by the generation.
+func (adp *AscendDraPlugin) ReconcileStartup(deviceNames map[string]struct{}) error {
+	data, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
+	bootID := strings.TrimSpace(string(data))
+	if err != nil {
+		hwlog.RunLog.Warnf("read node boot ID failed; reconciling checkpoint: %v", err)
+		bootID = ""
+	}
+	return adp.state.ReconcileStartup(deviceNames, bootID)
+}

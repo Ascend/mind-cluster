@@ -156,7 +156,7 @@ func TestNewDeviceState(t *testing.T) {
 }
 
 // TestDeviceState_Prepare_Idempotent verifies a repeated Prepare for the
-// same claim returns the same devices and writes the CDI spec only once.
+// same claim returns the same devices and refreshes the CDI spec on retry.
 func TestDeviceState_Prepare_Idempotent(t *testing.T) {
 	specs := &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=0"}}
 	state := newTestDeviceState(t, specs)
@@ -171,8 +171,8 @@ func TestDeviceState_Prepare_Idempotent(t *testing.T) {
 		t.Fatalf("second Prepare() error = %v, want nil", err)
 	}
 
-	if len(specs.writes) != 1 {
-		t.Errorf("WriteClaimSpec calls = %d, want 1 (idempotent)", len(specs.writes))
+	if len(specs.writes) != 2 {
+		t.Errorf("WriteClaimSpec calls = %d, want 2 (initial prepare and CDI recovery)", len(specs.writes))
 	}
 	if !reflect.DeepEqual(preparedDeviceSummaries(first), preparedDeviceSummaries(second)) {
 		t.Errorf("second Prepare() = %v, want same devices as first",
@@ -181,10 +181,8 @@ func TestDeviceState_Prepare_Idempotent(t *testing.T) {
 }
 
 // TestDeviceState_Prepare_PersistsAcrossRestart verifies a prepared claim
-// survives a state reload: a second NewDeviceState on the same directory
-// serves the claim from the checkpoint without rewriting the CDI spec. The
-// reloaded state uses a different cdiIDs fake to prove the returned IDs come
-// from the checkpoint, not a fresh write.
+// survives a state reload and a repeated Prepare rewrites CDI from checkpointed
+// device names, updating the returned CDI IDs.
 func TestDeviceState_Prepare_PersistsAcrossRestart(t *testing.T) {
 	dir := t.TempDir()
 	draOption := newDRAOption(dir)
@@ -194,7 +192,7 @@ func TestDeviceState_Prepare_PersistsAcrossRestart(t *testing.T) {
 		t.Fatalf("first NewDeviceState() error = %v, want nil", err)
 	}
 	claim := allocatedClaim("uid-persist", "Ascend910-3")
-	first, err := state1.Prepare(claim)
+	_, err = state1.Prepare(claim)
 	if err != nil {
 		t.Fatalf("Prepare() error = %v, want nil", err)
 	}
@@ -209,12 +207,11 @@ func TestDeviceState_Prepare_PersistsAcrossRestart(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Prepare() after restart error = %v, want nil", err)
 	}
-	if len(specs2.writes) != 0 {
-		t.Errorf("WriteClaimSpec after restart = %v, want no writes", specs2.writes)
+	if len(specs2.writes) != 1 {
+		t.Errorf("WriteClaimSpec after restart = %v, want one CDI rebuild", specs2.writes)
 	}
-	if !reflect.DeepEqual(preparedDeviceSummaries(first), preparedDeviceSummaries(second)) {
-		t.Errorf("Prepare() after restart = %v, want checkpointed devices",
-			preparedDeviceSummaries(second))
+	if got := preparedDeviceSummaries(second); !reflect.DeepEqual(got, []string{"Ascend910-3:[ascend.com/npu=9]"}) {
+		t.Errorf("Prepare() after restart = %v, want rebuilt CDI identity", got)
 	}
 	if _, ok := state2.preparedDeviceNames(claim.Status.Allocation.Devices.Results[0].Pool)["Ascend910-3"]; !ok {
 		t.Fatal("device occupancy was not recovered from the checkpoint")
@@ -338,6 +335,97 @@ func newInjectableDeviceState(t *testing.T, specs CdiSpecInterface) (*DeviceStat
 		t.Fatalf("LoadCheckpoint() error = %v", err)
 	}
 	return state, mgr
+}
+
+func TestDeviceState_ReconcileStartup(t *testing.T) {
+	t.Run("same boot skips recovery but records live inventory", func(t *testing.T) {
+		specs := &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=7"}}
+		state, _ := newInjectableDeviceState(t, specs)
+		if _, err := state.Prepare(allocatedClaim("claim-same-boot", "npu-7")); err != nil {
+			t.Fatal(err)
+		}
+		state.checkpoint.V1.BootID = "boot-a"
+		specs.writes = nil
+		if err := state.ReconcileStartup(map[string]struct{}{"npu-7": {}}, "boot-a"); err != nil {
+			t.Fatal(err)
+		}
+		if len(specs.writes) != 0 {
+			t.Fatalf("CDI writes = %v, want none", specs.writes)
+		}
+		if _, err := state.Prepare(allocatedClaim("claim-stale", "npu-8")); err == nil || !strings.Contains(err.Error(), "allocated device \"npu-8\" is not present") {
+			t.Fatalf("Prepare() error = %v, want missing-device error", err)
+		}
+	})
+
+	t.Run("present device rebuilds CDI", func(t *testing.T) {
+		specs := &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=7"}}
+		state, _ := newInjectableDeviceState(t, specs)
+		if _, err := state.Prepare(allocatedClaim("claim-present", "npu-7")); err != nil {
+			t.Fatal(err)
+		}
+		specs.cdiIDs = []string{"ascend.com/npu=9"}
+		specs.writes = nil
+		if err := state.ReconcileStartup(map[string]struct{}{"npu-7": {}}, "boot-b"); err != nil {
+			t.Fatal(err)
+		}
+		got := state.checkpoint.V1.PreparedClaims["claim-present"][0].CdiDeviceIds
+		if !reflect.DeepEqual(got, []string{"ascend.com/npu=9"}) || state.checkpoint.V1.BootID != "boot-b" {
+			t.Fatalf("reconciled claim=%v bootID=%q", got, state.checkpoint.V1.BootID)
+		}
+		if !reflect.DeepEqual(specs.writes, []string{"claim-present"}) {
+			t.Fatalf("CDI writes = %v", specs.writes)
+		}
+	})
+
+	t.Run("missing device removes claim and stale Prepare fails", func(t *testing.T) {
+		specs := &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=7"}}
+		state, _ := newInjectableDeviceState(t, specs)
+		claim := allocatedClaim("claim-missing", "npu-7")
+		if _, err := state.Prepare(claim); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.ReconcileStartup(map[string]struct{}{}, "boot-b"); err != nil {
+			t.Fatal(err)
+		}
+		if state.checkpoint.V1.PreparedClaims[string(claim.UID)] != nil || !reflect.DeepEqual(specs.deletes, []string{"claim-missing"}) {
+			t.Fatalf("claim record=%v deletes=%v", state.checkpoint.V1.PreparedClaims[string(claim.UID)], specs.deletes)
+		}
+		if _, err := state.Prepare(claim); err == nil || !strings.Contains(err.Error(), "allocated device \"npu-7\" is not present") {
+			t.Fatalf("Prepare() error = %v, want missing-device error", err)
+		}
+	})
+
+	t.Run("vNPU claims are skipped", func(t *testing.T) {
+		specs := &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=100"}}
+		state, _ := newInjectableDeviceState(t, specs)
+		claim := allocatedClaim("claim-vnpu", "static-vnpu-100-7")
+		if _, err := state.Prepare(claim); err != nil {
+			t.Fatal(err)
+		}
+		specs.writes = nil
+		if err := state.ReconcileStartup(map[string]struct{}{}, "boot-b"); err != nil {
+			t.Fatal(err)
+		}
+		if state.checkpoint.V1.PreparedClaims[string(claim.UID)] == nil || len(specs.writes) != 0 {
+			t.Fatalf("vNPU claim should remain untouched; writes=%v", specs.writes)
+		}
+	})
+
+	t.Run("checkpoint failure leaves claim state unchanged", func(t *testing.T) {
+		specs := &fakeCdiSpec{cdiIDs: []string{"ascend.com/npu=7"}}
+		state, mgr := newInjectableDeviceState(t, specs)
+		if _, err := state.Prepare(allocatedClaim("claim-disk", "npu-7")); err != nil {
+			t.Fatal(err)
+		}
+		state.checkpoint.V1.BootID = "boot-a"
+		mgr.createErr = errors.New("disk full")
+		if err := state.ReconcileStartup(map[string]struct{}{}, "boot-b"); err == nil {
+			t.Fatal("ReconcileStartup() = nil error, want persistence failure")
+		}
+		if state.checkpoint.V1.PreparedClaims["claim-disk"] == nil || state.checkpoint.V1.BootID != "boot-a" {
+			t.Fatalf("in-memory checkpoint changed after failure: %+v", state.checkpoint.V1)
+		}
+	})
 }
 
 // TestDeviceState_LoadCheckpoint_Corrupted verifies a corrupted checkpoint
