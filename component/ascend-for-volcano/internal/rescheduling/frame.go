@@ -104,6 +104,22 @@ func (reScheduler *ReScheduler) IsFaultTaskByRank(jobID api.JobID, rankIndex str
 	return false
 }
 
+// HasActiveFaultJobs reports whether fault rescheduling is currently driving
+// any job, i.e. a fault job exists that is not marked reschedule-off. It lets
+// other modules (e.g. defragmentation) yield to fault rescheduling through the
+// optional FaultJobConflictChecker interface instead of the concrete type.
+func (reScheduler *ReScheduler) HasActiveFaultJobs() bool {
+	if reScheduler == nil || reScheduler.DealReSchedulerCache == nil {
+		return false
+	}
+	for _, fJob := range reScheduler.FaultJobs {
+		if fJob.IsFaultJob && fJob.ReScheduleKey != JobOffRescheduleLabelValue {
+			return true
+		}
+	}
+	return false
+}
+
 func (reScheduler *ReScheduler) PreStopAction(env *plugin.ScheduleEnv) error {
 	if reScheduler == nil || env == nil {
 		return fmt.Errorf("reSchedule not enabled or nil env: %s", util.ArgumentError)

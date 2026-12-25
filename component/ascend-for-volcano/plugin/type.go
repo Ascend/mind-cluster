@@ -26,6 +26,7 @@ import (
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/kubernetes"
 	"volcano.sh/volcano/pkg/scheduler/api"
+	"volcano.sh/volcano/pkg/scheduler/framework"
 
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/common/cache"
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/common/util"
@@ -258,6 +259,7 @@ type ScheduleHandler struct {
 	NPUPlugins      sets.String
 	PolicyBuilder   PolicyBuilder
 	FaultHandle     FaultHandler
+	DefragHandle    PluginDefragHandler
 	PredicatedNodes map[api.JobID]sets.String
 	AffinityCache   *cache.PodNodeAffinityCache
 	// ScoreWeight scales the ascend plugin's node scores so they stay
@@ -266,6 +268,12 @@ type ScheduleHandler struct {
 	scorePlugins []ScorePluginWithWeight
 	ScheduleEnv
 	CheckResult
+}
+
+type PluginDefragHandler interface {
+	Execute(env *ScheduleEnv, ssn *framework.Session) error
+	PreStopAction(env *ScheduleEnv) error
+	CheckNodeNPUByTask(task *api.TaskInfo, nodeName string) error
 }
 
 type CheckResult struct {

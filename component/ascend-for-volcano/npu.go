@@ -37,6 +37,7 @@ import (
 
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/common/util"
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/internal"
+	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/internal/defragmentation"
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/internal/npu/affinity/chip"
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/internal/rescheduling"
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/plugin"
@@ -60,6 +61,7 @@ func HandlerStart() *plugin.ScheduleHandler {
 			ClusterCache:            plugin.NewClusterCache(),
 		},
 	}
+	scheduleHandler.DefragHandle = defragmentation.NewHandler(scheduleHandler.FaultHandle)
 	scheduleHandler.PolicyBuilder = internal.New
 	scheduleHandler.InitScorePlugins()
 	return scheduleHandler

@@ -220,6 +220,13 @@ func (sHandle *ScheduleHandler) NodePredicateOnVCNode(taskInfo *api.TaskInfo, vc
 			util.SafePrint(err))
 		return err
 	}
+	if sHandle.DefragHandle != nil {
+		if err := sHandle.DefragHandle.CheckNodeNPUByTask(taskInfo, vcNode.Name); err != nil {
+			klog.V(util.LogDebugLev).Infof("defrag checkNodeNPUByTask %s:%s ,cannot be selected.", vcNode.Name,
+				util.SafePrint(err))
+			return err
+		}
+	}
 	return nil
 }
 

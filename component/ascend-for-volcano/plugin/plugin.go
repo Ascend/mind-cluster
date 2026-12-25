@@ -118,6 +118,10 @@ type FaultHandler interface {
 	ScorePreviousFaultNodes(*api.TaskInfo, map[string]float64)
 }
 
+type FaultJobConflictChecker interface {
+	HasActiveFaultJobs() bool
+}
+
 // SchedulerBaseAttr for all volcano-npu plugin.
 type SchedulerBaseAttr struct {
 	// the new func add name
