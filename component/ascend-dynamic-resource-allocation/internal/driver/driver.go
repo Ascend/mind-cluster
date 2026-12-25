@@ -173,6 +173,13 @@ func (d *AscendDraDriver) Start(ctx context.Context) error {
 	if err := d.pullNPUInfo(); err != nil {
 		return err
 	}
+	currentDevices := make(map[string]struct{}, len(d.allInfo.AllDevs))
+	for _, dev := range d.allInfo.AllDevs {
+		currentDevices[strings.ToLower(dev.DeviceName)] = struct{}{}
+	}
+	if err := d.ascendDraPlugin.ReconcileStartup(currentDevices); err != nil {
+		return fmt.Errorf("reconcile DRA checkpoint at startup: %w", err)
+	}
 	// Start serving only after checkpoint and hardware reconciliation.
 	if err := d.startService(ctx); err != nil {
 		return err

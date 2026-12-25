@@ -32,6 +32,7 @@ type Checkpoint struct {
 // CheckpointV1 is the v1 payload tracking prepared claims and their devices.
 type CheckpointV1 struct {
 	PreparedClaims PreparedClaims `json:"preparedClaims,omitempty"`
+	BootID         string         `json:"bootID,omitempty"`
 }
 
 // newCheckpoint creates an empty checkpoint with initialized prepared claims.
@@ -44,7 +45,6 @@ func newCheckpoint() *Checkpoint {
 	}
 	return pc
 }
-
 
 // MarshalCheckpoint serializes the checkpoint to bytes and recomputes the checksum.
 func (cp *Checkpoint) MarshalCheckpoint() ([]byte, error) {
