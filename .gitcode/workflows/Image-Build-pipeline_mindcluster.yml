@@ -75,7 +75,7 @@ stages:
     jobs:
       device_plugin_ubuntu_image:
         name: device_plugin_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-device-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-k8sdeviceplugin
@@ -95,7 +95,7 @@ stages:
 
       device_plugin_euler_image:
         name: device_plugin_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-device-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-k8sdeviceplugin
@@ -116,7 +116,7 @@ stages:
       # ==================== npu-exporter ====================
       npu_exporter_ubuntu_image:
         name: npu_exporter_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/npu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/npu-exporter
@@ -136,7 +136,7 @@ stages:
 
       npu_exporter_euler_image:
         name: npu_exporter_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/npu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/npu-exporter
@@ -157,7 +157,7 @@ stages:
       # ==================== noded ====================
       noded_ubuntu_image:
         name: noded_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/noded/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/noded
@@ -177,7 +177,7 @@ stages:
 
       noded_euler_image:
         name: noded_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/noded/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/noded
@@ -198,7 +198,7 @@ stages:
       # ==================== ascend-operator ====================
       ascend_operator_ubuntu_image:
         name: ascend_operator_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-operator
@@ -218,7 +218,7 @@ stages:
 
       ascend_operator_euler_image:
         name: ascend_operator_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-operator
@@ -239,7 +239,7 @@ stages:
       # ==================== clusterd ====================
       clusterd_ubuntu_image:
         name: clusterd_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/clusterd/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/clusterd
@@ -259,7 +259,7 @@ stages:
 
       clusterd_euler_image:
         name: clusterd_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/clusterd/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/clusterd
@@ -280,7 +280,7 @@ stages:
       # ==================== infer-operator ====================
       infer_operator_ubuntu_image:
         name: infer_operator_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/infer-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/infer-operator
@@ -300,7 +300,7 @@ stages:
 
       infer_operator_euler_image:
         name: infer_operator_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/infer-operator/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/infer-operator
@@ -322,7 +322,7 @@ stages:
       # 单一 Dockerfile（base python:3.13-slim），组件 whl 与架构无关，Tag 不含 OS 字段
       clusterops_agent_image:
         name: clusterops_agent_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-clusterops-agent/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-clusterops-agent
@@ -343,7 +343,7 @@ stages:
       # ==================== ascend-dynamic-resource-allocation (ascend-dra) ====================
       ascend_dra_ubuntu_image:
         name: ascend_dra_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-dynamic-resource-allocation/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-dra
@@ -363,7 +363,7 @@ stages:
 
       ascend_dra_euler_image:
         name: ascend_dra_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-dynamic-resource-allocation/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/ascend-dra
@@ -384,7 +384,7 @@ stages:
       # ==================== dpu-exporter（仅 arm64）====================
       dpu_exporter_ubuntu_image:
         name: dpu_exporter_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/dpu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/dpu-exporter
@@ -404,7 +404,7 @@ stages:
 
       dpu_exporter_euler_image:
         name: dpu_exporter_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/dpu-exporter/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/dpu-exporter
@@ -425,7 +425,7 @@ stages:
       # ==================== k8s-rdma-shared-dev-plugin（仅 arm64）====================
       rdma_dev_plugin_ubuntu_image:
         name: rdma_dev_plugin_ubuntu_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/k8s-rdma-shared-dev-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
           harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dev-plugin
@@ -445,7 +445,7 @@ stages:
 
       rdma_dev_plugin_euler_image:
         name: rdma_dev_plugin_euler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/k8s-rdma-shared-dev-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dev-plugin
@@ -466,7 +466,7 @@ stages:
       # ==================== vc-scheduler / volcano ====================
       vc_scheduler_v1_9_alpine_image:
         name: vc_scheduler_v1_9_alpine_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
@@ -486,7 +486,7 @@ stages:
 
       vc_scheduler_v1_9_openeuler_image:
         name: vc_scheduler_v1_9_openeuler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
@@ -506,7 +506,7 @@ stages:
 
       vc_scheduler_v1_12_alpine_image:
         name: vc_scheduler_v1_12_alpine_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
@@ -526,7 +526,7 @@ stages:
 
       vc_scheduler_v1_12_openeuler_image:
         name: vc_scheduler_v1_12_openeuler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
@@ -546,7 +546,7 @@ stages:
 
       vc_scheduler_v1_15_alpine_image:
         name: vc_scheduler_v1_15_alpine_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
@@ -566,7 +566,7 @@ stages:
 
       vc_scheduler_v1_15_openeuler_image:
         name: vc_scheduler_v1_15_openeuler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
@@ -587,7 +587,7 @@ stages:
       # ==================== vc-controller-manager / volcano ====================
       vc_controller_manager_v1_9_alpine_image:
         name: vc_controller_manager_v1_9_alpine_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
@@ -607,7 +607,7 @@ stages:
 
       vc_controller_manager_v1_9_openeuler_image:
         name: vc_controller_manager_v1_9_openeuler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
@@ -627,7 +627,7 @@ stages:
 
       vc_controller_manager_v1_12_alpine_image:
         name: vc_controller_manager_v1_12_alpine_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
@@ -647,7 +647,7 @@ stages:
 
       vc_controller_manager_v1_12_openeuler_image:
         name: vc_controller_manager_v1_12_openeuler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
@@ -667,7 +667,7 @@ stages:
 
       vc_controller_manager_v1_15_alpine_image:
         name: vc_controller_manager_v1_15_alpine_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
@@ -687,7 +687,7 @@ stages:
 
       vc_controller_manager_v1_15_openeuler_image:
         name: vc_controller_manager_v1_15_openeuler_image
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.openeuler
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
