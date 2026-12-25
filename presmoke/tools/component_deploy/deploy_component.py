@@ -14,23 +14,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+import logging
 import os
 
+from presmoke.tools.command_tools import ClassCLI
+from presmoke.tools.common import select_package
 from presmoke.tools.component_deploy.deploy_ascend_operator import AscendOperatorInstaller
 from presmoke.tools.component_deploy.deploy_clusterd import ClusterdInstaller
 from presmoke.tools.component_deploy.deploy_device_plugin import DevicePluginInstaller
 from presmoke.tools.component_deploy.deploy_noded import NodedInstaller
 from presmoke.tools.component_deploy.deploy_npu_exporter import NpuExporterInstaller
 from presmoke.tools.component_deploy.deploy_volcano import VolcanoInstaller
-from presmoke.tools.command_tools import ClassCLI
+
+logger = logging.getLogger(__name__)
 
 
 class InstallManager:
-    arch = "aarch64"
-
     def __init__(self, ip, username, password, resource_dir, component_name):
+        if not resource_dir or not os.path.isdir(resource_dir):
+            raise ValueError(f"Invalid package directory: {resource_dir!r}")
         self.component_name = component_name
-        self.component_installer = None
         self.resource_dir = resource_dir
         cli = ClassCLI(ip, username, password)
         self.installer_dict = {
@@ -42,23 +45,18 @@ class InstallManager:
             'clusterd': ClusterdInstaller(cli, resource_dir),
         }
 
-    def execute(self):
-        if self.component_installer:
-            self.component_installer.step = 'build'
-            self.component_installer.run()
-            self.component_installer.step = 'push'
-            self.component_installer.run()
-            self.component_installer.step = 'install'
-            self.component_installer.run()
-            self.component_installer.step = 'apply'
-            self.component_installer.run()
-
     def entry(self):
-        pkgs = os.listdir(self.resource_dir)
-        for pkg in pkgs:
-            if self.component_name in pkg and self.arch in pkg:
-                installer = self.installer_dict[self.component_name]
-                installer.component_name = self.component_name
-                installer.package_name = pkg
-                self.component_installer = installer
-                self.execute()
+        """Return the verified Pods, or an empty list when the PR has no package for this component."""
+        installer = self.installer_dict[self.component_name]
+        pattern = f"Ascend-mindxdl-{self.component_name}_?*_linux-{installer.arch}.zip"
+        package = select_package(self.resource_dir, pattern)
+        if not package:
+            other = select_package(self.resource_dir, f"Ascend-mindxdl-{self.component_name}_?*_linux-*.zip")
+            if other:
+                raise RuntimeError(f'Expected {installer.arch} package for {self.component_name}, got {other}')
+            logger.info("No %s package for %s, keeping existing deployment", installer.arch, self.component_name)
+            return []
+
+        logger.info("Deploying %s from %s", self.component_name, package)
+        installer.package_name = package
+        return installer.run()

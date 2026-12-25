@@ -37,36 +37,6 @@ class K8sDistributedManage:
         node = K8sNode(ipv4_address, username, password)
         return [node]
 
-    def refresh_nodes_info(self):
-        nodes_info = self.master.exec_command("kubectl get nodes").splitlines()
-        nodes_info.pop(0)
-        for node_info in nodes_info:
-            node_info = node_info.split()
-            node_name = node_info[0]
-            node = self.get_node_by_name(node_name)
-            node.status = node_info[1]
-            node.role = node_info[2]
-            node.version = node_info[4]
-
-    def get_node_by_name(self, node_name):
-        for node in self.nodes:
-            if node.node_name == node_name:
-                return node
-        return None
-
-    def get_task_nodes_ip_list(self, task_name):
-        cmd = "kubectl get pods -A -owide | grep %s | awk '{print $8}'" % task_name
-        node_info = self.master.exec_command(cmd)
-        task_n_li = node_info.splitlines()
-        self.logger.info("task node: %s", task_n_li)
-        ip_list = []
-        for node in self.nodes:
-            for task_n in task_n_li:
-                if node.node_name == task_n:
-                    ip_list.append(node.ip)
-        self.logger.info("return %s", ip_list)
-        return ip_list
-
     def exec_command(self, cmd: str):
         return self.master.exec_command(cmd)
 

@@ -15,10 +15,12 @@
 # limitations under the License.
 # ==============================================================================
 import logging
+import shlex
 import socket
-from time import sleep, time
-import traceback
+from time import monotonic, sleep
+
 import paramiko
+
 from presmoke.set_env import SSH_LOG_LEVEL
 
 
@@ -60,6 +62,11 @@ class ClassSsh:
         if not password and self.keyType == "":
             raise RuntimeError("no passwd")
 
+    def redact(self, value):
+        """Mask this connection's password in diagnostics only."""
+        text = str(value)
+        return text.replace(self.password, '***') if self.password else text
+
     def login(self, ssh_server_type=SSH_SERVER_TYPE_LINUX):
         self.sshServerType = ssh_server_type
         try:
@@ -67,38 +74,43 @@ class ClassSsh:
             self.__sshClient = connectInfo.get("client")
             self.__channel = connectInfo.get("channel")
             return connectInfo.get(STD_OUT)
-        except Exception as e:
-            self.logger.error("Login failed: %s", e)
-            return None
+        except Exception as exc:
+            raise RuntimeError(f"SSH login failed for {self.ip}: {self.redact(exc)}") from None
 
     def connect(self):
         self.logger.info("Connect to %s", self.ip)
-        max_con = 5
-        flag = False
-        count = 0
-        while count < max_con:
-            count += 1
+        auth = {"password": self.password} if self.password else {"key_filename": self.keyFile}
+        max_attempts = 3
+        attempt = 1
+        while True:
+            ssh = paramiko.SSHClient()
+            ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
             try:
-                ssh = paramiko.SSHClient()
-                ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-                if self.password:
-                    ssh.connect(self.ip, self.port, self.username, self.password, look_for_keys=False)
-                elif self.keyType != "":
-                    ssh.connect(self.ip, self.port, self.username, key_filename=self.keyFile, look_for_keys=False)
-                flag = True
-            except (socket.error, paramiko.SSHException):
-                self.logger.error(traceback.format_exc())
-            finally:
-                pass
-            if flag:
-                break
-            sleep(2)
-            continue
-        if not flag:
-            raise RuntimeError("ssh connection failed")
-
-        self.logger.info("Connected successfully using stateless exec_command mode.")
-        return {"client": ssh, "channel": None, "stdout": "Successfully connected"}
+                ssh.connect(
+                    self.ip,
+                    self.port,
+                    self.username,
+                    timeout=5,
+                    banner_timeout=5,
+                    auth_timeout=5,
+                    look_for_keys=False,
+                    **auth,
+                )
+                return {"client": ssh, "channel": None, "stdout": "Successfully connected"}
+            except (OSError, EOFError, paramiko.SSHException) as exc:
+                ssh.close()
+                fatal = isinstance(exc, (paramiko.AuthenticationException, paramiko.BadHostKeyException))
+                if fatal or attempt >= max_attempts:
+                    raise
+                self.logger.warning(
+                    "SSH connection to %s failed (attempt %d/%d): %s. Retrying in 1s",
+                    self.ip,
+                    attempt,
+                    max_attempts,
+                    self.redact(exc),
+                )
+                attempt += 1
+                sleep(1)
 
     def close(self):
         if self.__channel:
@@ -106,82 +118,70 @@ class ClassSsh:
             self.__channel.close()
         if self.__sshClient:
             self.__sshClient.close()
+        self.__channel = None
+        self.__sshClient = None
+
+    @staticmethod
+    def _read_result(channel, timeout):
+        """Drain both streams so a full stderr buffer cannot block stdout."""
+        out, err = bytearray(), bytearray()
+        start = monotonic()
+        while True:
+            if timeout is not None and monotonic() - start >= timeout:
+                raise socket.timeout()
+            finished = channel.exit_status_ready()
+            has_out = channel.recv_ready()
+            has_err = channel.recv_stderr_ready()
+            if not has_out and not has_err:
+                if finished:
+                    break
+                sleep(0.05)
+                continue
+            if has_out:
+                out.extend(channel.recv(32768))
+            if has_err:
+                err.extend(channel.recv_stderr(32768))
+
+        return {
+            RESULT_CODE: channel.recv_exit_status(),
+            STD_OUT: out.decode("utf-8", "replace").strip(),
+            STD_ERR: err.decode("utf-8", "replace").strip(),
+        }
 
     def cmd(self, cmd_spec, timeout=60):
-        """
-        send command function (Stateless refactor using exec_command)
-        """
-        result = {RESULT_CODE: -1, STD_ERR: None, STD_OUT: ""}
-
-        # Extract command components
+        """Reconnect before dispatch only. A failed read must never replay a command."""
         cmd_parts = cmd_spec.get("command", [])
         if not cmd_parts:
-            return result
+            return {RESULT_CODE: -1, STD_OUT: "", STD_ERR: "empty command"}
 
         cmdstr = " ".join(cmd_parts)
         directory = cmd_spec.get("directory", "")
-
-        # Combine command with the desired directory
         if directory:
-            cmdstr = f"cd {directory} && {cmdstr}"
+            cmdstr = f"cd {shlex.quote(directory)} && {cmdstr}"
 
-        self.logger.info("Sending ssh cmd(ip=%s): %s", self.ip, cmdstr)
+        self.logger.info("Sending ssh cmd(ip=%s): %s", self.ip, self.redact(cmdstr))
+        try:
+            transport = self.__sshClient.get_transport() if self.__sshClient else None
+            if not transport or not transport.is_active():
+                self.close()
+                self.login()
 
-        max_retries = 3
-        for retry in range(max_retries):
-            try:
-                if not self.__sshClient:
-                    self.logger.info("SSH client not found, establishing connection...")
-                    self.login()
-
-                stdin, stdout, stderr = self.__sshClient.exec_command(cmdstr, timeout=timeout)
-
-                # Sub-commands (inputs for interactive, rare in stateless but kept as a simple write pattern)
-                inputs = cmd_spec.get(INPUT_LIST, [])
-                if inputs:
-                    for idx in range(0, len(inputs), 2):
-                        sub_cmd = inputs[idx]
-                        if not isinstance(sub_cmd, str):
-                            continue
-                        if not sub_cmd.endswith("\n"):
-                            sub_cmd += "\n"
-                        stdin.write(sub_cmd)
+            stdin, stdout, _ = self.__sshClient.exec_command(cmdstr, timeout=timeout)
+            with stdout.channel as channel:
+                for value in cmd_spec.get(INPUT_LIST, []):
+                    if isinstance(value, str):
+                        stdin.write(value if value.endswith("\n") else value + "\n")
                         stdin.flush()
-
-                # Decode output cleanly
-                out = stdout.read().decode('utf-8', 'ignore').strip()
-                err = stderr.read().decode('utf-8', 'ignore').strip()
-
-                # Get execution status directly from channel
-                rc = stdout.channel.recv_exit_status()
-
-                if rc == 0 and not out and err:
-                    out = err
-                    err = ""
-
-                if rc != 0:
-                    self.logger.warning("cmd failed with rc=%d. stderr: %s", rc, err)
-
-                result[RESULT_CODE] = rc
-                result[STD_OUT] = out
-                if rc != 0 and err:
-                    result[STD_ERR] = err
-
-                return result
-
-            except socket.timeout:
-                self.logger.error("cmd timeout after %ds: %s", timeout, cmdstr)
-                result[STD_ERR] = "TIMEOUT"
-                return result
-            except Exception as e:
-                self.logger.error("cmd exception parsing: %s", e)
-                if "SSH session not active" in str(e) or "not established" in str(e) or "broken pipe" in str(e).lower():
-                    if retry < max_retries - 1:
-                        self.logger.info("SSH session broken, reconnecting... (attempt %d/%d)", retry + 1, max_retries)
-                        self.close()
-                        self.__sshClient = None
-                        self.__channel = None
-                        time.sleep(2)
-                        continue
-                result[STD_ERR] = str(e)
-                return result
+                result = self._read_result(channel, timeout)
+            if result[RESULT_CODE] != 0:
+                self.logger.warning(
+                    "cmd failed with rc=%d. stderr: %s", result[RESULT_CODE], self.redact(result[STD_ERR])
+                )
+            return result
+        except socket.timeout:
+            self.logger.error("cmd timeout after %ss: %s", timeout, self.redact(cmdstr))
+            return {RESULT_CODE: -1, STD_OUT: "", STD_ERR: "TIMEOUT"}
+        except Exception as exc:
+            message = self.redact(exc) or type(exc).__name__
+            self.logger.error("SSH command failed: %s", message)
+            return {RESULT_CODE: -1, STD_OUT: "", STD_ERR: message}

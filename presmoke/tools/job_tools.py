@@ -16,55 +16,12 @@
 # ==============================================================================
 import json
 import logging
-import time
 from typing import Dict
 
 logger = logging.getLogger(__name__)
 
 
-def wait_until(condition_fn, timeout=60, interval=5):
-    start_time = time.time()
-    while time.time() - start_time < timeout:
-        if condition_fn():
-            return
-        time.sleep(interval)
-
-
 class JobHelper:
-    @staticmethod
-    def delete_job(case, job_name=None):
-        logger.info("Deleting job %s", job_name)
-        acjobs = case.k8s_manager.master.exec_command("kubectl get acjob  --no-headers | awk '{print $1}'")
-        for job in acjobs.splitlines():
-            case.k8s_manager.master.exec_command(f"kubectl delete acjob {job}")
-        if job_name:
-            case.k8s_manager.master.exec_command(f"kubectl delete configmap -n default reset-config-{job_name}")
-            wait_until(
-                lambda: case.k8s_manager.master.exec_command(
-                    f"kubectl get pods -n default -l job-name={job_name} -o wide"
-                )
-                == "No resources found in default namespace.",
-                timeout=180,
-            )
-
-    @staticmethod
-    def check_job_pods_all_running(case, job_name: str, pod_num: int, timeout=60):
-        logger.info("Checking if training job %s is Running", job_name)
-        cur_time = time.time()
-        while time.time() - cur_time < timeout:
-            res = case.k8s_manager.master.exec_command(
-                f"kubectl get pods -n default -l job-name={job_name} -o jsonpath='{{.items[*].status.phase}}{{\"\\n\"}}'"
-            )
-            pods_status = res.split()
-            if len(pods_status) == pod_num and all(s == "Running" for s in pods_status):
-                case.k8s_manager.master.exec_command(f"kubectl get pods -n default -l job-name={job_name} -o wide")
-                return
-            time.sleep(5)
-
-        case.k8s_manager.master.exec_command(f"kubectl get pods -n default -l job-name={job_name} -o wide")
-        case.k8s_manager.master.exec_command("kubectl describe pg")
-        raise RuntimeError(f"Not all pods of job <{job_name}> are running!")
-
     @staticmethod
     def get_pod_node_mapping(case, job_name) -> Dict:
         logger.info("Getting mapping relationship between pod name and node name")

@@ -22,12 +22,6 @@ from presmoke.tools.component_deploy.base_deployer import Installer
 class NodedInstaller(Installer):
     component_name = 'noded'
 
-    @staticmethod
-    def get_labels():
-        return [
-            "nodeDEnable=on",
-        ]
-
     def get_yaml_path(self):
         """pick noded deployment yaml, exclude fdConfig.yaml and other config files"""
         for root, _, files in os.walk(self.extract_dir):

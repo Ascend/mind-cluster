@@ -21,15 +21,6 @@ from presmoke.tools.kubernetes_tools import K8sTool
 
 class CaseRoutines:
     @staticmethod
-    def check_driver_status(case):
-        driver_cmd = "npu-smi info"
-        npu_infos = case.k8s_manager.exec_command(driver_cmd)
-        if npu_infos and "dcmi module initialize failed" in npu_infos:
-            return False
-        else:
-            return True
-
-    @staticmethod
     def check_mind_cluster(case):
         dls = ["ascend-operator", "clusterd", "noded", "device-plugin", "volcano"]
         case.logger.info("checking mindcluster component status %s" % dls)
