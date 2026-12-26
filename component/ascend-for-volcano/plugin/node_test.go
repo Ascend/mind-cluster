@@ -21,11 +21,12 @@ package plugin
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 	"volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/internal/npu/affinity/chip/topo"
 
-	v1 "k8s.io/api/core/v1"
+	"k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/kubernetes/fake"
@@ -841,6 +842,31 @@ func TestUpdateNPUNodeDpuInfos(t *testing.T) {
 			t.Errorf("updateNPUNodeDpuInfos() should set dpu info key")
 		}
 	})
+
+	t.Run("04-rewrite even when the update time repeats or regresses", func(t *testing.T) {
+		node := &NPUNode{CommonNode: CommonNode{Annotation: map[string]string{
+			util.DpuInfoAnnoKey: "stale"}}}
+		node.updateNPUNodeDpuInfos(k8s.DpuInfoWithNode{
+			DpuInfoCfg: k8s.DpuInfoCfg{UpdateTime: 200}})
+		if got := node.Annotation[util.DpuInfoAnnoKey]; got == "stale" || got == "" {
+			t.Errorf("updateNPUNodeDpuInfos() skipped rewrite on repeated update time: %q", got)
+		}
+		node.updateNPUNodeDpuInfos(k8s.DpuInfoWithNode{
+			DpuInfoCfg: k8s.DpuInfoCfg{UpdateTime: 100}})
+		if got := node.Annotation[util.DpuInfoAnnoKey]; got == "stale" || got == "" {
+			t.Errorf("updateNPUNodeDpuInfos() skipped rewrite on regressed update time: %q", got)
+		}
+	})
+
+	t.Run("05-refresh annotation when the update time advances", func(t *testing.T) {
+		node := &NPUNode{CommonNode: CommonNode{Annotation: map[string]string{
+			util.DpuInfoAnnoKey: "old"}}}
+		node.updateNPUNodeDpuInfos(k8s.DpuInfoWithNode{
+			DpuInfoCfg: k8s.DpuInfoCfg{UpdateTime: 200}})
+		if got := node.Annotation[util.DpuInfoAnnoKey]; got == "old" || got == "" {
+			t.Errorf("annotation not refreshed on newer update: %q", got)
+		}
+	})
 }
 
 const nested16TopoAnno = "[[[0,1],[2,3],[4,5],[6,7]],[[8,9],[10,11],[12,13],[14,15]]]"
@@ -899,8 +925,8 @@ func TestParseChipTopology(t *testing.T) {
 	// ParseTopology returns nil -> ChipTopo stays nil, method must not panic.
 	n := &NPUNode{CommonNode: CommonNode{Name: "n", Annotation: map[string]string{}}}
 	n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-	if n.ChipTopo != nil {
-		t.Errorf("no-annotation ParseChipTopology should leave ChipTopo nil, got %v", n.ChipTopo)
+	if n.NPUChipTopo() != nil {
+		t.Errorf("no-annotation ParseChipTopology should leave ChipTopo nil, got %v", n.NPUChipTopo())
 	}
 
 	// explicit topo annotation -> real tree built, Raw preserved
@@ -908,13 +934,13 @@ func TestParseChipTopology(t *testing.T) {
 		util.TopologyAnnoKey: nested16TopoAnno,
 	}}}
 	n2.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-	if n2.ChipTopo == nil {
+	if n2.NPUChipTopo() == nil {
 		t.Fatal("explicit topo annotation should build a tree")
 	}
-	if n2.ChipTopo.Raw != nested16TopoAnno {
-		t.Errorf("Raw = %q, want %q", n2.ChipTopo.Raw, nested16TopoAnno)
+	if n2.NPUChipTopo().Raw != nested16TopoAnno {
+		t.Errorf("Raw = %q, want %q", n2.NPUChipTopo().Raw, nested16TopoAnno)
 	}
-	if got := n2.ChipTopo.MaxChipID(); got != 15 {
+	if got := n2.NPUChipTopo().MaxChipID(); got != 15 {
 		t.Errorf("MaxChipID = %d, want 15", got)
 	}
 }
@@ -928,13 +954,13 @@ func TestParseChipTopologyKeepsTreeForOutOfTreeCards(t *testing.T) {
 			util.HwPreName + util.Ascend910 + util.NPUUnhealthySuffix: "Ascend910-9",
 		}}}
 		n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-		if n.ChipTopo == nil {
+		if n.NPUChipTopo() == nil {
 			t.Fatal("out-of-tree referenced card must not clear the tree")
 		}
-		if got := n.ChipTopo.MaxChipID(); got != 3 {
+		if got := n.NPUChipTopo().MaxChipID(); got != 3 {
 			t.Errorf("MaxChipID = %d, want 3", got)
 		}
-		if got := n.ChipTopo.CountUsable(false); got != 4 {
+		if got := n.NPUChipTopo().CountUsable(false); got != 4 {
 			t.Errorf("CountUsable(false) = %d, want 4 (card 9 is outside the tree)", got)
 		}
 	})
@@ -949,13 +975,13 @@ func TestParseChipTopologyKeepsTreeForOutOfTreeCards(t *testing.T) {
 		n.BaseDeviceInfo = `{"Ascend910-0":{},"Ascend910-1":{},"Ascend910-2":{},"Ascend910-3":{},` +
 			`"Ascend910-4":{},"Ascend910-5":{},"Ascend910-6":{},"Ascend910-7":{}}`
 		n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-		if n.ChipTopo == nil {
+		if n.NPUChipTopo() == nil {
 			t.Fatal("referenced card outside the pruned tree must not clear the tree")
 		}
-		if got := n.ChipTopo.MaxChipID(); got != 7 {
+		if got := n.NPUChipTopo().MaxChipID(); got != 7 {
 			t.Errorf("MaxChipID = %d, want 7", got)
 		}
-		if got := n.ChipTopo.CountUsable(false); got != 8 {
+		if got := n.NPUChipTopo().CountUsable(false); got != 8 {
 			t.Errorf("CountUsable(false) = %d, want 8", got)
 		}
 	})
@@ -972,10 +998,10 @@ func TestParseChipTopologyFallbackCount(t *testing.T) {
 		n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{ScalarResources: map[v1.ResourceName]float64{
 			v1.ResourceName(util.HwPreName + util.Ascend910): 8000,
 		}}})
-		if n.ChipTopo == nil {
+		if n.NPUChipTopo() == nil {
 			t.Fatal("capacity-only fallback should build a tree")
 		}
-		if got := n.ChipTopo.MaxChipID(); got != 7 {
+		if got := n.NPUChipTopo().MaxChipID(); got != 7 {
 			t.Errorf("MaxChipID = %d, want 7", got)
 		}
 	})
@@ -992,13 +1018,13 @@ func TestParseChipTopologyFallbackCount(t *testing.T) {
 		n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{ScalarResources: map[v1.ResourceName]float64{
 			v1.ResourceName(util.HwPreName + util.Ascend910): 8000,
 		}}})
-		if n.ChipTopo == nil {
+		if n.NPUChipTopo() == nil {
 			t.Fatal("base-device-info-covered fallback should build a tree")
 		}
-		if got := n.ChipTopo.MaxChipID(); got != 9 {
+		if got := n.NPUChipTopo().MaxChipID(); got != 9 {
 			t.Errorf("MaxChipID = %d, want 9", got)
 		}
-		if got := n.ChipTopo.CountUsable(false); got != 9 {
+		if got := n.NPUChipTopo().CountUsable(false); got != 9 {
 			t.Errorf("CountUsable(false) = %d, want 9 (card 9 is unhealthy)", got)
 		}
 	})
@@ -1010,10 +1036,10 @@ func TestParseChipTopologyFallbackCount(t *testing.T) {
 		}}}
 		n.BaseDeviceInfo = `{"Ascend910-5":{}}`
 		n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-		if n.ChipTopo == nil {
+		if n.NPUChipTopo() == nil {
 			t.Fatal("base-device-info-only fallback should build a tree")
 		}
-		if got := n.ChipTopo.MaxChipID(); got != 5 {
+		if got := n.NPUChipTopo().MaxChipID(); got != 5 {
 			t.Errorf("MaxChipID = %d, want 5", got)
 		}
 	})
@@ -1025,13 +1051,13 @@ func TestParseChipTopologyFallbackCount(t *testing.T) {
 		}}}
 		n.BaseDeviceInfo = `{"Ascend910-0":{}}`
 		n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-		if n.ChipTopo == nil {
+		if n.NPUChipTopo() == nil {
 			t.Fatal("card-0 base-device-info should build a one-card tree")
 		}
-		if got := n.ChipTopo.MaxChipID(); got != 0 {
+		if got := n.NPUChipTopo().MaxChipID(); got != 0 {
 			t.Errorf("MaxChipID = %d, want 0", got)
 		}
-		if got := n.ChipTopo.CountUsable(false); got != 0 {
+		if got := n.NPUChipTopo().CountUsable(false); got != 0 {
 			t.Errorf("CountUsable(false) = %d, want 0 (only card is unhealthy)", got)
 		}
 	})
@@ -1048,10 +1074,10 @@ func TestParseChipTopologyCarvesFaults(t *testing.T) {
 		},
 	}}
 	n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-	if n.ChipTopo == nil {
+	if n.NPUChipTopo() == nil {
 		t.Fatal("ParseChipTopology should build a tree")
 	}
-	got := n.ChipTopo.SelectChips(&util.Request{ReqNum: 6, Mode: util.SoftScheduleMode})
+	got := n.NPUChipTopo().SelectChips(&util.Request{ReqNum: 6, Mode: util.SoftScheduleMode})
 	want := []int{2, 3, 4, 5, 6, 7}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("selection with faulty 0,1 = %v, want %v", got, want)
@@ -1071,16 +1097,16 @@ func TestParseChipTopologyPrunesGhostChips(t *testing.T) {
 	n.BaseDeviceInfo = `{"Ascend910-0":{},"Ascend910-1":{},"Ascend910-2":{},"Ascend910-3":{},` +
 		`"Ascend910-4":{},"Ascend910-5":{},"Ascend910-6":{},"Ascend910-7":{}}`
 	n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-	if n.ChipTopo == nil {
+	if n.NPUChipTopo() == nil {
 		t.Fatal("ParseChipTopology with existing cards should build a pruned tree")
 	}
-	if n.ChipTopo.Raw != nested16TopoAnno {
-		t.Errorf("Raw = %q, want %q", n.ChipTopo.Raw, nested16TopoAnno)
+	if n.NPUChipTopo().Raw != nested16TopoAnno {
+		t.Errorf("Raw = %q, want %q", n.NPUChipTopo().Raw, nested16TopoAnno)
 	}
-	if got := n.ChipTopo.MaxChipID(); got != 7 {
+	if got := n.NPUChipTopo().MaxChipID(); got != 7 {
 		t.Errorf("MaxChipID = %d, want 7 (ghost chips 8..15 pruned)", got)
 	}
-	got := n.ChipTopo.SelectChips(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode})
+	got := n.NPUChipTopo().SelectChips(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode})
 	if len(got) != 8 {
 		t.Fatalf("SelectChips(8) = %v, want 8 ids", got)
 	}
@@ -1102,8 +1128,8 @@ func TestParseChipTopologyPrunesAllGhosts(t *testing.T) {
 	}}
 	n.BaseDeviceInfo = `{"Ascend910-8":{},"Ascend910-9":{}}`
 	n.ParseChipTopology(&api.NodeInfo{Capacity: &api.Resource{}})
-	if n.ChipTopo != nil {
-		t.Errorf("ChipTopo = %v, want nil", n.ChipTopo)
+	if n.NPUChipTopo() != nil {
+		t.Errorf("ChipTopo = %v, want nil", n.NPUChipTopo())
 	}
 }
 
@@ -1131,5 +1157,27 @@ func TestRackPhysicalIDMapInitialization(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// TestNodePredicateOnVCNodeRejectsPureDpu guards the scope gate: pure-DPU tasks
+// are rejected explicitly (not silently abstained) while NPU tasks pass it.
+func TestNodePredicateOnVCNodeRejectsPureDpu(t *testing.T) {
+	sHandle := &ScheduleHandler{}
+	node := NPUNode{CommonNode: CommonNode{Name: "n1",
+		Annotation: map[string]string{util.DpuResourceNameKey: "rdma-ub"}}}
+
+	pureDpu := &api.TaskInfo{Name: "pure-dpu", Resreq: &api.Resource{
+		ScalarResources: map[v1.ResourceName]float64{"rdma-ub": 2000}}}
+	err := sHandle.NodePredicateOnVCNode(pureDpu, node)
+	if err == nil || !strings.Contains(err.Error(), "pure-dpu task is not supported") {
+		t.Errorf("pure-dpu predicate err = %v, want not supported", err)
+	}
+
+	// control: an NPU task is not rejected by the pure-dpu gate
+	npu := &api.TaskInfo{Name: "npu-task", Resreq: &api.Resource{
+		ScalarResources: map[v1.ResourceName]float64{util.NPUCardName: 4000}}}
+	if err := sHandle.NodePredicateOnVCNode(npu, node); err != nil {
+		t.Errorf("npu task must not be rejected by the pure-dpu gate, got %v", err)
 	}
 }

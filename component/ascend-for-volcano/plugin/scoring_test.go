@@ -24,7 +24,7 @@ import (
 	"math"
 	"testing"
 
-	v1 "k8s.io/api/core/v1"
+	"k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"volcano.sh/volcano/pkg/scheduler/api"
 
@@ -658,7 +658,7 @@ func (m *chipLikePolicy) ScoreBestNPUNodes(task *api.TaskInfo, nodes []*api.Node
 		if !ok {
 			continue
 		}
-		root := nNode.ChipTopo
+		root := nNode.NPUChipTopo()
 		if root == nil {
 			continue
 		}

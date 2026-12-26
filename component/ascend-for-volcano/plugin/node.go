@@ -24,10 +24,11 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 
-	v1 "k8s.io/api/core/v1"
+	"k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 	"volcano.sh/volcano/pkg/scheduler/api"
@@ -52,12 +53,23 @@ type softShareDevResourceQuota struct {
 
 // CommonNode common npu node properties
 type CommonNode struct {
-	Name           string
-	Capability     map[v1.ResourceName]float64
-	Allocate       map[v1.ResourceName]float64
-	Idle           map[v1.ResourceName]float64
-	Tasks          map[api.TaskID]*api.TaskInfo
-	ChipTopo       *topo.ChipNode
+	Name       string
+	Capability map[v1.ResourceName]float64
+	Allocate   map[v1.ResourceName]float64
+	Idle       map[v1.ResourceName]float64
+	Tasks      map[api.TaskID]*api.TaskInfo
+	// ChipTopo is the legacy single NPU tree field, kept in sync with
+	// ChipTopos[NPUCardName] while old readers still reference it.
+	ChipTopo *topo.ChipNode
+	// ChipTopos holds one chip availability tree per resource key: the NPU tree
+	// keyed by util.NPUCardName plus one DPU tree per DPU resource.
+	ChipTopos map[string]*topo.ChipNode
+	// LeafIdentities maps res -> leaf id -> stable card identity (hrn name).
+	// Only DPU trees populate it; deep-copied whenever the node is cloned.
+	LeafIdentities map[string]map[int]string
+	// DpuCards stores the sorted per-resource DPU card table resolved from
+	// dpu.infos, parallel to the DPU tree leaves (leaf id == table index).
+	DpuCards       map[string][]DpuCard
 	ChipPods       map[int]map[string]*v1.Pod
 	BaseDeviceInfo string
 	// convert phy id to device id at ascend950
@@ -102,6 +114,84 @@ type VNode struct {
 	ValidVNode bool
 	// Chip type 910B1/910B2C/910B3/910B4
 	ChipType string
+}
+
+// NPUResKey returns the ChipTopos key of the NPU tree (a stable constant).
+func (n *CommonNode) NPUResKey() string {
+	return util.NPUCardName
+}
+
+// NPUChipTopo returns the node's NPU chip tree, or nil when absent (parse
+// failure, pruned to nothing, or never built).
+func (n *CommonNode) NPUChipTopo() *topo.ChipNode {
+	if n == nil || n.ChipTopos == nil {
+		return nil
+	}
+	return n.ChipTopos[n.NPUResKey()]
+}
+
+// CloneChipTopos deep-copies every resource tree so simulate/eviction views
+// never mutate the session trees.
+func (n *CommonNode) CloneChipTopos() map[string]*topo.ChipNode {
+	if n == nil || len(n.ChipTopos) == 0 {
+		return nil
+	}
+	cloned := make(map[string]*topo.ChipNode, len(n.ChipTopos))
+	for res, root := range n.ChipTopos {
+		cloned[res] = root.Clone()
+	}
+	return cloned
+}
+
+// CloneLeafIdentities deep-copies the identity sidecar: the outer map and the
+// inner per-resource maps are both rebuilt so cloned nodes never alias them.
+func (n *CommonNode) CloneLeafIdentities() map[string]map[int]string {
+	if n == nil || len(n.LeafIdentities) == 0 {
+		return nil
+	}
+	cloned := make(map[string]map[int]string, len(n.LeafIdentities))
+	for res, ids := range n.LeafIdentities {
+		inner := make(map[int]string, len(ids))
+		for leaf, identity := range ids {
+			inner[leaf] = identity
+		}
+		cloned[res] = inner
+	}
+	return cloned
+}
+
+// LeafIdentity resolves the stable card identity of a DPU-tree leaf.
+func (n *CommonNode) LeafIdentity(res string, leafID int) (string, bool) {
+	if n == nil || n.LeafIdentities == nil {
+		return "", false
+	}
+	identity, ok := n.LeafIdentities[res][leafID]
+	return identity, ok
+}
+
+// LeafIDByIdentity resolves the DPU-tree leaf id of a card identity.
+func (n *CommonNode) LeafIDByIdentity(res string, identity string) (int, bool) {
+	if n == nil || n.LeafIdentities == nil {
+		return 0, false
+	}
+	for leaf, id := range n.LeafIdentities[res] {
+		if id == identity {
+			return leaf, true
+		}
+	}
+	return 0, false
+}
+
+// DpuLeafIDsForIdentities maps card identities to DPU-tree leaf ids, skipping
+// unknown ones (fail-soft: removed/replaced cards never break occupancy recovery).
+func (n *CommonNode) DpuLeafIDsForIdentities(res string, hcaNames []string) []int {
+	leaves := make([]int, 0, len(hcaNames))
+	for _, hcaName := range hcaNames {
+		if leaf, ok := n.LeafIDByIdentity(res, hcaName); ok {
+			leaves = append(leaves, leaf)
+		}
+	}
+	return leaves
 }
 
 // GetChipCount get chip count of npu node.
@@ -171,13 +261,22 @@ func (sHandle *ScheduleHandler) NodePredicateOnVCNode(taskInfo *api.TaskInfo, vc
 		return nil
 	}
 
+	// Pure-DPU tasks are out of the delivery scope: reject them explicitly
+	// (distinct from abstain) so the unsupported request is visible in logs.
+	if !util.IsNPUTask(taskInfo) && util.IsDpuTask(taskInfo, vcNode.Annotation) {
+		klog.V(util.LogWarningLev).Infof("NodePredicate reject pure-dpu task <%s> on node <%s>: pure-dpu scheduling is not supported",
+			taskInfo.Name, vcNode.Name)
+		return fmt.Errorf("pure-dpu task is not supported")
+	}
+
 	if sHandle.FaultHandle != nil {
 		if err := sHandle.FaultHandle.CheckNodeNPUByTask(taskInfo, &vcNode); err != nil {
 			return err
 		}
 	}
 
-	if !util.IsNPUTask(taskInfo) {
+	// Non NPU/DPU tasks abstain here; pure-DPU tasks were rejected above.
+	if !util.IsNPUTask(taskInfo) && !util.IsDpuTask(taskInfo, vcNode.Annotation) {
 		return nil
 	}
 	klog.V(util.LogDebugLev).Infof("enter node(%s) predicate", vcNode.Name)
@@ -201,10 +300,9 @@ func (sHandle *ScheduleHandler) NodePredicateOnVCNode(taskInfo *api.TaskInfo, vc
 		return err
 	}
 
-	// Reject whole-card tasks on chip soft-share nodes: once the node enables
-	// chip soft-split (VCANN-RT), its physical cards are virtualized into
-	// soft-share slices and can only serve soft-share (chip1softsharedev)
-	// tasks, not exclusive whole-card requests.
+	// Reject whole-card tasks on chip soft-share nodes: chip soft-split
+	// (VCANN-RT) virtualizes physical cards into soft-share slices that only
+	// serve soft-share (chip1softsharedev) tasks.
 	if err := vcJob.rejectWholeCardOnSoftShareNode(taskInfo, vcNode); err != nil {
 		klog.V(util.LogDebugLev).Infof("NodePredicateOnVCNode err: %v", err)
 		return err
@@ -308,6 +406,10 @@ func (n *NPUNode) initNPUNodeByNodeInf(npuNode *api.NodeInfo, deviceInfo k8s.Nod
 }
 
 func getNPUCapacity(node *api.NodeInfo) int {
+	if node == nil {
+		// no NodeInfo snapshot (e.g. re-parsing from cached annotations only)
+		return 0
+	}
 	for name, res := range node.Capacity.ScalarResources {
 		if name == util.HwPreName+util.Ascend910 || name == util.NPUCardName {
 			return int(res / util.NPUHexKilo)
@@ -316,6 +418,256 @@ func getNPUCapacity(node *api.NodeInfo) int {
 	return 0
 }
 
+// DpuCard is one DPU card resolved from dpu.infos, aligned with one DPU-tree
+// leaf: LeafID equals the sorted position, Identity is the stable card identity
+// (HcaName) — the only unique per-card key (real reports carry an identical
+// DeviceID across cards) and the value written into the huawei.com/dpu pod
+// annotation — and AffectedNPU lists the NPU card ids this card serves (its
+// length is the sole input of the topology linkage-mode decision, its content
+// is unused by the schedulers).
+type DpuCard struct {
+	LeafID      int
+	Identity    string
+	EthName     string
+	AffectedNPU []int
+}
+
+// separateDpuFaultLevel marks the DPU isolated-level fault reported by dpu-dp;
+// the sub-health level reuses util.SubHealthFault.
+const separateDpuFaultLevel = "SeparateDPU"
+
+// sortDpuItems orders dpu.infos cards canonically so the DPU-tree leaf id is a
+// stable function of the reported card set: HcaName -> DeviceID -> EthName ->
+// IpAddr. parseDpuTopologies, dpuTreeHealthSets and the mode-dispatched card
+// pickers (BookDpuCards) share the "leaf id == sorted position" contract; any
+// change here must sync all of them.
+func sortDpuItems(items []k8s.DPUItem) []k8s.DPUItem {
+	sorted := make([]k8s.DPUItem, len(items))
+	copy(sorted, items)
+	sort.Slice(sorted, func(i, j int) bool {
+		a, b := sorted[i], sorted[j]
+		if a.HcaName != b.HcaName {
+			return a.HcaName < b.HcaName
+		}
+		if a.DeviceID != b.DeviceID {
+			return a.DeviceID < b.DeviceID
+		}
+		if a.EthName != b.EthName {
+			return a.EthName < b.EthName
+		}
+		return a.IpAddr < b.IpAddr
+	})
+	return sorted
+}
+
+// dpuCardIdentity returns the stable card identity used by the huawei.com/dpu
+// pod annotation (the I1 contract): the hrn name (HcaName) reported by rdma-dp,
+// because docker-runtime consumes it as ASCEND_RDMA_DEVICES.
+func dpuCardIdentity(item k8s.DPUItem) string {
+	return item.HcaName
+}
+
+// parseDpuTopologies builds the DPU trees from the node annotation
+// huawei.com/dpu.infos. It MUST run at the top of ParseChipTopology so NPU-path
+// early returns never skip it; absent, unparsable or empty dpu.infos clears all
+// DPU trees (fail-safe: DPU requests stay unschedulable, never silently admitted).
+func (n *NPUNode) parseDpuTopologies() {
+	if n == nil {
+		return
+	}
+	res, items, ok := n.dpuItemsFromAnnotation()
+	if !ok {
+		n.clearDpuTopologies()
+		return
+	}
+	root, ok := n.ensureDpuFlatTree(res, items)
+	if !ok {
+		n.clearDpuTopologies()
+		return
+	}
+	n.rebuildDpuCards(res, items, root)
+	n.dropStaleDpuTopologies(res)
+}
+
+// dpuItemsFromAnnotation resolves the single dpu resource name and its sorted
+// card list; false means the node reports no usable dpu topology.
+func (n *NPUNode) dpuItemsFromAnnotation() (string, []k8s.DPUItem, bool) {
+	names := util.DpuResourceNames(n.Annotation)
+	if len(names) == 0 {
+		return "", nil, false
+	}
+	if len(names) > 1 {
+		// the dpu.infos card list cannot be split per resource name; more than
+		// one name is a mis-report, refuse to guess which cards belong where
+		klog.V(util.LogWarningLev).Infof("parseDpuTopologies node<%s> reports %d dpu resource names %v, skip dpu trees",
+			n.Name, len(names), names)
+		return "", nil, false
+	}
+	res := names[0]
+	cfg, err := k8s.GetDpuInfoFromAnno(n.Annotation)
+	if err != nil || len(cfg.DPUInfo.DPUList) == 0 {
+		if err != nil {
+			klog.V(util.LogWarningLev).Infof("parseDpuTopologies node<%s> unmarshal dpu.infos failed: %v", n.Name, err)
+		}
+		return "", nil, false
+	}
+	items := filterDpuItems(sortDpuItems(cfg.DPUInfo.DPUList), n.Name)
+	if len(items) == 0 {
+		return "", nil, false
+	}
+	return res, items, true
+}
+
+// ensureDpuFlatTree builds or reuses the flat dpu tree of the resource: it only
+// depends on the card count, so an unchanged raw reuses it.
+func (n *NPUNode) ensureDpuFlatTree(res string, items []k8s.DPUItem) (*topo.ChipNode, bool) {
+	if n.ChipTopos == nil {
+		n.ChipTopos = make(map[string]*topo.ChipNode, util.MapInitNum)
+	}
+	raw := topo.BuildFlatTopology(len(items))
+	root := n.ChipTopos[res]
+	if root == nil || root.Raw != raw {
+		root = topo.ParseTopology(raw)
+		n.ChipTopos[res] = root
+	}
+	if root == nil {
+		klog.V(util.LogWarningLev).Infof("parseDpuTopologies node<%s> dpu tree build failed, count<%d>", n.Name, len(items))
+		delete(n.ChipTopos, res)
+		return nil, false
+	}
+	return root, true
+}
+
+// rebuildDpuCards refreshes the identity sidecar and card table, then re-inits
+// tree health and owners (owners resolve pod ids through them).
+func (n *NPUNode) rebuildDpuCards(res string, items []k8s.DPUItem, root *topo.ChipNode) {
+	if n.LeafIdentities == nil {
+		n.LeafIdentities = make(map[string]map[int]string, util.MapInitNum)
+	}
+	if n.DpuCards == nil {
+		n.DpuCards = make(map[string][]DpuCard, util.MapInitNum)
+	}
+	identities := make(map[int]string, len(items))
+	cards := make([]DpuCard, len(items))
+	for i, item := range items {
+		identities[i] = dpuCardIdentity(item)
+		affected := make([]int, len(item.AffectedNPU))
+		copy(affected, item.AffectedNPU)
+		cards[i] = DpuCard{LeafID: i, Identity: dpuCardIdentity(item),
+			EthName: item.EthName, AffectedNPU: affected}
+	}
+	n.LeafIdentities[res] = identities
+	n.DpuCards[res] = cards
+	root.Init(dpuTreeHealthSets(items), nil, n.buildDpuOwners(res))
+}
+
+// dropStaleDpuTopologies drops trees/identities/cards of resource names no
+// longer reported.
+func (n *NPUNode) dropStaleDpuTopologies(res string) {
+	for stale := range n.ChipTopos {
+		if stale != n.NPUResKey() && stale != res {
+			delete(n.ChipTopos, stale)
+			delete(n.LeafIdentities, stale)
+			delete(n.DpuCards, stale)
+		}
+	}
+}
+
+// filterDpuItems drops cards without a hrn (HcaName) identity and duplicated
+// ones, keeping the sorted order so the leaf id contract survives.
+func filterDpuItems(items []k8s.DPUItem, nodeName string) []k8s.DPUItem {
+	kept := make([]k8s.DPUItem, 0, len(items))
+	seen := make(map[string]struct{}, len(items))
+	for _, item := range items {
+		hcaName := dpuCardIdentity(item)
+		if hcaName == "" {
+			klog.V(util.LogWarningLev).Infof("filterDpuItems node<%s> dpu card device-id<%s> has empty hrn, skipped",
+				nodeName, item.DeviceID)
+			continue
+		}
+		if _, dup := seen[hcaName]; dup {
+			klog.V(util.LogWarningLev).Infof("filterDpuItems node<%s> duplicated dpu hrn<%s>, skipped", nodeName, hcaName)
+			continue
+		}
+		seen[hcaName] = struct{}{}
+		kept = append(kept, item)
+	}
+	return kept
+}
+
+// dpuTreeHealthSets maps dpu.infos faults onto tree leaf states: isolated faults
+// mark leaves faulty, sub-health faults mark them sub-healthy.
+func dpuTreeHealthSets(items []k8s.DPUItem) *topo.NodeFaultChips {
+	faults := &topo.NodeFaultChips{
+		Faulty:    make(map[int]struct{}),
+		SubHealth: make(map[int]struct{}),
+	}
+	for i, item := range items {
+		for _, f := range item.FaultList {
+			switch f.FaultLevel {
+			case separateDpuFaultLevel:
+				faults.Faulty[i] = struct{}{}
+			case util.SubHealthFault:
+				faults.SubHealth[i] = struct{}{}
+			}
+		}
+	}
+	return faults
+}
+
+// buildDpuOwners rebuilds DPU-tree occupancy from the huawei.com/dpu annotation
+// (comma-separated hrn list written at bind) of the node's running tasks. The
+// annotation is the SOLE occupancy signal; HcaName is the only unique per-card
+// key, so ids resolve through the identity table, unknown ones skipped.
+func (n *NPUNode) buildDpuOwners(res string) map[string][]int {
+	owners := make(map[string][]int)
+	for _, task := range n.Tasks {
+		pod := task.Pod
+		if pod == nil || pod.Status.Phase == v1.PodFailed || pod.Status.Phase == v1.PodSucceeded {
+			continue
+		}
+		raw := pod.Annotations[util.DPUDevicesAnnoKey]
+		if raw == "" {
+			continue
+		}
+		for _, hcaName := range strings.Split(raw, ",") {
+			if hcaName = strings.TrimSpace(hcaName); hcaName == "" {
+				continue
+			}
+			leaf, ok := n.LeafIDByIdentity(res, hcaName)
+			if !ok {
+				klog.V(util.LogWarningLev).Infof("buildDpuOwners node<%s> pod<%s> dpu hca<%s> unknown, skipped",
+					n.Name, pod.Name, hcaName)
+				continue
+			}
+			owners[string(pod.UID)] = append(owners[string(pod.UID)], leaf)
+		}
+	}
+	return owners
+}
+
+// clearDpuTopologies drops every DPU tree, identity entry and card table entry
+// (anything that is not the NPU tree). Called when dpu.infos is absent,
+// unparsable, empty or unusable, so a stale DPU tree can never survive across
+// sessions.
+func (n *NPUNode) clearDpuTopologies() {
+	if n == nil {
+		return
+	}
+	for res := range n.ChipTopos {
+		if res != n.NPUResKey() {
+			delete(n.ChipTopos, res)
+		}
+	}
+	for res := range n.LeafIdentities {
+		delete(n.LeafIdentities, res)
+	}
+	for res := range n.DpuCards {
+		delete(n.DpuCards, res)
+	}
+}
+
+
 // ParseChipTopology parses the node huawei.com/npu.topology annotation into
 // the chip tree: the physically-existing cards from base-device-infos size the
 // flat fallback when the annotation is missing, the tree is then pruned to
@@ -323,21 +675,34 @@ func getNPUCapacity(node *api.NodeInfo) int {
 // referenced outside the built tree (health annotations, allocated chips) are
 // ignored by Init instead of invalidating the whole tree.
 func (n *NPUNode) ParseChipTopology(node *api.NodeInfo) {
+	// DPU trees are built first on purpose: the NPU path below has early
+	// returns and none of them may skip DPU tree building or leave a stale
+	// DPU tree behind across sessions.
+	n.parseDpuTopologies()
 	n.buildChipPods(node)
 	faults := n.parseDeviceHealthAnnotations()
 	exist := n.realChipIDsFromBaseDeviceInfo()
 	raw := n.topologyRaw(node, highestCardID(exist))
-	if n.ChipTopo == nil || n.ChipTopo.Raw != raw {
-		n.ChipTopo = topo.ParseTopology(raw)
+	key := n.NPUResKey()
+	if n.ChipTopos == nil {
+		n.ChipTopos = make(map[string]*topo.ChipNode, 1)
 	}
-	if n.ChipTopo == nil {
+	root := n.ChipTopos[key]
+	if root == nil || root.Raw != raw {
+		root = topo.ParseTopology(raw)
+		n.ChipTopos[key] = root
+		// keep the legacy ChipTopo field in sync while old readers still use it
+		n.ChipTopo = root
+	}
+	if root == nil {
 		klog.V(util.LogWarningLev).Infof("ParseChipTopology node<%s> topology parse failed, raw: %s", n.Name, raw)
 		return
 	}
 	if !n.pruneChipTopology(raw, exist) {
 		return
 	}
-	n.ChipTopo.Init(&faults, n.podErrorChipTimes(), n.buildOwners())
+	root = n.ChipTopos[key]
+	root.Init(&faults, n.podErrorChipTimes(), n.buildOwners())
 }
 
 // topologyRaw returns the raw chip topology value, falling back to a flat
@@ -359,19 +724,21 @@ func (n *NPUNode) topologyRaw(node *api.NodeInfo, maxCardID int) string {
 
 // pruneChipTopology rebuilds the tree with only the leaves that match the
 // physically-existing cards, so a stale topology declaring more chips than the
-// node actually owns can never over-admit jobs. Returns false and clears
-// ChipTopo when no leaf survives; skipped when exist is empty (base-device-info
+// node actually owns can never over-admit jobs. Returns false and clears the
+// NPU tree when no leaf survives; skipped when exist is empty (base-device-info
 // absent or unparsable).
 func (n *NPUNode) pruneChipTopology(raw string, exist map[int]struct{}) bool {
 	if len(exist) == 0 {
 		return true
 	}
-	pruned := n.ChipTopo.Prune(exist)
+	pruned := n.ChipTopos[n.NPUResKey()].Prune(exist)
 	if pruned == nil {
 		klog.V(util.LogErrorLev).Infof("ParseChipTopology node<%s> topology has no surviving chip, raw: %s", n.Name, raw)
+		delete(n.ChipTopos, n.NPUResKey())
 		n.ChipTopo = nil
 		return false
 	}
+	n.ChipTopos[n.NPUResKey()] = pruned
 	n.ChipTopo = pruned
 	return true
 }
@@ -379,6 +746,10 @@ func (n *NPUNode) pruneChipTopology(raw string, exist map[int]struct{}) bool {
 // buildChipPods indexes the node's npu tasks by their allocated chip ids.
 func (n *NPUNode) buildChipPods(node *api.NodeInfo) {
 	n.ChipPods = make(map[int]map[string]*v1.Pod)
+	if node == nil {
+		// no NodeInfo snapshot: nothing to index, the tree still parses
+		return
+	}
 	for _, ti := range node.Tasks {
 		if !util.IsNPUTask(ti) || ti.Pod == nil {
 			continue
@@ -521,14 +892,14 @@ func (n *NPUNode) podErrorChipTimes() map[int]int64 {
 }
 
 // RefreshPodErrorTime re-reads the pod-error cache and writes the latest
-// chip-id -> failure time onto the node's ChipTopo. It is called after the
+// chip-id -> failure time onto the node's NPU chip tree. It is called after the
 // fault handler records the current session's pod-error cards, so the pod-error
 // backoff reflects this session's failures instead of the previous session's.
 func (n *NPUNode) RefreshPodErrorTime() {
-	if n == nil || n.ChipTopo == nil {
+	if n == nil || n.NPUChipTopo() == nil {
 		return
 	}
-	n.ChipTopo.SetPodErrorTimes(n.podErrorChipTimes())
+	n.NPUChipTopo().SetPodErrorTimes(n.podErrorChipTimes())
 }
 
 // cardAnnoNpuPre
