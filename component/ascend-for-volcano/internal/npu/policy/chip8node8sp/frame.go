@@ -202,7 +202,7 @@ func (tp *chip8node8sp) CheckNodeNPUByTask(task *api.TaskInfo, node plugin.NPUNo
 		return err
 	}
 
-	if util.IsRdmaTask(task, node.Annotation) {
+	if util.IsFullDpuCardTask(task, node.Annotation) {
 		dpuAffectedNPU := k8s.GetDpuFaultAffectedNPU(node.Annotation)
 		if len(dpuAffectedNPU) > 0 {
 			nodeTop = util.RemoveCommonElement(nodeTop, dpuAffectedNPU)
@@ -1306,7 +1306,7 @@ func (tp *chip8node8sp) selectNPUFromNode(task *api.TaskInfo, node plugin.NPUNod
 		klog.V(util.LogErrorLev).Infof(getNPUFromPodFailedPattern, tp.GetPluginName(), err.Error())
 		return nil, err
 	}
-	if util.IsRdmaTask(task, node.Annotation) {
+	if util.IsFullDpuCardTask(task, node.Annotation) {
 		dpuAffectedNPU := k8s.GetDpuFaultAffectedNPU(node.Annotation)
 		if len(dpuAffectedNPU) > 0 {
 			npuTop = util.RemoveCommonElement(npuTop, dpuAffectedNPU)

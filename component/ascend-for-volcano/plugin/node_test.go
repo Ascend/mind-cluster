@@ -1051,7 +1051,7 @@ func TestParseChipTopologyCarvesFaults(t *testing.T) {
 	if n.ChipTopo == nil {
 		t.Fatal("ParseChipTopology should build a tree")
 	}
-	got := n.ChipTopo.SelectChips(&util.Request{ReqNPUNum: 6, Mode: util.SoftScheduleMode})
+	got := n.ChipTopo.SelectChips(&util.Request{ReqNum: 6, Mode: util.SoftScheduleMode})
 	want := []int{2, 3, 4, 5, 6, 7}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("selection with faulty 0,1 = %v, want %v", got, want)
@@ -1080,7 +1080,7 @@ func TestParseChipTopologyPrunesGhostChips(t *testing.T) {
 	if got := n.ChipTopo.MaxChipID(); got != 7 {
 		t.Errorf("MaxChipID = %d, want 7 (ghost chips 8..15 pruned)", got)
 	}
-	got := n.ChipTopo.SelectChips(&util.Request{ReqNPUNum: 8, Mode: util.SoftScheduleMode})
+	got := n.ChipTopo.SelectChips(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode})
 	if len(got) != 8 {
 		t.Fatalf("SelectChips(8) = %v, want 8 ids", got)
 	}

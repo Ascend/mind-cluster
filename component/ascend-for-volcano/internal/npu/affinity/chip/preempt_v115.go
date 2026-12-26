@@ -51,7 +51,7 @@ func (tp *chipHandler) preemptOrReclaim(preemptor *api.TaskInfo, preemptees []*a
 	allow := tp.ParameterPlaneUnhealthyTolerance
 	hard := tp.ScheduleMode == util.HardScheduleMode
 	if hard {
-		if root.Fit(&util.Request{ReqNPUNum: req,
+		if root.Fit(&util.Request{ReqNum: req,
 			Mode: util.HardScheduleMode, AllowNetUnhealthy: allow}) == topo.FitNormal {
 			klog.V(util.LogInfoLev).Infof("Preemptable(chip): task<%s> node<%s> hard zero eviction",
 				preemptor.Name, vcNode.Name)
