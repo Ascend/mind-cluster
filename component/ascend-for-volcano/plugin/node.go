@@ -952,6 +952,44 @@ func (n *NPUNode) DpuCardsForNPUByIndex(res string, selectedNpu []int) ([]DpuCar
 	return picked, nil
 }
 
+// FaultyDpuLinkedNPUs maps the unavailable DPU leaves of a resource back to the
+// NPU ids they take down (paired1to1 only). Unavailable = isolation-faulty on
+// the real tree ∪ the caller's strategy-excluded leaves; a blank EthName is
+// never unavailability. Invalid groups fail soft (skipped) — the bind-time
+// exact pairing stays the hard backstop.
+func (n *NPUNode) FaultyDpuLinkedNPUs(res string, excluded map[int]struct{}) map[int]struct{} {
+	linked := make(map[int]struct{})
+	if n == nil || n.dpuLinkageMode(res) != LinkagePaired1to1 {
+		return linked
+	}
+	groups, err := n.groupDpuCardsByAffectedNPU(res)
+	if err != nil {
+		return linked
+	}
+	unavailable := make(map[int]struct{}, len(excluded))
+	if root := n.ChipTopos[res]; root != nil {
+		for leaf := range root.FaultChips() {
+			unavailable[leaf] = struct{}{}
+		}
+	}
+	for leaf := range excluded {
+		unavailable[leaf] = struct{}{}
+	}
+	for leaf := range unavailable {
+		for _, g := range groups {
+			for i := range g.cards {
+				if g.cards[i].LeafID != leaf {
+					continue
+				}
+				if i < len(g.npus) {
+					linked[g.npus[i]] = struct{}{}
+				}
+				break
+			}
+		}
+	}
+	return linked
+}
 
 // BookDpuCards picks and allocates the DPU leaves of a mixed task by topology
 // mode: fullMesh selects freely on the backoff view, paired1to1 books the exact
@@ -1042,6 +1080,24 @@ func (n *NPUNode) dpuCardIdentities(res string, picked []int) ([]string, error) 
 	return hcaNames, nil
 }
 
+// DpuEthNames returns the eth names of the given DPU leaves in order (the leaf
+// id == sorted-position contract). A leaf without a card yields an empty
+// entry; callers decide the fail-soft behavior.
+func (n *NPUNode) DpuEthNames(res string, leaves []int) []string {
+	if n == nil {
+		return nil
+	}
+	cards := n.DpuCards[res]
+	names := make([]string, 0, len(leaves))
+	for _, leaf := range leaves {
+		if leaf < 0 || leaf >= len(cards) {
+			names = append(names, "")
+			continue
+		}
+		names = append(names, cards[leaf].EthName)
+	}
+	return names
+}
 
 // ReleaseDpu rolls back the task's DPU occupancy on every DPU tree; trees the
 // task never owned are a no-op (debug-logged only).
