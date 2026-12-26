@@ -110,7 +110,7 @@ func (tp *chip8node8ra64sp) checkNodeNPUNums(task *api.TaskInfo, node plugin.NPU
 		}
 	}
 
-	if util.IsFullDpuCardTask(task, node.Annotation) {
+	if util.IsRdmaTask(task, node.Annotation) {
 		dpuAffectedNPU := k8s.GetDpuFaultAffectedNPU(node.Annotation)
 		if len(dpuAffectedNPU) > 0 {
 			nodeTop = util.RemoveCommonElement(nodeTop, dpuAffectedNPU)

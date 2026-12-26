@@ -31,7 +31,7 @@ import (
 
 	"gopkg.in/yaml.v2"
 	appsv1 "k8s.io/api/apps/v1"
-	"k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	k8serror "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/sets"
@@ -328,7 +328,7 @@ func (sHandle *ScheduleHandler) reportVersion() {
 
 func (sHandle *ScheduleHandler) reportVersionToConfigMap(info version.Info, componentName string) {
 	cmData := map[string]string{componentName: version.ToJSON(info)}
-	newCM := &v1.ConfigMap{
+	newCM := &corev1.ConfigMap{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      util.VersionName,
 			Namespace: util.MindXDlNameSpace,
@@ -719,7 +719,7 @@ func (sHandle *ScheduleHandler) saveCacheToCm() {
 		if err != nil {
 			klog.V(util.LogInfoLev).Infof("get old %s configmap failed: %v, write new data into cm", spName, err)
 		}
-		var tmpCM = &v1.ConfigMap{
+		var tmpCM = &corev1.ConfigMap{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      cmName,
 				Namespace: nameSpace,
@@ -791,7 +791,7 @@ func (sHandle *ScheduleHandler) cacheToShareCM() error {
 		return fmt.Errorf("marshal tor configmap data error %v", err)
 	}
 	data[GlobalTorInfoKey] = string(dataByte[:])
-	putCM := &v1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: TorShareCMName,
+	putCM := &corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: TorShareCMName,
 		Namespace: cmNameSpace}, Data: data}
 	if err := k8s.CreateOrUpdateConfigMap(sHandle.FrameAttr.KubeClient, putCM, TorShareCMName,
 		cmNameSpace); err != nil {
@@ -955,8 +955,6 @@ func (sHandle *ScheduleHandler) BatchNodeOrderFn(task *api.TaskInfo,
 	klog.V(util.LogDebugLev).Infof("Enter batchNodeOrderFn")
 	defer klog.V(util.LogDebugLev).Infof("leaving batchNodeOrderFn")
 
-	// non-NPU tasks (including pure-DPU, which the predicate rejects) skip
-	// this plugin's node scoring
 	if !util.IsNPUTask(task) {
 		return nil, nil
 	}

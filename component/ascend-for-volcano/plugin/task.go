@@ -23,7 +23,7 @@ import (
 	"fmt"
 	"strings"
 
-	"k8s.io/api/core/v1"
+	v1 "k8s.io/api/core/v1"
 	"k8s.io/klog/v2"
 	"volcano.sh/volcano/pkg/scheduler/api"
 
@@ -91,8 +91,6 @@ func (sHandle ScheduleHandler) isTaskNeedNPUAllocated(task *api.TaskInfo) bool {
 		return false
 	}
 	if !util.IsNPUTask(task) {
-		// pure-DPU tasks are out of scope: the predicate rejects them, so they
-		// never need this plugin's allocate flow
 		klog.V(util.LogDebugLev).Infof("isTaskNeedNPUAllocated %s not npu task.", task.Name)
 		return false
 	}

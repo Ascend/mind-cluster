@@ -278,14 +278,6 @@ const (
 	// PodAllocatedDpuResNameKey pod annotation key for the dpu resource names requested
 	// by the pod among those registered on the node, written by the scheduler at bind time.
 	PodAllocatedDpuResNameKey = "huawei.com/dpu.allocated.resource.name"
-	// DPUDevicesAnnoKey pod annotation key for the selected DPU hrn (HcaName)
-	// list (comma-separated), written by volcano at bind. The value is the hrn
-	// name because docker-runtime consumes it as ASCEND_RDMA_DEVICES.
-	DPUDevicesAnnoKey = "huawei.com/dpu"
-	// CNINetworksAnnoKey pod annotation key for the multus-style network list
-	// (comma-separated "ethName@ethName" entries), written by volcano at bind,
-	// one entry per mounted DPU card, consumed by the CNI/runtime mount chain
-	CNINetworksAnnoKey = "k8s.v1.cni.cncf.io/networks"
 	// DpuFullCardNum indicates the number of DPU cards on a full-card node
 	DpuFullCardNum = 8
 	// DpuInfoAnnoKey node annotation key for DPU info (serialized DpuInfoCfg), written by volcano from dpu cm

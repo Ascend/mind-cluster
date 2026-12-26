@@ -341,25 +341,6 @@ func (n *ChipNode) SilentFaultChips() map[int]struct{} {
 	return out
 }
 
-// FaultChips returns the chip ids of every leaf marked hard-faulty on the
-// real tree (Init-time NodeFaultChips.Faulty, e.g. SeparateDPU DPU cards).
-// Like the other chip accessors this is node-level static state, independent
-// of any job's tolerance: isolation-level faults are never gated by tolerance
-// windows. Note that Exclude-clone backoff views also mark leaves faulty, so
-// callers must read the real session tree for the persistent fault set.
-func (n *ChipNode) FaultChips() map[int]struct{} {
-	out := make(map[int]struct{})
-	if n == nil {
-		return out
-	}
-	for id, leaf := range n.leafIndex {
-		if leaf.faulty == 1 {
-			out[id] = struct{}{}
-		}
-	}
-	return out
-}
-
 // SubHealthChips returns the chip ids of every leaf recorded as sub-healthy
 // (fault_handling SubHealthFault). This is node-level static state, independent
 // of any job's tolerance: whether to withhold them is decided by the consumer
@@ -571,7 +552,7 @@ func (n *ChipNode) Fit(req *util.Request) FitClass {
 	if n == nil || req == nil {
 		return FitFailed
 	}
-	reqNum := req.ReqNum
+	reqNum := req.ReqNPUNum
 	allowNetUnh := req.AllowNetUnhealthy
 	if req.Mode == util.SoftScheduleMode {
 		if n.CountUsable(allowNetUnh) >= reqNum {
@@ -712,14 +693,16 @@ func (n *ChipNode) ChipIDs() map[int]struct{} {
 	return res
 }
 
-// SelectChips picks req.ReqNum chips for the request. Strict topology locality
-// (req.Mode == hard) and parameter-plane unhealthy tolerance are taken from the
-// request; soft mode prefers strict locality and falls back to relaxed spreading.
+// SelectChips picks req.ReqNPUNum chips for the request. Strict topology locality
+// (req.Mode == hard) and parameter-plane unhealthy tolerance
+// (req.AllowNetUnhealthy) are taken from the request. Soft mode still prefers
+// strict topology locality first and only falls back to relaxed spreading when
+// strict placement is infeasible.
 func (n *ChipNode) SelectChips(req *util.Request) []int {
-	if n == nil || req == nil || req.ReqNum <= 0 {
+	if n == nil || req == nil || req.ReqNPUNum <= 0 {
 		return nil
 	}
-	num := req.ReqNum
+	num := req.ReqNPUNum
 	hard := req.Mode == util.HardScheduleMode
 	allowNetUnh := req.AllowNetUnhealthy
 	if n.CountUsable(allowNetUnh) < num {
@@ -896,7 +879,7 @@ func (n *ChipNode) Score(req int, allowNetUnh bool) float64 {
 		return 0
 	}
 	if n.Fit(&util.Request{
-		ReqNum:            req,
+		ReqNPUNum:         req,
 		Mode:              util.HardScheduleMode,
 		AllowNetUnhealthy: allowNetUnh,
 	}) == FitNormal {
