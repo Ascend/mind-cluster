@@ -362,9 +362,6 @@
       -t mindspore-sample-dl:v26.3.0-cann9.2.1-mindspore2.12.0-950-py3.12-aarch64 .
     ```
 
->[!NOTE]
-> 除按上述流程手动构建镜像外，用户也可直接使用开箱即用的示例镜像`mindspore-sample-dl:v26.3.0-cann9.2.1-mindspore2.12.0-950-py3.12-aarch64`。示例镜像可通过[AscendHub](https://www.hiascend.com/developer/ascendhub)获取，用于快速验证。
-
 <a name="section_mindspore_a5_build_image"></a>
 <a name="section_mindspore_a5_pull_image"></a>
 
