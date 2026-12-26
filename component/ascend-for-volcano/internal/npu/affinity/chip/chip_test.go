@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	v1 "k8s.io/api/core/v1"
+	"k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"volcano.sh/volcano/pkg/scheduler/api"
@@ -35,7 +35,7 @@ import (
 func mockChipTask(reqNum int) *api.TaskInfo {
 	return &api.TaskInfo{
 		Name: "task1",
-		Pod:  &v1.Pod{ObjectMeta: metav1.ObjectMeta{UID: "uid-1"}},
+		Pod:  &v1.Pod{ObjectMeta: metav1.ObjectMeta{UID: "uid-1", Annotations: map[string]string{}}},
 		Resreq: &api.Resource{
 			ScalarResources: map[v1.ResourceName]float64{
 				v1.ResourceName(util.HwPreName + util.Ascend910): float64(reqNum * util.NPUHexKilo),
@@ -60,7 +60,7 @@ func chipRunningTaskWithAnno(uid, anno string) *api.TaskInfo {
 
 func mockChipNode(name string, root *topo.ChipNode) plugin.NPUNode {
 	n := plugin.NPUNode{CommonNode: plugin.CommonNode{Name: name, Label: map[string]string{util.AcceleratorDeprecated: "huawei-Ascend910"}, Annotation: map[string]string{}}}
-	n.ChipTopo = root
+	n.ChipTopos = map[string]*topo.ChipNode{util.NPUCardName: root}
 	return n
 }
 
@@ -137,8 +137,9 @@ func TestCheckNodeNPUByTask(t *testing.T) {
 	if err := tp.CheckNodeNPUByTask(nil, mockChipNode("n1", nil)); err == nil {
 		t.Error("nil task should error")
 	}
-	if err := tp.CheckNodeNPUByTask(mockChipTask(0), mockChipNode("n1", nil)); err == nil {
-		t.Error("req 0 should error")
+	// req 0 carries no NPU/DPU request after normalization: the predicate abstains
+	if err := tp.CheckNodeNPUByTask(mockChipTask(0), mockChipNode("n1", nil)); err != nil {
+		t.Errorf("req 0 should abstain, got %v", err)
 	}
 
 	// missing topology tree
@@ -185,8 +186,9 @@ func TestScoreBestNPUNodesErrors(t *testing.T) {
 	if err := tp.ScoreBestNPUNodes(good, nodes, map[string]float64{}); err == nil {
 		t.Error("empty scoreMap should error")
 	}
-	if err := tp.ScoreBestNPUNodes(mockChipTask(0), nodes, scoreMap); err == nil {
-		t.Error("req 0 should error")
+	// req 0 is not an NPU/DPU request: nothing scored, no error
+	if err := tp.ScoreBestNPUNodes(mockChipTask(0), nodes, scoreMap); err != nil {
+		t.Errorf("req 0 should score nothing without error, got %v", err)
 	}
 }
 
@@ -248,7 +250,7 @@ func TestReleaseAnnotation(t *testing.T) {
 	if got := tp.ReleaseAnnotation(mockChipTask(4), node); got == nil {
 		t.Fatal("ReleaseAnnotation after allocation = nil, want *NPUNode")
 	}
-	if fit := node.ChipTopo.Fit(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode}); fit != topo.FitNormal {
+	if fit := node.NPUChipTopo().Fit(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode}); fit != topo.FitNormal {
 		t.Errorf("after release all 8 chips should be usable, Fit = %d, want FitNormal", fit)
 	}
 }
@@ -334,6 +336,7 @@ func TestCheckNodeNPUByTaskErrorDetail(t *testing.T) {
 			"node<n4>",
 			"chips<0:free 1:free>",
 			"cannot satisfy task req<",
+			util.NPUCardName,
 			"even with eviction")
 	})
 
@@ -352,6 +355,7 @@ func TestCheckNodeNPUByTaskErrorDetail(t *testing.T) {
 			"chips<0:a(o) 1:a(o) 2:a(o) 3:a(o) 4:a(o) 5:a(o) 6:a(o) 7:a(o)>",
 			"don't have enough free npu",
 			"req<",
+			util.NPUCardName,
 			"can be satisfied by eviction")
 	})
 }
