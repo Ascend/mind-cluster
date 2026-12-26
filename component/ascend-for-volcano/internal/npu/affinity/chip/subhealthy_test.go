@@ -69,7 +69,7 @@ func TestExcludedChipIDsSubHealthy(t *testing.T) {
 		patches := gomonkey.ApplyFuncReturn(cache.SessionElapsed, int64(shElapsedSeconds), true)
 		defer patches.Reset()
 		node := flatNode(shTestNodeName, 4)
-		node.NPUChipTopo().Init(&topo.NodeFaultChips{SubHealth: map[int]struct{}{0: {}}}, nil, nil)
+		node.ChipTopo.Init(&topo.NodeFaultChips{SubHealth: map[int]struct{}{0: {}}}, nil, nil)
 		cases := []struct {
 			name      string
 			afterTime int64
@@ -98,7 +98,7 @@ func TestExcludedChipIDsSilentAndSubHealthy(t *testing.T) {
 		patches := gomonkey.ApplyFuncReturn(cache.SessionElapsed, int64(shElapsedSeconds), true)
 		defer patches.Reset()
 		node := flatNode(shTestNodeName, 4)
-		node.NPUChipTopo().Init(&topo.NodeFaultChips{
+		node.ChipTopo.Init(&topo.NodeFaultChips{
 			Silent: map[int]struct{}{1: {}}, SubHealth: map[int]struct{}{0: {}}}, nil, nil)
 		convey.Convey("should withhold only the sub-healthy chip when silent is released", func() {
 			tp := newTestHandler()

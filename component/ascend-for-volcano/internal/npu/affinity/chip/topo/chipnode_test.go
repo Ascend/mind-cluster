@@ -115,7 +115,7 @@ func TestBuildFlatTopology(t *testing.T) {
 func TestFitSoftMode(t *testing.T) {
 	root := flatTopo(t, 6)
 	req := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.SoftScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.SoftScheduleMode}
 	}
 	if got := root.Fit(req(4)); got != FitNormal {
 		t.Errorf("6-chip flat req 4 soft = %d, want FitNormal", got)
@@ -145,7 +145,7 @@ func TestFitSoftMode(t *testing.T) {
 func TestFitHardMode(t *testing.T) {
 	root := initTopo(t, nested16Topo, nil, nil, nil)
 	hard := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.HardScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.HardScheduleMode}
 	}
 
 	// whole-group combinations: 6 = 3 groups of 2, 8 = one superpod, 16 = whole tree
@@ -199,7 +199,7 @@ func TestFitHardMode(t *testing.T) {
 func TestSelectChipsSoftMode(t *testing.T) {
 	root := flatTopo(t, 8)
 	soft := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.SoftScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.SoftScheduleMode}
 	}
 	if got := root.SelectChips(soft(4)); !reflect.DeepEqual(got, []int{0, 1, 2, 3}) {
 		t.Errorf("flat8 soft req 4 = %v, want [0 1 2 3]", got)
@@ -230,7 +230,7 @@ func TestSelectChipsSoftMode(t *testing.T) {
 func TestSelectChipsHardMode(t *testing.T) {
 	root := initTopo(t, nested16Topo, nil, nil, nil)
 	hard := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.HardScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.HardScheduleMode}
 	}
 	if got := root.SelectChips(hard(6)); !reflect.DeepEqual(got, []int{0, 1, 2, 3, 4, 5}) {
 		t.Errorf("nested16 hard req 6 = %v, want [0 1 2 3 4 5]", got)
@@ -256,10 +256,10 @@ func TestSelectChipsHardMode(t *testing.T) {
 
 func TestSelectChipsSoftPrefersHardPlacement(t *testing.T) {
 	soft := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.SoftScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.SoftScheduleMode}
 	}
 	hard := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.HardScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.HardScheduleMode}
 	}
 
 	root := initTopo(t, "[[0,1],[2,3],[4,5],[6,7]]", nil, nil, map[string][]int{"t": {1}})
@@ -283,13 +283,13 @@ func TestSelectChipsSoftFallsBackToSpread(t *testing.T) {
 	// whole-group multiple), so soft mode relaxes to cross-group spreading
 	// while hard mode refuses to place it at all.
 	soft := func(num int) *util.Request {
-		return &util.Request{ReqNum: num, Mode: util.SoftScheduleMode}
+		return &util.Request{ReqNPUNum: num, Mode: util.SoftScheduleMode}
 	}
 	root := initTopo(t, "[[0,1],[2,3],[4,5],[6,7]]", nil, nil, map[string][]int{"t": {1}})
 	if got := root.SelectChips(soft(5)); !reflect.DeepEqual(got, []int{0, 2, 3, 4, 5}) {
 		t.Errorf("soft req 5 = %v, want spread [0 2 3 4 5]", got)
 	}
-	if got := root.SelectChips(&util.Request{ReqNum: 5, Mode: util.HardScheduleMode}); got != nil {
+	if got := root.SelectChips(&util.Request{ReqNPUNum: 5, Mode: util.HardScheduleMode}); got != nil {
 		t.Errorf("hard req 5 = %v, want nil", got)
 	}
 }
@@ -300,36 +300,36 @@ func TestSelectChipsToleratesNetUnhealthy(t *testing.T) {
 	root := initTopo(t, BuildFlatTopology(8), nil, netUnh, nil)
 
 	// without tolerance the unhealthy cards are unusable -> pick the healthy six
-	noTol := root.SelectChips(&util.Request{ReqNum: 6, Mode: util.SoftScheduleMode})
+	noTol := root.SelectChips(&util.Request{ReqNPUNum: 6, Mode: util.SoftScheduleMode})
 	if !reflect.DeepEqual(noTol, []int{0, 1, 2, 3, 4, 7}) {
 		t.Errorf("no-tolerance req 6 = %v, want [0 1 2 3 4 7]", noTol)
 	}
 	// with tolerance the unhealthy cards are used first (fault concentration)
-	withTol := root.SelectChips(&util.Request{ReqNum: 2, Mode: util.SoftScheduleMode, AllowNetUnhealthy: true})
+	withTol := root.SelectChips(&util.Request{ReqNPUNum: 2, Mode: util.SoftScheduleMode, AllowNetUnhealthy: true})
 	if !reflect.DeepEqual(withTol, []int{5, 6}) {
 		t.Errorf("tolerant req 2 = %v, want [5 6]", withTol)
 	}
-	if got := root.Fit(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode, AllowNetUnhealthy: true}); got != FitNormal {
+	if got := root.Fit(&util.Request{ReqNPUNum: 8, Mode: util.SoftScheduleMode, AllowNetUnhealthy: true}); got != FitNormal {
 		t.Errorf("tolerant req 8 = %d, want FitNormal", got)
 	}
-	if got := root.Fit(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode}); got != FitFailed {
+	if got := root.Fit(&util.Request{ReqNPUNum: 8, Mode: util.SoftScheduleMode}); got != FitFailed {
 		t.Errorf("no-tolerance req 8 = %d, want FitFailed", got)
 	}
 }
 
 func TestInitMarksFaulty(t *testing.T) {
 	root := initTopo(t, BuildFlatTopology(8), map[int]struct{}{0: {}, 1: {}}, nil, nil)
-	if got := root.Fit(&util.Request{ReqNum: 4, Mode: util.SoftScheduleMode}); got != FitNormal {
+	if got := root.Fit(&util.Request{ReqNPUNum: 4, Mode: util.SoftScheduleMode}); got != FitNormal {
 		t.Errorf("4 req on 6 healthy = %d, want FitNormal", got)
 	}
-	if got := root.Fit(&util.Request{ReqNum: 7, Mode: util.SoftScheduleMode}); got != FitFailed {
+	if got := root.Fit(&util.Request{ReqNPUNum: 7, Mode: util.SoftScheduleMode}); got != FitFailed {
 		t.Errorf("7 req on 6 healthy = %d, want FitFailed", got)
 	}
 	// faulty chips can never be allocated
 	if err := root.TryAllocate("x", []int{0}); err == nil {
 		t.Error("TryAllocate on faulty chip 0: want error")
 	}
-	got := root.SelectChips(&util.Request{ReqNum: 1, Mode: util.SoftScheduleMode})
+	got := root.SelectChips(&util.Request{ReqNPUNum: 1, Mode: util.SoftScheduleMode})
 	if !reflect.DeepEqual(got, []int{2}) {
 		t.Errorf("first selectable chip = %v, want [2]", got)
 	}
@@ -371,10 +371,10 @@ func TestTryAllocateAndRollback(t *testing.T) {
 
 	// occupancy affects fit: 6 of 8 busy leaves only 2 usable
 	busy := initTopo(t, BuildFlatTopology(8), nil, nil, map[string][]int{"t": {0, 1, 2, 3, 4, 5}})
-	if got := busy.Fit(&util.Request{ReqNum: 3, Mode: util.SoftScheduleMode}); got != FitEvict {
+	if got := busy.Fit(&util.Request{ReqNPUNum: 3, Mode: util.SoftScheduleMode}); got != FitEvict {
 		t.Errorf("6 busy req 3 soft = %d, want FitEvict", got)
 	}
-	if got := busy.Fit(&util.Request{ReqNum: 2, Mode: util.SoftScheduleMode}); got != FitNormal {
+	if got := busy.Fit(&util.Request{ReqNPUNum: 2, Mode: util.SoftScheduleMode}); got != FitNormal {
 		t.Errorf("6 busy req 2 soft = %d, want FitNormal", got)
 	}
 }
@@ -499,10 +499,10 @@ func TestCloneIsIndependent(t *testing.T) {
 
 func TestNilReceiverGuards(t *testing.T) {
 	var nilNode *ChipNode
-	if got := nilNode.Fit(&util.Request{ReqNum: 4, Mode: util.SoftScheduleMode}); got != FitFailed {
+	if got := nilNode.Fit(&util.Request{ReqNPUNum: 4, Mode: util.SoftScheduleMode}); got != FitFailed {
 		t.Errorf("nil Fit = %d, want FitFailed", got)
 	}
-	if got := nilNode.SelectChips(&util.Request{ReqNum: 4, Mode: util.SoftScheduleMode}); got != nil {
+	if got := nilNode.SelectChips(&util.Request{ReqNPUNum: 4, Mode: util.SoftScheduleMode}); got != nil {
 		t.Errorf("nil SelectChips = %v, want nil", got)
 	}
 	if got := (*ChipNode)(nil).Score(4, false); got != 0 {

@@ -19,8 +19,6 @@ package chip
 import (
 	"errors"
 	"fmt"
-	"sort"
-	"strings"
 	"time"
 
 	"k8s.io/klog/v2"
@@ -71,51 +69,38 @@ func (tp *chipHandler) CheckNodeNPUByTask(task *api.TaskInfo, node plugin.NPUNod
 	if tp == nil || task == nil {
 		return errors.New(util.ArgumentError)
 	}
-	reqs := util.GetTaskReqs(task, node.Annotation, tp.ScheduleMode, tp.ParameterPlaneUnhealthyTolerance)
-	if len(reqs) == 0 {
-		// not an NPU/DPU task of this node: abstain
-		return nil
+	reqName, reqNum := util.GetNPURequestFromTask(task)
+	if reqNum < 1 {
+		return fmt.Errorf("task<%s> req npu num<%d> is invalid", task.Name, reqNum)
 	}
-	root := node.NPUChipTopo()
-	_, hasNPU := reqs[node.NPUResKey()]
-	// a node reporting no NPU topology is still a valid target for pure-DPU
-	// tasks; only NPU requests require the NPU tree
-	if hasNPU && root == nil {
+
+	root := node.ChipTopo
+	if root == nil {
 		return fmt.Errorf("%s node<%s> has no topology tree", util.NPUResourceUnavailableError, node.Name)
 	}
-	// Per-resource backoff views: the NPU view withholds silent-fault cards
-	// within their tolerance window (card-level backoff) so the predicate
-	// rejects the node when the healthy chips left cannot satisfy the request;
-	// DPU views withhold strategy-excluded sub-healthy cards.
-	excluded := tp.perResourceExcludedChips(node, reqs)
-	fit, binding := node.FitByReqs(reqs, excluded)
-	rootState := ""
-	if root != nil {
-		rootState = root.State()
+	// Withhold silent-fault cards within their tolerance window (card-level
+	// backoff) so the predicate rejects the node when the healthy chips left
+	// cannot satisfy the request.
+	root = root.Exclude(tp.excludedChipIDs(node))
+	klog.V(util.LogDebugLev).Infof("%s CheckNodeNPUByTask task<%s> node<%s> req<%d> mode<%v> allowNetUnhealthy"+
+		"<%v> chips[%s]", tp.GetPluginName(), task.Name, node.Name, reqNum, tp.ScheduleMode,
+		tp.ParameterPlaneUnhealthyTolerance, root.State())
+	request := &util.Request{
+		ReqNPUName:        reqName,
+		ReqNPUNum:         reqNum,
+		Mode:              tp.ScheduleMode,
+		AllowNetUnhealthy: tp.ParameterPlaneUnhealthyTolerance,
 	}
-	// mixed scheduling evaluates the NPU tree and every requested DPU tree, so
-	// the log shows the availability state of each resource tree
-	states := make([]string, 0, len(reqs))
-	for res := range reqs {
-		state := "no-tree"
-		if tree := node.ChipTopos[res]; tree != nil {
-			state = tree.State()
-		}
-		states = append(states, res+":"+state)
-	}
-	sort.Strings(states)
-	klog.V(util.LogDebugLev).Infof("%s CheckNodeNPUByTask task<%s> node<%s> reqs<%v> mode<%v> "+
-		"allowNetUnhealthy<%v> fit<%v> binding<%s> chips[%s]", tp.GetPluginName(), task.Name,
-		node.Name, reqs, tp.ScheduleMode, tp.ParameterPlaneUnhealthyTolerance, fit, binding, strings.Join(states, ","))
-	switch fit {
+	result := root.Fit(request)
+	switch result {
 	case topo.FitNormal:
 		return nil
 	case topo.FitEvict:
-		return fmt.Errorf("%s node<%s> chips<%s> don't have enough free npu, req<%v> binding<%s>, "+
-			"can be satisfied by eviction", util.NPUResourceShortageError, node.Name, rootState, reqs, binding)
+		return fmt.Errorf("%s node<%s> chips<%s> don't have enough free npu, req<%v>, can be satisfied by eviction",
+			util.NPUResourceShortageError, node.Name, root.State(), request)
 	default: // topo.FitFailed
-		return fmt.Errorf("%s node<%s> chips<%s> cannot satisfy task req<%v> binding<%s> even with eviction",
-			util.NPUResourceUnavailableError, node.Name, rootState, reqs, binding)
+		return fmt.Errorf("%s node<%s> chips<%s> cannot satisfy task req<%v> even with eviction",
+			util.NPUResourceUnavailableError, node.Name, root.State(), request)
 	}
 }
 
@@ -123,10 +108,15 @@ func (tp *chipHandler) ScoreBestNPUNodes(task *api.TaskInfo, nodes []*api.NodeIn
 	if tp == nil || task == nil || len(nodes) == 0 || len(scoreMap) == 0 {
 		return errors.New(util.ArgumentError)
 	}
-	// job-level net-unhealthy tolerance
+	_, req := util.GetNPURequestFromTask(task)
+	if req <= 0 {
+		klog.V(util.LogDebugLev).Infof("%s ScoreBestNPUNodes task<%s> req npu num is invalid", tp.GetPluginName(), task.Name)
+		return errors.New(util.ArgumentError)
+	}
+	// job-level tolerance: promoted from the embedded NPUJob attr, mirrors chip.go.
 	allow := tp.ParameterPlaneUnhealthyTolerance
-	klog.V(util.LogDebugLev).Infof("%s ScoreBestNPUNodes task<%s> nodes<%d>",
-		tp.GetPluginName(), task.Name, len(nodes))
+	klog.V(util.LogDebugLev).Infof("%s ScoreBestNPUNodes task<%s> req<%d> nodes<%d>",
+		tp.GetPluginName(), task.Name, req, len(nodes))
 	for _, node := range nodes {
 		if node == nil {
 			continue
@@ -135,59 +125,43 @@ func (tp *chipHandler) ScoreBestNPUNodes(task *api.TaskInfo, nodes []*api.NodeIn
 		if !ok {
 			continue
 		}
-		reqs := util.GetTaskReqs(task, nNode.Annotation, tp.ScheduleMode, allow)
-		if len(reqs) == 0 {
-			continue
-		}
-		dominant := nNode.EvalResources(reqs)
-		if len(dominant) == 0 {
-			continue
-		}
-		// score the dominant tree (mixed tasks: the NPU tree; requests without
-		// an NPU tree are out of scope and score zero)
-		key := dominant[0]
-		root := nNode.ChipTopos[key]
+		root := nNode.ChipTopo
 		if root == nil {
 			continue
 		}
-		view := root.Exclude(tp.perResourceExcludedChips(nNode, reqs)[key])
-		klog.V(util.LogDebugLev).Infof("%s ScoreBestNPUNodes node<%s> key<%s> chips[%s]",
-			tp.GetPluginName(), node.Name, key, view.State())
-		scoreMap[node.Name] = view.Score(reqs[key].ReqNum, allow)
+		root = root.Exclude(tp.excludedChipIDs(nNode))
+		klog.V(util.LogDebugLev).Infof("%s ScoreBestNPUNodes node<%s> chips[%s]",
+			tp.GetPluginName(), node.Name, root.State())
+		scoreMap[node.Name] = root.Score(req, allow)
 	}
 	return nil
 }
 
 func (tp *chipHandler) UseAnnotation(task *api.TaskInfo, node plugin.NPUNode) *plugin.NPUNode {
-	if tp == nil || task == nil || task.Pod == nil || task.Pod.Annotations == nil {
+	if tp == nil || task == nil {
 		klog.V(util.LogErrorLev).Infof("%s UseAnnotation err: %s.", tp.GetPluginName(), util.ArgumentError)
 		return nil
 	}
-	reqs := util.GetTaskReqs(task, node.Annotation, tp.ScheduleMode, tp.ParameterPlaneUnhealthyTolerance)
-	excluded := tp.perResourceExcludedChips(node, reqs)
-	npuReq, hasNPU := reqs[node.NPUResKey()]
-	if !hasNPU {
-		// Pure-DPU tasks are out of scope: the predicate rejects them before
-		// binding, so fail defensively here.
-		klog.V(util.LogErrorLev).Infof("%s UseAnnotation task<%s> node<%s> pure-dpu bind is not supported",
-			tp.GetPluginName(), task.Name, node.Name)
-		return nil
-	}
-	root := node.NPUChipTopo()
+	_, req := util.GetNPURequestFromTask(task)
+	root := node.ChipTopo
 	if root == nil {
 		klog.V(util.LogErrorLev).Infof("%s UseAnnotation task<%s> node<%s> has no topology tree",
 			tp.GetPluginName(), task.Name, node.Name)
 		return nil
 	}
-	klog.V(util.LogDebugLev).Infof("%s UseAnnotation task<%s> node<%s> reqs<%v> mode<%v> chips[%s]",
-		tp.GetPluginName(), task.Name, node.Name, reqs, tp.ScheduleMode, root.State())
+	klog.V(util.LogDebugLev).Infof("%s UseAnnotation task<%s> node<%s> req<%d> mode<%v> chips[%s]",
+		tp.GetPluginName(), task.Name, node.Name, req, tp.ScheduleMode, root.State())
 	// Select on a backoff view (silent-fault cards withheld), but register the
 	// selection on the real tree so this session's occupancy stays consistent.
-	view := root.Exclude(excluded[node.NPUResKey()])
-	selected := view.SelectChips(npuReq)
-	if len(selected) < npuReq.ReqNum {
+	view := root.Exclude(tp.excludedChipIDs(node))
+	selected := view.SelectChips(&util.Request{
+		ReqNPUNum:         req,
+		Mode:              tp.ScheduleMode,
+		AllowNetUnhealthy: tp.ParameterPlaneUnhealthyTolerance,
+	})
+	if len(selected) < req {
 		klog.V(util.LogErrorLev).Infof("%s UseAnnotation task<%s> node<%s> cannot select %d chips",
-			tp.GetPluginName(), task.Name, node.Name, npuReq.ReqNum)
+			tp.GetPluginName(), task.Name, node.Name, req)
 		return nil
 	}
 	klog.V(util.LogDebugLev).Infof("%s UseAnnotation task<%s> select %v", tp.GetPluginName(), task.Name, selected)
@@ -196,112 +170,8 @@ func (tp *chipHandler) UseAnnotation(task *api.TaskInfo, node plugin.NPUNode) *p
 			tp.GetPluginName(), task.Name, node.Name, selected, err)
 		return nil
 	}
-	// Book the DPU cards for mixed tasks; any failure rolls the NPU
-	// allocation back so the node never carries a half-bound task.
-	if !tp.bookDpuCards(task, node, reqs, selected, excluded) {
-		if err := root.Rollback(string(task.Pod.UID)); err != nil {
-			klog.V(util.LogWarningLev).Infof("%s UseAnnotation task<%s> node<%s> rollback npu chips: %v",
-				tp.GetPluginName(), task.Name, node.Name, err)
-		}
-		return nil
-	}
 	tp.SetNPUTopologyToPodFn(task, selected, node)
 	return tp.UpdateNodeInfo(node, selected)
-}
-
-// dpuNetworksAnno builds the multus-style k8s.v1.cni.cncf.io/networks value:
-// one "ethName@ethName" entry per card, missing eth names skipped.
-func dpuNetworksAnno(ethNames []string) string {
-	entries := make([]string, 0, len(ethNames))
-	for _, eth := range ethNames {
-		if eth == "" {
-			continue
-		}
-		entries = append(entries, eth+"@"+eth)
-	}
-	return strings.Join(entries, ",")
-}
-
-// perResourceExcludedChips builds the backoff view of every requested resource:
-// the NPU view withholds silent-fault/pod-error/sub-healthy cards per the job's
-// tolerance windows plus NPU ids served by unavailable DPU cards (DPU-fault
-// linkage); DPU views withhold sub-healthy cards within the tolerance window —
-// strategy gating for occupying tasks lives in rescheduling.
-func (tp *chipHandler) perResourceExcludedChips(node plugin.NPUNode,
-	reqs util.ReqRequests) map[string]map[int]struct{} {
-	excluded := make(map[string]map[int]struct{}, len(reqs))
-	npuKey := node.NPUResKey()
-	var npuView map[int]struct{}
-	if _, hasNPU := reqs[npuKey]; hasNPU {
-		npuView = tp.excludedChipIDs(node)
-	}
-	for res := range reqs {
-		if res == npuKey {
-			continue
-		}
-		set := make(map[int]struct{})
-		if root := node.ChipTopos[res]; root != nil && !tp.subHealthyToleranceAllows() {
-			for id := range root.SubHealthChips(node.Name) {
-				set[id] = struct{}{}
-			}
-		}
-		excluded[res] = set
-		// DPU-fault linkage: the unavailable cards' served NPU ids join
-		// the NPU backoff view (paired1to1 only inside the helper).
-		for id := range node.FaultyDpuLinkedNPUs(res, set) {
-			if npuView == nil {
-				npuView = make(map[int]struct{})
-			}
-			npuView[id] = struct{}{}
-		}
-	}
-	if npuView != nil {
-		excluded[npuKey] = npuView
-	}
-	return excluded
-}
-
-// bookDpuCards books the DPU cards of a mixed task: per requested DPU resource
-// the node picks and allocates cards by topology mode (fullMesh picks freely on
-// the backoff view, paired1to1 binds the hrn-index cards of the selected NPU
-// ids), then writes huawei.com/dpu and the networks annotation. Failures roll
-// back every DPU allocation made here and return false.
-func (tp *chipHandler) bookDpuCards(task *api.TaskInfo, node plugin.NPUNode,
-	reqs util.ReqRequests, selectedNpu []int, excluded map[string]map[int]struct{}) bool {
-	npuKey := node.NPUResKey()
-	uid := string(task.Pod.UID)
-	dpuKeys := make([]string, 0, len(reqs))
-	for res := range reqs {
-		if res != npuKey {
-			dpuKeys = append(dpuKeys, res)
-		}
-	}
-	if len(dpuKeys) == 0 {
-		return true // pure NPU task, nothing to book
-	}
-	sort.Strings(dpuKeys)
-	allocated := make(map[string][]int, len(dpuKeys))
-	for _, res := range dpuKeys {
-		picked, hcaNames, err := node.BookDpuCards(res, uid, selectedNpu, reqs[res], excluded)
-		if err == nil {
-			allocated[res] = picked
-			task.Pod.Annotations[util.DPUDevicesAnnoKey] = strings.Join(hcaNames, ",")
-			if networks := dpuNetworksAnno(node.DpuEthNames(res, picked)); networks != "" {
-				task.Pod.Annotations[util.CNINetworksAnnoKey] = networks
-			}
-			continue
-		}
-		klog.V(util.LogErrorLev).Infof("%s UseAnnotation task<%s> node<%s> book dpu res<%s>: %v",
-			tp.GetPluginName(), task.Name, node.Name, res, err)
-		for resRolled := range allocated {
-			if errRolled := node.ChipTopos[resRolled].Rollback(uid); errRolled != nil {
-				klog.V(util.LogWarningLev).Infof("%s UseAnnotation task<%s> node<%s> rollback dpu res<%s>: %v",
-					tp.GetPluginName(), task.Name, node.Name, resRolled, errRolled)
-			}
-		}
-		return false
-	}
-	return true
 }
 
 // ReleaseAnnotation release annotation: undo the in-memory chip occupancy recorded
@@ -312,17 +182,16 @@ func (tp *chipHandler) ReleaseAnnotation(task *api.TaskInfo, node plugin.NPUNode
 		return nil
 	}
 	klog.V(util.LogDebugLev).Infof("%s ReleaseAnnotation task<%s> node<%s> chips[%s]",
-		tp.GetPluginName(), task.Name, node.Name, node.NPUChipTopo().State())
-	if node.NPUChipTopo() == nil {
+		tp.GetPluginName(), task.Name, node.Name, node.ChipTopo.State())
+	if node.ChipTopo == nil {
 		klog.V(util.LogWarningLev).Infof("%s ReleaseAnnotation task<%s> node<%s> has no topology tree",
 			tp.GetPluginName(), task.Name, node.Name)
 		return &node
 	}
-	if err := node.NPUChipTopo().Rollback(string(task.Pod.UID)); err != nil {
+	if err := node.ChipTopo.Rollback(string(task.Pod.UID)); err != nil {
 		klog.V(util.LogWarningLev).Infof("%s ReleaseAnnotation task<%s> node<%s> rollback: %v",
 			tp.GetPluginName(), task.Name, node.Name, err)
 	}
-	node.ReleaseDpu(string(task.Pod.UID))
 	return &node
 }
 
@@ -337,7 +206,7 @@ func (tp *chipHandler) RestoreAnnotation(task *api.TaskInfo, node plugin.NPUNode
 		klog.V(util.LogErrorLev).Infof("%s RestoreAnnotation err: %s.", tp.GetPluginName(), util.ArgumentError)
 		return nil
 	}
-	root := node.NPUChipTopo()
+	root := node.ChipTopo
 	if root == nil {
 		klog.V(util.LogErrorLev).Infof("%s RestoreAnnotation task<%s> node<%s> has no topology tree",
 			tp.GetPluginName(), task.Name, node.Name)
@@ -356,67 +225,7 @@ func (tp *chipHandler) RestoreAnnotation(task *api.TaskInfo, node plugin.NPUNode
 			tp.GetPluginName(), task.Name, node.Name, chipIDs, err)
 		return nil
 	}
-	if !tp.restoreDpuOccupancy(task, node) {
-		if err := root.Rollback(string(task.Pod.UID)); err != nil {
-			klog.V(util.LogWarningLev).Infof("%s RestoreAnnotation task<%s> node<%s> rollback npu chips: %v",
-				tp.GetPluginName(), task.Name, node.Name, err)
-		}
-		return nil
-	}
 	return tp.UpdateNodeInfo(node, chipIDs)
-}
-
-// restoreDpuOccupancy re-asserts a restored task's DPU occupancy from its
-// huawei.com/dpu annotation: the persisted hrn (HcaName) identities are mapped
-// back to DPU-tree leaf ids per resource and re-allocated on each tree. Unknown
-// identities are skipped (fail-soft); a tree that refuses the re-allocation
-// rolls every allocation made here back and fails the restore.
-func (tp *chipHandler) restoreDpuOccupancy(task *api.TaskInfo, node plugin.NPUNode) bool {
-	if task.Pod == nil || task.Pod.Annotations == nil {
-		return true
-	}
-	raw, ok := task.Pod.Annotations[util.DPUDevicesAnnoKey]
-	if !ok || raw == "" {
-		return true
-	}
-	hcaNames := make([]string, 0)
-	for _, hcaName := range strings.Split(raw, ",") {
-		if hcaName = strings.TrimSpace(hcaName); hcaName != "" {
-			hcaNames = append(hcaNames, hcaName)
-		}
-	}
-	if len(hcaNames) == 0 {
-		return true
-	}
-	npuKey := node.NPUResKey()
-	dpuKeys := make([]string, 0, len(node.ChipTopos))
-	for res := range node.ChipTopos {
-		if res != npuKey {
-			dpuKeys = append(dpuKeys, res)
-		}
-	}
-	sort.Strings(dpuKeys)
-	uid := string(task.Pod.UID)
-	allocated := make([]string, 0, len(dpuKeys))
-	for _, res := range dpuKeys {
-		leaves := node.DpuLeafIDsForIdentities(res, hcaNames)
-		if len(leaves) == 0 {
-			continue
-		}
-		if err := node.ChipTopos[res].TryAllocate(uid, leaves); err != nil {
-			klog.V(util.LogWarningLev).Infof("%s RestoreAnnotation task<%s> node<%s> re-allocate dpu res<%s> %v: %v",
-				tp.GetPluginName(), task.Name, node.Name, res, leaves, err)
-			for _, resRolled := range allocated {
-				if errRolled := node.ChipTopos[resRolled].Rollback(uid); errRolled != nil {
-					klog.V(util.LogWarningLev).Infof("%s RestoreAnnotation task<%s> node<%s> rollback dpu res<%s>: %v",
-						tp.GetPluginName(), task.Name, node.Name, resRolled, errRolled)
-				}
-			}
-			return false
-		}
-		allocated = append(allocated, res)
-	}
-	return true
 }
 
 // ScoreFrameworkAware label chip-affinity score nodes by score-framework
@@ -429,7 +238,7 @@ func (tp *chipHandler) ScoreFrameworkAware() bool { return true }
 // empty set means no card is currently withheld.
 func (tp *chipHandler) excludedChipIDs(node plugin.NPUNode) map[int]struct{} {
 	set := make(map[int]struct{})
-	if root := node.NPUChipTopo(); root != nil {
+	if root := node.ChipTopo; root != nil {
 		if !tp.silentToleranceAllows() {
 			for id := range root.SilentFaultChips() {
 				set[id] = struct{}{}

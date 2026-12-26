@@ -501,83 +501,23 @@ func IsStrategyInSubHealthyStrategs(subHealthyStrategy string) bool {
 	return CheckStrInSlice(subHealthyStrategy, subHealthyStrategs)
 }
 
-// IsFullDpuCardTask reports whether the task requests a FULL dpu card of the
-// node's rdma/dpu resource family (count == DpuFullCardNum). It keeps the
-// legacy full-card semantics for the old rdma paths; rescheduling and the
-// chip-affinity gate use the unified IsDpuTask check instead.
-func IsFullDpuCardTask(nT *api.TaskInfo, nodeAnnotation map[string]string) bool {
-	if nT == nil || nT.Resreq == nil {
-		return false
-	}
-	rdmaResSet := make(map[string]bool)
-	for _, name := range DpuResourceNames(nodeAnnotation) {
-		rdmaResSet[name] = true
-	}
-	for k, v := range nT.Resreq.ScalarResources {
-		if rdmaResSet[string(k)] && int(v/NPUHexKilo) == DpuFullCardNum {
-			return true
-		}
-	}
-	return false
-}
-
-// IsRdmaTask is the deprecated compatibility alias of IsFullDpuCardTask, kept
-// for the old rdma scheduling and rescheduling paths that still call it.
+// IsRdmaTask check whether the task requests rdma resources and full dpu cards.
 func IsRdmaTask(nT *api.TaskInfo, nodeAnnotation map[string]string) bool {
-	return IsFullDpuCardTask(nT, nodeAnnotation)
-}
-
-// DpuResourceNames parses the node's huawei.com/dpu.resource.name annotation
-// into the DPU scalar resource-name set. It is the authoritative definition of
-// the node's DPU resource family; absent or empty annotation means the node
-// reports no DPU resource.
-func DpuResourceNames(nodeAnnotation map[string]string) []string {
-	if nodeAnnotation == nil {
-		return nil
-	}
-	raw, ok := nodeAnnotation[DpuResourceNameKey]
-	if !ok || raw == "" {
-		return nil
-	}
-	names := make([]string, 0)
-	for _, name := range strings.Split(raw, ",") {
-		if name = strings.TrimSpace(name); name != "" {
-			names = append(names, name)
-		}
-	}
-	return names
-}
-
-// IsDpuResourceName reports whether name is a DPU scalar resource of the node:
-// it appears in huawei.com/dpu.resource.name and is NOT an NPU/vNPU resource.
-// The explicit NPU/vNPU exclusion guards against a node mis-reporting an NPU
-// family name inside the DPU resource annotation.
-func IsDpuResourceName(name string, nodeAnnotation map[string]string) bool {
-	if name == "" {
-		return false
-	}
-	res := v1.ResourceName(name)
-	if IsNPUResource(res) || IsStaticVnpuResource(res) {
-		return false
-	}
-	for _, dpuName := range DpuResourceNames(nodeAnnotation) {
-		if dpuName == name {
-			return true
-		}
-	}
-	return false
-}
-
-// IsDpuTask reports whether the task requests ANY dpu resource, regardless of
-// the count. The full-card variant IsFullDpuCardTask keeps the legacy semantics
-// for the old rdma paths; rescheduling and the chip-affinity gate use this
-// unified check.
-func IsDpuTask(nT *api.TaskInfo, nodeAnnotation map[string]string) bool {
 	if nT == nil || nT.Resreq == nil || nodeAnnotation == nil {
 		return false
 	}
-	for _, name := range DpuResourceNames(nodeAnnotation) {
-		if _, ok := nT.Resreq.ScalarResources[v1.ResourceName(name)]; ok {
+	rdmaResName, ok := nodeAnnotation[DpuResourceNameKey]
+	if !ok || rdmaResName == "" {
+		return false
+	}
+	rdmaResSet := make(map[string]bool)
+	for _, name := range strings.Split(rdmaResName, ",") {
+		if name = strings.TrimSpace(name); name != "" {
+			rdmaResSet[name] = true
+		}
+	}
+	for k, v := range nT.Resreq.ScalarResources {
+		if rdmaResSet[string(k)] && int(v/NPUHexKilo) == DpuFullCardNum {
 			return true
 		}
 	}
@@ -591,8 +531,16 @@ func GetTaskAllocatedDpuResNames(nT *api.TaskInfo, nodeAnnotation map[string]str
 	if nT == nil || nT.Resreq == nil || nodeAnnotation == nil {
 		return nil
 	}
+	rdmaResName, ok := nodeAnnotation[DpuResourceNameKey]
+	if !ok || rdmaResName == "" {
+		return nil
+	}
 	var allocated []string
-	for _, name := range DpuResourceNames(nodeAnnotation) {
+	for _, name := range strings.Split(rdmaResName, ",") {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			continue
+		}
 		if _, exist := nT.Resreq.ScalarResources[v1.ResourceName(name)]; exist {
 			allocated = append(allocated, name)
 		}
