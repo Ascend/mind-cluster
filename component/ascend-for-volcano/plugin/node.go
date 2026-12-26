@@ -667,6 +667,398 @@ func (n *NPUNode) clearDpuTopologies() {
 	}
 }
 
+// EvalResources returns the dominant resource keys of the task's requests,
+// sorted deterministically: mixed requests keep only the NPU key, pure-DPU
+// requests keep their DPU keys; tree-less keys are dropped.
+func (n *NPUNode) EvalResources(reqs util.ReqRequests) []string {
+	if n == nil || len(reqs) == 0 {
+		return nil
+	}
+	npuKey := n.NPUResKey()
+	_, hasNPU := reqs[npuKey]
+	keys := make([]string, 0, len(reqs))
+	for res := range reqs {
+		if n.ChipTopos[res] == nil {
+			continue
+		}
+		if hasNPU != (res == npuKey) {
+			continue
+		}
+		keys = append(keys, res)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// Topology linkage modes, decided only by the per-card |AffectedNPU| count.
+const (
+	fullMeshAffectedNPUNum = 8
+	pairedAffectedNPUNum   = 2
+)
+
+// pairedGroupCardNum is the card count of one paired1to1 group (two per pair).
+const pairedGroupCardNum = 2
+
+// The three linkage-mode states reported by dpuLinkageMode. Exported so
+// packages outside plugin (e.g. the chip handler's preempt path) can decide
+// per resource whether the DPU tree needs joint eviction verification:
+// paired1to1 is implied by the NPU side, fullMesh and unknown are not.
+const (
+	LinkageFullMesh   = "fullMesh"
+	LinkagePaired1to1 = "paired1to1"
+	LinkageUnknown    = "unknown"
+)
+
+// dpuLinkageMode classifies the DPU topology by the per-card |AffectedNPU|
+// count only: uniform 8 → fullMesh, uniform 2 → paired1to1, anything else →
+// unknown. hrn index parsing never takes part in mode detection.
+func (n *NPUNode) dpuLinkageMode(res string) string {
+	cards := n.DpuCards[res]
+	if len(cards) == 0 {
+		return LinkageUnknown
+	}
+	num := len(cards[0].AffectedNPU)
+	for _, card := range cards[1:] {
+		if len(card.AffectedNPU) != num {
+			return LinkageUnknown
+		}
+	}
+	switch num {
+	case fullMeshAffectedNPUNum:
+		return LinkageFullMesh
+	case pairedAffectedNPUNum:
+		return LinkagePaired1to1
+	default:
+		return LinkageUnknown
+	}
+}
+
+// dpuLinkageSatisfied gates mixed tasks on the topology mode: fullMesh has no
+// ratio constraint, paired1to1 requires N == D, unknown refuses outright (no
+// fail-open fallback). Pure-NPU and pure-DPU requests never pass through this
+// gate.
+func (n *NPUNode) dpuLinkageSatisfied(reqs util.ReqRequests) (bool, string) {
+	npuKey := n.NPUResKey()
+	npuReq, hasNPU := reqs[npuKey]
+	if !hasNPU {
+		return true, ""
+	}
+	dpuKeys := make([]string, 0, len(reqs))
+	for res := range reqs {
+		if res != npuKey {
+			dpuKeys = append(dpuKeys, res)
+		}
+	}
+	if len(dpuKeys) == 0 {
+		return true, ""
+	}
+	sort.Strings(dpuKeys)
+	for _, res := range dpuKeys {
+		switch mode := n.dpuLinkageMode(res); mode {
+		case LinkageFullMesh:
+			// no ratio constraint: NPU and DPU fits stand on their own
+		case LinkagePaired1to1:
+			if npuReq.ReqNum != reqs[res].ReqNum {
+				return false, fmt.Sprintf("paired1to1 needs npu<%d> == dpu<%d>",
+					npuReq.ReqNum, reqs[res].ReqNum)
+			}
+		default:
+			klog.V(util.LogWarningLev).Infof("dpuLinkageSatisfied node<%s> res<%s> unknown topology, refusing mixed task",
+				n.Name, res)
+			return false, fmt.Sprintf("res<%s> unknown dpu topology, refusing mixed task", res)
+		}
+	}
+	return true, ""
+}
+
+// DpuLinkageSatisfied exposes the mixed-task linkage gate to other packages
+// (the chip handler's preempt path) without duplicating the rule.
+func (n *NPUNode) DpuLinkageSatisfied(reqs util.ReqRequests) (bool, string) {
+	return n.dpuLinkageSatisfied(reqs)
+}
+
+// FitByReqs evaluates the requests against the node's trees: mixed requests
+// pass the linkage gate then fit the DPU and NPU trees. excluded carries the
+// per-resource backoff views. Returns the worst fit class and the binding
+// resource key ("" when nothing paired). Pure-DPU requests are out of scope
+// (rejected by the predicate) and fail closed here.
+func (n *NPUNode) FitByReqs(reqs util.ReqRequests, excluded map[string]map[int]struct{}) (topo.FitClass, string) {
+	if n == nil || len(reqs) == 0 {
+		return topo.FitFailed, ""
+	}
+	npuKey := n.NPUResKey()
+	if _, hasNPU := reqs[npuKey]; hasNPU {
+		return n.fitMixedReqs(reqs, excluded, npuKey)
+	}
+	return topo.FitFailed, ""
+}
+
+// fitMixedReqs fits a mixed task: the dpu linkage must be satisfied first,
+// then every dpu tree fits with evictable cards surfaced as FitEvict and the
+// npu tree fits last. A DPU tree that cannot satisfy the
+// demand even after evicting all of its occupied leaves still returns FitFailed
+// and blocks the node; the actual preempt stage (mixedJointEvict) verifies the
+// eviction promise against the real preemptees before any eviction starts.
+func (n *NPUNode) fitMixedReqs(reqs util.ReqRequests, excluded map[string]map[int]struct{},
+	npuKey string) (topo.FitClass, string) {
+	if ok, reason := n.dpuLinkageSatisfied(reqs); !ok {
+		return topo.FitFailed, npuKey + ": " + reason
+	}
+	dpuKeys := make([]string, 0, len(reqs))
+	for res := range reqs {
+		if res != npuKey {
+			dpuKeys = append(dpuKeys, res)
+		}
+	}
+	sort.Strings(dpuKeys)
+	for _, res := range dpuKeys {
+		root := n.ChipTopos[res]
+		req := reqs[res]
+		if root == nil || req == nil {
+			return topo.FitFailed, res
+		}
+		if fit := root.Exclude(excluded[res]).Fit(req); fit != topo.FitNormal {
+			return fit, res
+		}
+	}
+	root := n.ChipTopos[npuKey]
+	if root == nil {
+		return topo.FitFailed, npuKey
+	}
+	return root.Exclude(excluded[npuKey]).Fit(reqs[npuKey]), npuKey
+}
+
+// dpuHcaIndex parses the numeric suffix of a card's HcaName, reported as
+// <hca-name>_<idx> (e.g. hrn5_0 → 0).
+func dpuHcaIndex(hca string) (int, bool) {
+	sep := strings.LastIndex(hca, "_")
+	if sep < 0 {
+		return 0, false
+	}
+	idx, err := strconv.Atoi(hca[sep+1:])
+	if err != nil {
+		return 0, false
+	}
+	return idx, true
+}
+
+// dpuGroup is one paired1to1 pair of the SERVER topology: pairedGroupCardNum
+// cards sharing one AffectedNPU. The pair's NPU ids are ascending and its
+// cards ascending by DPU id (HcaName suffix), so the smaller DPU id serves
+// the smaller NPU id and the larger DPU id the larger NPU id — the pairing
+// contract shared by the forward picker and the inverse fault linkage.
+type dpuGroup struct {
+	npus  []int     // the pair's NPU ids, ascending
+	cards []DpuCard // the pair's cards, ascending by DPU id
+}
+
+// groupDpuCardsByAffectedNPU groups the resource's card table into paired1to1
+// pairs: every pairedGroupCardNum cards share the same AffectedNPU (a slice
+// of pairedAffectedNPUNum NPU ids). A card's DPU id is the number after the
+// last underscore of its HcaName; within a pair the smaller DPU id serves the
+// smaller NPU id and the larger DPU id the larger NPU id. Shared by the
+// forward picker (DpuCardsForNPUByIndex) and the inverse fault linkage
+// (FaultyDpuLinkedNPUs). A card without AffectedNPU or with an unparsable
+// HcaName is a grouping error.
+func (n *NPUNode) groupDpuCardsByAffectedNPU(res string) (map[string]dpuGroup, error) {
+	// the pair is keyed by its AffectedNPU; the ids are sorted so the CM
+	// report order cannot split one pair into two different keys. Each member
+	// carries the DPU id parsed once during validation, so the ordering below
+	// never re-parses (or discards) a parse result.
+	type pairedCard struct {
+		card DpuCard
+		id   int
+	}
+	pairs := make(map[string][]pairedCard, len(n.DpuCards[res])/pairedGroupCardNum)
+	npusByKey := make(map[string][]int, len(n.DpuCards[res])/pairedGroupCardNum)
+	for _, card := range n.DpuCards[res] {
+		// a card without AffectedNPU or an unparsable DPU id cannot enter any
+		// pair; skipping it would silently shift the pairing — fail instead
+		if len(card.AffectedNPU) == 0 {
+			return nil, fmt.Errorf("dpu card<%s> has no affected npu", card.Identity)
+		}
+		id, ok := dpuHcaIndex(card.Identity)
+		if !ok {
+			return nil, fmt.Errorf("dpu card<%s> hca index unparsable", card.Identity)
+		}
+		pairNpus := append([]int(nil), card.AffectedNPU...)
+		sort.Ints(pairNpus)
+		key := fmt.Sprintf("%v", pairNpus)
+		pairs[key] = append(pairs[key], pairedCard{card: card, id: id})
+		if _, seen := npusByKey[key]; !seen {
+			npusByKey[key] = pairNpus
+		}
+	}
+	groups := make(map[string]dpuGroup, len(pairs))
+	for key, members := range pairs {
+		// sort the pair's cards by ascending DPU id: combined with the pair's
+		// ascending NPU ids this fixes the pairing — smaller DPU id serves the
+		// smaller NPU id, larger DPU id the larger NPU id
+		sort.Slice(members, func(i, j int) bool { return members[i].id < members[j].id })
+		cards := make([]DpuCard, len(members))
+		for i, member := range members {
+			cards[i] = member.card
+		}
+		groups[key] = dpuGroup{npus: npusByKey[key], cards: cards}
+	}
+	return groups, nil
+}
+
+// DpuCardsForNPUByIndex resolves the paired1to1 exact pairing: within each
+// AffectedNPU pair the smaller DPU id serves the smaller NPU id and the
+// larger DPU id the larger one (e.g. hrn5_2/hrn5_7 over [0,1] → NPU 0→hrn5_2,
+// NPU 1→hrn5_7). Malformed groups, duplicate/unparsable indexes and unmatched
+// ids are errors — the pick is exact, never a guess. Cards return in
+// selectedNpu order.
+func (n *NPUNode) DpuCardsForNPUByIndex(res string, selectedNpu []int) ([]DpuCard, error) {
+	if n == nil || len(selectedNpu) == 0 {
+		return nil, errors.New(util.ArgumentError)
+	}
+	groups, err := n.groupDpuCardsByAffectedNPU(res)
+	if err != nil {
+		return nil, err
+	}
+	for key, g := range groups {
+		if len(g.npus) != pairedAffectedNPUNum || len(g.cards) != pairedGroupCardNum {
+			return nil, fmt.Errorf("dpu group<%s> npus<%v> cards<%d>: paired1to1 needs exactly two cards per npu pair",
+				key, g.npus, len(g.cards))
+		}
+		first, okFirst := dpuHcaIndex(g.cards[0].Identity)
+		if !okFirst {
+			return nil, fmt.Errorf("dpu group<%s> hca index unparsable: %s", key, g.cards[0].Identity)
+		}
+		second, okSecond := dpuHcaIndex(g.cards[1].Identity)
+		if !okSecond {
+			return nil, fmt.Errorf("dpu group<%s> hca index unparsable: %s", key, g.cards[1].Identity)
+		}
+		if first == second {
+			return nil, fmt.Errorf("dpu group<%s> has duplicate hca index <%d>", key, first)
+		}
+	}
+	picked := make([]DpuCard, 0, len(selectedNpu))
+	for _, id := range selectedNpu {
+		var hit *DpuCard
+		for _, g := range groups {
+			if pos := sort.SearchInts(g.npus, id); pos < len(g.npus) && g.npus[pos] == id {
+				hit = &g.cards[pos]
+				break
+			}
+		}
+		if hit == nil {
+			return nil, fmt.Errorf("no dpu card pairs npu<%d> by affected npu group", id)
+		}
+		picked = append(picked, *hit)
+	}
+	return picked, nil
+}
+
+
+// BookDpuCards picks and allocates the DPU leaves of a mixed task by topology
+// mode: fullMesh selects freely on the backoff view, paired1to1 books the exact
+// group-position cards of the selected NPU ids, unknown refuses. Selection runs
+// on the view (Exclude clones when non-empty) but booking replays TryAllocate
+// on the real tree, so the occupancy survives the discarded clone and later
+// tasks cannot double-book. Any failure rolls back every allocation made here.
+// Returns the picked leaf ids and their HcaName identities in pick order.
+func (n *NPUNode) BookDpuCards(res string, uid string, selectedNpu []int,
+	req *util.Request, excluded map[string]map[int]struct{}) ([]int, []string, error) {
+	if n == nil || req == nil || req.ReqNum <= 0 {
+		return nil, nil, errors.New(util.ArgumentError)
+	}
+	root := n.ChipTopos[res]
+	if root == nil {
+		return nil, nil, fmt.Errorf("no dpu tree for res<%s>", res)
+	}
+	view := root.Exclude(excluded[res])
+	mode := n.dpuLinkageMode(res)
+	picked, err := n.pickDpuCards(res, req, view, mode, selectedNpu, excluded)
+	if err != nil {
+		return nil, nil, err
+	}
+	// booking replays on the real tree: the view clone would discard the
+	// allocation, and the real tree rejects faulty/occupied leaves; TryAllocate
+	// rolls back what it already took, so a failed book leaves no occupancy.
+	if err := root.TryAllocate(uid, picked); err != nil {
+		if mode == LinkagePaired1to1 {
+			return nil, nil, fmt.Errorf("paired1to1 dpu cards unavailable for npu<%v>: %v", selectedNpu, err)
+		}
+		return nil, nil, err
+	}
+	hcaNames, err := n.dpuCardIdentities(res, picked)
+	if err != nil {
+		return nil, nil, err
+	}
+	return picked, hcaNames, nil
+}
+
+// pickDpuCards dispatches the card selection by topology mode: fullMesh picks
+// freely on the backoff view, paired1to1 binds the exact hrn-index cards of
+// the selected NPU ids, unknown refuses.
+func (n *NPUNode) pickDpuCards(res string, req *util.Request, view *topo.ChipNode,
+	mode string, selectedNpu []int, excluded map[string]map[int]struct{}) ([]int, error) {
+	switch mode {
+	case LinkageFullMesh:
+		picked := view.SelectChips(req)
+		if len(picked) < req.ReqNum {
+			return nil, fmt.Errorf("only %d dpu cards selectable on res<%s>, want %d",
+				len(picked), res, req.ReqNum)
+		}
+		return picked, nil
+	case LinkagePaired1to1:
+		cards, err := n.DpuCardsForNPUByIndex(res, selectedNpu)
+		if err != nil {
+			return nil, err
+		}
+		if len(cards) != req.ReqNum {
+			return nil, fmt.Errorf("paired1to1 resolved %d dpu cards for %d selected npu, want %d",
+				len(cards), len(selectedNpu), req.ReqNum)
+		}
+		picked := make([]int, 0, len(cards))
+		for _, card := range cards {
+			// policy-withheld targets must fail here: the real-tree replay
+			// checks occupancy/faults only, so the view exclusion is explicit
+			if _, blocked := excluded[res][card.LeafID]; blocked {
+				return nil, fmt.Errorf("paired1to1 dpu cards unavailable for npu<%v>: leaf<%d> withheld by backoff policy",
+					selectedNpu, card.LeafID)
+			}
+			picked = append(picked, card.LeafID)
+		}
+		return picked, nil
+	default:
+		return nil, fmt.Errorf("res<%s> unknown dpu topology, refusing mixed task", res)
+	}
+}
+
+// dpuCardIdentities resolves the HcaName identity of every picked leaf.
+func (n *NPUNode) dpuCardIdentities(res string, picked []int) ([]string, error) {
+	hcaNames := make([]string, 0, len(picked))
+	for _, leaf := range picked {
+		hcaName, ok := n.LeafIdentity(res, leaf)
+		if !ok {
+			return nil, fmt.Errorf("dpu leaf<%d> has no identity", leaf)
+		}
+		hcaNames = append(hcaNames, hcaName)
+	}
+	return hcaNames, nil
+}
+
+
+// ReleaseDpu rolls back the task's DPU occupancy on every DPU tree; trees the
+// task never owned are a no-op (debug-logged only).
+func (n *NPUNode) ReleaseDpu(uid string) {
+	if n == nil {
+		return
+	}
+	npuKey := n.NPUResKey()
+	for res, root := range n.ChipTopos {
+		if res == npuKey {
+			continue
+		}
+		if err := root.Rollback(uid); err != nil {
+			klog.V(util.LogDebugLev).Infof("ReleaseDpu node<%s> res<%s> uid<%s>: %v", n.Name, res, uid, err)
+		}
+	}
+}
 
 // ParseChipTopology parses the node huawei.com/npu.topology annotation into
 // the chip tree: the physically-existing cards from base-device-infos size the
