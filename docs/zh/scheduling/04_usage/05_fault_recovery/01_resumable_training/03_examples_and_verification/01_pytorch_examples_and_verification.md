@@ -320,8 +320,6 @@
 
     构建上下文目录需包含`Dockerfile`或`Dockerfile.openeuler`、CANN run包（`Ascend-cann-toolkit_9.2.0_linux-aarch64.run`、`Ascend-cann-A3-ops_9.2.0_linux-aarch64.run`或`Ascend-cann-950-ops_9.2.0_linux-aarch64.run`）、`version.info`、`ascend_install.info`和`whl/`（含torch、torch_npu、taskd、mindio_ttp的whl包），目录结构见步骤1。
 
-4. 除按上述流程手动构建镜像外，用户也可直接使用开箱即用的示例镜像`torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-A3-ubuntu22.04-py3.12-aarch64`、`torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64`（已集成UB驱动相关文件）。示例镜像可通过[AscendHub](https://www.hiascend.com/developer/ascendhub)获取，用于快速验证。
-
 ## 脚本适配<a name="ZH-CN_TOPIC_0000002511426481"></a>
 
 ### 流程说明<a name="ZH-CN_TOPIC_0000002511346469"></a>
