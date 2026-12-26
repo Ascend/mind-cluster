@@ -69,7 +69,7 @@ func (tp *chipHandler) CheckNodeNPUByTask(task *api.TaskInfo, node plugin.NPUNod
 	if tp == nil || task == nil {
 		return errors.New(util.ArgumentError)
 	}
-	reqName, reqNum := util.GetNPURequestFromTask(task)
+	_, reqNum := util.GetNPURequestFromTask(task)
 	if reqNum < 1 {
 		return fmt.Errorf("task<%s> req npu num<%d> is invalid", task.Name, reqNum)
 	}
@@ -86,8 +86,7 @@ func (tp *chipHandler) CheckNodeNPUByTask(task *api.TaskInfo, node plugin.NPUNod
 		"<%v> chips[%s]", tp.GetPluginName(), task.Name, node.Name, reqNum, tp.ScheduleMode,
 		tp.ParameterPlaneUnhealthyTolerance, root.State())
 	request := &util.Request{
-		ReqNPUName:        reqName,
-		ReqNPUNum:         reqNum,
+		ReqNum:            reqNum,
 		Mode:              tp.ScheduleMode,
 		AllowNetUnhealthy: tp.ParameterPlaneUnhealthyTolerance,
 	}
@@ -155,7 +154,7 @@ func (tp *chipHandler) UseAnnotation(task *api.TaskInfo, node plugin.NPUNode) *p
 	// selection on the real tree so this session's occupancy stays consistent.
 	view := root.Exclude(tp.excludedChipIDs(node))
 	selected := view.SelectChips(&util.Request{
-		ReqNPUNum:         req,
+		ReqNum:            req,
 		Mode:              tp.ScheduleMode,
 		AllowNetUnhealthy: tp.ParameterPlaneUnhealthyTolerance,
 	})

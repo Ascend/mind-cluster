@@ -149,7 +149,7 @@ func (tp *NPUHandler) CheckNodeNPUByTask(task *api.TaskInfo, node plugin.NPUNode
 		klog.V(util.LogDebugLev).Infof("task %s CheckNodeNPUByTask err: %s", task.Name, err.Error())
 		return err
 	}
-	if util.IsRdmaTask(task, node.Annotation) {
+	if util.IsFullDpuCardTask(task, node.Annotation) {
 		dpuAffectedNPU := k8s.GetDpuFaultAffectedNPU(node.Annotation)
 		if len(dpuAffectedNPU) > 0 {
 			nodeTop = util.RemoveCommonElement(nodeTop, dpuAffectedNPU)
@@ -328,7 +328,7 @@ func (tp *NPUHandler) SelectNPUFromNode(task *api.TaskInfo, node plugin.NPUNode)
 	if err != nil {
 		return nil, fmt.Errorf("selectNPUFromNode err: %s", err.Error())
 	}
-	if util.IsRdmaTask(task, node.Annotation) {
+	if util.IsFullDpuCardTask(task, node.Annotation) {
 		dpuAffectedNPU := k8s.GetDpuFaultAffectedNPU(node.Annotation)
 		if len(dpuAffectedNPU) > 0 {
 			nodeTop = util.RemoveCommonElement(nodeTop, dpuAffectedNPU)

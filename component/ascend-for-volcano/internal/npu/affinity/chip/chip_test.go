@@ -248,7 +248,7 @@ func TestReleaseAnnotation(t *testing.T) {
 	if got := tp.ReleaseAnnotation(mockChipTask(4), node); got == nil {
 		t.Fatal("ReleaseAnnotation after allocation = nil, want *NPUNode")
 	}
-	if fit := node.ChipTopo.Fit(&util.Request{ReqNPUNum: 8, Mode: util.SoftScheduleMode}); fit != topo.FitNormal {
+	if fit := node.ChipTopo.Fit(&util.Request{ReqNum: 8, Mode: util.SoftScheduleMode}); fit != topo.FitNormal {
 		t.Errorf("after release all 8 chips should be usable, Fit = %d, want FitNormal", fit)
 	}
 }
@@ -334,7 +334,6 @@ func TestCheckNodeNPUByTaskErrorDetail(t *testing.T) {
 			"node<n4>",
 			"chips<0:free 1:free>",
 			"cannot satisfy task req<",
-			"huawei.com/Ascend910",
 			"even with eviction")
 	})
 
@@ -353,7 +352,6 @@ func TestCheckNodeNPUByTaskErrorDetail(t *testing.T) {
 			"chips<0:a(o) 1:a(o) 2:a(o) 3:a(o) 4:a(o) 5:a(o) 6:a(o) 7:a(o)>",
 			"don't have enough free npu",
 			"req<",
-			"huawei.com/Ascend910",
 			"can be satisfied by eviction")
 	})
 }
