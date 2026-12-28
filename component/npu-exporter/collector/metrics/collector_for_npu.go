@@ -48,9 +48,17 @@ const (
 	healthCodeWarning  uint32 = 1
 	healthCodeAlarm    uint32 = 2
 	healthCodeCritical uint32 = 3
+
+	// getHealthMaxAttempts is the max number of getHealth calls in one collection cycle.
+	getHealthMaxAttempts = 2
 )
 
+// defaultGetHealthTimeout is the max wait for GetDeviceHealth in one cycle.
+// Exceeding it skips the health detection of the current cycle and reports Unknown.
+const defaultGetHealthTimeout = 5 * time.Second
+
 var (
+	getHealthTimeout         = defaultGetHealthTimeout
 	errorCodeDescs           []*prometheus.Desc
 	cardLabelForProcess      = append(colcommon.CardLabel, "process_id", "container_id")
 	cardLabelForSN           = append(colcommon.CardLabel, "serial_number")
@@ -224,7 +232,7 @@ func (c *BaseInfoCollector) CollectToCache(n *colcommon.NpuCollector, chipList [
 			logger.Warnf("there are error(s) on chip(logicID: %v), errorCodes: %v", logicID, errCodesInHex)
 		}
 
-		healthStatus, healthStatusLabel := getHealth(logicID, dmgr)
+		healthStatus, healthStatusLabel := getHealthWithRetry(logicID, dmgr)
 		cache := &chipCache{
 			chip:              chip,
 			AICoreCurrentFreq: freq,
@@ -550,14 +558,38 @@ func getNetworkHealthy(logicID int32, dmgr devmanager.DeviceInterface) string {
 	return colcommon.UnHealthy
 }
 
+// healthResult carries the result of an asynchronous GetDeviceHealth call.
+type healthResult struct {
+	health uint32
+	err    error
+}
+
 func getHealth(logicID int32, dmgr devmanager.DeviceInterface) (healthClass string, statusLabel string) {
-	health, err := dmgr.GetDeviceHealth(logicID)
-	if err != nil {
+	// GetDeviceHealth may block in the underlying DCMI call, so run it in a separate goroutine and
+	// give up waiting after getHealthTimeout to avoid stalling the collector loop.
+	resultCh := make(chan healthResult, 1)
+	go func() {
+		health, err := dmgr.GetDeviceHealth(logicID)
+		resultCh <- healthResult{health: health, err: err}
+	}()
+
+	timer := time.NewTimer(getHealthTimeout)
+	defer timer.Stop()
+
+	var result healthResult
+	select {
+	case result = <-resultCh:
+	case <-timer.C:
+		logger.Warnf("get health of chip %d timed out after %v, return Unknown", logicID, getHealthTimeout)
 		return colcommon.Unknown, colcommon.Unknown
 	}
-	logger.Debugf("chip %d health code is %d", logicID, health)
 
-	switch health {
+	if result.err != nil {
+		return colcommon.Unknown, colcommon.Unknown
+	}
+	logger.Debugf("chip %d health code is %d", logicID, result.health)
+
+	switch result.health {
 	case healthCodeHealthy:
 		return colcommon.Healthy, colcommon.Healthy
 	case healthCodeWarning:
@@ -569,6 +601,23 @@ func getHealth(logicID int32, dmgr devmanager.DeviceInterface) (healthClass stri
 	default:
 		return colcommon.Unknown, colcommon.Unknown
 	}
+}
+
+// getHealthWithRetry calls getHealth at most getHealthMaxAttempts times. When an attempt reports
+// unknown (for example because GetDeviceHealth timed out or failed), it retries once. If the retry
+// still reports unknown, unknown is returned to the collector.
+func getHealthWithRetry(logicID int32, dmgr devmanager.DeviceInterface) (healthClass string, statusLabel string) {
+	for attempt := 1; attempt <= getHealthMaxAttempts; attempt++ {
+		healthClass, statusLabel = getHealth(logicID, dmgr)
+		if healthClass != colcommon.Unknown {
+			return healthClass, statusLabel
+		}
+		if attempt < getHealthMaxAttempts {
+			logger.Warnf("get health of chip %d returned unknown, retry %d/%d",
+				logicID, attempt, getHealthMaxAttempts-1)
+		}
+	}
+	return colcommon.Unknown, colcommon.Unknown
 }
 
 func getHealthCode(health string) int {

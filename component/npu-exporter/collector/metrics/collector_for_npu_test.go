@@ -332,6 +332,91 @@ func TestGetHealth(t *testing.T) {
 	}
 }
 
+func TestGetHealthTimeout(t *testing.T) {
+	convey.Convey("should return Unknown/Unknown without blocking when GetDeviceHealth times out", t, func() {
+		dmgr := &devmanager.DeviceManager{}
+		released := make(chan struct{})
+		patches := gomonkey.ApplyMethod(&devmanager.DeviceManager{}, "GetDeviceHealth",
+			func(_ *devmanager.DeviceManager, _ int32) (uint32, error) {
+				<-released
+				return healthCodeHealthy, nil
+			})
+		defer patches.Reset()
+		defer close(released)
+
+		origTimeout := getHealthTimeout
+		getHealthTimeout = 20 * time.Millisecond
+		defer func() { getHealthTimeout = origTimeout }()
+
+		begin := time.Now()
+		status, label := getHealth(testLogicID, dmgr)
+		convey.So(status, convey.ShouldEqual, colcommon.Unknown)
+		convey.So(label, convey.ShouldEqual, colcommon.Unknown)
+		convey.So(time.Since(begin) < time.Second, convey.ShouldBeTrue)
+	})
+}
+
+type healthResp struct {
+	healthClass string
+	statusLabel string
+}
+
+func TestGetHealthWithRetry(t *testing.T) {
+	cases := []struct {
+		name        string
+		responses   []healthResp
+		expectClass string
+		expectLabel string
+		expectCalls int
+	}{
+		{
+			name:        "should not retry when first attempt succeeds",
+			responses:   []healthResp{{colcommon.UnHealthy, colcommon.Warning}},
+			expectClass: colcommon.UnHealthy,
+			expectLabel: colcommon.Warning,
+			expectCalls: 1,
+		},
+		{
+			name: "should retry once and return result when retry succeeds",
+			responses: []healthResp{
+				{colcommon.Unknown, colcommon.Unknown},
+				{colcommon.Healthy, colcommon.Healthy},
+			},
+			expectClass: colcommon.Healthy,
+			expectLabel: colcommon.Healthy,
+			expectCalls: 2,
+		},
+		{
+			name: "should return unknown when both attempts return unknown",
+			responses: []healthResp{
+				{colcommon.Unknown, colcommon.Unknown},
+				{colcommon.Unknown, colcommon.Unknown},
+			},
+			expectClass: colcommon.Unknown,
+			expectLabel: colcommon.Unknown,
+			expectCalls: 2,
+		},
+	}
+	for _, tc := range cases {
+		convey.Convey(tc.name, t, func() {
+			dmgr := &devmanager.DeviceManager{}
+			calls := 0
+			patches := gomonkey.ApplyFunc(getHealth,
+				func(_ int32, _ devmanager.DeviceInterface) (string, string) {
+					resp := tc.responses[calls]
+					calls++
+					return resp.healthClass, resp.statusLabel
+				})
+			defer patches.Reset()
+
+			healthClass, statusLabel := getHealthWithRetry(testLogicID, dmgr)
+			convey.So(calls, convey.ShouldEqual, tc.expectCalls)
+			convey.So(healthClass, convey.ShouldEqual, tc.expectClass)
+			convey.So(statusLabel, convey.ShouldEqual, tc.expectLabel)
+		})
+	}
+}
+
 type getHealthCodeTestCase struct {
 	name         string
 	healthStatus string
