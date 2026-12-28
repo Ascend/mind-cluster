@@ -17,6 +17,7 @@
 package config
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 	"time"
@@ -193,6 +194,7 @@ func TestRegister(t *testing.T) {
 		patches.ApplyMethodReturn(&metrics.NetworkLinkCollector{}, "IsSupported", true)
 		patches.ApplyMethodReturn(&metrics.RoceCollector{}, "IsSupported", true)
 		patches.ApplyMethodReturn(&metrics.OpticalCollector{}, "IsSupported", true)
+		patches.ApplyMethodReturn(&metrics.SerdesCollector{}, "IsSupported", true)
 		patches.ApplyMethodReturn(&metrics.UbCollector{}, "IsSupported", true)
 		patches.ApplyMethodReturn(&metrics.UbCollector{}, "IsParallel", false)
 		patches.ApplyMethodReturn(&metrics.NetworkCollector{}, "IsParallel", true)
@@ -200,6 +202,7 @@ func TestRegister(t *testing.T) {
 		patches.ApplyMethodReturn(&metrics.NetworkLinkCollector{}, "IsParallel", true)
 		patches.ApplyMethodReturn(&metrics.RoceCollector{}, "IsParallel", true)
 		patches.ApplyMethodReturn(&metrics.OpticalCollector{}, "IsParallel", true)
+		patches.ApplyMethodReturn(&metrics.SerdesCollector{}, "IsParallel", true)
 		patches.ApplyFunc(loadConfiguration, func() {
 			initConfiguration(loadFromFile("../../build/metricConfiguration.json"), &presetConfigs,
 				defaultPresetConfigs, PresetConfigPath)
@@ -545,4 +548,26 @@ func TestLogCollectorIntervals(t *testing.T) {
 			logCollectorIntervals(entries)
 		})
 	})
+}
+
+func TestOpticalSerdesGroupConfig(t *testing.T) {
+	check := func(configs []MetricsGroupConfig) {
+		for _, name := range []string{groupOptical, groupSerdes} {
+			ok := false
+			for _, c := range configs {
+				ok = ok || (c.MetricsGroup == name && c.State == stateOn &&
+					c.IntervalSeconds != nil && *c.IntervalSeconds == defaultIntervalSeconds)
+			}
+			if !ok {
+				t.Fatalf("invalid %s config", name)
+			}
+		}
+	}
+	check(defaultPresetConfigs)
+	data, err := utils.LoadFile("../../build/metricConfiguration.json")
+	var configs []MetricsGroupConfig
+	if err != nil || json.Unmarshal(data, &configs) != nil {
+		t.Fatalf("load build config: %v", err)
+	}
+	check(configs)
 }

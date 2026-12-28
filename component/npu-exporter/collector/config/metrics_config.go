@@ -48,6 +48,7 @@ var (
 		groupNetworkLink:      &metrics.NetworkLinkCollector{},
 		groupRoce:             &metrics.RoceCollector{},
 		groupOptical:          &metrics.OpticalCollector{},
+		groupSerdes:           &metrics.SerdesCollector{},
 		groupUb:               &metrics.UbCollector{},
 	}
 	// singleGoroutineMap filled by classifyCollectors; IsParallel=false collectors go here.
@@ -81,6 +82,7 @@ const (
 	groupVnpu             = "vnpu"
 	groupVersion          = "version"
 	groupOptical          = "optical"
+	groupSerdes           = "serdes"
 	groupHbm              = "hbm"
 	// groupText represents text-based metrics collected by plugin collectors
 	groupText        = "text"
@@ -107,7 +109,8 @@ var (
 		buildDefaultConfig(groupNodeBase, stateOn, maxIntervalSeconds),
 		// hccn_tool
 		buildDefaultConfig(groupRoce, stateOn, defaultIntervalSeconds),
-		buildDefaultConfig(groupOptical, stateOn, intervalSeconds600),
+		buildDefaultConfig(groupOptical, stateOn, defaultIntervalSeconds),
+		buildDefaultConfig(groupSerdes, stateOn, defaultIntervalSeconds),
 		// network group is deprecated, replaced by network_bandwidth and network_link
 		buildDefaultConfig(groupNetworkBandwidth, stateOn, defaultIntervalSeconds),
 		buildDefaultConfig(groupNetworkLink, stateOn, intervalSeconds600),

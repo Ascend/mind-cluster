@@ -19,6 +19,7 @@ package common
 import (
 	"fmt"
 	"sort"
+	"strings"
 
 	"ascend-common/api"
 	"ascend-common/devmanager/common"
@@ -81,6 +82,31 @@ func (e *NpuDevPortsInfo) SetPortMap(logicID int32, devMap map[int][]common.NpuD
 	e.devPortMap[logicID] = devMap
 }
 
+// SetOpticalPorts stores whether each cached port is optical for the specified logicID.
+func (e *NpuDevPortsInfo) SetOpticalPorts(logicID int32, mediaTypes map[int]map[int]string) {
+	if e.opticalPorts == nil {
+		e.opticalPorts = make(map[int32]map[int]map[int]bool)
+	}
+	opticalPorts := make(map[int]map[int]bool)
+	for dieID, ports := range mediaTypes {
+		for portID, mediaType := range ports {
+			if !strings.EqualFold(strings.TrimSpace(mediaType), hccn.OpticalMediaType) {
+				continue
+			}
+			if opticalPorts[dieID] == nil {
+				opticalPorts[dieID] = make(map[int]bool)
+			}
+			opticalPorts[dieID][portID] = true
+		}
+	}
+	e.opticalPorts[logicID] = opticalPorts
+}
+
+// IsOpticalPort reports whether the cached port Media Type is Optical.
+func (e *NpuDevPortsInfo) IsOpticalPort(logicID int32, dieID, portID int) bool {
+	return e.opticalPorts[logicID][dieID][portID]
+}
+
 func getNpuDevNetPortInfos(n *NpuCollector) error {
 	_, npuList, err := n.Dmgr.GetDeviceList()
 	if err != nil {
@@ -94,6 +120,7 @@ func getNpuDevNetPortInfos(n *NpuCollector) error {
 			continue
 		}
 		NpuDevPortInfos.SetPortMap(logicID, devInfo)
+		NpuDevPortInfos.SetOpticalPorts(logicID, hccn.GetNpuDevNetPortMediaTypes(logicID))
 		isGetPortInfo = true
 	}
 	if !isGetPortInfo {
