@@ -1,18 +1,17 @@
-/*
- * Copyright 2026 Huawei Technologies Co., Ltd.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+/* Copyright 2026 Huawei Technologies Co., Ltd.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+*/
 
 package flags
 
@@ -30,11 +29,11 @@ type HWLoggingConfig struct {
 	hwLogConfig hwlog.LogConfig
 }
 
-// RegisterFlags register logging config flags using standard flag package
-func (l *HWLoggingConfig) RegisterFlags() {
+// RegisterFlags registers logging flags with the supplied default log file.
+func (l *HWLoggingConfig) RegisterFlags(defaultLogFile string) {
 	flag.StringVar(&l.hwLogConfig.LogFileName,
 		"logFile",
-		consts.DefaultNPULogFile,
+		defaultLogFile,
 		"The log file path, if the file size exceeds 20MB, will be rotate.")
 
 	flag.IntVar(&l.hwLogConfig.LogLevel,
