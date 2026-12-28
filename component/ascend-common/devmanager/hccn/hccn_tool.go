@@ -71,6 +71,19 @@ const (
 	// portEnableOn means the port is enabled (wired)
 	portEnableOn = "on"
 
+	// Optical module item names, optical type values and table column names.
+	// OpticalMediaType is the Media Type value of an optical port in hccn_tool dev_info.
+	OpticalMediaType          = "Optical"
+	OpticalHostSnrItemPrefix  = "HostSNR Lane"
+	OpticalMediaSnrItemPrefix = "MediaSNR Lane"
+	OpticalTxVppItemPrefix    = "TxVPP Lane"
+	OpticalRxVppItemPrefix    = "RxVPP Lane"
+	OpticalTypeKey            = "optical_type"
+	OpticalTypeODSP           = "ODSP"
+	OpticalTypeLPO            = "LPO"
+	tableEmptyValue           = "-"
+	snrDecimalBase            = 10
+
 	limitSize = 1024 * 1024
 )
 
@@ -80,8 +93,10 @@ type uboeBondBandwidth struct {
 }
 
 var (
-	runHccnCmdMu       sync.Mutex
-	ubPortEnabledCache = make(map[int32]map[string]bool)
+	runHccnCmdMu         sync.Mutex
+	ubPortEnabledCache   = make(map[int32]map[string]bool)
+	npuDevPortMediaMu    sync.RWMutex
+	npuDevPortMediaCache = make(map[int32]map[int]map[int]string)
 )
 
 func getInfoFromHccnTool(args ...string) (string, error) {
@@ -571,6 +586,8 @@ func parseSecondTableColumns(lines []string) (map[string]string, error) {
 
 	tableSepCount := 0
 	inDataRow := false
+	hasSnrItem := false
+	hasVppItem := false
 
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
@@ -592,17 +609,100 @@ func parseSecondTableColumns(lines []string) (map[string]string, error) {
 		if strings.Contains(line, "optical_") {
 			opticalIndex = append(opticalIndex, strings.TrimSpace(parts[len(parts)-secondLast]))
 		}
-		col4 := strings.TrimSpace(parts[fourthIndex])
-		col5 := strings.TrimSpace(parts[fifthIndex])
-		if len(parts) < eleventhIndex || strings.Contains(col5, "-") {
+		if len(parts) <= fifthIndex {
 			continue
 		}
-		if col4 != "" && strings.Contains(line, "xPower") {
+		col4 := strings.TrimSpace(parts[fourthIndex])
+		col5 := strings.TrimSpace(parts[fifthIndex])
+		if col4 == "" || col5 == "" || col4 == tableEmptyValue || col5 == tableEmptyValue {
+			continue
+		}
+		isSnrItem := strings.HasPrefix(col4, OpticalHostSnrItemPrefix) ||
+			strings.HasPrefix(col4, OpticalMediaSnrItemPrefix)
+		isVppItem := strings.HasPrefix(col4, OpticalTxVppItemPrefix) ||
+			strings.HasPrefix(col4, OpticalRxVppItemPrefix)
+		if isSnrItem {
+			hasSnrItem = true
+		}
+		if isVppItem {
+			hasVppItem = true
+		}
+		if strings.Contains(line, "xPower") || isSnrItem || isVppItem {
 			opticalInfoMap[col4] = col5
 		}
 	}
 	opticalInfoMap["optical_index"] = strconv.Itoa(len(opticalIndex))
+	if hasSnrItem {
+		opticalInfoMap[OpticalTypeKey] = OpticalTypeODSP
+	} else if hasVppItem {
+		opticalInfoMap[OpticalTypeKey] = OpticalTypeLPO
+	}
 	return opticalInfoMap, nil
+}
+
+// GetNpuSerdesSnrInfo gets the raw per-lane SerDes SNR of one NPU port.
+func GetNpuSerdesSnrInfo(logicID, udieID, portID int32) (map[int]uint64, error) {
+	args := []string{"-g", "-serdes", "-i", strconv.Itoa(int(logicID)), "-u",
+		strconv.Itoa(int(udieID)), "-p", strconv.Itoa(int(portID))}
+	// command example: hccn_tool -g -serdes -i 0 -u 0 -p 4
+	outStr, err := getInfoFromHccnTool(args...)
+	if err != nil {
+		return nil, buildHccnErrA5("serdes snr", err)
+	}
+	serdesSnr, err := parseNpuSerdesSnrInfo(outStr)
+	if err != nil {
+		return nil, buildHccnErrA5("serdes snr", err)
+	}
+	return serdesSnr, nil
+}
+
+// parseNpuSerdesSnrInfo parses Lane and raw snr columns from hccn_tool serdes output.
+func parseNpuSerdesSnrInfo(outStr string) (map[int]uint64, error) {
+	lines := strings.Split(outStr, newLine)
+	serdesSnr := make(map[int]uint64)
+	tableSepCount := 0
+	inDataRow := false
+
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "+-") {
+			tableSepCount++
+			if tableSepCount == secondIndex {
+				inDataRow = true
+			} else if tableSepCount > secondIndex {
+				break
+			}
+			continue
+		}
+		if !inDataRow {
+			continue
+		}
+		parts := strings.Split(line, "|")
+		if len(parts) <= fifthIndex {
+			continue
+		}
+		laneValue := strings.TrimSpace(parts[fourthIndex])
+		snrValue := strings.TrimSpace(parts[fifthIndex])
+		if laneValue == "" || snrValue == "" || laneValue == tableEmptyValue || snrValue == tableEmptyValue {
+			continue
+		}
+		lane, err := strconv.Atoi(laneValue)
+		if err != nil || lane < 0 {
+			hwlog.RunLog.Warnf("Skip invalid serdes lane %q: err=%v", laneValue, err)
+			continue
+		}
+		snr, err := strconv.ParseUint(snrValue, snrDecimalBase, base64)
+		if err != nil {
+			hwlog.RunLog.Warnf("Skip invalid serdes snr %q for lane %d: err=%v", snrValue, lane, err)
+			continue
+		}
+		serdesSnr[lane] = snr
+	}
+
+	if !inDataRow {
+		return nil, fmt.Errorf("serdes snr info is not valid")
+	}
+	return serdesSnr, nil
 }
 
 // GetFloatDataFromStrNpu get float data from string with space
@@ -689,17 +789,50 @@ func GetNpuDevNetPortInfo(logicID int32) (map[int][]common.NpuDevPortInfo, error
 
 	// Split output into lines and parse table data
 	lines := strings.Split(outStr, "\n")
-	result, err := parseDeviceTable(lines)
+	result, mediaTypes, err := parseDeviceTable(lines)
 	if err != nil {
 		return nil, buildHccnErrA5("npu dev info", err)
 	}
+	cacheNpuDevPortMediaTypes(logicID, mediaTypes)
 
 	return result, nil
 }
 
-// parseDeviceTable processes device information table and returns UdieID-PortID mapping
-func parseDeviceTable(lines []string) (map[int][]common.NpuDevPortInfo, error) {
+func cacheNpuDevPortMediaTypes(logicID int32, mediaTypes map[int]map[int]string) {
+	cached := make(map[int]map[int]string, len(mediaTypes))
+	for dieID, ports := range mediaTypes {
+		cached[dieID] = make(map[int]string, len(ports))
+		for portID, mediaType := range ports {
+			cached[dieID][portID] = mediaType
+		}
+	}
+	npuDevPortMediaMu.Lock()
+	defer npuDevPortMediaMu.Unlock()
+	npuDevPortMediaCache[logicID] = cached
+}
+
+// GetNpuDevNetPortMediaTypes gets the cached port media types for the logicID.
+func GetNpuDevNetPortMediaTypes(logicID int32) map[int]map[int]string {
+	npuDevPortMediaMu.RLock()
+	defer npuDevPortMediaMu.RUnlock()
+	cached, ok := npuDevPortMediaCache[logicID]
+	if !ok {
+		return nil
+	}
+	mediaTypes := make(map[int]map[int]string, len(cached))
+	for dieID, ports := range cached {
+		mediaTypes[dieID] = make(map[int]string, len(ports))
+		for portID, mediaType := range ports {
+			mediaTypes[dieID][portID] = mediaType
+		}
+	}
+	return mediaTypes
+}
+
+// parseDeviceTable processes device information table and returns UdieID-PortID mapping together with Media Type.
+func parseDeviceTable(lines []string) (map[int][]common.NpuDevPortInfo, map[int]map[int]string, error) {
 	result := make(map[int][]common.NpuDevPortInfo)
+	mediaTypes := make(map[int]map[int]string)
 	isInTable := false
 	separatorCount := 0
 
@@ -728,7 +861,7 @@ func parseDeviceTable(lines []string) (map[int][]common.NpuDevPortInfo, error) {
 		}
 
 		// Parse device row data
-		udiePort, err := checkPortStatus(trimmedLine)
+		udiePort, err := parseNpuDevPortRow(trimmedLine)
 		if err != nil {
 			hwlog.RunLog.Warnf("Skipping invalid row: %s", trimmedLine)
 			continue
@@ -738,12 +871,19 @@ func parseDeviceTable(lines []string) (map[int][]common.NpuDevPortInfo, error) {
 			PortType:   udiePort.PortType,
 			LinkStatus: udiePort.LinkStatus,
 		})
+		mediaType := udiePort.MediaType
+		if mediaType != "" {
+			if mediaTypes[udiePort.UDieId] == nil {
+				mediaTypes[udiePort.UDieId] = make(map[int]string)
+			}
+			mediaTypes[udiePort.UDieId][udiePort.PortID] = mediaType
+		}
 	}
 
 	if len(result) == 0 {
-		return nil, fmt.Errorf("failed to parse any valid data rows")
+		return nil, nil, fmt.Errorf("failed to parse any valid data rows")
 	}
-	return result, nil
+	return result, mediaTypes, nil
 }
 
 // parseDeviceRow extracts and validates UdieID and PortID from a single table row
@@ -836,7 +976,7 @@ func getAllUBPortsFromHccnLines(lines []string) ([]common.UBPort, error) {
 		if strings.Contains(lineLower, strings.ToLower(LinkDown)) ||
 			strings.Contains(lineLower, strings.ToLower(LinkUp)) {
 			// Parse device row data
-			ubPort, err := checkPortStatus(trimmedLine)
+			ubPort, err := parseNpuDevPortRow(trimmedLine)
 			if err != nil {
 				hwlog.RunLog.Warnf("Skipping invalid row: %s", trimmedLine)
 				return make([]common.UBPort, 0), err
@@ -847,8 +987,8 @@ func getAllUBPortsFromHccnLines(lines []string) ([]common.UBPort, error) {
 	return UBports, nil
 }
 
-// checkPortStatus extracts and validates UB port Info from a single table row
-func checkPortStatus(trimmedLine string) (common.UBPort, error) {
+// parseNpuDevPortRow parses one row of the hccn_tool dev_info table, including the optional Media Type column.
+func parseNpuDevPortRow(trimmedLine string) (common.UBPort, error) {
 	// Extract columns from table row
 	rowData := strings.TrimPrefix(trimmedLine, "|")
 	rowData = strings.TrimSuffix(rowData, "|")
@@ -869,11 +1009,16 @@ func checkPortStatus(trimmedLine string) (common.UBPort, error) {
 	if err != nil {
 		return common.UBPort{}, fmt.Errorf("failed to parse portID: %s", columns[1])
 	}
+	mediaType := ""
+	if len(columns) > fifthIndex {
+		mediaType = columns[fifthIndex]
+	}
 	return common.UBPort{
 		UDieId:     UDieID,
 		PortID:     PortID,
 		PortType:   columns[threePart],
 		LinkStatus: columns[fourthIndex],
+		MediaType:  mediaType,
 	}, nil
 }
 

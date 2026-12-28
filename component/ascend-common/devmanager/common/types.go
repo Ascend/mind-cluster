@@ -22,6 +22,8 @@ type UBPort struct {
 	PortID     int
 	PortType   string
 	LinkStatus string
+	// MediaType is the port media type, such as Optical or Electrical.
+	MediaType string
 }
 
 // NpuDevPortInfo ub port info without udie

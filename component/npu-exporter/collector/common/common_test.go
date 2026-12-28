@@ -42,10 +42,13 @@ func TestGetNpuDevNetPortInfos(t *testing.T) {
 		patches.ApplyFuncReturn(hccn.GetNpuDevNetPortInfo, map[int][]common.NpuDevPortInfo{
 			0: {{PortID: 0, PortType: "UB", LinkStatus: "UP"}},
 		}, nil)
+		patches.ApplyFuncReturn(hccn.GetNpuDevNetPortMediaTypes, map[int]map[int]string{0: {0: "Optical"}})
 
 		// Test function
 		err := getNpuDevNetPortInfos(n)
 		convey.So(err, convey.ShouldBeNil)
+		convey.So(NpuDevPortInfos.IsOpticalPort(0, 0, 0), convey.ShouldBeTrue)
+		convey.So(NpuDevPortInfos.IsOpticalPort(0, 0, 1), convey.ShouldBeFalse)
 	})
 }
 

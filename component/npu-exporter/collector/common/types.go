@@ -103,6 +103,7 @@ func NewGeneralMetric() TelegrafMetric {
 
 // NpuDevPortsInfo npu ports info data structure
 type NpuDevPortsInfo struct {
-	devPortMap map[int32]map[int][]common.NpuDevPortInfo // logicID -> dieID -> ports
-	totalPort  int
+	devPortMap   map[int32]map[int][]common.NpuDevPortInfo // logicID -> dieID -> ports
+	opticalPorts map[int32]map[int]map[int]bool            // logicID -> dieID -> portID -> is optical
+	totalPort    int
 }

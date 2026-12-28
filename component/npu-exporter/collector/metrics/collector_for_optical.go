@@ -18,7 +18,9 @@ package metrics
 
 import (
 	"fmt"
+	"math"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -62,6 +64,8 @@ const (
 	rxNpuPower3 = "RxPower Lane3(dBm)"
 
 	opticalIndex = "optical_index"
+
+	opticalLaneIDLabel = "lane"
 )
 
 var (
@@ -89,6 +93,10 @@ var (
 	opticalRxPower1Desc *prometheus.Desc
 	opticalRxPower2Desc *prometheus.Desc
 	opticalRxPower3Desc *prometheus.Desc
+	opticalHostSnrDesc  *prometheus.Desc
+	opticalMediaSnrDesc *prometheus.Desc
+	opticalTxVppDesc    *prometheus.Desc
+	opticalRxVppDesc    *prometheus.Desc
 
 	opticalDescOnce sync.Once
 
@@ -112,7 +120,21 @@ type opticalNpuCache struct {
 	chip      colcommon.HuaWeiAIChip
 	timestamp time.Time
 	// extInfo indicates the optical module information
-	extInfo []*common.OpticalNpuInfo
+	extInfo []*opticalNpuPortInfo
+}
+
+type opticalNpuPortInfo struct {
+	*common.OpticalNpuInfo
+	moduleInfo      opticalModuleInfo
+	legacyDescIndex int
+}
+
+type opticalModuleInfo struct {
+	opticalType string
+	hostSnr     map[int]float64
+	mediaSnr    map[int]float64
+	txVpp       map[int]float64
+	rxVpp       map[int]float64
 }
 
 // OpticalCollector collect the optical metrics
@@ -132,6 +154,15 @@ func initNpuOpticalDesc() {
 		buildUbDesc(&opticalRxPower1Desc, "optical_rx_power_1", "npu interface receive optical_rx_power_1 on ub port")
 		buildUbDesc(&opticalRxPower2Desc, "optical_rx_power_2", "npu interface receive optical_rx_power_2 on ub port")
 		buildUbDesc(&opticalRxPower3Desc, "optical_rx_power_3", "npu interface receive optical_rx_power_3 on ub port")
+		moduleLabels := append(append([]string{}, ubCardLabel...), opticalLaneIDLabel, hccn.OpticalTypeKey)
+		opticalHostSnrDesc = colcommon.BuildDescWithLabel(fmt.Sprint(api.MetricsPrefix, "optical_host_snr"),
+			"host snr of the optical module on ub port, in dB", moduleLabels)
+		opticalMediaSnrDesc = colcommon.BuildDescWithLabel(fmt.Sprint(api.MetricsPrefix, "optical_media_snr"),
+			"media snr of the optical module on ub port, in dB", moduleLabels)
+		opticalTxVppDesc = colcommon.BuildDescWithLabel(fmt.Sprint(api.MetricsPrefix, "optical_tx_vpp"),
+			"tx vpp of the LPO optical module on ub port, in mV", moduleLabels)
+		opticalRxVppDesc = colcommon.BuildDescWithLabel(fmt.Sprint(api.MetricsPrefix, "optical_rx_vpp"),
+			"rx vpp of the LPO optical module on ub port, in mV", moduleLabels)
 		initOpticalLegacyDesc()
 	})
 }
@@ -176,6 +207,10 @@ func (c *OpticalCollector) Describe(ch chan<- *prometheus.Desc) {
 		initDesc(ch, opticalRxPower1Desc)
 		initDesc(ch, opticalRxPower2Desc)
 		initDesc(ch, opticalRxPower3Desc)
+		initDesc(ch, opticalHostSnrDesc)
+		initDesc(ch, opticalMediaSnrDesc)
+		initDesc(ch, opticalTxVppDesc)
+		initDesc(ch, opticalRxVppDesc)
 		addOpticalLegacyMetricsDesc(ch)
 		return
 	}
@@ -268,6 +303,9 @@ func (c *OpticalCollector) UpdateTelegraf(ch chan<- colcommon.TelegrafMetric, n 
 			metric := colcommon.NewDeviceMetric(cache.chip.LogicID)
 			telegrafUpdateOpticalInfo(cache, metric.Fields)
 			ch <- metric
+			for _, moduleMetric := range telegrafOpticalModuleMetrics(cache) {
+				ch <- moduleMetric
+			}
 		}
 		return
 	}
@@ -327,10 +365,11 @@ func getMainOptInfo(opticalInfo map[string]string) *common.OpticalInfo {
 }
 
 // Npu specific optical collection functions
-func collectOpticalNpuInfo(logicID int32) []*common.OpticalNpuInfo {
-	var opticalInfos []*common.OpticalNpuInfo
+func collectOpticalNpuInfo(logicID int32) []*opticalNpuPortInfo {
+	var opticalInfos []*opticalNpuPortInfo
 	// udie only has 0 and 1, fixed order
 	dieIDs := []int{0, 1}
+	legacyIndex := 0
 	for _, dieID := range dieIDs {
 		portIDs, ok := colcommon.NpuDevPortInfos.GetPortMap(logicID)[dieID]
 		if !ok || len(portIDs) == 0 {
@@ -338,9 +377,18 @@ func collectOpticalNpuInfo(logicID int32) []*common.OpticalNpuInfo {
 		}
 		for _, port := range portIDs {
 			portID := port.PortID
-			opticalInfo := &common.OpticalNpuInfo{}
+			currentLegacyIndex := legacyIndex
+			legacyIndex++
+			if !colcommon.NpuDevPortInfos.IsOpticalPort(logicID, dieID, portID) {
+				continue
+			}
+			var opticalInfo *opticalNpuPortInfo
 			if info, err := hccn.GetNpuOpticalInfoNpu(logicID, int32(dieID), int32(portID)); err == nil {
-				opticalInfo = storeOpticalNpuInfos(info, logicID, dieID, portID)
+				opticalInfo = &opticalNpuPortInfo{
+					OpticalNpuInfo:  storeOpticalNpuInfos(info, logicID, dieID, portID),
+					moduleInfo:      parseOpticalModuleInfo(info, logicID, dieID, portID),
+					legacyDescIndex: currentLegacyIndex,
+				}
 				hwlog.ResetErrCnt(fmt.Sprint(colcommon.DomainForOpticalV2, dieID, portID), logicID)
 			} else {
 				opticalInfo = nil
@@ -363,12 +411,13 @@ func promUpdateOpticalInfo(ch chan<- prometheus.Metric, cache opticalNpuCache, t
 		}
 		extendedLabel := append(cardLabel, strconv.Itoa(opticalInfo[i].Udie), strconv.Itoa(opticalInfo[i].Port))
 		promUpdateOpticalInfoNew(ch, timestamp, opticalInfo[i], extendedLabel)
-		promUpdateOpticalInfoLegacy(ch, timestamp, opticalInfo[i], extendedLabel, i)
+		promUpdateOpticalInfoLegacy(ch, timestamp, opticalInfo[i].OpticalNpuInfo, extendedLabel,
+			opticalInfo[i].legacyDescIndex)
 	}
 }
 
 func promUpdateOpticalInfoNew(ch chan<- prometheus.Metric, timestamp time.Time,
-	info *common.OpticalNpuInfo, extendedLabel []string) {
+	info *opticalNpuPortInfo, extendedLabel []string) {
 	doUpdateMetric(ch, timestamp, info.OpticalIndex, extendedLabel, opticalIndexDesc)
 	doUpdateMetricWithValidateNum(ch, timestamp, info.OpticalTxPower0, extendedLabel, opticalTxPower0Desc)
 	doUpdateMetricWithValidateNum(ch, timestamp, info.OpticalTxPower1, extendedLabel, opticalTxPower1Desc)
@@ -378,6 +427,81 @@ func promUpdateOpticalInfoNew(ch chan<- prometheus.Metric, timestamp time.Time,
 	doUpdateMetricWithValidateNum(ch, timestamp, info.OpticalRxPower1, extendedLabel, opticalRxPower1Desc)
 	doUpdateMetricWithValidateNum(ch, timestamp, info.OpticalRxPower2, extendedLabel, opticalRxPower2Desc)
 	doUpdateMetricWithValidateNum(ch, timestamp, info.OpticalRxPower3, extendedLabel, opticalRxPower3Desc)
+	promUpdateOpticalModuleInfo(ch, timestamp, extendedLabel, info)
+}
+
+func parseOpticalModuleInfo(info map[string]string, logicID int32, dieID, portID int) opticalModuleInfo {
+	moduleInfo := opticalModuleInfo{opticalType: info[hccn.OpticalTypeKey]}
+	switch moduleInfo.opticalType {
+	case hccn.OpticalTypeODSP:
+		moduleInfo.hostSnr = parseOpticalModuleValues(info, hccn.OpticalHostSnrItemPrefix, "host snr",
+			logicID, dieID, portID)
+		moduleInfo.mediaSnr = parseOpticalModuleValues(info, hccn.OpticalMediaSnrItemPrefix, "media snr",
+			logicID, dieID, portID)
+	case hccn.OpticalTypeLPO:
+		moduleInfo.txVpp = parseOpticalModuleValues(info, hccn.OpticalTxVppItemPrefix, "tx vpp",
+			logicID, dieID, portID)
+		moduleInfo.rxVpp = parseOpticalModuleValues(info, hccn.OpticalRxVppItemPrefix, "rx vpp",
+			logicID, dieID, portID)
+	}
+	return moduleInfo
+}
+
+func parseOpticalModuleValues(info map[string]string, prefix, valueName string,
+	logicID int32, dieID, portID int) map[int]float64 {
+	values := make(map[int]float64)
+	for item, value := range info {
+		lane, ok := parseOpticalItemLane(item, prefix)
+		if !ok {
+			continue
+		}
+		number, err := strconv.ParseFloat(strings.TrimSpace(value), colcommon.BitSize)
+		if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
+			hwlog.RunLog.Debugf("parse %s failed, logicID=%d, udie=%d, port=%d, item=%s, value=%s",
+				valueName, logicID, dieID, portID, item, value)
+			continue
+		}
+		values[lane] = number
+	}
+	return values
+}
+
+func parseOpticalItemLane(item, prefix string) (int, bool) {
+	if !strings.HasPrefix(item, prefix) {
+		return 0, false
+	}
+	var lane int
+	if _, err := fmt.Sscanf(strings.TrimPrefix(item, prefix), "%d", &lane); err != nil || lane < 0 {
+		return 0, false
+	}
+	return lane, true
+}
+
+func promUpdateOpticalModuleInfo(ch chan<- prometheus.Metric, timestamp time.Time, baseLabels []string,
+	info *opticalNpuPortInfo) {
+	switch info.moduleInfo.opticalType {
+	case hccn.OpticalTypeODSP:
+		for lane, value := range info.moduleInfo.hostSnr {
+			doUpdateMetric(ch, timestamp, value, appendOpticalModuleLabels(baseLabels, info, lane), opticalHostSnrDesc)
+		}
+		for lane, value := range info.moduleInfo.mediaSnr {
+			doUpdateMetric(ch, timestamp, value, appendOpticalModuleLabels(baseLabels, info, lane), opticalMediaSnrDesc)
+		}
+	case hccn.OpticalTypeLPO:
+		for lane, value := range info.moduleInfo.txVpp {
+			doUpdateMetric(ch, timestamp, value, appendOpticalModuleLabels(baseLabels, info, lane), opticalTxVppDesc)
+		}
+		for lane, value := range info.moduleInfo.rxVpp {
+			doUpdateMetric(ch, timestamp, value, appendOpticalModuleLabels(baseLabels, info, lane), opticalRxVppDesc)
+		}
+	}
+}
+
+func appendOpticalModuleLabels(baseLabels []string, info *opticalNpuPortInfo, lane int) []string {
+	labels := make([]string, 0, len(baseLabels)+2)
+	labels = append(labels, baseLabels...)
+	labels = append(labels, strconv.Itoa(lane), info.moduleInfo.opticalType)
+	return labels
 }
 
 func telegrafUpdateOpticalInfo(cache opticalNpuCache, fieldMap map[string]interface{}) {
@@ -402,6 +526,45 @@ func telegrafUpdateOpticalInfo(cache opticalNpuCache, fieldMap map[string]interf
 		doUpdateTelegrafWithValidateNum(fieldMap, opticalRxPower2Desc, opticalInfo[i].OpticalRxPower2, extInfo)
 		doUpdateTelegrafWithValidateNum(fieldMap, opticalRxPower3Desc, opticalInfo[i].OpticalRxPower3, extInfo)
 	}
+}
+
+func telegrafOpticalModuleMetrics(cache opticalNpuCache) []colcommon.TelegrafMetric {
+	metrics := make([]colcommon.TelegrafMetric, 0)
+	for _, info := range cache.extInfo {
+		if info == nil {
+			continue
+		}
+		switch info.moduleInfo.opticalType {
+		case hccn.OpticalTypeODSP:
+			for lane, value := range info.moduleInfo.hostSnr {
+				metrics = appendOpticalModuleTelegrafMetric(metrics, cache.chip.LogicID, opticalHostSnrDesc, info, lane, value)
+			}
+			for lane, value := range info.moduleInfo.mediaSnr {
+				metrics = appendOpticalModuleTelegrafMetric(metrics, cache.chip.LogicID, opticalMediaSnrDesc, info, lane, value)
+			}
+		case hccn.OpticalTypeLPO:
+			for lane, value := range info.moduleInfo.txVpp {
+				metrics = appendOpticalModuleTelegrafMetric(metrics, cache.chip.LogicID, opticalTxVppDesc, info, lane, value)
+			}
+			for lane, value := range info.moduleInfo.rxVpp {
+				metrics = appendOpticalModuleTelegrafMetric(metrics, cache.chip.LogicID, opticalRxVppDesc, info, lane, value)
+			}
+		}
+	}
+	return metrics
+}
+
+func appendOpticalModuleTelegrafMetric(metrics []colcommon.TelegrafMetric, logicID int32, desc *prometheus.Desc,
+	info *opticalNpuPortInfo, lane int, value float64) []colcommon.TelegrafMetric {
+	metric := colcommon.NewDeviceMetric(logicID)
+	metric.ExtraLabels = map[string]string{
+		ubDieIDLabel:        strconv.Itoa(info.Udie),
+		ubPortIDLabel:       strconv.Itoa(info.Port),
+		opticalLaneIDLabel:  strconv.Itoa(lane),
+		hccn.OpticalTypeKey: info.moduleInfo.opticalType,
+	}
+	doUpdateTelegraf(metric.Fields, desc, value, "")
+	return append(metrics, metric)
 }
 
 func storeOpticalNpuInfos(info map[string]string, logicID int32, dieID, portID int) *common.OpticalNpuInfo {
