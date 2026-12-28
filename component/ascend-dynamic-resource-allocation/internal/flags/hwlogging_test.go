@@ -1,18 +1,17 @@
-/*
- * Copyright 2026 Huawei Technologies Co., Ltd.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+/* Copyright 2026 Huawei Technologies Co., Ltd.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+*/
 
 package flags
 
@@ -36,7 +35,7 @@ var hwLoggingFlagNames = []string{"logFile", "logLevel", "maxAge", "maxBackups"}
 func TestHWLoggingConfig_RegisterFlags(t *testing.T) {
 	withFreshFlagSet(t)
 
-	(&HWLoggingConfig{}).RegisterFlags()
+	(&HWLoggingConfig{}).RegisterFlags(consts.DefaultNPULogFile)
 
 	for _, name := range hwLoggingFlagNames {
 		if flag.Lookup(name) == nil {
@@ -51,7 +50,7 @@ func TestHWLoggingConfig_RegisterFlagsDefaults(t *testing.T) {
 	withFreshFlagSet(t)
 
 	lg := &HWLoggingConfig{}
-	lg.RegisterFlags()
+	lg.RegisterFlags(consts.DefaultNPULogFile)
 
 	// Parse with explicit empty arguments so every flag keeps its default
 	// value; passing nil would reuse os.Args of the test binary.
@@ -78,7 +77,7 @@ func TestHWLoggingConfig_RegisterFlagsParsesOverrides(t *testing.T) {
 	withFreshFlagSet(t)
 
 	lg := &HWLoggingConfig{}
-	lg.RegisterFlags()
+	lg.RegisterFlags(consts.DefaultNPULogFile)
 
 	args := []string{
 		"-logFile=/tmp/ut-hwlog.log",
