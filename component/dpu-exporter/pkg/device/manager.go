@@ -34,6 +34,10 @@ type DeviceManager interface {
 	// GetDpuList returns the list of discovered DPU cards
 	GetDpuList() []DPU
 
+	// RefreshDpuList re-scans the hardware DPU list (e.g. after hot-plug).
+	// On scan failure or an empty result, the previously discovered list is kept.
+	RefreshDpuList()
+
 	// ExecCommand executes a card-type-specific CLI command with given args and returns raw output
 	ExecCommand(args ...string) (string, error)
 

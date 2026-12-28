@@ -113,6 +113,7 @@ type fakeDeviceManager struct{}
 
 func (f *fakeDeviceManager) AutoInit() error                            { return nil }
 func (f *fakeDeviceManager) GetDpuList() []device.DPU                   { return nil }
+func (f *fakeDeviceManager) RefreshDpuList()                            {}
 func (f *fakeDeviceManager) ExecCommand(args ...string) (string, error) { return "", nil }
 func (f *fakeDeviceManager) ExecRdma(args ...string) (string, error)    { return "", nil }
 func (f *fakeDeviceManager) ReadSysfs(path string) (string, error)      { return "", nil }

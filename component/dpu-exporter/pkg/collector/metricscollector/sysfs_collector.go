@@ -19,10 +19,11 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
-	"sync"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+
+	"ascend-common/common-utils/hwlog"
 
 	"huawei.com/dpu-exporter/pkg/configmanager"
 	"huawei.com/dpu-exporter/pkg/device"
@@ -31,6 +32,13 @@ import (
 
 // sysfsNetBase is the base path for sysfs network interface entries
 const sysfsNetBase = "/sys/class/net"
+
+// Rate-limited logging domains for periodic failures (hwlog).
+const (
+	sysfsLogID         = 0
+	sysfsNoDpuDomain   = "sysfs_no_dpu"
+	sysfsListDirDomain = "sysfs_list_dir"
+)
 
 // sysfsIfaceFiles are the interface-level files directly under /sys/class/net/<interface>/
 // These are NOT under the statistics/ subdirectory.
@@ -52,8 +60,6 @@ var sysfsGaugeMetrics = map[string]struct{}{
 // in a single goroutine sequentially.
 type SysfsCollector struct {
 	MetricsCollectorAdapter
-	// localCache stores per-interface metrics during a single collection round
-	localCache sync.Map
 }
 
 // UpdatePrometheus reads cached sysfs metrics and outputs them as Prometheus metrics.
@@ -85,27 +91,41 @@ func (c *SysfsCollector) UpdatePrometheus(ch chan<- prometheus.Metric, ctx Colle
 func (c *SysfsCollector) CollectToCache(ctx CollectorContext) {
 	dpuList := ctx.GetCache().GetDpuList()
 	if len(dpuList) == 0 {
-		logger.Warn("no dpu found, skip sysfs collect")
+		hwlog.RunLog.WarnfWithLimit(sysfsNoDpuDomain, sysfsLogID,
+			"no dpu found, skip sysfs collect")
 		return
 	}
+	hwlog.ResetErrCnt(sysfsNoDpuDomain, sysfsLogID)
 
 	dmgr := ctx.GetDmgr()
 	totalIfaces := 0
+	allOK := true
 
 	for i := range dpuList {
 		for j := range dpuList[i].Interfaces {
-			c.collectForInterface(dmgr, dpuList[i].Interfaces[j])
+			if !c.collectForInterface(dmgr, dpuList[i].Interfaces[j]) {
+				allOK = false
+			}
 			totalIfaces++
 		}
+	}
+
+	// Reset the rate-limited failure log only when the whole round succeeded
+	if allOK {
+		hwlog.ResetErrCnt(sysfsListDirDomain, sysfsLogID)
 	}
 
 	logger.Debugf("sysfs collected metrics for %d interfaces", totalIfaces)
 }
 
-// collectForInterface reads all sysfs metrics for a single interface:
+// collectIfaceMetrics reads all sysfs metrics for a single interface:
 //  1. Interface-level files: carrier, carrier_changes, operstate
 //  2. Statistics files: dynamically discovered from /sys/class/net/<iface>/statistics/
-func (c *SysfsCollector) collectForInterface(dmgr device.DeviceManager, iface device.Interface) {
+//
+// Pure data processing: per-file read/parse failures are local degradations
+// (missing values, or carrier mapped to -1), and only the failure to list the
+// statistics directory — which loses the whole round — is reported as an error.
+func (c *SysfsCollector) collectIfaceMetrics(dmgr device.DeviceManager, iface device.Interface) (map[string]float64, error) {
 	metrics := make(map[string]float64)
 
 	// 1. Read interface-level files (carrier, carrier_changes, operstate)
@@ -113,6 +133,7 @@ func (c *SysfsCollector) collectForInterface(dmgr device.DeviceManager, iface de
 		path := filepath.Join(sysfsNetBase, iface.EthName, fileName)
 		raw, err := dmgr.ReadSysfs(path)
 		if err != nil {
+			logger.Debugf("failed to read sysfs file %s: %v", path, err)
 			if fileName == "carrier" {
 				metrics[fileName] = -1
 			}
@@ -120,6 +141,7 @@ func (c *SysfsCollector) collectForInterface(dmgr device.DeviceManager, iface de
 		}
 		val, parseErr := parseSysfsValue(fileName, raw)
 		if parseErr != nil {
+			logger.Debugf("failed to parse sysfs file %s (raw %q): %v", path, raw, parseErr)
 			continue
 		}
 		metrics[fileName] = val
@@ -129,29 +151,45 @@ func (c *SysfsCollector) collectForInterface(dmgr device.DeviceManager, iface de
 	statsDir := filepath.Join(sysfsNetBase, iface.EthName, "statistics")
 	statFiles, err := dmgr.ListDir(statsDir)
 	if err != nil {
-		logger.Debugf("failed to list statistics dir for %s: %v", iface.EthName, err)
-	} else {
-		for _, fileName := range statFiles {
-			path := filepath.Join(statsDir, fileName)
-			raw, readErr := dmgr.ReadSysfs(path)
-			if readErr != nil {
-				continue
-			}
-			val, parseErr := strconv.ParseFloat(raw, 64)
-			if parseErr != nil {
-				continue
-			}
-			metrics[fileName] = val
-		}
+		return nil, err
 	}
+	for _, fileName := range statFiles {
+		path := filepath.Join(statsDir, fileName)
+		raw, readErr := dmgr.ReadSysfs(path)
+		if readErr != nil {
+			logger.Debugf("failed to read sysfs file %s: %v", path, readErr)
+			continue
+		}
+		val, parseErr := strconv.ParseFloat(raw, 64)
+		if parseErr != nil {
+			logger.Debugf("failed to parse sysfs file %s (raw %q): %v", path, raw, parseErr)
+			continue
+		}
+		metrics[fileName] = val
+	}
+	return metrics, nil
+}
 
-	// Store in local cache
-	c.localCache.Store(iface.EthName, metrics)
+// collectForInterface judges the collection outcome of one interface: a failed
+// statistics listing is logged with rate limiting and marked as a metrics miss;
+// otherwise the collected metrics are written to the cache via the global
+// context. It reports whether this interface's round succeeded.
+func (c *SysfsCollector) collectForInterface(dmgr device.DeviceManager, iface device.Interface) bool {
+	metrics, err := c.collectIfaceMetrics(dmgr, iface)
+	if err != nil {
+		hwlog.RunLog.WarnfWithLimit(sysfsListDirDomain, sysfsLogID,
+			"failed to list statistics dir for %s: %v", iface.EthName, err)
+		if globalCtx != nil {
+			globalCtx.GetCache().MarkIfaceMetricsMiss(iface.EthName)
+		}
+		return false
+	}
 
 	// Write to DpuCache via the global CollectorContext
 	if globalCtx != nil {
 		globalCtx.GetCache().SetIfaceMetrics(iface.EthName, metrics)
 	}
+	return true
 }
 
 // parseSysfsValue parses a sysfs file value into a float64.

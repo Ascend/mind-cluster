@@ -30,8 +30,6 @@ var collectorIntervalMap sync.Map // map[string]time.Duration
 const (
 	// CollectOnceInterval sentinel: collect only once then disable
 	CollectOnceInterval = -1 * time.Second
-	// DisabledInterval sentinel: collector is disabled
-	DisabledInterval = -2 * time.Second
 	// DefaultGroupInterval is the default interval when not configured or invalid
 	DefaultGroupInterval = 60 * time.Second
 
