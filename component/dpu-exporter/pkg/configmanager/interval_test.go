@@ -67,7 +67,7 @@ func TestCollectorIntervalSetGet(t *testing.T) {
 	}
 
 	// disabled (<= 0) stored value falls back
-	collectorIntervalMap.Store(keyB, DisabledInterval)
+	collectorIntervalMap.Store(keyB, -2*time.Second)
 	if got := GetCollectorInterval(keyB, 9*time.Second); got != 9*time.Second {
 		t.Errorf("disabled value = %v, want fallback 9s", got)
 	}

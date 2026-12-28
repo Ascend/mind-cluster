@@ -78,6 +78,10 @@ type CacheAccessor interface {
 	SetIfaceMetrics(ethName string, metrics map[string]float64)
 	SetAllRdmaMetrics(all map[string]map[string]RdmaMetricValue)
 	SetDpuList(dpuList []device.DPU)
+	// Miss bookkeeping: after consecutive failed collection rounds the cached
+	// entry is evicted and stops being reported; successful collection re-writes it.
+	MarkDpuMetricsMiss(cardName string)
+	MarkIfaceMetricsMiss(ethName string)
 }
 
 // MetricsCollector is the interface that all DPU metric collectors must implement.

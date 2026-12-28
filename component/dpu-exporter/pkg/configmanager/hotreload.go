@@ -115,21 +115,46 @@ func validateConfigPath(resolvedPath string) bool {
 func LoadConfig() error {
 	configFilePath = resolveConfigPath()
 
-	data, err := utils.ReadLimitBytesWithSymlink(configFilePath, utils.Size10M, validateConfigPath)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
+	// Check existence explicitly: ReadLimitBytesWithSymlink wraps EvalSymlinks
+	// errors with %v instead of %w, so os.ErrNotExist can never be matched
+	// with errors.Is on its result.
+	if _, statErr := os.Stat(configFilePath); statErr != nil {
+		if os.IsNotExist(statErr) {
 			logger.Warnf("config file %s not found, using defaults", configFilePath)
-			currentConfig = defaultConfig()
+			applyDefaultConfig()
 			return nil
 		}
+		return statErr
+	}
+
+	data, err := utils.ReadLimitBytesWithSymlink(configFilePath, utils.Size10M, validateConfigPath)
+	if err != nil {
 		return err
 	}
 
-	// Record initial hash
+	if err := LoadConfigFromBytes(data); err != nil {
+		return err
+	}
+
+	// Record the initial hash only after a successful load, so writing the
+	// same broken content again still triggers a reload retry.
 	h := sha256.Sum256(data)
 	lastConfigHash = fmt.Sprintf("%x", h[:])
+	return nil
+}
 
-	return LoadConfigFromBytes(data)
+// applyDefaultConfig activates the built-in default configuration and logs
+// the effective values.
+func applyDefaultConfig() {
+	cfg := defaultConfig()
+	configMu.Lock()
+	currentConfig = cfg
+	configMu.Unlock()
+
+	cfg.IntervalConfig.Apply()
+	GetWhitelist().LoadCustom(nil)
+
+	logEffectiveConfig("default config applied")
 }
 
 // LoadConfigFromBytes parses config from raw bytes and applies it.
@@ -150,7 +175,31 @@ func LoadConfigFromBytes(data []byte) error {
 	GetWhitelist().LoadCustom(cfg.MetricWhiteList)
 
 	logger.Infof("config loaded from %s", configFilePath)
+	logEffectiveConfig("effective config")
 	return nil
+}
+
+// logEffectiveConfig logs the effective collection intervals and whitelist
+// size so operators can confirm from the logs which configuration is active.
+func logEffectiveConfig(source string) {
+	logger.Infof("%s: hinicadm5=%s, sysfs=%s, dpuList=%s, rdma=%s, whitelist=%d patterns",
+		source,
+		formatInterval(GetCollectorInterval(CacheKeyHinicadm5,
+			DefaultHinicadm5IntervalSeconds*time.Second)),
+		formatInterval(GetCollectorInterval(CacheKeySysfs, DefaultSysfsIntervalSeconds*time.Second)),
+		formatInterval(GetDpuListRefreshInterval(
+			DefaultDpuListRefreshIntervalSeconds*time.Second)),
+		formatInterval(GetCollectorInterval(CacheKeyRdma, DefaultRdmaInterval)),
+		GetWhitelist().GetCount())
+}
+
+// formatInterval renders an interval for the effective-config log; the
+// collect-once sentinel is rendered explicitly.
+func formatInterval(d time.Duration) string {
+	if d == CollectOnceInterval {
+		return "collect-once(-1)"
+	}
+	return fmt.Sprintf("%.0fs", d.Seconds())
 }
 
 // StartHotReload watches the config file for changes and triggers a reload.
@@ -163,6 +212,8 @@ func StartHotReload(ctx context.Context, group *sync.WaitGroup) error {
 
 	dir := filepath.Dir(configFilePath)
 	if err := watcher.Add(dir); err != nil {
+		// Close the watcher to avoid leaking its inotify fd.
+		watcher.Close()
 		return err
 	}
 
@@ -240,13 +291,14 @@ func doReloadConfig() {
 		logger.Debug("config file unchanged, skipping reload")
 		return
 	}
-	lastConfigHash = hashStr
-
 	logger.Info("reloading config...")
 	if err := LoadConfigFromBytes(data); err != nil {
-		logger.Errorf("config reload failed: %v", err)
+		logger.Errorf("config reload failed for %s: %v", configFilePath, err)
 		return
 	}
+	// Update the hash only after a successful load, so re-writing the same
+	// broken content is retried instead of being skipped.
+	lastConfigHash = hashStr
 
 	// Invoke reload hooks (e.g. chain rebuild + notify)
 	reloadHooksMu.Lock()

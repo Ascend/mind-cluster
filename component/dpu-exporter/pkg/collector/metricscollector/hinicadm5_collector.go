@@ -16,13 +16,15 @@
 package metricscollector
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+
+	"ascend-common/common-utils/hwlog"
 
 	"huawei.com/dpu-exporter/pkg/configmanager"
 	"huawei.com/dpu-exporter/pkg/device"
@@ -38,13 +40,19 @@ const (
 	featureRoce    = "feature:ROCE"
 )
 
+// Rate-limited logging domains for periodic failures (hwlog).
+const (
+	hinicadm5LogID          = 0
+	hinicadm5ExecFailDomain = "hinicadm5_exec_fail"
+	hinicadm5NoDpuDomain    = "hinicadm5_no_dpu"
+	hinicadm5NoParsedDomain = "hinicadm5_no_parsed"
+)
+
 // Hinicadm5Collector collects global DPU metrics via the hinicadm5 CLI tool.
 // Each invocation of `hinicadm5 counter -t 1 -i <card> -f feature:ROCE` takes ~1.5s
 // and returns 300+ metric items. A whitelist is used to filter down to the desired metrics.
 type Hinicadm5Collector struct {
 	MetricsCollectorAdapter
-	// localCache stores per-card metrics during a single collection round
-	localCache sync.Map
 }
 
 // Describe reports the metric description to Prometheus
@@ -60,27 +68,36 @@ func (c *Hinicadm5Collector) Describe(ch chan<- *prometheus.Desc) {
 func (c *Hinicadm5Collector) CollectToCache(ctx CollectorContext) {
 	dpuList := ctx.GetCache().GetDpuList()
 	if len(dpuList) == 0 {
-		logger.Warn("no dpu found, skip hinicadm5 collect")
+		hwlog.RunLog.WarnfWithLimit(hinicadm5NoDpuDomain, hinicadm5LogID,
+			"no dpu found, skip hinicadm5 collect")
 		return
 	}
+	hwlog.ResetErrCnt(hinicadm5NoDpuDomain, hinicadm5LogID)
 
 	dmgr := ctx.GetDmgr()
 	whitelist := configmanager.GetWhitelist()
 
-	// hinicadm5 does not support concurrent execution, collect sequentially
+	allOK := true
 	for i := range dpuList {
-		c.collectForCard(dmgr, dpuList[i].CardName, whitelist, ctx)
+		if !c.collectForCard(dmgr, dpuList[i].CardName, whitelist, ctx) {
+			allOK = false
+		}
+	}
+	if allOK {
+		hwlog.ResetErrCnt(hinicadm5ExecFailDomain, hinicadm5LogID)
+		hwlog.ResetErrCnt(hinicadm5NoParsedDomain, hinicadm5LogID)
 	}
 }
 
-// collectForCard executes the hinicadm5 counter command for a single DPU card,
-// parses the output, filters by whitelist, and writes to cache.
-func (c *Hinicadm5Collector) collectForCard(
-	dmgr device.DeviceManager,
-	cardName string,
-	whitelist *configmanager.WhitelistManager,
-	ctx CollectorContext,
-) {
+// errEmptyCounterOutput marks that the counter command succeeded but no metric
+// was parsed from its output; it is judged with Warn severity instead of Error.
+var errEmptyCounterOutput = errors.New("no metrics parsed from hinicadm5 output")
+
+// collectCounterMetrics executes the hinicadm5 counter command for a card and
+// parses the raw output into a metric map. Pure data processing: any failure is
+// reported as a non-nil error, with the command output embedded so callers can
+// log it.
+func (c *Hinicadm5Collector) collectCounterMetrics(dmgr device.DeviceManager, cardName string) (map[string]float64, error) {
 	args := []string{
 		"counter",
 		counterType, counterTypeVal,
@@ -90,14 +107,37 @@ func (c *Hinicadm5Collector) collectForCard(
 
 	output, err := dmgr.ExecCommand(args...)
 	if err != nil {
-		logger.Errorf("hinicadm5 counter failed for card %s: %v", cardName, err)
-		return
+		return nil, fmt.Errorf("%w, output: %s", err, output)
 	}
 
 	metrics := parseHinicadm5CounterOutput(output)
 	if len(metrics) == 0 {
-		logger.Warnf("no metrics parsed from hinicadm5 output for card %s", cardName)
-		return
+		return nil, errEmptyCounterOutput
+	}
+	return metrics, nil
+}
+
+// collectForCard judges the collection outcome of one card: on failure it logs
+// with the matching severity and rate-limit domain, marks a metrics miss and
+// reports failure; on success it applies the whitelist filter and writes the
+// metrics to cache. It reports whether this card's collection round succeeded.
+func (c *Hinicadm5Collector) collectForCard(
+	dmgr device.DeviceManager,
+	cardName string,
+	whitelist *configmanager.WhitelistManager,
+	ctx CollectorContext,
+) bool {
+	metrics, err := c.collectCounterMetrics(dmgr, cardName)
+	if err != nil {
+		if errors.Is(err, errEmptyCounterOutput) {
+			hwlog.RunLog.WarnfWithLimit(hinicadm5NoParsedDomain, hinicadm5LogID,
+				"no metrics parsed from hinicadm5 output for card %s", cardName)
+		} else {
+			hwlog.RunLog.ErrorfWithLimit(hinicadm5ExecFailDomain, hinicadm5LogID,
+				"hinicadm5 counter failed for card %s: %v", cardName, err)
+		}
+		ctx.GetCache().MarkDpuMetricsMiss(cardName)
+		return false
 	}
 
 	// Apply whitelist filter
@@ -107,11 +147,9 @@ func (c *Hinicadm5Collector) collectForCard(
 
 	logger.Debugf("hinicadm5 collected %d metrics for card %s", len(metrics), cardName)
 
-	// Store in local cache
-	c.localCache.Store(cardName, metrics)
-
 	// Write to DpuCache
 	ctx.GetCache().SetDpuMetrics(cardName, metrics)
+	return true
 }
 
 // parseHinicadm5CounterOutput parses the text output of `hinicadm5 counter` command.
@@ -153,18 +191,21 @@ func parseHinicadm5CounterOutput(output string) map[string]float64 {
 		// Value line: ID-0x1902::0000:ROCE_CMDQ_CTR_EXT_CMD: 2
 		parts := strings.Fields(line)
 		if len(parts) < 2 {
+			logger.Debugf("skip malformed hinicadm5 output line: %q", line)
 			continue
 		}
 
 		valueStr := parts[len(parts)-1]
 		val, err := strconv.ParseFloat(valueStr, 64)
 		if err != nil {
+			logger.Debugf("skip unparseable hinicadm5 value line: %q", line)
 			continue
 		}
 
 		idField := parts[0]
 		metricName := extractMetricName(idField)
 		if metricName == "" {
+			logger.Debugf("skip hinicadm5 line without metric name: %q", line)
 			continue
 		}
 

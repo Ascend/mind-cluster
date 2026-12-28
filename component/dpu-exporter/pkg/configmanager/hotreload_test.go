@@ -17,7 +17,9 @@ package configmanager
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
@@ -172,6 +174,70 @@ func TestDoReloadConfig(t *testing.T) {
 	}
 }
 
+// TestDoReloadConfig_RetrySameBrokenContent verifies that a failed reload
+// does not record the content hash, so rewriting the same broken content is
+// retried instead of being skipped, and a later good config is applied.
+func TestDoReloadConfig_RetrySameBrokenContent(t *testing.T) {
+	dir := t.TempDir()
+	fp := filepath.Join(dir, "config.json")
+
+	configFilePath = fp
+	defer func() { configFilePath = "" }()
+
+	whitelistOnce = sync.Once{}
+	whitelistInstance = nil
+
+	hashContent := func(data []byte) string {
+		h := sha256.Sum256(data)
+		return fmt.Sprintf("%x", h[:])
+	}
+
+	// Load a good config first.
+	good := []byte(`{"hinicadm5CollectorInterval":35,"sysfsCollectorInterval":25,"dpuListRefreshInterval":60}`)
+	if err := os.WriteFile(fp, good, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := LoadConfig(); err != nil {
+		t.Fatalf("initial LoadConfig failed: %v", err)
+	}
+
+	// Broken JSON: reload fails, config retained, hash NOT recorded.
+	broken := []byte(`not json`)
+	if err := os.WriteFile(fp, broken, 0644); err != nil {
+		t.Fatal(err)
+	}
+	doReloadConfig()
+	if lastConfigHash == hashContent(broken) {
+		t.Fatal("failed reload recorded the content hash; rewriting the same broken content would be skipped")
+	}
+	if got := GetConfig().Hinicadm5CollectorInterval; got != 35 {
+		t.Errorf("interval after failed reload = %d, want 35 (config retained)", got)
+	}
+
+	// Rewriting the same broken content must be retried, not skipped: with the
+	// hash-until-success fix the hash still must not match afterwards.
+	if err := os.WriteFile(fp, broken, 0644); err != nil {
+		t.Fatal(err)
+	}
+	doReloadConfig()
+	if lastConfigHash == hashContent(broken) {
+		t.Fatal("second failed reload recorded the content hash; the retry was skipped")
+	}
+
+	// Fixing the content reloads successfully and records the hash.
+	fixed := []byte(`{"hinicadm5CollectorInterval":42,"sysfsCollectorInterval":25,"dpuListRefreshInterval":60}`)
+	if err := os.WriteFile(fp, fixed, 0644); err != nil {
+		t.Fatal(err)
+	}
+	doReloadConfig()
+	if got := GetConfig().Hinicadm5CollectorInterval; got != 42 {
+		t.Fatalf("interval after good reload = %d, want 42", got)
+	}
+	if lastConfigHash != hashContent(fixed) {
+		t.Error("successful reload did not record the content hash")
+	}
+}
+
 // TestResolveConfigPath covers default path resolution and explicit override.
 func TestResolveConfigPath(t *testing.T) {
 	configFilePath = ""
@@ -271,9 +337,13 @@ func TestLoadConfig_FileNotExist(t *testing.T) {
 	whitelistOnce = sync.Once{}
 	whitelistInstance = nil
 
-	// ReadLimitBytesWithSymlink wraps the error, so LoadConfig returns error for missing file
-	if err := LoadConfig(); err == nil {
-		t.Error("expected error for missing file")
+	// A missing config file is not fatal: LoadConfig detects it via os.Stat
+	// and falls back to the built-in default configuration.
+	if err := LoadConfig(); err != nil {
+		t.Fatalf("LoadConfig should fall back to defaults for missing file: %v", err)
+	}
+	if GetConfig() == nil {
+		t.Error("default config should be applied when config file is missing")
 	}
 }
 

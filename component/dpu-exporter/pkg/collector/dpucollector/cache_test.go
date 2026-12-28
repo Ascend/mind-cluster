@@ -157,3 +157,103 @@ func TestDpuCacheConcurrency(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// TestDpuMetricsMissEviction covers the miss-eviction mechanism for DPU metrics:
+// eviction after metricsMaxMissRounds consecutive misses, reset on success,
+// and recovery re-write after eviction.
+func TestDpuMetricsMissEviction(t *testing.T) {
+	c := NewDpuCache()
+	c.SetDpuMetrics("hinic0", map[string]float64{"m1": 1})
+
+	// misses below the threshold: metrics still reported
+	c.MarkDpuMetricsMiss("hinic0")
+	c.MarkDpuMetricsMiss("hinic0")
+	if got := c.GetDpuMetrics("hinic0"); len(got) != 1 {
+		t.Fatalf("after 2 misses, metrics = %v, want still present", got)
+	}
+
+	// third consecutive miss: evicted
+	c.MarkDpuMetricsMiss("hinic0")
+	if got := c.GetDpuMetrics("hinic0"); len(got) != 0 {
+		t.Errorf("after 3 consecutive misses, metrics = %v, want evicted", got)
+	}
+
+	// miss marking after eviction is a no-op
+	c.MarkDpuMetricsMiss("hinic0")
+	if got := c.GetDpuMetrics("hinic0"); len(got) != 0 {
+		t.Errorf("miss after eviction wrote metrics = %v, want empty", got)
+	}
+
+	// recovery: successful collection re-writes and reports
+	c.SetDpuMetrics("hinic0", map[string]float64{"m2": 2})
+	if got := c.GetDpuMetrics("hinic0"); len(got) != 1 || got["m2"] != 2 {
+		t.Errorf("after recovery, metrics = %v, want m2=2", got)
+	}
+
+	// success resets the miss counter: 2 misses + success + 2 misses → still present.
+	// SetDpuMetrics merges per-metric, so the previous m2 entry is kept; the key
+	// assertion is that the metrics survive (no eviction) and m3 is written.
+	c.MarkDpuMetricsMiss("hinic0")
+	c.MarkDpuMetricsMiss("hinic0")
+	c.SetDpuMetrics("hinic0", map[string]float64{"m3": 3})
+	c.MarkDpuMetricsMiss("hinic0")
+	c.MarkDpuMetricsMiss("hinic0")
+	if got := c.GetDpuMetrics("hinic0"); got["m3"] != 3 {
+		t.Errorf("miss counter not reset on success, metrics = %v, want m3=3", got)
+	}
+}
+
+// TestIfaceMetricsMissEviction covers the miss-eviction mechanism for iface metrics.
+func TestIfaceMetricsMissEviction(t *testing.T) {
+	c := NewDpuCache()
+	c.SetIfaceMetrics("eth0", map[string]float64{"rx_packets": 1})
+
+	for i := 0; i < metricsMaxMissRounds-1; i++ {
+		c.MarkIfaceMetricsMiss("eth0")
+	}
+	if got := c.GetIfaceMetrics("eth0"); len(got) != 1 {
+		t.Fatalf("after %d misses, metrics = %v, want still present", metricsMaxMissRounds-1, got)
+	}
+
+	c.MarkIfaceMetricsMiss("eth0")
+	if got := c.GetIfaceMetrics("eth0"); len(got) != 0 {
+		t.Errorf("after %d consecutive misses, metrics = %v, want evicted", metricsMaxMissRounds, got)
+	}
+
+	c.SetIfaceMetrics("eth0", map[string]float64{"rx_packets": 2})
+	if got := c.GetIfaceMetrics("eth0"); got["rx_packets"] != 2 {
+		t.Errorf("after recovery, rx_packets = %v, want 2", got["rx_packets"])
+	}
+}
+
+// TestSetDpuListEvictsStaleEntries covers cache alignment on device removal:
+// metrics of cards/interfaces absent from the new device list are evicted.
+func TestSetDpuListEvictsStaleEntries(t *testing.T) {
+	c := NewDpuCache()
+	c.SetDpuList([]device.DPU{
+		{CardName: "hinic0", Interfaces: []device.Interface{{EthName: "eth0"}}},
+		{CardName: "hinic1", Interfaces: []device.Interface{{EthName: "eth1"}}},
+	})
+	c.SetDpuMetrics("hinic0", map[string]float64{"m": 1})
+	c.SetDpuMetrics("hinic1", map[string]float64{"m": 1})
+	c.SetIfaceMetrics("eth0", map[string]float64{"m": 1})
+	c.SetIfaceMetrics("eth1", map[string]float64{"m": 1})
+
+	// hinic1 / eth1 removed from the device list
+	c.SetDpuList([]device.DPU{
+		{CardName: "hinic0", Interfaces: []device.Interface{{EthName: "eth0"}}},
+	})
+
+	if got := c.GetDpuMetrics("hinic1"); len(got) != 0 {
+		t.Errorf("metrics of removed card hinic1 = %v, want evicted", got)
+	}
+	if got := c.GetIfaceMetrics("eth1"); len(got) != 0 {
+		t.Errorf("metrics of removed interface eth1 = %v, want evicted", got)
+	}
+	if got := c.GetDpuMetrics("hinic0"); len(got) != 1 {
+		t.Errorf("metrics of remaining card hinic0 = %v, want kept", got)
+	}
+	if got := c.GetIfaceMetrics("eth0"); len(got) != 1 {
+		t.Errorf("metrics of remaining interface eth0 = %v, want kept", got)
+	}
+}

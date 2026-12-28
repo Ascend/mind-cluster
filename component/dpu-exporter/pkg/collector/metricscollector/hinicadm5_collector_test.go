@@ -115,6 +115,8 @@ type mockCacheAccessor struct {
 	dpuMetrics   map[string]map[string]float64
 	ifaceMetrics map[string]map[string]float64
 	rdmaMetrics  map[string]map[string]RdmaMetricValue
+	dpuMiss      map[string]int
+	ifaceMiss    map[string]int
 }
 
 func newMockCache() *mockCacheAccessor {
@@ -122,6 +124,8 @@ func newMockCache() *mockCacheAccessor {
 		dpuMetrics:   make(map[string]map[string]float64),
 		ifaceMetrics: make(map[string]map[string]float64),
 		rdmaMetrics:  make(map[string]map[string]RdmaMetricValue),
+		dpuMiss:      make(map[string]int),
+		ifaceMiss:    make(map[string]int),
 	}
 }
 
@@ -131,6 +135,9 @@ func (m *mockCacheAccessor) GetIfaceMetrics(e string) map[string]float64    { re
 func (m *mockCacheAccessor) SetDpuMetrics(c string, v map[string]float64)   { m.dpuMetrics[c] = v }
 func (m *mockCacheAccessor) SetIfaceMetrics(e string, v map[string]float64) { m.ifaceMetrics[e] = v }
 func (m *mockCacheAccessor) SetDpuList(d []device.DPU)                      { m.dpuList = d }
+
+func (m *mockCacheAccessor) MarkDpuMetricsMiss(c string)   { m.dpuMiss[c]++ }
+func (m *mockCacheAccessor) MarkIfaceMetricsMiss(e string) { m.ifaceMiss[e]++ }
 
 func (m *mockCacheAccessor) GetAllRdmaMetrics() map[string]map[string]RdmaMetricValue {
 	return m.rdmaMetrics
@@ -145,24 +152,38 @@ type collectorMockDmgr struct {
 	cardType string
 	dpuList  []device.DPU
 
-	execOutput string
-	execErr    error
-	execCalls  int
+	execOutput    string
+	execErr       error
+	execCalls     int
+	execFailAfter int // fail ExecCommand after this many successful calls; 0 = never fail
 
 	readVals map[string]string
 	readErrs map[string]error
 
-	listFiles []string
-	listErr   error
+	listFiles     []string
+	listErr       error
+	listCalls     int
+	listFailAfter int // fail ListDir after this many successful calls; 0 = never fail
 }
 
-func (m *collectorMockDmgr) AutoInit() error                  { return nil }
-func (m *collectorMockDmgr) GetDpuList() []device.DPU         { return m.dpuList }
-func (m *collectorMockDmgr) GetCardType() string              { return m.cardType }
-func (m *collectorMockDmgr) ListDir(string) ([]string, error) { return m.listFiles, m.listErr }
+func (m *collectorMockDmgr) AutoInit() error          { return nil }
+func (m *collectorMockDmgr) GetDpuList() []device.DPU { return m.dpuList }
+func (m *collectorMockDmgr) RefreshDpuList()          {}
+func (m *collectorMockDmgr) GetCardType() string      { return m.cardType }
+
+func (m *collectorMockDmgr) ListDir(string) ([]string, error) {
+	m.listCalls++
+	if m.listFailAfter > 0 && m.listCalls > m.listFailAfter {
+		return nil, errors.New("forced ListDir failure")
+	}
+	return m.listFiles, m.listErr
+}
 
 func (m *collectorMockDmgr) ExecCommand(_ ...string) (string, error) {
 	m.execCalls++
+	if m.execFailAfter > 0 && m.execCalls > m.execFailAfter {
+		return "", errors.New("forced exec failure")
+	}
 	return m.execOutput, m.execErr
 }
 
@@ -228,15 +249,12 @@ func TestHinicadm5Collector_CollectToCache_Success(t *testing.T) {
 	if len(got) != 1 {
 		t.Errorf("filtered metrics = %v, want only the whitelisted one", got)
 	}
-	if _, ok := c.localCache.Load("hinic0"); !ok {
-		t.Error("localCache does not contain hinic0 metrics")
-	}
 }
 
 // TestHinicadm5Collector_CollectToCache_Errors covers exec failure and
-// empty-parse-result branches.
+// empty-parse-result branches: nothing is written and a miss is recorded.
 func TestHinicadm5Collector_CollectToCache_Errors(t *testing.T) {
-	// exec failure → nothing written to cache
+	// exec failure → nothing written to cache, miss marked
 	dmgr := &collectorMockDmgr{execErr: errors.New("hinicadm5 not available")}
 	cache := newMockCache()
 	cache.dpuList = []device.DPU{{CardName: "hinic0", CardType: "huawei"}}
@@ -244,14 +262,99 @@ func TestHinicadm5Collector_CollectToCache_Errors(t *testing.T) {
 	if _, ok := cache.dpuMetrics["hinic0"]; ok {
 		t.Error("metrics written to cache despite exec failure")
 	}
+	if cache.dpuMiss["hinic0"] != 1 {
+		t.Errorf("miss count = %d, want 1", cache.dpuMiss["hinic0"])
+	}
 
-	// output without metric lines → nothing written to cache
+	// output without metric lines → nothing written to cache, miss marked
 	dmgr2 := &collectorMockDmgr{execOutput: "Card num:1\nDevice Information:\n"}
 	cache2 := newMockCache()
 	cache2.dpuList = []device.DPU{{CardName: "hinic0", CardType: "huawei"}}
 	(&Hinicadm5Collector{}).CollectToCache(&mockCollectorContext{dmgr: dmgr2, cache: cache2})
 	if _, ok := cache2.dpuMetrics["hinic0"]; ok {
 		t.Error("metrics written to cache despite empty parse result")
+	}
+	if cache2.dpuMiss["hinic0"] != 1 {
+		t.Errorf("miss count = %d, want 1", cache2.dpuMiss["hinic0"])
+	}
+}
+
+// TestHinicadm5Collector_CollectForCard_Result verifies the per-card result:
+// successful output returns true, exec failure and empty parse output return
+// false with a miss recorded.
+func TestHinicadm5Collector_CollectForCard_Result(t *testing.T) {
+	configmanager.GetWhitelist().LoadCustom([]string{"roce_dp_ctr_rr_ecn_rx"})
+	defer configmanager.GetWhitelist().LoadCustom(nil)
+
+	c := &Hinicadm5Collector{}
+	const cardName = "hinic0"
+
+	// successful collection
+	dmgrOK := &collectorMockDmgr{execOutput: fakeHinicadm5CounterOutput}
+	cacheOK := newMockCache()
+	if !c.collectForCard(dmgrOK, cardName, configmanager.GetWhitelist(),
+		&mockCollectorContext{dmgr: dmgrOK, cache: cacheOK}) {
+		t.Error("collectForCard = false, want true on successful output")
+	}
+	if v := cacheOK.dpuMetrics[cardName]["roce_dp_ctr_rr_ecn_rx"]; v != 5 {
+		t.Errorf("roce_dp_ctr_rr_ecn_rx = %v, want 5", v)
+	}
+
+	// exec failure
+	dmgrFail := &collectorMockDmgr{execErr: errors.New("hinicadm5 not available")}
+	cacheFail := newMockCache()
+	if c.collectForCard(dmgrFail, cardName, configmanager.GetWhitelist(),
+		&mockCollectorContext{dmgr: dmgrFail, cache: cacheFail}) {
+		t.Error("collectForCard = true, want false on exec failure")
+	}
+	if cacheFail.dpuMiss[cardName] != 1 {
+		t.Errorf("miss count = %d, want 1 on exec failure", cacheFail.dpuMiss[cardName])
+	}
+
+	// output parses to no metrics
+	dmgrEmpty := &collectorMockDmgr{execOutput: "Card num:1\nDevice Information:\n"}
+	cacheEmpty := newMockCache()
+	if c.collectForCard(dmgrEmpty, cardName, configmanager.GetWhitelist(),
+		&mockCollectorContext{dmgr: dmgrEmpty, cache: cacheEmpty}) {
+		t.Error("collectForCard = true, want false on empty parse result")
+	}
+	if cacheEmpty.dpuMiss[cardName] != 1 {
+		t.Errorf("miss count = %d, want 1 on empty parse result", cacheEmpty.dpuMiss[cardName])
+	}
+}
+
+// TestHinicadm5Collector_CollectToCache_MixedCards verifies the round-level
+// aggregation: with one healthy and one failing card, the healthy card's
+// metrics are still written and the failing card's miss is recorded.
+func TestHinicadm5Collector_CollectToCache_MixedCards(t *testing.T) {
+	configmanager.GetWhitelist().LoadCustom([]string{"roce_dp_ctr_rr_ecn_rx"})
+	defer configmanager.GetWhitelist().LoadCustom(nil)
+
+	// execFailAfter=1: hinic0 (first call) succeeds, hinic1 (second call) fails
+	dmgr := &collectorMockDmgr{
+		cardType:      device.CardTypeHuawei,
+		execOutput:    fakeHinicadm5CounterOutput,
+		execFailAfter: 1,
+	}
+	cache := newMockCache()
+	cache.dpuList = []device.DPU{
+		{CardName: "hinic0", CardType: "CAL_2X400G_UB_EXP"},
+		{CardName: "hinic1", CardType: "CAL_2X400G_UB_EXP"},
+	}
+
+	(&Hinicadm5Collector{}).CollectToCache(&mockCollectorContext{dmgr: dmgr, cache: cache})
+
+	if dmgr.execCalls != 2 {
+		t.Fatalf("ExecCommand called %d times, want 2", dmgr.execCalls)
+	}
+	if v := cache.dpuMetrics["hinic0"]["roce_dp_ctr_rr_ecn_rx"]; v != 5 {
+		t.Errorf("hinic0 roce_dp_ctr_rr_ecn_rx = %v, want 5 (healthy card still collected)", v)
+	}
+	if _, ok := cache.dpuMetrics["hinic1"]; ok {
+		t.Error("metrics written for failing card")
+	}
+	if cache.dpuMiss["hinic1"] != 1 {
+		t.Errorf("hinic1 miss count = %d, want 1", cache.dpuMiss["hinic1"])
 	}
 }
 

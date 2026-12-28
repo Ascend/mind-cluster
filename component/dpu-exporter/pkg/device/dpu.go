@@ -16,7 +16,7 @@
 package device
 
 // DPU represents a single DPU card and its interfaces.
-// Per the class diagram, DPU carries its own metrics map and accessor methods.
+// Collected metrics are stored in the central DpuCache, not on the struct.
 type DPU struct {
 	// CardName e.g. "hinic0"
 	CardName string
@@ -26,37 +26,15 @@ type DPU struct {
 	HcaName string
 	// Interfaces list of network interfaces under this DPU
 	Interfaces []Interface
-	// metrics holds global metrics for this DPU card (from hinicadm5)
-	metrics map[string]float64
 }
 
-// NewDPU creates a DPU with initialized metrics map
+// NewDPU creates a DPU
 func NewDPU(cardName, cardType, hcaName string) DPU {
 	return DPU{
 		CardName: cardName,
 		CardType: cardType,
 		HcaName:  hcaName,
-		metrics:  make(map[string]float64),
 	}
-}
-
-// GetMetric returns the metric value for the given key, or 0 if not found
-func (d *DPU) GetMetric(key string) float64 {
-	return d.metrics[key]
-}
-
-// SetMetrics replaces all metrics for this DPU
-func (d *DPU) SetMetrics(metrics map[string]float64) {
-	d.metrics = metrics
-}
-
-// GetMetrics returns a copy of all metrics
-func (d *DPU) GetMetrics() map[string]float64 {
-	cp := make(map[string]float64, len(d.metrics))
-	for k, v := range d.metrics {
-		cp[k] = v
-	}
-	return cp
 }
 
 // GetEthList returns the list of ethernet interface names under this DPU

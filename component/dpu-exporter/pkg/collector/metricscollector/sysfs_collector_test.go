@@ -172,23 +172,25 @@ func TestSysfsCollector_CollectToCache_WithInterface(t *testing.T) {
 	if _, ok := got["bad_stat"]; ok {
 		t.Error("unparseable statistics value should be skipped")
 	}
-	// local cache also holds the collected metrics
-	if _, ok := c.localCache.Load(eth0); !ok {
-		t.Error("localCache does not contain eth0 metrics")
-	}
 }
 
-// TestSysfsCollector_CollectForInterface_ErrorPaths covers the carrier-read
-// failure (maps to -1) and the statistics ListDir failure branches.
+// TestSysfsCollector_CollectForInterface_ErrorPaths covers the partial-failure
+// branch (carrier read failure maps to -1, statistics still collected) and the
+// whole-round failure branch (ListDir failure: miss marked, nothing written).
 func TestSysfsCollector_CollectForInterface_ErrorPaths(t *testing.T) {
 	const eth0 = "eth0"
+
+	// carrier read failure only: partial data is still written, no miss
 	dmgr := &collectorMockDmgr{
+		cardType: device.CardTypeHuawei,
 		readErrs: map[string]error{
 			sysfsIfacePath(eth0, "carrier"): errors.New("interface down"),
 		},
-		listErr: errors.New("statistics dir not available"),
+		readVals: map[string]string{
+			sysfsIfacePath(eth0, "statistics", "rx_packets"): "100",
+		},
+		listFiles: []string{"rx_packets"},
 	}
-
 	gCache := newMockCache()
 	SetGlobalContext(&mockCollectorContext{dmgr: dmgr, cache: gCache})
 	defer SetGlobalContext(nil)
@@ -199,8 +201,70 @@ func TestSysfsCollector_CollectForInterface_ErrorPaths(t *testing.T) {
 	if v, ok := got["carrier"]; !ok || v != -1 {
 		t.Errorf("carrier = (%v, %v), want (-1, true) on read error", v, ok)
 	}
-	if _, ok := got["rx_packets"]; ok {
-		t.Error("statistics should be absent when ListDir fails")
+	if got["rx_packets"] != 100 {
+		t.Errorf("rx_packets = %v, want 100 on partial failure", got["rx_packets"])
+	}
+	if gCache.ifaceMiss[eth0] != 0 {
+		t.Errorf("miss count = %d, want 0 on partial failure", gCache.ifaceMiss[eth0])
+	}
+
+	// statistics ListDir failure: miss marked, nothing written this round
+	dmgr2 := &collectorMockDmgr{listErr: errors.New("statistics dir not available")}
+	gCache2 := newMockCache()
+	SetGlobalContext(&mockCollectorContext{dmgr: dmgr2, cache: gCache2})
+
+	(&SysfsCollector{}).collectForInterface(dmgr2, device.Interface{EthName: eth0})
+
+	if _, ok := gCache2.ifaceMetrics[eth0]; ok {
+		t.Error("metrics written despite ListDir failure")
+	}
+	if gCache2.ifaceMiss[eth0] != 1 {
+		t.Errorf("miss count = %d, want 1 on ListDir failure", gCache2.ifaceMiss[eth0])
+	}
+}
+
+// TestSysfsCollector_CollectToCache_MixedIfaces verifies the round-level
+// aggregation: with one healthy and one failing interface, the healthy
+// interface's metrics are still written and the failing interface's miss
+// is recorded.
+func TestSysfsCollector_CollectToCache_MixedIfaces(t *testing.T) {
+	const (
+		eth0 = "eth0"
+		eth1 = "eth1"
+	)
+	// listFailAfter=1: eth0 (first ListDir) succeeds, eth1 (second) fails
+	dmgr := &collectorMockDmgr{
+		cardType: device.CardTypeHuawei,
+		readVals: map[string]string{
+			sysfsIfacePath(eth0, "statistics", "rx_packets"): "100",
+		},
+		listFiles:     []string{"rx_packets"},
+		listFailAfter: 1,
+	}
+	gCache := newMockCache()
+	SetGlobalContext(&mockCollectorContext{dmgr: dmgr, cache: gCache})
+	defer SetGlobalContext(nil)
+
+	cache := newMockCache()
+	cache.dpuList = []device.DPU{{
+		CardName:   "hinic0",
+		CardType:   "huawei",
+		Interfaces: []device.Interface{{EthName: eth0}, {EthName: eth1}},
+	}}
+
+	(&SysfsCollector{}).CollectToCache(&mockCollectorContext{dmgr: dmgr, cache: cache})
+
+	if dmgr.listCalls != 2 {
+		t.Fatalf("ListDir called %d times, want 2", dmgr.listCalls)
+	}
+	if v := gCache.ifaceMetrics[eth0]["rx_packets"]; v != 100 {
+		t.Errorf("eth0 rx_packets = %v, want 100 (healthy iface still collected)", v)
+	}
+	if _, ok := gCache.ifaceMetrics[eth1]; ok {
+		t.Error("metrics written for failing iface")
+	}
+	if gCache.ifaceMiss[eth1] != 1 {
+		t.Errorf("eth1 miss count = %d, want 1", gCache.ifaceMiss[eth1])
 	}
 }
 

@@ -50,6 +50,7 @@ func (m *mockDeviceManager) GetDpuList() []device.DPU {
 	atomic.AddInt32(&m.callCount, 1)
 	return m.list
 }
+func (m *mockDeviceManager) RefreshDpuList()                       {}
 func (m *mockDeviceManager) ExecCommand(...string) (string, error) { return "", nil }
 func (m *mockDeviceManager) ExecRdma(...string) (string, error)    { return "", nil }
 func (m *mockDeviceManager) ReadSysfs(string) (string, error)      { return "", nil }
@@ -226,6 +227,63 @@ func TestInitDpuList(t *testing.T) {
 		return atomic.LoadInt32(&dmgr.callCount) > firstCalls+1
 	}) {
 		t.Fatalf("dpu list was not refreshed with the new interval, calls=%d", atomic.LoadInt32(&dmgr.callCount))
+	}
+
+	cancel()
+	waitWg(t, &wg, 2*time.Second)
+}
+
+// TestInitDpuListCollectOnce verifies the -1 (collect-once) sentinel: the dpu
+// list is refreshed once at startup and never periodically; hot-reload both
+// from and back to -1 toggles periodic refresh correctly without panicking.
+func TestInitDpuListCollectOnce(t *testing.T) {
+	defer configmanager.SetCollectorInterval(configmanager.CacheKeyDpuListRefresh,
+		configmanager.DefaultGroupInterval)
+
+	dmgr := &mockDeviceManager{
+		list:     []device.DPU{{CardName: "hinic0", CardType: "huawei"}},
+		cardType: "huawei",
+	}
+	n := NewDpuCollector(dmgr)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	configmanager.SetCollectorInterval(configmanager.CacheKeyDpuListRefresh,
+		configmanager.CollectOnceInterval)
+
+	var wg sync.WaitGroup
+	InitDpuList(&wg, ctx, n)
+
+	// initial refresh happens exactly once
+	if !waitUntil(2*time.Second, func() bool { return len(n.GetDpuList()) == 1 }) {
+		t.Fatalf("initial dpu list refresh did not happen, list=%v", n.GetDpuList())
+	}
+	calls := atomic.LoadInt32(&dmgr.callCount)
+
+	// no periodic refresh while the interval stays -1
+	time.Sleep(300 * time.Millisecond)
+	if got := atomic.LoadInt32(&dmgr.callCount); got != calls {
+		t.Fatalf("dpu list refreshed periodically with -1 interval, calls=%d want=%d", got, calls)
+	}
+
+	// hot-reload from -1 to a positive interval re-enables periodic refresh
+	configmanager.SetCollectorInterval(configmanager.CacheKeyDpuListRefresh, 100*time.Millisecond)
+	configmanager.NotifyConfigReload()
+	if !waitUntil(3*time.Second, func() bool {
+		return atomic.LoadInt32(&dmgr.callCount) > calls
+	}) {
+		t.Fatalf("periodic refresh did not resume after hot-reload, calls=%d",
+			atomic.LoadInt32(&dmgr.callCount))
+	}
+	calls = atomic.LoadInt32(&dmgr.callCount)
+
+	// hot-reload back to -1 disables periodic refresh again
+	configmanager.SetCollectorInterval(configmanager.CacheKeyDpuListRefresh,
+		configmanager.CollectOnceInterval)
+	configmanager.NotifyConfigReload()
+	time.Sleep(300 * time.Millisecond)
+	if got := atomic.LoadInt32(&dmgr.callCount); got != calls {
+		t.Fatalf("dpu list refreshed periodically after hot-reload to -1, calls=%d want=%d", got, calls)
 	}
 
 	cancel()

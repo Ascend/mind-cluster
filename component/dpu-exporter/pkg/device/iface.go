@@ -16,7 +16,7 @@
 package device
 
 // Interface represents a network interface belonging to a DPU.
-// Per the class diagram, Interface carries its own metrics map and accessor method.
+// Collected metrics are stored in the central DpuCache, not on the struct.
 type Interface struct {
 	// EthName e.g. "ens1f0"
 	EthName string
@@ -26,35 +26,13 @@ type Interface struct {
 	SysfsPath string
 	// MacAddr MAC address (optional, may be empty)
 	MacAddr string
-	// metrics holds interface-level metrics (from sysfs)
-	metrics map[string]float64
 }
 
-// NewInterface creates an Interface with initialized metrics map
+// NewInterface creates an Interface
 func NewInterface(ethName, hcaName, sysfsPath string) Interface {
 	return Interface{
 		EthName:   ethName,
 		HcaName:   hcaName,
 		SysfsPath: sysfsPath,
-		metrics:   make(map[string]float64),
 	}
-}
-
-// GetMetric returns the metric value for the given key, or 0 if not found
-func (i *Interface) GetMetric(key string) float64 {
-	return i.metrics[key]
-}
-
-// SetMetrics replaces all metrics for this interface
-func (i *Interface) SetMetrics(metrics map[string]float64) {
-	i.metrics = metrics
-}
-
-// GetMetrics returns a copy of all metrics
-func (i *Interface) GetMetrics() map[string]float64 {
-	cp := make(map[string]float64, len(i.metrics))
-	for k, v := range i.metrics {
-		cp[k] = v
-	}
-	return cp
 }
