@@ -559,15 +559,16 @@ func mockChipCache(n *colcommon.NpuCollector, chips []colcommon.HuaWeiAIChip, ca
 	localCache := sync.Map{}
 	for _, chip := range chips {
 		localCache.Store(chip.PhyId, chipCache{chip: chip, timestamp: time.Now(),
-			HealthStatus:      "Healthy",
-			HealthStatusLabel: colcommon.Healthy,
-			ErrorCodes:        []int64{0},
-			Temperature:       0,
-			Power:             0,
-			Voltage:           0,
-			AICoreCurrentFreq: 0,
-			NetHealthStatus:   "Healthy",
-			DevProcessInfo:    mockProcessInfo(),
+			HealthStatus:            "Healthy",
+			HealthStatusLabel:       colcommon.Healthy,
+			ErrorCodes:              []int64{0},
+			Temperature:             0,
+			Power:                   0,
+			Voltage:                 0,
+			AICoreCurrentFreq:       0,
+			NetHealthStatus:         "Healthy",
+			DevProcessInfo:          mockProcessInfo(),
+			FrequencyReductionCause: common.RetError,
 		})
 	}
 	colcommon.UpdateCache[chipCache](n, cacheKey, &localCache)

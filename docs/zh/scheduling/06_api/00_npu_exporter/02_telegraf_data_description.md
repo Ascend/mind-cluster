@@ -277,6 +277,19 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p158961122195514"><a name="p158961122195514"></a><a name="p158961122195514"></a>-</p>
 </td>
 </tr>
+<tr id="row_aicore_freq_reduction_cause"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p>NPU</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p>npu_chip_info_aicore_freq_reduction_cause</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p>昇腾AI处理器的AICore降频原因位图</p>
+<div class="note" id="note_aicore_freq_reduction_cause"><a name="note_aicore_freq_reduction_cause"></a><a name="note_aicore_freq_reduction_cause"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>指标值以十进制数值上报，用户需自行按bit位解析各降频原因，0表示没有降频。各bit位对应的降频原因参见<a href="https://gitcode.com/cann/driver/blob/master/docs/zh/Ascend_950_DCMI_API/Ascend_950_DCMI_API/dcmiv2_get_device_info.md#dcmi_main_cmd_lp">DCMI接口说明</a></p>
+</div></div>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p>-</p>
+</td>
+<td class="cellrowborder" valign="top" width="23.94%" headers="mcps1.2.6.1.5 "><ul><li>Atlas 950 SuperPoD液冷超节点</li><li>Atlas 950 SuperPoD Flex液冷超节点</li><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 350加速卡</li></ul>
+</td>
+</tr>
 <tr id="row9224102218282"><td class="cellrowborder" valign="top" width="9.8%" headers="mcps1.2.6.1.1 "><p id="p1095345410280"><a name="p1095345410280"></a><a name="p1095345410280"></a>NPU</p>
 </td>
 <td class="cellrowborder" valign="top" width="24.279999999999998%" headers="mcps1.2.6.1.2 "><p id="p209531154112810"><a name="p209531154112810"></a><a name="p209531154112810"></a>npu_chip_info_network_status</p>
@@ -1134,7 +1147,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 </td>
 <td class="cellrowborder" valign="top" width="11.96119611961196%" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
-<td class="cellrowborder" rowspan="3" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 950 SuperPoD Flex液冷超节点</li></ul>
+<td class="cellrowborder" rowspan="7" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 950 SuperPoD Flex液冷超节点</li></ul>
 </td>
 </tr>
 <tr id="row184616483311"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
@@ -1155,14 +1168,82 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：mW</p>
 </td>
 </tr>
+<tr id="row_optical_host_snr"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_host_snr</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块ODSP主机侧信噪比。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为ODSP</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：dB</p>
+</td>
+</tr>
+<tr id="row_optical_media_snr"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_media_snr</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块ODSP介质侧信噪比。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为ODSP</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：dB</p>
+</td>
+</tr>
+<tr id="row_optical_tx_vpp"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_tx_vpp</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块LPO发端VPP。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为LPO</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：mV</p>
+</td>
+</tr>
+<tr id="row_optical_rx_vpp"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_rx_vpp</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块LPO收端VPP。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为LPO</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：mV</p>
+</td>
+</tr>
 </tbody>
 </table>
 <!-- end id18 -->
 
+## SERDES数据信息<a name="section_serdes_metrics"></a>
+
+**表 14** SERDES数据信息
+
+<a name="table_serdes_metrics"></a>
+<table><thead align="left"><tr id="row_serdes_header"><th class="cellrowborder" valign="top" width="9.08%" id="mcps1.2.9.1.1"><p>类别</p>
+</th>
+<th class="cellrowborder" valign="top" width="27.27%" id="mcps1.2.9.1.2"><p>数据信息名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="24%" id="mcps1.2.9.1.3"><p>数据信息说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="12%" id="mcps1.2.9.1.4"><p>单位</p>
+</th>
+<th class="cellrowborder" valign="top" width="27.65%" id="mcps1.2.9.1.5"><p>支持的产品形态</p>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr id="row_optical_serdes_snr"><td class="cellrowborder" valign="top" headers="mcps1.2.9.1.1 "><p>SERDES</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.9.1.2 "><p>npu_chip_info_serdes_snr</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.9.1.3 "><p>端口SerDes信噪比。udie、port、lane为标签，lane取值为[0:3]</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.9.1.4 "><p>-</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.9.1.5 "><ul><li>Atlas 950 SuperPoD液冷超节点</li><li>Atlas 950 SuperPoD Flex液冷超节点</li><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 350加速卡</li></ul>
+</td>
+</tr>
+</tbody>
+</table>
+
 <!-- npu="910,310p" id20 -->
 ## DDR数据信息<a name="section114607361931169"></a>
 
-**表 14** DDR数据信息
+**表 15** DDR数据信息
 
 <a name="table1251541123212"></a>
 <table><thead align="left"><tr id="row152510419324"><th class="cellrowborder" valign="top" width="11.288871112888712%" id="mcps1.2.6.1.1"><p id="p191542026122120"><a name="p191542026122120"></a><a name="p191542026122120"></a>类别</p>
@@ -1207,7 +1288,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 <!-- npu="950" id22 -->
 ## UB数据信息<a name="section998877563214"></a>
 
-**表 15** UB数据信息
+**表 16** UB数据信息
 
 <a name="table998877563214"></a>
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="8.150815081508151%"><p>类别</p>
@@ -1676,7 +1757,7 @@ Ascend910-0,host=xxx,status=Healthy npu_chip_info_health_status=1i 1694772754612
 
 该组指标与[vNPU数据信息](#section814111613432)中的`vnpu_pod_*`指标来源不同：前者来自enpu-manager，仅适用于软切分场景；后者由DCMI采集。两者不可混算，HBM相关指标单位为Byte（1 KB = 1024 Byte）。
 
-**表 16** 软切分利用率数据信息
+**表 17** 软切分利用率数据信息
 
 <table>
 <thead align="left">

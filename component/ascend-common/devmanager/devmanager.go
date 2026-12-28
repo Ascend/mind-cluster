@@ -128,6 +128,8 @@ type DeviceInterface interface {
 	// GetTopoInfoByDeviceIDAndNicName get the topology type between the NPU and the NIC,
 	// only supported on the A5 generation
 	GetTopoInfoByDeviceIDAndNicName(logicID int32, nicName string) (common.TopoType, error)
+	// GetAICoreFreqReducCause get the AI Core frequency reduction cause bitmask
+	GetAICoreFreqReducCause(logicID int32) (uint64, error)
 }
 
 const (
@@ -781,6 +783,11 @@ func (d *DeviceManager) GetDeviceHbmInfo(logicID int32) (*common.HbmInfo, error)
 // GetPortPktStatsInfo not supported in dcmi v1
 func (d *DeviceManager) GetPortPktStatsInfo(logicID int32, udieID, portID int32) (*common.PortPktStatsInfo, error) {
 	return nil, fmt.Errorf("not support in dcmi v1 api")
+}
+
+// GetAICoreFreqReducCause is not supported in dcmi v1
+func (d *DeviceManager) GetAICoreFreqReducCause(logicID int32) (uint64, error) {
+	return 0, fmt.Errorf("not support in dcmi v1 api")
 }
 
 // GetTopoInfoByDeviceIDAndNicName get the topology type between the NPU and the NIC

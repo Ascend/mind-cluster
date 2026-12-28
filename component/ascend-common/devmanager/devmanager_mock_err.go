@@ -437,6 +437,11 @@ func (d *DeviceManagerMockErr) GetPortPktStatsInfo(logicID int32, udieID, portID
 	return nil, errors.New(errorMsg)
 }
 
+// GetAICoreFreqReducCause get AI Core frequency reduction cause bitmask
+func (d *DeviceManagerMockErr) GetAICoreFreqReducCause(logicID int32) (uint64, error) {
+	return 0, errors.New(errorMsg)
+}
+
 // GetTopoInfoByDeviceIDAndNicName get the topology type between the NPU and the NIC
 func (d *DeviceManagerMockErr) GetTopoInfoByDeviceIDAndNicName(logicID int32, nicName string) (common.TopoType,
 	error) {

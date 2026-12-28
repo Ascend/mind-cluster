@@ -612,7 +612,8 @@ func mockChipCacheWithHealth(n *colcommon.NpuCollector, c *BaseInfoCollector, ch
 		localCache.Store(chip.PhyId, chipCache{chip: chip, timestamp: time.Now(), HealthStatus: status,
 			HealthStatusLabel: label,
 			ErrorCodes:        []int64{0}, Temperature: 0, Power: 0, Voltage: 0, AICoreCurrentFreq: 0,
-			NetHealthStatus: colcommon.Healthy, DevProcessInfo: mockProcessInfo()})
+			NetHealthStatus: colcommon.Healthy, DevProcessInfo: mockProcessInfo(),
+			FrequencyReductionCause: common.RetError})
 	}
 	colcommon.UpdateCache[chipCache](n, colcommon.GetCacheKey(c), &localCache)
 }

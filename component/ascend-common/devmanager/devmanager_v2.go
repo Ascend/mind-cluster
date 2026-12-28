@@ -958,3 +958,8 @@ func (d *DeviceManagerV2) SetMultiDiePolicy(policy dcmi.DiePolicyType) error {
 	hwlog.RunLog.Errorf("set multi die policy failed, error: %v", errNotSupportedInDcmiV2)
 	return fmt.Errorf("set multi die policy failed, error: %v", errNotSupportedInDcmiV2)
 }
+
+// GetAICoreFreqReducCause gets the raw AI Core frequency reduction cause bitmask by DCMI v2.
+func (d *DeviceManagerV2) GetAICoreFreqReducCause(logicID int32) (uint64, error) {
+	return d.DcMgr.DcGetAICoreFreqReducCause(logicID)
+}
