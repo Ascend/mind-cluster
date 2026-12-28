@@ -1,5 +1,7 @@
 # Resource Allocation and Release Under the DRA Mechanism<a name="ZH-CN_TOPIC_000000_dra_deploy_workflow"></a>
 
+This chapter describes resource request and release under the DRA mechanism. Two mutually exclusive schemes, requesting resources through a ResourceClaimTemplate and requesting resources by using an extended resource name, are used to complete configuration, job submission, and cleanup.
+
 ## Working Principle<a name="section_dra_principle"></a>
 
 Ascend DRA manages NPU devices based on the Kubernetes Dynamic Resource Allocation (DRA) mechanism. For the complete lifecycle, see [Before You Start/Lifecycle](00_before_you_start.md#section_dra_life_cycle).
@@ -7,7 +9,7 @@ Ascend DRA manages NPU devices based on the Kubernetes Dynamic Resource Allocati
 There are two schemes for requesting full-NPU resources. They are mutually exclusive, and only one of them can be used:
 
 - **Scheme 1: Request resources through a ResourceClaimTemplate.** Explicitly create a `ResourceClaimTemplate`, and the Pod references it through `spec.resourceClaims`. This scheme applies to scenarios where resource templates need to be explicitly managed or where consistency with the existing `ResourceClaim` process is required. It can be used to request an unsliced full NPU, and it can also request static vNPUs or dynamic vNPUs by replacing `deviceClassName`.
-- **Scheme 2: Request resources by using an extended resource name.** No `ResourceClaimTemplate` is created. The Pod only configures the extended resource name in `resources.requests` and `resources.limits`. This scheme applies to scenarios where only a full NPU needs to be requested and a simpler manifest is preferred, and it requires K8s 1.36 or later. It supports only unsliced physical NPUs. To request vNPUs, use Scheme 1.
+- **Scheme 2: Request resources by using an extended resource name.** No `ResourceClaimTemplate` is created. The Pod only configures the extended resource name in `resources.requests` and `resources.limits`. This scheme applies to scenarios where only a full NPU needs to be requested and a simpler manifest is preferred, and it requires K8s 1.36 or later. It supports only unsliced physical full cards of the Ascend 950 series. To request vNPUs or full cards of other chip generations, use Scheme 1.
 
 ## Prerequisites<a name="section_dra_prereq"></a>
 
@@ -41,7 +43,16 @@ Users define NPU resource requests through a `ResourceClaimTemplate`. By referen
     </pre>
 
     > [!NOTE]
-    > The value of `deviceClassName` is `npu.huawei.com`. This `DeviceClass` is automatically created when `ascend-dra-driver.yaml` is deployed, and its selector matches the unsliced physical NPU whose driver is `npu.huawei.com`. To request vNPUs, change the value to `static-vnpu.huawei.com` or `dynamic-vnpu.huawei.com`. If you only need to request a full NPU and do not want to create a template, see [Scheme 2](#section_scheme_extended_resource).
+    > The value of `deviceClassName` is `npu.huawei.com`. This `DeviceClass` is automatically created when `ascend-dra-driver.yaml` is deployed, and its selector matches the unsliced NPU whose driver is `npu.huawei.com`. To request vNPUs, change the value to `static-vnpu.huawei.com` or `dynamic-vnpu.huawei.com`. When you only request resources by full-NPU type, you can also use [Scheme 2](#section_scheme_extended_resource).
+    >
+    > Filtering full NPUs by healthy `DeviceClass` is currently a proof-of-concept (POC) feature.
+
+    To filter full NPUs by health status, replace the value of `spec.spec.devices.requests[].exactly.deviceClassName` in the template as described in the following table.
+
+    | DeviceClass | Filter condition of full NPUs |
+    | --- | --- |
+    | `npu-chip-healthy.huawei.com` | Selects full NPUs with healthy chips, that is, `chipHealth` is `Healthy`. Full NPUs with unhealthy networks can also match. |
+    | `npu-all-healthy.huawei.com` | Selects full NPUs with both healthy chips and networks, that is, both `chipHealth` and `networkHealth` are `Healthy`. |
 
 2. Create the template.
 
@@ -51,7 +62,7 @@ Users define NPU resource requests through a `ResourceClaimTemplate`. By referen
 
     Command output:
 
-    ```text
+    ```output
     resourceclaimtemplate.resource.k8s.io/ascend-npu-template created
     ```
 
@@ -103,7 +114,7 @@ Deliver a Deployment that references the `ResourceClaimTemplate`. Each Pod repli
 
    Command output:
 
-   ```text
+   ```output
    deployment.apps/dra-test created
    ```
 
@@ -115,7 +126,7 @@ Deliver a Deployment that references the `ResourceClaimTemplate`. Each Pod repli
 
    Command output:
 
-   ```text
+   ```output
    NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE          NOMINATED NODE   READINESS GATES
    dra-test-<random-suffix>   1/1     Running   0          30s   10.244.1.20   node-npu-01   <none>           <none>
    ```
@@ -130,13 +141,13 @@ Deliver a Deployment that references the `ResourceClaimTemplate`. Each Pod repli
 
    Command output:
 
-   ```text
+   ```output
    PrepareResourceClaims is called, number of claims: 1
-   devices prepared for claim <claim-uid>, count=1, cdiIDs=[npu.huawei.com/ascend910=0]
+   devices prepared for claim <claim-uid>, count=1, cdiIDs=[ascend.com/npu=0]
    Returning newly prepared devices for claim '<claim-uid>', count=1
    ```
 
-   Where `<claim-uid>` is the UID of `ResourceClaim`, `cdiIDs` is the CDI device ID list in the format `<driverName>/<class>=<index>`, and the value of `driverName` is `npu.huawei.com`.
+   Where `<claim-uid>` is the UID of `ResourceClaim`, `cdiIDs` is the CDI device ID list in the format `<driverName>/<class>=<index>`, and the value of `driverName` is `ascend.com`.
 
 5. View the generated Container Device Interface (CDI) spec file.
 
@@ -150,7 +161,7 @@ Deliver a Deployment that references the `ResourceClaimTemplate`. Each Pod repli
 
       The following is the output example, where a CDI spec file named after the Claim UID exists:
 
-      ```text
+      ```output
       <claim-uid>.json
       ```
 
@@ -221,7 +232,7 @@ Deliver a Deployment that references the `ResourceClaimTemplate`. Each Pod repli
 
    The following is the output example, where NPU device nodes are visible in the container:
 
-   ```text
+   ```output
    /dev/davinci0
    ```
 
@@ -240,7 +251,7 @@ After the `Deployment` is deleted, when each Pod is deleted, kubelet automatical
 
    Command output:
 
-   ```text
+   ```output
    deployment.apps "dra-test" deleted
    ```
 
@@ -254,7 +265,7 @@ After the `Deployment` is deleted, when each Pod is deleted, kubelet automatical
 
    Command output:
 
-   ```text
+   ```output
    UnprepareResourceClaims is called, number of claims: 1
    devices unprepared for claim <claim-uid>
    ```
@@ -283,9 +294,12 @@ No `ResourceClaim` is created. Instead, the extended resource name is directly c
 
 This method supports only unsliced physical NPUs. `resources.requests` and `resources.limits` must be configured at the same time with equal values, and a value of `1` indicates that one unsliced physical NPU is requested. `static-vnpu.huawei.com` and `dynamic-vnpu.huawei.com` do not have an `extendedResourceName`, so vNPUs cannot be requested in this way. Use [Scheme 1](#section_scheme_claim_template) instead.
 
+> [!NOTE]
+> To verify the POC feature of filtering physical full cards by health status, select a healthy DeviceClass through [Scheme 1](#section_claim_template_config).
+
 ### Configuring the YAML File<a name="section_extended_config"></a>
 
-1. Confirm the mapping between resource names and chip generations. The resource name must be equal to the `extendedResourceName` of a `DeviceClass`.
+1. Confirm the extended resource name:
 
     **Table 1** Mapping between extended resource names and DeviceClasses
 
@@ -293,10 +307,11 @@ This method supports only unsliced physical NPUs. `resources.requests` and `reso
 
     | Extended Resource Name | DeviceClass | Applicable Chips |
     |--|--|--|
-    | `huawei.com/Ascend910` | ascend910.ext.huawei.com | Ascend910 series, `chipName` starts with `910` or `Ascend910` |
     | `huawei.com/npu` | npu.ext.huawei.com | Ascend950 series, `chipName` starts with `Ascend950` |
 
     > [!NOTE]
+    > The extended resource name supports only the Ascend 950 series.
+    >
     > Do not deploy Ascend Device Plugin on the same node. The extended resource names reported by Device Plugin are the same as those in this table. If both exist at the same time, the same card is counted twice, and a resource name conflict is triggered.
 
 2. Create the `dra-extended-npu.yaml` file. The service Pod only needs to configure `requests` and `limits`, and does not configure `spec.resourceClaims`.
@@ -318,12 +333,10 @@ This method supports only unsliced physical NPUs. `resources.requests` and `reso
         - sleep inf
         resources:
           <strong>requests:</strong>
-            <strong>huawei.com/Ascend910: 1     # Request one unsliced physical full card. Modify as needed</strong>
+            <strong>huawei.com/npu: 1     # Request one unsliced physical full card. Modify as needed</strong>
           <strong>limits:</strong>
-            <strong>huawei.com/Ascend910: 1     # Must be equal to requests</strong>
+            <strong>huawei.com/npu: 1     # Must be equal to requests</strong>
     </pre>
-
-    For Ascend950 NPUs, change both `huawei.com/Ascend910` to `huawei.com/npu`.
 
 ### Delivering a Job<a name="section_extended_apply"></a>
 
@@ -342,7 +355,7 @@ This method supports only unsliced physical NPUs. `resources.requests` and `reso
 
    The following is the output example. `Running` in the first `STATUS` indicates that the container has started, and a non-empty `resourceClaimName` in the second output indicates that the scheduler has completed resource allocation:
 
-   ```text
+   ```output
    NAME                READY   STATUS    RESTARTS   AGE
    dra-extended-npu    1/1     Running   0          25s
 
@@ -357,7 +370,7 @@ This method supports only unsliced physical NPUs. `resources.requests` and `reso
 
    The following is the output example:
 
-   ```text
+   ```output
    /dev/davinci0
    ```
 
@@ -373,7 +386,7 @@ After the Pod is deleted, kubelet automatically calls the `UnprepareResourceClai
 
    Command output:
 
-   ```text
+   ```output
    pod "dra-extended-npu" deleted
    ```
 
@@ -385,7 +398,7 @@ After the Pod is deleted, kubelet automatically calls the `UnprepareResourceClai
 
    Command output:
 
-   ```text
+   ```output
    UnprepareResourceClaims is called, number of claims: 1
    devices unprepared for claim <claim-uid>
    ```
@@ -404,6 +417,5 @@ After the Pod is deleted, kubelet automatically calls the `UnprepareResourceClai
 
 - **Idempotence**: Both `Prepare` and `Unprepare` operations are idempotent. Calling `Prepare` again on an already prepared Claim returns the same allocation result; calling `Unprepare` again on an already unprepared Claim is a no-op and does not report an error.
 - **Checkpoint mechanism**: The DRA plugin persists the allocation relationship between Claims and devices through a checkpoint file (`checkpoint.json`). After the plugin is restarted, the allocation state is restored from the checkpoint, ensuring that already prepared Claims are not affected.
+- **Relationship with Ascend Device Plugin**: DRA and Device Plugin are two different device access modes and are mutually exclusive. Nodes that use DRA do not need to deploy Ascend Device Plugin. The extended resource name used by [Scheme 2](#scheme-2-requesting-resources-by-using-an-extended-resource-name) is the same as the name reported by Device Plugin, so the two cannot be used on the same node at the same time.
 - **Deployment cleanup**: After the service-side resources are deleted, to uninstall the component, run `kubectl delete -f ascend-dra-driver.yaml`.
-- **DeviceClass**: DRA automatically creates a DeviceClass named `npu.huawei.com` during deployment, and its selector matches all devices whose driver is `npu.huawei.com`. Users do not need to manually create a DeviceClass.
-- **Relationship with Ascend Device Plugin**: DRA and Ascend Device Plugin are two different device access modes. Their functions are mutually exclusive on the same node, and they do not need to be deployed at the same time.

@@ -8,20 +8,17 @@ Registers a role.
 
 **Prototype<a name="section1818889191813"></a>**
 
-<pre>
-rpc Register(RegisterReq) returns (Ack)</pre>
+```protobuf
+rpc Register(RegisterReq) returns (Ack)
+```
 
 **Input Parameters<a name="section1177311115553"></a>**
 
-**Table 1**  Parameter description
-
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|RegisterReq|message RegisterReq {<p>string  uuid = 1;</p><p>Position pos = 2;</p>}<p>message Position {<p>string role = 1;</p><p>string serverRank = 2;</p><p>string processRank = 3;</p>}</p>|<p>**uuid**: Registration message UUID</p><p>**pos**: Registration message source</p><p>**role**: Registered role: such as Proxy, Worker, Agent, Mgr</p><p>**serverRank**: Server Rank information of the role</p><p>**processRank**: Process rank information of the role. Required for Worker role; Proxy, Agent, Mgr roles do not involve this information, uniformly fill in -1</p>|
+|RegisterReq|message RegisterReq {<p>string uuid = 1;</p><p>Position pos = 2;</p>}<p>message Position {<p>string role = 1;</p><p>string serverRank = 2;</p><p>string processRank = 3;</p>}</p>|<p>**uuid**: Registration message UUID</p><p>**pos**: Registration message source</p><p>**role**: Registered role: such as Proxy, Worker, Agent, Mgr</p><p>**serverRank**: Server Rank information of the role</p><p>**processRank**: Process rank information of the role. Required for Worker role; Proxy, Agent, Mgr roles do not involve this information, uniformly fill in -1</p>|
 
 **Return Value<a name="section4468173015517"></a>**
-
-**Table 2**  Return value description
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
@@ -35,20 +32,17 @@ Discovers paths.
 
 **Prototype<a name="section1818889191813"></a>**
 
-<pre>
-rpc PathDiscovery(PathDiscoveryReq) returns (Ack)</pre>
+```protobuf
+rpc PathDiscovery(PathDiscoveryReq) returns (Ack)
+```
 
 **Input Parameters<a name="section1177311115553"></a>**
 
-**Table 1** Parameter description
-
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|PathDiscoveryReq|message PathDiscoveryReq {<p>string  uuid = 1;</p><p>Position proxyPos = 2;</p><p>repeated Position path = 3;</p>}|<p>**uuid**: Message UUID</p><p>**proxyPos**: Position information of the role that initiates the `PathDiscovery` request</p><p>**path**: List of position information of roles that the `PathDiscovery` request passes through</p>|
+|PathDiscoveryReq|message PathDiscoveryReq {<p>string uuid = 1;</p><p>Position proxyPos = 2;</p><p>repeated Position path = 3;</p>}|<p>**uuid**: Message UUID</p><p>**proxyPos**: Position information of the role that initiates the `PathDiscovery` request</p><p>**path**: List of position information of roles that the `PathDiscovery` request passes through</p>|
 
 **Return Value<a name="section4468173015517"></a>**
-
-**Table 2**  Return value description
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
@@ -62,20 +56,17 @@ Sends a message.
 
 **Prototype<a name="section1818889191813"></a>**
 
-<pre>
-rpc TransferMessage(Message) returns (Ack)</pre>
+```protobuf
+rpc TransferMessage(Message) returns (Ack)
+```
 
 **Input Parameters<a name="section1177311115553"></a>**
-
-**Table 1**  Parameter description
 
 | Parameter | Type (Protobuf Definition) | Description |
 |--|--|--|
 | Message | <p>message MessageHeader {<p>string uuid = 1;</p><p>string mtype = 2;</p><p>bool sync = 3;</p><p>Position src = 4;</p><p>Position dst = 5;</p><p>int64 createTime = 6;</p>}</p><p>message Message {<p>MessageHeader header = 1;</p><p>string body = 2;</p>}</p> | <p>**uuid**: Message UUID</p><p>**mtype**: Message type</p><p>**sync**: Whether to send synchronously</p><p>**src**: Message source information</p><p>**dst**: Message destination information</p><p>**createTime**: Message creation timestamp</p><p>**header**: Message header</p><p>**body**: Message body</p> |
 
 **Return Value<a name="section4468173015517"></a>**
-
-**Table 2**  Return value description
 
 | Return Value | Type (Protobuf Definition) | Description |
 |--|--|--|
@@ -89,20 +80,17 @@ Subscribes to messages from the server.
 
 **Prototype<a name="section1818889191813"></a>**
 
-<pre>
-rpc InitServerDownStream(stream Ack) returns (stream Message)</pre>
+```protobuf
+rpc InitServerDownStream(stream Ack) returns (stream Message)
+```
 
 **Input Parameters<a name="section1177311115553"></a>**
-
-**Table 1** Parameter description
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
 |stream Ack|<p>message MessageHeader {<p>string uuid = 1;</p><p>string mtype = 2;</p><p>bool sync = 3;</p><p>Position src = 4;</p><p>Position dst = 5;</p><p>int64 createTime = 6;</p>}</p><p>message Message {<p>MessageHeader header = 1;</p><p>string body = 2;</p>}</p>|<p>**uuid**: Message UUID</p><p>**mtype**: Message type</p><p>**sync**: Whether to send synchronously</p><p>**src**: Message source information</p><p>**dst**: Message destination information</p><p>**createTime**: Message creation timestamp</p><p>**header**: Message header</p><p>**body**: Message body</p>|
 
 **Return Value<a name="section4468173015517"></a>**
-
-**Table 2** Return value description
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|

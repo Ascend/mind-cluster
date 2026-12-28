@@ -2,7 +2,7 @@
 
 SuperPoD fault diagnosis is a diagnostic feature specifically designed for SuperPoD, which requires simultaneous consideration of three types of logs: Host (server), BMC (baseboard management controller), and LCNE (UnifiedBus switch).
 
-Host logs refer to all logs other than BMC and LCNE logs in the [Log Collection Archive Directory Structure](02_log_collection.md#log-collection-archive-directory-structure).
+Host logs refer to all logs other than BMC and LCNE logs in the [Log Collection Archive Directory Structure](./02_log_collection.md#log-collection-archive-directory-structure).
 
 ## Use Cases
 
@@ -11,10 +11,10 @@ SuperPoD fault diagnosis supports the following two scenarios:
 | Scenario                          | Applicable Condition                              | Description                                        |
 |-----------------------------------|---------------------------------------------------|----------------------------------------------------|
 | Automatic topology association    | Host, BMC, and LCNE logs are all available.        | The simplest method; topology is associated automatically. |
-| Manual topology association       | Any of the host, BMC, or LCNE logs is missing     | The parsing results need to be associated manually. |
+| Manual topology association       | Any of the host, BMC, or LCNE logs is missing.     | The parsing results need to be associated manually. |
 
->[!NOTE]
->When the log level is configured too low, log flooding may overwrite key logs and make diagnosis impossible. Configure the log level appropriately.
+> [!NOTE]
+> When the log level is configured too low, log flooding may overwrite key logs and make diagnosis impossible. Configure the log level appropriately.
 
 ## Scenario 1: Automatic Topology Association (Recommended)
 
@@ -32,7 +32,7 @@ SuperPoD fault diagnosis supports the following two scenarios:
 
     > [!NOTE]
     >
-    > - The host-side logs must contain the `dmidecode.txt` information.
+    > - Host-side logs must contain the `dmidecode.txt` information.
     > - If there are multiple devices, parse them into the worker-1, worker-2, and other directories accordingly. You can also name them by device IP.
 
 2. The parsed directory structure is as follows:
@@ -40,16 +40,16 @@ SuperPoD fault diagnosis supports the following two scenarios:
     ```text
     SuperPoD parsing output directory/
         ├── bmc
-        |   └── worker-0
-        |       ├── ascend-kg-analyzer.json
-        |       ├── ascend-kg-parser.json
-        |       └── server-info.json
+        │   └── worker-0
+        │       ├── ascend-kg-analyzer.json
+        │       ├── ascend-kg-parser.json
+        │       └── server-info.json
         ├── host
-        |   └── worker-0
-        |       ├── ascend-kg-analyzer.json
-        |       ├── ascend-kg-parser.json
-        |       ├── ascend-rc-parser.json
-        |       └── server-info.json
+        │   └── worker-0
+        │       ├── ascend-kg-analyzer.json
+        │       ├── ascend-kg-parser.json
+        │       ├── ascend-rc-parser.json
+        │       └── server-info.json
         └── lcne
             └── worker-0
                 ├── ascend-kg-analyzer.json
@@ -72,7 +72,7 @@ SuperPoD fault diagnosis supports the following two scenarios:
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
     |   Version Information   |    Type    | Version                                                                                                                                            |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                                                         |
+    |              | Fault-Diag | 26.3.0                                                                                                                                         |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
     | Root Cause Node Analysis |    Type    | Description                                                                                                                                            |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -120,7 +120,7 @@ When any of the host, BMC, or LCNE logs is missing, manual association is requir
 1. Perform parsing operations.
 
     ```shell
-    # Specify both Host and BMC logs during cleaning.
+    # Specify both Host and BMC logs during parsing.
     ascend-fd parse --process_log <Plog_log_directory_on_device_0> --bmc_log <BMC_log_directory_on_device_0> -o <SuperPoD_parsing_output_directory/worker-0>
     ascend-fd parse --process_log <Plog_log_directory_on_device_1> --bmc_log <BMC_log_directory_on_device_1> -o <SuperPoD_parsing_output_directory/worker-1>
     ascend-fd parse --process_log <Plog_log_directory_on_device_2> --bmc_log <BMC_log_directory_on_device_2> -o <SuperPoD_parsing_output_directory/worker-2>
@@ -132,7 +132,7 @@ When any of the host, BMC, or LCNE logs is missing, manual association is requir
     > - The host-side logs use `--process_log` as an example. You can directly use `-i` to include other collected logs (such as `device_log`, `dl_log`, etc.).
     > - Parsing results from different devices should be placed under different worker directories.
     > - Different devices should correspond to different worker directories (for example, five devices correspond to worker-0 through worker-4 respectively).
-    > - The example only shows the parsing results of three devices. In actual scenarios, you need to map different worker directories according to the number of devices.
+    > - The example only shows the parsing results of three devices. In actual scenarios, map different worker directories according to the number of devices.
 
 2. The parsed directory structure is as follows:
 
@@ -177,7 +177,7 @@ When any of the host, BMC, or LCNE logs is missing, manual association is requir
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
     |   Version Information   |    Type    | Version                                                                                                                                                                        |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                                                         |
+    |              | Fault-Diag | 26.3.0                                                                                                                                         |
     |              |   Driver   | 25.2.0                                                                                                                                          |
     |              |  Firmware  | 7.7.0.3.220                                                                                                                                     |
     |              |  Toolkit   | 8.1.RC1                                                                                                                                         |
@@ -216,7 +216,7 @@ When any of the host, BMC, or LCNE logs is missing, manual association is requir
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
     |   Version Information   |    Type    | Version                                                                                                                                            |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                                                         |
+    |              | Fault-Diag | 26.3.0                                                                                                                                         |
     |              |   Driver   | 25.2.0                                                                                                                                          |
     |              |  Firmware  | 7.7.0.3.220                                                                                                                                     |
     |              |  Toolkit   | 8.1.RC1                                                                                                                                         |
@@ -260,5 +260,5 @@ When any of the host, BMC, or LCNE logs is missing, manual association is requir
     ```text
     fault_diag_result/
     ├── diag_report_xxx.xxx.xx8.201-xxx.xxx.xx2.204-xxx.xxx.8.183-xxx.xxx.x7.203.json # Diagnostic result 1
-    └── diag_report_xxx.xxx.xx7.11.json #Diagnostic result 2
+    └── diag_report_xxx.xxx.xx7.11.json # Diagnostic result 2
     ```

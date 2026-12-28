@@ -13,11 +13,11 @@ Ascend NPU hardware resources mainly include AICore (used for AI model computati
 
 **Figure 1** HDK-based virtual instance solution<a name="fig987114711574"></a>
 
-![](../../../../figures/scheduling/hdk-based-virtual-instance-solution.PNG)
+![HDK-based virtual instance architecture: NPU resources of a physical or virtual machine are partitioned into multiple vNPUs by the HDK and mounted to containers](../../../../figures/scheduling/hdk-based-virtual-instance-solution.PNG)
 
 ## Product Support Description<a name="section17326115542216"></a>
 
-**Table 1** Supported products
+**Table 1** Product support
 
 <a name="table32786155236"></a>
 <table><thead align="left"><tr id="row4278815202313"><th class="cellrowborder" valign="top" width="31.78%" id="mcps1.2.5.1.1"><p id="p22785157230"><a name="p22785157230"></a><a name="p22785157230"></a>Product Series</p>
@@ -149,13 +149,14 @@ Ascend NPU hardware resources mainly include AICore (used for AI model computati
 - Static virtualization and dynamic virtualization are implemented based on HDK. After the NPU is partitioned into vNPUs through the HDK interface, the vNPUs are mounted to containers for use.
 - If you need dynamic virtualization, directly refer to the [Dynamic vNPU Scheduling](./05_dynamic_vnpu_scheduling/01_dynamic_vnpu_scheduling_inference.md) section. You do not need to create vNPUs using the `npu-smi` command in advance.
 - If you need static virtualization, first [Creating vNPUs](./04_static_vnpu_scheduling/01_creating_vnpu.md), and then mount the vNPUs to containers.
+- For detailed descriptions of the `npu-smi` commands, see the "[Ascend Virtualization Instance (AVI) Related Commands](https://support.huawei.com/enterprise/zh/doc/EDOC1100621085/426cffd9)" section in the *Atlas A3 Center Inference and Training Hardware npu-smi Command Reference*.
 
 ## Usage Constraints<a name="section911013420264"></a>
 
 - After a physical NPU is virtualized into vNPUs, the physical NPU can no longer be mounted to a container for use, nor can it be passed through to a virtual machine for use.
 - A vNPU can be used by only one task container. Multiple task containers are not supported to use the same vNPU.
 <!-- npu="310p" id1 -->
-- The working modes of the two chips on the Atlas 300I Duo inference card must be consistent. That is, both chips must use the virtual instance function, or both must use the entire card. Plan this according to your service requirements.
+- The working modes of the two chips on the Atlas 300I Duo inference card must be consistent, that is, both use the virtual instance function or both use the entire card. Plan this according to your service requirements.
 <!-- end id1 -->
 - The virtual instance template is used to partition resources of all NPUs on the entire server. Mixing standard cards of different specifications is not supported. For example, the Atlas 300V Pro video analysis card supports 24 GB and 48 GB memory specifications, but mixing cards of these two memory specifications for virtualization is not supported. Mixing <term>Atlas training products</term> with 30 AICores and <term>Atlas training products</term> with 32 AICores is also not supported.
 <!-- npu="910" id2 -->

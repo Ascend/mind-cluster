@@ -1,10 +1,12 @@
 # Installation and Deployment
 
+This section describes how to install and deploy MindIO ACP, including pre-installation preparation, and procedures for installing the MindIO ACP SDK on compute nodes and uninstalling it.
+
 ## Before You Start
 
 ### Disclaimer
 
-This document may contain third-party information, products, services, software, components, data, or content (collectively referred to as "third-party content"). Huawei does not control and assumes no responsibility for third-party content, including but not limited to accuracy, compatibility, reliability, availability, legality, appropriateness, performance, non-infringement, update status, etc., unless otherwise explicitly stated in this document. Mentioning or referencing any third-party content in this document does not imply endorsement or warranty by Huawei.
+This document may contain third-party information, products, services, software, components, data, or content (collectively referred to as "third-party content"). Huawei does not control and assumes no responsibility for third-party content, including but not limited to accuracy, compatibility, reliability, availability, legality, appropriateness, performance, non-infringement, and update status, unless otherwise explicitly stated in this document. Mentioning or referencing any third-party content in this document does not imply endorsement or warranty by Huawei.
 
 If you require third-party licenses, obtain them through legal means, unless otherwise explicitly stated in this document.
 
@@ -12,7 +14,6 @@ If you require third-party licenses, obtain them through legal means, unless oth
 
 - When the [MindIO TFT](../00_fault_recovery_acceleration/01_product_description.md) framework is saving a checkpoint to MindIO ACP, if the checkpoint save fails, the checkpoint currently being saved cannot be used as a training recovery point. The training framework needs to recover from the last complete checkpoint.
 - If a MindIO ACP fault occurs during training, for services that have already been delivered, the MindIO ACP SDK will retry the connection three times. If all three attempts fail, it will fall back to the native storage method, with a maximum retry wait time of 60 seconds. If a MindIO ACP fault occurs before training starts, the MindIO ACP SDK will skip connecting to MindIO ACP, and the checkpoint data will be directly written to the native data storage.
-- This feature is not compatible with versions earlier than MindSpore 2.7.0.
 
 ## Pre-installation Preparation
 
@@ -20,7 +21,7 @@ If you require third-party licenses, obtain them through legal means, unless oth
 
 **Figure 1** Deployment logic
 
-![](../../../figures/scheduling/deployment-logic-acp.png)
+![Logical deployment diagram: service, storage, and parameter plane connections between the management node, compute nodes, and storage node](../../../figures/scheduling/deployment-logic-acp.png)
 
 The nodes related to training jobs on the deep learning platform include compute nodes and storage nodes. The main functions of each type of node are as follows:
 
@@ -103,12 +104,12 @@ Use MindIO ACP SDK to interface with Torch and MindSpore, accelerating the check
 
 1. Log in to the installation node as the installation user *{MindIO-install-user}*.
 
-    >[!NOTE] **NOTE**
+    > [!NOTE]
     >The password set for the installation user must comply with the [password complexity requirements](./07_appendixes.md#password-complexity-requirements). The password validity period is 90 days. You can modify the number of days for the validity period in the `"/etc/login.defs"` file, or use the `chage` command to set the user validity period. For details, see [Setting User Validity Period](./07_appendixes.md).
 
 2. Upload the memory cache system package to a path on the device where the installation user has read and write permissions.
 
-    > [!NOTE] **NOTE**
+    > [!NOTE]
     > - The actual package name of the memory cache system package shall prevail.
     > - If the Python environment is a shared directory, upload the package on any compute node. Otherwise, upload the installation package on all compute nodes.
 
@@ -133,7 +134,7 @@ Use MindIO ACP SDK to interface with Torch and MindSpore, accelerating the check
 
     - If MindIO ACP SDK is installed for the first time, the following output indicates a successful installation.
 
-        ```bash
+        ```output
         Processing ./mindio_acp-{mindio_acp_version}-py3-none-linux_{arch}.whl
         Installing collected packages: mindio_acp
         Successfully installed mindio_acp-{version}
@@ -141,7 +142,7 @@ Use MindIO ACP SDK to interface with Torch and MindSpore, accelerating the check
 
     - If MindIO ACP SDK is not installed for the first time, the following output indicates a successful installation.
 
-        ```bash
+        ```output
         Processing ./mindio_acp-{mindio_acp_version}-py3-none-linux_{arch}.whl
          Installing collected packages: mindio_acp
            Attempting uninstall: mindio_acp

@@ -1,5 +1,7 @@
 # ClusterD<a name="ZH-CN_TOPIC_0000002511346341"></a>
 
+This chapter describes how to install and deploy ClusterD.
+
 - Users who use full-NPU scheduling, static vNPU scheduling, dynamic vNPU scheduling, resumable training, elastic training, chip fault recovery, or rescheduling must install ClusterD. ClusterD can provide full information collection services only when both Ascend Device Plugin and NodeD components exist in the cluster.
 - When you install ClusterD, it is recommended to install Volcano in advance. If ClusterD is installed before Volcano, the Pod where ClusterD resides may experience `CrashLoopBackOff`. ClusterD will return to normal only after the Volcano Pod starts.
 - Users who only use containerization support and resource monitoring do not need to install ClusterD. Please skip this chapter directly.
@@ -16,18 +18,18 @@
 
     The following is an example of the output:
 
-    ```ColdFusion
-    clusterd                   v26.2.0              c532e9d0889c        About an hour ago         126MB
+    ```output
+    clusterd                   v26.3.0              c532e9d0889c        About an hour ago         126MB
     ```
 
     - If correct, perform [Step 2](#li615118054419).
     - If not correct, see [Preparing an Image](./01_preparing_for_installation.md#preparing-an-image) to complete image building and distribution.
 
 2. <a name="li615118054419"></a>Copy the YAML files from the extracted ClusterD software package directory to any directory on the K8s management node.
-3. If you do not need to modify the component startup parameters, skip this step. Otherwise, modify the ClusterD startup parameters in the YAML file based on the actual situation. For startup parameters, see [Table 2](#table11614104894617). You can run `./clusterd -h` in the ClusterD binary package directory to view the parameter description.
+3. If you do not need to modify the component startup parameters, skip this step. Otherwise, modify the ClusterD startup parameters in the YAML file based on the actual situation. For startup parameters, see [Table 3](#table11614104894617). You can run `./clusterd -h` in the ClusterD binary package directory to view the parameter description.
 4. (Optional) In `clusterd-v{version}.yaml`, configure the detection switch for manually isolated chips, fault frequency, de-isolation time, etc.
 
-    ```Yaml
+    ```yaml
     apiVersion: v1
     kind: ConfigMap
     metadata:
@@ -42,7 +44,7 @@
         release:
           fault_free_hours: 48
       silent_fault_policy.conf: |
-        enabled: false
+        enabled: true
         detect:
           min_task_cards: 16
           consecutive_times: 3
@@ -61,11 +63,11 @@
     |--|--|--|--|
     |enabled|-|bool|Detection switch for manually isolated chips. Values include: <ul><li>true: enabled.</li><li>false: disabled.</li></ul><p>The default value is true. If this switch is turned off, all chips manually isolated by ClusterD and related caches will be cleared.</p><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>The YAML specification supports multiple boolean value formats (including case variants), but different parsers (such as K8s, Go, and Python) have varying compatibility, and not all formats are supported. It is recommended to use lowercase true/false uniformly.</p></div></div>|
     |separate|fault_window_hours|int|Duration for manual chip isolation. Within this duration, if the number of faults with the same fault code reaches the fault_threshold value, ClusterD will manually isolate the faulty chip. The value range is [1, 720], the default value is 24, and the unit is h (hour).|
-    |-|fault_threshold|int|Threshold for manual chip isolation. The value range is [1, 50], the default value is 3, and the unit is times.|
+    |separate|fault_threshold|int|Threshold for manual chip isolation. The value range is [1, 50], the default value is 3, and the unit is times.|
     |release|fault_free_hours|int|Time to unisolate, indicating the time elapsed since the last isolation triggered by reaching the frequency threshold. After this time, isolation will be removed. The value range is [1, 240] or -1, the default value is 48, and the unit is h (hour).<ul><li>The time when the frequency threshold was last reached is the LastSeparateTime in clusterd-manual-info-cm. For details about clusterd-manual-info-cm, see [clusterd-manual-info-cm](../../../06_api/04_clusterd/00_cluster_resources.md#clusterd-manual-info-cm).</li><li>Configuring -1 disables the unisolation function.</li><li>When automatic unisolation is performed upon reaching the unisolation time, the isolation will be removed regardless of whether the fault has recovered.</li></ul>|
 
     >[!NOTE]
-    >If the `enabled` field is missing, ClusterD will recognize it as `false`; if other int type fields are missing, ClusterD will recognize them as `0`.
+    >If the `enabled` field is missing, ClusterD will recognize it as `true`; if other int type fields are missing, ClusterD will recognize them as `0`.
 
     **Table 2** Parameter description of silent_fault_policy.conf
 
@@ -73,7 +75,7 @@
 
     |Primary Parameter|Secondary Parameter|Type|Description|
     |--|--|--|--|
-    |enabled|-|bool|Silent fault detection switch. Values include: <ul><li>true: enables silent fault detection.</li><li>false: disables silent fault detection.</li></ul><p>The default value is false. When this switch is disabled, ClusterD will clear the silent faults in the clusterd-manual-info-cm and statistic-fault-info ConfigMaps.</p>|
+    |enabled|-|bool|Silent fault detection switch. Values include: <ul><li>true: enables silent fault detection.</li><li>false: disables silent fault detection.</li></ul><p>The default value is true. When this switch is disabled, ClusterD will clear the silent faults in the clusterd-manual-info-cm and statistic-fault-info ConfigMaps.</p>|
     |detect|min_task_cards|int|Total number of NPUs in a job required for silent fault determining. The value range is (0, 10000000), and the default value is 16.|
     |detect|consecutive_times|int|Number of valid rescheduling attempts that must be reached within the determining period before a silent fault is determined. The value range is (0, 10000), and the default value is 3.|
     |detect|hardware_fault_window_seconds|int|Window without hardware faults before and after rescheduling. The value range is (3, 86400), the default value is 30, and the unit is second.|
@@ -83,7 +85,7 @@
     >[!NOTE]
     >- The fault code and level of a silent fault are configured in `publicFaultConfiguration.json`, and users can adjust the level through `publicCustomization.json`. The sender `clusterd` has been configured in `publicFaultResource` by default.
     >- You can manually delete the silent fault entry of the node in `clusterd-manual-info-cm` (clear all chips in the value of the `Total` field) to release the silent fault in advance. For details about `clusterd-manual-info-cm`, see [clusterd-manual-info-cm](../../../06_api/04_clusterd/00_cluster_resources.md#clusterd-manual-info-cm).
-    >- If the `enabled` field is missing, ClusterD recognizes it as `false`. If other fields are not configured or their values are invalid, ClusterD uses the default values of these fields.
+    >- If the `enabled` field is missing, ClusterD recognizes it as `true`. If other fields are not configured or their values are invalid, ClusterD uses the default values of these fields.
 
 5. On the management node, in the path where the YAML file is located, run the following command to start ClusterD.
 
@@ -93,7 +95,7 @@
 
     Example:
 
-    ```ColdFusion
+    ```output
     clusterrolebinding.rbac.authorization.k8s.io/pods-clusterd-rolebinding created
     lease.coordination.k8s.io/cluster-info-collector created
     deployment.apps/clusterd created
@@ -108,9 +110,9 @@
 
     The following is an example of the output. `Running` indicates that the component startup is successful.
 
-    ```ColdFusion
+    ```output
     NAME                          READY   STATUS              RESTARTS   AGE
-    clusterd-7844cb867d-fwcj7     0/1     Running            0          45s
+    clusterd-7844cb867d-fwcj7     1/1     Running            0          45s
     ```
 
 >[!NOTE]
@@ -122,7 +124,7 @@
 
 ## Parameter Description<a name="section1250239182212"></a>
 
-**Table 2** ClusterD startup parameters
+**Table 3** ClusterD startup parameters
 
 <a name="table11614104894617"></a>
 <table><thead align="left"><tr id="row2614114884616"><th class="cellrowborder" valign="top" width="30%" id="mcps1.2.5.1.1"><p id="p961416489463"><a name="p961416489463"></a><a name="p961416489463"></a>Parameter</p>
@@ -179,7 +181,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p17615154874610"><a name="p17615154874610"></a><a name="p17615154874610"></a>30</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of rotated log files to retain. The value range is 1 to 30.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of rotated log files to retain. The value range is 1 to 180.</p>
 </td>
 </tr>
 <tr id="row147481810102010"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p15748191011204"><a name="p15748191011204"></a><a name="p15748191011204"></a>-useProxy</p>
@@ -190,7 +192,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p2748131042020"><a name="p2748131042020"></a><a name="p2748131042020"></a>Whether to use a proxy to forward gRPC requests.</p>
 <a name="ul71770166215"></a><a name="ul71770166215"></a><ul id="ul71770166215"><li>true: Yes</li><li>false: No
-</li></ul><div class="note" id="note12300045132119"><a name="note12300045132119"></a><a name="note12300045132119"></a><span class="notetitle">Note</span><div class="notebody"><p id="p17300245162118"><a name="p17300245162118"></a><a name="p17300245162118"></a>It is recommended to set this parameter to "true" in the startup YAML and perform security hardening for ClusterD. For details, see the <a href="../../../07_references/04_security_hardening.md#clusterd-security-hardening">ClusterD Security Hardening</a> section.</p>
+</li></ul><div class="note" id="note12300045132119"><a name="note12300045132119"></a><a name="note12300045132119"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p17300245162118"><a name="p17300245162118"></a><a name="p17300245162118"></a>It is recommended to set this parameter to "true" in the startup YAML and perform security hardening for ClusterD. For details, see the <a href="../../../07_references/04_security_hardening.md#clusterd-security-hardening">ClusterD Security Hardening</a> section.</p>
 </div></div>
 </td>
 </tr>

@@ -1,4 +1,6 @@
-# Ascend Operator<a name="ZH-CN_TOPIC_0000002479386414"></a>
+# Ascend Operator<a name="ZH-CN_TOPIC_0000002479386415"></a>
+
+This section describes how to install and deploy Ascend Operator.
 
 - Users who use full-NPU scheduling (training), static vNPU scheduling (training), resumable training, or elastic training must install Ascend Operator. If Volcano is used as the scheduler, it must be installed first; otherwise, Ascend Operator will fail to start.
 - Users who use full-NPU scheduling (inference) and rescheduling to submit distributed inference job of the AscendJob type must install Ascend Operator.
@@ -16,8 +18,8 @@
 
     The following is an example of the output:
 
-    ```ColdFusion
-    ascend-operator                      v26.2.0              c532e9d0889c        About an hour ago         137MB
+    ```output
+    ascend-operator                      v26.3.0              c532e9d0889c        About an hour ago         137MB
     ```
 
     - If correct, proceed to [Step 2](#li19793191914420).
@@ -64,7 +66,7 @@
 
     The following is a startup example:
 
-    ```ColdFusion
+    ```output
     deployment.apps/ascend-operator-manager created
     serviceaccount/ascend-operator-manager created
     clusterrole.rbac.authorization.k8s.io/ascend-operator-manager-role created
@@ -81,7 +83,7 @@
 
     The following is an example of the output. **Running** indicates that the component startup is successful.
 
-    ```ColdFusion
+    ```output
     NAME                                         READY   STATUS    RESTARTS   AGE
     ...
     ascend-operator-7667495b6b-hwmjw      1/1    Running  0         11s
@@ -153,7 +155,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p17615154874610"><a name="p17615154874610"></a><a name="p17615154874610"></a>30</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of log files retained after dumping. The value range is 1 to 30, in units of file count.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of log files retained after dumping. The value range is 1 to 180.</p>
 </td>
 </tr>
 <tr id="row25282845417"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p155314286546"><a name="p155314286546"></a><a name="p155314286546"></a>-enableGangScheduling</p>
@@ -162,7 +164,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p55362825414"><a name="p55362825414"></a><a name="p55362825414"></a>true</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p3537285549"><a name="p3537285549"></a><a name="p3537285549"></a>Whether to enable "gang" policy scheduling. It is enabled by default. When enabled, task scheduling is performed based on the scheduler specified by the task. For details about "gang" policy scheduling, see the <a href="https://volcano.sh/docs/scheduler/overview/" target="_blank" rel="noopener noreferrer">open-source Volcano official documentation</a>.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p3537285549"><a name="p3537285549"></a><a name="p3537285549"></a>Whether to enable "gang" policy scheduling. It is enabled by default. When enabled, task scheduling is performed based on the scheduler specified by the task. For details about "gang" policy scheduling, see the <a href="https://volcano.sh/docs/v1.9.0/Scheduler/Plugins" target="_blank" rel="noopener noreferrer">open-source Volcano official documentation</a>.</p>
 <a name="ul1161205685015"></a><a name="ul1161205685015"></a><ul id="ul1161205685015"><li>true: Enable "gang" policy scheduling.<p id="p1469315258274"><a name="p1469315258274"></a><a name="p1469315258274"></a>When using the job-level elastic scaling feature, the value of this field must be set to true.</p>
 </li><li>false: Disable "gang" policy scheduling.</li></ul>
 </td>

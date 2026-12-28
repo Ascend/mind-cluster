@@ -150,7 +150,7 @@ In addition to the sheet label colors, some cells within the report also use col
 | Field | Meaning               |
 |------|------------------|
 | Host ID | Unique identifier of the host within the tool     |
-| Host Name | Host hostname      |
+| Host Name | Host name      |
 | Equipment Room Name | Equipment room name           |
 | Cabinet Number | Cabinet location number           |
 | NPU/CPU Type | Device type (NPU or CPU)  |
@@ -194,7 +194,7 @@ In addition to the sheet label colors, some cells within the report also use col
 
 #### Host NPU\<-\>RoCE Switch Port
 
-This Sheet uses a two-section layout with "host side" + "switch side", and each side contains detailed optical module metrics for 4 lanes (lane 0 to lane 3).
+This sheet uses a two-section layout with "host side" + "switch side", and each side contains detailed optical module metrics for 4 lanes (lane 0 to lane 3).
 
 **Host-Side Fields**
 
@@ -254,10 +254,10 @@ Focus by fault type:
 
 #### Step 2: Filter Root Causes
 
-In the "Fault Diagnosis" Sheet, filter the "Link Fault Root Cause" column for records with the value "yes". These are the root cause faults of this diagnosis identified by the tool.
+In the "Fault Diagnosis" Sheet, filter the "Link Fault Root Cause" column for records with the value `yes`. These are the root cause faults of this diagnosis identified by the tool.
 
-- Records marked as "No" indicate that the fault may be a derivative of another fault (for example, "port down" is caused by "peer switch power failure"), and can be used as a reference but are not the primary items to handle.
-- Records marked as "unknown" indicate that the tool cannot determine whether it is a root cause, and manual judgment based on the business scenario is required.
+- Records marked as `no` indicate that the fault may be a derivative of another fault (for example, "port down" is caused by "peer switch power failure"), and can be used as a reference but are not the primary items to handle.
+- Records marked as `unknown` indicate that the tool cannot determine whether it is a root cause, and manual judgment based on the business scenario is required.
 
 #### Step 3: Follow the Handling Suggestion
 

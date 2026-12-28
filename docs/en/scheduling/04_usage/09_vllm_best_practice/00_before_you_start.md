@@ -1,6 +1,6 @@
 # Before You Start<a name="ZH-CN_TOPIC_0000002516292409"></a>
 
-MindCluster supports deploying vLLM inference jobs for scheduling and fault instance rescheduling through the [StormService](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html) workload defined by the [AIBrix](https://github.com/vllm-project/aibrix) framework. The currently adapted AIBrix version is [v0.5.0](https://github.com/vllm-project/aibrix/tree/v0.5.0); the adapted [vLLM-Ascend](https://github.com/vllm-project/vllm-ascend) version is the main branch with commit ID [41fbc5e](https://github.com/vllm-project/vllm-ascend/commit/41fbc5ebc9b35bb81f3f14dbe55a76539f6675f5) and later versions.
+MindCluster supports deploying vLLM inference jobs for scheduling and fault instance rescheduling through the [StormService](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html) workload defined by the [AIBrix](https://github.com/vllm-project/aibrix) framework. The currently adapted AIBrix version is [v0.5.0](https://github.com/vllm-project/aibrix/tree/v0.5.0); the adapted [vLLM-Ascend](https://github.com/vllm-project/vllm-ascend) version is the main branch, with commit ID [41fbc5e](https://github.com/vllm-project/vllm-ascend/commit/41fbc5ebc9b35bb81f3f14dbe55a76539f6675f5) and later versions.
 
 This section describes the principles of related features and corresponding configuration examples. You can refer to the configuration examples to deploy AIBrix-based vLLM inference jobs.
 

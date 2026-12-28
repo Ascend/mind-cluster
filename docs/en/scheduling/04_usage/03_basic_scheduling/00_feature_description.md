@@ -1,5 +1,7 @@
 # Feature Description<a name="ZH-CN_TOPIC_0000002511347091"></a>
 
+This section describes basic scheduling features, including full-NPU scheduling, multi-level scheduling, and rescheduling of training jobs.
+
 Basic scheduling features:
 
 - Training jobs: full-NPU scheduling, multi-level scheduling, and rescheduling. To use resumable training, see [Resumable Training](../05_fault_recovery/01_resumable_training/00_feature_description.md).
@@ -7,7 +9,7 @@ Basic scheduling features:
 
 Different features depend on different components. For details, see the [Basic Scheduling](../../01_introduction/02_feature_description.md#basic-scheduling) chapter.
 
-Ascend Device Plugin supports reporting the NUMA node of an NPU device to kubelet. If you need to enable the NUMA affinity scheduling policy, you can only use the native Kubernetes scheduler. NUMA node information query depends on the DCMI interfaces: `dcmi_get_affinity_cpu_info_by_device_id`, `dcmiv2_get_affinity_cpu_info_by_dev_id`, `dcmi_get_device_pcie_info_v2`, and `dcmiv2_get_device_pcie_info`. Please refer to the [DCMI API Reference](https://support.huawei.com/enterprise/en/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference) provided with the corresponding product to confirm whether it is supported.
+Ascend Device Plugin supports reporting the NUMA node of an NPU device to kubelet. If you need to enable the NUMA affinity scheduling policy, you can only use the native Kubernetes scheduler. NUMA node information query depends on the DCMIs: `dcmi_get_affinity_cpu_info_by_device_id`, `dcmiv2_get_affinity_cpu_info_by_dev_id`, `dcmi_get_device_pcie_info_v2`, and `dcmiv2_get_device_pcie_info`. Refer to the [DCMI Reference](https://support.huawei.com/enterprise/en/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference) provided with the corresponding product to confirm whether it is supported.
 
 This document demonstrates how to deploy and execute training or inference jobs using NPUs based on a certain model. There are differences between the production environment and the examples. The examples in this chapter are for reference only, and you need to modify them according to your production environment.
 
@@ -29,7 +31,7 @@ Ascend Operator provides the following two ways to configure resource informatio
 
 ## Scheduling Time Description<a name="section12177114564719"></a>
 
-In multi-job or single-job scenarios, the reference scheduling time for acjob on the Atlas 800T A2 is described as follows. To achieve the following reference times, ensure that the CPU frequency is at least 2.60 GHz and the API Server latency does not exceed 80 milliseconds. The scheduling time refers to the period from when a job is submitted until the Pod status changes to Running..
+In multi-job or single-job scenarios, the reference scheduling time for acjob on the Atlas 800T A2 is described as follows. To achieve the following reference times, ensure that the CPU frequency is at least 2.60 GHz and the API Server latency does not exceed 80 milliseconds. The scheduling time refers to the period from when a job is submitted until the Pod status changes to Running.
 
 - Multi-job scheduling time
     - The peak number of concurrently created single-server single-device jobs is 100, meaning that 100 jobs are created simultaneously using 100 job YAML files, and the scheduling time for these 100 jobs is 107 seconds.

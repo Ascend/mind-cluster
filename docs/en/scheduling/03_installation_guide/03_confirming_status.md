@@ -1,5 +1,7 @@
 # Component Status Confirmation<a name="ZH-CN_TOPIC_0000002479386390"></a>
 
+This chapter describes how to confirm the status of MindCluster components after installation. Run the query commands and compare the output with the examples to determine whether each component is installed successfully and functions properly.
+
 ## Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002511426307"></a>
 
 If Ascend Docker Runtime has been installed, perform the following procedure on all nodes where this component is installed to confirm the status of Ascend Docker Runtime.
@@ -16,13 +18,13 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
 
      The output example is as follows, indicating that the modification is successful.
 
-       ```ColdFusion
+       ```output
        "default-runtime": "ascend",
            "ascend": {
                "path": "/usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime",
        ```
 
-   - Containerd (or K8s integrated with Containerd)
+   - containerd (or K8s integrated with containerd)
 
        ```shell
        cat /etc/containerd/config.toml | grep ascend
@@ -30,14 +32,14 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
 
      The output example is as follows, indicating that the modification is successful.
 
-       ```ColdFusion
+       ```output
        default_runtime_name = "ascend"
            [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.ascend]
                [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.ascend.options]
                    BinaryName = "/usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime"
        ```
 
-   - CRI-O (or K8s integrated with CRI-O).
+   - CRI-O (or K8s integrated with CRI-O)
 
        ```shell
        cat /etc/crio/crio.conf.d/99-ascend-runtime.conf | grep ascend
@@ -45,14 +47,14 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
 
      The output example is as follows, indicating that the modification is successful.
 
-        ```ColdFusion
+        ```output
         default_runtime = "ascend"
             [crio.runtime.runtimes.ascend]
                 runtime_path = "/usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime"
         ```
 
    >[!NOTE]
-   >If the configuration file path of Docker, Containerd, or CRI-O differs from the actual path on your system, modify it accordingly.
+   >If the configuration file path of Docker, containerd, or CRI-O differs from the actual path on your system, modify it accordingly.
 
 2. Run the following command to check whether the base image exists.
 
@@ -64,11 +66,11 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
 
      The output example is as follows, indicating that the base image ubuntu:22.04 exists. If the base image does not exist, run the **docker pull ubuntu:22.04** command to pull the base image.
 
-       ```ColdFusion
+       ```output
        ubuntu              22.04               6526a1858e5d        2 years ago         64.2MB
        ```
 
-   - Containerd (or K8s integrated Containerd)
+   - containerd (or K8s integrated with containerd)
 
        ```shell
        ctr i ls | grep ubuntu
@@ -76,7 +78,7 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
 
      The output example is as follows, indicating that the base image ubuntu:22.04 exists. If the base image does not exist, run the **ctr images pull docker.io/library/ubuntu:22.04** command to pull the base image.
 
-       ```ColdFusion
+       ```output
        docker.io/library/ubuntu:22.04    application/vnd.docker.distribution.manifest.v2+json sha256:555f8bd7441bb97303961a52ec7dec94d755f9f39077801de3e11c706c9ee7dc 68.5 MiB  linux/arm64 io.cri-containerd.image=managed
        ```
 
@@ -88,9 +90,9 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
 
      The output example is as follows, indicating that the base image ubuntu:22.04 exists. If the base image does not exist, run the **crictl pull docker.io/library/ubuntu:22.04** command to pull the base image.
 
-       ```ColdFusion
+       ```output
        docker.io/library/ubuntu:22.04     22.04              ec1c05cc9451e       246MB
-
+       ```
 
 3. Run the following command to use Ascend Docker Runtime to mount the chip whose physical chip ID is 0.
 
@@ -100,7 +102,7 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
        docker run -it -e ASCEND_VISIBLE_DEVICES=0 ubuntu:22.04 /bin/bash
        ```
 
-   - Containerd (or K8s integrated with Containerd)
+   - containerd (or K8s integrated with containerd)
 
      Run the following command to mount the physical chip.
 
@@ -108,7 +110,7 @@ If Ascend Docker Runtime has been installed, perform the following procedure on 
        ctr run --runc-binary /usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime -t --env ASCEND_VISIBLE_DEVICES=0 docker.io/library/ubuntu:22.04 containerID
        ```
 
-   - CRI-O (or K8s integrated with CRI-O).
+   - CRI-O (or K8s integrated with CRI-O)
 
      For details about how to use CRI-O, see: [Usage on the CRI-O Client Using the crictl CLI](../04_usage/00_containerization/04_usage_on_the_crio_client.md)
 
@@ -141,7 +143,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     npu-exporter-4ln8w   1/1     Running   0          36m   192.0.2.x   ubuntu       <none>           <none>
     ```
 
@@ -153,10 +155,10 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     [INFO]     2023/12/08 07:38:56.551173 1       hwlog/api.go:108    npu-exporter.log's logger init success
     [INFO]     2023/12/08 07:38:56.551275 1       npu-exporter/main.go:205    listen on: 0.0.0.0
-    [INFO]     2023/12/08 07:38:56.551369 1       npu-exporter/main.go:325    npu exporter starting and the version is v26.2.0_linux-x86_64
+    [INFO]     2023/12/08 07:38:56.551369 1       npu-exporter/main.go:325    npu exporter starting and the version is v26.3.0_linux-x86_64
     [WARN]     2023/12/08 07:38:56.684424 1       npu-exporter/main.go:339    enable unsafe http server
     [WARN]     2023/12/08 07:39:01.686205 98      container/runtime_ops.go:150    failed to get OCI connection: context deadline exceeded
     [WARN]     2023/12/08 07:39:01.686311 98      container/runtime_ops.go:152    use backup address to try again
@@ -186,7 +188,7 @@ Perform the following procedure on the node where NPU Exporter is installed to v
 
    Output example:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# systemctl status npu-exporter
     ● npu-exporter.service - Ascend npu exporter
        Loaded: loaded (/etc/systemd/system/npu-exporter.service; enabled; vendor preset: enabled)
@@ -206,10 +208,10 @@ Perform the following procedure on the node where NPU Exporter is installed to v
 
    Output example:
 
-    ```ColdFusion
+    ```output
     [INFO]     2023/12/08 07:38:56.551173 1       hwlog/api.go:108    npu-exporter.log's logger init success
     [INFO]     2023/12/08 07:38:56.551275 1       npu-exporter/main.go:205    listen on: 0.0.0.0
-    [INFO]     2023/12/08 07:38:56.551369 1       npu-exporter/main.go:325    npu exporter starting and the version is v26.2.0_linux-x86_64
+    [INFO]     2023/12/08 07:38:56.551369 1       npu-exporter/main.go:325    npu exporter starting and the version is v26.3.0_linux-x86_64
     [WARN]     2023/12/08 07:38:56.684424 1       npu-exporter/main.go:339    enable unsafe http server
     [WARN]     2023/12/08 07:39:01.686205 98      container/runtime_ops.go:150    failed to get OCI connection: context deadline exceeded
     [WARN]     2023/12/08 07:39:01.686311 98      container/runtime_ops.go:152    use backup address to try again
@@ -241,7 +243,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     ascend-device-plugin-daemonset-910-85p9v   1/1     Running   0          19h     192.168.x.x   ubuntu       <none>           <none>
     ```
 
@@ -253,7 +255,7 @@ Perform the following procedure on any node to verify the installation status of
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# kubectl logs -n kube-system ascend-device-plugin-daemonset-910-85p9v
     [INFO]     2022/11/21 11:20:04.534992 1       hwlog@v0.0.0/api.go:96    devicePlugin.log's logger init success
     [INFO]     2022/11/21 11:20:04.535750 1       main.go:127    ascend device plugin starting and the version is xxx_linux-x86_64
@@ -288,14 +290,14 @@ Perform the following procedure on any node to verify the installation status of
    >
    >Output example:
    >
-   >```ColdFusion
+   >```output
     >NAME       STATUS   ROLES           AGE   VERSION
     >ubuntu     Ready    worker          23h   v1.17.3
     >```
 
    - Taking the Atlas 800 training server as an example, the following output is displayed:
 
-       ```ColdFusion
+       ```output
        root@ubuntu:~# kubectl describe node ubuntu
        Name:               ubuntu
        Roles:              worker
@@ -320,7 +322,7 @@ Perform the following procedure on any node to verify the installation status of
 
    - Taking a server (with an Atlas 300I inference card installed) as an example, the following output is displayed. The number of chips on the node is subject to the actual situation.
 
-       ```ColdFusion
+       ```output
        root@ubuntu:~# kubectl describe node ubuntu
        Name:               ubuntu
        Roles:              worker
@@ -345,7 +347,7 @@ Perform the following procedure on any node to verify the installation status of
 
    - Taking a server (with an Atlas 300I Pro inference card installed) as an example. In non-mixed insertion mode, the node contains <term>Atlas inference products</term>. The following output is displayed. The number of chips on the node is subject to the actual situation.
 
-       ```ColdFusion
+       ```output
        root@ubuntu:~# kubectl describe node ubuntu
        Name:               ubuntu
        Roles:              worker
@@ -368,9 +370,9 @@ Perform the following procedure on any node to verify the installation status of
        ...
        ```
 
-   - Take a server (with an Atlas 300I Pro inference card installed) as an example. In mixed insertion mode, the node contains <term>Atlas inference products</term>. The following output is an example, and the number of chips on the node is subject to the actual situation.
+   - Taking a server (with an Atlas 300I Pro inference card installed) as an example. In mixed insertion mode, the node contains <term>Atlas inference products</term>. The following output is an example, and the number of chips on the node is subject to the actual situation.
 
-       ```ColdFusion
+       ```output
        root@ubuntu:~# kubectl describe node ubuntu
        Name:               ubuntu
        Roles:              worker
@@ -413,7 +415,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     rdma-shared-dp-ds-fd6t8                           1/1     Running   0          74s   192.0.2.x   ubuntu       <none>           <none>
     ```
 
@@ -428,7 +430,7 @@ Perform the following procedure on any node to verify the installation status of
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# kubectl logs -n kube-system rdma-shared-dp-ds-fd6t8
     [INFO]     2026/07/15 10:30:25.123456 1       hwlog/api.go:108    k8s-rdma-shared-dp.log's logger init success
     [INFO]     2026/07/15 10:30:25.456789 7       ub_device/server.go:157    huawei.com/ub_rdma device plugin endpoint started serving
@@ -452,14 +454,14 @@ Perform the following procedure on any node to verify the installation status of
   >
   > Output example:
   >
-  > ```ColdFusion
+  > ```output
    > NAME             STATUS   ROLES           AGE   VERSION
    > compute-node-1   Ready    worker          23h   v1.28.0
    > ```
 
    The following output shows the number of RDMA devices on the node. The actual number prevails.
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# kubectl describe node compute-node-1
     Name:               compute-node-1
     Roles:              worker
@@ -495,7 +497,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     volcano-controllers-758b6d8bdd-b7g89   1/1     Running   2          166m   192.168.x.x   ubuntu       <none>           <none>
     volcano-scheduler-86775f88f-w649w      1/1     Running   2          166m   192.168.x.x     ubuntu       <none>           <none>
     ```
@@ -509,7 +511,7 @@ Perform the following procedure on any node to verify the installation status of
 
      The following output indicates that the component is running normally:
 
-       ```ColdFusion
+       ```output
        Log file created at: 2022/10/14 11:22:32
        Running on machine: volcano-controllers-758b6d8bdd-wc49r
        Binary: Built with gc go1.17.8-htrunk4 for linux/arm64
@@ -536,7 +538,7 @@ Perform the following procedure on any node to verify the installation status of
 
      The following output indicates that the component is running normally:
 
-       ```ColdFusion
+       ```output
        Log file created at: 2022/10/14 11:22:32
        Running on machine: volcano-scheduler-86775f88f-6dtqf
        Binary: Built with gc go1.17.8-htrunk4 for linux/arm64
@@ -556,7 +558,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     clusterd-7844cb867d-fwcj7   1/1     Running   0          2m14s   <none>   node133   <none>           <none>
     ```
 
@@ -568,7 +570,7 @@ Perform the following procedure on any node to verify the installation status of
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     [INFO]     2024/07/24 13:58:30.602051 CST 1       hwlog@v0.10.12/api.go:105    cluster-info.log's logger init success
     W0724 13:58:30.602197       1 client_config.go:617] Neither --kubeconfig nor --master was specified.  Using the inClusterConfig.  This might not work.
     [INFO]     2024/07/24 13:58:30.603416 CST 1       grpc/grpc_init.go:57    cluster info server start listen
@@ -589,7 +591,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     ascend-operator-manager-b59774f7-8l5gn         1/1     Running   0          6m52s   192.168.x.x   ubuntu       <none>           <none>
     ```
 
@@ -601,7 +603,7 @@ Perform the following procedure on any node to verify the installation status of
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# kubectl logs -n mindx-dl ascend-operator-manager-b59774f7-8l5gn
     [INFO]     2023/03/20 17:48:34.308373 1       hwlog/api.go:108    ascend-operator.log's logger init success
     [INFO]     2023/03/20 17:48:34.308469 1       ascend-operator/main.go:86    ascend-operator starting and the version is xxx
@@ -623,7 +625,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     infer-operator-manager-6bf95f6956-sdkbd         1/1     Running   0          6m52s   192.168.x.x   ubuntu       <none>           <none>
     ```
 
@@ -635,7 +637,7 @@ Perform the following procedure on any node to verify the installation status of
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# kubectl logs -n mindx-dl infer-operator-manager-6bf95f6956-sdkbd
     [INFO]     2026/03/20 16:22:12.668888 1       hwlog/api.go:164    infer-operator.log's logger init success
     ...
@@ -655,7 +657,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     noded-bnmwt                        1/1     Running   10         40d    192.168.x.x     ubuntu       <none>           <none>
     ```
 
@@ -667,9 +669,9 @@ Perform the following procedure on any node to verify the installation status of
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     [INFO] 2025/05/25 15:24:19.897280 1 hwlog/api.go:108 noded.log's logger init success
-    [INFO] 2025/05/25 15:24:19.897392 1 noded/main.go:93 noded starting and the version is v26.2.0_linux-x86_64
+    [INFO] 2025/05/25 15:24:19.897392 1 noded/main.go:93 noded starting and the version is v26.3.0_linux-x86_64
     W0525 15:24:19.897410 1 client_config.go:617] Neither --kubeconfig nor --master was specified. Using the inClusterConfig. This might not work.
     [INFO] 2025/05/25 15:24:19.994306 1 devmanager/devmanager.go:123 the dcmi version is 24.1.rc3.b060
     [INFO] 2025/05/25 15:24:19.994360 1 devmanager/devmanager.go:1071 get chip base info, cardID: 0, deviceID: 0, logicID: 0, physicID: 0
@@ -692,7 +694,7 @@ Perform the following procedure on any node to verify the installation status of
 
 Perform the following procedure on the node where the Container Manager component is deployed to verify the installation status of the Container Manager component.
 
-1. Check the component service status. The component status must be `active(running)`.
+1. Check the component service status. The component status must be `active (running)`.
 
     ```shell
     systemctl status container-manager.service
@@ -700,7 +702,7 @@ Perform the following procedure on the node where the Container Manager componen
 
    Output example:
 
-    ```ColdFusion
+    ```output
     ● container-manager.service - Ascend container manager
          Loaded: loaded (/etc/systemd/system/container-manager.service; disabled; vendor preset: enabled)
          Active: active (running) since Wed 2025-11-26 20:56:50 UTC; 16s ago
@@ -716,7 +718,7 @@ Perform the following procedure on the node where the Container Manager componen
    >[!NOTE]
    >If information similar to the following appears in the output, it can be ignored, as it does not affect the actual functionality. The possible cause is that the IP address and subnet mask of the RoCE NIC are not configured.
    >
-   >```ColdFusion
+   >```output
     >[dsmi_common_interface.c:1017][ascend][curpid:244135,244135][drv][dmp][dsmi_get_device_ip_address]devid 0 dsmi_cmd_get_device_ip_address return 1 error!
     >```
 
@@ -728,7 +730,7 @@ Perform the following procedure on the node where the Container Manager componen
 
    The following output uses the Atlas 800I A3 as an example:
 
-    ```ColdFusion
+    ```output
     [INFO]     2025/11/25 22:46:59.007163 1       hwlog/api.go:108    container-manager.log's logger init success
     [INFO]     2025/11/25 22:46:59.007288 1       command/run.go:150    init log success
     [INFO]     2025/11/25 22:46:59.007506 1       devmanager/devmanager.go:134    get card list from dcmi reset timeout is 60
@@ -740,7 +742,7 @@ Perform the following procedure on the node where the Container Manager componen
 
    If the following output appears, the component is running normally:
 
-    ```ColdFusion
+    ```output
     ...
     [INFO]     2025/11/25 22:46:59.289352 1       devmgr/workflow.go:57    init module <hwDev manager> success
     [INFO]     2025/11/25 22:46:59.293773 1       app/config.go:40    load fault config from faultCode.json success
@@ -769,7 +771,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     dpu-exporter-4ln8w   1/1     Running   0          36m   192.0.2.x   ubuntu       <none>           <none>
     ```
 
@@ -781,7 +783,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     [2026-08-26 11:46:23.543462][INFO]     1       hwlog/api.go:164    dpu-exporter.log's logger init success
     [2026-08-26 11:46:23.543612][INFO]     1       logger/logger.go:59    starting dpu-exporter
     [2026-08-26 11:46:23.571542][INFO]     1       logger/logger.go:79    config loaded from /etc/dpu-exporter/config.json
@@ -807,7 +809,7 @@ Perform the following procedure on the node where DPU Exporter is installed to v
 
    Output example:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# systemctl status dpu-exporter
     ● dpu-exporter.service - Ascend dpu exporter
          Loaded: loaded (/etc/systemd/system/dpu-exporter.service; disabled; preset: disabled)
@@ -830,7 +832,7 @@ Perform the following procedure on the node where DPU Exporter is installed to v
 
    Output example:
 
-    ```ColdFusion
+    ```output
     [2026-08-26 11:46:23.543462][INFO]     1       hwlog/api.go:164    dpu-exporter.log's logger init success
     [2026-08-26 11:46:23.543612][INFO]     1       logger/logger.go:59    starting dpu-exporter
     [2026-08-26 11:46:23.571542][INFO]     1       logger/logger.go:79    config loaded from /etc/dpu-exporter/config.json
@@ -851,6 +853,9 @@ Perform the following procedure on the node where DPU Exporter is installed to v
 
 Ascend Dynamic Resource Allocation (hereinafter referred to as the DRA driver) is required only for users who apply for NPU resources using the K8s Dynamic Resource Allocation (DRA) mechanism. Perform the following procedure on any node to verify the installation status of the DRA driver.
 
+> [!NOTE]
+> The healthy DeviceClasses, device health attributes, and node fault annotations described below are proof-of-concept (POC) features of Ascend DRA.
+
 **Procedure<a name="section-dra-confirm-status"></a>**
 
 1. Run the following command to view the DRA driver Pods in the K8s cluster. The Pod `STATUS` must be `Running` and `READY` must be `1/1`. If the DRA driver is installed on multiple compute nodes in the cluster, confirm each node one by one.
@@ -861,7 +866,7 @@ Ascend Dynamic Resource Allocation (hereinafter referred to as the DRA driver) i
 
    Output example:
 
-    ```ColdFusion
+    ```output
     NAME                                        READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
     ascend-dra-driver-kubeletplugin-5m2xv       1/1     Running   0          74s     192.168.x.x  node1      <none>           <none>
     ```
@@ -877,7 +882,7 @@ Ascend Dynamic Resource Allocation (hereinafter referred to as the DRA driver) i
 
    The following output indicates that the component is running normally:
 
-    ```ColdFusion
+    ```output
     root@ubuntu:~# kubectl logs -n kube-system ascend-dra-driver-kubeletplugin-5m2xv
     [INFO]     2026/08/30 10:20:15.123456 1       hwlog/api.go:158    ascend-dra.log's logger init success
     [INFO]     2026/08/30 10:20:15.123567 1       main.go:44    init log module successfully.
@@ -891,23 +896,36 @@ Ascend Dynamic Resource Allocation (hereinafter referred to as the DRA driver) i
     ...
     ```
 
-3. Run the following commands to verify whether NPU resources are reported successfully. If the DeviceClass named "npu.huawei.com" can be queried and a corresponding ResourceSlice exists on each compute node, the resources are reported successfully and the component is running properly.
+3. Run the following commands to confirm the default full-NPU DeviceClass, the two healthy full-NPU DeviceClasses, and the ResourceSlices of each compute node.
 
     ```shell
-    kubectl get deviceclass npu.huawei.com
-    kubectl get resourceslices
+    kubectl get deviceclass npu.huawei.com npu-chip-healthy.huawei.com npu-all-healthy.huawei.com
+    kubectl get resourceslices --field-selector spec.driver=npu.huawei.com
     ```
 
    The following output is displayed. The number of chips on the node is subject to the actual situation.
 
-    ```ColdFusion
-    NAME            AGE
-    npu.huawei.com  2m
+    ```output
+    NAME                          AGE
+    npu.huawei.com                2m
+    npu-chip-healthy.huawei.com   2m
+    npu-all-healthy.huawei.com    2m
 
-    NAME                                  POOLNAME     DEVICECOUNT   AGE
-    npu.huawei.com-node1-1a2b3c           node1        8             2m
+    NAME                                   POOLNAME   DEVICECOUNT   AGE
+    00000-npu.huawei.com-node1-1a2b3       node1      8             2m
     ```
+
+4. For nodes where <term>Ascend 950PR&950DT products</term> are deployed, view the ResourceSlice and node fault details of the node. Replace `node1` and the ResourceSlice name in the commands with the actual values.
+
+    ```shell
+    kubectl get resourceslice 00000-npu.huawei.com-node1-1a2b3 -o yaml
+    kubectl get node node1 -o 'go-template={{index .metadata.annotations "huawei.com/npu.unhealthy"}}{{"\n"}}'
+    kubectl get node node1 -o 'go-template={{index .metadata.annotations "huawei.com/npu.fault"}}{{"\n"}}'
+    ```
+
+   In `spec.devices` of the ResourceSlice, locate the device by `name` and view `attributes.chipHealth.string` and `attributes.networkHealth.string`. Both attributes are `Healthy` at the first report and are updated based on the detection result after fault detection starts. `huawei.com/npu.unhealthy` lists devices with unhealthy chips. `huawei.com/npu.fault` is an array of fault details; you can locate the fault group of the same card by `device_name` and `fault_type`. The two types of objects are updated asynchronously. For details about the annotation fields, see [Node Fault Annotations](../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_node_fault_annotations).
 <!-- end id7 -->
+
 ## Agent Core<a name="ZH-CN_TOPIC_0000002524428761"></a>
 
 Perform the following procedure on any node to verify the installation status of Agent Core.
@@ -922,7 +940,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     agent-core-7844cb867d-fwcj7   1/1     Running   0          2m14s   <none>   node133   <none>           <none>
     ```
 
@@ -934,7 +952,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     [2026-09-09 10:20:15,123] INFO   [agent_core.main][Process MainProcess:1][main.py:53] agent-core started: relcache + pathmap-writer + llm-secret-watch + upload gRPC :9710
     [2026-09-09 10:20:15,130] INFO   [agent_core.relcache][Process MainProcess:1][relcache.py:64] task CRs supported by agent-core: ["mindxdl.gitee.com/v1/AscendJob", "mindcluster.huawei.com/v1/InferServiceSet"]
     ...
@@ -954,7 +972,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     node-collector-8j4kq   1/1     Running   0          45s   <none>   node1   <none>           <none>
     node-collector-m4j4r   1/1     Running   0          45s   <none>   node2   <none>           <none>
     ```
@@ -967,7 +985,7 @@ Perform the following procedure on any node to verify the installation status of
 
    Output example:
 
-    ```ColdFusion
+    ```output
     [2026-09-09 10:20:15,123] INFO   [node_collector.collector][Process MainProcess:1][collector.py:639] diag node-collector gRPC listening on :9720
     [2026-09-09 10:20:15,130] INFO   [node_collector.pathmap][Process MainProcess:1][pathmap.py:176] collect-manifest watch started: CM cluster-system/collect-manifest (fallback file /home/hwMindX/collect_manifest.yaml)
     ...
@@ -988,7 +1006,7 @@ Kubectl Plugin is a client command-line tool installed on the user machine and d
 
    The following is an example of the command output, which indicates that the plugin is available.
 
-    ```ColdFusion
+    ```output
     $ kubectl ascend-diag --help
     usage: kubectl-ascend_diag [-h] [--job JOB] [-n NAMESPACE] [--agent-core-service AGENT_CORE_SERVICE] [--refresh] [--json] [--collect-manifest PATH]
 

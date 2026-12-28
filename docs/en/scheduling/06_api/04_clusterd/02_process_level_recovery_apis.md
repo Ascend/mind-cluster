@@ -68,7 +68,7 @@ rpc SubscribeProcessManageSignal(ClientInfo) returns (stream ProcessManageSignal
 |--|--|--|
 |ClientInfo|message ClientInfo{<p>string jobId = 1;</p><p>string role = 2;</p>}|<p>**ClientInfo.jobId**: Job ID.</p><p>**ClientInfo.role**: Client role.</p>|
 
-**Data Description<a name="section10140143475520"></a>**
+**Return Parameter Description<a name="section10140143475520"></a>**
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
@@ -120,7 +120,7 @@ rpc ReportRecoverStrategy(RecoverStrategyRequest) returns (Status) {}
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|RecoverStrategyRequest|message RecoverStrategyRequest{<p>string jobId = 1;</p><p>repeated FaultRank faultRankIds = 2;</p><p>repeated string strategies = 3;</p>}|<p>**RecoverStrategyRequest.jobId**: Job ID</p><p>**RecoverStrategyRequest.faultRankIds**: List of global fault ranks for faulty chips. `FaultRank` is a set of key-value pairs containing fault information, consisting of `rankId` (global rank ID) and `faultType` (fault type). `faultType = 0` indicates an on-chip Memory fault; `faultType = 1`, it indicates other faults; `faultType = 2` indicates a network fault.</p><p>**RecoverStrategyRequest.strategies**: Recovery strategies supported by the Current job.</p>|
+|RecoverStrategyRequest|message RecoverStrategyRequest{<p>string jobId = 1;</p><p>repeated FaultRank faultRankIds = 2;</p><p>repeated string strategies = 3;</p>}|<p>**RecoverStrategyRequest.jobId**: Job ID.</p><p>**RecoverStrategyRequest.faultRankIds**: List of global fault ranks for faulty chips. `FaultRank` is a set of key-value pairs containing fault information, consisting of `rankId` (global rank ID) and `faultType` (fault type). `faultType = 0` indicates an on-chip Memory fault; `faultType = 1`, it indicates other faults; `faultType = 2` indicates a network fault.</p><p>**RecoverStrategyRequest.strategies**: Recovery strategies supported by the Current job.</p>|
 
 **Return Value<a name="section206103328174"></a>**
 
@@ -174,7 +174,7 @@ rpc ReportProcessFault(ProcessFaultRequest) returns (Status){}
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
-|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**: Return code.<li>`0`: the recovery process is normal.</li><li>Other values: the fault recovery process is abnormal, triggering rescheduling.</li></p><p>**Status.info**: Return information.</p>|
+|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**: Return code.<ul><li>`0`: the recovery process is normal.</li><li>Other values: the fault recovery process is abnormal, triggering rescheduling.</li></ul></p><p>**Status.info**: Return information.</p>|
 
 ### HealthCheck<a name="ZH-CN_TOPIC_0000002511426765"></a>
 
@@ -198,7 +198,7 @@ rpc HealthCheck(ClientInfo) returns (Status) {}
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
-|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**: Return code.<li>`0`: normal gRPC connection</li><li>Other values: abnormal gRPC connection</li></p><p>**Status.info**: return information</p>|
+|Status|message Status{<p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**: Return code.<ul><li>`0`: the gRPC connection is normal.</li><li>Other values: the gRPC connection is abnormal.</li></ul></p><p>**Status.info**: Return information.</p>|
 
 ## Interfaces for Integrating with Third-Party AI Platforms<a name="ZH-CN_TOPIC_0000002511346803"></a>
 

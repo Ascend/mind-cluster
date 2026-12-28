@@ -1,5 +1,7 @@
 # Appendix
 
+This chapter describes the edge container log output guidelines, the default mounted content and command description, fault codes, user information lists, and other content of MindCluster cluster scheduling components.
+
 ## Edge Container Log Output Guidelines <a name="ZH-CN_TOPIC_0000002479226424"></a>
 
 **Background <a name="zh-cn_topic_0000001589264561_section15670165114555"></a>**
@@ -23,7 +25,7 @@ In this method, the application outputs the container log to standard output. By
 
 **Figure 1** Path example for the `{containerid}-json.log` file<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182332559_zh-cn_topic_0000001092717454_fig167489420139"></a>
 
-![](../../figures/scheduling/containerid--json-log.png)
+![Example of the path where container log files are stored on the host: under the /var/lib/docker/containers directory, in a separate subdirectory for each container ID](../../figures/scheduling/containerid--json-log.png)
 
 >[!NOTE]
 >If the edge management platform does not support log rotation for log files in this directory or the log rotation configuration is incorrect, it may cause `/var/lib/docker` to become full, thereby affecting the deployment of new containers and the normal operation of other container services. Therefore, this method is not recommended.
@@ -34,7 +36,7 @@ In this method, the collection of edge platform logs is illustrated in [Figure 2
 
 **Figure 2** Solution architecture<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001182452463_zh-cn_topic_0000001140102079_fig13294175199"></a>
 
-![](../../figures/scheduling/solution_architecture.png)
+![Log collection architecture in which edge container logs are mounted to a host directory and then collected and rotated in a unified manner by the edge management platform](../../figures/scheduling/solution_architecture.png)
 
 Applications mount container logs to the edge host. The edge management platform provides log collection capabilities on the host and performs log rotation for host file logs.
 
@@ -47,9 +49,9 @@ Applications mount container logs to the edge host. The edge management platform
 
 As shown in [Figure 3](#zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363), if a log server exists in the application environment, container logs can be directly output to the external log server, preventing logs from persisting to disk in the edge environment and minimizing the impact on hardware and other services.
 
-**Figure 3** Solution architecture<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363"></a>
+**Figure 3** Solution architecture for directly outputting container logs to the log service<a name="zh-cn_topic_0000001589264561_zh-cn_topic_0000001136212966_zh-cn_topic_0000001093005606_fig8724931363"></a>
 
-![](../../figures/scheduling/solution_architecture_0.png)
+![Log output architecture in which container logs are sent directly to an external log server without being persisted locally on the edge](../../figures/scheduling/solution_architecture_0.png)
 
 ## Content Mounted by Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002511346331"></a>
 
@@ -712,11 +714,11 @@ In a production environment, Kubernetes clusters typically deploy multiple manag
 
 In a multi-management node scenario, you must ensure that the configurations of all management nodes are consistent, such as the cluster scheduling component images, log directories, running users, and node labels. For the installation of cluster scheduling components in a multi-management node scenario, see [Installation and Deployment](../03_installation_guide/02_installation/00_helm_installation.md). For the installation of multiple management nodes, see the Kubernetes official documentation [Creating Highly Available Clusters with kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/high-availability/).
 
-## Cluster Scheduling Components Using Containerd <a name="ZH-CN_TOPIC_0000002479226400"></a>
+## Cluster Scheduling Components Using containerd <a name="ZH-CN_TOPIC_0000002479226400"></a>
 
-For Kubernetes > 1.20, using Docker as the CRI (container runtime interface) will no longer be supported. In a production environment, if a higher version of Kubernetes is required, you need to consider switching to another CRI. The cluster scheduling components have been installed and verified based on Containerd version 1.4.4, a mainstream CRI. Each component can run normally in the Containerd + Kubernetes scenario, and all functions operate correctly.
+For Kubernetes > 1.20, using Docker as the CRI (Container Runtime Interface) will no longer be supported. In a production environment, if a higher version of Kubernetes is required, you need to consider switching to another CRI. The cluster scheduling components have been installed and verified based on containerd version 1.4.4, a mainstream CRI. Each component can run normally in the containerd + Kubernetes scenario, and all functions operate correctly.
 
-For the Containerd installation process, see the [official documentation](https://github.com/containerd/containerd/blob/master/BUILDING.md). Ascend Docker Runtime is used by default during installation. You can configure Containerd to use Ascend Docker Runtime instead of runc to automatically mount devices when starting containers. For the configuration required for Containerd, see the section on installing Ascend Docker Runtime in the Containerd scenario in [Installing Ascend Docker Runtime](../05_developer_guide/00_installation_deployment/00_manual_installation/02_ascend_docker_runtime.md).
+For the containerd installation process, see the [official documentation](https://github.com/containerd/containerd/blob/master/BUILDING.md). Ascend Docker Runtime is used by default during installation. You can configure containerd to use Ascend Docker Runtime instead of runc to automatically mount devices when starting containers. For the configuration required for containerd, see the section on installing Ascend Docker Runtime in the containerd scenario in [Installing Ascend Docker Runtime](../05_developer_guide/00_installation_deployment/00_manual_installation/02_ascend_docker_runtime.md).
 
 ## Model Training Job Description<a name="ZH-CN_TOPIC_0000002479226458"></a>
 
@@ -804,7 +806,7 @@ The table below lists constraints on training jobs based on server type when sch
 </td>
 <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p91009103502"><a name="p91009103502"></a><a name="p91009103502"></a>Single-server scenario</p>
 </td>
-<td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p91009103503"><a name="p91009103503"></a><a name="p91009103503"></a>Depending on the interconnect topology of the Atlas 350 accelerator card in the server, the number of NPUs that can be requested is as follows:：</p>
+<td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p91009103503"><a name="p91009103503"></a><a name="p91009103503"></a>Depending on the interconnect topology of the Atlas 350 accelerator card in the server, the number of NPUs that can be requested is as follows:</p>
 <a name="ul91009103501"></a><a name="ul91009103501"></a><ul id="ul91009103501"><li>8 NPUs in a node without interconnect: The number of NPUs that can be requested is 1, 2, 3, 4, 5, 6, 7, or 8.</li><li>16 NPUs in a node without interconnect: The number of NPUs that can be requested is 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, or 16.</li><li>4 processor-meshed, 8 NPUs: When affinity is satisfied, the number of NPUs that can be requested is 1, 2, 3, 4, or 8. When affinity is not guaranteed, the number of NPUs that can be requested is 5, 6, or 7.</li><li>4 processor-meshed, 16 NPUs: When affinity is satisfied, the number of NPUs that can be requested is 1, 2, 3, 4, 8, 12, or 16. When affinity is not guaranteed, the number of NPUs that can be requested is 5, 6, 7, 9, 10, 11, 13, 14, or 15.</li></ul>
 </td>
 </tr>
@@ -826,7 +828,7 @@ The table below lists constraints on training jobs based on server type when sch
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p91009106505"><a name="p91009106505"></a><a name="p91009106505"></a>The number of NPUs that can be requested is 1N, 2N, 3N, 4N, 5N, 6N, 7N, or 8N. N represents the number of nodes, and the NPU scheduling constraints for each node are the same as those in the single-server scenario.</p>
 </td>
 </tr>
-<tr id="row91009108501"><td class="cellrowborder" rowspan="2" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p91009108501"><a name="p91009108501"></a><a name="p91009108501"></a><span id="ph91009108501"><a name="ph91009108501"></a><a name="ph91009108501"></a>Atlas 850E or Atlas 850</span></p>
+<tr id="row91009108501"><td class="cellrowborder" rowspan="2" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p91009108501"><a name="p91009108501"></a><a name="p91009108501"></a><span id="ph91009108501"><a name="ph91009108501"></a><a name="ph91009108501"></a>Atlas 850E SuperPoD (Air-Cooled) or Atlas 850 SuperPoD (Air-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p91009108502"><a name="p91009108502"></a><a name="p91009108502"></a>Single-server scenario</p>
 </td>
@@ -838,7 +840,7 @@ The table below lists constraints on training jobs based on server type when sch
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p91009108505"><a name="p91009108505"></a><a name="p91009108505"></a>For a distributed job, each node always requests 8 NPUs, so the number of NPUs that can be requested is 8N. N represents the number of nodes. For logical SuperPoD affinity, the sp-block field in the task YAML configures the logical SuperPoD size, the sp-block value must be 8 or a multiple of 8, must be divisible by the total number of NPUs required by the job, and must not exceed the physical SuperPoD size.</p>
 </td>
 </tr>
-<tr id="row91009109501"><td class="cellrowborder" rowspan="2" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p91009109501"><a name="p91009109501"></a><a name="p91009109501"></a><span id="ph91009109501"><a name="ph91009109501"></a><a name="ph91009109501"></a>Atlas 950 SuperPoD</span></p>
+<tr id="row91009109501"><td class="cellrowborder" rowspan="2" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p91009109501"><a name="p91009109501"></a><a name="p91009109501"></a><span id="ph91009109501"><a name="ph91009109501"></a><a name="ph91009109501"></a>Atlas 950 SuperPoD (Liquid-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p91009109502"><a name="p91009109502"></a><a name="p91009109502"></a>Single-server scenario</p>
 </td>
@@ -850,7 +852,7 @@ The table below lists constraints on training jobs based on server type when sch
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p91009109505"><a name="p91009109505"></a><a name="p91009109505"></a>For a distributed job, each node always requests 8 NPUs, so the number of NPUs that can be requested is 8N. N represents the number of nodes. For logical SuperPoD affinity, the sp-block field in the job YAML configures the logical SuperPoD size, the sp-block value must be 8 or a multiple of 8, must be divisible by the total number of NPUs required by the job, and must not exceed the physical SuperPoD size.</p>
 </td>
 </tr>
-<tr id="row91009109511"><td class="cellrowborder" rowspan="2" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p91009109511"><a name="p91009109511"></a><a name="p91009109511"></a><span id="ph91009109511"><a name="ph91009109511"></a><a name="ph91009109511"></a>Atlas 950 SuperPoD Flex</span></p>
+<tr id="row91009109511"><td class="cellrowborder" rowspan="2" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p91009109511"><a name="p91009109511"></a><a name="p91009109511"></a><span id="ph91009109511"><a name="ph91009109511"></a><a name="ph91009109511"></a>Atlas 950 SuperPoD Flex (Liquid-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p91009109512"><a name="p91009109512"></a><a name="p91009109512"></a>Single-server scenario</p>
 </td>
@@ -895,6 +897,12 @@ For detailed descriptions of chip fault codes for each product, see [Table 1](#t
 
 |Product|Reference Document|
 |--|--|
+|<term>Atlas training products</term>|<ul><li><span>[Atlas Central Training Server Health Management Fault Definition](https://support.huawei.com/enterprise/zh/doc/EDOC1100591757)</span></li><li><span>[Atlas Central Training Server Black Box Error Code List](https://support.huawei.com/enterprise/zh/doc/EDOC1100591764)</span></li></ul>|
+|<term>Atlas A2 products</term>|<ul><li><span>[Atlas A2 Central Inference and Training Hardware Health Management Fault Definition](https://support.huawei.com/enterprise/zh/doc/EDOC1100621083)</span></li><li><span>[Atlas A2 Central Inference and Training Hardware Black Box Error Code List](https://support.huawei.com/enterprise/zh/doc/EDOC1100621080)</span></li></ul>|
+|<term>Atlas A3 products</term>|<ul><li><span>[Atlas A3 Central Inference and Training Hardware Health Management Fault Definition](https://support.huawei.com/enterprise/zh/doc/EDOC1100621093)</span></li><li><span>[Atlas A3 Central Inference and Training Hardware Black Box Error Code List](https://support.huawei.com/enterprise/zh/doc/EDOC1100621098)</span></li></ul>|
+|Inference server (with Atlas 300I inference cards installed)|<span>[Black Box Error Code List of Atlas 300I Inference Cards (Models 3000, 3010)](https://support.huawei.com/enterprise/zh/doc/EDOC1100438311)</span>|
+|Atlas 200I SoC A1 core board|<ul><li><span>[Atlas 200I SoC A1 Core Board Health Management Fault Definition](https://support.huawei.com/enterprise/zh/doc/EDOC1100493983)</span></li><li><span>[Atlas 200I SoC A1 Core Board Black Box Error Code List](https://support.huawei.com/enterprise/zh/doc/EDOC1100493985)</span></li></ul>|
+|<term>Atlas inference products</term> (excluding the Atlas 200I SoC A1 core board)|<ul><li><span>[Atlas Central Inference Card Health Management Fault Definition](https://support.huawei.com/enterprise/zh/doc/EDOC1100621086)</span></li><li><span>[Atlas Central Inference Card Black Box Error Code List](https://support.huawei.com/enterprise/zh/doc/EDOC1100621100)</span></li></ul>|
 |<term>Ascend 950PR&950DT products</term>|<ul><li><span>[Health Management Fault Definition](https://support.huawei.com/enterprise/en/doc/EDOC1100591504)</span></li><li><span>[Black Box Error Code List](https://support.huawei.com/enterprise/en/doc/EDOC1100591500)</span></li></ul>|
 
 ## Node Fault Code References<a name="ZH-CN_TOPIC_0000002479386430"></a>
@@ -1073,7 +1081,7 @@ Update passwords periodically to avoid the risks associated with using the same 
 | clusterd | When starting the service using YAML, this user will be created in Kubernetes, for example, clusterd-v{version}.yaml. |
 | default | User automatically created in Kubernetes when deploying the MindCluster components or open-source Volcano. |
 
-## mindcluster-deploy Open-Source Repository Version Description
+## mindcluster-deploy Open-Source Repository Version Description<a name="ZH-CN_TOPIC_0000002511426311"></a>
 
 [mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy) is the open-source repository for the MindCluster cluster scheduling components. The repository provides MindCluster sample code and scripts for reference only and cannot be used in a production environment.
 
@@ -1085,7 +1093,8 @@ The table below describes the version compatibility.
 
 |MindCluster Version|mindcluster-deploy Branch|
 |--|--|
-|26.2.0|release/v26.2.0|
+|26.3.0|release_v26.3.0|
+|26.2.0|release_v26.2.0|
 |26.1.0|branch_v26.1.0|
 |26.0.0|branch_v26.0.0|
 |7.3.0|branch_v7.3.0|
@@ -1206,7 +1215,7 @@ The MindCluster is a functional component based on the Kubernetes ecosystem. The
 </tbody>
 </table>
 
-## Custom Metric Development
+## Custom Metric Development<a name="ZH-CN_TOPIC_0000002512192053"></a>
 
 For details, see [Developer Guide - Custom Metric Development](../05_developer_guide/01_custom_metrics_development.md).
 
@@ -1215,7 +1224,7 @@ For details, see [Developer Guide - Custom Metric Development](../05_developer_g
 ### Notes on Installing Kubernetes <a name="section1188585815256"></a>
 
 - When Kubernetes uses Calico as the cluster network plugin, the default network configuration is node-to-node mesh. In large-scale clusters, this configuration may cause excessive network load on service switches. It is recommended to configure it to reflector mode. For details, see the [Calico official documentation](https://docs.tigera.io/calico-enterprise/latest/networking/configuring/bgp#disable-the-default-bgp-node-to-node-mesh).
-- When installing Kubernetes on CentOS 7.6 and using Calico v3.24 as the cluster network plugin, the installation may fail. For related constraints, see [System Requirements](https://docs.tigera.io/calico/3.24/getting-started/kubernetes/requirements).
+- When installing Kubernetes on CentOS 7.6 and using Calico v3.24 as the cluster network plugin, the installation may fail. For related constraints, see [System Requirements](https://archive-os-3-24.netlify.app/calico/3.24/getting-started/kubernetes/requirements/).
 - Starting from Kubernetes 1.24, Dockershim has been removed from the Kubernetes project. If you still want to use Docker as the container engine for Kubernetes, you need to install cri-dockerd. For details, see the [Docker Usage Failure When Using Kubernetes 1.24 or Later](https://gitcode.com/Ascend/mind-cluster/issues/340) section.
 - Kubernetes 1.25.10 and later versions do not support the recovery feature of virtualized NPUs.
 
@@ -1224,7 +1233,7 @@ For details, see [Developer Guide - Custom Metric Development](../05_developer_g
 Before installing the cluster scheduling components, ensure that the following basic environment preparations are complete:
 
 - Install Docker. Versions 18.09.x to 28.5.1 are supported. For details, see [Install Docker](https://docs.docker.com/engine/install/).
-- Install Containerd. Versions 1.4.x to 2.3.3 are supported. For details, see [Install Containerd](https://github.com/containerd/containerd/blob/main/docs/getting-started.md).
+- Install containerd. Versions 1.4.x to 2.3.3 are supported. For details, see [Install containerd](https://github.com/containerd/containerd/blob/main/docs/getting-started.md).
 - Install Kubernetes. Kubernetes versions 1.17.x to 1.36.x are supported (version 1.21.x or later is recommended). For details, see [Install Kubernetes](https://kubernetes.io/docs/setup/production-environment/tools/). It is recommended to [create a cluster using Kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/). For some issues during cluster initialization, see [Kubernetes Initialization Failure](https://gitcode.com/Ascend/mind-cluster/issues/338). Also, you need to de-isolate the management node. The command example is as follows.
 
     - Kubernetes < 1.24

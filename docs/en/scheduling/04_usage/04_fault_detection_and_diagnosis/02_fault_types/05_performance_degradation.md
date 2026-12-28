@@ -1,5 +1,7 @@
 # Performance Degradation, Slow Nodes, and Slow Networks
 
+This section describes the diagnosis features for performance degradation, slow nodes, and slow networks.
+
 ## Performance Degradation Faults<a name="ZH-CN_TOPIC_0000002479386488"></a>
 
 ### Using TaskD 7.1.RC1 or Later<a name="ZH-CN_TOPIC_0000002511346475"></a>
@@ -62,8 +64,8 @@ For the node training performance degradation phenomenon in an AI cluster, real-
 
 Currently, only online deployment integrated with ClusterD and NodeD is supported. For details, see [Installation and Deployment](../../../03_installation_guide/02_installation/00_helm_installation.md) to complete ClusterD and NodeD deployment.
 
-- Slow node algorithm: Perceives the real-time degradation state based on key performance indicators in training scenarios. For the synchronization relationship between communication operators and computing operators, it demarcates slow computing card and slow communication domain problems.
-- Slow node cleansing: Converts and cleanses the incremental data inside a node and generates a cleansing result csv file.
+- Slow node algorithm: Detects the real-time degradation state based on key performance indicators in training scenarios. For the synchronization relationship between communication operators and computing operators, it demarcates slow computing card and slow communication domain problems.
+- Slow node cleansing: Converts and cleanses the incremental data inside a node and generates a cleansing result CSV file.
 - Slow node scheduling: Schedules the entire slow node process and controls data cleansing and the slow node algorithm.
 
 ### Slow Network Diagnosis<a name="ZH-CN_TOPIC_0000002500720860"></a>

@@ -13,7 +13,7 @@ Ascend NPU hardware resources mainly include AICore (used for AI model computati
 
 **Figure 1** vCANN-RT-based virtual instance solution<a name="fig987114711574vcann"></a>
 
-![](../../../../figures/scheduling/virtual_instance_vcann.PNG)
+![Architecture of the vCANN-RT-based virtual instance solution: the physical machine generates a soft partitioning configuration file and then allocates the NPU to multiple containers in proportion](../../../../figures/scheduling/virtual_instance_vcann.PNG "virtual_instance_vcann")
 
 ## Supported Products<a name="section17326115542216vcann"></a>
 
@@ -51,7 +51,7 @@ Ascend NPU hardware resources mainly include AICore (used for AI model computati
 by repeatedly mounting the NPU to multiple containers. The CANN inside each container uses NPU resources according to the configured ratio.
 - To use the soft partitioning virtualization feature, see [Soft Partitioning Scheduling (Inference)](./01_soft_allocation_scheduling_inference.md).
 
->[!NOTICE]
+>[!NOTE]
 >If [vCANN-RT](https://gitcode.com/openeuler/ubs-virt/blob/master/ubs-virt-enpu/vcann-rt/README.md) is not compiled and deployed as required, the soft partitioning virtualization feature will not work properly.
 
 ## Usage Constraints<a name="section911013420264vcann"></a>

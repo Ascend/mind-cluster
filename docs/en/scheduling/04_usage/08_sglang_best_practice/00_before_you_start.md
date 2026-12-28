@@ -21,7 +21,7 @@ Before deploying the SGLang inference service, ensure that the relevant componen
 
 ## Usage Methods<a name="zh-cn_topic_0000002322062116_section6771194616104"></a>
 
-MindCluster supports containerized deployment and fault rescheduling of SGLang inference service through the following methods. This section only introduces the command-line usage and the one-click script deployment method.
+MindCluster supports containerized deployment and fault instance rescheduling of the SGLang inference service through the following methods. This section only describes the command-line method and the one-click script deployment method.
 
 - [Using via Command Line](./01_deploying_ome_sglang_inference_job.md#using-via-command-line): Deploy jobs through configured YAML files.
 - [Using via One-Click Script Deployment](./01_deploying_ome_sglang_inference_job.md#deploying-inference-jobs-using-a-script-in-one-click-mode): Deploy jobs through automated script reference designs.

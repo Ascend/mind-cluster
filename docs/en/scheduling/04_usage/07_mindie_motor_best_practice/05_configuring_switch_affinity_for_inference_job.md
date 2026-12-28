@@ -10,7 +10,7 @@ You have completed steps in [(Optional) Using Volcano Switch Affinity Scheduling
 
 Set the switch affinity `tor-affinity` to `normal-schema`. The following is a YAML example:
 
-```Yaml
+```yaml
 apiVersion: mindxdl.gitee.com/v1
 kind: AscendJob
 metadata:
@@ -34,7 +34,7 @@ metadata:
 
     Command output:
 
-    ```text
+    ```output
     ====
     tor_info:
     ----
@@ -72,7 +72,7 @@ metadata:
 
     Command output:
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE     IP            Node
     ...
     default          mindie-server-0-master-0            1/1     Running   0          10s     192.168.1.x   worker0

@@ -1,12 +1,12 @@
 # Fault Diagnosis
 
-After log cleaning is complete, use the diagnosis function to analyze the root cause of a fault.
+After log parsing is complete, use the diagnosis function to analyze the root cause of a fault.
 
 ## Procedure
 
 1. Collect logs by following [Log Collection](./02_log_collection.md).
 
-2. Clean logs by following [Log Parsing](./03_log_parsing.md).
+2. Parse logs by following [Log Parsing](./03_log_parsing.md).
 
 3. Create an output directory for diagnostic results.
 
@@ -38,7 +38,7 @@ The diag job starts. Please wait. Job id: [****], run log file is [****].
 +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 |   Version Information   |   Type     | Version                                                                                                                                                                     |
 +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-|              | Fault-Diag | 26.2.0                                                                                                                                                                   |
+|              | Fault-Diag | 26.3.0                                                                                                                                                                   |
 +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Root Cause Node Analysis |    Type    | Description                                                                                                                                                                     |
 +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

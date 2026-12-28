@@ -29,7 +29,7 @@ The following uses fault code `0100001D` as an example to change the handling po
 
     Command output:
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-node-fault-config created
     ```
 
@@ -107,7 +107,7 @@ The following uses fault code `0100001D` as an example to change the handling po
 
         Command output:
 
-        ```ColdFusion
+        ```output
         mindx-dl      noded-c5f52   1/1     Running   0               2m16s
         ```
 

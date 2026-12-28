@@ -8,9 +8,9 @@ Since the native proxy script does not probe or handle whether instances are ser
 
 In the proxy script, a mechanism has been added to count failures and check faults for instance objects. The specific process is shown in [Figure 1](#fig158696279554).
 
-**Figure 1**  Fault isolation flowchart<a name="fig158696279554"></a>
+**Figure 1** Fault isolation flowchart<a name="fig158696279554"></a>
 
-![](../../../figures/scheduling/fault-isolation-flowchart.png)
+![Fault isolation flowchart: select an instance from the heap and route the request; if the request fails, the failure count increases by 1; when the count exceeds 3, the instance is marked as faulty and its load score is set to infinity](../../../figures/scheduling/fault-isolation-flowchart.png)
 
 1. Select an instance from the heap.
 2. Route the request to this instance.
@@ -27,9 +27,9 @@ In the proxy script, a mechanism has been added to count failures and check faul
 
 In the proxy script, the health probe coroutine is enabled by default. It probes all instance objects and performs subsequent processing based on the probe results. The specific process is shown in [Figure 2](#fig175216161511).
 
-**Figure 2**  Health probe flowchart<a name="fig175216161511"></a>
+**Figure 2** Health probe flowchart<a name="fig175216161511"></a>
 
-![](../../../figures/scheduling/health-probe-flowchart.png)
+![Health probe flowchart: probe all instances every 5s; if a request fails, the failure count increases by 1; when a request succeeds, the load score of an instance marked as faulty is reset to 0 and the instance returns to normal](../../../figures/scheduling/health-probe-flowchart.png)
 
 1. The health probe function probes all instance objects every 5s by calling the `/health` API.
 2. If the request fails, the failure count of the instance is incremented by 1.

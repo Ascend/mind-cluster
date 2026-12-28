@@ -10,8 +10,8 @@ Starts one-click automatic collection and diagnosis, and automatically executes 
 
 | Command Format | Description                         |
 |---------|----------------------------|
-| `auto_collect_diag` | Starts one-click automatic collection (online device collection or offline log collection) diagnosis |
-| `auto_collect_diag ?` | Views details                       |
+| `auto_collect_diag` | Starts one-click automatic collection (online device collection or offline log collection) diagnosis. |
+| `auto_collect_diag ?` | Displays details.                       |
 
 ## Parameter Description
 

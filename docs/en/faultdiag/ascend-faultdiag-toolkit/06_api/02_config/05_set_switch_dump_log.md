@@ -8,8 +8,8 @@ Sets the switch command output/log export directory for offline analysis scenari
 
 | Command Format | Description |
 |---------|------------------|
-| `set_switch_dump_log <directory>` | Sets the switch command output/log export directory |
-| `set_switch_dump_log ?` | Views details |
+| `set_switch_dump_log <directory>` | Sets the switch command output/log export directory.|
+| `set_switch_dump_log ?` | Displays details. |
 
 ## Parameters
 
@@ -24,7 +24,6 @@ For details, see [Offline Log Collection (Switch)](../../05_usage/02_log_collect
 ## Output Description
 
 - On success, the command returns `Setting successful`.
-
 - On failure, the command returns `The address is empty. Set it again`, `The address {dir_path} does not exist. Set it again`, or `The address {dir_path} is not a folder. Set it again`.
 
 ## Examples

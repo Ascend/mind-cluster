@@ -32,7 +32,7 @@ ascend-fd parse -i <collection_directory> -o <parsing_output_directory> -p
 
 The following output indicates that parsing is successful:
 
-```text
+```output
 The parse job starts. Please wait. Job id: [****], run log file is [****].
 These job ['Module 1', 'Module 2'...] succeeded.
 The parse job is complete.
@@ -74,7 +74,7 @@ See [parse Output Description](../06_api/02_command_parse.md#parsing-output-resu
 
 For multi-node fault diagnosis, the parsing output of each node must be aggregated into the same directory.
 
-After parsing is complete on each server, the parsing output of all servers must be aggregated onto the same server. The directory structure is as follows:
+After parsing is complete on each server, the parsing output of all servers must be aggregated into the same directory on the same server. The directory structure is as follows:
 
 ```text
 Diagnostic input directory

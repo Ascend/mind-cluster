@@ -1,5 +1,7 @@
 # Deploying vLLM Inference Jobs<a name="ZH-CN_TOPIC_0000002516412957"></a>
 
+This chapter describes how to deploy vLLM inference jobs based on the AIBrix framework, including the implementation principles, command-line deployment, and one-click deployment using a script.
+
 ## Implementation Principles<a name="ZH-CN_TOPIC_0000002484053032"></a>
 
 1. The cluster scheduling components periodically report node and chip information.
@@ -11,7 +13,7 @@ For chips with on-chip memory, the Ascend Device Plugin reports the chip memory 
     - When a fault exists on a node, NodeD periodically reports the node health status and node hardware fault information to `node-info-cm`, and reports shared storage faults to the public faults of ClusterD.
 
 2. After reading the information in `device-info-cm` and `node-info-cm`, as well as the public fault information, ClusterD integrates the information into `cluster-info-cm`.
-3. Users submit StormService inference jobs of the AIBrix framework through kubectl or other deep learning platforms. The aibrix-controller-manager generates `RoleSet` or `PodSet` sub-workloads based on the inference job configuration, and the corresponding sub-workloads then generate multiple inference service Pods. For a detailed description of `RoleSet` or `PodSet`, see the [AIBrix documentation](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html).
+3. Users submit StormService inference jobs of the AIBrix framework through kubectl or other deep learning platforms. The aibrix-controller-manager generates `RoleSet` or `PodSet` sub-workloads based on the inference job configuration, and the corresponding sub-workloads then generate multiple inference service Pods. For a detailed description of `RoleSet` or `PodSet`, see the [AIBrix StormService documentation](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html).
 4. volcano-controller creates the corresponding PodGroup for the job. For a detailed description of PodGroup, see the [official open-source Volcano documentation](https://volcano.sh/docs/v1.9.0/Concepts/podgroup). The PodGroup generation strategy is as follows:
 
     Currently, setting `volcanoSchedulingStrategy` in `stormservice.spec.template.spec.schedulingStrategy` or `stormservice.spec.template.spec.roles[*].schedulingStrategy` is not supported. In this case, the corresponding PodGroup is created by volcano-controller, with the specific strategy as follows:
@@ -38,7 +40,7 @@ For a detailed description of AIBrix-based job deployment, see the [AIBrix docum
 
 **Figure 1** Usage process<a name="fig38991911205815"></a>
 
-![](../../../figures/scheduling/usage-process-16.png)
+![Flowchart of the command-line deployment of an AIBrix-based vLLM inference job: prepare the job YAML, submit and view the inference job, and delete the job](../../../figures/scheduling/usage-process-16.png)
 
 ### Preparing a Job YAML<a name="ZH-CN_TOPIC_0000002516412959"></a>
 
@@ -46,11 +48,11 @@ Complete the preparations for creating the image based on the actual situation, 
 
 **Prerequisites<a name="section3759720141513"></a>**
 
-The image preparation has been completed. For the vLLM inference image, refer to the [official vllm-ascend documentation](https://vllm-ascend.readthedocs.io/).
+The image preparation has been completed. For the vLLM inference image, refer to the [official vllm-ascend documentation](https://docs.vllm.ai/projects/ascend/en/latest/).
 
 **YAML Selection<a name="section1419519264165"></a>**
 
-Currently, vllm-ascend inference jobs based on the AIBrix framework are deployed through the StormService custom CRD. For the usage and deployment of StormService, see the [Aibrix StormService documentation](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html). For a StormService YAML example, see [YAML](https://github.com/vllm-project/aibrix/blob/v0.5.0/samples/disaggregation/vllm/1p1d.yaml).
+Currently, vllm-ascend inference jobs based on the AIBrix framework are deployed through the StormService custom CRD. For the usage and deployment of StormService, see the [AIBrix StormService documentation](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html). For a StormService YAML example, see [YAML](https://github.com/vllm-project/aibrix/blob/v0.5.0/samples/disaggregation/vllm/1p1d.yaml).
 
 All AIBrix examples are natively configured for GPU environments. If you use NPUs, these examples must be adapted accordingly. The following provides a reference for NPU adaptation, which can be tailored to your specific requirements.
 
@@ -93,7 +95,7 @@ spec:
             spec:
               schedulerName: volcano           # Specify the scheduler as Volcano
               nodeSelector:
-                example-key: example-value    # Example value; users can based on scheduling intent to configure nodeSelector themselves
+                example-key: example-value    # Example value; users can configure nodeSelector themselves based on scheduling intent
               containers:
                 - name: prefill
                   image: vllm-ascend:xxx        # Image name
@@ -113,7 +115,7 @@ spec:
               labels:
                 model.aibrix.ai/name: "qwen3-moe"
                 model.aibrix.ai/port: "8000"
-                model.aibrix.ai/engine: vllm
+                model.aibrix.ai/engine: "vllm"
                 fault-scheduling: "force"    # enable rescheduling
               annotations:
                 <strong>huawei.com/schedule_policy: "chip2-node16-sp"</strong>
@@ -121,7 +123,7 @@ spec:
             spec:
               schedulerName: volcano
               nodeSelector:
-                example-key: example-value    # example value, users can based on scheduling intent to configure nodeSelector
+                example-key: example-value    # example value; users can configure nodeSelector themselves based on scheduling intent
               containers:
                 - name: decode
                   image: vllm-ascend:xxx
@@ -147,7 +149,7 @@ spec:
 
 The table below describes only the fields related to MindCluster in the StormService YAML file of AIBrix.
 
-**Table 1**  YAML parameters
+**Table 1** YAML parameters
 
 <a name="zh-cn_topic_0000002329010086_table7602101418317"></a>
 
@@ -238,7 +240,7 @@ The current script only supports P/D disaggregation deployment.
 
     2. Press `i` to enter insert mode, and modify the model storage directory in the container.
 
-        ```Yaml
+        ```yaml
         volumeMounts:
         - name: model
           mountPath: /mnt/models
@@ -290,12 +292,12 @@ The current script only supports P/D disaggregation deployment.
 
     - `-c, --config`: Configuration file path; required.
     - `-k, --kubeconfig`: KubeConfig file path; optional. The default value is `~/.kube/config`.
-    - `--dry-run`: trial run (this parameter is not deployed actually, and is used to display the generated YAML file); optional.
+    - `--dry-run`: trial run (not deployed actually; used to display the generated YAML file); optional.
 
 11. Check the job running status.
 
     ```shell
-    python main.py status -n my-test -ns default
+    python main.py status -n my-test -ns vllm-test
     ```
 
     Parameter description:
@@ -332,7 +334,7 @@ The current script only supports P/D disaggregation deployment.
 13. (Optional) Delete the inference job.
 
     ```shell
-    python main.py delete -n my-test -ns default
+    python main.py delete -n my-test -ns vllm-test
     ```
 
     Parameter description:

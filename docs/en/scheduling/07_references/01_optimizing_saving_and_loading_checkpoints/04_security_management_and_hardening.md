@@ -1,5 +1,7 @@
 # Security Management and Hardening
 
+This section describes the security management and hardening of MindIO ACP, covering security management measures such as routine antivirus check, log management, and vulnerability fixing, as well as security hardening configurations for the operating system and SSH.
+
 ## Security Management
 
 > [!NOTE]
@@ -88,7 +90,7 @@ Since the `root` user has the highest privileges, for security purposes, it is r
     ```
 
 4. Press `Esc`, type `:wq!`, and press `Enter` to save and exit.
-5. Run the command to apply the configuration.
+5. Run the following command to apply the configuration.
 
     ```bash
     systemctl restart sshd

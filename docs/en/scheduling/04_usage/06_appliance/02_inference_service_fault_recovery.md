@@ -21,7 +21,7 @@ The following uses the Qwen3-1.7B model as an example.
 
     The output is as follows:
 
-    ```ColdFusion
+    ```output
     …
     swr.cn-south-1.myhuaweicloud.com/ascendhub/mindie   2.1.RC2-800I-A2-py311-openeuler24.03-lts   a4708118cd12        6 weeks ago         16GB
     …
@@ -87,7 +87,7 @@ The following uses the Qwen3-1.7B model as an example.
 
         Output:
 
-        ```ColdFusion
+        ```output
         …
         -rw-r----- 1 root root 3,920 Nov  8 11:53 config.json
         …
@@ -178,7 +178,7 @@ The following uses the Qwen3-1.7B model as an example.
 
     The directory structure of `/data/atlas_dls/public/infer/` is as follows:
 
-    ```shell
+    ```text
     ├── model_weight
     │   └── Qwen3-1.7B
     └── script
@@ -189,7 +189,7 @@ The following uses the Qwen3-1.7B model as an example.
 
 7. Start the container and launch the MindIE task.
 
-    - Use Ascend Docker Runtime to mount chips and devices
+    - Use Ascend Docker Runtime to mount chips and devices.
 
         ```shell
         docker run -it -d --net=host --shm-size=1g \
@@ -202,7 +202,7 @@ The following uses the Qwen3-1.7B model as an example.
         --entrypoint /job/script/infer_start.sh  <mindie image:tag>  <restart_times>
         ```
 
-    - Mount chips and devices without using Ascend Docker Runtime
+    - Mount chips and devices without using Ascend Docker Runtime.
 
         ```shell
         docker run -it -d --net=host --shm-size=1g \
@@ -240,7 +240,7 @@ The following uses the Qwen3-1.7B model as an example.
        |-v|Mounts a host directory or file to the container. ro indicates a read-only mount.|
        |--entrypoint|Specifies the entry program used when the container starts. In this example, it is the inference service startup script.|
 
-    - After the container is started, if the error "OpenBLAS blas_thread_int: pthread_create failed for thread 1 of 128: Operation not permitted" is reported, OpenBLAS has failed to create multiple threads. The possible cause is that seccomp blocks pthread-related system calls. In this case, you can add the "--security-opt seccomp=unconfined --security-opt no-new-privileges" parameters to the Docker startup command to resolve the issue.
+    - After the container is started, if the error "OpenBLAS blas_thread_init: pthread_create failed for thread 1 of 128: Operation not permitted" is reported, OpenBLAS has failed to create multiple threads. The possible cause is that seccomp blocks pthread-related system calls. In this case, you can add the "--security-opt seccomp=unconfined --security-opt no-new-privileges" parameters to the Docker startup command to resolve the issue.
 
 8. View container logs.
 
@@ -250,7 +250,7 @@ The following uses the Qwen3-1.7B model as an example.
 
     If the following information is displayed, the container has started successfully.
 
-    ```ColdFusion
+    ```output
     …
     Daemon start success!
     …
@@ -301,7 +301,7 @@ The following uses the Qwen3-1.7B model as an example.
 
         If the following information is displayed, the restart is successful.
 
-        ```ColdFusion
+        ```output
         Daemon is killing...
         …
         [EntryPoint Script Log]running job failed. exit code: 137

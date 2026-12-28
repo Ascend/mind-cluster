@@ -1,8 +1,10 @@
 # Appendix
 
+This section describes the default paths, component error codes, and other information of ascend-fd.
+
 ## Version Number Format
 
-The ascend-fd version number follows the format `X.Y.Z`, for example, `26.2.0`.
+The ascend-fd version number follows the format `X.Y.Z`, for example, `26.3.0`.
 
 ## Default Paths
 
@@ -22,19 +24,19 @@ The ascend-fd version number follows the format `X.Y.Z`, for example, `26.2.0`.
 
 ## Component Error Codes
 
-| Status Code            | Meaning                          |
+| Error Code             | Meaning                          |
 |------------------------|----------------------------------|
+| 200 SuccessRet         | Operation succeeded              |
 | 500 BaseError          | Basic error                      |
 | 501 PathError          | Invalid input path               |
-| 502 FileNotExistError  | File not exist              |
+| 502 FileNotExistError  | File does not exist              |
 | 503 InfoNotFoundError  | Requested information not found  |
 | 504 InfoIncorrectError | Incorrect information            |
 | 505 FileOpenError      | Failed to open the file          |
 | 506 InnerError         | Internal service error           |
 | 507 ParamError         | Parameter error                  |
-| 508 FileTooLarge       | Too many files                   |
-| 200 SuccessRet         | Operation succeeded              |
+| 508 FileTooLarge       | Oversized file                   |
 
 ## Known Faults
 
-Refer to [MindCluster 26.2.0 Fault Diagnosis Types](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e848e26bd72843dbafe3cc2e96cb040154c3b3d9/%E6%95%85%E9%9A%9C%E8%AF%8A%E6%96%AD%E7%B1%BB%E5%9E%8B.xlsx).
+Refer to [MindCluster 26.3.0 Fault Diagnosis Types](https://raw.gitcode.com/Ascend/mind-cluster/blobs/e85d74818b265a4727aafec02b714f63d87dcedb/%E6%95%85%E9%9A%9C%E8%AF%8A%E6%96%AD%E7%B1%BB%E5%9E%8B.xlsx).

@@ -1,5 +1,7 @@
 # Installation Preparation<a name="ZH-CN_TOPIC_0000002479386432"></a>
 
+This chapter describes the preparations before installing cluster scheduling components, including creating users, creating log directories, creating node labels, creating namespaces, and preparing images.
+
 ## Creating a User<a name="ZH-CN_TOPIC_0000002511346353"></a>
 
 To reduce manual operations, you do not need to create a new user on the host. You only need to ensure that no other user occupies UID 9000. For components whose startup user is `hwMindX` (see [Table 1](#table125971501113)), decide how to create the user based on the actual situation:
@@ -86,14 +88,11 @@ To reduce manual operations, you do not need to create a new user on the host. Y
 <tr id="row1674814434406"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p97491434407"><a name="p97491434407"></a><a name="p97491434407"></a><span id="ph1566531814589"><a name="ph1566531814589"></a><a name="ph1566531814589"></a>Ascend Operator</span></p>
 </td>
 </tr>
-<tr id="row6784854202610"><td class="cellrowborder" valign="top" width="20.962096209620963%" headers="mcps1.2.4.1.1 "><p id="p11621711181811"><a name="p11621711181811"></a><a name="p11621711181811"></a><span id="ph1790811553279"><a name="ph1790811553279"></a><a name="ph1790811553279"></a>Elastic Agent</span></p>
+<tr id="row6784854202610"><td class="cellrowborder" valign="top" width="20.962096209620963%" headers="mcps1.2.4.1.1 "><p id="p11621711181811"><a name="p11621711181811"></a><a name="p11621711181811"></a><span id="ph1790811553279"><a name="ph1790811553279"></a><a name="ph1790811553279"></a>TaskD</span></p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="34.13341334133413%" headers="mcps1.2.4.1.2 "><p id="p161622011121819"><a name="p161622011121819"></a><a name="p161622011121819"></a>Decided by user. A non-root user is recommended.</p>
+<td class="cellrowborder" rowspan="1" valign="top" width="34.13341334133413%" headers="mcps1.2.4.1.2 "><p id="p161622011121819"><a name="p161622011121819"></a><a name="p161622011121819"></a>Decided by user. A non-root user is recommended.</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="44.90449044904491%" headers="mcps1.2.4.1.3 "><p id="p1916271131815"><a name="p1916271131815"></a><a name="p1916271131815"></a>Decided by user. Privileged container is not recommended.</p>
-</td>
-</tr>
-<tr id="row315419369301"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p715593611302"><a name="p715593611302"></a><a name="p715593611302"></a><span id="ph11742444163719"><a name="ph11742444163719"></a><a name="ph11742444163719"></a>TaskD</span></p>
+<td class="cellrowborder" rowspan="1" valign="top" width="44.90449044904491%" headers="mcps1.2.4.1.3 "><p id="p1916271131815"><a name="p1916271131815"></a><a name="p1916271131815"></a>Decided by user. Privileged container is not recommended.</p>
 </td>
 </tr>
 <tr id="row3502131311115"><td class="cellrowborder" valign="top" width="20.962096209620963%" headers="mcps1.2.4.1.1 "><p id="p175021513201117"><a name="p175021513201117"></a><a name="p175021513201117"></a><span id="ph16988102112717"><a name="ph16988102112717"></a><a name="ph16988102112717"></a>Container Manager</span></p>
@@ -132,7 +131,7 @@ To reduce manual operations, you do not need to create a new user on the host. Y
 
 ## (Optional) Creating Log Directories<a name="ZH-CN_TOPIC_0000002511346417"></a>
 
-For components other than Elastic Agent and TaskD, the installation described in this chapter can be skipped.
+For components other than TaskD, the installation described in this chapter can be skipped.
 
 Create the parent log directory for components and the log directories for each component on the corresponding nodes, and set the owner and permissions for the directories.
 
@@ -165,7 +164,7 @@ Create the parent log directory for components and the log directories for each 
     <td class="cellrowborder" valign="top" width="41.91%" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen1657216638"><a name="screen1657216638"></a><a name="screen1657216638"></a>mkdir -m 750 /var/log/mindx-dl/devicePlugin
    chown root:root /var/log/mindx-dl/devicePlugin</pre>
     </td>
-    <td class="cellrowborder" rowspan="8" valign="top" width="17.05%" headers="mcps1.2.5.1.3 "><p id="p11572661536"><a name="p11572661536"></a><a name="p11572661536"></a>Compute node</p>
+    <td class="cellrowborder" rowspan="7" valign="top" width="17.05%" headers="mcps1.2.5.1.3 "><p id="p11572661536"><a name="p11572661536"></a><a name="p11572661536"></a>Compute node</p>
     </td>
     <td class="cellrowborder" rowspan="6" valign="top" width="19.11%" headers="mcps1.2.5.1.4 "><p id="p557592110325"><a name="p557592110325"></a><a name="p557592110325"></a>-</p>
     </td>
@@ -198,14 +197,6 @@ Create the parent log directory for components and the log directories for each 
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen3597060117202"><a name="screen3597060117202"></a><a name="screen3597060117202"></a>mkdir -m 750 /var/log/mindx-dl/ascend-dra
    chown root:root /var/log/mindx-dl/ascend-dra</pre>
-    </td>
-    </tr>
-    <tr id="row55731961237"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p15573961314"><a name="p15573961314"></a><a name="p15573961314"></a><span id="ph13573106431"><a name="ph13573106431"></a><a name="ph13573106431"></a>Elastic Agent</span></p>
-    </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen" id="screen55735616314"><a name="screen55735616314"></a><a name="screen55735616314"></a>mkdir -m 750 /var/log/mindx-dl/elastic
-   chown <em id="i15731661134"><a name="i15731661134"></a><a name="i15731661134"></a>user-defined</em> /var/log/mindx-dl/elastic</pre>
-    </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><a name="ul958614153510"></a><a name="ul958614153510"></a><ul id="ul958614153510"><li>Directory owner is user-defined. Note: <span id="ph67093892615"><a name="ph67093892615"></a><a name="ph67093892615"></a>The user group that installs Elastic Agent</span>, <span id="ph1642075902418"><a name="ph1642075902418"></a><a name="ph1642075902418"></a>the user group that runs Elastic Agent, </span>and the group of the mounted host directory should be consistent.</li><li>Users can customize the path<span id="ph1790811553279"><a name="ph1790811553279"></a><a name="ph1790811553279"></a> where </span>Elastic Agent runtime logs are stored. Under this path, users can view all node logs of <span id="ph1529820279122"><a name="ph1529820279122"></a><a name="ph1529820279122"></a>Elastic Agent</span>, without logging into each node individually.</li></ul>
     </td>
     </tr>
     <tr id="row189638410329"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p7963164113217"><a name="p7963164113217"></a><a name="p7963164113217"></a><span id="ph11742444163719"><a name="ph11742444163719"></a><a name="ph11742444163719"></a>TaskD</span></p>
@@ -299,7 +290,7 @@ In a K8s cluster, if a node containing an Ascend AI Processor is used as the K8s
 
     Sample output:
 
-    ```ColdFusion
+    ```output
     NAME       STATUS   ROLES           AGE   VERSION
     ubuntu     Ready    worker          23h   v1.17.3
     ```
@@ -318,13 +309,13 @@ In a K8s cluster, if a node containing an Ascend AI Processor is used as the K8s
 
     The sample output is as follows, indicating a successful operation.
 
-    ```ColdFusion
+    ```output
     node/ubuntu labeled
     ```
 
     >[!NOTE]
     > For a detailed description of each node label in [Table 1](#table202738181704), see the [K8s Native Object Description](../../../06_api/12_k8s.md) section.
-    - Configure all the labels listed in [Table 1](#table202738181704) based on the node type and product type.
+    >- Configure all the labels listed in [Table 1](#table202738181704) based on the node type and product type.
 
     **Table 1** Label information corresponding to nodes
 
@@ -376,18 +367,17 @@ You can prepare images in the following two ways.
 >
 >- Agent Core and Node Collector share the same image `ascend-clusterops-agent`. The image contains both components and uses the `SERVICE` environment variable to distinguish startup roles.
 >- After pulling or creating images, perform security hardening in a timely manner, such as fixing vulnerabilities in the base image and those introduced by third-party dependencies.
->- Import the images into the container runtime used by K8s. For example, K8s versions 1.24 and later use Containerd as the default container runtime. After pulling or creating images, you need to import them into Containerd.
+>- Import the images into the container runtime used by K8s. For example, K8s versions 1.24 and later use containerd as the default container runtime. After pulling or creating images, you need to import them into containerd.
 >- The running user for NPU Exporter and Ascend Device Plugin is `root`. The `LD_LIBRARY_PATH` environment variable is configured in their corresponding Dockerfiles, and its value includes paths related to driver libraries. The components will use files in these paths at runtime. It is recommended that the running user specified during driver installation be `root` to avoid privilege escalation risks caused by user inconsistency.
 >- For components whose startup user is `hwMindX`, if a custom user or an existing user is used during [user creation](#ZH-CN_TOPIC_0000002511346353), you need to modify the UID in the `useradd` command in the corresponding component's Dockerfile before image creation to make it consistent with the user UID on the host.
->- For Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 950 SuperPoD that requiring call DCMI in containers, refer to [Container Base Image Integration with UMDK](../../../07_references/02_common_operations.md#) to install UMDK when building images.
+>- For Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled), if DCMI needs to be called in containers, refer to [Container Base Image Integration with UMDK](../../../07_references/02_common_operations.md#) to install UMDK when building images.
 
 **Create Images<a name="section106851195114"></a>**
 
 1. In the [Obtaining Software Packages](./00_obtaining_software_packages.md) chapter, obtain the software packages of the cluster scheduling components that need to be installed.
 2. After decompressing the software packages, upload them to any directory on the image creation server. Taking Ascend Operator as an example, place them in the `/home/ascend-operator` directory. The directory structure is as follows.
 
-    ```shell
-    root@node:/home/ascend-operator# ll
+    ```text
     total 41388
     drwxr-xr-x 2 root root     4096 Aug 26 20:20 ./
     drwxr-xr-x 6 root root     4096 Aug 26 20:20 ../
@@ -407,25 +397,25 @@ You can prepare images in the following two ways.
 
     - If you need to use the Ubuntu base image for building, check whether the Ubuntu image exists. Run the `docker images | grep ubuntu` command to check the Ubuntu image. The image sizes differ between ARM architecture and x86_64 architecture.
 
-        ```ColdFusion
+        ```output
         ubuntu              22.04               6526a1858e5d        2 years ago         64.2MB
         ```
 
     - If you need to use the openEuler image as the base image for building, check whether the openEuler image exists. Run the `docker images | grep openeuler` command to check the openEuler image. The image sizes differ between ARM and x86_64 architectures.
 
-       ```ColdFusion
+       ```output
        openeuler/openeuler              24.03-lts               2fc1d956e7ed        2 years ago         205MB
        ```
 
     - If you need to install Volcano, check whether the alpine image exists. Run the `docker images | grep alpine` command to check. The sample output is as follows. The image sizes differ between ARM and x86_64 architectures.
 
-        ```ColdFusion
+        ```output
         alpine            latest              a24bb4013296        2 years ago         5.57MB
         ```
 
     - If you need to install Agent Core and Node Collector, check whether the Python image exists. Agent Core and Node Collector share the same image `ascend-clusterops-agent`, which is built based on the `python:3.13-slim` base image. Run the **docker images | grep python** command to check whether the Python image exists.
 
-        ```ColdFusion
+        ```output
         python            3.13-slim           1f9d5b4f2b5a        2 years ago         123MB
         ```
 
@@ -495,8 +485,8 @@ You can prepare images in the following two ways.
     </td>
     <td class="cellrowborder" valign="top" width="54.76547654765477%" headers="mcps1.2.5.1.3 "><ul><li>Image build command for Ascend Device Plugin with Ubuntu base image: <pre class="screen" id="screen3237730141519"><a name="screen3237730141519"></a><a name="screen3237730141519"></a>docker build --no-cache -t ascend-k8sdeviceplugin:<em id="i02419301157"><a name="i02419301157"></a><a name="i02419301157"></a>{</em><em id="i133991029173612"><a name="i133991029173612"></a><a name="i133991029173612"></a>tag}</em> ./</pre></li><li>Image build command for Ascend Device Plugin with openEuler base image: <pre class="screen">docker build --no-cache -t ascend-k8sdeviceplugin:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
     </td>
-    <td class="cellrowborder" rowspan="17" valign="top" width="19.21192119211921%" headers="mcps1.2.5.1.4 "><p id="p10280193431010"><a name="p10280193431010"></a><a name="p10280193431010"></a><em id="i472612293915"><a name="i472612293915"></a><a name="i472612293915"></a>{tag}</em> needs to reference the version on the software package. For example, if the software package version is <span id="ph18653133316811"><a name="ph18653133316811"></a><a name="ph18653133316811"></a>26.2.0</span>,<em id="i1572610273910"><a name="i1572610273910"></a><a name="i1572610273910"></a>{tag}</em> is v<span id="ph205239348813"><a name="ph205239348813"></a><a name="ph205239348813"></a>26.2.0</span>.</p>
-    <div class="note" id="note1217913258443"><a name="note1217913258443"></a><a name="note1217913258443"></a><span class="notetitle">Note</span><div class="notebody"><p id="p11793259444"><a name="p11793259444"></a><a name="p11793259444"></a>Ensure that the GID and UID of HwDmUser and HwBaseUser in Dockerfile-310P-1usoc Dockerfile-310P-1usoc <span id="ph18833164913291"><a name="ph18833164913291"></a><a name="ph18833164913291"></a></span><span id="ph5530185193011"><a name="ph5530185193011"></a><a name="ph5530185193011"></a></span>are consistent with those on the physical machine.</p>
+    <td class="cellrowborder" rowspan="17" valign="top" width="19.21192119211921%" headers="mcps1.2.5.1.4 "><p id="p10280193431010"><a name="p10280193431010"></a><a name="p10280193431010"></a><em id="i472612293915"><a name="i472612293915"></a><a name="i472612293915"></a>{tag}</em> needs to reference the version on the software package. For example, if the software package version is <span id="ph18653133316811"><a name="ph18653133316811"></a><a name="ph18653133316811"></a>26.3.0</span>,<em id="i1572610273910"><a name="i1572610273910"></a><a name="i1572610273910"></a>{tag}</em> is v<span id="ph205239348813"><a name="ph205239348813"></a><a name="ph205239348813"></a>26.3.0</span>.</p>
+    <div class="note" id="note1217913258443"><a name="note1217913258443"></a><a name="note1217913258443"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p11793259444"><a name="p11793259444"></a><a name="p11793259444"></a>Ensure that the GID and UID of HwDmUser and HwBaseUser in Dockerfile-310P-1usoc <span id="ph18833164913291"><a name="ph18833164913291"></a><a name="ph18833164913291"></a></span><span id="ph5530185193011"><a name="ph5530185193011"></a><a name="ph5530185193011"></a></span>are consistent with those on the physical machine.</p>
     </div></div>
     <p id="p7733142881719"><a name="p7733142881719"></a><a name="p7733142881719"></a></p>
     </td>
@@ -506,9 +496,9 @@ You can prepare images in the following two ways.
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><ul><li>Image build command for Ascend Device Plugin on Atlas 200I SoC A1 core board with Ubuntu base image: <pre class="screen" id="screen11251535101518"><a name="screen11251535101518"></a><a name="screen11251535101518"></a>docker build --no-cache -t<strong id="b412563510158"><a name="b412563510158"></a><a name="b412563510158"></a> </strong>ascend-k8sdeviceplugin:<em id="i14896103963618"><a name="i14896103963618"></a><a name="i14896103963618"></a>{</em><em id="i108961395368"><a name="i108961395368"></a><a name="i108961395368"></a>tag}</em> -f Dockerfile-310P-1usoc ./</pre></li><li>Image build command for Ascend Device Plugin on Atlas 200I SoC A1 core board with openEuler base image: <pre class="screen">docker build --no-cache -t ascend-k8sdeviceplugin:<em>{</em><em>tag}</em> -f Dockerfile-310P-1usoc.openeuler ./</pre></li></ul>
     </td>
     </tr>
-    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p1519601142916"></a><a name="p1519601142916"></a><span id="ph138789131470"><a name="ph138789131470"></a><a name="ph138789131470"></a>Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, Atlas 950 SuperPoD</span></p>
+    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p1519601142916"></a><a name="p1519601142916"></a><span id="ph138789131470"><a name="ph138789131470"></a><a name="ph138789131470"></a>Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, Atlas 950 SuperPoD (Liquid-Cooled)</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t ascend-k8sdeviceplugin:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository.</a></p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t ascend-k8sdeviceplugin:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository. The current UMDK package only supports the aarch64 architecture.</a></p>
     </td>
     </tr>
     <tr id="row098844612415"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p3927139182817"><a name="p3927139182817"></a><a name="p3927139182817"></a>Other products</p>
@@ -523,16 +513,9 @@ You can prepare images in the following two ways.
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><ul><li>Image build command for NPU Exporter on Atlas 200I SoC A1 core board with Ubuntu base image: <pre class="screen" id="screen18159134401518"><a name="screen18159134401518"></a><a name="screen18159134401518"></a>docker build --no-cache -t<strong id="b416024416154"><a name="b416024416154"></a><a name="b416024416154"></a> </strong>npu-exporter:<em id="i1316184923612"><a name="i1316184923612"></a><a name="i1316184923612"></a>{</em><em id="i21616493369"><a name="i21616493369"></a><a name="i21616493369"></a>tag}</em> -f Dockerfile-310P-1usoc ./</pre></li><li>Image build command for NPU Exporter on Atlas 200I SoC A1 core board with openEuler base image: <pre class="screen">docker build --no-cache -t npu-exporter:<em>{</em><em>tag}</em> -f Dockerfile-310P-1usoc.openeuler ./</pre></li></ul>
     </td>
     </tr>
-    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p1519601142917"></a><a name="p1519601142917"></a><span id="ph138789131471"><a name="ph138789131471"></a><a name="ph138789131471"></a>Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, Atlas 950 SuperPoD</span></p>
+    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p1519601142917"></a><a name="p1519601142917"></a><span id="ph138789131471"><a name="ph138789131471"></a><a name="ph138789131471"></a>Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, Atlas 950 SuperPoD (Liquid-Cooled)</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t npu-exporter:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository.</a></p>
-    </td>
-    </tr>
-    <tr id="row_dpu_exporter_build"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p_dpu_exporter_build_node">Other products</p>
-    </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_build"><span id="ph_dpu_exporter_build">DPU Exporter</span></p>
-    </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>Image build command for DPU Exporter when the base image is Ubuntu.<pre class="screen" id="screen_dpu_exporter_build_ubuntu">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> ./</pre></li><li>Image build command for DPU Exporter when the base image is openEuler.<pre class="screen" id="screen_dpu_exporter_build_openeuler">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t npu-exporter:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository. The current UMDK package only supports the aarch64 architecture.</a></p>
     </td>
     </tr>
     <tr id="row098844612416"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p3927139182818"><a name="p3927139182818"></a><a name="p3927139182818"></a>Other products</p>
@@ -542,9 +525,9 @@ You can prepare images in the following two ways.
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>Image build command for NodeD with Ubuntu base image: <pre class="screen" id="screen194843931521"><a name="screen194843931521"></a><a name="screen194843931521"></a>docker build --no-cache -t noded:<em id="i1233412449362"><a name="i1233412449362"></a><a name="i1233412449362"></a>{</em><em id="i16334174433616"><a name="i16334174433616"></a><a name="i16334174433616"></a>tag}</em> ./</pre></li><li>Image build command for NodeD with openEuler base image: <pre class="screen">docker build --no-cache -t noded:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
     </td>
     </tr>
-    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p1519601142918"></a><a name="p1519601142918"></a><span id="ph138789131472"><a name="ph138789131472"></a><a name="ph138789131472"></a>Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, Atlas 950 SuperPoD</span></p>
+    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p1519601142918"></a><a name="p1519601142918"></a><span id="ph138789131472"><a name="ph138789131472"></a><a name="ph138789131472"></a>Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, Atlas 950 SuperPoD (Liquid-Cooled)</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t noded:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository.</a></p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t noded:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository. The current UMDK package only supports the aarch64 architecture.</a></p>
     </td>
     </tr>
     <tr id="row3597060117204"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p3597060117204"><a name="p3597060117204"></a><a name="p3597060117204"></a>Other products</p>
@@ -554,14 +537,19 @@ You can prepare images in the following two ways.
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>Image build command for Ascend Dynamic Resource Allocation when the base image is Ubuntu.<pre class="screen" id="screen3597060117204"><a name="screen3597060117204"></a><a name="screen3597060117204"></a>docker build --no-cache -t ascend-dra:<em id="i3597060117204"><a name="i3597060117204"></a><a name="i3597060117204"></a>{</em><em id="i3597060117205"><a name="i3597060117205"></a><a name="i3597060117205"></a>tag}</em> ./</pre></li><li>Image build command for Ascend Dynamic Resource Allocation when the base image is openEuler.<pre class="screen">docker build --no-cache -t ascend-dra:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
     </td>
     </tr>
-    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p3597060117206"></a><a name="p3597060117206"></a><span id="ph3597060117206"><a name="ph3597060117206"></a><a name="ph3597060117206"></a>Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, Atlas 950 SuperPoD</span></p>
+    <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p><a name="p3597060117206"></a><a name="p3597060117206"></a><span id="ph3597060117206"><a name="ph3597060117206"></a><a name="ph3597060117206"></a>Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, Atlas 950 SuperPoD (Liquid-Cooled)</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><pre class="screen">docker build --no-cache -t ascend-dra:<em>{</em><em>tag}</em> --build-arg UMDK_PKG=<em>{</em><em>umdk_pkg}</em> -f Dockerfile.openeuler ./</pre><p>The value of the UMDK_PKG parameter is the UMDK software package file name, which needs to be downloaded from the archive directory in the <a href="https://mirrors.huaweicloud.com/ascend/"> Huawei Cloud image repository.</a> The current UMDK package only supports the aarch64 architecture.</p>
     </td>
     </tr>
-    <tr id="row16602529173910"><td class="cellrowborder" rowspan="7" valign="top" headers="mcps1.2.5.1.1 "><p id="p119247391094"><a name="p119247391094"></a><a name="p119247391094"></a>Other products</p>
+    <tr id="row_dpu_exporter_build"><td class="cellrowborder" rowspan="7" valign="top" headers="mcps1.2.5.1.1 "><p id="p119247391094"><a name="p119247391094"></a><a name="p119247391094"></a>Other products</p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p4603162993920"><a name="p4603162993920"></a><a name="p4603162993920"></a><span id="ph2247144612408"><a name="ph2247144612408"></a><a name="ph2247144612408"></a>Ascend Operator</span></p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_build"><span id="ph_dpu_exporter_build">DPU Exporter</span></p>
+    </td>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>Image build command for DPU Exporter when the base image is Ubuntu.<pre class="screen" id="screen_dpu_exporter_build_ubuntu">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> ./</pre></li><li>Image build command for DPU Exporter when the base image is openEuler.<pre class="screen" id="screen_dpu_exporter_build_openeuler">docker build --no-cache -t dpu-exporter:<em>{</em><em>tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
+    </td>
+    </tr>
+    <tr id="row16602529173910"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p4603162993920"><a name="p4603162993920"></a><a name="p4603162993920"></a><span id="ph2247144612408"><a name="ph2247144612408"></a><a name="ph2247144612408"></a>Ascend Operator</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><ul><li>Image build command for Ascend Operator with Ubuntu base image: <pre class="screen" id="screen118201953161519"><a name="screen118201953161519"></a><a name="screen118201953161519"></a>docker build --no-cache -t ascend-operator:<em id="i1582195311159"><a name="i1582195311159"></a><a name="i1582195311159"></a>{tag} </em>./</pre></li><li>Image build command for Ascend Operator with openEuler base image: <pre class="screen">docker build --no-cache -t ascend-operator:<em>{tag}</em> -f Dockerfile.openeuler ./</pre></li></ul>
     </td>
@@ -586,7 +574,7 @@ You can prepare images in the following two ways.
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p7611881466"><a name="p7611881466"></a><a name="p7611881466"></a>Navigate to <span id="ph11611128154615"><a name="ph11611128154615"></a><a name="ph11611128154615"></a>Volcano</span> extracted directory, select the corresponding version path and enter the corresponding base image directory (for Alpine image, enter <em id="i76118814661"><a name="i76118814661"></a><a name="i76118814661"></a>alpine</em> directory; for openEuler image, enter <em id="i76118814662"><a name="i76118814662"></a><a name="i76118814662"></a>openeuler</em> directory) and run the following commands:</p>
     <a name="ul1193395714453"></a><a name="ul1193395714453"></a><pre class="screen" id="screen73221362140"><a name="screen73221362140"></a><a name="screen73221362140"></a>docker build --no-cache -t volcanosh/vc-scheduler:<em id="i73221362140"><a name="i73221362140"></a><a name="i73221362140"></a>{version}</em>-<em id="i73221362140"><a name="i73221362140"></a><a name="i73221362140"></a>{tag}</em> ./ -f ./Dockerfile-scheduler
    docker build --no-cache -t volcanosh/vc-controller-manager:<em id="i73221362140"><a name="i73221362140"></a><a name="i73221362140"></a>{version}</em>-<em id="i73221362141"><a name="i73221362141"></a><a name="i73221362141"></a>{tag}</em> ./ -f ./Dockerfile-controller</pre>
-    <p>For security reasons, lower versions of Docker restrict the clone system call, but their interception policies are overly strict and may incorrectly block normal thread creation. Volcano's internal CGO programs rely on native threading capabilities, and if thread creation is blocked, process crashes will occur directly. Therefore, when using openEuler as the base image to build Volcano component images, the Docker version must be no lower than <b>20.10.10</b></p>
+    <p>For security reasons, lower versions of Docker restrict the clone system call, but their interception policies are overly strict and may incorrectly block normal thread creation. Volcano's internal CGO programs rely on native threading capabilities, and if thread creation is blocked, process crashes will occur directly. Therefore, when using openEuler as the base image to build Volcano component images, the Docker version must be no lower than <b>20.10.10</b>.</p>
     </td>
     </tr>
     <tr id="row141082412331"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p1410824123311"><a name="p1410824123311"></a><a name="p1410824123311"></a><span id="ph1410824123312"><a name="ph1410824123312"></a><a name="ph1410824123312"></a>Agent Core/Node Collector</span></p>
@@ -603,7 +591,7 @@ You can prepare images in the following two ways.
 
     Taking the image creation of Ascend Operator as an example, run the `docker build --no-cache -t ascend-operator:v{version} .` command to create the image. The sample output is as follows. **Note: Do not omit the dot (".") at the end of the command.**
 
-    ```ColdFusion
+    ```output
     DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
                 Install the buildx component to build images with BuildKit:
                 https://docs.docker.com/go/buildx/
@@ -653,7 +641,7 @@ You can prepare images in the following two ways.
         docker load < noded-v{version}-linux-aarch64.tar
         ```
 
-6. (Optional) Import the offline image into Containerd. This step applies to scenarios where the container runtime is Containerd. It can be skipped in other scenarios.
+6. (Optional) Import the offline image into containerd. This step applies to scenarios where the container runtime is containerd. It can be skipped in other scenarios.
 
     Taking NodeD as an example, execute the following command.
 
@@ -664,7 +652,7 @@ You can prepare images in the following two ways.
 **Pull Images from the Ascend Image Repository<a name="section133861705416"></a>**
 
 1. After ensuring the server can access the internet, visit the [Ascend Image Repository](https://www.hiascend.com/developer/ascendhub).
-2. <a name="li1381232414410"></a>In the left navigation pane, select the task type as "Cluster Scheduling", and then select the corresponding component images according to the following table. The pulled images need to be renamed before they can be deployed using the component startup YAML. For details, see [Step 3](#li14816124549).
+2. <a name="li1381232414410"></a>Enter the image name in the following table in the search bar to search, and pull the image by tag. The pulled images must be renamed before they can be deployed using the component startup YAML. For details, see [Step 3](#li14816124549).
 
     **Table 3**  Image list
 
@@ -683,7 +671,7 @@ You can prepare images in the following two ways.
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><a name="ul158133245418"></a><a name="ul158133245418"></a><ul id="ul158133245418"><li><a href="https://www.hiascend.com/developer/ascendhub/detail/54545fa4ff9f446e914bf44b85efdb61" target="_blank" rel="noopener noreferrer">volcanosh/vc-scheduler</a></li><li><a href="https://www.hiascend.com/developer/ascendhub/detail/16f17a3c95d54f9da710a9c51bfceaa3" target="_blank" rel="noopener noreferrer">volcanosh/vc-controller-manager</a></li></ul>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p38142241846"><a name="p38142241846"></a><a name="p38142241846"></a>Select images as needed:</p><p>v1.9.0-v26.2.0-openeuler24.03</p><p>v1.12.0-v26.2.0-openeuler24.03</p><p>v1.15.0-v26.2.0-openeuler24.03</p><p>v1.9.0-v26.2.0-alpinelatest</p><p>v1.12.0-v26.2.0-alpinelatest</p><p>v1.15.0-v26.2.0-alpinelatest</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p38142241846"><a name="p38142241846"></a><a name="p38142241846"></a>Select images as needed:</p><p>v1.9.0-v26.3.0-openeuler24.03</p><p>v1.12.0-v26.3.0-openeuler24.03</p><p>v1.15.0-v26.3.0-openeuler24.03</p><p>v1.9.0-v26.3.0-alpinelatest</p><p>v1.12.0-v26.3.0-alpinelatest</p><p>v1.15.0-v26.3.0-alpinelatest</p>
     </td>
     <td class="cellrowborder" rowspan="4" valign="top" width="19.67%" headers="mcps1.2.5.1.4 "><p id="p18131924748"><a name="p18131924748"></a><a name="p18131924748"></a>Management node</p>
     <p id="p1081314241741"><a name="p1081314241741"></a><a name="p1081314241741"></a></p>
@@ -693,28 +681,28 @@ You can prepare images in the following two ways.
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p1381415241342"><a name="p1381415241342"></a><a name="p1381415241342"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/a066319600634cf6a1e522856a63a1c5" target="_blank" rel="noopener noreferrer">ascend-operator</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p>
     </td>
     </tr>
     <tr><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Infer Operator</p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p><a href="https://www.hiascend.com/developer/ascendhub/detail/13f3dee71712420d8b583b9275c04899" target="_blank" rel="noopener noreferrer">infer-operator</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p>
     </td>
     </tr>
     <tr id="row1381419241342"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1814324740"><a name="p1814324740"></a><a name="p1814324740"></a><span id="ph88147247419"><a name="ph88147247419"></a><a name="ph88147247419"></a>ClusterD</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p98151024149"><a name="p98151024149"></a><a name="p98151024149"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/b554929b470747448924bc786b5ab95d" target="_blank" rel="noopener noreferrer">clusterd</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p>
     </td>
     </tr>
     <tr id="row138151249410"><td class="cellrowborder" valign="top" width="28.689999999999998%" headers="mcps1.2.5.1.1 "><p id="p1881520248414"><a name="p1881520248414"></a><a name="p1881520248414"></a><span id="ph081511241449"><a name="ph081511241449"></a><a name="ph081511241449"></a>NodeD</span></p>
     </td>
     <td class="cellrowborder" valign="top" width="34.43%" headers="mcps1.2.5.1.2 "><p id="p1681572413418"><a name="p1681572413418"></a><a name="p1681572413418"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/cc7e6c0a10834f1888d790174fba4bc5" target="_blank" rel="noopener noreferrer">noded</a></p>
     </td>
-    <td class="cellrowborder" valign="top" width="17.21%" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" width="17.21%" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p>
     </td>
     <td class="cellrowborder" rowspan="5" valign="top" width="19.67%" headers="mcps1.2.5.1.4 "><p id="p128156248413"><a name="p128156248413"></a><a name="p128156248413"></a>Compute node</p>
     </td>
@@ -723,35 +711,35 @@ You can prepare images in the following two ways.
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p481512243413"><a name="p481512243413"></a><a name="p481512243413"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/1b1a8c3cc1ff4710bdb0222514a8a7a3" target="_blank" rel="noopener noreferrer">npu-exporter</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>For Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled), pull the image whose tag is v26.3.0-openeuler24.03.</p></div></div>
     </td>
     </tr>
     <tr id="row_dpu_exporter_image"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p_dpu_exporter_image"><span id="ph_dpu_exporter_image">DPU Exporter</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_image_name">dpu-exporter</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p_dpu_exporter_image_name"><a href="https://www.hiascend.com/developer/ascendhub/detail/08f948dc1dd745fd896501377ce73b2c" target="_blank" rel="noopener noreferrer">dpu-exporter</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03-arm64</p><p>v26.3.0-ubuntu22.04-arm64</p>
     </td>
     </tr>
     <tr id="row1781532410415"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p78163241644"><a name="p78163241644"></a><a name="p78163241644"></a><span id="ph148168241849"><a name="ph148168241849"></a><a name="ph148168241849"></a>Ascend Device Plugin</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p1081612418413"><a name="p1081612418413"></a><a name="p1081612418413"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/a592da7bd2ab4dffa8864abd4eac5068" target="_blank" rel="noopener noreferrer">ascend-k8sdeviceplugin</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03</p><p>v26.3.0-ubuntu22.04</p><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>For Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled), pull the image whose tag is v26.3.0-openeuler24.03.</p></div></div>
     </td>
     </tr>
     <tr id="row2597060117204"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1597060117204"><a name="p1597060117204"></a><a name="p1597060117204"></a><span id="ph2597060117204"><a name="ph2597060117204"></a><a name="ph2597060117204"></a>K8s RDMA Shared Dev Plugin</span></p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p2597060117204"><a name="p2597060117204"></a><a name="p2597060117204"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/k8s-rdma-shared-dp" target="_blank" rel="noopener noreferrer">k8s-rdma-shared-dp</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0-openeuler24.03</p><p>v26.2.0-ubuntu22.04</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0-openeuler24.03-arm64</p><p>v26.3.0-ubuntu22.04-arm64</p>
     </td>
     </tr>
     <tr id="row141082412329"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p24129111236"><a name="p24129111236"></a><a name="p24129111236"></a><span id="ph84128121239"><a name="ph84128121239"></a><a name="ph84128121239"></a>Agent Core/Node Collector</span></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p941210912311"><a name="p941210912311"></a><a name="p941210912311"></a>ascend-clusterops-agent</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p941210912311"><a name="p941210912311"></a><a name="p941210912311"></a><a href="https://www.hiascend.com/developer/ascendhub/detail/243bbc4ea26b45c2b2fe8205eee7e00e" target="_blank" rel="noopener noreferrer">ascend-clusterops-agent</a></p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.2.0</p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p>v26.3.0</p><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>For Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled), pull the image whose tag is v26.3.0-openeuler24.03.</p></div></div>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.4 "><p id="p941212012312"><a name="p941212012312"></a><a name="p941212012312"></a>Agent Core runs on the management node, and Node Collector runs on the compute node.</p>
     </td>
@@ -765,50 +753,50 @@ You can prepare images in the following two ways.
 3. <a name="li14816124549"></a>The cluster scheduling images pulled from the Ascend image repository have different names from those in the component startup YAML files. You need to rename the pulled images before starting the components. Follow the steps below to rename the images obtained in <a href="#li1381232414410">Step 2</a>. It is also recommended to delete the images with the original names. The specific operations are as follows:
     1. Rename images (users need to select the corresponding command based on the component used).
         >[!NOTE]
-        >Please replace the tag in the commands below with the corresponding tag based on the actual image tag pulled. For example, replace `v26.2.0-openeuler24.03` with `v26.2.0-ubuntu22.04`, and replace `{version}-v26.2.0-openeuler24.03` with `{version}-v26.2.0-alpinelatest`.
+        >Please replace the tag in the commands below with the corresponding tag based on the actual image tag pulled. For example, replace `v26.3.0-openeuler24.03` with `v26.3.0-ubuntu22.04`, and replace `{version}-v26.3.0-openeuler24.03` with `{version}-v26.3.0-alpinelatest`.
 
         ```shell
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-operator:v26.2.0-openeuler24.03 ascend-operator:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-operator:v26.3.0-openeuler24.03 ascend-operator:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/infer-operator:v26.2.0-openeuler24.03 infer-operator:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/infer-operator:v26.3.0-openeuler24.03 infer-operator:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.2.0-openeuler24.03 npu-exporter:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.3.0-openeuler24.03 npu-exporter:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.2.0-openeuler24.03 dpu-exporter:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.3.0-openeuler24.03 dpu-exporter:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.2.0-openeuler24.03 ascend-k8sdeviceplugin:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.3.0-openeuler24.03 ascend-k8sdeviceplugin:v26.3.0
 
-        # Replace {version} with the actual version number (for example, v1.7.0, v1.9.0,v1.12.0) based on Volcano in use.
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.2.0-openeuler24.03 volcanosh/vc-controller-manager:{version}-v26.2.0
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-scheduler:{version}-v26.2.0-openeuler24.03 volcanosh/vc-scheduler:{version}-v26.2.0
+        # Replace {version} with the actual version number (for example, v1.9.0, v1.12.0, v1.15.0) based on Volcano in use.
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.3.0-openeuler24.03 volcanosh/vc-controller-manager:{version}-v26.3.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-scheduler:{version}-v26.3.0-openeuler24.03 volcanosh/vc-scheduler:{version}-v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/noded:v26.2.0-openeuler24.03 noded:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/noded:v26.3.0-openeuler24.03 noded:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/clusterd:v26.2.0-openeuler24.03 clusterd:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/clusterd:v26.3.0-openeuler24.03 clusterd:v26.3.0
 
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-clusterops-agent:v26.2.0 ascend-clusterops-agent:v26.2.0
+        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-clusterops-agent:v26.3.0 ascend-clusterops-agent:v26.3.0
         ```
 
     2. (Optional) Delete images with the original names (users need to select the corresponding command based on the component used).
         >[!NOTE]
-        >Please replace the tag in the commands below with the corresponding tag based on the actual image tag pulled. For example, replace `v26.2.0-openeuler24.03` with `v26.2.0-ubuntu22.04`, and replace `{version}-v26.2.0-openeuler24.03` with `{version}-v26.2.0-alpinelatest`.
+        >Please replace the tag in the commands below with the corresponding tag based on the actual image tag pulled. For example, replace `v26.3.0-openeuler24.03` with `v26.3.0-ubuntu22.04`, and replace `{version}-v26.3.0-openeuler24.03` with `{version}-v26.3.0-alpinelatest`.
 
         ```shell
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-operator:v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/infer-operator:v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.2.0-openeuler24.03
-        # Replace {version} with the actual version number (for example, v1.7.0, v1.9.0,v1.12.0) based on Volcano in use.
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-scheduler:{version}-v26.2.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-operator:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/infer-operator:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/npu-exporter:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/dpu-exporter:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v26.3.0-openeuler24.03
+        # Replace {version} with the actual version number (for example, v1.9.0, v1.12.0, v1.15.0) based on Volcano in use.
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-controller-manager:{version}-v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/vc-scheduler:{version}-v26.3.0-openeuler24.03
 
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/noded:v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/clusterd:v26.2.0-openeuler24.03
-        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-clusterops-agent:v26.2.0
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/noded:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/clusterd:v26.3.0-openeuler24.03
+        docker rmi swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-clusterops-agent:v26.3.0
         ```
 
-4. (Optional) Import the offline image into Containerd. This step applies to scenarios where the container runtime is Containerd. Skip this step for other scenarios.
+4. (Optional) Import the offline image into containerd. This step applies to scenarios where the container runtime is containerd. Skip this step for other scenarios.
 
     Taking the NodeD component as an example, use the offline image package and perform the following steps.
 
@@ -818,7 +806,7 @@ You can prepare images in the following two ways.
         docker save noded:v{version} > noded-v{version}-linux-aarch64.tar
         ```
 
-    2. Import the offline image into Containerd.
+    2. Import the offline image into containerd.
 
         ```shell
         ctr -n k8s.io images import noded-v{version}-linux-aarch64.tar

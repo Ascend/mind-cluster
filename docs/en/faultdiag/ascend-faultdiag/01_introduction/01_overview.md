@@ -1,5 +1,7 @@
 # Overview
 
+This chapter introduces MindCluster Ascend FaultDiag, a log diagnosis tool, including its core capabilities, integration solutions, and usage process.
+
 ## Product Introduction
 
 **MindCluster Ascend FaultDiag** (hereinafter referred to as ascend-fd) is a log diagnosis tool for Ascend AI clusters, providing two core functions: log parsing and fault diagnosis. When a training or inference task exits abnormally or suffers performance degradation, ascend-fd can automatically extract key information from cluster logs, analyze root cause nodes and fault events, and help users quickly locate problems.
@@ -17,7 +19,7 @@
   <tbody>
     <tr>
       <td>Log parsing</td>
-      <td>Cleans raw logs and monitoring metric information, filters and extracts valid information, and provides data support for diagnosis tasks.</td>
+      <td>Parses raw logs and metric data, filters and extracts valid information, and provides data support for diagnosis tasks.</td>
     </tr>
     <tr>
       <td>Fault diagnosis</td>
@@ -26,7 +28,7 @@
         <ul>
           <li><strong>Root cause node analysis</strong>: Locates the root cause server node that triggers the error based on the HCCL error information of cluster communication.</li>
           <li><strong>Fault event analysis</strong>: Analyzes the problems of the device where the node resides based on the fault patterns contained in the fault knowledge graph.</li>
-          <li><strong>Device resource analysis</strong>: Analyzes the resource status of the device and locates computing frequency reduction and CPU resource contention problems.</li>
+          <li><strong>Device resource analysis</strong>: Analyzes the resource status of the device and locates computing frequency reduction and CPU resource preemption problems.</li>
           <li><strong>Network congestion analysis</strong>: Analyzes the network status between nodes and locates network congestion problems in cluster scenarios.</li>
         </ul>
       </td>
@@ -52,26 +54,27 @@ This scenario is divided into training and inference:
 
 After a training or inference task ends, all the preceding logs and metric data must be collected.
 
-Users need to install the ascend-fd component on each device, use the cleaning function to filter and extract valid information, and dump the results to the AI O&M platform for root cause diagnosis.
+Users need to install the ascend-fd component on each device, use the parsing function to filter and extract valid information, and dump the results to the AI O&M platform for root cause diagnosis.
 
 The solution is as follows:
 
 **Figure 1** Full application solution
 
-![Full application solution](../../figures/ascend-faultdiag/full-application-solution.PNG)
+<!-- markdownlint-disable-next-line MD033 -->
+<img src="../../figures/ascend-faultdiag/full-application-solution.PNG" alt="Full application data flow: each device parses logs with ascend-fd and then dumps the results to the AI O&M platform for root cause diagnosis" title="Full application solution" width="80%"/>
 
 ### Basic Application
 
 This scenario can rely solely on training or inference logs and CANN App logs.
 
-Users install the ascend-fd component on all training or inference devices. After tasks complete, training or inference logs and CANN App logs are collected, cleansed to extract valid information, dumped to general-purpose devices, and then analyzed to diagnose the root cause of faults.
+Users install the ascend-fd component on all training or inference devices. After tasks complete, training or inference logs and CANN App logs are collected, parsed to extract valid information, dumped to general-purpose devices, and then analyzed to diagnose the root cause of faults.
 
 The solution is as follows:
 
 **Figure 2** Basic application solution
 
 <!-- markdownlint-disable-next-line MD033 -->
-<img src="../../figures/ascend-faultdiag/basic-application-solution.PNG" title="basic application solution" width="50%"/>
+<img src="../../figures/ascend-faultdiag/basic-application-solution.PNG" alt="Basic application data flow: only training or inference logs and CANN App logs are required, which are parsed and then dumped to general-purpose devices for root cause diagnosis" title="basic application solution" width="50%"/>
 
 ## Usage Process
 

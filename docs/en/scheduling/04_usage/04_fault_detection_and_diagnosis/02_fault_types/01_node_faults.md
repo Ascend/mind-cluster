@@ -1,6 +1,6 @@
 # Node Faults<a name="ZH-CN_TOPIC_0000002479386528"></a>
 
-Node faults are mainly detected through NodeD. Node faults include node health status, node hardware faults, and node shared storage faults. The details are as follows:
+Node faults are mainly detected through NodeD. The details are as follows:
 
 - Node health status
 
@@ -19,7 +19,7 @@ Node faults are mainly detected through NodeD. Node faults include node health s
 
 **Figure 1** Node fault reporting<a name="fig1329112151382"></a>
 
-![](../../../../figures/scheduling/fault-node-reporting.png)
+![Node fault reporting flow: NodeD collects node health status and hardware fault information and reports it to Volcano](../../../../figures/scheduling/fault-node-reporting.png)
 
 - When a node fault occurs, NodeD updates the `node-info-cm` content of the local node within a minimum of 5 seconds (default). For details about the fields, see the [mindx-dl-nodeinfo-&lt;nodename&gt;](../../../06_api/03_noded.md#node-resources) table.
 - NodeD queries fault information from the iBMC every 60 seconds (default). When the queried fault information differs from the previously queried information, or the interval from the last reporting exceeds 30 minutes, it is reported to `node-info-cm` within 1 second.
@@ -30,7 +30,7 @@ To ensure that the node fault detection function works properly, install Volcano
 
 ## Usage Constraints<a name="section16867482102"></a>
 
-- The node hardware fault reporting capability of NodeD is supported only for the following products: Atlas 800T A2, Atlas 900 A2 PoD, Atlas 900 A3 SuperPoD, Atlas 950 SuperPoD, Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 350 accelerator card.
+- The node hardware fault reporting capability of NodeD is supported only for the following products: Atlas 800T A2, Atlas 900 A2 PoD, Atlas 900 A3 SuperPoD, Atlas 950 SuperPoD (Liquid-Cooled), Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, Atlas 650 Server, and Atlas 350 accelerator card.
 - The node hardware fault reporting capability of NodeD is supported only when the iBMC is V2 3.15.0.1 or later or V2 3.10.02.55, and the IPMI driver is installed. When a lower iBMC version fails to obtain node fault information through IPMI, only the node health status is reported.
 - To use the SuperPoD fault detection function, the iBMC must be V3 5.8.3.35 or later.
 - To use the DPC fault detection function, Scale-Out Storage DPC 24.2.0 or later is required.

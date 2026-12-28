@@ -1,5 +1,7 @@
 # Configuring Inference Job Rescheduling<a name="ZH-CN_TOPIC_0000002479386400"></a>
 
+This chapter describes how to configure inference job rescheduling, including the principles and sample YAML configurations of Job-level and Pod-level rescheduling, as well as the procedures for dispatching a job, viewing processes, confirming the rescheduling result, and deleting the job.
+
 When a node, chip, or other fault occurs in an inference job, the MindCluster cluster scheduling components can isolate the faulty resource and automatically perform rescheduling. To learn about the fault detection principle, see the [Fault Detection](../04_fault_detection_and_diagnosis/01_working_principle.md#overall-architecture-of-fault-detection) section.
 
 ## Prerequisites<a name="zh-cn_topic_0000002356060805_section19119249163119"></a>
@@ -66,7 +68,7 @@ kubectl apply -f infer-job.yaml
 
 Command output:
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com/mindie-server-0 created
 ```
 
@@ -83,10 +85,10 @@ kubectl get pod --all-namespaces
 
 Command output:
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-server-0                     1/1     Running   0          20m
+mindie           mindie-server-0                     1/1     Running   0          20m
 ...
 ```
 
@@ -102,10 +104,10 @@ kubectl get pod --all-namespaces
 
 View the job Pod. You can see that the job is recreated after being deleted. The original Pod is deleted after its status becomes `Error`, and a new job Pod is created. The Pod status changes from `Pending` to `ContainerCreating` and then to `Running`, and AGE starts from 0 seconds, indicating that the fault rescheduling feature runs successfully.
 
-```ColdFusion
+```output
 NAMESPACE        NAME                              READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-server-0                   1/1     Running   0          1s
+mindie           mindie-server-0                   1/1     Running   0          1s
 ...
 ```
 
@@ -125,7 +127,7 @@ kubectl delete -f infer-job.yaml
 
 Command output:
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com "mindie-server-0" deleted
 ```
 
@@ -159,7 +161,7 @@ spec:
 
 ### Dispatching a Job<a name="ZH-CN_TOPIC_0000002511427027"></a>
 
-In the path where the sample YAML is located on the management node, run the following command to use the YAML to dispatch a multi-Pod inference job (only in a multi-Pod job scenario can you see the difference from Job-level rescheduling in k8s).
+In the path where the sample YAML is located on the management node, run the following command to use the YAML to dispatch a multi-Pod inference job (only in a multi-Pod job scenario can you see the difference from Job-level rescheduling in K8s).
 
 ```shell
 kubectl apply -f XXX.yaml
@@ -173,7 +175,7 @@ kubectl apply -f infer-job.yaml
 
 Command output:
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com/mindie-coordinator created
 ```
 
@@ -190,11 +192,11 @@ kubectl get pod --all-namespaces
 
 Command output:
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-coordinator-master-0                1/1     Running   0          20m
-default          mindie-coordinator-worker-1                1/1     Running   0          20m
+mindie           mindie-coordinator-master-0                1/1     Running   0          20m
+mindie           mindie-coordinator-worker-1                1/1     Running   0          20m
 ...
 ```
 
@@ -210,11 +212,11 @@ watch -n 1 kubectl get pod --all-namespaces
 
 View the job Pods. You can see that the error Pod is deleted and then recreated: the error Pod is deleted after its status becomes `Error`, a new Pod is created, and the Pod status transitions from `Pending` to `ContainerCreating` and then to `Running`, with AGE starting from 0 seconds. This indicates that the fault rescheduling feature has run successfully.
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
-default          mindie-coordinator-master-0                1/1     Running   0          20m
-default          mindie-coordinator-worker-1                1/1     Running   0          1s
+mindie           mindie-coordinator-master-0                1/1     Running   0          20m
+mindie           mindie-coordinator-worker-1                1/1     Running   0          1s
 ...
 ```
 
@@ -234,6 +236,6 @@ kubectl delete -f infer-job.yaml
 
 Command output:
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com "mindie-coordinator" deleted
 ```

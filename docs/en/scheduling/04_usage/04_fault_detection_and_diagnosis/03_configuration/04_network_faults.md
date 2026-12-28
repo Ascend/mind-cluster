@@ -21,7 +21,7 @@ After obtaining a fault code from the driver, Ascend Device Plugin classifies th
 
 When the Ascend Device Plugin image is built, the fault level configuration file `SwitchFaultCode.json` is built into the image. When Ascend Device Plugin is started, the default configuration of this file is read as the basis for current fault handling.
 
-If you want to customize fault levels or graceful fault tolerance related configurations, you can create a ConfigMap file (`mindx-dl-fault-config`) in the cluster.
+If you want to customize fault levels, you can create a ConfigMap file (`mindx-dl-fault-config`) in the cluster.
 
 - If `mindx-dl-fault-config` already exists in the cluster when Ascend Device Plugin is started, Ascend Device Plugin preferentially uses the content configured in the existing `mindx-dl-fault-config` as the basis for current fault handling.
 - If `mindx-dl-fault-config` already exists in the cluster after Ascend Device Plugin is reinstalled, the default `SwitchFaultCode.json` of Ascend Device Plugin does not take effect, and the existing `mindx-dl-fault-config` in the cluster is used.
@@ -53,7 +53,7 @@ The following is an example of changing the handling policy of the current fault
     kubectl describe cm -n kube-system mindx-dl-fault-config
     ```
 
-    - If m`indx-dl-fault-config` already exists and contains the `SwitchFaultCode.json`-related field, perform [step 4](#zh-cn_topic_0000002007978080_li1014819812423) to edit the file.
+    - If `mindx-dl-fault-config` already exists and contains the `SwitchFaultCode.json`-related field, perform [step 4](#zh-cn_topic_0000002007978080_li1014819812423) to edit the file.
     - If `mindx-dl-fault-config` already exists but does not contain the `SwitchFaultCode.json`-related field, save the content of `mindx-dl-fault-config` first, delete the `mindx-dl-fault-config` file, and then perform [step 3](#zh-cn_topic_0000002007978080_li14147485427) to create the file.
     - If `mindx-dl-fault-config` does not exist, perform [step 3](#zh-cn_topic_0000002007978080_li14147485427) to create the file.
 
@@ -65,7 +65,7 @@ The following is an example of changing the handling policy of the current fault
 
     Command output:
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-fault-config created
     ```
 
@@ -161,7 +161,7 @@ The following is an example of changing the handling policy of the current fault
 
         Command output:
 
-        ```ColdFusion
+        ```output
         kube-system      ascend-device-plugin-daemonset-910-jmlf5   1/1     Running   0              6h34m
         ```
 
@@ -351,7 +351,7 @@ To configure UnifiedBus network detection, perform the following steps.
 
             Command output:
 
-            ```ColdFusion
+            ```output
             configmap/pingmesh-config created
             ```
 
@@ -369,7 +369,7 @@ To configure UnifiedBus network detection, perform the following steps.
             |--|--|--|
             |app|Key of one of the labels of the ConfigMap.|pingmesh|
             |global|Cluster configuration information.|-|
-            |"1"|Configuration example for the super node whose ID is 1. You can modify or add configurations based on the actual situation. After a super node is configured, NodeD uses the configuration information of the super node and ignores the global configuration information.|Super node ID|
+            |"1"|Configuration example for the SuperPoD whose ID is 1. You can modify or add configurations based on the actual situation. After a SuperPoD is configured, NodeD uses the configuration information of the SuperPoD and ignores the global configuration information.|SuperPoD ID|
             |activate|Whether to enable the pingmesh function.|on or off|
             |task_interval|Interval of pingmesh tasks, in seconds.|[1~60]|
 
@@ -399,10 +399,10 @@ Parameter plane optical link member port faults are detected by Ascend Device Pl
 
 `faultCode.json`: Configures the fault level of parameter plane optical link member port faults.
 
-### (Optional) Parameter Plane Optical Link Member Port Faults<a name="zh-cn_topic_0000002479387566_section_custom_opticalportfaultlevel"></a>
+### (Optional) Configuring Parameter Plane Optical Link Member Port Faults<a name="zh-cn_topic_0000002479387566_section_custom_opticalportfaultlevel"></a>
 
 If you need to allow or otherwise handle the NPU after a parameter plane optical link member port fault, you can change the fault level of this fault code by referring to [Configuring Fault Levels Using faultCode.json](./03_chip_faults.md#zh-cn_topic_0000001951258609_section112139052513). The modified `mindx-dl-fault-config` is as follows.
-For customization, distinguish the configured product forms. When the UBoE outbound port of Atlas 850E, Atlas 850, Atlas 650E, or Atlas 650 is faulty, configure `110001024` and `110000002`. For Atlas 950 SuperPoD and other product forms, configure `020001002` and `020000002`.
+For customization, distinguish the configured product forms. When the UBoE outbound port of Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, or Atlas 650 Server is faulty, configure `110001024` and `110000002`. For Atlas 950 SuperPoD (Liquid-Cooled) and other product forms, configure `020001002` and `020000002`.
 
 ```json
    ...
@@ -417,7 +417,7 @@ For customization, distinguish the configured product forms. When the UBoE outbo
 
 ### PyTorch Scenario
 
-Because parameter plane network faults in a cluster do not necessarily affect training jobs, cluster scheduling components do not forcibly interrupt jobs. When a parameter plane network fault affects a training job, the network timeout waiting mechanism of collective communication is triggered, and the cluster scheduling component can perceive the fault only after the waiting period (30 minutes by default), thereby triggering resumable training. To address this problem, the PyTorch Adapter plugin (TorchNPU) provides the **watchdog fault detection** function, which can detect whether a training job is affected and shorten the fault detection time. For details, see [Table 6](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table4822175901415).
+Because parameter plane network faults in a cluster do not necessarily affect training jobs, cluster scheduling components do not forcibly interrupt jobs. When a parameter plane network fault affects a training job, the network timeout waiting mechanism of collective communication is triggered, and the cluster scheduling component can perceive the fault only after the waiting period (30 minutes by default), thereby triggering resumable training. To address this problem, TorchNPU provides the **watchdog fault detection** function, which can detect whether a training job is affected and shorten the fault detection time. For details, see [Table 6](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table4822175901415).
 
 **Table 6** Watchdog fault detection description
 

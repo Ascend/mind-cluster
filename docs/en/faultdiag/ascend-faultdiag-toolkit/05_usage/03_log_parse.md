@@ -64,11 +64,11 @@ ascend-fd-tk
 >>> set_config_dir /path/to/your_config_path
 Setting successful. Configuration directory: /path/to/your_config_path
 >>> set_host_dump_log host_log_collection_directory/
-Setting successful.
+Setting successful
 >>> set_bmc_dump_log bmc_log_collection_directory/
 Setting successful.
 >>> set_switch_dump_log switch_log_collection_directory/
-Setting successful.
+Setting successful
 >>> auto_collect
 Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
 ```

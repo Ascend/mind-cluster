@@ -33,7 +33,7 @@ Parameter plane network fault detection is performed by Ascend Device Plugin. Th
 
 ### Fault Reporting Mechanism<a name="section1874141093019"></a>
 
-- **When a network fault occurs on a chip**, after the NPU fault management framework obtains the fault information, it reports the information to the NPU driver. After receiving the fault information, the NPU driver reports it to Ascend Device Plugin through the DCMI. Ascend Device Plugin obtains the chip health status through the DCMI. Currently, the following two obtaining modes are provided:
+- **When a network fault occurs on a chip**, after the fault management framework obtains the fault information, it reports the information to the NPU driver. After receiving the fault information, the NPU driver reports it to Ascend Device Plugin through the DCMI. Ascend Device Plugin obtains the chip health status through the DCMI. Currently, the following two obtaining modes are provided:
     - Fault subscription mode: When Ascend Device Plugin is started, it first calls the DCMI fault subscription interface to register monitoring. When a fault occurs or is recovered, the driver reports the fault occurrence or recovery event to Ascend Device Plugin through this interface.
     - Fault polling mode: At a fixed interval, the chip fault status is queried through the fault query interface. This mode is switched to when the device driver does not support the subscription capability.
 
@@ -47,7 +47,7 @@ After Ascend Device Plugin obtains a parameter plane network fault, it writes th
 
 The fault reporting mechanism of Ascend Device Plugin is shown in [Figure 2](#fig1587571063011).
 
-**Figure 2**  Fault reporting<a name="fig1587571063011"></a>
+**Figure 2** Fault reporting<a name="fig1587571063011"></a>
 
 ![](../../../../figures/scheduling/fault-reporting.png)
 
@@ -108,7 +108,7 @@ This function is supported only by Atlas 900 A3 SuperPoD.
 <!-- npu="950" id2 -->
 ## Optical Link Member Port Faults<a name="ZH-CN_TOPIC_0000002511426421"></a>
 
-Include the port faults from NPU to unions and 5808 in Atlas 950 SuperPoD, and the port faults from NPU to 1825 and 5808 in Atlas 850E, Atlas 850, Atlas 650E, and Atlas 650.
+Include the port faults from NPU to unions and 5808 in Atlas 950 SuperPoD (Liquid-Cooled), and the port faults from NPU to 1825 and 5808 in Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, and Atlas 650 Server.
 
 ### Detection Principle<a name="zh-cn_topic_0000002216292814_section_hangdetectprinciple"></a>
 
@@ -128,7 +128,7 @@ UB PORT link status change (UP -> DOWN); UBOE PORT link status change (UP -> DOW
 
 ### Constraints<a name="zh-cn_topic_0000002193288232_section156679598384-duplicate-2"></a>
 
-This function is supported only by Atlas 950 SuperPoD, Atlas 850E, Atlas 850, Atlas 650E, and Atlas 650.
+This function is supported only by Atlas 950 SuperPoD (Liquid-Cooled), Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, and Atlas 650 Server.
 
 |Fault Code|Fault Description|Fault Level|
 |--|--|--|
@@ -139,7 +139,7 @@ This function is supported only by Atlas 950 SuperPoD, Atlas 850E, Atlas 850, At
 
 ## UB NIC Faults<a name="ZH-CN_TOPIC_0000002511426422"></a>
 
-UB NIC faults are faults that occur on UB NICs in Atlas 950 SuperPoD, Atlas 850E, Atlas 850, Atlas 650E, and Atlas 650.
+UB NIC faults are faults that occur on UB NICs in Atlas 950 SuperPoD (Liquid-Cooled), Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, and Atlas 650 Server.
 
 ### Detection Principle
 
@@ -163,7 +163,7 @@ Job-level rescheduling, Pod-level rescheduling
 
 ### Constraints
 
-- This function is supported only by Atlas 950 SuperPoD, Atlas 850E, Atlas 850, Atlas 650E, and Atlas 650.
+- This function is supported only by Atlas 950 SuperPoD (Liquid-Cooled), Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, and Atlas 650 Server.
 - To use the capability of triggering resumable training by a DPU fault, a distributed training job must request all NPU resources on the node and the DPU resource corresponding to each NPU resource.
 - Only the host network is supported.
 

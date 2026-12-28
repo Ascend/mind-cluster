@@ -4,7 +4,7 @@
 
 **Description<a name="section143314311911"></a>**
 
-Receives link failover requests from the O&M platform, and issues link failover/switchback operations to the device of the specified node of the training job. This interface needs to wait until the training job has run successfully and iterations have been produced before being called, to ensure that the job has been registered with ClusterD. The link failover/switchback interface is a manual O&M operation. For repeated switching scenarios, if each switching fails, it will cause frequent checkpoint saving, posing a risk of disk space exhaustion.
+Receives link failover requests from the O&M platform, and issues link failover/switchback operations to the device of the specified node of the training job. This interface needs to wait until the training job has run successfully and iterations have been produced before being called, to ensure that the job has been registered with ClusterD. The link failover/switchback interface is a manual O&M operation. For repeated switching scenarios, if each switching fails, it will cause frequent checkpoint saving, posing a risk of disk space being used up.
 
 >[!NOTE]
 >Please issue the switchback command or link failover command only after the training iterations have become normal.
@@ -43,13 +43,13 @@ rpc SubscribeSwitchNicSignal(SwitchNicRequest) returns (stream SwitchNicResponse
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|SwitchNicRequest|<p>message SwitchNicRequest{</p><p>string jobID;</p>}|**SwitchNicRequest.jobID**: Job ID|
+|SwitchNicRequest|<p>message SwitchNicRequest{</p><p>string jobID;</p>}|**SwitchNicRequest.jobID**: Job ID.|
 
 **Return Value Description<a name="section146221236193515"></a>**
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|SwitchNicResponse|message SwitchNicResponse{<p>string jobID;</p><p>string msg;</p>}|<p>**SwitchNicResponse.jobID**: Job ID</p><p>**SwitchNicResponse.msg**: Execution result of the link failover/switchback Command</p>|
+|SwitchNicResponse|message SwitchNicResponse{<p>string jobID;</p><p>string msg;</p>}|<p>**SwitchNicResponse.jobID**: Job ID.</p><p>**SwitchNicResponse.msg**: Execution result of the link failover/switchback command.</p>|
 
 ## SubscribeNotifySwitch<a name="ZH-CN_TOPIC_0000002511346769"></a>
 
@@ -73,13 +73,13 @@ rpc SubscribeNotifySwitch(ClientInfo) returns (stream SwitchRankList) {}
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|SwitchRankList|<p>message SwitchRankList{</p><p>repeated string rankID = 1;</p><p>repeated bool op = 2;</p><p>string jobId = 3;</p>}|<p>**SwitchRankList.rankID**: List of device IDs on this node, with the same number of entries as `DeviceList.op`.</p><p>**SwitchRankList.op**: The list of link failover operations to be performed for the devices corresponding to the device IDs on this node. `true` indicates switching to the standby link, `false` indicates using the primary link.</p><p>**SwitchRankList.jobId**: Job ID</p>|
+|SwitchRankList|<p>message SwitchRankList{</p><p>repeated string rankID = 1;</p><p>repeated bool op = 2;</p><p>string jobId = 3;</p>}|<p>**SwitchRankList.rankID**: List of device IDs on this node, with the same number of entries as `DeviceList.op`.</p><p>**SwitchRankList.op**: The list of link failover operations to be performed for the devices corresponding to the device IDs on this node. `true` indicates switching to the standby link, `false` indicates using the primary link.</p><p>**SwitchRankList.jobId**: Job ID.</p>|
 
 **Return Value <a name="section69806312314"></a>**
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|stream|grpc stream|<ul><li>This interface returns a gRPC stream (the specific data structure of the return value depends on the programming language chosen by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language chosen by the client) to receive data pushed by the server.</li></ul>|
+|stream|gRPC stream|<ul><li>This interface returns a gRPC stream (the specific data structure of the return value depends on the programming language chosen by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language chosen by the client) to receive data pushed by the server.</li></ul>|
 
 ## ReplySwitchNicResult<a name="ZH-CN_TOPIC_0000002479386790"></a>
 
@@ -103,4 +103,4 @@ rpc ReplySwitchNicResult(SwitchResult) returns (Status) {}
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info =2;</p>}|**Status.code**: Return code.<ul><li>Value `0`: Normal process</li><li>Other values: Abnormal process</li></ul>**Status.info**: Return information.|
+|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info = 2;</p>}|**Status.code**: Return code.<ul><li>Value `0`: Normal process.</li><li>Other values: Abnormal process.</li></ul>**Status.info**: Return information.|

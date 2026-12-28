@@ -22,7 +22,7 @@ rpc Register(ClientInfo) returns (Status) {}
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
-|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info =2;</p>}|**Status.code**: Return code.<ul><li>Value `0`: Indicates successful registration.</li><li>Other values: Indicates registration failure.</li></ul>**Status.info**: Return information.|
+|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info = 2;</p>}|<p>**Status.code**: Return code.</p><ul><li>Value `0`: Indicates successful registration.</li><li>Other values: Indicates registration failure.</li></ul><p>**Status.info**: Return information.</p>|
 
 ## SubscribeFaultMsgSignal<a name="ZH-CN_TOPIC_0000002511426699"></a>
 
@@ -51,7 +51,7 @@ rpc SubscribeFaultMsgSignal(ClientInfo) returns (stream FaultMsgSignal){}
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
-|stream|grpc stream|<ul><li>This interface returns a gRPC stream (the specific data structure of the return value depends on the programming language chosen by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language chosen by the client) to receive data pushed by the server.</li></ul>|
+|stream|gRPC stream|<ul><li>This interface returns a gRPC stream (the specific data structure of the return value depends on the programming language chosen by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language chosen by the client) to receive data pushed by the server.</li></ul>|
 
 **Sending Data<a name="section112224012419"></a>**
 
@@ -65,7 +65,7 @@ rpc SubscribeFaultMsgSignal(ClientInfo) returns (stream FaultMsgSignal){}
 
 This interface is a fault query interface. Its main function is to receive requests from clients to query cluster and job fault information.
 
->**NOTE**
+>[!NOTE]
 >This interface can be queried up to 10 times per second. When the limit is exceeded, requests are added to a waiting queue. When the total number of waiting requests exceeds 50, subsequent requests will be rejected.
 
 **Prototype<a name="section3958124212115"></a>**

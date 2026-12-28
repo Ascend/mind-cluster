@@ -1,5 +1,7 @@
 # Deploying a verl Reinforcement Learning Job
 
+This chapter describes how to deploy a verl reinforcement learning job from the command line using MindCluster cluster scheduling components.
+
 ## Working Principle
 
 1. Cluster scheduling components periodically report node and chip information.
@@ -27,7 +29,7 @@
 
 When you use MindCluster cluster scheduling components to deploy a verl reinforcement learning job through the command line, the process is as follows.
 
-![verl usage flow](../../../../figures/scheduling/verl-usage-flow.png)
+![Schematic diagram of the verl reinforcement learning job deployment flow, covering image and model preparation, job YAML and script configuration, and job submission and log viewing](../../../../figures/scheduling/verl-usage-flow.png)
 
 ### Procedure
 
@@ -99,7 +101,7 @@ When you use MindCluster cluster scheduling components to deploy a verl reinforc
       successPolicy: AllWorkers
       replicaSpecs:
         Master:
-          replicas: 1                             # Master must be force 1
+          replicas: 1                             # Must be 1
           restartPolicy: Never                    # Must be Never
           template:
             metadata:
@@ -272,33 +274,33 @@ When you use MindCluster cluster scheduling components to deploy a verl reinforc
 
     | Parameter | Example Value | Description |
     | --- | --- | --- |
-    | `metadata.name` | `mindspeed-rl` | Job name, which determines the Pod name prefix |
-    | `huawei.com/schedule_policy` | `chip8-node8` | Scheduling policy, which is set based on the hardware form |
-    | `image` | `verl-sample:v26.2.0-fault-recover-cann9.0.0-torch_npu2.9.0.post2-910b-ubuntu22.04-py3.11-vllm` | Training image |
-    | `minAvailable` | `2` | Minimum number of schedulable replicas for gang scheduling |
-    | `ttlSecondsAfterFinished` | `30` | Automatically clean up job resources after the job is complete |
-    | `Master.replicas` | `1` | Number of master replicas, which must be 1 |
-    | `Worker.replicas` | `1` | Number of worker replicas |
-    | `Worker.resources` | `huawei.com/Ascend910: 8` | Number of NPUs requested by worker |
+    | `metadata.name` | `mindspeed-rl` | Job name, which determines the Pod name prefix. |
+    | `huawei.com/schedule_policy` | `chip8-node8` | Scheduling policy, which is set based on the hardware form. |
+    | `image` | `verl-sample:v26.2.0-fault-recover-cann9.0.0-torch_npu2.9.0.post2-910b-ubuntu22.04-py3.11-vllm` | Training image. |
+    | `minAvailable` | `2` | Minimum number of schedulable replicas for gang scheduling. |
+    | `ttlSecondsAfterFinished` | `30` | Automatically clean up job resources after the job is complete. |
+    | `Master.replicas` | `1` | Number of master replicas, which must be 1. |
+    | `Worker.replicas` | `1` | Number of worker replicas. |
+    | `Worker.resources` | `huawei.com/Ascend910: 8` | Number of NPUs requested by worker. |
     | `Master.resources` | None | Number of NPUs requested by master. Configure this parameter if master participates in training. |
-    | `ray-port` | `6666` | Ray Head GCS port |
-    | `ray-dash-port` | `8888` | Ray Dashboard port |
-    | `hostNetwork` | `false` | Whether to use the host network |
+    | `ray-port` | `6666` | Ray Head GCS port. |
+    | `ray-dash-port` | `8888` | Ray Dashboard port. |
+    | `hostNetwork` | `false` | Whether to use the host network. |
 
     **Table 4** start_grpo.sh parameters
 
     | Variable | Example Value | Description |
     | --- | --- | --- |
-    | `TP_SOCKET_IFNAME` | `data0.173` | NIC used to obtain the local IP address |
-    | `HCCL_SOCKET_IFNAME` | `data0.173` | HCCL communication NIC |
-    | `GLOO_SOCKET_IFNAME` | `data0.173` | GLOO communication NIC |
-    | `ServerPort` | `6666` | Ray Head port |
-    | `DashboardPort` | `8888` | Ray Dashboard port |
-    | `HCCL_HOST_SOCKET_PORT_RANGE` | `60000-60050` | Communication port range used by HCCL on the host side |
-    | `HCCL_NPU_SOCKET_PORT_RANGE` | `61000-61050` | Communication port range used by HCCL on the NPU side |
-    | `path_log_dir` | `/data/logs/$MINDX_TASK_ID/trainlog` | Training log directory |
-    | `NPU_PER_NODE` | `8` | Number of NPUs per node, which is automatically calculated by the script based on `LOCAL_WORLD_SIZE` |
-    | `NNODES` | `2` | Number of nodes, which is automatically calculated by the script based on `WORLD_SIZE / LOCAL_WORLD_SIZE` |
+    | `TP_SOCKET_IFNAME` | `data0.173` | NIC used to obtain the local IP address. |
+    | `HCCL_SOCKET_IFNAME` | `data0.173` | HCCL communication NIC. |
+    | `GLOO_SOCKET_IFNAME` | `data0.173` | GLOO communication NIC. |
+    | `ServerPort` | `6666` | Ray Head port. |
+    | `DashboardPort` | `8888` | Ray Dashboard port. |
+    | `HCCL_HOST_SOCKET_PORT_RANGE` | `60000-60050` | Communication port range used by HCCL on the host side. |
+    | `HCCL_NPU_SOCKET_PORT_RANGE` | `61000-61050` | Communication port range used by HCCL on the NPU side. |
+    | `path_log_dir` | `/data/logs/$MINDX_TASK_ID/trainlog` | Training log directory. |
+    | `NPU_PER_NODE` | `8` | Number of NPUs per node, which is automatically calculated by the script based on `LOCAL_WORLD_SIZE`. |
+    | `NNODES` | `2` | Number of nodes, which is automatically calculated by the script based on `WORLD_SIZE / LOCAL_WORLD_SIZE`. |
 
     The following variables are injected by MindCluster:
 
@@ -342,7 +344,7 @@ When you use MindCluster cluster scheduling components to deploy a verl reinforc
 
         Confirm that all Pods are in the `Running` state. After the container is started, the training script is automatically executed and the Ray Job is submitted.
 
-        ```ColdFusion
+        ```output
         NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
         default     verl-test-master-0            1/1     Running   0          <time>
         default     verl-test-worker-0            1/1     Running   0          <time>

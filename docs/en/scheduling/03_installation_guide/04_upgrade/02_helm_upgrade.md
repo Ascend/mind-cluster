@@ -1,5 +1,7 @@
 # Upgrade with Helm<a name="ZH-CN_TOPIC_0000002479226453"></a>
 
+This section describes how to upgrade MindCluster components using Helm, including pre-upgrade preparation, deploying Release instances with Helm, upgrading Release instances with Helm, and version rollback.
+
 ## Upgrade Description<a name="section_helm_upgrade_desc"></a>
 
 This document describes how to upgrade MindCluster components using Helm.
@@ -21,7 +23,7 @@ This document describes how to upgrade MindCluster components using Helm.
     - [K8s RDMA Shared Dev Plugin](../../01_introduction/01_component_description.md#ZH-CN_TOPIC_0000002524312660)
     - [Ascend Dynamic Resource Allocation](../../01_introduction/01_component_description.md#ZH-CN_TOPIC_0000002524312670)
 - To upgrade [Ascend Docker Runtime](../../01_introduction/01_component_description.md#ZH-CN_TOPIC_0000002511426843), [Container Manager](../../01_introduction/01_component_description.md#ZH-CN_TOPIC_0000002524312655), [TaskD](../../01_introduction/01_component_description.md#ZH-CN_TOPIC_0000002479386914), and [MindIO](../../01_introduction/01_component_description.md#ZH-CN_TOPIC_0000002479226942), refer to the [Manual Upgrade](../../05_developer_guide/00_installation_deployment/01_upgrade.md#ZH-CN_TOPIC_0000002479226452) section.
-- When upgrading Infer Operator of v26.0.0 or an earlier version to the latest version, delete the log directory and recreate it with root permissions, or change the permissions of the log directory and log files to root.
+- When upgrading Infer Operator v26.0.0 or earlier to the latest version, delete the log directory and recreate it with root permissions, or change the permissions of the log directory and log files to root.
 
 ## Pre-upgrade Preparation<a name="section_helm_upgrade_prepare"></a>
 
@@ -36,11 +38,11 @@ This document describes how to upgrade MindCluster components using Helm.
 
         Output example:
 
-        ```ColdFusion
+        ```output
         version.BuildInfo{Version:"v3.17.0", GitCommit:"065003584b62a79f329070a946936374936021d6", GitTreeState:"clean",    GoVersion:"go1.19.5"}
         ```
 
-2. Confirm whether components are managed by Helm<a name="section_check_helm_upgrade"></a>. Before performing the upgrade, confirm whether the components to be upgraded is already managed by Helm so that the appropriate upgrade method can be selected.
+2. Confirm whether components are managed by Helm<a name="section_check_helm_upgrade"></a>. Before performing the upgrade, confirm whether the components to be upgraded are already managed by Helm so that the appropriate upgrade method can be selected.
    1. Log in to the K8s management node and run the following command to view the list of `Releases` managed by Helm in the current cluster.
 
        ```bash
@@ -49,7 +51,7 @@ This document describes how to upgrade MindCluster components using Helm.
 
        Output example:
 
-       ```ColdFusion
+       ```output
        NAME               NAMESPACE   REVISION  UPDATED                                  STATUS       CHART                                        APP VERSION
        mindcluster        default     1         2026-03-24 15:30:00.000000000 +0800 CST  deployed     mindcluster-deploy-tool-26.1.0               26.1.0
        mindcluster-crds   default     1         2026-03-24 15:25:00.000000000 +0800 CST  deployed     mindcluster-crds-deploy-tool-26.1.0          26.1.0
@@ -69,14 +71,14 @@ If the components are installed manually through kubectl and have not yet been b
 1. <a name="li1471945063444_helm_download"></a>Download and decompress the deployment tool.
 
     ```bash
-    # Replace {version} in the command with the corresponding version number, such as 26.2.0.
+    # Replace {version} in the command with the corresponding version number, such as .
     wget https://gitcode.com/Ascend/mind-cluster/releases/download/v{version}/Ascend-helm-deploy-tool_{version}_linux.zip
     unzip Ascend-helm-deploy-tool_{version}_linux.zip
     ```
 
     For the purpose of each decompressed file, refer to [Table 4](../02_installation/00_helm_installation.md#table15274931175244). The output example is as follows:
 
-    ```ColdFusion
+    ```output
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-crds-deploy-tool-{chart_version}.tgz
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-deploy-tool-{chart_version}.tgz
     -rw-r--r-- 1 root root  2026 Mar 24 15:25 helm_tool.sh
@@ -100,7 +102,7 @@ If the components are installed manually through kubectl and have not yet been b
 
     The following is an output example, indicating that the Helm metadata has been added successfully:
 
-    ```ColdFusion
+    ```output
     ...
     ============ Done ==============
     ```
@@ -132,7 +134,7 @@ If the components are installed manually through kubectl and have not yet been b
 
        The following output example indicates a successful installation:
 
-       ```ColdFusion
+       ```output
        Release "mindcluster-crds" does not exist. Installing it now.
        NAME: mindcluster-crds
        LAST DEPLOYED: ...
@@ -171,7 +173,7 @@ If the components are installed manually through kubectl and have not yet been b
 
        The output example is as follows, indicating a successful installation:
 
-       ```ColdFusion
+       ```output
        Release "mindcluster" does not exist. Installing it now.
        NAME: mindcluster
        LAST DEPLOYED: ...
@@ -193,14 +195,14 @@ If a component has been installed through Helm and is managed by Helm, follow th
 1. Download and decompress the deployment tool.
 
     ```bash
-    # Replace {version} in the command with the corresponding version number, for example, 26.2.0.
+    # Replace {version} in the command with the corresponding version number, for example, .
     wget https://gitcode.com/Ascend/mind-cluster/releases/download/v{version}/Ascend-helm-deploy-tool_{version}_linux.zip
     unzip Ascend-helm-deploy-tool_{version}_linux.zip
     ```
 
     For the purpose of each decompressed file, see [Table 4](../02_installation/00_helm_installation.md#table15274931175244). The following shows an output example of the file list:
 
-    ```ColdFusion
+    ```output
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-crds-deploy-tool-{chart_version}.tgz
     -r-------- 1 root root  2026 Mar 24 15:25 mindcluster-deploy-tool-{chart_version}.tgz
     -rw-r--r-- 1 root root  2026 Mar 24 15:25 helm_tool.sh
@@ -225,7 +227,7 @@ If a component has been installed through Helm and is managed by Helm, follow th
        ```
 
    - **Custom configuration upgrade**: If the [CRD default configuration](../02_installation/00_helm_installation.md#default_crds_yaml_install_config) does not meet your requirements, create a `crds-values.yaml` file, copy the YAML content of the [CRD default configuration](../02_installation/00_helm_installation.md#default_crds_yaml_install_config) into the `crds-values.yaml` file, modify the relevant configuration, and then run the following command.
-      >[!NOTICE]
+      >[!NOTE]
       >If only a single component is upgraded, keep the configurations of other installed components in `crds-values.yaml` consistent with those during installation. Do not set the Enabled parameter of other installed components to false; otherwise, the resources of the corresponding components will be deleted.
 
       ```bash
@@ -237,7 +239,7 @@ If a component has been installed through Helm and is managed by Helm, follow th
 
        The output example is as follows:
 
-       ```ColdFusion
+       ```output
        Release "mindcluster-crds" has been upgraded. Happy Helming!
        NAME: mindcluster-crds
        LAST DEPLOYED: ...
@@ -266,7 +268,7 @@ If a component has been installed through Helm and is managed by Helm, follow th
        > After the command is executed, if image pull fails, see [Image Pull Failure During Helm Tool Installation or Component Upgrade](https://gitcode.com/Ascend/mind-cluster/issues/1013) for troubleshooting.
 
    - **Custom configuration upgrade**: If the [default configuration of components](../02_installation/00_helm_installation.md#default_app_yaml_install_config) does not meet user requirements, create a `values.yaml` file, copy the YAML content of the [default configuration of components](../02_installation/00_helm_installation.md#default_app_yaml_install_config) into the `values.yaml` file, modify the relevant configuration, and then run the following command.
-       >[!NOTICE]
+       >[!NOTE]
        >If only a single component is upgraded, the configurations of other installed components in `values.yaml` must remain consistent with those during installation. Do not set `Enabled` of other installed components to `false`, otherwise the resources of the corresponding components will be deleted.
 
        ```bash
@@ -278,7 +280,7 @@ If a component has been installed through Helm and is managed by Helm, follow th
 
        The output example is as follows:
 
-       ```ColdFusion
+       ```output
        Release "mindcluster" has been upgraded. Happy Helming!
        NAME: mindcluster
        LAST DEPLOYED: ...
@@ -307,10 +309,10 @@ If components run abnormally after an upgrade, use the Helm rollback feature to 
 
       The output example is as follows:
 
-      ```ColdFusion
+      ```output
       REVISION  UPDATED                   STATUS      CHART                                APP VERSION  DESCRIPTION
       1         2026-03-24 15:30:00.000   superseded  mindcluster-deploy-tool-26.1.0       26.1.0       Install complete
-      2         2026-03-25 10:00:00.000   deployed    mindcluster-deploy-tool-26.2.0       26.2.0       Upgrade complete
+      2         2026-03-25 10:00:00.000   deployed    mindcluster-deploy-tool-              Upgrade complete
       ```
 
     - View the upgrade history of the `Release` instance for component CRDs:
@@ -321,10 +323,10 @@ If components run abnormally after an upgrade, use the Helm rollback feature to 
 
        The output example is as follows:
 
-      ```ColdFusion
+      ```output
       REVISION  UPDATED                   STATUS      CHART                                      APP VERSION  DESCRIPTION
       1         2026-03-24 15:30:00.000   superseded  mindcluster-crds-deploy-tool-26.1.0        26.1.0       Install complete
-      2         2026-03-25 10:00:00.000   deployed    mindcluster-crds-deploy-tool-26.2.0        26.2.0       Upgrade complete
+      2         2026-03-25 10:00:00.000   deployed    mindcluster-crds-deploy-tool-               Upgrade complete
       ```
 
     >[!NOTE]
@@ -338,7 +340,7 @@ If components run abnormally after an upgrade, use the Helm rollback feature to 
 
     The rollback example is as follows:
 
-    ```ColdFusion
+    ```output
     Rollback was a success! Happy Helming!
     ```
 
@@ -350,7 +352,7 @@ If components run abnormally after an upgrade, use the Helm rollback feature to 
 
     The rollback example is as follows:
 
-    ```ColdFusion
+    ```output
     Rollback was a success! Happy Helming!
     ```
 

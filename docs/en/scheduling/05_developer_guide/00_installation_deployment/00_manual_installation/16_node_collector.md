@@ -1,10 +1,12 @@
 # Node Collector<a name="ZH-CN_TOPIC_0000002524428762"></a>
 
+This section describes the manual installation and deployment process of Node Collector.
+
 - Users who use the [ClusterOps Agent](../../../01_introduction/02_feature_description.md#ZH-CN_TOPIC_0000002524312690) feature must install Node Collector.
 - Node Collector is deployed on each compute node as a DaemonSet. It collects job logs from the host and completes log parsing locally.
 - Node Collector selects compute nodes through node labels during deployment, and is scheduled only to nodes with the `workerselector=dls-worker-node` label. For details about how to create node labels, see [Creating Node Labels](./01_preparing_for_installation.md#creating-node-labels).
 - Node Collector and Agent Core share the same image `ascend-clusterops-agent`. For details about how to obtain the image (build or pull), see [Preparing an Image](./01_preparing_for_installation.md#preparing-an-image).
-- Before deploying Node Collector, deploy Agent Core first. For details, see [Agent Core](./15_agent_core.md).
+- Before deploying Node Collector, create a user, log directory, and namespace by referring to [Installation Preparation](./01_preparing_for_installation.md).
 
 ## Procedure<a name="section15023132772914"></a>
 
@@ -16,8 +18,8 @@
 
     Command output:
 
-    ```ColdFusion
-    ascend-clusterops-agent       v26.2.0              c532e9d0889c        About an hour ago         112MB
+    ```output
+    ascend-clusterops-agent       v26.3.0              c532e9d0889c        About an hour ago         112MB
     ```
 
     - If yes, go to [step 2](#li4121412112712).
@@ -41,7 +43,7 @@
 
     The following is an example:
 
-    ```ColdFusion
+    ```output
     serviceaccount/node-collector created
     ...
     daemonset.apps/node-collector created
@@ -56,7 +58,7 @@
 
     The following is the output example. If a Pod in the **Running** state appears on each compute node, the component is started successfully.
 
-    ```ColdFusion
+    ```output
     NAME                    READY   STATUS    RESTARTS   AGE
     node-collector-8j4kq    1/1     Running   0          45s
     node-collector-m4j4r    1/1     Running   0          45s

@@ -14,13 +14,13 @@ When priority scheduling is enabled and a high-priority instance fails, the low-
 
 **Figure 1** Instance-level rescheduling flowchart with priority scheduling enabled<a name="fig-priority-reschedule"></a>
 
-![Instance-level rescheduling process.png](../../../figures/scheduling/instance-level-rescheduling.PNG)
+![Instance-level rescheduling flow in the priority scheduling scenario: after a high-priority instance fails, the low-priority instances are deleted first and then brought up again](../../../figures/scheduling/instance-level-rescheduling.PNG)
 
 When adapting to other serving platforms (for example, MindIE PyMotor) to enable scaling down prefill to preserve decode, you need to enable both priority scheduling and instance-level rescheduling at the same time.
 
 ## Configuring Instance-Level Rescheduling
 
-The following is an example of configuring instance-level rescheduling for an Infer Operator job. You need to modify the bolded configurations below. For descriptions of related configuration items, see [YAML Parameter Description](./01_deploying_infer_operator_inference_job_with_vllm_proxy.md#YAML-parameter-description).
+The following is an example of configuring instance-level rescheduling for an Infer Operator job. You need to modify the bolded configurations below. For descriptions of related configuration items, see [YAML Parameter Description](./01_deploying_infer_operator_inference_job_with_vllm_proxy.md#yaml-parameter-description).
 <pre codetype="yaml">
 apiVersion: mindcluster.huawei.com/v1
 kind: InferServiceSet

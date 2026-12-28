@@ -1,10 +1,10 @@
 # Quick Start
 
-This chapter helps users install ascend-fd and run a basic diagnostic example, using sample logs to experience how ascend-fd diagnoses the issue of an NPU optical module not in position.
+This chapter helps users install ascend-fd and run a basic diagnostic example, using sample logs to experience how ascend-fd diagnoses a missing NPU optical module.
 
 ## Prerequisites
 
-- Linux system with the unzip tool installed.
+- Linux system with the unzip and wget tools installed.
 - Python 3.7 or later installed.
 - pip3 installed.
 - Ensure normal network connectivity, as the installation process requires downloading third-party dependency libraries.
@@ -18,13 +18,13 @@ This chapter helps users install ascend-fd and run a basic diagnostic example, u
     - aarch64
 
         ```shell
-        wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.2.0/Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
+        wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.3.0/Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
         ```
 
     - x86_64
 
         ```shell
-        wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.2.0/Ascend-mindxdl-faultdiag_26.2.0_linux-x86_64.zip
+        wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.3.0/Ascend-mindxdl-faultdiag_26.3.0_linux-x86_64.zip
         ```
 
 2. Decompress and install the package.
@@ -32,15 +32,15 @@ This chapter helps users install ascend-fd and run a basic diagnostic example, u
     - aarch64
 
         ```shell
-        unzip Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
-        pip3 install ascend_faultdiag-26.2.0-py3-none-linux_aarch64.whl
+        unzip Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
+        pip3 install ascend_faultdiag-26.3.0-py3-none-linux_aarch64.whl
         ```
 
     - x86_64
 
         ```shell
-        unzip Ascend-mindxdl-faultdiag_26.2.0_linux-x86_64.zip
-        pip3 install ascend_faultdiag-26.2.0-py3-none-linux_x86_64.whl
+        unzip Ascend-mindxdl-faultdiag_26.3.0_linux-x86_64.zip
+        pip3 install ascend_faultdiag-26.3.0-py3-none-linux_x86_64.whl
         ```
 
 3. Verify whether the installation is successful.
@@ -51,8 +51,8 @@ This chapter helps users install ascend-fd and run a basic diagnostic example, u
 
     If the version number is displayed, the installation is successful.
 
-    ```shell
-    ascend-fd v26.2.0
+    ```output
+    ascend-fd v26.3.0
     ```
 
 ## Step 2: Prepare Logs
@@ -95,7 +95,7 @@ This example only requires preparing the environment check logs.
 
     If the output is similar to the following, the parsing is successful:
 
-    ```text
+    ```output
     The parse job starts. Please wait. Job id: [20260701031834593100_c414615b-0550-467f-b84b-24791115befa], run log file is [ascend_faultdiag_815671.log].
     These job ['KNOWLEDGE_GRAPH'] succeeded.
     Warn: The job ROOT_CLUSTER failed. The error is: [FileNotExistError(502): No plog file that meets the path specifications is found.].
@@ -128,14 +128,14 @@ This example only requires preparing the environment check logs.
     After the diagnosis is complete, the terminal outputs the diagnosis report:
 
     <!-- markdownlint-disable-next-line MD033 -->
-    <pre>
+    ```text
     The diag job starts. Please wait. Job id: [20260701033838010337_09257e70-b5e9-452d-9bb6-bb32aa32507c], run log file is [ascend_faultdiag_848424.log].
     +---------------------------------------------------------------------------------------------------------------------------------------+
     |                                                      Ascend-fd Fault-Diag Report                                                      |
     +--------------+------------+-----------------------------------------------------------------------------------------------------------+
     |   Version Information  |    Type    | Version                                                                                                      |
     +--------------+------------+-----------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                    |
+    |              | Fault-Diag | 26.3.0                                                                                                    |
     |              |   Driver   | 23.0.7                                                                                                    |
     |              |  Firmware  | 7.1.0.11.220                                                                                              |
     |              |    NNAE    | 8.0.0                                                                                                     |
@@ -166,7 +166,7 @@ This example only requires preparing the environment check logs.
     |              |            | Comp_Network_Custom_05 (NPU optical module not present) -> Comp_Network_Custom_09 (Optical module RX/TX no light emission/reception)                 |
     +--------------+------------+-----------------------------------------------------------------------------------------------------------+
     The diag job is complete.
-    </pre>
+    ```
 
 ## Result Interpretation
 

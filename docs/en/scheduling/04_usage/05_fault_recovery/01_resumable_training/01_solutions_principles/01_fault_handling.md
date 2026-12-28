@@ -10,7 +10,7 @@ For the detailed principle of fault detection and the definition of public fault
 
 **Figure 1** Fault decision description<a name="fig2639326192019"></a>
 
-![](../../../../../figures/scheduling/fault-handling-description.png)
+![Fault handling policy decision diagram: comparing rescheduling, elastic training, and online recovery from the three dimensions of fault tolerance speed, success rate, and ease of use](../../../../../figures/scheduling/fault-handling-description.png)
 
 In the figure above, "fault tolerance speed" represents the speed from fault occurrence to fault recovery, "success rate" represents the success rate of completing fault recovery after a fault occurs, and "usability" represents the cost for users to use or integrate the feature.
 
@@ -20,7 +20,7 @@ The layers of the resumable training multi-layer fault handling system can fall 
 
 **Figure 2** Recovery failure description<a name="fig477415371217"></a>
 
-![](../../../../../figures/scheduling/recovery-failure-description.png)
+![Multi-layer fault handling system fallback relationship diagram: when recovery at an upper layer fails, the system falls back to the next coarser-grained handling mode](../../../../../figures/scheduling/recovery-failure-description.png)
 
 ### Rescheduling Mode<a name="zh-cn_topic_0000002198051753_section1536115719358"></a>
 
@@ -60,11 +60,11 @@ The rescheduling mode has the following two rescheduling policies.
 
 ### Fault Levels and Training Behavior
 
-For the fault levels and the corresponding rescheduling and graceful fault tolerance handling descriptions, see [Fault Levels and Handling Description](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#table103716651410).
+For the fault levels and the corresponding rescheduling handling descriptions, see [Fault Levels and Handling Description](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#table103716651410).
 
 ### Sub-Healthy Fault Handling Policies
 
-For the current job behavior, CKPT requirements, follow-up actions, and configuration entry of each sub-healthy fault handling policy, see [Configuring Hot Switching](../02_configuration/01_configuring_fault_handling_policies.md#configuring-hot-switching).
+For the current job behavior, checkpoint requirements, follow-up actions, and configuration entry of each sub-healthy fault handling policy, see [Configuring Hot Switching](../02_configuration/01_configuring_fault_handling_policies.md#configuring-hot-switching).
 
 ## Rescheduling Recovery
 
@@ -87,10 +87,11 @@ For the key configuration steps of job-level rescheduling, see [Configuring Job-
 
 |Product Type|Hardware Form|Training Framework|
 |--|--|--|
-|Atlas training products|<ul><li>Atlas 800 training server (model 9000)</li><li>Atlas 800 training server (model 9010)</li></ul>If the chip working mode of the Atlas 800 training server is SMP and the number of NPUs requested by each Pod is 1 or 2, the rescheduling mode is not supported. For details about how to query and set the NPU chip working mode, see the "Querying and Setting the NPU Chip Working Mode (npuworkmode)" section in the [Atlas 800 Training Server iBMC User Guide (Model 9000)](https://support.huawei.com/enterprise/en/doc/EDOC1100136580/426cffd9/about-this-document?idPath=23710424%7C269761314%7C269769397%7C269769917%7C250702818).|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
+|Atlas training products|<ul><li>Atlas 800 training server (model 9000)</li><li>Atlas 800 training server (model 9010)</li></ul>If the chip working mode of the Atlas 800 training server is SMP and the number of NPUs requested by each Pod is 1 or 2, the rescheduling mode is not supported. For details about how to query and set the NPU chip working mode, see the "[Querying and Setting the NPU Chip Working Mode (npuworkmode)](https://support.huawei.com/enterprise/en/doc/EDOC1100136580/51fd0a0)" section in the *Atlas 800 Training Server iBMC User Guide (Model 9000)*.|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
 |Atlas A2 training products|<ul><li>Atlas 800T A2</li><li>Atlas 200T A2 Box16</li><li>Atlas 900 A2 PoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
 |Atlas A3 training products|<ul><li>Atlas 800T A3</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 9000 A3 SuperPoD</li><li>A200T A3 Box8</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Ascend 950PR&950DT products|<p>Ascend 950PR:<ul><li>Atlas 850</li><li>Atlas 650</li></ul></p><p>Ascend 950DT:<ul><li>Atlas 850E</li><li>Atlas 650E</li><li>Atlas 950 SuperPoD</li></ul></p>|PyTorch|
+|Ascend 950PR&950DT products|<p>Ascend 950PR products:<ul><li>Atlas 850 SuperPoD (Air-Cooled)</li><li>Atlas 650 Server</li></ul></p><p>Ascend 950DT products:<ul><li>Atlas 850E SuperPoD (Air-Cooled)</li><li>Atlas 650E Server</li><li>Atlas 950 SuperPoD (Liquid-Cooled)</li></ul></p>|PyTorch|
+|Ascend 950PR&950DT products|<p>Atlas 950 SuperPoD (Liquid-Cooled)</p>|MindSpore|
 
 **Rescheduling Principle<a name="zh-cn_topic_0000002039194017_section57901137171110"></a>**
 
@@ -98,7 +99,7 @@ If a hardware or software fault occurs during training, the training state becom
 
 **Figure 3** Principle diagram<a name="fig18343114924113"></a>
 
-![](../../../../../figures/scheduling/principles.png)
+![Job-level rescheduling principle diagram: after a fault is detected, all pods and containers are deleted, the faulty device is isolated, pods are re-created and scheduled, and training processes are started](../../../../../figures/scheduling/principles.png)
 
 In the principle diagram above, the steps are described as follows.
 
@@ -128,10 +129,11 @@ For the key configuration steps of Pod-level rescheduling, see [Configuring Pod-
 
 |Product Type|Hardware Form|Training Framework|
 |--|--|--|
-|Atlas training products|<ul><li>Atlas 800 training server (model 9000)</li><li>Atlas 800 training server (model 9010)</li></ul>If the chip working mode of the Atlas 800 training server is SMP and the number of NPUs requested by each Pod is 1 or 2, the rescheduling mode is not supported. For details about how to query and set the NPU chip working mode, see the "Querying and Setting the NPU Chip Working Mode (npuworkmode)" section in the [Atlas 800 Training Server iBMC User Guide (Model 9000)](https://support.huawei.com/enterprise/en/doc/EDOC1100136580/426cffd9/about-this-document?idPath=23710424%7C269761314%7C269769397%7C269769917%7C250702818).|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
+|Atlas training products|<ul><li>Atlas 800 training server (model 9000)</li><li>Atlas 800 training server (model 9010)</li></ul>If the chip working mode of the Atlas 800 training server is SMP and the number of NPUs requested by each Pod is 1 or 2, the rescheduling mode is not supported. For details about how to query and set the NPU chip working mode, see the "[Querying and Setting the NPU Chip Working Mode (npuworkmode)](https://support.huawei.com/enterprise/en/doc/EDOC1100136580/51fd0a0)" section in the *Atlas 800 Training Server iBMC User Guide (Model 9000)*.|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
 |Atlas A2 training products|<ul><li>Atlas 800T A2</li><li>Atlas 200T A2 Box16</li><li>Atlas 900 A2 PoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
 |Atlas A3 training products|<ul><li>Atlas 800T A3</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 9000 A3 SuperPoD</li><li>A200T A3 Box8</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Ascend 950PR&950DT products|<p>Ascend 950PR:<ul><li>Atlas 850</li><li>Atlas 650</li></ul></p><p>Ascend 950DT:<ul><li>Atlas 850E</li><li>Atlas 650E</li><li>Atlas 950 SuperPoD</li></ul></p>|PyTorch|
+|Ascend 950PR&950DT products|<p>Ascend 950PR products:<ul><li>Atlas 850 SuperPoD (Air-Cooled)</li><li>Atlas 650 Server</li></ul></p><p>Ascend 950DT products:<ul><li>Atlas 850E SuperPoD (Air-Cooled)</li><li>Atlas 650E Server</li><li>Atlas 950 SuperPoD (Liquid-Cooled)</li></ul></p>|PyTorch|
+|Ascend 950PR&950DT products|<p>Atlas 950 SuperPoD (Liquid-Cooled)</p>|MindSpore|
 
 **Rescheduling Principle<a name="zh-cn_topic_0000002003034876_section19557184814234"></a>**
 
@@ -152,21 +154,20 @@ Process-level rescheduling stops only the processes on fault-related nodes on ea
     - Service process exception.
     - Chip faults of the `RestartRequest` and `RestartBusiness` levels.
 
-If recovery fails, the system falls back to job-level or Pod-level rescheduling mode. Compared with Pod-level rescheduling, this function reschedules only the faulty process, which greatly reduces the waiting time caused by the desynchronization between processes. In addition, a new HCCL link establishment solution greatly reduces the link establishment time, and CKPT information is transferred through the parameter plane high-speed network P2P between NPU cards, avoiding the time consumed by CKPT saving and loading.
+If recovery fails, the system falls back to job-level or Pod-level rescheduling mode. Compared with Pod-level rescheduling, this function reschedules only the faulty process, which greatly reduces the waiting time caused by the desynchronization between processes. In addition, a new HCCL link establishment solution greatly reduces the link establishment time, and checkpoint information is transferred through the parameter plane high-speed network P2P between NPU cards, avoiding the time consumed by checkpoint saving and loading.
 
 For the key configuration steps of process-level rescheduling, see [Configuring Process-Level Rescheduling](../02_configuration/01_configuring_fault_handling_policies.md#ZH-CN_TOPIC_0000002511426407).
 
 >[!NOTE]
 >
->- Transferring CKPT information over the parameter plane depends on the full optimizer replica in the faulty card. If the full optimizer replica does not exist, the system falls back to loading the CKPT file from storage to recover the parameters.
->- The optimizer replica requires additional memory. If memory is insufficient, you can select the local loading mode, in which the CKPT file in storage is loaded directly to recover parameters regardless of whether an optimizer replica exists.
+>- Transferring checkpoint information over the parameter plane depends on the full optimizer replica in the faulty card. If the full optimizer replica does not exist, the system falls back to loading the checkpoint file from storage to recover the parameters.
+>- The optimizer replica requires additional memory. If memory is insufficient, you can select the local loading mode, in which the checkpoint file in storage is loaded directly to recover parameters regardless of whether an optimizer replica exists.
 
 **Usage Constraints<a name="zh-cn_topic_0000002039353153_section514611624316"></a>**
 
 - For the PyTorch training framework, it must be used with a matching MindSpeed version. For version matching, see [MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0).
 - For the MindSpore training framework, it must be used with a matching MindFormers version. For version matching, see [MindSpore MindFormers](https://gitcode.com/mindspore/mindformers/tree/master).
 - When the Pod whose `hccl`/`rankIndex` field in the annotation is 0 becomes faulty and containers need to be migrated, Pod-level rescheduling and process-level rescheduling are not triggered, and job-level rescheduling is triggered directly.
-- It cannot be enabled at the same time as graceful fault tolerance. If both are enabled, resumable training recovers training through job-level rescheduling.
 - In the MindSpore scenario, to ensure that this function works properly, install MindSpore and MindIO in the same path.
 - In the MindSpore scenario, due to framework mechanism limitations, process-level rescheduling has a very small probability of failure.
 - Do not use a ConfigMap to mount the RankTable file; otherwise, job rescheduling may fail.
@@ -191,15 +192,15 @@ For the key configuration steps of process-level rescheduling, see [Configuring 
 |--|--|--|
 |Atlas A2 training products|<ul><li>Atlas 800T A2</li><li>Atlas 200T A2 Box16</li><li>Atlas 900 A2 PoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
 |Atlas A3 training products|<ul><li>Atlas 800T A3</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 9000 A3 SuperPoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Ascend 950PR&950DT products|Atlas 950 SuperPoD|PyTorch|
+|Ascend 950PR&950DT products|Atlas 950 SuperPoD (Liquid-Cooled)|PyTorch|
 
 **Rescheduling Principle<a name="zh-cn_topic_0000002039353153_section12206164333619"></a>**
 
-If a hardware or software fault occurs during training, the training state becomes abnormal. Process-level rescheduling first destroys the faulty training process or container according to the configured policy and notifies the training processes in other training containers to pause the current training job, then isolates the faulty devices, and then reschedules and starts the training containers again. After the faulty training container is restarted, the training processes in all containers are notified to re-establish collective communication links. After link establishment is complete, the CKPT is sent over the parameter plane to the newly started training process to recover parameters. After recovery, all processes re-execute the current step to resume training.
+If a hardware or software fault occurs during training, the training state becomes abnormal. Process-level rescheduling first destroys the faulty training process or container according to the configured policy and notifies the training processes in other training containers to pause the current training job, then isolates the faulty devices, and then reschedules and starts the training containers again. After the faulty training container is restarted, the training processes in all containers are notified to re-establish collective communication links. After link establishment is complete, the checkpoint is sent over the parameter plane to the newly started training process to recover parameters. After recovery, all processes re-execute the current step to resume training.
 
 **Figure 4** Process-level rescheduling principle diagram<a name="fig1373016583373"></a>
 
-![](../../../../../figures/scheduling/process-level-rescheduling.png)
+![Process-level rescheduling principle diagram: after the faulty container is migrated to a standby server, the collective communication link is re-established and checkpoint recovery parameters are transferred over the parameter plane](../../../../../figures/scheduling/process-level-rescheduling.png)
 
 In the principle diagram above, the steps are described as follows.
 
@@ -209,7 +210,7 @@ In the principle diagram above, the steps are described as follows.
 4. The MindIO Controller notifies the MindIO Processor in each training process, and the MindIO Processor calls TorchNPU to forcibly stop the training process. The MindIO Processor clears the resources of normal nodes, destroys the communication domain, and waits for new processes to join after cleanup.
 5. After the management process on the standby server starts the training process and creates a new MindIO Processor, the MindIO Controller notifies the MindIO Processor in each training process to resume training.
 6. Each process re-establishes collective communication links.
-7. The NPU on the normal server transfers the CKPT to the standby server over the parameter plane, and training continues after the parameter state is recovered.
+7. The NPU on the normal server transfers the checkpoint to the standby server over the parameter plane, and training continues after the parameter state is recovered.
 
 **Adaptation Function Points<a name="section1446615300284"></a>**
 
@@ -285,14 +286,14 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="18.13181318131813%" headers="mcps1.2.5.1.3 "><p id="p488619172591"><a name="p488619172591"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="21.862186218621858%" headers="mcps1.2.5.1.4 "><p id="p1211652412545"><a name="p1211652412545"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="21.862186218621858%" headers="mcps1.2.5.1.4 "><p id="p1211652412545"><a name="p1211652412545"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 <tr id="row18952145365"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p72274605415"><a name="p72274605415"></a>Faulty Pod scheduling</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p522104615410"><a name="p522104615410"></a>Schedule faulty Pods and support scheduling recovery policy fallback.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p11417425315"><a name="p11417425315"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p11417425315"><a name="p11417425315"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>
@@ -301,15 +302,15 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 
 ### Sub-Healthy Exit and Rescheduling
 
-- `graceExit`: Do not use the sub-healthy node. After the dying gasp CKPT file is saved, perform rescheduling, and subsequent jobs are not scheduled to this node.
+- `graceExit`: Do not use the sub-healthy node. After the dying gasp checkpoint file is saved, perform rescheduling, and subsequent jobs are not scheduled to this node.
 - `forceExit`: Do not use the sub-healthy node. Exit directly without saving the job, and perform rescheduling; subsequent jobs are not scheduled to this node.
 
-When the `graceExit` policy is used, ensure that the dying gasp CKPT saving function is enabled for the job.
+When the `graceExit` policy is used, ensure that the dying gasp checkpoint saving function is enabled for the job.
 
 <!-- npu="A3,910b" id2 -->
 ### Hot Switching<a name="ZH-CN_TOPIC_0000002479386544"></a>
 
-After the training job is configured with the sub-healthy hot switchover policy (`hotSwitch`), when a sub-healthy fault occurs, the standby node is started, the training process is paused, and then the training job is started again on the standby node.
+After the training job is configured with the sub-healthy hot switching policy (`hotSwitch`), when a sub-healthy fault occurs, the standby node is started, the training process is paused, and then the training job is started again on the standby node.
 
 **Usage Constraints<a name="zh-cn_topic_0000002039194017_section1178044918127-duplicate-2"></a>**
 
@@ -335,7 +336,7 @@ After the training job is configured with the sub-healthy hot switchover policy 
 
 **Supported Product Models and AI Frameworks<a name="zh-cn_topic_0000002039194017_section140112935318-duplicate-2"></a>**
 
-**Table 14** Products and frameworks supported by hot switching
+**Table 7** Products and frameworks supported by hot switching
 
 <a name="zh-cn_topic_0000002039194017_table6198201175417"></a>
 
@@ -346,9 +347,9 @@ After the training job is configured with the sub-healthy hot switchover policy 
 
 **Hot Switching Principle<a name="zh-cn_topic_0000002039194017_section57901137171110-duplicate-2"></a>**
 
-**Figure 9** Principle diagram<a name="fig1770171514241"></a>
+**Figure 5** Principle diagram<a name="fig1770171514241"></a>
 
-![](../../../../../figures/scheduling/schematic-diagram-11.png)
+![Hot switching principle diagram: after ClusterD detects a sub-healthy fault, it starts and schedules a standby pod, pauses training, deletes the faulty pod, and then resumes training](../../../../../figures/scheduling/schematic-diagram-11.png)
 
 In the principle diagram above, the steps are described as follows.
 
@@ -366,9 +367,9 @@ In the principle diagram above, the steps are described as follows.
 
 In hot switching, the cluster brain sets annotations for faulty Pods based on the sub-healthy fault information, starts and schedules standby Pods, notifies MindIO of the hot switching policy, and resumes training after training is switched to the standby Pod. In the training container, the framework first initializes the MindIO service; after the service is started, it reports the corresponding status to MindIO when the optimizer is updated. When an exception occurs, the fault mode is captured through the exception capture decorator. After a new node is started, the normal node pauses training and then re-establishes the communication domain to complete parameter plane recovery for the new node; after the training state is restored, node hot switching is completed.
 
-For users who do not use MindSpeed-LLM and the MindCluster platform, the function adaptation in [Table 15](#table19955141136104) must be completed on the framework side.
+For users who do not use MindSpeed-LLM and the MindCluster platform, the function adaptation in [Table 8](#table19955141136104) must be completed on the framework side.
 
-**Table 15** Framework adaptation function points for hot switching
+**Table 8** Framework adaptation function points for hot switching
 
 <a name="table19955141136104"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="18.200000000000003%" id="mcps1.2.5.1.1"><p id="p46603387387"><a name="p46603387387-duplicate-4"></a>Adaptation Point</p>
@@ -436,14 +437,14 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="19.670000000000005%" headers="mcps1.2.5.1.3 "><p id="p1045122693710"><a name="p1045122693710"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="22.800000000000004%" headers="mcps1.2.5.1.4 "><p id="p64451744113612"><a name="p64451744113612"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/clusterd/pkg/application/recover/hot_switch_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="22.800000000000004%" headers="mcps1.2.5.1.4 "><p id="p64451744113612"><a name="p64451744113612"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/clusterd/pkg/application/recover/hot_switch_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 <tr id="row14716101112393"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1371681114396"><a name="p1371681114396"></a>Pod creation and deletion</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p071681117390"><a name="p071681117390"></a>Delete and create Pods by identifying specific annotations.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p071621117393"><a name="p071621117393"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-operator/pkg/controllers/v1/ascendjob_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p071621117393"><a name="p071621117393"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-operator/pkg/controllers/v1/ascendjob_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>
@@ -456,7 +457,7 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 <!-- npu="A3" id4 -->
 ### Operator-Level Online Recovery<a name="ZH-CN_TOPIC_0000002479386484"></a>
 
-Atlas A3 training products support HCCL operator retransmission when a parameter plane network fault occurs. Without exiting the faulty process, operator-level online recovery can tolerate network exceptions for a longer time, and the training job is not interrupted.
+<term>Atlas A3 training products</term> support HCCL operator retransmission when a parameter plane network fault occurs. That is, when a parameter plane network fault occurs, HCCL re-executes the communication operator. Without exiting the faulty process, operator-level online recovery can tolerate network exceptions for a longer time, and the training job is not interrupted.
 
 If operator-level online recovery for a network fault (HCCL communication operator re-execution) fails, the system falls back to process-level online recovery.
 
@@ -479,7 +480,7 @@ Operator-level online recovery is currently supported in the following two fault
 
 **Products and Frameworks Supported by Operator-Level Online Recovery<a name="section996215473410"></a>**
 
-**Table 7** Supported products and frameworks
+**Table 9** Supported products and frameworks
 
 <a name="table11647101624213"></a>
 
@@ -489,9 +490,9 @@ Operator-level online recovery is currently supported in the following two fault
 
 **Operator-Level Online Recovery Principle<a name="section41453583611"></a>**
 
-**Figure 5** Principle diagram<a name="fig151851746103612"></a>
+**Figure 6** Principle diagram<a name="fig151851746103612"></a>
 
-![](../../../../../figures/scheduling/operator-level-online-recovery-principles.png)
+![Operator-level online recovery principle diagram: after an HCCS or RoCE network link fault occurs, BGP path switching or link failover is performed, and the operators are re-executed after the link recovers](../../../../../figures/scheduling/operator-level-online-recovery-principles.png)
 
 In the principle diagram above, the steps are described as follows.
 
@@ -507,22 +508,22 @@ Process-level online recovery (step-level recomputation recovery) mainly handles
 - Network faults: currently only the following three scenarios are supported.
     - When an HCCS L1-L2 port or link becomes faulty, after BGP route switching, if operator-level online recovery is enabled and fails, a step-level retry is performed to achieve fast fault recovery without exiting the process; if operator-level online recovery is disabled, a step-level retry is performed on the training process to achieve fast fault recovery without exiting the process.
     - When a RoCE uplink port or link becomes faulty and operator-level online recovery is enabled but fails, a step-level retry is performed on the training process to achieve fast fault recovery without exiting the process.
-    - In the Atlas 950 SuperPoD scenario, when the UB port or link from a unions to the upper-level unions/5808 becomes faulty, a step-level retry is performed on the training process to achieve fast fault recovery without exiting the process.
+    - In the Atlas 950 SuperPoD (Liquid-Cooled) scenario, when a fault occurs in the UB port or link from a unions to the upper-level unions/5808, a step-level retry is performed on the training process to implement fast fault recovery without exiting the process.
 
 - On-chip memory faults: For an uncorrectable error on the on-chip memory (for example, fault code 0x80E01801), isolate the faulty on-chip memory space first, and then perform a step-level retry on the training process to achieve fast fault recovery without exiting the process.
 
 In the above two scenarios, if the fault cannot be recovered, the system falls back to the **rescheduling mode**.
 
-Compared with process-level rescheduling, process-level online recovery does not reschedule the faulty process, which greatly reduces the waiting time caused by the desynchronization between processes. In addition, CKPT information is transferred through the parameter plane high-speed network P2P between NPU cards, avoiding the time consumed by CKPT saving and loading.
+Compared with process-level rescheduling, process-level online recovery does not reschedule the faulty process, which greatly reduces the waiting time caused by the desynchronization between processes. In addition, checkpoint information is transferred through the parameter plane high-speed network P2P between NPU cards, avoiding the time consumed by checkpoint saving and loading.
 
-This fault handling mode is disabled by default. To enable it, see [(Optional) Configuring Components](../03_examples_and_verification/menu_examples_and_verification.md#ZH-CN_TOPIC_0000002511346449).
+This fault handling mode is disabled by default. To enable it, see [(Optional) Configuring Components](../03_examples_and_verification/00_before_you_start.md#ZH-CN_TOPIC_0000002511346449).
 
 For the key configuration steps of process-level online recovery, see [Configuring Process-Level Online Recovery](../02_configuration/01_configuring_fault_handling_policies.md#ZH-CN_TOPIC_0000002479386492).
 
 >[!NOTE]
 >
->- Transferring CKPT information over the parameter plane depends on the full optimizer replica in the non-faulty cards. If the full optimizer replica does not exist, the system falls back to loading the CKPT file from storage to recover the parameters.
->- The optimizer replica requires additional video memory. If video memory is insufficient, you can select the local loading mode, in which the CKPT file in storage is loaded directly to recover parameters regardless of whether an optimizer replica exists.
+>- Transferring checkpoint information over the parameter plane depends on the full optimizer replica in the non-faulty cards. If the full optimizer replica does not exist, the system falls back to loading the checkpoint file from storage to recover the parameters.
+>- The optimizer replica requires additional video memory. If video memory is insufficient, you can select the local loading mode, in which the checkpoint file in storage is loaded directly to recover parameters regardless of whether an optimizer replica exists.
 
 **Usage Constraints<a name="zh-cn_topic_0000002003193196_section17145122992213"></a>**
 
@@ -531,7 +532,6 @@ For the key configuration steps of process-level online recovery, see [Configuri
 - This function depends on the memory management mechanism of PyTorch and can be used only when `PYTORCH_NO_NPU_MEMORY_CACHING` is not configured.
 - This function does not take effect in some on-chip memory fault scenarios. For example, a fault in the memory address used by HCCL collective communication still needs to be recovered through process-level rescheduling or a higher-layer fault tolerance solution.
 - For a fault in a global variable defined in a model or training script such as MindSpeed-LLM or MindSpeed, see the [FAQ](https://gitcode.com/Ascend/mind-cluster/issues/368) for the detailed handling policy.
-- It cannot be enabled at the same time as graceful fault tolerance. If both are enabled, resumable training recovers training through job-level rescheduling.
 - In the MindSpore scenario, to ensure that this function works properly, install MindSpore and MindIO in the same path.
 - In the MindSpore scenario, set `export TASKD_PROCESS_ENABLE="on"` before starting TaskD Manager.
 - Do not use a ConfigMap to mount the RankTable file; otherwise, job rescheduling may fail.
@@ -545,16 +545,16 @@ For the key configuration steps of process-level online recovery, see [Configuri
 
 **Supported Product Models and AI Frameworks<a name="zh-cn_topic_0000002003193196_section108582044132214"></a>**
 
-**Table 8** Products and frameworks supported by process-level online recovery for network faults
+**Table 10** Products and frameworks supported by process-level online recovery for network faults
 
 <a name="zh-cn_topic_0000002003193196_table18104314924"></a>
 
 |Product Type|Hardware Form|Training Framework|
 |--|--|--|
 |Atlas A3 training products|<ul><li>Atlas 800T A3</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 9000 A3 SuperPoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Ascend 950PR&950DT products|Atlas 950 SuperPoD|PyTorch|
+|Ascend 950PR&950DT products|Atlas 950 SuperPoD (Liquid-Cooled)|PyTorch|
 
-**Table 9** Products and frameworks supported by process-level online recovery for on-chip memory faults
+**Table 11** Products and frameworks supported by process-level online recovery for on-chip memory faults
 
 <a name="table0630917154413"></a>
 
@@ -562,15 +562,15 @@ For the key configuration steps of process-level online recovery, see [Configuri
 |--|--|--|
 |Atlas A2 training products|<ul><li>Atlas 800T A2</li><li>Atlas 900 A2 PoD</li><li>Atlas 900 A2 PoDc</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
 |Atlas A3 training products|<ul><li>Atlas 800T A3</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 9000 A3 SuperPoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Ascend 950PR&950DT products|Atlas 950 SuperPoD|PyTorch|
+|Ascend 950PR&950DT products|Atlas 950 SuperPoD (Liquid-Cooled)|PyTorch|
 
 **Process-Level Online Recovery Principle<a name="zh-cn_topic_0000002003193196_section961210366427"></a>**
 
-If an on-chip memory fault or network fault occurs during training, the training state becomes abnormal. Process-level online recovery first notifies all training processes to stop the current training, and then retains the current training information and repairs the fault. After the repair is complete, all training processes roll back the training state to the end of the previous step. The normal server transfers the CKPT to the faulty server over the parameter plane. After parameter recovery is complete, the current step is re-executed, and then the training job is resumed.
+If an on-chip memory fault or network fault occurs during training, the training state becomes abnormal. Process-level online recovery first notifies all training processes to stop the current training, and then retains the current training information and repairs the fault. After the repair is complete, all training processes roll back the training state to the end of the previous step. The normal server transfers the checkpoint to the faulty server over the parameter plane. After parameter recovery is complete, the current step is re-executed, and then the training job is resumed.
 
-**Figure 6** Process-level online recovery principle<a name="fig37536398327"></a>
+**Figure 7** Process-level online recovery principle<a name="fig37536398327"></a>
 
-![](../../../../../figures/scheduling/process-level-online-recovery.png)
+![Process-level online recovery principle diagram: after training is stopped and the fault is repaired, the system rolls back to the previous step, transfers checkpoint recovery parameters over the parameter plane, and reruns the current step](../../../../../figures/scheduling/process-level-online-recovery.png)
 
 In the principle diagram above, the steps are described as follows.
 
@@ -578,7 +578,7 @@ In the principle diagram above, the steps are described as follows.
 2. The on-chip memory fault or network fault is perceived by CANN software and reported to the MindIO Processor and MindIO Controller through the training framework.
 3. The MindIO Controller requests the cluster brain to decide whether to perform step-level recomputation recovery, and the cluster brain makes the decision based on the health status of other nodes in the cluster.
 4. The MindIO Controller notifies the MindIO Processor in each training process to call the training framework to stop the job and repair the fault, retaining the communication domain information.
-5. The NPU on the normal server transfers the CKPT to the faulty (repaired) server over the parameter plane. After the parameter state is recovered, training continues and the current step computation is restarted.
+5. The NPU on the normal server transfers the checkpoint to the faulty (repaired) server over the parameter plane. After the parameter state is recovered, training continues and the current step computation is restarted.
 
 **Adaptation Function Points<a name="section1446615300284-duplicate-2"></a>**
 
@@ -586,7 +586,7 @@ In process-level online recovery, the cluster brain identifies network faults an
 
 For users who do not use MindSpeed-LLM and the MindCluster platform, the following function adaptation must be completed on the framework side for different faults.
 
-**Table 10** Framework adaptation function points of process-level online recovery for network faults
+**Table 12** Framework adaptation function points of process-level online recovery for network faults
 
 <a name="table19955141136101"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="18.61186118611861%" id="mcps1.2.5.1.1"><p id="p46603387387"><a name="p46603387387-duplicate-2"></a>Adaptation Point</p>
@@ -634,20 +634,20 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the followi
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="17.981798179817982%" headers="mcps1.2.5.1.3 "><p id="p16303135517718"><a name="p16303135517718"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.68266826682668%" headers="mcps1.2.5.1.4 "><p id="p19472244965"><a name="p19472244965"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="26.68266826682668%" headers="mcps1.2.5.1.4 "><p id="p19472244965"><a name="p19472244965"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 <tr id="row7396029145419"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p9480632573"><a name="p9480632573"></a>Faulty Pod scheduling</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p84806321578"><a name="p84806321578"></a>Schedule faulty Pods and support scheduling recovery policy fallback.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p12472134412615"><a name="p12472134412615"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p12472134412615"><a name="p12472134412615"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>
 </table>
 
-**Table 11** Framework adaptation function points of process-level online recovery for on-chip memory faults
+**Table 13** Framework adaptation function points of process-level online recovery for on-chip memory faults
 
 <a name="table14662336155516"></a>
 <table><thead align="left"><tr id="row866213619553"><th class="cellrowborder" valign="top" width="17.119999999999997%" id="mcps1.2.5.1.1"><p id="p36629367550"><a name="p36629367550"></a>Adaptation Point</p>
@@ -715,14 +715,14 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the followi
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="17.43%" headers="mcps1.2.5.1.3 "><p id="p65272572124"><a name="p65272572124"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="26.68%" headers="mcps1.2.5.1.4 "><p id="p14571125414116"><a name="p14571125414116"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="26.68%" headers="mcps1.2.5.1.4 "><p id="p14571125414116"><a name="p14571125414116"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 <tr id="row16621936105516"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p17407378128"><a name="p17407378128"></a>Faulty Pod scheduling</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p140173701218"><a name="p140173701218"></a>Schedule faulty Pods and support scheduling recovery policy fallback.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p957195451114"><a name="p957195451114"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p957195451114"><a name="p957195451114"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>
@@ -736,6 +736,8 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the followi
 
 For Atlas A3 training products, the MindCluster cluster scheduling components provide the suspension and switchback of link failover communication for training jobs. That is, during training, the RoCE port used by an NPU chip can be switched freely by using the proactive link failover and switchback API.
 
+When using the link failover and switchback function, for the NPU chip networking relationship, see the chapter "Network Plane Introduction \> Parameter Plane Network \> [Port Interconnection Policy](https://support.huawei.com/enterprise/zh/doc/EDOC1100601843/ebf2c19)" in the "Ascend Training Solution Networking Guide (Atlas A3 training products)".
+
 For details about configurations of suspension and switchback for link failover communication, see [Configuring Suspension and Switchback for Link Failover Communication](../02_configuration/01_configuring_fault_handling_policies.md#configuring-suspension-and-switchback-for-link-failover-communication).
 
 - Before calling the [Link Failover and Switchback API](../../../../06_api/04_clusterd/08_link_failover_and_switchback_apis.md) to perform a link failover or switchback action, familiarize yourself with the NPU chip networking relationship and ensure that the network link of the target NPU is normal. If the target NPU is in linkdown state, the operation fails.
@@ -747,9 +749,9 @@ For details about configurations of suspension and switchback for link failover 
     5. To switch all devices under Leaf1 to Leaf2 by link failover, pass `dev` as \[device0, device8, device2, device10, device4, device12, device6, device14 \] and `op` as \[true, true, true, true, true, true, true, true\].
     6. To switch all devices under Leaf2 back to Leaf1, pass `dev` as \[device0, device8, device2, device10, device4, device12, device6, device14 \] and `op` as \[false, false, false, false, false, false, false, false\].
 
-    **Figure 7** Interface interconnection relationship<a name="fig111354543222"></a>
+    **Figure 8** Interface interconnection relationship<a name="fig111354543222"></a>
 
-    ![](../../../../../figures/scheduling/port-interconnection-relationship.png)
+    ![Parameter plane port interconnection relationship diagram: the mapping of link failover and switchback between QDD7/QDD8 and the devices under Leaf1/Leaf2](../../../../../figures/scheduling/port-interconnection-relationship.png)
 
 **Application Scenarios<a name="section14336140104818"></a>**
 
@@ -768,7 +770,7 @@ Suspension and switchback of link failover communication is currently supported 
 
 **Supported Product Models and AI Frameworks<a name="zh-cn_topic_0000002098609234_section4771115416256"></a>**
 
-**Table 12** Supported products and frameworks
+**Table 14** Supported products and frameworks
 
 <a name="zh-cn_topic_0000002098609234_table1526819106465"></a>
 
@@ -778,9 +780,9 @@ Suspension and switchback of link failover communication is currently supported 
 
 **Suspension and Switchback Principle of Link Failover Communication<a name="section56986212179"></a>**
 
-**Figure 8** Principle diagram<a name="fig9336113210132"></a>
+**Figure 9** Principle diagram<a name="fig9336113210132"></a>
 
-![](../../../../../figures/scheduling/schematic-diagram-9.png)
+![Link failover communication suspension and switchback principle diagram: ClusterD notifies training suspension, TaskD delivers the switching instruction, and CANN switches the port for the communication domain before continuing to the next step](../../../../../figures/scheduling/schematic-diagram-9.png)
 
 In the principle diagram above, the steps are described as follows.
 
@@ -794,9 +796,9 @@ In the principle diagram above, the steps are described as follows.
 
 In suspension and switchback of link failover communication, the framework first initializes the MindIO service; after the service is started, it reports the corresponding status to MindIO when the optimizer is updated. By proactively calling the graceful pause mechanism, the job pause and job switchover on the current card are completed. The cluster brain must provide external interfaces to receive switchover instructions and manage the link failover communication process.
 
-For users who do not use MindSpeed-LLM and the MindCluster platform, the function adaptation in [Table 13](#table19955141136102) must be completed on the framework side.
+For users who do not use MindSpeed-LLM and the MindCluster platform, the function adaptation in [Table 15](#table19955141136102) must be completed on the framework side.
 
-**Table 13** Framework adaptation function points for suspension and switchback of link failover communication
+**Table 15** Framework adaptation function points for suspension and switchback of link failover communication
 
 <a name="table19955141136102"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="18.87%" id="mcps1.2.5.1.1"><p id="p46603387387"><a name="p46603387387-duplicate-3"></a>Adaptation Point</p>
@@ -834,7 +836,7 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 </td>
 <td class="cellrowborder" valign="top" width="14.719999999999999%" headers="mcps1.2.5.1.3 "><p id="p10461144315257"><a name="p10461144315257"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="22.99%" headers="mcps1.2.5.1.4 "><p id="p10979110172511"><a name="p10979110172511"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="22.99%" headers="mcps1.2.5.1.4 "><p id="p10979110172511"><a name="p10979110172511"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>
@@ -853,7 +855,6 @@ When a hardware fault occurs and no backup resource is available in the K8s clus
 - Only PyTorch used with MindSpeed-LLM 2.3.0 is supported. For version matching, see [MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0).
 - Only acjob-type training jobs are supported.
 - This function depends on the MindIO optimizer replica, and a full optimizer replica must exist. Therefore, MindIO and TaskD must be installed and used together.
-- This function cannot be enabled at the same time as graceful fault tolerance.
 - When the Pod whose `hccl`/`rankIndex` field in the job annotation is 0 becomes faulty, elastic training cannot be triggered.
 - Multimodal models are not supported.
 - The watchdog function cannot be enabled.
@@ -880,7 +881,7 @@ For more usage constraints, see [MindSpeed-LLM Elastic Training Usage Constraint
 
 **Figure 10** Principle diagram<a name="fig130013397201"></a>
 
-![](../../../../../figures/scheduling/schematic-diagram-12.png)
+![Elastic training principle diagram: taking scale-in by one DP domain as an example, squares represent ranks; when no idle resources are available, scale in by DP domain, and when resources are available, scale out to restore the original scale](../../../../../figures/scheduling/schematic-diagram-12.png)
 
 The preceding figure uses scale-in of one DP domain as an example only. In actual elastic training, multiple DP domains may be scaled in at a time. Each square in the figure represents a rank.
 
@@ -890,7 +891,7 @@ The preceding figure uses scale-in of one DP domain as an example only. In actua
 
 **Figure 11** Flowchart<a name="fig7783192415293"></a>
 
-![](../../../../../figures/scheduling/elastic-training-flowchart.png)
+![Elastic training flowchart: after a fault is reported, the job is first scaled in to continue training; after pod rescheduling succeeds, the job is scaled out, the communication group is rebuilt, and checkpoint recovery parameters are transferred](../../../../../figures/scheduling/elastic-training-flowchart.png)
 
 In the flowchart above, the steps are described as follows.
 
@@ -903,7 +904,7 @@ In the flowchart above, the steps are described as follows.
 7. ClusterD notifies the MindIO Controller through TaskD Manager to perform scale-out.
 8. The MindIO Controller notifies the MindIO Processor in each training process, and the MindIO Processor calls TorchNPU to stop the training process and clears the resources of normal nodes.
 9. Each process establishes collective communication links.
-10. The NPU on the normal server transfers the CKPT to the standby server over the parameter plane, and training continues after the parameter state is recovered.
+10. The NPU on the normal server transfers the checkpoint to the standby server over the parameter plane, and training continues after the parameter state is recovered.
 
 **Adaptation Function Points<a name="section1446615300284-duplicate-5"></a>**
 
@@ -1070,7 +1071,7 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="18.190000000000005%" headers="mcps1.2.6.1.4 "><p id="p1504404816"><a name="p1504404816"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="21.090000000000003%" headers="mcps1.2.6.1.5 "><p id="p20447192572312"><a name="p20447192572312"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="21.090000000000003%" headers="mcps1.2.6.1.5 "><p id="p20447192572312"><a name="p20447192572312"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/clusterd/pkg/application/recover" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 <tr id="row155014017818"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p063755903111"><a name="p063755903111"></a>18</p>
@@ -1079,7 +1080,7 @@ For users who do not use MindSpeed-LLM and the MindCluster platform, the functio
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p18282181818913"><a name="p18282181818913"></a>Schedule faulty Pods.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p10446112592310"><a name="p10446112592310"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.2.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p10446112592310"><a name="p10446112592310"></a><a href="https://gitcode.com/Ascend/mind-cluster/tree/release_v26.3.0/component/ascend-for-volcano/internal/rescheduling" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>
@@ -1131,7 +1132,7 @@ Adaptation items 1-6 in [Table 17](#table19955141136107) are the common logic of
 
 - Parameter adaptation for scale-in training
 
-    In the [LLM Repository Reference Link](https://gitcode.com/Ascend/MindSpeed-LLM/blob/2.3.0/mindspeed_llm/features_manager/high_availability/high_availability.py), `patch_worl_size_func_wrapper`, `log_wrapper`, `is_last_rank_wrapper`, `optimizer_param_scheduler_step_wrapper`, `track_app_tag_wrapper`, `print_rank_last_wrapper`, and `num_floating_point_operations_wrapper` are patched to adapt to parameters used in training such as `global_batch_size` and `world_size`. For example, the original implementation uses `dp_size*micro_batch_size*num_microbatches`, and after scale-in, the `num_microbatches` in each DP may differ, so `args.global_batch_size` is used directly. After scale-in, whether a rank is the last one is determined by using the global group after scale-in, and the global group size is changed to the size after scale-in.
+    In the [LLM Repository Reference Link](https://gitcode.com/Ascend/MindSpeed-LLM/blob/2.3.0/mindspeed_llm/features_manager/high_availability/high_availability.py), `patch_world_size_func_wrapper`, `log_wrapper`, `is_last_rank_wrapper`, `optimizer_param_scheduler_step_wrapper`, `track_app_tag_wrapper`, `print_rank_last_wrapper`, and `num_floating_point_operations_wrapper` are patched to adapt to parameters used in training such as `global_batch_size` and `world_size`. For example, the original implementation uses `dp_size*micro_batch_size*num_microbatches`, and after scale-in, the `num_microbatches` in each DP may differ, so `args.global_batch_size` is used directly. After scale-in, whether a rank is the last one is determined by using the global group after scale-in, and the global group size is changed to the size after scale-in.
 
 - Gradient precision calculation adaptation
 
@@ -1142,55 +1143,3 @@ Adaptation items 1-6 in [Table 17](#table19955141136107) are the common logic of
     - `forward_step_wrapper` changes the input parameter `num_microbatches` to 1, so that loss calculation no longer divides by `num_microbatches`, because `num_microbatches` has already been divided in `start_grad_sync_wrapper`.
     - Because `loss_func` does not perform DP group all\_reduce, `elastic_training_get_forward_backward_func_wrapper`, after the native `forward_backward_func` is executed, performs an all\_reduce operation in the DP group at the last PP to sum the value of each key in `losses_reduced` (that is, the sum of `lm loss` of all `micro_batches`).
 <!-- end id6 -->
-
-<!-- npu="A3,910b,910" id7 -->
-## Graceful Fault Tolerance Mechanism
-
-### (Optional) Graceful Fault Tolerance<a name="ZH-CN_TOPIC_0000002479226564"></a>
-
->[!NOTE]
->This feature has been sunset. It is not supported in PyTorch versions later than 7.2.RC1 or MindSpore versions later than 7.1.RC1.
-
-When the training job has no backup resources or you want the device to recover automatically, you can use the **graceful fault tolerance** function. That is, after a chip device fault occurs during training, the system attempts to automatically recover the faulty chip. If recovery succeeds, the job is restarted in place while the Pod keeps running and training continues; if recovery fails, the system falls back to the **rescheduling mode**.
-
-The graceful fault tolerance function automatically recovers faulty devices without resource scheduling. However, it cannot reduce the recovery time in training initialization; usually, the recovery time required by graceful fault tolerance is longer than that of process-level rescheduling and process-level online recovery.
-
-For the key configuration steps of graceful fault tolerance, see [Configuring Graceful Fault Tolerance](../02_configuration/01_configuring_fault_handling_policies.md#ZH-CN_TOPIC_0000002511346501).
-
-**Usage Constraints<a name="zh-cn_topic_0000002098609234_section1137610139461"></a>**
-
-- Currently, the graceful fault tolerance function is supported only for chip faults.
-- The graceful fault tolerance function cannot be enabled at the same time as process-level rescheduling and process-level online recovery. If both are enabled, resumable training recovers training through job-level rescheduling.
-
-**Supported Product Models and AI Frameworks<a name="zh-cn_topic_0000002098609234_section4771115416256-duplicate-2"></a>**
-
-**Table 18** Products and frameworks supported by graceful fault tolerance
-
-<a name="zh-cn_topic_0000002098609234_table1526819106465-duplicate-2"></a>
-
-|Product Type|Hardware Form|Training Framework|
-|--|--|--|
-|Atlas training products|<ul><li>Atlas 800 training server (model 9000)</li><li>Atlas 800 training server (model 9010)</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Atlas A2 training products|<ul><li>Atlas 800T A2</li><li>Atlas 900 A2 PoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-|Atlas A3 training products|<ul><li>Atlas 800T A3</li><li>Atlas 900 A3 SuperPoD</li></ul>|<ul><li>MindSpore</li><li>PyTorch</li></ul>|
-
-**Graceful Fault Tolerance Principle<a name="zh-cn_topic_0000002098609234_section882584011262"></a>**
-
-During node or chip fault handling, if the rescheduling mode is used, O&M personnel must recover devices manually. If the job is not recovered in time, many scattered faults may occur in the training cluster, reducing cluster computing power utilization. Therefore, resumable training adds the **graceful fault tolerance** function on top of the **rescheduling mode** to optimize the fault tolerance capability for some NPU chip faults.
-
-Some NPU chip faults can be recovered by exiting the training process on the chip and hot-resetting the chip. The graceful fault tolerance function handles recovery for these faults and does not require job rescheduling.
-
-Ascend Device Plugin is responsible for fault reporting and device recovery. The management process (the Elastic Agent component in the PyTorch scenario and the TaskD component in the MindSpore scenario) stops and restarts the training process based on the information reported by Ascend Device Plugin to complete fault recovery (if recovery fails, the system falls back to the **rescheduling mode**). Integrating the graceful fault tolerance mode requires adding a management process to the service container. The management process must be capable of fault awareness, stopping training jobs, and restarting training jobs.
-
-The graceful fault tolerance mode reports faults directly to the management process in the service container (usually by mounting a file). The management process in the container reads the fault file to obtain the fault information. The procedure for obtaining fault information is shown in [Figure 12](#zh-cn_topic_0000002098609234_fig135111361314).
-
-**Figure 12** Obtaining fault information<a name="zh-cn_topic_0000002098609234_fig135111361314"></a>
-
-![](../../../../../figures/scheduling/obtaining-fault-information.png)
-
-The graceful fault tolerance mode classifies faults into the following four types: **no handling required**, **re-execute services**, **chip reset required**, and **rescheduling required**. The handling of each fault type is shown in [Figure 13](#zh-cn_topic_0000002098609234_fig12620181591012).
-
-**Figure 13**  Graceful fault tolerance fault handling process<a name="zh-cn_topic_0000002098609234_fig12620181591012"></a>
-
-![](../../../../../figures/scheduling/graceful-fault-tolerance-fault-handling-process.png)
-<!-- end id7 -->

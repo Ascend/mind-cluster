@@ -22,7 +22,7 @@ Before deploying a verl reinforcement learning job, ensure that the related comp
 
 ## Usage<a name="zh-cn_topic_0000002322062116_section6771194616104"></a>
 
-MindCluster cluster scheduling components allow users to deploy containerized verl reinforcement learning jobs and perform fault rescheduling in the following ways. This chapter describes only the command line method.
+MindCluster cluster scheduling components allow users to deploy containerized verl reinforcement learning jobs and perform fault rescheduling in the following ways. This section describes only the command line method.
 
 - [Using via the Command Line](./01_deploying_verl_reinforcement_learning_job.md#using-via-command-line): Deploy a job through a configured YAML file.
 - Integration: Integrate the cluster scheduling components into an existing third-party AI platform or an AI platform developed based on the cluster scheduling components.

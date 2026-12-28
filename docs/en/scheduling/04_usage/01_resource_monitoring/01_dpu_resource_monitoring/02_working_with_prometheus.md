@@ -21,7 +21,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
 3. The `prometheus.yaml` file contains the default configuration for obtaining NPU Exporter metrics. You need to replace the job in it with the configuration for obtaining DPU Exporter metrics. The following is the configuration for obtaining DPU Exporter metrics. DPU Exporter is deployed in the `dpu-exporter` namespace, and the service port is `8083`.
 
-    ```Yaml
+    ```yaml
     ...
     apiVersion: v1
     kind: ConfigMap
@@ -64,8 +64,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
     The sample output is as follows, which indicates a successful installation:
 
-    ```ColdFusion
-    [root@centos check_env]# kubectl apply -f prometheus.yaml
+    ```output
     clusterrole.rbac.authorization.k8s.io/prometheus created
     serviceaccount/prometheus created
     clusterrolebinding.rbac.authorization.k8s.io/prometheus created
@@ -82,7 +81,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
     The sample output is as follows. A `Running` status indicates that Prometheus has started successfully.
 
-    ```ColdFusion
+    ```output
     kube-system      prometheus-58c69548b4-rhxsc                1/1     Running            0          6d14h
     ```
 
@@ -92,7 +91,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         Find the `nodePort` field in the `prometheus.yaml` file. The value of this field is the port number of the Prometheus service, which defaults to `30003`.
 
-    3. Select the relevant DPU labels to view the corresponding data information. For example, to query the interface-level receive traffic metric of a DPU in the cluster, enter `dpu_interface_rx_bytes` in the query box. To query the global RoCE receive ECN metric of a DPU, enter `dpu_roce_dp_ctr_rr_ecn_rx`. All metric names are prefixed with `dpu_` (global metrics) and `dpu_interface_` (interface-level metrics). For details, see [Prometheus Metrics API](../../../06_api/16_dpu_exporter.md).
+    3. Select the relevant DPU labels to view the corresponding data information. For example, to query the Interface-level receive traffic metric of a DPU in the cluster, enter `dpu_interface_rx_bytes` in the query box. To query the global RoCE receive ECN metric of a DPU, enter `dpu_roce_dp_ctr_rr_ecn_rx`. To query the number of RDMA device-level queue pairs, enter `dpu_roce_qp`. All metric names are prefixed with `dpu_` (global metrics) and `dpu_interface_` (Interface-level metrics). For details, see [Prometheus Metrics API](../../../06_api/16_dpu_exporter.md).
 
 ## Connecting to Prometheus via Prometheus Operator<a name="section1031014512341"></a>
 
@@ -115,7 +114,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The sample output is as follows, which indicates that Prometheus Operator has been installed successfully.
 
-        ```ColdFusion
+        ```output
         namespace/monitoring created
         ...
         deployment.apps/prometheus-operator created
@@ -131,13 +130,13 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The sample output is as follows. A `Running` state indicates that Prometheus Operator has started successfully.
 
-        ```ColdFusion
+        ```output
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          58s   192.168.xx.xx   node133   <none>           <none>
         ```
 
 3. Install Prometheus.
     1. <a name="li601241164212"></a>Go to the [mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy) repository, switch to the corresponding branch according to [mindcluster-deploy Open-Source Repository Version Description](../../../07_references/05_appendix.md#mindcluster-deploy-open-source-repository-version-description), and obtain the `prometheus.yaml` file from the `samples/utils/prometheus/base` directory.
-    2. Refer to Step 3 in [Directly Connecting to Prometheus](#section875071183215), and change the DPU-Exporter metrics collection configuration in `prometheus.yaml` to the configuration required in practice.
+    2. Refer to Step 3 in [Directly Connecting to Prometheus](#section875071183215), and change the DPU Exporter metrics collection configuration in `prometheus.yaml` to the configuration required in practice.
     3. Upload the `prometheus.yaml` obtained in [Step 1](#li601241164212) to any path in the environment.
     4. In the directory where `prometheus.yaml` is stored, run the following command to install Prometheus.
 
@@ -147,7 +146,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The sample output is as follows, which indicates a successful installation:
 
-        ```ColdFusion
+        ```output
         service/prometheus created
         prometheus.monitoring.coreos.com/prometheus created
         serviceaccount/prometheus-service-account created
@@ -163,7 +162,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         Sample output:
 
-        ```ColdFusion
+        ```output
         kube-system    prometheus-prometheus-0                    2/2     Running   1          3m47s   192.168.xx.xx   node133   <none>           <none>
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          5m52s   192.168.xx.xx   node133   <none>           <none>
         ```
@@ -173,7 +172,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The following is a sample content of the `dpu-exporter-svc.yaml` file. DPU Exporter is deployed in the `dpu-exporter` namespace, and the service port is `8083`.
 
-        ```Yaml
+        ```yaml
         apiVersion: v1
         kind: Service
         metadata:
@@ -192,7 +191,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The following is a sample content of the `servicemonitor.yaml` file.
 
-        ```Yaml
+        ```yaml
         apiVersion: monitoring.coreos.com/v1
         kind: ServiceMonitor
         metadata:
@@ -246,7 +245,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The sample output is as follows, which indicates that DPU Exporter is successfully connected to Prometheus Operator.
 
-        ```ColdFusion
+        ```output
         dpu-exporter   dpu-exporter          ClusterIP   10.98.xx.xx     <none>        8083/TCP                       31s
         ```
 
@@ -258,7 +257,7 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         The sample output is as follows, which indicates that Prometheus Operator is successfully connected to Prometheus.
 
-        ```ColdFusion
+        ```output
         kube-system   dpu-exporter   55s
         ```
 
@@ -268,4 +267,4 @@ This chapter guides you through installing and deploying Prometheus-related soft
 
         Find the `nodePort` field in the `prometheus.yaml` file. The value of this field is the port number of the Prometheus service, which defaults to `30003`.
 
-    3. Select the relevant DPU labels to view the corresponding data information. For example, to query the interface-level link carrier status of a DPU in the cluster, enter `dpu_interface_carrier` in the query box. To query the global RoCE receive ECN metric of a DPU, enter `dpu_roce_dp_ctr_rr_ecn_rx`. All metric names are prefixed with `dpu_` (global metrics) and `dpu_interface_` (interface-level metrics). For details, see [Prometheus Metrics API](../../../06_api/16_dpu_exporter.md).
+    3. Select the relevant DPU labels to view the corresponding data information. For example, to query the interface-level link carrier status of a DPU in the cluster, enter `dpu_interface_carrier` in the query box. To query the global RoCE receive ECN metric of a DPU, enter `dpu_roce_dp_ctr_rr_ecn_rx`. To query the number of RDMA device-level queue pairs, enter `dpu_roce_qp`. All metric names are prefixed with `dpu_` (global metrics) and `dpu_interface_` (Interface-level metrics). For details, see [Prometheus Metrics API](../../../06_api/16_dpu_exporter.md).

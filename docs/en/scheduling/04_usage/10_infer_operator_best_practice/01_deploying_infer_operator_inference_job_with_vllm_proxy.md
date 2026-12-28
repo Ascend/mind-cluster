@@ -1,5 +1,7 @@
 # Deploying Infer Operator Inference Jobs Based on vLLM Proxy
 
+This chapter describes the complete process of deploying an Infer Operator inference job based on vLLM Proxy, including how to prepare the InferServiceSet YAML, submit an inference job, view the scheduling and running results, and delete the job, as well as how to deploy and uninstall the job with one click using the MindCluster community deployment tool.
+
 ## Implementation Principle
 
 1. The cluster scheduling components periodically report node and chip information.
@@ -36,7 +38,7 @@ You can prepare an image based on the actual situation, then select the correspo
 
 **Prerequisites**
 
-The image preparation is complete. For the vLLM inference image, refer to the [vllm-ascend official documentation](https://vllm-ascend.readthedocs.io/).
+The image preparation is complete. For the vLLM inference image, refer to the [vllm-ascend official documentation](https://docs.vllm.ai/projects/ascend/en/latest/).
 
 **Selecting a YAML Example**
 
@@ -44,7 +46,7 @@ Currently, the vLLM Proxy-based Infer Operator inference job is deployed using t
 
 The following is an adaptation example. You can modify it as needed.
 
-```Yaml
+```yaml
 apiVersion: mindcluster.huawei.com/v1
 kind: InferServiceSet
 metadata:
@@ -217,12 +219,12 @@ Numeric value, ranging from 1 to 32.
 <td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 ">Refer to <a href="../../06_api/01_volcano.md#podgroup">Table 3</a> in Parameter Description for details on this field.
 </td>
 <td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >Select different values based on the node type where the job needs to run.</p>
-<p>When the value is a SuperPoD scheduling policy (ended with -sp) and it is configured in the role's metadata annotations, Infer Operator automatically configures the inferserviceid label for all instances under the same inference service to enable inference service affinity scheduling. For details, see. For details, see <a href="./07_configuring_infer_service_affinity_scheduling.md">Configuring Inference Service Affinity Scheduling</a>.</p>
+<p>When the value is a SuperPoD scheduling policy (ended with -sp) and it is configured in the role's metadata annotations, Infer Operator automatically configures the inferserviceid label for all instances under the same inference service to enable inference service affinity scheduling. For details, see <a href="./07_configuring_infer_service_affinity_scheduling.md">Configuring Inference Service Affinity Scheduling</a>.</p>
 </td>
 </tr>
 <tr ><td class="cellrowborder" valign="top" width="27.16%" headers="mcps1.2.4.1.1 "><p >huawei.com/Ascend910</p>
 </td>
-<td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 "><ul ><li><span >Atlas 800I A2</span>:1-8</li><li><span >Atlas 800I A3</span>:1-16</li><li><span >Atlas 350 accelerator card (8 NPUs within a node)</span>: 1-8</li><li><span >Atlas 350 accelerator card (16 NPUs within a node)</span>: 1-16</li><li><span >Atlas 850E, Atlas 850, Atlas 650E, and Atlas 650</span>:1-8</li><li><span >Atlas 950 SuperPoD</span>:1-8</li></ul>
+<td class="cellrowborder" valign="top" width="36.28%" headers="mcps1.2.4.1.2 "><ul ><li><span >Atlas 800I A2</span>:1-8</li><li><span >Atlas 800I A3</span>:1-16</li><li><span >Atlas 350 accelerator card (8 NPUs within a node)</span>: 1-8</li><li><span >Atlas 350 accelerator card (16 NPUs within a node)</span>: 1-16</li><li><span >Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E Server, and Atlas 650 Server</span>:1-8</li><li><span >Atlas 950 SuperPoD (Liquid-Cooled)</span>:1-8</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="36.559999999999995%" headers="mcps1.2.4.1.3 "><p >The number of NPUs requested. Currently, only full-server scheduling is supported. Please modify according to the actual number of hardware cards and the required number of cards.</p>
 <div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody">For Ascend 950PR&950DT products, change the parameter name to huawei.com/npu.</div></div>
@@ -297,7 +299,7 @@ kubectl apply -f <job-yaml>
 
 If the following information is displayed, the `InferServiceSet` job has been submitted successfully.
 
-```ColdFusion
+```output
 inferserviceset.mindcluster.huawei.com/my-test created
 ```
 
@@ -311,7 +313,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    If the following information is displayed, all instance Pods are in the `Running` state.
 
-   ```ColdFusion
+   ```output
    NAME                                  READY   STATUS    RESTARTS   AGE
    my-test-0-decode-0-0                  1/1     Running   0          2s
    my-test-0-prefill-0-0                1/1     Running   0          2s
@@ -326,10 +328,10 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    If the following information is displayed, the three instance sets have been created successfully.
 
-   ```ColdFusion
+   ```output
    NAME                 AGE
    my-test-0-decode     69s
-   my-test-0-prefill1   69s
+   my-test-0-prefill   69s
    my-test-0-router     69s
    ```
 
@@ -341,7 +343,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    If the following information is displayed, the inference service has been created successfully.
 
-   ```ColdFusion
+   ```output
    NAME        AGE
    my-test-0   112s
    ```
@@ -354,7 +356,7 @@ inferserviceset.mindcluster.huawei.com/my-test created
 
    If the following information is displayed, the inference service set is created successfully.
 
-   ```ColdFusion
+   ```output
    NAME      AGE
    my-test   2m38s
    ```
@@ -385,10 +387,10 @@ curl http://<routing-podip>:8080/v1/completions \
 >
 >   In the command output, the IP 10.244.1.92 corresponding to `my-test-0-router-0-584bd5c9f9-xpj28` is the IP address of the Router instance Pod.
 >
->   ```ColdFusion
+>   ```output
 >   NAME                                  READY   STATUS    RESTARTS   AGE   IP             NODE                   NOMINATED NODE   READINESS GATES
 >   my-test-0-decode-0-0                  1/1     Running   0          5s    10.244.2.83    test-cluster-worker3   <none>           <none>
->   my-test-0-prefill1-0-0                1/1     Running   0          5s    10.244.3.100   test-cluster-worker    <none>           <none>
+>   my-test-0-prefill-0-0                1/1     Running   0          5s    10.244.3.100   test-cluster-worker    <none>           <none>
 >   my-test-0-router-0-584bd5c9f9-xpj28   1/1     Running   0          5s    10.244.1.92    test-cluster-worker2   <none>           <none>
 >   ```
 
@@ -408,7 +410,7 @@ kubectl delete -f <job-yaml>
 
 If the following information is displayed, the inference job has been deleted successfully.
 
-```ColdFusion
+```output
 inferserviceset.mindcluster.huawei.com "my-test" deleted
 ```
 
@@ -495,10 +497,10 @@ The current script supports prefill/decode disaggregation and prefill/decode hyb
 
        As shown in following command output, the Pods of all instances are in the `Running` status.
 
-       ```ColdFusion
+       ```output
        NAME                               READY   STATUS    RESTARTS   AGE
        qwen-0-decode-0-0                  1/1     Running   0          2s
-       qwen-0-prefill1-0-0                1/1     Running   0          2s
+       qwen-0-prefill-0-0                1/1     Running   0          2s
        qwen-0-router-0-584bd5c9f9-vhwsm   1/1     Running   0          2s
        ```
 
@@ -510,10 +512,10 @@ The current script supports prefill/decode disaggregation and prefill/decode hyb
 
        As shown in following command output, the three instance sets are successfully created.
 
-       ```ColdFusion
+       ```output
        NAME              AGE
        qwen-0-decode     69s
-       qwen-0-prefill1   69s
+       qwen-0-prefill   69s
        qwen-0-router     69s
        ```
 
@@ -525,7 +527,7 @@ The current script supports prefill/decode disaggregation and prefill/decode hyb
 
        As shown in following command output, the inference service was created successfully.
 
-       ```ColdFusion
+       ```output
        NAME     AGE
        qwen-0   112s
        ```
@@ -538,7 +540,7 @@ The current script supports prefill/decode disaggregation and prefill/decode hyb
 
        As shown in following command output, the inference service collection was created successfully.
 
-       ```ColdFusion
+       ```output
        NAME   AGE
        qwen   2m38s
        ```
@@ -565,10 +567,10 @@ The current script supports prefill/decode disaggregation and prefill/decode hyb
    >
    >   The example response is as follows. The IP 10.244.1.92 corresponding to `qwen-0-router-0-584bd5c9f9-xpj28` is the IP of the Router instance Pod.
    >
-   >   ```ColdFusion
+   >   ```output
    >   NAME                               READY   STATUS    RESTARTS   AGE   IP             NODE                   NOMINATED NODE   READINESS GATES
    >   qwen-0-decode-0-0                  1/1     Running   0          5s    10.244.2.83    test-cluster-worker3   <none>           <none>
-   >   qwen-0-prefill1-0-0                1/1     Running   0          5s    10.244.3.100   test-cluster-worker    <none>           <none>
+   >   qwen-0-prefill-0-0                1/1     Running   0          5s    10.244.3.100   test-cluster-worker    <none>           <none>
    >   qwen-0-router-0-584bd5c9f9-xpj28   1/1     Running   0          5s    10.244.1.92    test-cluster-worker2   <none>           <none>
    >   ```
    >

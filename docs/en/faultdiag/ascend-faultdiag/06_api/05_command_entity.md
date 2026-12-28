@@ -15,12 +15,12 @@ ascend-fd entity [-h] (-u JSON_PATH | -d CODE [CODE...] | -s [CODE [CODE...]] | 
 | Parameter         | Type                | Mandatory                          | Description                                                          |
 |--------------|---------------------|------------------------------------|----------------------------------------------------------------------|
 | `-h`, `--help`   | -                   | No                                 | Displays help information.                                           |
-| `-u`, `--update` | String              | Mandatory (mutually exclusive with `-d`, `-s`, `-c`) | Adds or modifies the JSON file of a custom fault entity.             |
-| `-d`, `--delete` | String/List[String] | Mandatory (mutually exclusive with `-u`, `-s`, `-c`) | Deletes the custom fault entity of the specified fault code. Supports deleting multiple fault codes. |
-| `-s`, `--show`   | String/List[String] | Mandatory (mutually exclusive with `-u`, `-d`, `-c`) | Views custom fault entity information. Supports viewing by fault code. |
-| `-c`, `--check`  | String              | Mandatory (mutually exclusive with `-u`, `-d`, `-s`) | Validates the custom fault entity JSON file.                         |
-| `--item`       | String/List[String] | Optional (only used with `-s`)      | Views partial information. Optional values: `attribute`, `rule`, `regex`.  |
-| `-f`, `--force`  | -                   | Optional (only used with `-d`)      | Skips the confirmation prompt when deleting.                         |
+| `-u`, `--update` | String              | Yes (mutually exclusive with `-d`, `-s`, `-c`) | Adds or modifies the JSON file of a custom fault entity.             |
+| `-d`, `--delete` | String/List[String] | Yes (mutually exclusive with `-u`, `-s`, `-c`) | Deletes the custom fault entity of the specified fault code. Supports deleting multiple fault codes. |
+| `-s`, `--show`   | String/List[String] | Yes (mutually exclusive with `-u`, `-d`, `-c`) | Views custom fault entity information. Supports viewing by fault code. |
+| `-c`, `--check`  | String              | Yes (mutually exclusive with `-u`, `-d`, `-s`) | Validates the custom fault entity JSON file.                         |
+| `--item`       | String/List[String] | No (only used with `-s`)      | Views partial information. Optional values: `attribute`, `rule`, `regex`.  |
+| `-f`, `--force`  | -                   | No (only used with `-d`)      | Skips the confirmation prompt when deleting.                         |
 
 ## Usage Examples
 
@@ -88,7 +88,7 @@ ascend-fd entity -d <fault_code_1> --force
                "1. 检查求梯度的函数的输出类型与sens_param的类型是否相同，如果不相同，修改为相同类型；",
                "2. 自动求导报错Type Join Failed"
            ],
-        "attribute.cause_en": "Abstract type merging failed",
+        "attribute.cause_en": "Abstract type merge failed",
         "attribute.description_en": "When computing the gradient of a function output, the abstract types do not match, leading to a failure in abstract type merging.",
         "attribute.suggestion_en": [
                "1. Check whether the output type of the gradient calculation function matches the type of sens_param. If they do not match, modify them to be of the same type.",
@@ -213,7 +213,7 @@ ascend-fd entity -d <fault_code_1> --force
 </td>
 <td><p>Suggestion (Chinese)</p>
 </td>
-<td><p>Required</p>
+<td><p>Mandatory</p>
 </td>
 </tr>
 <tr><td><p>attribute.suggestion_en</p>
