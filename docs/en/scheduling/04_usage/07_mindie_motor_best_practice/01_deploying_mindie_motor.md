@@ -1,8 +1,10 @@
 # Deploying MindIE CMotor<a name="ZH-CN_TOPIC_0000002511346333"></a>
 
+This section describes how to deploy MindIE CMotor inference jobs, including the implementation principle, usage procedure, job YAML preparation, and YAML parameter description.
+
 ## Implementation Principle<a name="ZH-CN_TOPIC_0000002511426301"></a>
 
-![](../../../figures/scheduling/image_0000002511426353_en.PNG)
+![MindIE CMotor deployment principle, showing cluster scheduling components reporting node and chip information and creating inference jobs](../../../figures/scheduling/image_0000002511426353_en.PNG)
 
 The steps are described as follows:
 
@@ -10,7 +12,7 @@ The steps are described as follows:
     - kubelet reports the number of node chips to the node object.
     - Ascend Device Plugin reports chip memory and topology information.
 
-        For chips with on-chip memory, Ascend Device Plugin reports the chip memory status upon startup, as described in the node-label description; reports the full NPU information, writing the physical ID of the chip to `device-info-cm`; the total number of allocatable the chips, the number of allocated chips, and basic chip information (device ip and super_device_ip) are reported to the node for full NPU scheduling.
+        For chips with on-chip memory, Ascend Device Plugin reports the chip memory status upon startup, as described in the node-label description; reports the full NPU information, writing the physical ID of the chip to `device-info-cm`; total number of allocatable chips, the number of allocated chips, and basic chip information (device ip and super_device_ip) are reported to the node for full NPU scheduling.
 
     - When a fault exists on a node, NodeD periodically reports the node health status and node hardware fault information to `node-info-cm`, and reports shared storage fault information to the public faults of ClusterD.
 
@@ -26,7 +28,7 @@ The steps are described as follows:
 
 ## Using via Command Line<a name="ZH-CN_TOPIC_0000002511426327"></a>
 
->[!NOTICE]
+>[!NOTE]
 >If the user has not configured the RoCE network or the RoCE network is unhealthy:
 >
 >- In non-SuperPoD scheduling scenarios, single-server inference instances can be scheduled normally, but KV transmission between inference instances may be abnormal, causing the inference job to fail to run normally.
@@ -46,7 +48,7 @@ The figure below shows the process of deploying MindIE CMotor inference jobs usi
 
 **Figure 1** Usage process<a name="fig38991911205815"></a>
 
-![](../../../figures/scheduling/usage-process-14.png)
+![Overview of the command-line usage flow for MindIE CMotor, including preparing the job YAML, delivering the job, viewing scheduling results, and deleting the job](../../../figures/scheduling/usage-process-14.png)
 
 ### Preparing a Job YAML<a name="ZH-CN_TOPIC_0000002479386386"></a>
 
@@ -205,7 +207,7 @@ For detailed instructions on affinity scheduling rules for logical SuperPoDs, se
 
 **Figure 2** UnifiedBus device network<a name="zh-cn_topic_0000002362872425_fig1054553210321"></a>
 
-![](../../../figures/scheduling/unifiedbus-device-network.png)
+![UnifiedBus device network, showing the division of physical and logical SuperPoDs and the NPU network interconnection within each server](../../../figures/scheduling/unifiedbus-device-network.png)
 
 **Configuring Instance-Level Affinity Scheduling<a name="zh-cn_topic_0000002362872425_section18872194156"></a>**
 
@@ -280,7 +282,7 @@ The following table describes the YAML parameters in the AscendJob.
 |mind-cluster/scaling-rule|Marks the ConfigMap name corresponding to the scaling rule.|Only supported for MindIE CMotor inference jobs to use this parameter on Atlas 800I A2 and Atlas 800I A3.|
 |mind-cluster/group-name|Marks the corresponding group name in the scaling rule.|Only supported for MindIE CMotor inference jobs to use this parameter on Atlas 800I A2 and Atlas 800I A3.|
 |podAffinity|Indicates that the logical SuperPoD will be scheduled to the physical SuperPoD with more affinity pods.|Only supported for MindIE CMotor inference jobs to use this parameter on Atlas 800I A3.|
-|sp-fit|Super node scheduling policy.<ul><li>idlest: The logical SuperPoD will be scheduled to the more idle physical SuperPoD.</li><li>Non-idlest: The logical SuperPoD will preferentially fill up the physical SuperPoD.</li></ul>|Only supported for MindIE CMotor inference jobs to use this parameter on Atlas 800I A3.|
+|sp-fit|SuperPoD scheduling policy.<ul><li>idlest: The logical SuperPoD will be scheduled to the more idle physical SuperPoD.</li><li>Non-idlest: The logical SuperPoD will preferentially fill up the physical SuperPoD.</li></ul>|Only supported for MindIE CMotor inference jobs to use this parameter on Atlas 800I A3.|
 |ring-controller.atlas|<ul><li>For <term>Atlas A2 training products</term>, A200T A3 Box8, Atlas 900 A3, and Atlas 800T A3, the value is: ascend-<i>{xxx}</i>b</li><li>For Atlas 800 training servers and servers (with Atlas 300T training cards), the value is: ascend-910</li></ul>|Identifies the product type of the chip used by the job. It needs to be configured in the ConfigMap and the job.|
 |schedulerName|Default value is "volcano". Fill in according to the actual situation.|Scheduler selected when Ascend Operator enables "gang" scheduling.|
 |minAvailable|Default value is the total replica count of the job.|Total replica count for job running when Ascend Operator enables "gang" scheduling and the scheduler is Volcano.|
@@ -300,18 +302,18 @@ The following table describes the YAML parameters in the AscendJob.
 |fault-retry-times|<ul><li>0 \< fault-retry-times: To handle service plane faults, the number of unconditional retries for the service plane must be configured.<ul><li>Using the unconditional retry function requires that the container exits abnormally when the training process is abnormal. If the container does not exit abnormally, the retry cannot succeed.</li><li>When performing process-level recovery, a service plane fault will be triggered. To use process-level recovery, this parameter must be configured.</li></ul></li><li>None (no fault-retry-times) or 0: The task does not use the unconditional retry function and cannot perceive service plane faults. vcjob's maxRetry still takes effect.</li></ul>|-|
 |backoffLimit|<ul><li>0 \< backoffLimit: Number of rescheduling times when a job is faulty. If the number of rescheduling times is the same as the value of backoffLimit, the job will not be rescheduled.<p>When both backoffLimit and fault-retry-times parameters are configured, if the number of rescheduling times already performed equals either the backoffLimit or fault-retry-times value, rescheduling will no longer be performed.</p></li><li>None (no backoffLimit) or backoffLimit ≤ 0: The total number of rescheduling times is not limited. If backoffLimit is not configured but fault-retry-times is configured, the rescheduling times of fault-retry-times is used.</li></ul>|-|
 |restartPolicy|<ul><li>Never: Never restart</li><li>Always: Always restart</li><li>OnFailure: Restart on failure</li><li>ExitCode: Decide whether to restart the Pod based on the process exit code. Error codes 1 to 127 do not restart, and 128 to 255 restart the Pod.<div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody">vcjob type training tasks do not support ExitCode.</div></div></li></ul>|Container restart policy.|
-|terminationGracePeriodSeconds|-|The time from when the container receives SIGTERM to being forcibly stopped by K8s. The default value in K8s is 30s. If you need to modify this field, the time must be greater than 0 and less than the value of the **grace-over-time** parameter in the volcano-scheduler ConfigMap. You also need to ensure that the CKPT file can be saved. Modify it according to the actual situation. For details, see [Container Lifecycle Hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/) on the Kubernetes website.<p>This field takes effect only when fault-scheduling is set to grace; it does not take effect when fault-scheduling is set to force.</p>|
+|terminationGracePeriodSeconds|-|The time from when the container receives SIGTERM to being forcibly stopped by K8s. The default value in K8s is 30s. If you need to modify this field, the time must be greater than 0 and less than the value of the **grace-over-time** parameter in the volcano-scheduler ConfigMap. You also need to ensure that the checkpoint file can be saved. Modify it according to the actual situation. For details, see [Container Lifecycle Hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/) on the Kubernetes website.<p>This field takes effect only when fault-scheduling is set to grace; it does not take effect when fault-scheduling is set to force.</p>|
 |hostNetwork|<ul><li>true: Use HostIP to create the Pod.</li><li>false: Do not use HostIP to create the Pod.</li></ul>|<ul><li>When the cluster scale is large (number of nodes \> 1,000), it is recommended to use HostIP to create Pods.</li><li>When this parameter is not passed in, HostIP is not used to create Pods by default.</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody">When the HostNetwork value is true, if the current job YAML mounts the RankTable file path, the Pod's hostIP can be obtained by parsing the RankTable file in the training script to establish connections. If the job YAML does not mount the RankTable file path, it remains consistent with the original, using serviceIP to establish connections.</div></div>|
-|huawei.com/schedule.filter.faultCode|Value example: "8C1F8608:30, 80E01801", indicating that within a 30-second time window, fault 8C1F8608 is silenced; within a 60-second time window, fault 80E01801 is silenced.<p>If the time window is not configured, the default value is 60. The value range is 0 to 86400, in seconds.</p>|Configures the fault codes and time windows that the job needs to silence.<ul><li>Fault codes only support configuring fault codes for chip faults and UnifiedBus device faults. For supported fault codes, see the faultCode.json and SwitchFaultCode.json files for details.</li><li>Supports configuring multiple fault codes and time windows, separated by commas.</li><li>For MindIE Service, if this configuration item is not present in the YAML file, the following fault codes are silenced by default:<ul><li>8C1F8608 silenced for 60 seconds</li><li>4C1F8608 silenced for 60 seconds</li><li>80E01801 silenced for 60 seconds</li></ul></li></ul>|
-|huawei.com/schedule.filter.faultLevel|Value example: "RestartRequest:30, RestartBusiness", indicating that within a 30-second time window, all faults at the RestartRequest level are silenced; within a 60-second time window, all faults at the RestartBusiness level are silenced.<p>If the time window is not configured, the default value is 60. The value range is 0 to 86400, in seconds.</p>|Configures the fault levels and time windows that the job needs to silence.<ul><li>Fault levels only support configuring levels for chip faults and UnifiedBus device faults. For supported fault levels, see [Configuration Description](../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#configuration-description) for details.</li><li>Supports configuring multiple fault levels and time windows, separated by commas.</li><li>For MindIE Service, if this configuration item is not present in the YAML file, all faults at the RestartRequest level are silenced for 60 seconds by default.</li><li>The priority of huawei.com/schedule.filter.faultCode is higher than that of huawei.com/schedule.filter.faultLevel.</li><li>For notification-type faults, after ClusterD silences such faults, Volcano may not actively reschedule the faulty Pod. The job can subscribe to ClusterD's fault subscription interface to handle received faults accordingly. If processing fails, the Pod needs to actively exit with an Error status.</li></ul>|
+|huawei.com/schedule.filter.faultCode|Value example: "8C1F8608:30, 80E01801", indicating that within a 30-second time window, fault 8C1F8608 is ignored; within a 60-second time window, fault 80E01801 is ignored.<p>If the time window is not configured, the default value is 60. The value range is 0 to 86400, in seconds.</p>|Configures the fault codes and time windows that the job needs to silence.<ul><li>Fault codes only support configuring fault codes for chip faults and UnifiedBus device faults. For supported fault codes, see the faultCode.json and SwitchFaultCode.json files for details.</li><li>Supports configuring multiple fault codes and time windows, separated by commas.</li><li>For MindIE Service, if this configuration item is not present in the YAML file, the following fault codes are ignored by default:<ul><li>8C1F8608 silenced for 60 seconds</li><li>4C1F8608 silenced for 60 seconds</li><li>80E01801 silenced for 60 seconds</li></ul></li></ul>|
+|huawei.com/schedule.filter.faultLevel|Value example: "RestartRequest:30, RestartBusiness", indicating that within a 30-second time window, all faults at the RestartRequest level are ignored; within a 60-second time window, all faults at the RestartBusiness level are ignored.<p>If the time window is not configured, the default value is 60. The value range is 0 to 86400, in seconds.</p>|Configures the fault levels and time windows that the job needs to silence.<ul><li>Fault levels only support configuring levels for chip faults and UnifiedBus device faults. For supported fault levels, see [Configuration Description](../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#configuration-description) for details.</li><li>Supports configuring multiple fault levels and time windows, separated by commas.</li><li>For MindIE Service, if this configuration item is not present in the YAML file, all faults at the RestartRequest level are ignored for 60 seconds by default.</li><li>The priority of huawei.com/schedule.filter.faultCode is higher than that of huawei.com/schedule.filter.faultLevel.</li><li>For notification-type faults, after ClusterD silences such faults, Volcano may not actively reschedule the faulty Pod. The job can subscribe to ClusterD's fault subscription interface to handle received faults accordingly. If processing fails, the Pod needs to actively exit with an Error status.</li></ul>|
 
 ### Delivering, Viewing, and Deleting an Inference Job<a name="ZH-CN_TOPIC_0000002479386412"></a>
 
-After completing the preparation of the job YAML,perform the following operations:
+After completing the preparation of the job YAML, perform the following operations:
 
 1. Deliver an inference job.
 2. View scheduling results.
-3. View  the inference job running status.
+3. View the inference job running status.
 4. (Optional) Delete a job.
 
 For detailed instructions on the above steps, see the "MindIE Motor CPP Deployment Guide > Cluster Service Deployment > Prefill-Decode Disaggregation Deployment > Installation and Deployment > [Deploying a Single-Server Prefill-Decode Disaggregation Service Using kubectl](https://www.hiascend.com/document/detail/en/mindie/320/mindiellm/llmdev/mindie_motor_cpp/user_guide/service_deployment/pd_separation_service_deployment.md)" section in the *MindIE LLM Development Guide*.
@@ -395,7 +397,7 @@ ClusterD listens to the information of the MS Controller and MS Coordinator job 
     ```
 <!-- end id3 -->
 
-**Table 1** `global-ranktable` description
+**Table 2** `global-ranktable` description
 
 <a name="zh-cn_topic_0000002324328268_table5843145110294"></a>
 

@@ -19,7 +19,7 @@ Non-interactive mode (command and output):
 
 ```bash
 ascend-fd-tk set_config_dir /path/to/your_config_path set_conn_config /path/to/conn.ini auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 Interactive mode (display command and output):
@@ -31,7 +31,7 @@ Setting successful. Configuration directory: /path/to/your_config_path
 >>> set_conn_config /path/to/conn.ini
 Setting successful. Please delete the configuration file containing plaintext passwords as soon as possible.
 >>> auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 ### Offline Scenario
@@ -40,7 +40,7 @@ Non-interactive mode (display command and output):
 
 ```bash
 ascend-fd-tk set_config_dir /path/to/your_config_path set_host_dump_log /path/to/host_logs set_bmc_dump_log /path/to/bmc_logs set_switch_dump_log /path/to/switch_logs auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 Interactive mode (display command and output):
@@ -56,7 +56,7 @@ Setting successful
 >>> set_switch_dump_log /path/to/switch_logs
 Setting successful
 >>> auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 ## Using the `auto_diag` Command
@@ -68,11 +68,11 @@ Non-interactive mode (display command and output):
 ```bash
 # Step 1: Collection and parsing
 ascend-fd-tk set_config_dir /path/to/your_config_path set_conn_config /path/to/conn.ini auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 
 # Step 2: Perform diagnosis
 ascend-fd-tk auto_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 Interactive mode (display command and output):
@@ -84,9 +84,9 @@ Setting successful. Configuration directory: /path/to/your_config_path
 >>> set_conn_config /path/to/conn.ini
 Setting successful. Please delete the configuration file containing plaintext passwords as soon as possible.
 >>> auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 >>> auto_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 ### Offline Scenario
@@ -96,11 +96,11 @@ Non-interactive mode (display command and output):
 ```bash
 # Step 1: Collection and parsing
 ascend-fd-tk set_config_dir /path/to/your_config_path set_host_dump_log /path/to/host_logs set_bmc_dump_log /path/to/bmc_logs set_switch_dump_log /path/to/switch_logs auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 
 # Step 2: Perform diagnosis
 ascend-fd-tk auto_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 Interactive mode (display command and output):
@@ -116,11 +116,11 @@ Setting successful
 >>> set_switch_dump_log /path/to/switch_logs
 Setting successful
 >>> auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 >>> auto_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 ## Viewing the Diagnosis Report
 
-After diagnosis is complete, the report is automatically generated in the report subdirectory under the tool's home directory. For details, see [Diagnostic/Inspection Report Description](06_fault_analysis_report.md).
+After diagnosis is completed, the report is automatically generated in the report subdirectory under the tool's home directory. For details, see [Diagnostic/Inspection Report Description](06_fault_analysis_report.md).

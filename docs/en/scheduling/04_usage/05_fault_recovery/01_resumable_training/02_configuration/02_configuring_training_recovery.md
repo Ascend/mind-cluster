@@ -1,18 +1,18 @@
 # Configuring Recovery Acceleration<a name="ZH-CN_TOPIC_0000002479386506"></a>
 
-This chapter organizes recovery acceleration configuration by training rollback loss time, fault detection and resource handling time, collective communication time, checkpoint (CKPT) loading time, and compilation and initialization time. The watchdog is used to shorten the fault detection time within the fault detection and resource handling time. For details, see [Configuring Watchdog Fault Detection](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#configuring-watchdog-fault-detection). For the recovery acceleration principles, see [Recovery Acceleration Principles](../01_solutions_principles/02_recovery_acceleration.md).
+This chapter organizes recovery acceleration configuration by training rollback loss time, fault detection and resource handling time, collective communication time, checkpoint loading time, and compilation and initialization time. The watchdog is used to shorten the fault detection time within the fault detection and resource handling time. For details, see [Configuring Watchdog Fault Detection](../../../04_fault_detection_and_diagnosis/03_configuration/04_network_faults.md#configuring-watchdog-fault-detection). For the recovery acceleration principles, see [Recovery Acceleration Principles](../01_solutions_principles/02_recovery_acceleration.md).
 
 ## Reducing Training State Rollback
 
 The following configuration is used to reduce the training rollback loss time. For the corresponding principles, see [Reducing Training State Rollback](../01_solutions_principles/02_recovery_acceleration.md#reducing-training-state-rollback).
 
-### Configuring CKPT Saving and Loading
+### Configuring Checkpoint Saving and Loading
 
-After fault handling is complete, the training process is started again. The restarted training process must save and load model weights before it can return to the training state at the time of interruption. During normal training, the CKPT file of the training model weights is saved at intervals. After the job is interrupted, the newly started process can load the previously saved CKPT file, thereby restoring the model weight state of the previously saved point and reducing the training time. The method of saving and loading CKPT varies by framework. The following uses PyTorch and MindSpore as examples. You need to modify your training script according to the examples.
+After fault handling is complete, the training process is started again. The restarted training process must save and load model weights before it can return to the training state at the time of interruption. During normal training, the checkpoint file of the training model weights is saved at intervals. After the job is interrupted, the newly started process can load the previously saved checkpoint file, thereby restoring the model weight state of the previously saved point and reducing the training time. The method of saving and loading checkpoint varies by framework. The following uses PyTorch and MindSpore as examples. You need to modify your training script according to the examples.
 
 **PyTorch<a name="section77915151121"></a>**
 
-1. Save the CKPT.
+1. Save the checkpoint.
 
     ```python
     import os
@@ -26,7 +26,7 @@ After fault handling is complete, the training process is started again. The res
             shutil.copyfile(filename2, os.path.join(args.save_ckpt_path, 'model_best.pth.tar'))
     ```
 
-2. Load the CKPT.
+2. Load the checkpoint.
 
     ```python
     checkpoint = torch.load(args.checkpoint_path, map_location=loc)
@@ -38,14 +38,14 @@ After fault handling is complete, the training process is started again. The res
 
 **MindSpore<a name="section104642081315"></a>**
 
-1. Save the CKPT.
+1. Save the checkpoint.
 
     ```python
     ms.save_checkpoint(net, "./lenet.ckpt",
                        choice_func=lambda x: x.startswith("conv") and not x.startswith("conv1"))
     ```
 
-2. Load the CKPT.
+2. Load the checkpoint.
 
     ```python
     param_dict = ms.load_checkpoint("./lenet.ckpt")
@@ -106,7 +106,7 @@ Use a Dockerfile to build a container image and add the startup command.
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 
-# Optional. The following commands must be configured when using graceful fault tolerance, Pod-level rescheduling, or process-level rescheduling.
+# Optional. The following commands must be configured when using Pod-level rescheduling or process-level rescheduling.
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 ```
 
@@ -186,7 +186,7 @@ spec:
         ```
 
         >[!NOTE]
-        >For detailed parameter descriptions in the `manager.py` file, see [def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+        >For detailed parameter descriptions in the `manager.py` file, see [def init_taskd_manager(config:dict) -> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
     2. Add the following code to the training script to start TaskD Manager.
 
@@ -222,17 +222,17 @@ spec:
 >```
 >
 >- `libmspti.so`: This `.so` file is provided by MindStudio and integrated in the CANN package. The default installation path is /`usr/local/Ascend/cann/lib64/libmspti.so`.
->- `libtaskd.so`: This `.so` file is provided by TaskD. After the whl package is installed, the path is `TaskD installation path/taskd/python/cython_api/libs/libtaskd.so`. You can run the following command to query the path where TaskD is located. The `Location` field in the command output is the target path.
+>- `libtaskd.so`: This `.so` file is provided by TaskD. After the wheel package is installed, the path is `TaskD installation path/taskd/python/cython_api/libs/libtaskd.so`. You can run the following command to query the path where TaskD is located. The `Location` field in the command output is the target path.
 >
 >     ```shell
 >     pip show taskd
 >     ```
 
-### Configuring Asynchronous CKPT Saving (PyTorch)
+### Configuring Asynchronous checkpoint Saving (PyTorch)
 
-- Asynchronous checkpoint saving: A training job periodically saves checkpoint files to save parameter information. Once a fault is rectified, training is rolled back from the most recently saved checkpoint file for recovery. Each time a checkpoint file is saved, a specific training period is wasted. To ensure training efficiency, the interval for saving checkpoint files is usually large. However, a larger saving interval indicates longer time wasted for training rollback upon each fault. To solve this problem, MindIO ACP is introduced to asynchronously save checkpoints. For details, see [Table 5](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table5173115519372).
+- Asynchronous checkpoint saving: A training job periodically saves checkpoint files to save parameter information. Once a fault is rectified, training is rolled back from the most recently saved checkpoint file for recovery. Each time a checkpoint file is saved, a specific training period is wasted. To ensure training efficiency, the interval for saving checkpoint files is usually large. However, a larger saving interval indicates longer time wasted for training rollback upon each fault. To solve this problem, MindIO ACP is introduced to asynchronously save checkpoints. For details, see [Table 1](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table5173115519372).
 
-**Table 1**  Asynchronous checkpoint saving
+**Table 1** Asynchronous checkpoint saving
 
 <a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table5173115519372"></a>
 <table><tbody><tr id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_row717435514373"><th class="firstcol" valign="top" width="20%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p31749558370"><a name="zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_p31749558370"></a>Function Name</p>
@@ -258,7 +258,7 @@ spec:
 </tbody>
 </table>
 
-### Configuring Asynchronous CKPT Saving (MindSpore)
+### Configuring Asynchronous checkpoint Saving (MindSpore)
 
 - Asynchronous checkpoint saving: A training job periodically saves checkpoint files to save parameter information. Once a fault is rectified, training is rolled back from the most recently saved checkpoint file for recovery. Each time a checkpoint file is saved, a specific training period is wasted. To ensure training efficiency, the interval for saving checkpoint files is usually large. However, a larger saving interval indicates longer time wasted for training rollback upon each fault. To solve this problem, MindIO ACP is introduced to asynchronously save checkpoints. For details, see [Table 2](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table56063271212).
 
@@ -306,9 +306,9 @@ If you want to save the dying gasp checkpoint when a sub-healthy fault occurs in
 
 ## Shortening State Recovery Time
 
-The following configuration is used to shorten the CKPT loading time. For the corresponding principles, see [Shortening State Recovery Time](../01_solutions_principles/02_recovery_acceleration.md#shortening-state-recovery-time).
+The following configuration is used to shorten the checkpoint loading time. For the corresponding principles, see [Shortening State Recovery Time](../01_solutions_principles/02_recovery_acceleration.md#shortening-state-recovery-time).
 
-### Configuring Parameter Plane CKPT Transmission Recovery<a name="ZH-CN_TOPIC_0000002479386502"></a>
+### Configuring Parameter Plane checkpoint Transmission Recovery<a name="ZH-CN_TOPIC_0000002479386502"></a>
 
 Currently, this capability is only supported in the process-level rescheduling and process-level online recovery features. It is enabled by default after adapting according to the [Configuring Process-Level Rescheduling](./01_configuring_fault_handling_policies.md#configuring-process-level-rescheduling) and [Configuring Process-Level Online Recovery](./01_configuring_fault_handling_policies.md#configuring-process-level-online-recovery) features.
 
@@ -361,7 +361,7 @@ spec:
 
 **distributed-optimizer-no-replica** indicates whether to support periodic checkpoints for data repair, which is disabled by default. After this function is enabled, the replica optimizer does not have replicas, reducing memory usage. In process-level rescheduling and process-level online recovery scenarios, periodic checkpoints are used for repair. This function must be enabled only when process-level rescheduling or process-level online recovery is enabled.
 
-### Configuring Memory-Based CKPT Loading (PyTorch)
+### Configuring Memory-Based checkpoint Loading (PyTorch)
 
 Efficient Checkpoint recovery: During rollback recovery, the saved Checkpoint usually needs to be loaded from storage. Because the Checkpoint data volume is large, directly reading and loading the Checkpoint from storage takes a long time. To address this issue, the cluster scheduling component supports efficient Checkpoint recovery through MindIO ACP. For details, see [Table 3](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1163115196618).
 
@@ -391,7 +391,7 @@ Efficient Checkpoint recovery: During rollback recovery, the saved Checkpoint us
 </tbody>
 </table>
 
-### Configuring Memory-Based CKPT Loading (MindSpore)
+### Configuring Memory-Based checkpoint Loading (MindSpore)
 
 Efficient Checkpoint recovery: During rollback recovery, the saved Checkpoint usually needs to be loaded from storage. Because the Checkpoint data volume is large, directly reading and loading the Checkpoint from storage takes a long time. To address this issue, the cluster scheduling component supports efficient Checkpoint recovery through MindIO ACP. For details, see [Table 4](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table66066274216).
 
@@ -427,7 +427,7 @@ The following configuration is used to shorten the collective communication time
 
 ### Optimizing Collective Communication Initialization (PyTorch)
 
-Parallel Store multi-thread link setup optimization: When PyTorch creates communication groups, TCP Store is used for information exchange. As the job scale increases, the information processing performance of the native TCP Store degrades, leading to prolonged times for creating communication groups. To solve this problem, TorchNPU supports the optimized Parallel Store built on the native TCP Store. For details, see [Table 2](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220).
+Parallel Store multi-thread link setup optimization: When PyTorch creates communication groups, TCP Store is used for information exchange. As the job scale increases, the information processing performance of the native TCP Store degrades, leading to prolonged times for creating communication groups. To solve this problem, TorchNPU supports the optimized Parallel Store built on the native TCP Store. For details, see [Table 5](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220).
 
 **Table 5** Parallel Store
 
@@ -460,7 +460,7 @@ Parallel Store multi-thread link setup optimization: When PyTorch creates commun
 </tbody>
 </table>
 
-- Performance optimization of native HCCL link setup: PyTorch sets up a link between NPUs after the collective communication information is exchanged on the NPU. As the job scale increases, the link setup time increases significantly. To solve this problem, CANN is introduced to optimize the performance of the native HCCL link setup. For details, see [Table 3](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911).
+- Performance optimization of native HCCL link setup: PyTorch sets up a link between NPUs after the collective communication information is exchanged on the NPU. As the job scale increases, the link setup time increases significantly. To solve this problem, CANN is introduced to optimize the performance of the native HCCL link setup. For details, see [Table 6](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911).
 
 **Table 6** Native HCCL link setup performance optimization
 
@@ -488,7 +488,7 @@ Parallel Store multi-thread link setup optimization: When PyTorch creates commun
 </tbody>
 </table>
 
-- Link setup optimization in RankTable mode: Ascend Operator provides the function of generating a collective communication configuration file (RankTable file, also called `hccl.json`) for PyTorch. Links can be set up in RankTable mode to shorten cluster communication link setup time. For details, see [Table 4](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1749892464019).
+- Link setup optimization in RankTable mode: Ascend Operator provides the function of generating a collective communication configuration file (RankTable file, also called `hccl.json`) for PyTorch. Links can be set up in RankTable mode to shorten cluster communication link setup time. For details, see [Table 7](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table1749892464019).
 
 **Table 7** Link setup for collective communication in RankTable mode
 
@@ -539,7 +539,7 @@ chown 9000:9000 /user/mindx-dl/ranktable/default.pytorch-test</pre>
 
 ### Optimizing Compilation and Initialization (PyTorch)
 
-If an operator needs to be re-executed during resumable training, building the operator takes a long time. To solve this problem, you can select the operator binary or operator building cache to reduce the building time. For details, see [Table 7](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table8599191019143) and [Table 8](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table2193759172110).
+If an operator needs to be re-executed during resumable training, building the operator takes a long time. To solve this problem, you can select the operator binary or operator building cache to reduce the building time. For details, see [Table 8](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table8599191019143) and [Table 9](#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table2193759172110).
 
 >[!NOTE]
 >The operator binary and operator compilation cache are incompatible. Please choose one of them to use.
@@ -602,7 +602,7 @@ export ASCEND_MAX_OP_CACHE_SIZE=-1    # Recommended when using shared storage; r
 
 ### Optimizing Compilation and Initialization (MindSpore)
 
-During resumable training, a computational graph needs to be built. However, this process takes a long time in foundation model scenarios. To solve this problem, MindSpore can store a building cache file during the first building. During fault recovery, the graph building cache in storage can be directly read to reduce the graph building time. For details, see [Table 4](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table175224282139).
+During resumable training, a computational graph needs to be built. However, this process takes a long time in foundation model scenarios. To solve this problem, MindSpore can store a building cache file during the first building. During fault recovery, the graph building cache in storage can be directly read to reduce the graph building time. For details, see [Table 10](#zh-cn_topic_0000002128524426_zh-cn_topic_0000002053878705_table175224282139).
 
 **Table 10** Graph compilation cache
 

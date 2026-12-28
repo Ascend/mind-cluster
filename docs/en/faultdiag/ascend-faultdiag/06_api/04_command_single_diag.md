@@ -1,8 +1,8 @@
-# single-diag Command (Single-Server Fault Diagnostics)
+# single-diag Command (Single-Server Fault Diagnosis)
 
 ## Function Description
 
-Used to directly complete log cleaning and fault diagnosis on a single server, without the need for multi-server log dumping.
+Used to directly complete log parsing and fault diagnosis on a single server, without the need for multi-server log dumping.
 
 ## Command Format
 
@@ -19,8 +19,8 @@ ascend-fd single-diag [-h] [-i INPUT_PATH] -o OUTPUT_PATH \
 
 | Parameter               | Type                | Mandatory | Description                                     |
 |--------------------|---------------------|-----------|-------------------------------------------------|
-| `-h`, `--help`         | -                   | No        | Displays help information.                      |
-| `-i`, `--input_path`   | String              | No        | Preprocessing data input path.                  |
+| `-h`, `--help`         | -                   | No        | Help information.                      |
+| `-i`, `--input_path`   | String              | No        | Input path of data to be preprocessed.                  |
 | `-o`, `--output_path`  | String              | Yes       | Diagnostic result output path.                   |
 | `--host_log`         | String              | No        | Host-side OS log directory.                     |
 | `--device_log`       | String              | No        | Device-side log directory.                      |

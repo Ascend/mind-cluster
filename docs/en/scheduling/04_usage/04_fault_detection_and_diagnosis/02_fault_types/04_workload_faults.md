@@ -8,7 +8,7 @@ The principle of service plane fault discovery is shown in [Figure 1](#fig176156
 
 **Figure 1** Discovery principle<a name="fig1761563615337"></a>
 
-![](../../../../figures/scheduling/detection-principle.png)
+![The scheduler polls the Pod status of each job, and after detecting that a Pod becomes Failed, reports a service plane fault and triggers rescheduling](../../../../figures/scheduling/detection-principle.png)
 
 The scheduler continuously polls and queries the Pod status of each job, so as to perceive a service plane fault and report it. You can handle service plane faults based on specific service requirements. After the resumable training feature obtains a service plane fault, Volcano checks whether the unconditional retry function is enabled. If it is enabled, the job is rescheduled and the training job is executed again, and the retry count decreases by 1. When the retry count reaches 0 or the unconditional retry function is not enabled, the faulty service container is not handled.
 
@@ -33,7 +33,7 @@ To ensure normal use of the service plane fault detection function, install Volc
 
 ### Supported Fault Handling Types<a name="section099935818571"></a>
 
-Job-level rescheduling, Pod-level rescheduling, process-level rescheduling, and graceful fault tolerance (deprecated)
+Job-level rescheduling, Pod-level rescheduling, and process-level rescheduling
 
 ## Task Hang Faults<a name="ZH-CN_TOPIC_0000002216292814"></a>
 

@@ -2,7 +2,7 @@
 
 ## 制作镜像<a name="ZH-CN_TOPIC_0000002511426469"></a>
 
-[MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.3.0)作为昇腾大模型训练框架，旨在为昇腾芯片提供端到端的大语言模型训练方案，包含分布式预训练、分布式指令微调、分布式偏好对齐以及对应的开发工具链。[MindSpeed-LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/user_guide.md)包括了仓库拉取、环境搭建与大模型训练等章节，制作MindSpeed-LLM训练框架镜像可以结合本章节和[MindSpeed-LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/user_guide.md)。
+[MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.3.0)作为昇腾大模型训练框架，旨在为昇腾芯片提供端到端的大语言模型训练方案，包含分布式预训练、分布式指令微调、分布式偏好对齐以及对应的开发工具链。[MindSpeed LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/user_guide.md)包括了仓库拉取、环境搭建与大模型训练等章节，制作MindSpeed LLM训练框架镜像可以结合本章节和[MindSpeed LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/user_guide.md)。
 
 断点续训可以基于基础训练镜像制作，基础训练镜像的制作可参考[使用Dockerfile构建容器镜像（PyTorch）](../../../../07_references/02_common_operations.md#使用dockerfile构建容器镜像pytorch)章节进行操作。
 
@@ -10,7 +10,7 @@
 
 >[!NOTE]
 >
->- 以下示例使用MindSpeed-LLM 26.3.0分支。
+>- 以下示例使用MindSpeed LLM 26.3.0分支。
 >- Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
 >   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
 >     - RPM格式软件包（如openEuler）：[archive/rpm/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/rpm/unifiedbus/common/)
@@ -62,22 +62,22 @@
 <tr id="zh-cn_topic_0000002039339945_row197268213011"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002039339945_p1361953254"><a name="zh-cn_topic_0000002039339945_p1361953254"></a>torch_npu-2.10.0.<em id="zh-cn_topic_0000002039339945_i16204112111321"><a name="zh-cn_topic_0000002039339945_i16204112111321"></a>{version}</em>-cp3x-cp3x-manylinux_2_28_{arch}.whl</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p56185314510"><a name="zh-cn_topic_0000002039339945_p56185314510"></a>是</p>
-<p id="zh-cn_topic_0000002039339945_p186653757"><a name="zh-cn_topic_0000002039339945_p186653757"></a>MindSpeed-LLM依赖</p>
+<p id="zh-cn_topic_0000002039339945_p186653757"><a name="zh-cn_topic_0000002039339945_p186653757"></a>MindSpeed LLM依赖</p>
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_p15720535517"><a name="zh-cn_topic_0000002039339945_p15720535517"></a>Ascend Extension for PyTorch插件是基于昇腾的深度学习适配框架，使昇腾NPU可以支持PyTorch框架，为PyTorch框架的使用者提供昇腾AI处理器的超强算力。</p>
-<p id="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p849562217019"><a name="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p849562217019"></a>软件包中的cp3x表示Python版本号，例如x为12表示Python 3.12，具体Python版本以MindSpeed-LLM版本说明为准。</p>
+<p id="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p849562217019"><a name="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p849562217019"></a>软件包中的cp3x表示Python版本号，例如x为12表示Python 3.12，具体Python版本以MindSpeed LLM版本说明为准。</p>
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p10718533510"><a name="zh-cn_topic_0000002039339945_p10718533510"></a><a href="https://www.hiascend.com/document/detail/zh/Pytorch/720/configandinstg/instg/insg_0004.html" target="_blank" rel="noopener noreferrer">获取链接</a></p>
-<div class="note" id="zh-cn_topic_0000002039339945_note1165115165020"><a name="zh-cn_topic_0000002039339945_note1165115165020"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="zh-cn_topic_0000002039339945_p167047813263"><a name="zh-cn_topic_0000002039339945_p167047813263"></a>如果使用MindSpeed-LLM代码仓上的<span id="zh-cn_topic_0000002039339945_ph1987542822613"><a name="zh-cn_topic_0000002039339945_ph1987542822613"></a>PyTorch</span>模型，需要使用<span id="zh-cn_topic_0000002039339945_ph1412723132619"><a name="zh-cn_topic_0000002039339945_ph1412723132619"></a>Ascend Extension for PyTorch</span> 2.6.0及以上版本。</p>
+<div class="note" id="zh-cn_topic_0000002039339945_note1165115165020"><a name="zh-cn_topic_0000002039339945_note1165115165020"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="zh-cn_topic_0000002039339945_p167047813263"><a name="zh-cn_topic_0000002039339945_p167047813263"></a>如果使用MindSpeed LLM代码仓上的<span id="zh-cn_topic_0000002039339945_ph1987542822613"><a name="zh-cn_topic_0000002039339945_ph1987542822613"></a>PyTorch</span>模型，需要使用<span id="zh-cn_topic_0000002039339945_ph1412723132619"><a name="zh-cn_topic_0000002039339945_ph1412723132619"></a>Ascend Extension for PyTorch</span> 2.6.0及以上版本。</p>
 </div></div>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000002039339945_row1412215399516"><td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.1 "><a name="zh-cn_topic_0000002039339945_ul104867135415"></a><ul id="zh-cn_topic_0000002039339945_ul104867135415"><li><span id="zh-cn_topic_0000002039339945_ph0853174512272"><a name="zh-cn_topic_0000002039339945_ph0853174512272"></a>x86_64</span>架构：torch-2.10.0+cpu.cxx11.abi-cp3x-cp3x-linux_x86_64.whl</li><li><span id="zh-cn_topic_0000002039339945_ph7852164518272"><a name="zh-cn_topic_0000002039339945_ph7852164518272"></a>ARM</span>架构：torch-2.10.0+cpu-cp3x-cp3x-manylinux_2_28_aarch64.whl</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000002039339945_p871953357"><a name="zh-cn_topic_0000002039339945_p871953357"></a>是</p>
-<p id="zh-cn_topic_0000002039339945_p17715531453"><a name="zh-cn_topic_0000002039339945_p17715531453"></a>MindSpeed-LLM依赖</p>
+<p id="zh-cn_topic_0000002039339945_p17715531453"><a name="zh-cn_topic_0000002039339945_p17715531453"></a>MindSpeed LLM依赖</p>
 </td>
-<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p11461347141013"><a name="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p11461347141013"></a>官方<span id="zh-cn_topic_0000002039339945_ph19355165113512"><a name="zh-cn_topic_0000002039339945_ph19355165113512"></a>PyTorch</span>包。</p><p>软件包中的cp3x表示Python版本号，例如x为12表示Python 3.12，具体Python版本以MindSpeed-LLM版本说明为准。</p>
+<td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p11461347141013"><a name="zh-cn_topic_0000002039339945_zh-cn_topic_0000001497364957_p11461347141013"></a>官方<span id="zh-cn_topic_0000002039339945_ph19355165113512"><a name="zh-cn_topic_0000002039339945_ph19355165113512"></a>PyTorch</span>包。</p><p>软件包中的cp3x表示Python版本号，例如x为12表示Python 3.12，具体Python版本以MindSpeed LLM版本说明为准。</p>
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p99745421447"><a name="zh-cn_topic_0000002039339945_p99745421447"></a><a href="https://download.pytorch.org/whl/torch/" target="_blank" rel="noopener noreferrer">获取链接</a></p>
 <p id="zh-cn_topic_0000002039339945_p483943610920"><a name="zh-cn_topic_0000002039339945_p483943610920"></a></p>
@@ -149,7 +149,7 @@
 </table>
 
 >[!NOTE]
->本章节以A3和A5 Server两类机型、配套Python 3.12为例来介绍训练镜像的制作，A2、A5 Pod、A5 Server(UBoE)、PC16的构建方式相同。软件包配套为26.2.0（930节点），其中TaskD和MindIO TTP采用26.3.0配套（MindCluster 1230转测包），MindSpeed-LLM使用26.3.0分支。验证时分别选用`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`作为基础镜像，基础镜像信息通过`BASE_IMAGE`参数指定，可按实际环境替换，使用过程中需根据实际服务器型号和软件包配套修改相关步骤。
+>本章节以<term>Atlas A3系列产品</term>、<term>Ascend 950PR&950DT系列产品</term>中的服务器机型、配套Python 3.12为例来介绍训练镜像的制作，<term>Atlas A2系列产品</term>、<term>Ascend 950PR&950DT系列产品</term>中的其他机型的构建方式相同。软件包配套26.2.0版本，其中TaskD和MindIO TTP配套26.3.0版本，MindSpeed LLM使用26.3.0分支。验证时分别选用`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`作为基础镜像，基础镜像信息通过`BASE_IMAGE`参数指定，可按实际环境替换，使用过程中需根据实际服务器型号和软件包配套修改相关步骤。
 
 **操作步骤<a name="zh-cn_topic_0000002039339945_section20489630477"></a>**
 
@@ -176,6 +176,7 @@
     >- `whl/`目录只放上表中的whl包，torchvision通过pip安装，无需单独下载whl包。
     >- Dockerfile中的`COPY . .`会复制整个构建上下文，请勿在该目录放置与构建无关的文件。
     >- MindSpeed在构建过程中通过`git clone`获取，无需提前准备。
+
 2. 编写Dockerfile。仓库提供两个Dockerfile：[Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)以`ubuntu:22.04`为基础镜像，[Dockerfile.openeuler](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile.openeuler)以`openeuler/openeuler:24.03-lts`为基础镜像，两者仅包管理器和CANN算子包不同。基础镜像通过`BASE_IMAGE`参数指定，可按实际环境替换。镜像只提供CANN、PyTorch、torch_npu、MindSpeed、TaskD和MindIO TTP等运行依赖，不包含MindSpeed-LLM、Megatron-LM源码和模型依赖。下面以`ubuntu:22.04`的Dockerfile为例。
 
     ```text
@@ -349,7 +350,7 @@
 >
 >- 若使用TaskD组件且训练容器使用Host网络，则先通过`sysctl net.ipv4.ip_local_reserved_ports`查询当前预留端口配置后，通过`sysctl -w net.ipv4.ip_local_reserved_ports="xxx,9601,9602"`新增预留端口9601、9602（其中xxx指的是前面查出来已配置的端口，若无则省略）。
 
-训练代码与数据集准备，可以参考[MindSpeed-LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/pretrain/mcore/pretrain.md)。下面以两台Atlas 950训练服务器（每台8卡）为例，说明具体操作步骤；A3机型的配置差异（每台16卡、`sp-block`、调度策略等）请参见DeepSeek-V4-Flash示例目录下的[README](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/README.md)。
+训练代码与数据集准备，可以参考[MindSpeed LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/pretrain/mcore/pretrain.md)。下面以两台Atlas 950训练服务器（每台8卡）为例，说明具体操作步骤；A3机型的配置差异（每台16卡、`sp-block`、调度策略等）请参见DeepSeek-V4-Flash示例目录下的[README](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/README.md)。
 
 1. 拉取训练代码。
 
@@ -398,7 +399,7 @@
         export TORCH_DEVICE_BACKEND_AUTOLOAD=0
         source /usr/local/Ascend/ascend-toolkit/set_env.sh
         cd /data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
-        # 安装MindSpeed-LLM模型依赖
+        # 安装MindSpeed LLM模型依赖
         pip install -r requirements.txt
         git clone https://gitcode.com/Ascend/MindSpeed.git /tmp/MindSpeed
         cd /tmp/MindSpeed
@@ -1447,9 +1448,9 @@ Events:  <none>
 
 #### 脚本适配<a name="ZH-CN_TOPIC_0000002479226412"></a>
 
-##### PyTorch场景适配示例（基于MindSpeed-LLM）<a name="ZH-CN_TOPIC_0000002511426361"></a>
+##### PyTorch场景适配示例（基于MindSpeed LLM）<a name="ZH-CN_TOPIC_0000002511426361"></a>
 
-1. 搭建训练环境，拉起训练，详细请参见[PyTorch场景适配示例（基于MindSpeed-LLM）](#ZH-CN_TOPIC_0000002511346445)。
+1. 搭建训练环境，拉起训练，详细请参见[PyTorch场景适配示例（基于MindSpeed LLM）](#ZH-CN_TOPIC_0000002511346445)。
 2. 开启进程级在线恢复，详细请参见[配置进程级在线恢复](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级在线恢复)。
 3. 在“DeepSeek\_V4\_Flash\_for\_PyTorch\_2.10\_code/mindspeed\_llm/training/training.py”代码中增加如下加粗内容，打桩注入故障，新增代码根据环境变量“RAISE\_UCE\_ERROR\_STEP\_AND\_RANK”获取注入故障迭代位置和故障rank信息。
 

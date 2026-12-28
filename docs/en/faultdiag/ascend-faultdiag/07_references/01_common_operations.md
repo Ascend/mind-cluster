@@ -1,5 +1,7 @@
 # Common Operations
 
+This section describes common device information query and environment variable configuration operations.
+
 ## Querying NPU Information
 
 Query the NPU driver and firmware versions:
@@ -10,7 +12,7 @@ npu-smi info
 
 Example output:
 
-```text
+```output
 +--------------------------------------------------------------------------------------------------------+
 | npu-smi xxx                                             Version: xxx                                   |
 +-------------------------------+-----------------+------------------------------------------------------+

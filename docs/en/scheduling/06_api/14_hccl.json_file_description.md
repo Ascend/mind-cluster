@@ -127,11 +127,11 @@ hccl.json:
               "addr_type": "EID",
               "addr": "....",
               "ports": ["x/x"],
-              "plane_id": "1"
+              "plane_id": "xx"
             },
-
           ]
-        }
+        },
+        ...
       ]
     }
   ]

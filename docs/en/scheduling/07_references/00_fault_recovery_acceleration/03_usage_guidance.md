@@ -10,11 +10,11 @@ After installing the MindIO TFT SDK, you need to start the MindIO TFT module in 
 **Prerequisites**
 
 - Before use, please understand the [Constraints](./02_installation_and_deployment.md#constraints) of MindIO TFT.
-- For MindSpeed-LLM Framework preparation, see [MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/2.3.0). The matching Megatron-LM version is **core_v0.12.1**.
+- For MindSpeed-LLM Framework preparation, see [MindSpeed-LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.3.0). The matching Megatron-LM version is **core_v0.12.1**.
 
 > [!NOTE]
 >
-> - This release package is paired with the **2.3.0** branch of MindSpeed-LLM. For environment, code, and dataset preparation, users should refer to the relevant guidance in the MindSpeed-LLM repository and ensure its security.
+> - This release package is paired with the **26.3.0** branch of MindSpeed-LLM. For environment, code, and dataset preparation, users should refer to the relevant guidance in the MindSpeed-LLM repository and ensure its security.
 > - MindIO TFT- MindSpeed-LLM integration currently supports MindIO TTP, MindIO UCE, and MindIO ARF features.
 > - For PyTorch Frameworks, after installing or enabling MindCluster, skip the modification of the `"torchrun"` file in [Step 1](#step_tft_li001), and let MindCluster control the process exit.
 > - When the periodic checkpoint acceleration feature of MindIO ACP is enabled in the MindSpeed-LLM framework, it is incompatible with MindIO TFT and the two cannot be installed and used at the same time.
@@ -47,41 +47,29 @@ After installing the MindIO TFT SDK, you need to start the MindIO TFT module in 
 
 2. <a id="step_tft_li002"></a>Edit the pre-training script (for reference only).
 
-    The following uses editing the `examples/mcore/llama2/pretrain_llama2_7b_ptd.sh` script as an example.
+    The following uses editing the `examples/mcore/qwen3/pretrain_qwen3_8b_4K_ptd.sh` script as an example.
 
-    1. Open the `examples/mcore/llama2/pretrain_llama2_7b_ptd.sh` script.
+    1. Open the `pretrain_qwen3_8b_4K_ptd.sh` script.
 
         ```bash
-        vim examples/mcore/llama2/pretrain_llama2_7b_ptd.sh
+        vim examples/mcore/qwen3/pretrain_qwen3_8b_4K_ptd.sh
         ```
 
-    2. Press `i` to enter insert mode. To enable the high availability feature, add the following content to the script.
+    2. Press `i` to enter insert mode and make the following modifications to the script to enable the high availability feature.
 
-        ```bash
-        export GLOO_SOCKET_IFNAME=enp189s0f0
-        export TTP_ADDR="master node ip"
-        source /usr/local/Ascend/cann/set_env.sh
-
-        # After --bf16 in GPT_ARGS, add the following content
-            \
-            --enable-high-availability \
-            --enable-hbmfault-repair \
-            --enable-worker-reboot \
-            --distributed-optimizer-no-replica \
-
-        ```
-
-        The modified `pretrain_llama2_7b_ptd.sh` script example is as follows:
-
-        ```bash
+        ```diff
         #!/bin/bash
 
+        export HCCL_CONNECT_TIMEOUT=3600
+        export HCCL_EXEC_TIMEOUT=3600
         export CUDA_DEVICE_MAX_CONNECTIONS=1
         export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+        export NPU_ASD_ENABLE=0
+        export TASK_QUEUE_ENABLE=2
 
-        export GLOO_SOCKET_IFNAME=enp189s0f0
-        export TTP_ADDR="master node ip"
-        source /usr/local/Ascend/cann/set_env.sh
+        + export GLOO_SOCKET_IFNAME=enp189s0f0
+        + export TTP_ADDR="master node ip"
+        + source /usr/local/Ascend/cann/set_env.sh
 
         NPUS_PER_NODE=8
         MASTER_ADDR=localhost
@@ -90,12 +78,19 @@ After installing the MindIO TFT SDK, you need to start the MindIO TFT module in 
         NODE_RANK=0
         WORLD_SIZE=$(($NPUS_PER_NODE*$NNODES))
 
+        # please fill these path configurations
         CKPT_SAVE_DIR="your model save ckpt path"
         DATA_PATH="your data path"
-        TOKENIZER_MODEL="your tokenizer path"
+        TOKENIZER_PATH="your tokenizer path"
         CKPT_LOAD_DIR="your model ckpt path"
+
         TP=1
         PP=2
+        CP=1
+        MBS=1
+        GBS=64
+        SEQ_LENGTH=4096
+        TRAIN_ITERS=2000
 
         DISTRIBUTED_ARGS="
             --nproc_per_node $NPUS_PER_NODE \
@@ -105,82 +100,111 @@ After installing the MindIO TFT SDK, you need to start the MindIO TFT module in 
             --master_port $MASTER_PORT
         "
 
-        GPT_ARGS="
-            --use-mcore-models \
-            --tensor-model-parallel-size ${TP} \
-            --pipeline-model-parallel-size ${PP} \
-            --sequence-parallel \
-            --num-layers 32 \
-            --hidden-size 4096 \
-            --ffn-hidden-size 11008 \
-            --num-attention-heads 32 \
-            --tokenizer-type Llama2Tokenizer \
-            --tokenizer-model ${TOKENIZER_MODEL} \
-            --seq-length 4096 \
-            --max-position-embeddings 4096 \
-            --micro-batch-size 1 \
-            --global-batch-size 256 \
-            --make-vocab-size-divisible-by 1 \
-            --lr 1.25e-6 \
-            --train-iters 5000 \
-            --lr-decay-style cosine \
-            --untie-embeddings-and-output-weights \
-            --disable-bias-linear \
-            --attention-dropout 0.0 \
-            --init-method-std 0.01 \
-            --hidden-dropout 0.0 \
-            --position-embedding-type rope \
-            --normalization RMSNorm \
-            --use-fused-rmsnorm \
-            --swiglu \
+        OPTIMIZE_ARGS="
             --use-flash-attn \
-
+            --use-fused-rotary-pos-emb \
+            --use-rotary-position-embeddings \
+            --use-fused-swiglu \
+            --use-fused-rmsnorm \
             --no-masked-softmax-fusion \
-            --attention-softmax-in-fp32 \
+            --use-distributed-optimizer \
+            --reuse-fp32-param \
+            --overlap-grad-reduce \
+            --overlap-param-gather \
+            --use-ascend-coc
+        "
+
+        TRAIN_ARGS="
+            --micro-batch-size ${MBS} \
+            --global-batch-size ${GBS} \
+            --lr 1.25e-6 \
+            --lr-decay-style cosine \
             --min-lr 1.25e-7 \
             --weight-decay 1e-1 \
             --lr-warmup-fraction 0.01 \
+            --attention-dropout 0.0 \
+            --init-method-std 0.01 \
+            --hidden-dropout 0.0 \
             --clip-grad 1.0 \
             --adam-beta1 0.9 \
-            --initial-loss-scale 65536 \
             --adam-beta2 0.95 \
-            --no-gradient-accumulation-fusion \
-            --no-load-optim \
-            --no-load-rng \
-            --use-distributed-optimizer \
-            --use-fused-swiglu \
-            --use-fused-rotary-pos-emb \
-            --overlap-grad-reduce \
+            --initial-loss-scale 4096 \
+            --seed 42 \
             --bf16 \
-            --enable-high-availability \
-            --enable-hbmfault-repair \
-            --enable-worker-reboot \
-            --distributed-optimizer-no-replica \
+            --train-iters ${TRAIN_ITERS} \
+            --seq-length ${SEQ_LENGTH}
+        "
+
+        MODEL_PARALLEL_ARGS="
+            --tensor-model-parallel-size ${TP} \
+            --pipeline-model-parallel-size ${PP} \
+        "
+
+        GPT_ARGS="
+            --use-mcore-models \
+            --spec mindspeed_llm.tasks.models.spec.qwen3_spec layer_spec \
+            --qk-layernorm \
+            --tokenizer-name-or-path ${TOKENIZER_PATH} \
+            --max-position-embeddings ${SEQ_LENGTH} \
+            --num-layers 36 \
+            --hidden-size 4096 \
+            --ffn-hidden-size 12288 \
+            --num-attention-heads 32 \
+            --tokenizer-type PretrainedFromHF \
+            --make-vocab-size-divisible-by 1 \
+            --padded-vocab-size 151936 \
+            --rotary-base 1000000 \
+            --untie-embeddings-and-output-weights \
+            --disable-bias-linear \
+            --position-embedding-type rope \
+            --normalization RMSNorm \
+            --swiglu \
+            --attention-softmax-in-fp32 \
+            --no-gradient-accumulation-fusion \
+            --group-query-attention \
+            --num-query-groups 8 \
+            --norm-epsilon 1e-6 \
+            --ckpt-format torch \
+        +   --enable-high-availability \
+        +   --enable-hbmfault-repair \
+        +   --enable-worker-reboot \
+        +   --distributed-optimizer-no-replica \
         "
 
         DATA_ARGS="
+            --handler-name GeneralPretrainHandler \
+            --workers 4 \
             --data-path $DATA_PATH \
-            --split 949,50,1
+            --split 100,0,0
         "
 
         OUTPUT_ARGS="
             --log-interval 1 \
-            --save-interval 10000 \
-            --eval-interval 1000 \
-            --eval-iters 10 \
+            --save-interval ${TRAIN_ITERS} \
+            --eval-interval ${TRAIN_ITERS} \
+            --eval-iters 0 \
+            --no-load-optim \
+            --no-load-rng
         "
 
         torchrun $DISTRIBUTED_ARGS pretrain_gpt.py \
             $GPT_ARGS \
             $DATA_ARGS \
+            $MOE_ARGS \
             $OUTPUT_ARGS \
+            $OPTIMIZE_ARGS \
+            $TRAIN_ARGS \
+            $MODEL_PARALLEL_ARGS \
+            --load ${CKPT_LOAD_DIR} \
+            --save ${CKPT_SAVE_DIR} \
             --distributed-backend nccl \
-            --load $CKPT_LOAD_DIR \
-            --save $CKPT_SAVE_DIR \
-            | tee logs/train_llama2_7b.log
+            --transformer-impl local \
+            --enable-hf2mg-convert \
+            --model-type-hf qwen3 \
+            | tee logs/train_mcore_qwen3_8b.log
         ```
 
-        The parameters related to the high availability feature are described as follows:
+        The parameters related to the **high availability** feature are described as follows:
 
         - `GLOO_SOCKET_IFNAME`: Configure this based on the actual high-speed NIC of the master node.
         - `TTP_ADDR`: The IP address of the cluster master node, which must conform to the standard IPv4 or IPv6 format. For details, see [Environment Variables](./06_appendixes.md#environment-variables).
@@ -209,7 +233,7 @@ After installing the MindIO TFT SDK, you need to start the MindIO TFT module in 
 
 MindIO TFT provides services in the form of an SDK, with no resident processes. The service starts when the training process starts. When the training job ends, the service exits.
 
-When integrating with MindCluster, MindCluster manages Kubernetes containers. The integration process within  Kubernetes containers is consistent with bare-metal installation and deployment.
+When integrating with MindCluster, MindCluster manages Kubernetes containers. The integration process within Kubernetes containers is consistent with bare-metal installation and deployment.
 
 **Procedure**
 
@@ -236,7 +260,7 @@ When integrating with MindCluster, MindCluster manages Kubernetes containers. Th
 
 - To adapt to the Kubernetes network, make the following modifications based on the pre-training script in [Step 2](#step_tft_li002).
 
-    ```yaml
+    ```bash
     # Comment out the following two lines. These environment variables are configured by MindCluster.
     # MASTER_ADDR=$(hostname -I | awk '{print $1}')
     # MASTER_PORT=XXXX

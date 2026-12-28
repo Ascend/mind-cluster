@@ -14,7 +14,7 @@ After a public fault provider detects a fault, it sends the fault information to
 
 **Figure 1** Public fault reporting<a name="fig72618571585"></a>
 
-![](../../../../figures/scheduling/public-fault-reporting.png)
+![Public fault reporting flow: a fault provider reports the fault to ClusterD through a ConfigMap or gRPC, and ClusterD summarizes the fault and forwards it to ascend-volcano-plugin](../../../../figures/scheduling/public-fault-reporting.png "Public fault reporting")
 
 ## Required Components<a name="zh-cn_topic_0000002194466236_section138036504533"></a>
 

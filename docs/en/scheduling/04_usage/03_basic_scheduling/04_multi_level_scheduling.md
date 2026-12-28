@@ -1,5 +1,7 @@
 # Multi-level Scheduling<a name="ZH-CN_TOPIC_000000987564duoji"></a>
 
+This chapter describes the implementation principles of the multi-level scheduling feature and the configuration process on the cluster side and on the job side.
+
 ## Before You Start<a name="ZH-CN_TOPIC_0000002511987564duoji"></a>
 
 **Prerequisites<a name="section52051339787duoji"></a>**
@@ -21,7 +23,7 @@ Before using the multi-level scheduling feature in command-line scenarios, ensur
 
 **Usage Notes<a name="section577625973520duoji"></a>**
 
-The multi-level scheduling feature only supports distributed jobs whose job Pod replicas are configured with full-node NPU resources.
+The multi-level scheduling feature only supports distributed jobs whose job Pod replicas are configured with full-node NPU resources. Distributed jobs without full-node NPU resources are not supported.
 
 **Supported Product Forms<a name="section169961844182917duoji"></a>**
 
@@ -34,7 +36,7 @@ For the process of using the multi-level scheduling feature through the command 
 
 **Figure 1** Usage flow<a name="fig2425249866601duoji"></a>
 
-![](../../../figures/scheduling/multi-level-scheduling-process.PNG)
+![Multi-level scheduling usage flow: install the cluster scheduling components, configure the node network topology labels and Volcano startup parameters, then prepare the job YAML and submit the job](../../../figures/scheduling/multi-level-scheduling-process.PNG)
 
 ## Implementation Principles<a name="ZH-CN_TOPIC_0000002479387150duoji"></a>
 
@@ -50,9 +52,9 @@ Multi-level scheduling is an advanced scheduling strategy within the ascend-for-
 
   For the network levels in the resource tree, refer to the `HyperNode` definition in Volcano's [Network Topology Aware Scheduling](https://volcano.sh/en/docs/network_topology_aware_scheduling/) feature.
 
-  **Figure 2**  Resource tree example<a name="fig69396965487duoji"></a>
+  **Figure 2** Resource tree example<a name="fig69396965487duoji"></a>
 
-  ![](../../../figures/scheduling/resource_tree.PNG)
+  ![Resource tree example with three layers of switches S0 to S6 in cascade: node0 and node1 belong to the same switch S0 and have the highest communication efficiency, while node0 and node4 communicate across three layers of switches and have the lowest communication efficiency](../../../figures/scheduling/resource_tree.PNG)
 
   - The first-layer switches S0-S3 are directly connected to the worker nodes.
   - The second-layer switch S4 is connected to switches S0 and S1, and S5 is connected to switches S2 and S3.
@@ -121,7 +123,7 @@ For details, see [Script Adaptation](./03_full_npu_scheduling.md#script-adaptati
 
 In `volcano-v{version}.yaml`, configure the Volcano startup parameters based on the actual network cluster topology.
 
-```Yaml
+```yaml
 ...
 data:
   volcano-scheduler.conf: |
@@ -132,7 +134,7 @@ data:
 ...
 ```
 
-The preceding example shows the configured  network tree `default`. The node label corresponding to the network level1 is `huawei.com/topotree.superpodid`, the number of reserved nodes in each level1 node group is `1`, and the node label corresponding to the network level2 is `huawei.com/topotree.groupid`. Volcano obtains the network topology information of nodes in the cluster through node labels.
+The preceding example shows the configured topology tree `default`. The node label corresponding to the network level1 is `huawei.com/topotree.superpodid`, the number of reserved nodes in each level1 node group is `1`, and the node label corresponding to the network level2 is `huawei.com/topotree.groupid`. Volcano obtains the network topology information of nodes in the cluster through node labels.
 
 >[!NOTE]
 >
@@ -211,7 +213,7 @@ Manually adding node labels using `kubectl` commands is inefficient and error-pr
 
     If the following information is displayed, the configuration file has been generated successfully.
 
-    ```ColdFusion
+    ```output
     ...
     CSV file successfully generated: {Generated csv configuration file name}
     ...
@@ -225,7 +227,7 @@ Manually adding node labels using `kubectl` commands is inefficient and error-pr
 
     If the following information is displayed, the node labels have been added successfully.
 
-    ```ColdFusion
+    ```output
     Adding labels completed successfully!
     ```
 
@@ -367,7 +369,7 @@ Multi-level scheduling jobs are configured additionally on top of full-NPU sched
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="10.280000000000001%" headers="mcps1.2.7.1.5 "><p id="p3707749162616"><a name="p3707749162616"></a><a name="p3707749162616"></a>The example defaults to a two-node job.</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable
+<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable
 ">Get YAML</a></p>
 </td>
 </tr>
@@ -482,7 +484,7 @@ If you need to configure CPU and memory resources, or modify the mount paths of 
 
 ### Delivering a Job
 
-For details, see [Delivering a Job](./03_full_npu_scheduling.md).
+For details, see [Delivering a Job](./03_full_npu_scheduling.md#delivering-a-job).
 
 ### Viewing Job Progress
 
@@ -498,7 +500,7 @@ For details, see [Deleting a Job](./03_full_npu_scheduling.md#deleting-a-job).
 
 ## Using After Integration
 
-This section requires you to be familiar with programming and development, and to have some understanding of K8s. If you already have your own an AI platform or want to develop an AI platform based on cluster scheduling components, complete the following:
+This section requires you to be familiar with programming and development, and to have some understanding of K8s. If you already have your own AI platform or want to develop an AI platform based on cluster scheduling components, complete the following:
 
 1. Find the corresponding K8s [official API library](https://github.com/kubernetes-client) based on the programming language.
 2. Create, query, and delete jobs based on the K8s official API library.

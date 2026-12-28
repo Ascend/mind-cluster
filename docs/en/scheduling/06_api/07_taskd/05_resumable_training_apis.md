@@ -1,6 +1,6 @@
 # Resumable Training APIs<a name="ZH-CN_TOPIC_0000002479226856"></a>
 
-## taskd.python.toolkit.recover_module.recover_manager. DLRecoverManager (Internal, Do Not Call)<a name="ZH-CN_TOPIC_0000002479386778"></a>
+## taskd.python.toolkit.recover_module.recover_manager.DLRecoverManager (Internal, Do Not Call)<a name="ZH-CN_TOPIC_0000002479386778"></a>
 
 **Function Description<a name="section95016253292"></a>**
 
@@ -144,7 +144,7 @@ The client reports a service-plane fault in the job process. When the client det
 |--|--|
 |int|`0` indicates success, and other return values indicate failure. For details about return codes, see [Return Codes](./07_return_codes.md).|
 
-## taskd.python.framework.agent.ms_mgr.msrun_plugin. MSRunPlugin<a name="ZH-CN_TOPIC_0000002511426749"></a>
+## taskd.python.framework.agent.ms_mgr.msrun_plugin.MSRunPlugin<a name="ZH-CN_TOPIC_0000002511426749"></a>
 
 The `MSRunPlugin` class provides MindSpore process management functions. It is called by MindSpore and integrated into the MindSpore package.
 

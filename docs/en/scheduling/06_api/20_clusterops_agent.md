@@ -2,6 +2,8 @@
 
 The ClusterOps Agent includes the following three components: Agent Core is the centralized control center for diagnosis, Node Collector is responsible for node log collection and parsing, and Kubectl Plugin provides the `kubectl ascend_diag` and `kubectl clusterops` command entries.
 
+In addition to the diagnosis capability, Agent Core provides four read-only query tools (faulty device, isolated chip, cluster resource, and job status) and one wrapped diagnosis tool, which are exposed through `GET /tools` and `POST /tools/{name}`. For details, see [Query Tool APIs](21_clusterops_agent_tools.md).
+
 - **Agent Core**: Deployed as a Deployment. It maintains the central relationship cache between jobs and Pods, delivers collection instructions to Node Collector on each node, aggregates the parsing output and calls ascend-fd diag to perform centralized diagnosis, and generates a diagnosis report.
 - **Node Collector**: Deployed as a DaemonSet, one for each NPU node. It collects job logs from the host according to the collection contract, locally calls ascend-fd parse to complete cleansing, and reports the result.
 - **Kubectl Plugin**: Implemented with the pure standard library. It reuses the local kubeconfig for authentication and accesses the Agent Core service through `kubectl port-forward`.
@@ -21,7 +23,7 @@ This ConfigMap resides in the `cluster-system` namespace, and its data key is `p
 |Parameter|Description|
 |--|--|
 |profiles|Set of mount pairs of job Pods. The key is `profile_id` (the hash of the mount pair content), and the value is the mount pair list `pairs` (`host:container` format). Pods with the same mounts in the same job share one profile.|
-|pods|Job Pod entries. The key is the pod UID and the entry contains the following fields.|
+|pods|Job Pod entries. The key is the Pod UID and the entry contains the following fields.|
 |-profile|`profile_id` to which the Pod belongs.|
 |-env|Literal `env` values of the Pod (`valueFrom` references are skipped), used to resolve env-type collection entities (such as `ASCEND_PROCESS_LOG_PATH`).|
 |-pod_ip|Host IP of the Pod (hostIP; the Pod IP is used when hostIP is empty), used to match the plog directory on shared storage.|
@@ -82,6 +84,8 @@ Estimated at 8 cards per job, the amount of data that can be stored in 100 MB is
 - Historical job expiration: Deleted Pod entries are retained for **7 days** by default (adjustable through the environment variable `POD_TTL` in `agent-core.yaml`). After expiration, they are deleted from the in-memory table and the sharded snapshots. When the memory usage exceeds the capacity upper limit, the oldest entries are evicted first.
 
 ## HTTP Interfaces<a name="sectionascendclusteropshttp"></a>
+
+In addition to the diagnosis interfaces listed in the following table, Agent Core provides capability discovery and unified execution interfaces (`GET /tools` and `POST /tools/{name}`), as well as the request and response contracts of the four read-only query tools and the diagnosis tool. For details, see [Query Tool APIs](21_clusterops_agent_tools.md).
 
 **Table 4** Diagnosis interface
 
@@ -173,7 +177,7 @@ After each successful diagnosis, the diagnosis result is written to the persiste
 
 >[!NOTE]
 >
-> 9710 and 9720 are internal ports of the cluster, are not exposed externally, and are used only for mutual calls between Agent Core and Node Collector within the cluster.
+> 9710 and 9720 are internal ports of the cluster, are not exposed externally, and are used only for mutual calls between Agent Core and Node Collector within the cluster. Port 30443 is exposed externally: currently HTTP, with the URL `http://<node IP>:30443/ui`; when HTTPS is used, the URL is `https://<node IP>:30443/ui`, and the port number remains unchanged.
 
 ## Kubectl Plugin<a name="sectionascendclusteropskubectl"></a>
 
@@ -202,7 +206,9 @@ kubectl ascend_diag --collect-manifest ./collect_manifest.yaml
 
 ### kubectl clusterops<a name="sectionascendclusteropsclusterops"></a>
 
-Configures and clears the LLM service configuration.
+In addition to configuring and clearing the LLM service configuration, `kubectl clusterops` also provides capability discovery and generic tool entries (`tools` and `tool`). The four types of query and diagnosis tools are invoked through `kubectl clusterops tool <name>`, and alias subcommands for individual tools are no longer provided. For details about subcommands, parameter syntax, response bodies, and exit codes, see [Query Tool APIs](21_clusterops_agent_tools.md#sectionclusteropstoolscli). The legacy diagnosis entry `kubectl ascend_diag` remains unchanged.
+
+The parameters for configuring and clearing the LLM service configuration are as follows.
 
 **Table 11** Parameter description
 

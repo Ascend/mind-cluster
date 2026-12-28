@@ -45,7 +45,7 @@ Full-NPU scheduling supports three usage scenarios: command-line usage (Volcano)
 
 The usage workflow for Volcano and other schedulers via the command line is identical. When using other schedulers, refer to the [Command-line Usage (Other Schedulers)](#command-line-usage-other-schedulers) section to create the job YAML for preparation. The remaining operations for other schedulers are the same as those for Volcano, and can be performed by referring to [Command-line Usage (Volcano)](#command-line-usage-volcano).
 
-**Figure 1**  Full-NPU scheduling usage workflow<a name="fig107864120214"></a>
+**Figure 1** Full-NPU scheduling usage workflow<a name="fig107864120214"></a>
 
 ![](../../../figures/scheduling/full-npu-scheduling-process.PNG)
 
@@ -60,7 +60,7 @@ The principle diagrams vary slightly depending on the job type.
 
 The scheduling principle diagram of an acjob is shown in [Figure 2](#fig5188536014).
 
-**Figure 2**  acjob scheduling principle<a name="fig5188536014"></a>
+**Figure 2** acjob scheduling principle<a name="fig5188536014"></a>
 
 ![](../../../figures/scheduling/acjob-scheduling-0.png)
 
@@ -69,7 +69,7 @@ The steps are described as follows:
 1. The cluster scheduling components periodically report node and chip information.
     - kubelet reports the chip count to the Node object.
     - Ascend Device Plugin periodically reports chip topology information.
-        - Reports full-NPU information. The physical chip IDs are reported to `device-info-cm`; the total number of allocatable chips, the number of allocated chips, and the basic chip information (device ip and super_device_ip) are reported to the Node for full-NPU scheduling.
+        - Reports full-NPU information: the physical chip IDs are reported to `device-info-cm`; the total number of allocatable chips, the number of allocated chips, and the basic chip information (device ip and super_device_ip) are reported to the Node for full-NPU scheduling.
 
     - When a fault exists on a node, NodeD periodically reports the node health status and node hardware fault information to `node-info-cm`, and reports shared storage fault information to the public faults of ClusterD.
 
@@ -87,7 +87,7 @@ The steps are described as follows:
 
 The scheduling principle diagram of a vcjob job is shown in [Figure 3](#fig8717151315416).
 
-**Figure 3**  vcjob scheduling principle<a name="fig8717151315416"></a>
+**Figure 3** vcjob scheduling principle<a name="fig8717151315416"></a>
 
 ![](../../../figures/scheduling/vcjob-scheduling-1.png)
 
@@ -96,7 +96,7 @@ The steps are described as follows:
 1. The cluster scheduling components periodically report node and chip information.
     - kubelet reports the chip count to the Node object.
     - Ascend Device Plugin periodically reports chip topology information.
-        - Reports full-NPU information. The physical chip IDs are reported to `device-info-cm`; the total allocatable chip count and the allocated chip count are reported to Node for full-NPU scheduling.
+        - Reports full-NPU information: the physical chip IDs are reported to `device-info-cm`; the total allocatable chip count and the allocated chip count are reported to Node for full-NPU scheduling.
 
     - When a fault is present on a node, NodeD periodically reports the node health status and node hardware fault information to `node-info-cm`, and reports the shared storage fault information to the public faults of ClusterD.
 
@@ -114,7 +114,7 @@ The steps are described as follows:
 
 The scheduling principle of a deploy job is shown in [Figure 4](#fig06571541566).
 
-**Figure 4**  deploy job scheduling principle<a name="fig06571541566"></a>
+**Figure 4** deploy job scheduling principle<a name="fig06571541566"></a>
 
 ![](../../../figures/scheduling/deploy-scheduling.png "deploy job scheduling principle diagram")
 
@@ -123,7 +123,7 @@ The steps are described as follows:
 1. The cluster scheduling components periodically report node and chip information.
     - kubelet reports the node chip count to the Node object.
     - Ascend Device Plugin periodically reports chip topology information.
-        - Report full-NPU information. The physical chip IDs are reported to `device-info-cm`; the total number of allocatable chips and the number of allocated chips are reported to Node for full-NPU scheduling.
+        - Report full-NPU information: the physical chip IDs are reported to `device-info-cm`; the total number of allocatable chips and the number of allocated chips are reported to Node for full-NPU scheduling.
 
     - When a fault exists on a node, NodeD periodically reports the node health status and node hardware fault information to `node-info-cm`, and reports shared storage fault information to the public faults of ClusterD.
 
@@ -145,7 +145,7 @@ The steps are described as follows:
 
 - You can obtain an image in either of the following ways:
   - (Recommended) Download from the [Ascend image repository](https://www.hiascend.com/en/developer/ascendhub): download the base image with the matching driver version according to the system architecture (Arm/x86_64). The base image does not contain training scripts, inference models, code, or other files. You need to customize it according to your requirements (for example, by adding script code and models) before use.
-  - Perform personalized configuration based on the downloaded base image, and then [modify it using a Dockerfile](../../07_references/02_common_operations.md#building-a-container-image-using-a-dockerfile-mindspore).
+  - Perform personalized configuration based on the downloaded base image, and then [modify it using a Dockerfile](../../07_references/02_common_operations.md#building-a-container-image-using-dockerfile-pytorch).
   - Customize your own image from scratch: for the creation process, refer to [Creating an Image](../../07_references/02_common_operations.md#creating-an-image).
 
   >[!NOTE]
@@ -167,7 +167,7 @@ Configuring resource information through environment variables supports creating
 - [MindSpore](#zh-cn_topic_0000001558834814_section868111733711)
 
     >[!NOTE]
-    >- The dataset used in this section is [ImageNet2012](https://image-net.org/challenges/LSVRC/2012/2012-downloads.php) (**Note: If you use this dataset, you must comply with the usage specifications of the dataset provider**).
+    >- The dataset used in this section is [ImageNet2012](https://ieee-dataport.org/documents/imagenet?spm=5176.28103460.0.0.29032988VkKSGu) (**Note: If you use this dataset, you must comply with the usage specifications of the dataset provider. This link is for reference only. Prepare the dataset by yourself.**).
     >- The model sample code below may differ from the actual version; refer to the actual version code.
     >- The following MindSpore examples require a CANN version earlier than 8.5.0.
 
@@ -184,7 +184,7 @@ Configuring resource information through environment variables supports creating
 
         Output example:
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/resnet50/imagenet
         ```
 
@@ -196,7 +196,7 @@ Configuring resource information through environment variables supports creating
 
         Output example:
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -237,7 +237,7 @@ Configuring resource information through environment variables supports creating
 
         Output example:
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/imagenet
         ```
 
@@ -249,7 +249,7 @@ Configuring resource information through environment variables supports creating
 
         Output example:
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -297,7 +297,7 @@ Configuring resource information through files supports creating the following t
 
 >[!NOTE]
 >
->- The dataset used in this section is [ImageNet2012](https://image-net.org/challenges/LSVRC/2012/2012-downloads.php) (**Note: If this dataset is used, the usage specifications of the dataset provider must be followed**).
+>- The dataset used in this section is [ImageNet2012](https://ieee-dataport.org/documents/imagenet?spm=5176.28103460.0.0.29032988VkKSGu) (**Note: If this dataset is used, the usage specifications of the dataset provider must be followed. This link is for reference only. Prepare the dataset by yourself.**).
 >- The model sample code below may differ from the actual version. Use the code of the actual version as the standard.
 >- The following MindSpore examples require a version earlier than CANN 8.5.0.
 >- `rank_table.sh` is not applicable to non-acjob on<term>Ascend 950PR&950DT products</term>.
@@ -315,7 +315,7 @@ Configuring resource information through files supports creating the following t
 
         Output example:
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/resnet50/imagenet
         ```
 
@@ -327,7 +327,7 @@ Configuring resource information through files supports creating the following t
 
         Output example:
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -355,7 +355,7 @@ Configuring resource information through files supports creating the following t
 
         Output example:
 
-        ```ColdFusion
+        ```output
         /data/atlas_dls/public/dataset/imagenet
         ```
 
@@ -367,7 +367,7 @@ Configuring resource information through files supports creating the following t
 
         Output example:
 
-        ```ColdFusion
+        ```output
         11G
         ```
 
@@ -446,8 +446,8 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p1129285753810"><a name="p1129285753810"></a><a name="p1129285753810"></a>The example defaults to a two-node two-processor job.</p>
 </td>
-<td class="cellrowborder" rowspan="6" valign="top" width="15.000000000000002%" headers="mcps1.2.7.1.6 "><p id="p17292357133814"><a name="p17292357133814"></a><a name="p17292357133814"></a>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
-<div class="note" id="note14933145219586"><a name="note14933145219586"></a><a name="note14933145219586"></a><span class="notetitle">Note</span><div class="notebody"><p id="p1027616512420"><a name="p1027616512420"></a><a name="p1027616512420"></a><span id="ph9014016509"><a name="ph9014016509"></a><a name="ph9014016509"></a>The {<em id="zh-cn_topic_0000001519959665_i1914312018209"><a name="zh-cn_topic_0000001519959665_i1914312018209"></a><a name="zh-cn_topic_0000001519959665_i1914312018209"></a>xxx</em>} in the following text takes "910" as the chip model.</span></p>
+<td class="cellrowborder" rowspan="6" valign="top" width="15.000000000000002%" headers="mcps1.2.7.1.6 "><p id="p17292357133814"><a name="p17292357133814"></a><a name="p17292357133814"></a>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
+<div class="note" id="note14933145219586"><a name="note14933145219586"></a><a name="note14933145219586"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p1027616512420"><a name="p1027616512420"></a><a name="p1027616512420"></a><span id="ph9014016509"><a name="ph9014016509"></a><a name="ph9014016509"></a>The {<em id="zh-cn_topic_0000001519959665_i1914312018209"><a name="zh-cn_topic_0000001519959665_i1914312018209"></a><a name="zh-cn_topic_0000001519959665_i1914312018209"></a>xxx</em>} in the following text takes "910" as the chip model.</span></p>
 </div></div>
 </td>
 </tr>
@@ -506,7 +506,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p269913494266"><a name="p269913494266"></a><a name="p269913494266"></a>The example defaults to a two-node 16-processor job.</p>
 </td>
-<td class="cellrowborder" rowspan="4" valign="top" width="13.000000000000004%" headers="mcps1.2.7.1.6 "><p id="p369974917262"><a name="p369974917262"></a><a name="p369974917262"></a>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
+<td class="cellrowborder" rowspan="4" valign="top" width="13.000000000000004%" headers="mcps1.2.7.1.6 "><p id="p369974917262"><a name="p369974917262"></a><a name="p369974917262"></a>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
 </td>
 </tr>
 <tr id="row670044914266"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="p2070054918265"><a name="p2070054918265"></a><a name="p2070054918265"></a><span id="ph177001649182618"><a name="ph177001649182618"></a><a name="ph177001649182618"></a>MindSpore</span></p>
@@ -514,7 +514,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p id="p370024915266"><a name="p370024915266"></a><a name="p370024915266"></a>mindspore_multinodes_acjob.yaml</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p6700104952618"><a name="p6700104952618"></a><a name="p6700104952618"></a>The example defaults to a two-node eight-processor job.</p>
-<div class="note" id="note170014493266"><a name="note170014493266"></a><a name="note170014493266"></a><span class="notetitle">Note</span><div class="notebody"><p id="p1370015494264"><a name="p1370015494264"></a><a name="p1370015494264"></a>To dispatch a single-node eight-processor <span id="ph6700049182610"><a name="ph6700049182610"></a><a name="ph6700049182610"></a>MindSpore</span> job, change minAvailable to 2 and the Worker replicas to 1 in mindspore_multinodes_acjob.yaml.</p>
+<div class="note" id="note170014493266"><a name="note170014493266"></a><a name="note170014493266"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p1370015494264"><a name="p1370015494264"></a><a name="p1370015494264"></a>To dispatch a single-node eight-processor <span id="ph6700049182610"><a name="ph6700049182610"></a><a name="ph6700049182610"></a>MindSpore</span> job, change minAvailable to 2 and the Worker replicas to 1 in mindspore_multinodes_acjob.yaml.</p>
 </div></div>
 </td>
 </tr>
@@ -563,7 +563,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p id="p167072049132613"><a name="p167072049132613"></a><a name="p167072049132613"></a>The example defaults to a single-node 16-processor job.</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p1670794911264"><a name="p1670794911264"></a><a name="p1670794911264"></a>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
+<td class="cellrowborder" rowspan="2" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p1670794911264"><a name="p1670794911264"></a><a name="p1670794911264"></a>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
 <p id="p1770716492268"><a name="p1770716492268"></a><a name="p1770716492268"></a></p>
 </td>
 </tr>
@@ -595,12 +595,12 @@ The following YAML examples are provided for users. Select the appropriate YAML 
     <tbody>
         <tr>
             <td class="cellrowborder" rowspan="1" valign="top" width="8.799999999999999%" headers="mcps1.2.7.1.1 "><p>Ascend Job</p></td>
-            <td class="cellrowborder" rowspan="1" valign="top" width="15%" headers="mcps1.2.7.1.2 "><p><span>Atlas 950 SuperPoD</span></p></td>
+            <td class="cellrowborder" rowspan="1" valign="top" width="15%" headers="mcps1.2.7.1.2 "><p><span>Atlas 950 SuperPoD (Liquid-Cooled)</span></p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>PyTorch</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>pytorch_standalone_acjob_950.yaml</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>The example defaults to a single-node 8-processor job.</p></td>
             <td class="cellrowborder" rowspan="1" valign="top" width="15%" headers="mcps1.2.7.1.6 ">
-                <<p>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
+                <<p>After selecting the corresponding training framework, <a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/without-ranktable" target="_blank" rel="noopener noreferrer">obtain the YAML.</a></p>
             </td>
         </tr>
     </tbody>
@@ -627,13 +627,13 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" width="42.59%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000001609074213_p1116971091915"><a name="zh-cn_topic_0000001609074213_p1116971091915"></a><a name="zh-cn_topic_0000001609074213_p1116971091915"></a>infer-deploy-310p-1usoc.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p784716567219"><a name="p784716567219"></a><a name="p784716567219"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-310p-1usoc.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p784716567219"><a name="p784716567219"></a><a name="p784716567219"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-310p-1usoc.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD</p><p>Atlas 850E</p><p>Atlas 350 accelerator card</p></td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD (Liquid-Cooled)</p><p>Atlas 850E SuperPoD (Air-Cooled)</p><p>Atlas 850 SuperPoD (Air-Cooled)</p><p>Atlas 350 accelerator card</p></td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p>infer-deploy-950.yaml</p></td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-950.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-950.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001609074213_row17169201091917"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000001609074213_p14853125832110"><a name="zh-cn_topic_0000001609074213_p14853125832110"></a><a name="zh-cn_topic_0000001609074213_p14853125832110"></a>Other types of inference nodes</p>
@@ -641,7 +641,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_0000001609074213_p51692100191"><a name="zh-cn_topic_0000001609074213_p51692100191"></a><a name="zh-cn_topic_0000001609074213_p51692100191"></a>infer-deploy.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p74352718168"><a name="p74352718168"></a><a name="p74352718168"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p74352718168"><a name="p74352718168"></a><a name="p74352718168"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr id="row114428221610"><td class="cellrowborder" rowspan="2" valign="top" width="18.48%" headers="mcps1.2.5.1.1 "><p id="p9442102131620"><a name="p9442102131620"></a><a name="p9442102131620"></a>Volcano Job</p>
@@ -652,13 +652,13 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" width="42.59%" headers="mcps1.2.5.1.3 "><p id="p8442112171619"><a name="p8442112171619"></a><a name="p8442112171619"></a>infer-vcjob-910.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p15442424164"><a name="p15442424164"></a><a name="p15442424164"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-910.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p15442424164"><a name="p15442424164"></a><a name="p15442424164"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-910.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD</p><p>Atlas 850E</p><p>Atlas 350 accelerator card</p></td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD (Liquid-Cooled)</p><p>Atlas 850E SuperPoD (Air-Cooled)</p><p>Atlas 850 SuperPoD (Air-Cooled)</p><p>Atlas 350 accelerator card</p></td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p>infer-vcjob-950.yaml</p></td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-950.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-950.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 </tbody>
@@ -670,7 +670,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 <!-- npu="910b" id9 -->
 - For <term>Atlas A2 training products</term>, see [Table 6](#table62591594016) to obtain the corresponding YAML example.
 
-    After obtaining the example YAML from [Table 6](#table62591594016), the Atlas 800T A2, Atlas 200T A2 Box16, and A200T A3 Box8 can be modified and adapted based on the parameter description provided in [YAML Configuration Description](../../06_api/15_yaml_configuration.md#).
+    After obtaining the example YAML from [Table 6](#table62591594016), the Atlas 800T A2, Atlas 200T A2 Box16, and A200T A3 Box8 can be modified and adapted based on the parameter description provided in [YAML Configuration Description](../../06_api/15_yaml_configuration.md).
 <!-- end id9 -->
 
 <!-- npu="910" id10 -->
@@ -712,7 +712,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 <p id="p8271715184013"><a name="p8271715184013"></a><a name="p8271715184013"></a></p>
 <p id="p7271115194015"><a name="p7271115194015"></a><a name="p7271115194015"></a></p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p142781511408"><a name="p142781511408"></a><a name="p142781511408"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p142781511408"><a name="p142781511408"></a><a name="p142781511408"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 <p id="p71901195499"><a name="p71901195499"></a><a name="p71901195499"></a></p>
 <p id="p151911091496"><a name="p151911091496"></a><a name="p151911091496"></a></p>
 </td>
@@ -734,7 +734,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="12.26%" headers="mcps1.2.7.1.5 "><p id="p142910157401"><a name="p142910157401"></a><a name="p142910157401"></a>The example defaults to a single-node 16-processor job.</p>
 </td>
-<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p7243709503"><a name="p7243709503"></a><a name="p7243709503"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 "><p id="p7243709503"><a name="p7243709503"></a><a name="p7243709503"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/910b" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr id="row32915158403"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="p7291515164014"><a name="p7291515164014"></a><a name="p7291515164014"></a><span id="ph102941514401"><a name="ph102941514401"></a><a name="ph102941514401"></a>MindSpore</span></p>
@@ -774,7 +774,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" rowspan="2" valign="top" width="12.280000000000001%" headers="mcps1.2.7.1.5 "><p id="p16627332172713"><a name="p16627332172713"></a><a name="p16627332172713"></a>The example defaults to a single-node 8-processor job.</p>
 </td>
-<td class="cellrowborder" rowspan="8" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p6510121394114"><a name="p6510121394114"></a><a name="p6510121394114"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/910" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" rowspan="8" valign="top" width="15%" headers="mcps1.2.7.1.6 "><p id="p6510121394114"><a name="p6510121394114"></a><a name="p6510121394114"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/910" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr id="row66819525592"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p id="zh-cn_topic_0000001609074269_p85061291815"><a name="zh-cn_topic_0000001609074269_p85061291815"></a><a name="zh-cn_topic_0000001609074269_p85061291815"></a><span id="ph13573184092614"><a name="ph13573184092614"></a><a name="ph13573184092614"></a>MindSpore</span></p>
@@ -849,17 +849,17 @@ The following YAML examples are provided for users. Select the appropriate YAML 
     <tbody>
         <tr>
             <td class="cellrowborder" rowspan="1" valign="top" width="9.35%" headers="mcps1.2.7.1.1 "><p>Volcano Job</p></td>
-            <td class="cellrowborder" rowspan="1" valign="top" width="14.99%" headers="mcps1.2.7.1.2 "><p>Atlas 950 SuperPoD</p><p>Atlas 850E</p><p>Atlas 350 accelerator card</p></td>
+            <td class="cellrowborder" rowspan="1" valign="top" width="14.99%" headers="mcps1.2.7.1.2 "><p>Atlas 950 SuperPoD (Liquid-Cooled)</p><p>Atlas 850E SuperPoD (Air-Cooled)</p><p>Atlas 850 SuperPoD (Air-Cooled)</p><p>Atlas 350 accelerator card</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>PyTorch</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>atlas_950_pytorch_vcjob.yaml</p></td>
             <td class="cellrowborder" rowspan="2" valign="top" width="12.26%" headers="mcps1.2.7.1.5 "><p>The example defaults to a single-node 8-processor job.</p></td>
             <td class="cellrowborder" rowspan="2" valign="top" width="15.02%" headers="mcps1.2.7.1.6 ">
-                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.2.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+                <p><a href="https://gitcode.com/Ascend/mindxdl-deploy/tree/release_v26.3.0/samples/train/basic-training/ranktable/yaml/950" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
             </td>
         </tr>
         <tr>
             <td class="cellrowborder" rowspan="1" valign="top" width="9.35%" headers="mcps1.2.7.1.1 "><p>Deployment</p></td>
-            <td class="cellrowborder" rowspan="1" valign="top" width="14.99%" headers="mcps1.2.7.1.2 "><p>Atlas 950 SuperPoD</p><p>Atlas 850E</p><p>Atlas 850</p><p>Atlas 350 accelerator card</p></td>
+            <td class="cellrowborder" rowspan="1" valign="top" width="14.99%" headers="mcps1.2.7.1.2 "><p>Atlas 950 SuperPoD (Liquid-Cooled)</p><p>Atlas 850E SuperPoD (Air-Cooled)</p><p>Atlas 850 SuperPoD (Air-Cooled)</p><p>Atlas 350 accelerator card</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>PyTorch</p></td>
             <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>atlas_950_pytorch_deployment.yaml</p></td>
         </tr>
@@ -889,7 +889,7 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" width="42.59%" headers="mcps1.2.5.1.3 "><p id="p10861813135419"><a name="p10861813135419"></a><a name="p10861813135419"></a>pytorch_acjob_infer_310p_with_ranktable.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p1986116136544"><a name="p1986116136544"></a><a name="p1986116136544"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_acjob_infer_310p_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" width="12.45%" headers="mcps1.2.5.1.4 "><p id="p1986116136544"><a name="p1986116136544"></a><a name="p1986116136544"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_acjob_infer_310p_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr id="row18446115212811"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p1611216221297"><a name="p1611216221297"></a><a name="p1611216221297"></a><span id="ph10342125017508"><a name="ph10342125017508"></a><a name="ph10342125017508"></a>Atlas 800I A2</span></p>
@@ -898,13 +898,13 @@ The following YAML examples are provided for users. Select the appropriate YAML 
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p4446185212815"><a name="p4446185212815"></a><a name="p4446185212815"></a>pytorch_multinodes_acjob_infer_<em id="i232224205019"><a name="i232224205019"></a><a name="i232224205019"></a>{</em><em id="i133214249507"><a name="i133214249507"></a><a name="i133214249507"></a>xxx}</em>b_with_ranktable.yaml</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p962512301913"><a name="p962512301913"></a><a name="p962512301913"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_910b_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p962512301913"><a name="p962512301913"></a><a name="p962512301913"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_910b_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 <tr>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD</p><p>Atlas 850E</p><p>Atlas 350 accelerator card</p></td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p>Atlas 950 SuperPoD (Liquid-Cooled)</p><p>Atlas 850E SuperPoD (Air-Cooled)</p><p>Atlas 850 SuperPoD (Air-Cooled)</p><p>Atlas 350 accelerator card</p></td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p>pytorch_multinodes_acjob_infer_950_with_ranktable.yaml</p></td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_950_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_multinodes_acjob_infer_950_with_ranktable.yaml" target="_blank" rel="noopener noreferrer">Get YAML</a></p>
 </td>
 </tr>
 </tbody>
@@ -1070,7 +1070,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
     >[!NOTE]
     >In the inference scenario:
-    >- `/path-to-weights` is the path to model weight file, which you need to prepare by yourself. For the mindie image, refer to the instructions in the `$ATB_SPEED_HOME_PATH/examples/models/llama3/README.md` file in the image to download it.
+    >- `/path-to-weights` is the path to model weight file, which you need to prepare by yourself. For the MindIE image, refer to the instructions in the `$ATB_SPEED_HOME_PATH/examples/models/llama3/README.md` file in the image to download it.
     >- The default path of `ATB_SPEED_HOME_PATH` is `/usr/local/Ascend/atb-models`. It is already configured when the `set_env.sh` script is executed in the source model repository, so you do not need to configure it by yourself.
 
 4. Modify the container startup command in the sample YAML, that is, the content of the `command` field. If it does not exist, add it. Modify the startup command based on the actual service scenario.
@@ -1145,7 +1145,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
     Output example:
 
-    ```ColdFusion
+    ```output
     xx/xxx created
     ```
 
@@ -1171,7 +1171,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
     - Command output:
 
-        ```ColdFusion
+        ```output
         NAMESPACE        NAME                                       READY   STATUS              RESTARTS   AGE     IP                NODE           NOMINATED NODE   READINESS GATES
         ...
         <namespace>      <pod-name>                                1/1     Running            0          4m      x.x.x.x          <node-name>    <none>           <none>
@@ -1187,7 +1187,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
     - Command output:
 
-        ```ColdFusion
+        ```output
         Name:               ubuntu
         Roles:              master,worker
         Labels:             accelerator=huawei-Ascend910
@@ -1221,7 +1221,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
     - Command output:
 
-       ```ColdFusion
+       ```output
        Name:         <pod-name>
        Namespace:    <namespace>
        Priority:     0
@@ -1264,7 +1264,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
 2. View the logs. The following uses the PyTorch training scenario as an example. If the following content appears, the operation is successful. The actual output shall prevail.
 
-      ```ColdFusion
+      ```output
       [gpu id: 0 ] Test: [77/85]      Time  0.117 ( 0.281)    Loss 1.073741e+01 (1.078090e+01)        Acc@1   0.00 (  0.02)   Acc@5   0.00 (  0.12)
       [gpu id: 0 ] Test: [78/85]      Time  0.114 ( 0.279)    Loss 1.072909e+01 (1.078015e+01)        Acc@1   0.00 (  0.02)   Acc@5   0.00 (  0.12)
       [gpu id: 0 ] Test: [79/85]      Time  0.115 ( 0.277)    Loss 1.073733e+01 (1.077953e+01)        Acc@1   0.00 (  0.02)   Acc@5   0.20 (  0.12)
@@ -1281,7 +1281,7 @@ This section guides users in configuring the job YAML for the full-NPU schedulin
 
       Enter the model output directory and view the generated model files.
 
-      ```ColdFusion
+      ```output
       drwxrwx--- 2 root root      4096 Mar  4 19:28 ./
       drwxrwx--- 4 root root      4096 Mar  4 19:28 ../
       -rw-rw---- 1 root root 102489869 Mar  4 19:28 checkpoint_npu0model_best.pth.tar
@@ -1303,7 +1303,7 @@ kubectl delete -f XXX.yaml
 
 Command output:
 
-```ColdFusion
+```output
 xx "xxx" deleted
 ```
 
@@ -1313,7 +1313,7 @@ xx "xxx" deleted
 
 ## Command-line Usage (Other Schedulers)<a name="ZH-CN_TOPIC_0000002511427069"></a>
 
-The usage workflow for command-line usage (other schedulers) is the same as that for command-line usage (Volcano), except that the job YAML differs. Users can prepare the corresponding YAML and then refer to [Command-line Usage (Volcano)](#command-line-usage-volcano) for usage. Device Plugin has already reported Ascend hardware to `Node.Resource` following the k8s device plugin mechanism. You only need to specify the required Ascend hardware resources when creating a job.
+The usage workflow for command-line usage (other schedulers) is the same as that for command-line usage (Volcano), except that the job YAML differs. Users can prepare the corresponding YAML and then refer to [Command-line Usage (Volcano)](#command-line-usage-volcano) for usage. Ascend Device Plugin has already reported Ascend hardware to `Node.Resource` following the k8s device plugin mechanism. You only need to specify the required Ascend hardware resources when creating a job.
 
 **Procedure**
 

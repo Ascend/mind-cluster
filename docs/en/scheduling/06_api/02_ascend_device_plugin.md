@@ -22,8 +22,8 @@ The NPU information reported by Ascend Device Plugin is shown in [Table 1](#tabl
 |<p>-large_model_fault_level</p><p>-fault_level</p><p>-fault_handling</p>|Fault handling type. The value is empty for a node fault. |<ul><li>NotHandleFault: No handling</li><li>RestartRequest: In inference scenarios, the inference request needs to be re-executed. In training scenarios, the training workload needs to be re-executed.</li><li>RestartBusiness: The workload needs to be re-executed.</li><li>FreeRestartNPU: Affects workload execution. The chip needs to be reset when it is idle.</li><li>RestartNPU: Directly reset the chip and re-execute the workload.</li><li>SeparateNPU: Isolate chip</li><li>PreSeparateNPU: Pre-isolate chip. Whether to reschedule is determined based on the actual running status of the training task.</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><ul><li>The large_model_fault_level, fault_level, and fault_handling parameters have the same function. It is recommended to use fault_handling.</li><li>If an inference task subscribes to fault information, and a RestartRequest fault occurs on the inference card used by the task, and the fault duration does not exceed 60 seconds, task rescheduling is not performed. If the fault duration exceeds 60 seconds and the fault is not recovered, the chip is isolated and task rescheduling is performed.</li></ul></div></div>|
 |-fault_code|Fault code, a string concatenated with commas. |For a detailed description of chip fault codes, see [Chip Fault Code References](../07_references/05_appendix.md#chip-fault-code-references).|
 |-fault_time_and_level_map|Fault code, fault generation time, and fault handling level. |-|
-|SuperPodID|SuperPod ID. |String|
-|ServerIndex|The relative position of the current node within the SuperPod. |<ul><li>When the SuperPodID or ServerIndex value reported by the driver is 0xffffffff, the value of SuperPodID or ServerIndex is -1.</li><li>The value of SuperPodID or ServerIndex is -2 in the following cases.<ul><li>The current device does not support querying SuperPod information.</li><li>Failed to obtain SuperPod information due to a driver issue.</li></ul></li></ul>|
+|SuperPodID|SuperPoD ID. |String|
+|ServerIndex|The relative position of the current node within the SuperPoD. |<ul><li>When the `SuperPodID` or `ServerIndex` value reported by the driver is 0xffffffff, the value of `SuperPodID` or `ServerIndex` is -1.</li><li>The value of `SuperPodID` or `ServerIndex` is `-2` in the following cases.<ul><li>The current device does not support querying SuperPoD information.</li><li>Failed to obtain SuperPoD information due to a driver issue.</li></ul></li></ul>|
 |CheckCode|Check code. |-|
 
 The UnifiedBus device fault information reported by Ascend Device Plugin is shown in [Table 2](#table13455135662318).
@@ -194,17 +194,13 @@ After Ascend Device Plugin obtains chip fault codes from the driver, it classifi
 </th>
 <th class="cellrowborder" valign="top" width="20.349999999999998%" id="mcps1.2.5.1.3"><p id="p1163819316544"><a name="p1163819316544"></a><a name="p1163819316544"></a>Rescheduling Policy</p>
 </th>
-<th class="cellrowborder" valign="top" width="24.81%" id="mcps1.2.5.1.4"><p id="p171971327125410"><a name="p171971327125410"></a><a name="p171971327125410"></a>Graceful Fault Tolerance</p>
-</th>
 </tr>
 </thead>
 <tbody><tr id="row961811511228"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="p7618125114229"><a name="p7618125114229"></a><a name="p7618125114229"></a>NotHandleFault</p>
 </td>
-<td class="cellrowborder" valign="top" width="35.78%" headers="mcps1.2.5.1.2 "><p id="p1261835110227"><a name="p1261835110227"></a><a name="p1261835110227"></a>A fault that does not affect services and does not need to be handled.</p>
+<td class="cellrowborder" valign="top" width="35.78%" headers="mcps1.2.5.1.2 "><p id="p1261835110227"><a name="p1261835110227"></a><a name="p1261835110227"></a>Such a fault is determined to need no handling, but it may still affect services. If you encounter a fault that actually affects services, adjust it to another fault level as required.</p>
 </td>
 <td class="cellrowborder" valign="top" width="20.349999999999998%" headers="mcps1.2.5.1.3 "><p id="p10638123115414"><a name="p10638123115414"></a><a name="p10638123115414"></a>Not handled for now</p>
-</td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="p719714273546"><a name="p719714273546"></a><a name="p719714273546"></a>Not handled for now</p>
 </td>
 </tr>
 <tr id="row116184515226"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="p5618751102216"><a name="p5618751102216"></a><a name="p5618751102216"></a>RestartRequest</p>
@@ -215,35 +211,25 @@ After Ascend Device Plugin obtains chip fault codes from the driver, it classifi
 <div class="note" id="note11901123612819"><a name="note11901123612819"></a><a name="note11901123612819"></a><span class="notetitle">Note:</span><div class="notebody"><p id="zh-cn_topic_0000002479386448_p1069261722310"><a name="zh-cn_topic_0000002479386448_p1069261722310"></a><a name="zh-cn_topic_0000002479386448_p1069261722310"></a>If an inference job subscribes<span id="zh-cn_topic_0000002479386448_ph4356222144812"><a name="zh-cn_topic_0000002479386448_ph4356222144812"></a><a name="zh-cn_topic_0000002479386448_ph4356222144812"></a> to</span> fault information, and a RestartRequest fault occurs on the inference card used by the job and the fault duration does not exceed 60 seconds, job rescheduling will not be performed. If the fault duration exceeds 60 seconds and the fault is not recovered, the chip will be isolated and job rescheduling will be performed.</p>
 </div></div>
 </td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="p9145165785517"><a name="p9145165785517"></a><a name="p9145165785517"></a>Re-execute the inference request in inference scenarios, and re-execute the training workload in training scenarios</p>
-</td>
 </tr>
 <tr id="row14618105116225"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p15618851132212"><a name="p15618851132212"></a><a name="p15618851132212"></a>RestartBusiness</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p3618851182216"><a name="p3618851182216"></a><a name="p3618851182216"></a>Affects service execution and requires re-execution of the service.</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p1419712272549"><a name="p1419712272549"></a><a name="p1419712272549"></a>Re-execute the service</p>
 </td>
 </tr>
 <tr id="row561825132214"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p66188511222"><a name="p66188511222"></a><a name="p66188511222"></a>FreeRestartNPU</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p661865162211"><a name="p661865162211"></a><a name="p661865162211"></a>Affects service execution. The chip needs to be reset when it is idle.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p178789204535"><a name="p178789204535"></a><a name="p178789204535"></a>Wait for the chip to become idle and then reset it</p>
-</td>
 </tr>
 <tr id="row14618125152210"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p17618155116227"><a name="p17618155116227"></a><a name="p17618155116227"></a>RestartNPU</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p108302057102114"><a name="p108302057102114"></a><a name="p108302057102114"></a>Affects service execution. The chip needs to be reset immediately.</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p969972925312"><a name="p969972925312"></a><a name="p969972925312"></a>Immediately stop the training workload, reset the chip, and then re-execute the service</p>
-</td>
 </tr>
 <tr id="row1061895115227"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p961885142215"><a name="p961885142215"></a><a name="p961885142215"></a>SeparateNPU</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p18618151202216"><a name="p18618151202216"></a><a name="p18618151202216"></a>Unrecoverable. The chip needs to be isolated.</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p019742745411"><a name="p019742745411"></a><a name="p019742745411"></a>Isolate the chip and reschedule the job</p>
 </td>
 </tr>
 <tr id="row1930365771212"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002171521445_p16227299522"><a name="zh-cn_topic_0000002171521445_p16227299522"></a><a name="zh-cn_topic_0000002171521445_p16227299522"></a>PreSeparateNPU</p>
@@ -252,8 +238,6 @@ After Ascend Device Plugin obtains chip fault codes from the driver, it classifi
 </td>
 <td class="cellrowborder" valign="top" width="20.349999999999998%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002171521445_p222102912521"><a name="zh-cn_topic_0000002171521445_p222102912521"></a><a name="zh-cn_topic_0000002171521445_p222102912521"></a>Pre-isolate chip</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002171521445_p12221329155217"><a name="zh-cn_topic_0000002171521445_p12221329155217"></a><a name="zh-cn_topic_0000002171521445_p12221329155217"></a>Pre-isolate chip</p>
-</td>
 </tr>
 <tr id="row89346317136"><td class="cellrowborder" valign="top" width="19.06%" headers="mcps1.2.5.1.1 "><p id="zh-cn_topic_0000002171521445_p835213245522"><a name="zh-cn_topic_0000002171521445_p835213245522"></a><a name="zh-cn_topic_0000002171521445_p835213245522"></a>SubHealthFault</p>
 </td>
@@ -261,11 +245,9 @@ After Ascend Device Plugin obtains chip fault codes from the driver, it classifi
 </td>
 <td class="cellrowborder" valign="top" width="20.349999999999998%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_0000002171521445_p3352524125220"><a name="zh-cn_topic_0000002171521445_p3352524125220"></a><a name="zh-cn_topic_0000002171521445_p3352524125220"></a>When a sub-health fault occurs on a chip, it needs to be handled according to the policy in <a href="../04_usage/05_fault_recovery/01_resumable_training/02_configuration/01_configuring_fault_handling_policies.md#ZH-CN_TOPIC_0000002511426471">Configuring YAML</a>.</p>
 
-<div class="note" id="zh-cn_topic_0000002171521445_note7936204710536"><a name="zh-cn_topic_0000002171521445_note7936204710536"></a><a name="zh-cn_topic_0000002171521445_note7936204710536"></a><span class="notetitle">Note</span><div class="notebody"><p id="zh-cn_topic_0000002171521445_p15222114115810"><a name="zh-cn_topic_0000002171521445_p15222114115810"></a><a name="zh-cn_topic_0000002171521445_p15222114115810"></a>If a fault of another level occurs on the chip subsequently, the SubHealthFault</p>
+<div class="note" id="zh-cn_topic_0000002171521445_note7936204710536"><a name="zh-cn_topic_0000002171521445_note7936204710536"></a><a name="zh-cn_topic_0000002171521445_note7936204710536"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="zh-cn_topic_0000002171521445_p15222114115810"><a name="zh-cn_topic_0000002171521445_p15222114115810"></a><a name="zh-cn_topic_0000002171521445_p15222114115810"></a>If a fault of another level occurs on the chip subsequently, the SubHealthFault</p>
 <p id="zh-cn_topic_0000002171521445_p109369476532"><a name="zh-cn_topic_0000002171521445_p109369476532"></a><a name="zh-cn_topic_0000002171521445_p109369476532"></a>handling policy does not affect the handling of faults at other levels.</p>
 </div></div>
-</td>
-<td class="cellrowborder" valign="top" width="24.81%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002171521445_p8352172425218"><a name="zh-cn_topic_0000002171521445_p8352172425218"></a><a name="zh-cn_topic_0000002171521445_p8352172425218"></a>Not handled for now</p>
 </td>
 </tr>
 </tbody>
@@ -281,16 +263,13 @@ If the user does not manually modify the `faultCustomization.json` file, Ascend 
 
 | First-level Parameter | Second-level Parameter | Description |
 |--|--|--|
-| GraceTolerance | - | Graceful tolerance related configuration.<p>If GraceTolerance and its sub-parameters do not exist or exceed the value range, the default values are used.</p> |
-| - | WaitProcessReadCMTime | When using graceful tolerance mode, the time to wait for the management process to read the ConfigMap file, in seconds. Value range: 5 to 90. Default value is 30. |
-| - | WaitDeviceResetTime | When using graceful tolerance mode, the maximum time to wait for the chip to restart, in seconds. Value range: 60 to 180. Default value is 150. |
-| - | WaitFaultSelfHealingTime | When using graceful tolerance mode, the time to wait for RestartBusiness level fault recovery, in seconds. Value range: 1 to 30. Default value is 15. |
 | FaultFrequency | - | Custom fault frequency. When the number of occurrences of a fault within the time window reaches the upper limit, the fault is handled according to the configured fault handling policy.<ul><li>If the value range of FaultFrequency or its sub-parameters is incorrect, this configuration is ignored.</li><li>If the data format of FaultFrequency or its sub-parameters is incorrect, the default configuration is used.</li></ul> |
 | - | EventId | Fault code ID.<p>Only one FaultFrequency parameter is allowed for each fault code (EventId). If multiple are configured, only the first valid one takes effect.</p> |
 | - | TimeWindow | Time window, which counts the number of fault occurrences from the current time minus TimeWindow to the current time, in seconds. Value range: 60 to 864,000. |
 | - | Times | The upper limit of occurrences for the same fault. Value range: 1 to 100. If the number of occurrences of this fault within the time window is greater than or equal to this value, it is handled and reported according to the policy defined in FaultHandling. |
 | - | FaultHandling | <p>The handling policy for the fault after the number of occurrences reaches the upper limit. Supports configuring fault handling policies at different levels. If ReleaseTimeWindow is configured, the policy can be automatically released when conditions are met. To support manual fault removal, configure the handling policy as ManuallySeparateNPU.</p><ul><li>PreSeparateNPU: This fault handling mode pre-isolates the chip and determines whether to reschedule based on the actual running status of the training task.</li><li>ManuallySeparateNPU:<ul><li>When this policy is triggered, it directly reports to K8s that the chip is unhealthy and writes the chip name to device-info-cm.</li><li>As long as the chip name is saved in this field, the chip remains isolated even if the fault recovers, until the maintenance personnel manually delete the chip name from this field, or the recovery duration exceeds ReleaseTimeWindow.</li><li>This field only allows Ascend Device Plugin to add or modify it. Maintenance personnel can only delete chip names from this field.</li><li>This policy is currently not supported in faultCode.json.</li></ul></li></ul> |
 | - | ReleaseTimeWindow | If the fault has recovered and no recurrence of the fault occurs for a duration exceeding ReleaseTimeWindow, the escalated fault handling policy is released. The value range of this parameter is 60 to the maximum value of uint32, in seconds. If this parameter is not configured, it means the policy will not be downgraded after escalation. Since ManuallySeparateNPU supports manual release, this parameter must be configured for all other handling policies except ManuallySeparateNPU to prevent the device from being permanently unusable after fault recovery. |
+| - | EscalationMode | Fault escalation mode, which controls whether the fault frequency count and the fault timeout policy take effect in a linked manner. The value can be combined or independent. This parameter is optional.<ul><li>combined: The frequency count is triggered by the duration timeout. Each duration timeout counts as one fault occurrence, and each duration recovery counts as one fault recovery.</li><li>independent: The frequency count is independent of the duration timeout. Each fault occurrence is directly counted as a frequency occurrence, and each fault recovery is directly counted as a frequency recovery. The duration timeout only triggers duration escalation.</li><li>If this parameter is not configured, it is derived automatically: the mode is combined if the fault code is configured in FaultDuration, and independent otherwise.</li><li>If the mode is configured as combined but the fault code is not configured in FaultDuration, the mode is automatically downgraded to independent.</li></ul> |
 | FaultDuration | - | Custom fault timeout policy. When the duration of a fault reaches the configured upper limit, the fault is handled according to the specified fault handling policy.<ul><li>If the value range of FaultDuration or its sub-parameters is incorrect, this configuration is ignored.</li><li>If the data format of FaultDuration or its sub-parameters is incorrect, the default configuration is used.</li></ul> |
 | - | EventId | Fault ID.<p>Only one FaultDuration parameter is allowed for each fault code (EventId). If multiple are configured, only the first valid one takes effect.</p> |
 | - | FaultTimeout | If the fault duration exceeds this value, the fault is handled according to the fault handling policy defined in FaultHandling, in seconds. Value range: 0 to 600. The default values are described as follows.<ul><li>For the parameter plane network fault with fault ID 81078603, the default value is 20.</li><li>For the on-chip memory multi-bit fault with fault ID 80E01801, the default value is 30.</li><li>For other faults, the default value is 0.</li></ul> |
@@ -300,7 +279,7 @@ If the user does not manually modify the `faultCustomization.json` file, Ascend 
 >[!NOTE]
 >
 >- If a fault code is configured with both a fault frequency (FaultFrequency) and a fault timeout policy (FaultDuration), and the number of timeouts for this fault code within the TimeWindow reaches the maximum number supported by the job, the most severe level among the following three will be used for handling. The three are: the fault handling policy of the fault itself, and the fault handling policies configured in FaultFrequency and FaultDuration.
->- If a fault code is configured with both a fault frequency and a fault timeout policy, the fault is considered to have occurred only after the fault timeout, and the frequency count increases by one. The fault is considered recovered only after the recovery exceeds RecoverTimeout. After recovery, the next count can only be accumulated upon another fault timeout.
+>- If a fault code is configured with both a fault frequency and a fault timeout policy, in the default fault escalation mode (combined), the fault is considered to have occurred only after the fault timeout, and the frequency count increases by one. The fault is considered recovered only after the recovery exceeds RecoverTimeout. After recovery, the next count can only be accumulated upon another fault timeout. If EscalationMode is configured as independent in FaultFrequency, each fault occurrence is directly counted, the duration timeout no longer increases the frequency, and only duration escalation is triggered.
 >- The network fault with fault ID 81078603 only supports configuration of three fault handling policies: NotHandleFault, PreSeparateNPU, or SeparateNPU. If configured with other policies, the default configuration NotHandleFault will be used.
 >- When Ascend Device Plugin is upgraded from a version earlier than 26.0.0 to version 26.0.0 or later, if the ConfigMap of Ascend Device Plugin already contains the ManuallySeparateNPU key-value, its degradation time window is the maximum ReleaseTimeWindow value in faultCustomization.json. If no fault code is configured with ReleaseTimeWindow, the existing ManuallySeparateNPU in the ConfigMap will not be degraded.
 >- After modifying/deleting policies in mindx-dl-fault-config, the upgraded fault handling policies will also be updated with the configuration changes. However, after the ManuallySeparateNPU policy is upgraded, deleting the fault handling policy configuration item will not remove it; the removal method for ManuallySeparateNPU must be followed. Additionally, when other fault level configurations are updated to ManuallySeparateNPU, the configuration will not take effect or will not meet expectations.
@@ -327,7 +306,7 @@ After Ascend Device Plugin obtains fault codes from the driver, it classifies fa
 
 Ascend Device Plugin starts an HTTP health probe service within the component, which is used by the K8s livenessProbe mechanism to detect the component's liveness status.
 
-**Table 2** Health probe interface
+**Table 1** Health probe interface
 
 | Item | Description |
 |------|------|
@@ -336,7 +315,7 @@ Ascend Device Plugin starts an HTTP health probe service within the component, w
 | Default Port | 11251 |
 | Protocol | HTTP (HTTPS when `--tls-cert-file` and `--tls-private-key-file` are correctly configured) |
 
-**Table 3** Response descriptions
+**Table 2** Response descriptions
 
 | Status Code | Trigger Condition | Description |
 |--------|---------|------|

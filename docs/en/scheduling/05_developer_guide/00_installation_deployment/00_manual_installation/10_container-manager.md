@@ -13,10 +13,10 @@ Container Manager runs directly on the physical machine in binary mode, providin
     - <term>Atlas inference products</term>
     - <term>Atlas A2 products</term>
     - <term>Atlas A3 products</term>
-    - Atlas 850E
-    - Atlas 850
-    - Atlas 650E
-    - Atlas 650
+    - Atlas 850E SuperPoD (Air-Cooled)
+    - Atlas 850 SuperPoD (Air-Cooled)
+    - Atlas 650E Server
+    - Atlas 650 Server
     - Atlas 350 accelerator card
 
 ## Procedure
@@ -47,7 +47,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 
 5. Go to the decompressed directory and run the `deploy.sh` script to install the Container Manager service.
 
-    If the service is already installed, the script will prompt that reinstallation will overwrite the existing configuration and ask for confirmation. Enter `y` to continue the installation, or enter `N` to cancel. No confirmation is required for the first installation. In automated scenarios, use the `-y` parameter to skip the confirmation.
+    If the service is already installed, the script will prompt that reinstallation will overwrite the existing configuration and ask for confirmation. Enter `y` to continue the installation, or enter `n` to cancel. No confirmation is required for the first installation. In automated scenarios, use the `-y` parameter to skip the confirmation.
 
     - Install with default parameters (Docker Runtime, not requiring automatic container recovery):
 
@@ -68,7 +68,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 
         If information similar to the following is displayed, the installation is successful. The verification result is automatically output after installation. `active (running)` for `Service` indicates that the service started successfully.
 
-        ```shell
+        ```output
         [INFO] Installing container-manager...
         [INFO]   Runtime type : containerd
         [INFO]   Socket path  : /run/containerd/containerd.sock
@@ -84,7 +84,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
           Service       : active (running)
           Auto-start    : enabled
           Timer         : active
-          Binary        : /usr/local/bin/container-manager  (v26.2.0)
+          Binary        : /usr/local/bin/container-manager  (v26.3.0)
 
           ✓ All checks passed
 
@@ -334,7 +334,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 <td class="cellrowborder" valign="top" width="23.342334233423344%" headers="mcps1.2.6.1.4 "><p id="p_deploy_upgrade_default"><a name="p_deploy_upgrade_default"></a><a name="p_deploy_upgrade_default"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.00380038003801%" headers="mcps1.2.6.1.5 "><p id="p_deploy_upgrade_desc"><a name="p_deploy_upgrade_desc"></a><a name="p_deploy_upgrade_desc"></a>Upgrade the Container Manager service, including: stopping the service, replacing binary files, and restarting the service. Existing service configurations (such as startup parameters) are retained unchanged.</p>
-<div class="note" id="note_deploy_upgrade"><a name="note_deploy_upgrade"></a><a name="note_deploy_upgrade"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul_deploy_upgrade_note"></a><a name="ul_deploy_upgrade_note"></a><ul id="ul_deploy_upgrade_note"><li>Use the upgrade command for upgrades. Using the install command multiple times will overwrite existing service configurations (such as startup parameters), which may cause service configuration loss.</li></ul>
+<div class="note" id="note_deploy_upgrade"><a name="note_deploy_upgrade"></a><a name="note_deploy_upgrade"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul_deploy_upgrade_note"></a><a name="ul_deploy_upgrade_note"></a><ul id="ul_deploy_upgrade_note"><li>Use the upgrade command for upgrades. Using the install command multiple times will overwrite existing service configurations (such as startup parameters), which may cause service configuration loss.</li></ul>
 </div></div>
 </td>
 </tr>
@@ -414,7 +414,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p17615154874610"><a name="p17615154874610"></a><a name="p17615154874610"></a>30</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of rotated log files to retain. The value range is (0, 30], in number of files.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of rotated log files to retain. The value range is (0, 180].</p>
 </td>
 </tr>
 <tr id="row8414634133110"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p241417348316"><a name="p241417348316"></a><a name="p241417348316"></a>-ctrStrategy</p>
@@ -425,7 +425,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p9414134153113"><a name="p9414134153113"></a><a name="p9414134153113"></a>Faulty container start/stop strategy:</p>
 <a name="ul17352545173818"></a><a name="ul17352545173818"></a><ul id="ul17352545173818"><li>never: Do not start or stop containers.</li><li>singleRecover: Only start/stop the container that mounts the faulty chip. When a fault occurs, stop the container; after the fault is recovered, restart the container.</li><li>ringRecover: Start/stop containers that mount all chips associated with the faulty chip. When a fault occurs, stop the containers; after the fault is recovered, restart the containers.</li></ul>
-<div class="note" id="note16897891164"><a name="note16897891164"></a><a name="note16897891164"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul370062752110"></a><a name="ul370062752110"></a><ul id="ul370062752110"><li><span id="ph646865823518"><a name="ph646865823518"></a><a name="ph646865823518"></a>Container Manager</span> only performs container start/stop operations when it detects that a chip is in the RestartRequest, RestartBusiness, FreeRestartNPU, or RestartNPU fault state. For details about fault types, see "Fault Code Level Description" in <a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#fault-configuration-description">Fault Configuration Description</a>.</li><li>When the faulty container start/stop strategy is set to singleRecover or ringRecover, users are not supported to specify a container restart policy to enable automatic container restart when starting containers. Choose one of the two options.</li><li>If a container is stopped due to manual intervention, it may cause data inconsistency in the memory of <span id="ph93985387580"><a name="ph93985387580"></a><a name="ph93985387580"></a>Container Manager</span>, leading to abnormal container status.</li></ul>
+<div class="note" id="note16897891164"><a name="note16897891164"></a><a name="note16897891164"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul370062752110"></a><a name="ul370062752110"></a><ul id="ul370062752110"><li><span id="ph646865823518"><a name="ph646865823518"></a><a name="ph646865823518"></a>Container Manager</span> only performs container start/stop operations when it detects that a chip is in the RestartRequest, RestartBusiness, FreeRestartNPU, or RestartNPU fault state. For details about fault types, see "Fault Code Level Description" in <a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#fault-configuration-description">Fault Configuration Description</a>.</li><li>When the faulty container start/stop strategy is set to singleRecover or ringRecover, users are not supported to specify a container restart policy to enable automatic container restart when starting containers. Choose one of the two options.</li><li>If a container is stopped due to manual intervention, it may cause data inconsistency in the memory of <span id="ph93985387580"><a name="ph93985387580"></a><a name="ph93985387580"></a>Container Manager</span>, leading to abnormal container status.</li></ul>
 </div></div>
 </td>
 </tr>
@@ -445,8 +445,8 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p140711477312"><a name="p140711477312"></a><a name="p140711477312"></a>docker</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p6407647193117"><a name="p6407647193117"></a><a name="p6407647193117"></a>Container runtime type:</p>
-<a name="ul8283112164115"></a><a name="ul8283112164115"></a><ul id="ul8283112164115"><li>docker: The container runtime is docker.</li><li>containerd: The container runtime is containerd.
-</li></ul><div class="note" id="note1244216377415"><a name="note1244216377415"></a><a name="note1244216377415"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul7130194664718"></a><a name="ul7130194664718"></a><ul id="ul7130194664718"><li><span id="ph14779959144911"><a name="ph14779959144911"></a><a name="ph14779959144911"></a>Container Manager</span> can only manage containers started by one container runtime.</li><li>When the container runtime is containerd, only containers whose namespace is not moby can be managed. If containers with the same name exist in multiple namespaces, the container management function may be abnormal.</li></ul>
+<a name="ul8283112164115"></a><a name="ul8283112164115"></a><ul id="ul8283112164115"><li>docker: The container runtime is Docker.</li><li>containerd: The container runtime is containerd.
+</li></ul><div class="note" id="note1244216377415"><a name="note1244216377415"></a><a name="note1244216377415"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul7130194664718"></a><a name="ul7130194664718"></a><ul id="ul7130194664718"><li><span id="ph14779959144911"><a name="ph14779959144911"></a><a name="ph14779959144911"></a>Container Manager</span> can only manage containers started by one container runtime.</li><li>When the container runtime is containerd, only containers whose namespace is not moby can be managed. If containers with the same name exist in multiple namespaces, the container management function may be abnormal.</li></ul>
 </div></div>
 </td>
 </tr>
@@ -457,7 +457,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p3949155543819"><a name="p3949155543819"></a><a name="p3949155543819"></a>""</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p16458189133819"><a name="p16458189133819"></a><a name="p16458189133819"></a>Custom fault configuration file path. If not configured, the default fault code configuration is used. For details about custom fault configuration files, see <a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#fault-level-configuration">Fault Level Configuration</a>.</p>
-<div class="note" id="note116910214413"><a name="note116910214413"></a><a name="note116910214413"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul1246612216016"></a><a name="ul1246612216016"></a><ul id="ul1246612216016"><li>This path is not allowed to be a symbolic link.</li><li>The file permission must be no higher than 640.</li>
+<div class="note" id="note116910214413"><a name="note116910214413"></a><a name="note116910214413"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul1246612216016"></a><a name="ul1246612216016"></a><ul id="ul1246612216016"><li>This path is not allowed to be a symbolic link.</li><li>The file permission must be no higher than 640.</li>
 </ul>
 </div></div>
 </td>
@@ -468,7 +468,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p_deploy_run_leader_ip_default"><a name="p_deploy_run_leader_ip_default"></a><a name="p_deploy_run_leader_ip_default"></a>""</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p_deploy_run_leader_ip_desc">IP address bound to the gRPC service of the leader node. A non-empty value indicates that the local node functions as the leader node and starts the gRPC service. The value must be a valid IP address.</p><div class="note" id="note116910214414"><a name="note116910214414"></a><a name="note116910214414"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul1246612216017"></a><a name="ul1246612216017"></a><ul id="ul1246612216017"><li>When both <em>-leaderIp</em> and <em>-leaderAddrs</em> are not empty, the local node functions as the leader node and can also connect to other leader nodes.</li><li>When <em>-leaderIp</em> is empty, the local node is a normal node.</li></ul></div></div>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p_deploy_run_leader_ip_desc">IP address bound to the gRPC service of the leader node. A non-empty value indicates that the local node functions as the leader node and starts the gRPC service. The value must be a valid IP address.</p><div class="note" id="note116910214414"><a name="note116910214414"></a><a name="note116910214414"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul1246612216017"></a><a name="ul1246612216017"></a><ul id="ul1246612216017"><li>When both <em>-leaderIp</em> and <em>-leaderAddrs</em> are not empty, the local node functions as the leader node and can also connect to other leader nodes.</li><li>When <em>-leaderIp</em> is empty, the local node is a normal node.</li></ul></div></div>
 </td>
 </tr>
 <tr id="row_deploy_run_leader_port"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p_deploy_run_leader_port_param"><a name="p_deploy_run_leader_port_param"></a><a name="p_deploy_run_leader_port_param"></a>-leaderPort</p>
@@ -495,7 +495,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p_deploy_run_leader_addrs_default"><a name="p_deploy_run_leader_addrs_default"></a><a name="p_deploy_run_leader_addrs_default"></a>""</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p_deploy_run_leader_addrs_desc"><a name="p_deploy_run_leader_addrs_desc"></a><a name="p_deploy_run_leader_addrs_desc"></a>Address list of the leader node. The address format is "leaderIp:leaderPort" (that is, the listening address of the gRPC service of the leader node).</p><div class="note" id="note116910214415"><a name="note116910214415"></a><a name="note116910214415"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul1246612216018"></a><a name="ul1246612216018"></a><ul id="ul1246612216018"><li>Multiple addresses are separated by English commas, and a maximum of 2 addresses can be configured.</li><li>If this parameter is left empty, the node does not connect to the leader node.</li><li>If this parameter is not empty, the node automatically connects to the leader node addresses in the list. If the connection fails, the node retries with exponential backoff, and the maximum waiting time for reconnection is 30 seconds.</li><li>When the local node is the leader node (<em>-leaderIp</em> is not empty) and this configuration contains the listening address of the local node, the local node does not connect to itself through gRPC, and coordination requests are processed through local calls.</li></ul></div></div>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><p id="p_deploy_run_leader_addrs_desc"><a name="p_deploy_run_leader_addrs_desc"></a><a name="p_deploy_run_leader_addrs_desc"></a>Address list of the leader node. The address format is "leaderIp:leaderPort" (that is, the listening address of the gRPC service of the leader node).</p><div class="note" id="note116910214415"><a name="note116910214415"></a><a name="note116910214415"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul1246612216018"></a><a name="ul1246612216018"></a><ul id="ul1246612216018"><li>Multiple addresses are separated by English commas, and a maximum of 2 addresses can be configured.</li><li>If this parameter is left empty, the node does not connect to the leader node.</li><li>If this parameter is not empty, the node automatically connects to the leader node addresses in the list. If the connection fails, the node retries with exponential backoff, and the maximum waiting time for reconnection is 30 seconds.</li><li>When the local node is the leader node (<em>-leaderIp</em> is not empty) and this configuration contains the listening address of the local node, the local node does not connect to itself through gRPC, and coordination requests are processed through local calls.</li></ul></div></div>
 </td>
 </tr>
 <tr id="row_deploy_run_event_sync_interval"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p_deploy_run_event_sync_interval_param"><a name="p_deploy_run_event_sync_interval_param"></a><a name="p_deploy_run_event_sync_interval_param"></a>-eventSyncInterval</p>
@@ -525,7 +525,7 @@ Use the deployment script (`deploy.sh`) for installation. The script automatical
 <td class="cellrowborder" valign="top" width="23.342334233423344%" headers="mcps1.2.6.1.4 "><p id="p541719308323"><a name="p541719308323"></a><a name="p541719308323"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.00380038003801%" headers="mcps1.2.6.1.5 "><p id="p541718306324"><a name="p541718306324"></a><a name="p541718306324"></a>Query container recovery progress, including container ID, status, status start time, and description. For details about container status definitions and change rules, see <a href="../../../04_usage/06_appliance/01_npu_hardware_fault_detection_and_rectification.md#container-recovery">Container Recovery</a>.</p>
-<div class="note" id="note18966355162717"><a name="note18966355162717"></a><a name="note18966355162717"></a><span class="notetitle">Note</span><div class="notebody"><p id="p179661455192711"><a name="p179661455192711"></a><a name="p179661455192711"></a>If the container information queried by status is incorrect, check whether the run service has been terminated or more than one <span id="ph47887203387"><a name="ph47887203387"></a><a name="ph47887203387"></a>Container Manager</span> is started in the environment.</p>
+<div class="note" id="note18966355162717"><a name="note18966355162717"></a><a name="note18966355162717"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p179661455192711"><a name="p179661455192711"></a><a name="p179661455192711"></a>If the container information queried by status is incorrect, check whether the run service has been terminated or more than one <span id="ph47887203387"><a name="ph47887203387"></a><a name="ph47887203387"></a>Container Manager</span> is started in the environment.</p>
 </div></div>
 </td>
 </tr>

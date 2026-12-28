@@ -17,9 +17,10 @@ None
 
 ## Response Description<a name="section_dpu_metrics_response"></a>
 
-Data is returned in the Prometheus-specific format, which is for reference only and the actual output shall prevail. DPU Exporter collects the following two types of metrics:
+Data is returned in the Prometheus-specific format, which is for reference only and the actual output shall prevail. DPU Exporter collects the following three types of metrics:
 
 - [Global Metrics (DPU Level)](#section_global_metrics)
+- [Global Metrics (RDMA Device Level)](#section_rdma_metrics)
 - [Interface-Level Metrics](#section_interface_metrics)
 
 ## Global Metrics (DPU Level)<a name="section_global_metrics"></a>
@@ -36,7 +37,7 @@ For the configuration method and matching rules of the trustlist, see [Trustlist
 
 ### Response Example
 
-```text
+```output
 # HELP dpu_roce_cmdq_ctr_ext_cmd roce counter: cmdq_ctr_ext_cmd
 # TYPE dpu_roce_cmdq_ctr_ext_cmd gauge
 dpu_roce_cmdq_ctr_ext_cmd{card="hinic0",card_type="CAL_2X400G_UB_EXP"} 2
@@ -44,11 +45,46 @@ dpu_roce_cmdq_ctr_roce_cc_resource_drain{card="hinic0",card_type="CAL_2X400G_UB_
 ...
 ```
 
+## Global Metrics (RDMA Device Level)<a name="section_rdma_metrics"></a>
+
+Queries the resource counters of the RDMA devices visible in the current network namespace (netns) from the Linux RDMA subsystem by running the `rdma resource show` command. The metric name format is `dpu_roce_<metric_name>`, and the label `rdma_device` is included, whose value is the RDMA device name in the command output. The metrics are taken from the `pd`, `cq`, `qp`, `cm_id`, `mr`, `ctx`, and `srq` fields respectively.
+
+**Table 1** RDMA metrics
+
+|Metric Name|Description|Labels|Type|
+|------|----|------|----|
+|dpu_roce_pd|Number of protection domains (PDs) on the RDMA device|rdma_device|gauge|
+|dpu_roce_cq|Number of completion queues (CQs) on the RDMA device|rdma_device|gauge|
+|dpu_roce_qp|Number of queue pairs (QPs) on the RDMA device|rdma_device|gauge|
+|dpu_roce_cm_id|Number of communication management IDs (CM IDs) on the RDMA device|rdma_device|gauge|
+|dpu_roce_mr|Number of memory regions (MRs) on the RDMA device|rdma_device|gauge|
+|dpu_roce_ctx|Number of contexts (CTXs) on the RDMA device|rdma_device|gauge|
+|dpu_roce_srq|Number of shared receive queues (SRQs) on the RDMA device|rdma_device|gauge|
+
+All the preceding metrics are collected by running the `rdma resource show` command. If no valid value is obtained for a metric of an RDMA device in consecutive collection periods, the latest valid value is retained for the first two collection periods, and the metric is no longer reported from the third collection period onward. After all metrics of a device are no longer reported, the device is no longer reported either. A newly discovered device is not reported until a valid value is obtained for the first time. If the `rdma resource show` command fails to be executed, the output is empty, or no device is parsed, the preceding rules for missing metrics apply.
+
+RDMA metrics cover only the devices visible in the current netns. When the RDMA subsystem runs in `exclusive` mode, devices allocated to other netns do not appear in the metrics.
+
+### Response Example
+
+```output
+# HELP dpu_roce_qp Number of RDMA queue pairs (QP) on the RDMA device
+# TYPE dpu_roce_qp gauge
+dpu_roce_pd{rdma_device="hrn5_0"} 2
+dpu_roce_cq{rdma_device="hrn5_0"} 1
+dpu_roce_qp{rdma_device="hrn5_0"} 1
+dpu_roce_cm_id{rdma_device="hrn5_0"} 0
+dpu_roce_mr{rdma_device="hrn5_0"} 0
+dpu_roce_ctx{rdma_device="hrn5_0"} 0
+dpu_roce_srq{rdma_device="hrn5_0"} 0
+...
+```
+
 ## Interface-Level Metrics<a name="section_interface_metrics"></a>
 
 The link status and traffic statistics metrics of the network interface are collected by reading files in the `/sys/class/net/<interface_name>/` directory. The metric name format is `dpu_interface_<metric_name>`, and labels include `card` and `interface`.
 
-**Table 1** Interface-level metrics
+**Table 2** Interface-level metrics
 
 |Metric Name|Description|Labels|Type|
 |------|----|------|----|
@@ -82,7 +118,7 @@ The link status and traffic statistics metrics of the network interface are coll
 
 ### Response Example
 
-```text
+```output
 # HELP dpu_interface_carrier link carrier status (1=up, 0=down)
 # TYPE dpu_interface_carrier gauge
 dpu_interface_carrier{card="hinic0",interface="ens3f0"} 1
@@ -95,7 +131,7 @@ dpu_interface_tx_bytes{card="hinic0",interface="ens3f0"} 987654321
 
 DPU Exporter starts the HTTP health probe service inside the component, which is used by the K8s livenessProbe mechanism to detect the component liveness status. The probe service is completely decoupled from the service HTTP service of DPU Exporter and uses a dedicated port (independent of the Metrics port 8083).
 
-**Table 2** Health probe interfaces
+**Table 3** Health probe interfaces
 
 | Item | Description |
 |------|------|
@@ -104,7 +140,7 @@ DPU Exporter starts the HTTP health probe service inside the component, which is
 | Default port | 11259 |
 | Protocol | HTTP (HTTPS when the `--tls-cert-file` and `--tls-private-key-file` parameters are correctly configured) |
 
-**Table 3** Response description
+**Table 4** Response description
 
 | Status Code | Trigger Condition | Description |
 |--------|---------|------|

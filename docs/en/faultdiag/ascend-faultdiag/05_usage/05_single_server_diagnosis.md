@@ -1,6 +1,6 @@
 # Single-Server Fault Diagnosis
 
-Single-server fault diagnosis can quickly complete log cleaning and fault diagnosis on a single server, without the need for multi-server log dumping.
+Single-server fault diagnosis can quickly complete log parsing and fault diagnosis on a single server, without the need for multi-server log dumping.
 
 It is suitable for quickly troubleshooting issues on a single server, without the need for cross-server analysis.
 
@@ -30,4 +30,3 @@ For the diagnostic result file, see [Diagnostic Result File](./04_fault_diagnosi
 
 > [!NOTE]
 > Single-server diagnosis scans fault events in all valid logs on a node. If an error occurs during diagnosis execution, you can view all exception information in the `diag_report.json` file.
->

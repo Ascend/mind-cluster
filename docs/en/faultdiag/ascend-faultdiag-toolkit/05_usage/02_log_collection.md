@@ -13,7 +13,7 @@ The tool supports two data collection modes:
 
 >[!NOTE]
 >
-> - For online collection commands, select the corresponding reference documentation based on the product model, for example: [Atlas 800T A3 iBMC Commands](https://support.huawei.com/enterprise/en/doc/EDOC1100517755/f3754fb1/about-this-document), [Switch Command Reference](https://support.huawei.com/enterprise/en/switches/s3700-s5700-s6700-pid-259602657?category=reference-guides&subcategory=command-reference).
+> - For online collection commands, select the corresponding reference documentation based on the product model, for example, [Atlas 800T A3 iBMC Commands](https://support.huawei.com/enterprise/en/doc/EDOC1100517755/f3754fb1/about-this-document) or [Switch Command Reference](https://support.huawei.com/enterprise/en/switches/s3700-s5700-s6700-pid-259602657?category=reference-guides&subcategory=command-reference).
 > - Offline log directory structure description: The tool supports automatic parsing of compressed packages, so no manual decompression is required during use. The offline log directory structure below shows the internal hierarchy of the compressed package to illustrate the important files within it.
 
 **Quick Navigation**
@@ -51,7 +51,7 @@ The tool automatically runs the following commands on the server over SSH for co
 | RoCE duplex | `hccn_tool -i {chip_phy_id} -duplex -g` | RoCE duplex mode |
 
 <!-- npu="950" id1 -->
-The preceding commands are applicable to <term>Atlas A3 products</term>. For <term>Ascend 950PR&950DT products</term>, in addition to the above commands, optical module information and NIC SFP information are also additionally collected. For details, please refer to the table below.
+The preceding commands are applicable to <term>Atlas A3 products</term>. For <term>Ascend 950PR&950DT products</term>, in addition to the above commands, optical module information and NIC SFP information are additionally collected. For details, refer to the table below.
 <!-- end id1 -->
 
 <!-- npu="950" id2 -->
@@ -70,7 +70,7 @@ The preceding commands are applicable to <term>Atlas A3 products</term>. For <te
 
 ### Offline Log Collection
 
-The tool supports three versions of offline log structures. Version identification is performed automatically by the tool and does not require manual specification. Collect logs by using any of the following [host log collection scripts](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/ascend-fd-tk/host_collector). After collection, a `{file_name}.tar.gz` file is obtained. Place the compressed package directly into the log collection directory.
+The tool supports three versions of offline log structures. Version identification is performed automatically by the tool and does not require manual specification. Use any of the following [Host log collection scripts](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/ascend-fd-tk/host_collector) to collect logs. After collection, a `{file_name}.tar.gz` file is obtained. Place the compressed package directly into the log collection directory.
 
 - Version 1: Collect logs by executing the `tool_log_collection_out_version_all_<version>.sh` script.
 - Version 2: Collect logs by executing the `device_log_collect_<version>.sh` script.
@@ -134,7 +134,7 @@ The tool automatically collects the following data items through the BMC IPMI pr
 
 In addition, the tool provides a built-in command [collect_bmc_dump_info](../06_api/03_collect/collect_bmc_dump_info.md) for online collection of BMC dump info logs. This command triggers BMC one-click collection through `ipmcget -d diaginfo` and downloads `dump_info.tar.gz` to `{home_directory}/cache/bmc_dump_cache/`. After decompression, the downloaded archive contains the data items shown in the table above and can be directly placed into the BMC log collection directory for offline diagnosis.
 
-Example of BMC log collection in non-interactive mode (showing commands and output):
+BMC log collection in non-interactive mode (showing commands and output):
 
 ```bash
 # Configure BMC information (IP/account and password/key/password-free) and BMC log collection
@@ -201,7 +201,7 @@ After logging in to the switch via SSH, the tool automatically executes the foll
 | Interface hilink SNR | `dis int hilink snr \| n` |
 | Transceiver information | `display interface transceiver verbose \| no-more` |
 | Interface channel information | `display interface information \| no-more` |
-| Serdes dump information | `display for info enp s 1 c {chip_id} "get port serdes dump-info macro-id {port_id} lane-id {lane_id} hilink {type}" \| no-more` |
+| SerDes dump information | `display for info enp s 1 c {chip_id} "get port serdes dump-info macro-id {port_id} lane-id {lane_id} hilink {type}" \| no-more` |
 
 <a id="switch-offline-log"></a>
 
@@ -209,14 +209,14 @@ After logging in to the switch via SSH, the tool automatically executes the foll
 
 The following two types of logs are mainly required for switch offline logs:
 
-- **CLI command output logs (diag text logs)**: Contain the execution results of various switch commands. Use either of the following methods to collect them:
+- **CLI command output logs (diag text logs)**: Contain the execution results of various switch commands, and use either of the following methods to collect them:
   - Method 1: After logging in to the switch, run `display diagnostic-information {filename}.txt`.
   - Method 2: After logging in to the switch, manually run the key commands (which must include `display current-configuration`), save the output text to a `.txt` file, and export it. For the commands to run, see [Switch Commands](https://gitcode.com/Ascend/mindcluster-deploy/tree/master/ascend-fd-tk/switch_collector).
 - **Diagnostic logs**: Structured logs generated by the switch diagnostic tool (`diagnostic_information.zip`). Log in to the switch, run `collect diagnostic information`, and export the zip package.
 
 Compress all logs collected via the above methods into a single compressed package and place it directly into the switch log collection directory. The logs will be automatically extracted and analyzed during parsing.
 
-The switch log directory structure is as follows:
+The switch log collection directory structure is as follows:
 
 ```text
 Switch log collection directory/

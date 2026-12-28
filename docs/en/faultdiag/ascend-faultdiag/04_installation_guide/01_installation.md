@@ -1,61 +1,63 @@
 # Installation and Deployment
 
+This chapter describes how to install and deploy ascend-fd, including installation via the wheel package and via MindCluster Ascend Deployer.
+
 ## Before You Begin
 
 - Deploy ascend-fd independently on each server. If it is deployed in a shared directory for use by multiple servers, functional exceptions or performance issues may occur.
-- ascend-fd requires Python 3.7 or later. To use the performance degradation feature (device resource analysis and network congestion analysis), Python 3.8 or later is required. Before installation, check whether the Python version meets the requirement.
+- ascend-fd requires Python 3.7 or later. To use the performance degradation analysis feature (device resource analysis and network congestion analysis), Python 3.8 or later is required. Before installation, check whether the Python version meets the requirement.
 - Before installation, check whether the remaining drive space is sufficient (5 GB or more is recommended) and whether the network connection is normal. The installation process requires network access to download third-party dependency libraries.
 - Update security patches or upgrade third-party software to the latest version in a timely manner.
 
 ## Installation Methods
 
-ascend-fd supports installation via the Whl package and via MindCluster Ascend Deployer. Installation via the Whl package is recommended.
+ascend-fd supports installation via the wheel package and via MindCluster Ascend Deployer. Installation via the wheel package is recommended.
 
-### Installation via Whl (Recommended)
+### Installation via Wheell (Recommended)
 
 #### Obtaining the Software Package
 
 Refer to this chapter to obtain the required software packages. Downloading the binary software indicates that you agree to the terms and conditions of the [Software License Agreement 2.0](https://www.hiascend.com/en/legal/softlicense). Downloading the source software indicates that you agree to the terms and conditions of Apache License Version 2.0.
 
-You can obtain the software package by downloading the zip package from the open-source community or by compiling the Whl package from source code.
+Obtain the software package in either of the following ways.
 
-1. Download software packages.
+**Method 1: Download the zip package from the open-source community**
 
-    | Software Package                                      | Subfile                                                         | Description                          | Link                                                         |
-    |-------------------------------------------------------|-----------------------------------------------------------------|--------------------------------------|--------------------------------------------------------------|
-    | `Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip` | `ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`          | ascend-fd installation package | [Download link](https://gitcode.com/Ascend/mind-cluster/releases/v26.2.0) |
+| Software Package                                      | Subfile                                                         | Description                          | Link                                                         |
+|-------------------------------------------------------|-----------------------------------------------------------------|--------------------------------------|--------------------------------------------------------------|
+| `Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip` | `ascend_faultdiag-{version}-py3-none-linux_{arch}.whl`          | ascend-fd installation package | [Download link](https://gitcode.com/Ascend/mind-cluster/releases/v26.3.0) |
 
-    > [!NOTE]
-    >
-    > - `{version}` is the software package version. Change it as needed, for example, 26.2.0.
-    > - `{arch}` is the software package architecture, which can be `x86_64` or `aarch64`. Change it as needed. You can run the `arch` command to view it.
-    > - To prevent the software package from being maliciously tampered with during transfer or storage, you are advised to verify the SUM value of the software package. To verify the SUM value, refer to [Software Package SUM Value Verification](#software-package-sum-value-verification-procedure).
+> [!NOTE]
+>
+> - `{version}` is the software package version. Change it as needed, for example, 26.3.0.
+> - `{arch}` is the software package architecture, which can be `x86_64` or `aarch64`. Change it as needed. You can run the `arch` command to view it.
+> - To prevent the software package from being maliciously tampered with during transfer or storage, you are advised to verify the checksum of the software package. To verify the checksum, refer to [Software Package Checksum Verification](#software-package-checksum-verification-procedure).
 
-2. Compile the Whl package from source code.
+**Method 2: Compile the Wheel package from source code**
 
-    1. Clone the repository.
+1. Clone the repository.
 
-        ```shell
-        git clone https://gitcode.com/Ascend/mind-cluster
-        # Switch to the ascend-faultdiag directory
-        cd mind-cluster/component/ascend-faultdiag
-        ```
+    ```shell
+    git clone https://gitcode.com/Ascend/mind-cluster
+    # Switch to the ascend-faultdiag directory
+    cd mind-cluster/component/ascend-faultdiag
+    ```
 
-    2. Use `pip3` to install the third-party dependency libraries required for compilation.
+2. Use `pip3` to install the third-party dependency libraries required for compilation.
 
-        ```shell
-        pip3 install -r src/requirements.txt && pip3 install 'setuptools>=60.3.0' 'wheel>=0.45.1'
-        ```
+    ```shell
+    pip3 install -r src/requirements.txt && pip3 install 'setuptools>=60.3.0' 'wheel>=0.45.1'
+    ```
 
-    3. To customize version information, create a `service_config.ini` file in the current directory (`mind-cluster/component/ascend-faultdiag`) and fill in the version number, such as `26.2.0`. The version number format must comply with [Python version specifications](https://packaging.python.org/en/latest/specifications/version-specifiers/).
+3. To customize version information, create a `service_config.ini` file in the current directory (`mind-cluster/component/ascend-faultdiag`) and fill in the version number, such as `26.3.0`. The version number format must comply with [Python version specifications](https://packaging.python.org/en/latest/specifications/version-specifiers/).
 
-    4. Execute the build script.
+4. Execute the build script.
 
-        ```shell
-        bash build/build.sh
-        ```
+    ```shell
+    bash build/build.sh
+    ```
 
-    After running the build script, the `ascend_faultdiag-{version}-py3-none-linux_{arch}.whl` file is generated in the `output/` directory.
+After running the build script, the `ascend_faultdiag-{version}-py3-none-linux_{arch}.whl` file is generated in the `output/` directory.
 
 #### Installation Procedure
 
@@ -69,13 +71,14 @@ You can obtain the software package by downloading the zip package from the open
     unzip Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip
     ```
 
-4. Perform the installation.
+4. Go to the extracted directory or the build output directory `output/`, and perform the installation.
 
     ```shell
+    # cd to the extracted directory or the build output directory
     pip3 install ascend_faultdiag-{version}-py3-none-linux_{arch}.whl --log ~/.ascend_faultdiag/install.log
     ```
 
-    > If the performance degradation feature is required, install the third-party libraries: `pip3 install 'scikit-learn>=1.3.0' 'pandas>=2.0.3'`
+    If the performance degradation analysis feature is required, install the third-party libraries: `pip3 install 'scikit-learn>=1.3.0' 'pandas>=2.0.3'`.
 
 5. It is recommended that you modify the directory permissions to improve security.
 
@@ -92,8 +95,8 @@ You can obtain the software package by downloading the zip package from the open
 
     The version number in the output indicates that the installation is successful, for example:
 
-    ```shell
-    ascend-fd v26.2.0
+    ```output
+    ascend-fd v26.3.0
     ```
 
 #### Log Description
@@ -111,13 +114,13 @@ To install ascend-fd on a single server or multiple servers in batches, refer to
 
 ## Reference
 
-### Software Package SUM Value Verification Procedure
+### Software Package Checksum Verification Procedure
 
-1. Download the [Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip.sha256sum](https://gitcode.com/Ascend/mind-cluster/releases/v26.2.0) file.
+1. Download the [Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip.sha256sum](https://gitcode.com/Ascend/mind-cluster/releases/v26.3.0) file.
 
 2. Place `Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip.sha256sum` and `Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip` in the same directory, and run the following command to perform verification.
 
-    ```bash
+    ```shell
     sha256sum -c Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip.sha256sum
     ```
 
@@ -125,6 +128,6 @@ To install ascend-fd on a single server or multiple servers in batches, refer to
 
     The output is as follows, indicating that the software package has passed verification.
 
-    ```bash
+    ```output
     Ascend-mindxdl-faultdiag_{version}_linux-{arch}.zip: OK
     ```

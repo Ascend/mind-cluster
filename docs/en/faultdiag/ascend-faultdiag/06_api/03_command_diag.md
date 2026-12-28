@@ -56,7 +56,7 @@ ascend-fd diag -i /tmp/parse_out -o /tmp/diag_out
     |                                                                                       Ascend Fault-Diag Report                                                                                       |
     +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+                                                                                                                                                                       |   Version Information   |   Type     | Version                                                                                                                                                                     |
     +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                                                                                    |
+    |              | Fault-Diag | 26.3.0                                                                                                                                                                    |
     +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | Root Cause Node Analysis |    Type    | Description                                                                                                                                                                     |
     +--------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -110,7 +110,7 @@ ascend-fd diag -i /tmp/parse_out -o /tmp/diag_out
     +--------------+------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
     |   Version Information   |    Type    | Version                                                                                                                                                           |
     +--------------+------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                                                                        |
+    |              | Fault-Diag | 26.3.0                                                                                                                                                        |
     +--------------+------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | Root Cause Node Analysis |    Type    | Description                                                                                                                                                           |
     +--------------+------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -138,7 +138,7 @@ ascend-fd diag -i /tmp/parse_out -o /tmp/diag_out
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     |   Version Information   |    Type    | Version                                                                                                                                                              |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    |              | Fault-Diag | 26.2.0                                                                                                                                                           |
+    |              | Fault-Diag | 26.3.0                                                                                                                                                           |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | Root Cause Analysis |    Type    | Description                                                                                                                                                              |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -147,7 +147,7 @@ ascend-fd diag -i /tmp/parse_out -o /tmp/diag_out
     |              |  First Error Node  | xx.xx.xx.xx device-11: 2025-06-17-17:03:02.614708                                                                                                                 |
     |              |  Last Error Node  | xx.xx.xx.xx device-11: 2025-06-17-17:03:02.614708                                                                                                                 |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | Fault Event Analysis |    Description    | Description                                                                                                                                                              |
+    | Fault Event Analysis |    Type    | Description                                                                                                                                                              |
     +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | Suspected Root Cause Fault |   Status Code   | xxx                                                                                                                                                            |
     |              |  Fault Category  | Category: Software Component: MindIE Module: LLM                                                                                                                             |
@@ -176,14 +176,14 @@ Diagnose performance degradation issues during training. Example output:
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
 |   Version Information   |    Type    | Version                                                                                                                   |
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
-|              |Fault-Diag| 26.2.0                                                                                                                  |
+|              |Fault-Diag| 26.3.0                                                                                                                  |
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
 | Root Cause Analysis |    Type    | Description                                                                                                                   |
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
 |              |   Description   | No root cause node was diagnosed. The fault event analysis will attempt to detect all devices.                                                                       |
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
 |              | Root Cause Node | ['Unknown Device']                                                                                                     |
-|              | Symptom | No error logs found in Plogs from all valid nodes, and no heartbeat information found in Plogs from all nodes. | | | | Root cause node cannot be located. Please also confirm whether this is a normal training job. |
+|              | Symptom | No error logs found in Plogs from all valid nodes, and no heartbeat information found in Plogs from all nodes. Root cause node cannot be located. Please also confirm whether this is a normal training job. |
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
 | Fault Event Analysis |   Type   | Description                                                                                                                   |
 +--------------+----------+------------------------------------------------------------------------------------------------------------------------+
@@ -234,7 +234,7 @@ Output example:
 +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
 |   Version Information   |    Type    | Version                                                                                                                                            |
 +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
-|              | Fault-Diag | 26.2.0                                                                                                                                         |
+|              | Fault-Diag | 26.3.0                                                                                                                                         |
 +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
 | Root Cause Node Analysis |    Type    | Description                                                                                                                                            |
 +--------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -277,11 +277,11 @@ Output example:
 | -            | Symptom    | Symptom of the root cause node analysis.                                                                                   |
 | -            | First Error Node   | The device where the earliest error occurred in the task.                                                                               |
 | -            | Last Error Node   | The device where the latest error occurred in the task.                                                                               |
-| -            | Plog Log   | When the root cause node is `Unknown Device` and a first error node exists, displays the first 10 lines of Plog logs starting from the first error log line of the first error node.        |
+| -            | Plog   | When the root cause node is `Unknown Device` and a first error node exists, displays the first 10 lines of Plog logs starting from the first error log line of the first error node.        |
 | -            | Log Desc   | When the root cause node is `Unknown Device` and a first error node exists, displays the path description of the original Plog logs of the first error node.                     |
 | -            | Root Cause Node Chain | Propagation relationship of the faulty node when retransmission times out.                                                                             |
 | -            | Inter-device Waiting Chain | Propagation relationship of the faulty node when a Socket/Notify timeout occurs.                                                                  |
-| Fault event analysis | -          | Used to analyze the root cause error of the device where the fault root cause node resides.                                                                   |
+| Fault Event Analysis | -          | Used to analyze the root cause error of the device where the fault root cause node resides.                                                                   |
 | -            | Status Code     | <ul><li>When a fault is diagnosed, displays the specific fault code.</li><li>When no fault is diagnosed, displays `NORMAL_OR_UNSUPPORTED`.</li></ul> |
 | -            | Fault Name   | The specific fault name.                                                                                           |
 | -            | Fault Category   | The category of the fault and the component and module where it resides.                                                                             |
@@ -311,7 +311,7 @@ Output example:
 
 ```text
 Diagnosis output directory
-├── fault_diag_result
+└── fault_diag_result
     ├── diag_report.json    # Diagnostic result
     └── diag_report_{instance_name}.json    # Multi-instance inference diagnosis results, for example, diag_report_192.168.0.1-192.168.0.2.json
 ```
@@ -320,7 +320,7 @@ Example of `diag_report.json`:
 
 ```json
 {
-    "Version": "26.2.0",
+    "Version": "26.3.0",
     "Build_Time": "2026-05-19",
     "Task_id": "20260714035618106072_df7bf6b1-c77a-4991-b92c-a563e952077e",
     "Root_Cluster": {
@@ -456,10 +456,10 @@ Example of `diag_report.json`:
 | `error_log`      | String | Error log content.                                                                          |
 <!-- markdownlint-enable -->
 
-<!-- markdownlint-disable MD013-->
->[!NOTE]
+<!-- markdownlint-disable MD013 -->
+> [!NOTE]
 >
->`show_device_info` is output only when the root cause node is not an `Unknown Device` or a first error node exists, and it contains fields only when the first root cause/error node has error logs.
+> `show_device_info` is output only when the root cause node is not an `Unknown Device` or a first error node exists. It includes specific fields only when the first root cause node or the first-error node has error logs.
 
 - `Knowledge_Graph` fields
 

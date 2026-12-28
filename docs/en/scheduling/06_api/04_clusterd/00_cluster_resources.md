@@ -15,7 +15,7 @@ After ClusterD starts, the following ConfigMaps are created:
 
 |Parameter|Description|
 |--|--|
-|mindx-dl-nodeinfo-kwok-node-0|The prefix is fixed as `mindx-dl-nodeinfo`, and `kwok-node-0` is the node name, which facilitates locating the specific node where a fault occurs.|
+|mindx-dl-nodeinfo-*\<kwok-node-0\>*|The prefix is fixed as `mindx-dl-nodeinfo`, and `kwok-node-0` is the node name, which facilitates locating the specific node where a fault occurs.|
 |NodeInfo|Node fault information.|
 |FaultDevList|List of faulty devices on a node.|
 |- DeviceType|Type of the faulty device.|
@@ -30,7 +30,7 @@ After ClusterD starts, the following ConfigMaps are created:
 
 |Parameter|Description|
 |--|--|
-|mindx-dl-deviceinfo-kwok-node-0|The prefix is fixed as `mindx-dl-deviceinfo`, and `kwok-node-0` is the node name, used to locate the specific node where a fault occurs.|
+|mindx-dl-deviceinfo-*\<kwok-node-0\>*|The prefix is fixed as `mindx-dl-deviceinfo`, and `kwok-node-0` is the node name, used to locate the specific node where a fault occurs.|
 |huawei.com/Ascend910|<ul><li>Name information of the chips available on the current node. When there are multiple chips, they are concatenated with commas.</li><li><term>Ascend 950PR&950DT products</term> use `huawei.com/npu` as the parameter.</li></ul>|
 |huawei.com/Ascend910-NetworkUnhealthy|<ul><li>Name information of the chips with unhealthy network on the current node. When there are multiple chips, they are concatenated with commas.</li><li><term>Ascend 950PR&950DT products</term> use `huawei.com/npu-NetworkUnhealthy` as the parameter.</li></ul>|
 |huawei.com/Ascend910-Unhealthy|<ul><li>Name information of the unhealthy chips on the current node. When there are multiple chips, they are concatenated with commas.</li><li><term>Ascend 950PR&950DT products</term> use `huawei.com/npu-Unhealthy` as the parameter.</li></ul>|
@@ -113,7 +113,7 @@ After ClusterD starts, the following ConfigMaps are created:
 |FaultCode|Fault code, used to identify the fault type.|
 |Time|First fault detection time, in Unix millisecond timestamp format.|
 |Description|Fault description information.|
-|FaultLevel|Fault level.|
+|FaultLevel|Fault handling level.|
 
 ## statistic-fault-info<a name="section1153232554520"></a>
 
@@ -173,7 +173,7 @@ This ConfigMap is located in the `cluster-system` namespace created by the user.
 
 The following is an example:
 
-```json
+```output
 Name:         clusterd-manual-info-cm
 Namespace:    cluster-system
 Labels:       <none>

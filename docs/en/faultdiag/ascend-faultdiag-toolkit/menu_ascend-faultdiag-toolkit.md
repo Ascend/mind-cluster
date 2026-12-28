@@ -44,5 +44,5 @@
   - [Maintenance Commands](06_api/06_maintenance/clear_cache.md)
 - [References](07_references/menu_references.md)
   - [FAQs](07_references/01_faq.md)
-  - [Diagnosis Item Reference](07_references/02_diagnosis_items.md)
+  - [Diagnostic Item Reference](07_references/02_diagnosis_items.md)
   - [Glossary](07_references/03_list_of_terms.md)

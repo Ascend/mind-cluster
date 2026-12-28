@@ -20,7 +20,7 @@ After ClusterD is started, it creates or updates a ConfigMap named `component-ve
 | - type             | Component type. The value is DaemonSet                                        |
 | - versions        | Statistics on the number of each version                                                 |
 | - totalNodes        | Number of cluster nodes                                                   |
-| - queryCommand          | Command for querying the detailed version information of the corresponding component in the node annotation. When using this command, remove the escape character (/).       |
+| - queryCommand          | Command for querying the detailed version information of the corresponding component in the node annotation. When using this command, remove the escape character (`/`).       |
 | noded              | Detailed version information of NodeD in the cluster, aggregated by ClusterD. For details about the fields, see the preceding information.                     |
 | k8s-rdma-shared-dp | Detailed version information of K8s RDMA Shared Dev Plugin in the cluster, aggregated by ClusterD. For details about the fields, see the preceding information. |
 | ascend-dra         | Detailed version information of Ascend DRA in the cluster, aggregated by ClusterD. For details about the fields, see the preceding information.                |

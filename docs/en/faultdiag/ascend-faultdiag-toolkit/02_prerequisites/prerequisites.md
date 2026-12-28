@@ -10,7 +10,7 @@ Before using ascend-fd-tk, you are advised to understand the following concepts.
 | iBMC | Huawei server intelligent baseboard management controller. This tool accesses Huawei iBMC through the `ipmcget` commands.                                 |
 | Switch | Network switching device used for network communication between cluster nodes. Switch logs can be collected for network diagnosis.                                           |
 | Host | Host server, a compute node that runs training or inference tasks.                                                         |
-| HCCS | Huawei Cache Coherent System, Huawei cache-coherent system interconnect bus used for high-speed interconnection between CPUs and NPUs. The tool supports HCCS link diagnosis. |
+| HCCS | Huawei Cache Coherence System, a Huawei cache coherence system used for high-speed interconnection between CPUs and NPUs. The tool supports HCCS link diagnosis. |
 | RoCE | RDMA over Converged Ethernet, a remote direct memory access technology based on converged Ethernet. RoCE switches are used for data transmission on the RoCE parameter plane.     |
 | UnifiedBus | Huawei cluster high-speed switching plane, divided into two layers: L1 (intra-chassis interconnection) and L2 (cross-chassis interconnection).                                     |
 | Network plane | Different network subnets in a cluster. In multi-network-plane scenarios, collection must be performed in batches.                                                     |
@@ -27,7 +27,7 @@ The AI SuperPoD intelligent computing cluster consists of two parts that togethe
 
 The 384-NPU-module Atlas 800T A3 is used as a typical example to illustrate the networking composition. The schematic diagram of the 384-NPU-module SuperPoD networking solution is as follows:
 
-![Schematic diagram of the 384-NPU-module SuperPoD networking solution](../../figures/ascend-faultdiag-toolkit/384-NPU-module-SuperPoD-networking.PNG)
+![384 SuperPoD networking topology: interconnection between intelligent computing servers and the RoCE parameter plane and the UnifiedBus L1/L2 switching plane](../../figures/ascend-faultdiag-toolkit/384-NPU-module-SuperPoD-networking.PNG)
 
 The entire computing cluster consists of a physically isolated RoCE parameter plane and a UnifiedBus switching plane.
 

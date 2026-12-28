@@ -1,5 +1,7 @@
 # Introduction
 
+This chapter introduces MindCluster Ascend FaultDiag Toolkit, a link fault diagnosis tool, covering its applicable scenarios, core capabilities, and usage process.
+
 ## Overview
 
 MindCluster Ascend FaultDiag Toolkit (abbreviated as ascend-fd-tk) is a link fault diagnosis tool for Ascend AI clusters. The tool provides both interactive and non-interactive operation modes, and supports two data processing capabilities: online automatic data collection and offline log parsing. It can collect cluster device information, conduct automated inspection diagnosis, and locate link faults in a cluster through information of servers, L1/L2 UnifiedBus switches, RoCE switches, and BMC.
@@ -36,7 +38,7 @@ ascend-fd-tk supports the following operating systems:
 
 Complete fault diagnosis by following the link fault diagnosis procedure below.
 
-1. **Install the tool**: Install the tool using the Whl package.
+1. **Install the tool**: Install the tool using the wheel package.
 2. **Configure the configuration file** (optional): Provide additional configuration information such as the equipment room location.
 3. **Configure the data source/Set the log path**: In online mode, configure the connection file; in offline mode, set the log directory.
 4. **Parse logs**: In online mode, device logs are automatically collected and parsed; in offline mode, log information is directly parsed.
@@ -48,6 +50,6 @@ Complete fault diagnosis by following the link fault diagnosis procedure below.
 
 ## Disclaimer
 
-- This document may contain third-party information, products, services, software, components, data, or content (collectively referred to as "third-party content"). Huawei does not control and assumes no responsibility for any third-party content, including but not limited to its accuracy, compatibility, reliability, availability, legality, appropriateness, performance, non-infringement, update status, unless otherwise expressly stated in this document. Any mention or reference to third-party content in this document does not constitute endorsement or warranty by Huawei of such third-party content.
+- This document may contain third-party information, products, services, software, components, data, or content (collectively referred to as "third-party content"). Huawei does not control and assumes no responsibility for any third-party content, including but not limited to its accuracy, compatibility, reliability, availability, legality, appropriateness, performance, non-infringement, and update status, unless otherwise expressly stated in this document. Any mention or reference to third-party content in this document does not constitute endorsement or warranty by Huawei of such third-party content.
 - This feature reads and processes the relevant raw logs and monitoring metric files collected by users from the input directory. Users must ensure that such files contain no sensitive information or personal data. Huawei does not control and assumes no responsibility for the content of the input data.
 - If users require third-party licenses, they must obtain such licenses through lawful means, unless otherwise expressly stated in this document.

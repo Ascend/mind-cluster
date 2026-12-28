@@ -1,5 +1,7 @@
 # Configuring Inference Job Instance Rescheduling<a name="ZH-CN_TOPIC_0000002484224852"></a>
 
+This section describes how to configure inference job instance rescheduling, including the chip and software fault types supported by AIBrix, the instance-level rescheduling configuration method, and the rescheduling verification procedure.
+
 ## Prerequisites<a name="section12668751507"></a>
 
 AIBrix service deployment has been completed. For details, see [AIBrix Documentation](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html).
@@ -113,7 +115,7 @@ After the task is successfully deployed, perform the following operations:
 
     You can see Prefill and Decode instance information similar to the following:
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                                  READY   STATUS    RESTARTS   AGE
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-0      1/1     Running   0          <time>
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1      1/1     Running   0          <time>
@@ -137,7 +139,7 @@ After the task is successfully deployed, perform the following operations:
 
     You can see that `vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1` has changed to the `Error` status:
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                                  READY   STATUS    RESTARTS   AGE
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-0      1/1     Running   0          <time>
     default     vllm-1p1d-roleset-<id>-prefill-<prefill-ins>-0-1      1/1     Error     0          <time>

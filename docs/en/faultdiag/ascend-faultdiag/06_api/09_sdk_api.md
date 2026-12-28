@@ -38,7 +38,7 @@ parse_fault_type(input_log_list: list) -> Tuple[List, List]
 
 | Parameter      | Type | Description                          |
 |----------------|------|--------------------------------------|
-| `input_log_list` | List | List of service logs entered by the user |
+| `input_log_list` | List | List of service logs provided by the user |
 
 **input_log_list Example**
 
@@ -101,7 +101,7 @@ parse_fault_type(input_log_list: list) -> Tuple[List, List]
         },
         "device_list": [
             {
-                "server": "172.0.0.1",
+                "server": "192.168.0.1",
                 "device": [
                     "0", "1", "2"
                 ]
@@ -191,7 +191,7 @@ parse_root_cluster(input_log_list: list) -> Tuple[List, List]
 | `log_items[].item_type`  | String       | Yes       | Log item type            |
 | `log_items[].pid`        | Integer      | Yes       | Process ID               |
 | `log_items[].device_id`  | Integer      | No        | Device ID                |
-| `log_items[].rank_id`    | Integer      | No        | Communication domain ID  |
+| `log_items[].rank_id`    | Integer      | No        | Rank ID within the communication domain|
 | `log_items[].log_lines`  | List[String] | Yes       | Log lines to be parsed   |
 
 ##### Return Values
@@ -279,6 +279,7 @@ Each element in the list corresponds to the parsing result of one server, with t
 | `<pid>.base.server_id`                             | String       | Yes              | Server IP                                            |
 | `<pid>.base.root_list`                             | List[String] | Yes              | List of root node identifiers                        |
 | `<pid>.base.timeout_param`                         | Object       | Yes              | Timeout                                  |
+| `<pid>.base.rank_info_list`                        | List         | Yes              | Rank information                                     |
 | `<pid>.base.rank_map`                              | Object       | Yes              | Communication domain information, keyed by `instance_id` |
 | `<pid>.base.rank_map.<instance_id>.rank_id`        | String       | Yes              | Rank ID within the communication domain              |
 | `<pid>.base.rank_map.<instance_id>.rank_num`       | Integer      | Yes              | Total number of ranks within the communication domain |
@@ -302,8 +303,8 @@ Each element in the list corresponds to the parsing result of one server, with t
 | `<pid>.start_resumable_training_time`              | String       | Yes              | Resumable training start time                        |
 | `<pid>.plog_parsed_name`                           | String       | Yes              | Name of the generated plog parsing file              |
 | `<pid>.show_logs`                                  | Object       | Yes              | Display logs                                         |
-| `<pid>.show_logs.error`                            | List[String] | Yes              | Error logs (up to several lines displayed)           |
-| `<pid>.show_logs.normal`                           | List[String] | Yes              | Normal logs (up to several lines displayed)          |
+| `<pid>.show_logs.error`                            | List[String] | Yes              | Error logs (only the first few lines are displayed)           |
+| `<pid>.show_logs.normal`                           | List[String] | Yes              | Normal logs (only the first few lines are displayed)          |
 | `<pid>.aicpu_notify_wait_remote`                   | String       | Yes              | Remote peer information for AICPU notify waiting     |
 | `mindie`                                           | Boolean      | No               | Whether it is a MindIE parsing result (present only when MindIE logs are included) |
 | `link_error_info_map`                              | Object       | No               | Link error information, keyed by local IP with the value being the list of remote IPs |
@@ -506,14 +507,14 @@ parse_knowledge_graph(input_log_list: list, custom_entity: dict = None) -> Tuple
 
 | Return Value | Type         | Description                                        |
 |--------------|--------------|----------------------------------------------------|
-| `results`      | List         | Fault events with high relevance after cleaning and integration |
+| `results`      | List         | Fault events with high relevance after parsing and integration |
 | `err_msg_list` | List[String] | List of errors generated during interface execution |
 
 **results Example**
 
 > [!NOTE]
 >
-> Each element in the list corresponds to the cleaning result of one server, including the fault event analysis (`root_causes`) of each device on that server.
+> Each element in the list corresponds to the parsing result of one server, including the fault event analysis (`root_causes`) of each device on that server.
 
 ```json
 [
@@ -521,7 +522,7 @@ parse_knowledge_graph(input_log_list: list, custom_entity: dict = None) -> Tuple
         "server": "10.1.1.1",
         "fault": [
             {
-                "parse_version": "26.2.0",
+                "parse_version": "26.3.0",
                 "response": {
                     "0": {
                         "analyze_success": true,
@@ -571,22 +572,22 @@ parse_knowledge_graph(input_log_list: list, custom_entity: dict = None) -> Tuple
 | `fault[].response.<source_device>.analyze_success`     | Boolean      | Yes     | Whether the analysis succeeds.<ul><li>`true`: success</li><li>`false`: failure</li></ul>        |
 | `fault[].response.<source_device>.error`               | String       | Yes     | Error message (`"None"` when there is no error)              |
 | `fault[].response.<source_device>.root_causes`         | Object       | Yes     | Root cause event dictionary, with the key being the fault code            |
-| `root_causes.<code>.code`                              | String       | Yes     | Fault code                                     |
-| `root_causes.<code>.entities_attribute`                | Object       | Yes     | Fault entity attribute                               |
-| `root_causes.<code>.entities_attribute.component`      | String       | Yes     | Fault component                                   |
-| `root_causes.<code>.entities_attribute.module`         | String       | Yes     | Fault module                                   |
-| `root_causes.<code>.entities_attribute.cause_zh`       | String       | Yes     | Fault cause (Chinese)                           |
-| `root_causes.<code>.entities_attribute.description_zh` | String       | Yes     | Fault description (Chinese)                           |
-| `root_causes.<code>.entities_attribute.suggestion_zh`  | List[String] | Yes     | Suggested solution (Chinese)                           |
-| `root_causes.<code>.entities_attribute.class`          | String       | Yes     | Fault category                                   |
-| `root_causes.<code>.events_attribute`                  | List[Object] | Yes     | List of events that trigger this root cause                       |
-| `root_causes.<code>.events_attribute[].event_code`     | String       | Yes     | Event fault code                                 |
-| `root_causes.<code>.events_attribute[].key_info`       | String       | Yes     | Key log information of the event                           |
-| `root_causes.<code>.events_attribute[].type`           | String       | Yes     | Event type                                   |
-| `root_causes.<code>.events_attribute[].source_device`  | String       | Yes     | Source device of the event                               |
-| `root_causes.<code>.events_attribute[].occur_time`     | String       | Yes     | Event occurrence time                               |
-| `root_causes.<code>.events_attribute[].event_id`       | String       | Yes     | Unique event identifier                               |
-| `root_causes.<code>.chains`                            | Object       | Yes     | Fault propagation chain                                 |
+| `fault[].response.<source_device>.root_causes.<code>.code`                              | String       | Yes     | Fault code                                     |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute`                | Object       | Yes     | Fault entity attribute                               |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute.component`      | String       | Yes     | Fault component                                   |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute.module`         | String       | Yes     | Fault module                                   |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute.cause_zh`       | String       | Yes     | Fault cause (Chinese)                           |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute.description_zh` | String       | Yes     | Fault description (Chinese)                           |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute.suggestion_zh`  | List[String] | Yes     | Suggested solution (Chinese)                           |
+| `fault[].response.<source_device>.root_causes.<code>.entities_attribute.class`          | String       | Yes     | Fault category                                   |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute`                  | List[Object] | Yes     | List of events that trigger this root cause                       |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute[].event_code`     | String       | Yes     | Event fault code                                 |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute[].key_info`       | String       | Yes     | Key log information of the event                           |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute[].type`           | String       | Yes     | Event type                                   |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute[].source_device`  | String       | Yes     | Source device of the event                               |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute[].occur_time`     | String       | Yes     | Event occurrence time                               |
+| `fault[].response.<source_device>.root_causes.<code>.events_attribute[].event_id`       | String       | Yes     | Unique event identifier                               |
+| `fault[].response.<source_device>.root_causes.<code>.chains`                            | Object       | Yes     | Fault propagation chain                                 |
 
 **err_msg_list Example**
 
@@ -640,7 +641,7 @@ diag_knowledge_graph(input_log_list: list) -> Tuple[List, List]
                 "description_zh": "故障事件分析模块无结果，可能为正常训练作业，无故障发生。如果训练任务异常中断，存在问题无法解决，请联系华为工程师处理。",
                 "suggestion_zh": "1. 若存在问题无法解决，请联系华为工程师定位排查",
                 "class": "",
-                "fault_source": ["1.1.1.1 device-Unknown"],
+                "fault_source": ["10.1.1.1 device-Unknown"],
                 "fault_chains": []
             }
         ]

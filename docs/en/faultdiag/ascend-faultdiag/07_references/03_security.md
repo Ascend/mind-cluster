@@ -1,14 +1,16 @@
 # Security Hardening
 
+This section describes the security hardening requirements of ascend-fd, including file permission settings and system security configuration.
+
 ## File Permissions
 
 During the installation and use of ascend-fd, it is recommended to set file permissions as follows.
 
 | Directory/File                    | Recommended Permission | Description                              |
 |-----------------------------------|------------------------|------------------------------------------|
-| `~/.ascend_faultdiag`             | 700                    | Owner only can read, write, and execute  |
-| `~/.ascend_faultdiag/*.log`       | 600                    | Owner only can read and write            |
-| `~/.ascend_faultdiag/config.json` | 600                    | Configuration file; owner only can read and write |
+| `~/.ascend_faultdiag`             | 700                    | Only the owner can read, write, and execute  |
+| `~/.ascend_faultdiag/*.log`       | 600                    | Only the owner can read and write            |
+| `~/.ascend_faultdiag/config.json` | 600                    | Configuration file; only the owner can read and write |
 
 Set permissions:
 

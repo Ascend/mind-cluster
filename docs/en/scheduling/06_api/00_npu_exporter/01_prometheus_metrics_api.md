@@ -19,7 +19,7 @@ None
 
 Data is returned in the Prometheus-specific format. The relevant data information is shown below for reference only, and the actual echo shall prevail. For detailed description of the data information, see the following text or [Data Description.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/6d94cd44e839440a329507e803dc225beb80d46e/Data_Description.xlsx). The data information that comes with Prometheus does not need attention and is not shown here. Some data information is only supported by certain product forms, and the actually reported data information shall prevail.
 
-```ColdFusion
+```output
 ...
 
 # HELP machine_npu_nums Amount of npu installed on the machine.
@@ -93,6 +93,9 @@ This interface supports querying default metric groups and custom metric groups.
 <!-- npu="950" id21 -->
 - [UB Data Information](#section9638996666653)
 <!-- end id21 -->
+<!-- npu="950,A3,910b" id23 -->
+- [Soft Partitioning Utilization Data Information](#section_enpu_metrics)
+<!-- end id23 -->
 
 To understand the description of labels in the above data information, see [Data Label Information](#section129583351126).
 
@@ -1522,7 +1525,7 @@ To understand the description of labels in the above data information, see [Data
 </td>
 <td class="cellrowborder" valign="top" width="11.96119611961196%" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
-<td class="cellrowborder" rowspan="3" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E</li><li>Atlas 850</li><li>Atlas 650E</li><li>Atlas 650</li><li>Atlas 950 SuperPoD Flex</li></ul>
+<td class="cellrowborder" rowspan="3" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E SuperPoD (Air-Cooled)</li><li>Atlas 850 SuperPoD (Air-Cooled)</li><li>Atlas 650E Server</li><li>Atlas 650 Server</li><li>Atlas 950 SuperPoD Flex (Liquid-Cooled)</li></ul>
 </td>
 </tr>
 <tr id="row184616483311"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>Optical Module</p>
@@ -2635,11 +2638,54 @@ To understand the description of labels in the above data information, see [Data
 </table>
 <!-- end id22 -->
 
+<!-- npu="950,A3,910b" id24 -->
+## Soft Partitioning Utilization Data Information<a name="section_enpu_metrics"></a>
+
+This group of metrics applies to soft partitioning (vCANN-RT) scenarios and is provided by enpu-manager. They are not collected by default. To collect them, see [NPU Exporter Installation and Deployment](../../05_developer_guide/00_installation_deployment/00_manual_installation/03_npu_exporter.md#section83111543151612).
+
+This group of metrics differs from the `vnpu_pod_*` metrics in [vNPU Data Information](#section81411161343) in source: the former comes from enpu-manager and applies only to soft partitioning scenarios, while the latter is collected by DCMI. The two must not be confused. The unit of HBM-related metrics is Byte (1 KB = 1024 Byte).
+
+**Table 16** Soft partitioning utilization data information
+
+<table>
+<thead align="left">
+<tr>
+<th class="cellrowborder" valign="top" width="7%"><p>Category</p></th>
+<th class="cellrowborder" valign="top" width="26%"><p>Data Information Name</p></th>
+<th class="cellrowborder" valign="top" width="24%"><p>Data Information Description</p></th>
+<th class="cellrowborder" valign="top" width="18%"><p>Data Label Field</p></th>
+<th class="cellrowborder" valign="top" width="8%"><p>Unit</p></th>
+<th class="cellrowborder" valign="top" width="17%"><p>Supported Product Forms</p></th>
+</tr>
+</thead>
+<tbody align="left">
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_utilization_percent</td><td class="cellrowborder">Utilization of the entire physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td><td class="cellrowborder" rowspan="16" valign="top"><ul><li><term>Atlas A2 products</term></li><li><term>Atlas A3 products</term></li><li><term>Ascend 950PR&950DT products</term></li></ul></td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_aicore_utilization_percent</td><td class="cellrowborder">AICore utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_aicpu_utilization_percent</td><td class="cellrowborder">AICPU utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_ctrlcpu_utilization_percent</td><td class="cellrowborder">CtrlCPU utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_cube_utilization_percent</td><td class="cellrowborder">AICube utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_vector_utilization_percent</td><td class="cellrowborder">VectorCore utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_metric_valid</td><td class="cellrowborder">Whether the data of the physical NPU metrics is valid. 1 indicates valid, and 0 indicates invalid.</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a>, <a href="#table191895615241">Label 11</a></td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_allocation_info</td><td class="cellrowborder">vNPU allocation information. The value is fixed at 1 and is used to associate service information with physical devices.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_utilization_percent</td><td class="cellrowborder">Estimated utilization of the vNPU, not the quota usage</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_aicore_utilization_percent</td><td class="cellrowborder">Estimated AICore utilization of the vNPU, not the quota usage</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_aicore_quota_percent</td><td class="cellrowborder">AICore computing power quota configured for the vNPU. This metric is reported only when computing power throttling is enabled.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_core_limit_enabled</td><td class="cellrowborder">Whether AICore computing power throttling is enabled for the vNPU. 1 indicates enabled, and 0 indicates disabled.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_request_bytes</td><td class="cellrowborder">HBM request amount configured for the vNPU</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_limit_bytes</td><td class="cellrowborder">HBM upper limit configured for the vNPU</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_used_bytes</td><td class="cellrowborder">Actual HBM usage of the service container on the bound device</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_metric_valid</td><td class="cellrowborder">Whether the data of the vNPU metrics is valid. 1 indicates valid, and 0 indicates invalid.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a>, <a href="#table191895615241">Label 11</a></td><td class="cellrowborder">-</td></tr>
+</tbody>
+</table>
+
+For detailed metric information (including labels, validity, and scheduling policy), see the "Querying Prometheus Metrics" chapter in the [enpu-manager documentation](https://gitcode.com/openeuler/ubs-virt/tree/master/ubs-virt-enpu/enpu-manager).
+<!-- end id24 -->
+
 ## Data Label Information <a name="section129583351126"></a>
 
 The data labels used in the above tables are described as follows.
 
-**Table 16** Data label information
+**Table 17** Data label information
 
 <a name="table191895615241"></a>
 <table><thead align="left"><tr id="row8191356112418"><th class="cellrowborder" valign="top" width="9.43%" id="mcps1.2.4.1.1"><p id="p1919205692417"><a name="p1919205692417"></a><a name="p1919205692417"></a>Label</p>
@@ -2998,6 +3044,47 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
 </td>
 </tr>
+<tr><td class="cellrowborder" rowspan="1" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 9</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>phy_id: Physical NPU ID within the node</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="5" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 10</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>allocation_id: Unique identifier of the vNPU allocation</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>phy_id: Physical NPU ID within the node</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vnpu_id: vNPU ID under the physical NPU</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>pod_uid: UID of the service Pod. This field is an empty string if it is not specified.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>container_name: Name of the service container. This field is an empty string if it is not specified.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="1" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 11</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>metric: Name of the metric described by the validity metric, which indicates whether the value of the described metric is valid. The value is the described metric name with the enpu_npu_ or enpu_vnpu_ prefix removed. For example, enpu_npu_metric_valid{phy_id="0",metric="utilization_percent"} 1 indicates that the current value of enpu_npu_utilization_percent is valid; enpu_vnpu_metric_valid{...,metric="hbm_used_bytes"} 1 indicates that the current value of enpu_vnpu_hbm_used_bytes is valid. Value range: <ul><li>enpu_npu_metric_valid: utilization_percent, aicore_utilization_percent, aicpu_utilization_percent, ctrlcpu_utilization_percent, cube_utilization_percent, vector_utilization_percent</li><li>enpu_vnpu_metric_valid: hbm_used_bytes, utilization_percent, aicore_utilization_percent</li></ul></p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>String</p>
+</td>
+</tr>
 </tbody>
 </table>
 
@@ -3011,7 +3098,7 @@ NPU Exporter obtains corresponding information by calling the underlying HDK int
 
 ## Status Codes<a name="zh-cn_topic_0000001446964912_section1287016166169"></a>
 
-**Table 17** Status codes
+**Table 18** Status codes
 
 <a name="zh-cn_topic_0000001446964912_zh-cn_topic_0000001104815128_table10702170191419"></a>
 

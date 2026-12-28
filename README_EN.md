@@ -15,9 +15,9 @@
 - [2026.08.01]: 🚀 Improved compatibility with the open-source Volcano community
 - [2026.08.01]: 🚀 Improved monitoring usability and reliability
 - [2026.08.01]: 🚀 Support for DPU device discovery and fault reporting
-- [2026.08.01]: 🚀 Support for A5 soft partitioning and A2/A3 dynamic hard partitioning
-- [2026.08.01]: 🚀 Support for pluggable DP fault handling
-- [2026.08.01]: 🚀 A5 hardware adaptation
+- [2026.08.01]: 🚀 Support for Ascend 950 soft partitioning and A2/A3 dynamic hard partitioning
+- [2026.08.01]: 🚀 Support for pluggable Ascend Device Plugin fault handling
+- [2026.08.01]: 🚀 Ascend 950 hardware adaptation
 - [2026.08.01]: 🚀 Support for elastic scaling of custom resources in inference scenarios
 - [2026.08.01]: 🚀 Support for container snapshots to accelerate fault recovery of services
 
@@ -25,7 +25,7 @@
 
 MindCluster (AI cluster system software) is a set of deep learning components that supports NPU (Ascend AI Processor) training and inference hardware, enabling the construction of full-process cluster operations and providing functions such as job scheduling within an NPU cluster, O&M monitoring, and fault recovery. This helps deep learning platform vendors reduce the software development workload related to underlying resource scheduling and quickly enable partners to develop deep learning platforms based on MindCluster. In addition, it provides fault diagnosis tools (also called Ascend FaultDiag), including a log diagnostic tool (abbreviated as ascend-fd) and a link diagnostic tool (abbreviated as ascend-fd-tk), which can provide diagnosis results for problems such as cluster job failures and link faults.
 
-<img src="./docs/en/figures/scheduling/full_view.png" width="1200"/>
+<img src="./docs/en/figures/scheduling/full_view.png" width="1200" alt="MindCluster overview: how the cluster scheduling, log diagnostic, and link diagnostic components fit into and collaborate across the cluster lifecycle"/>
 
 > [!NOTE]
 >
@@ -76,7 +76,7 @@ MindCluster (AI cluster system software) is a set of deep learning components th
 
 - High-reliability inference
 
-  Provides fault detection and recovery capabilities for inference jobs, covering resumable training  during the inference phase and rescheduling and elastic fault tolerance for post-inference (reinforcement learning) jobs, thereby improving the reliability and fault recovery efficiency of inference jobs.
+  Provides fault detection and recovery capabilities for inference jobs, covering rescheduling and elastic fault tolerance for inference jobs, thereby improving the reliability and fault recovery efficiency of inference jobs.
 
   | Application Orchestration Component            | Serving Component                     | Inference Engine       | Introduction                                                                                                              |  Released |
     |--------------------|---------------------------|------------|-----------------------------------------------------------------------------------------------------------------| -- |
@@ -146,8 +146,8 @@ Before installation, read [Before You Start](./docs/en/scheduling/03_installatio
 
 **Fault Diagnosis**
 
-- The log diagnostic tool supports installation from source code and installation from a Whl package. For details, see [Installation and Deployment](./docs/en/faultdiag/ascend-faultdiag/04_installation_guide/01_installation.md).
-- The link diagnostic tool supports installation from source code and installation from a Whl package. For details, see [Installation and Deployment](./docs/en/faultdiag/ascend-faultdiag-toolkit/04_installation_guide/01_installation.md).
+- The log diagnostic tool supports installation from source code and installation from a wheel package. For details, see [Installation and Deployment](./docs/en/faultdiag/ascend-faultdiag/04_installation_guide/01_installation.md).
+- The link diagnostic tool supports installation from source code and installation from a wheel package. For details, see [Installation and Deployment](./docs/en/faultdiag/ascend-faultdiag-toolkit/04_installation_guide/01_installation.md).
 
 ## 📘 Usage Guide
 
@@ -157,8 +157,8 @@ MindCluster User Guide covers the entire process from environment deployment and
 
 **Fault Diagnosis**
 
-- The log diagnostic tool provides two core functions: log cleaning and fault diagnosis. When a training or inference task exits abnormally or suffers performance degradation, ascend-fd can automatically extract key information from cluster logs, analyze the root cause node and fault events, and help users quickly locate issues. For details, see [Ascend FaultDiag User Guide](./docs/en/faultdiag/ascend-faultdiag/menu_ascend_faultdiag_user_guide.md).
-- The link diagnostic tool provides both interactive and non-interactive operation modes, with two data processing capabilities: automatic online data collection and offline log cleaning. It can complete cluster device information collection and automated inspection and diagnosis, and locate link faults in a cluster through information from servers, L1/L2 UnifiedBus switches, RoCE switches, and BMC. For details, see [Ascend FaultDiag Toolkit User Guide](./docs/en/faultdiag/ascend-faultdiag-toolkit/menu_ascend-faultdiag-toolkit.md).
+- The log diagnostic tool provides two core functions: log parsing and fault diagnosis. When a training or inference task exits abnormally or suffers performance degradation, ascend-fd can automatically extract key information from cluster logs, analyze the root cause node and fault events, and help users quickly locate issues. For details, see [Ascend FaultDiag User Guide](./docs/en/faultdiag/ascend-faultdiag/menu_ascend_faultdiag_user_guide.md).
+- The link diagnostic tool provides both interactive and non-interactive operation modes, with two data processing capabilities: automatic online data collection and offline log parsing. It can complete cluster device information collection and automated inspection and diagnosis, and locate link faults in a cluster through information from servers, L1/L2 UnifiedBus switches, RoCE switches, and BMC. For details, see [Ascend FaultDiag Toolkit User Guide](./docs/en/faultdiag/ascend-faultdiag-toolkit/menu_ascend-faultdiag-toolkit.md).
 
 ## 🗺️ Roadmap
 

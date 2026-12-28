@@ -49,7 +49,7 @@ spec:
 
 ## Verifying the Rescheduling Feature<a name="section10786547021"></a>
 
-Taking the [deployment using a one-click script](./01_deploying_ome_sglang_inference_job.md#deploying-inference-jobs-using-a-script-in-one-click-mode) to deploy a PD-disaggregated inference job (1P1D, PD instances not cross-node) as an example, after the job is successfully deployed, perform the following operations:
+Taking the [deployment using a one-click script](./01_deploying_ome_sglang_inference_job.md#deploying-inference-jobs-using-a-script-in-one-click-mode) to deploy a P/D-disaggregated inference job (1P1D, P/D instances not cross-node) as an example, after the job is successfully deployed, perform the following operations:
 
 1. Check the running status of the corresponding Pods.
 
@@ -59,7 +59,7 @@ Taking the [deployment using a one-click script](./01_deploying_ome_sglang_infer
 
     You can see Pod information similar to the following:
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                READY   STATUS    RESTARTS   AGE
     default     my-test-decoder-xxx-xxx             1/1     Running   0          <time>
     default     my-test-engine-xxx-xxx              1/1     Running   0          <time>
@@ -84,7 +84,7 @@ Taking the [deployment using a one-click script](./01_deploying_ome_sglang_infer
 
    You can see that `my-test-engine-xxx-xxx` has changed to the `Error` status:
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                                READY   STATUS    RESTARTS   AGE
     default     my-test-decoder-xxx-xxx             1/1     Running   0          <time>
     default     my-test-engine-xxx-xxx              1/1     Error     0          <time>

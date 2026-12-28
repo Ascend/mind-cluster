@@ -1,13 +1,13 @@
 # Configuring Online Stress Testing<a name="ZH-CN_TOPIC_0000002511426487"></a>
 
-## PyTorch Scenario (Based on MindSpeed-LLM)<a name="ZH-CN_TOPIC_0000002479386572"></a>
+This section describes the key steps for configuring online stress testing. For details about the features, usage constraints, and supported product models of online stress testing, see [Online Stress Testing](../01_working_principle.md#ZH-CN_TOPIC_0000002479226572).
 
-This part describes the key steps for configuring online stress testing. For details about the features, usage constraints, and supported product models of online stress testing, see [Online Stress Testing](../01_working_principle.md#ZH-CN_TOPIC_0000002479226572).
+## PyTorch Scenario (Based on MindSpeed-LLM)<a name="ZH-CN_TOPIC_0000002479386572"></a>
 
 **Prerequisites<a name="zh-cn_topic_0000002194466236_section138036504533"></a>**
 
 - Complete the installation of the following components on the corresponding nodes: Ascend Docker Runtime, Ascend Operator, ClusterD, Ascend Device Plugin, and Volcano (the versions of the preceding MindCluster components must match the TaskD version). For details about the installation procedure, see [Installation and Deployment](../../../03_installation_guide/02_installation/00_helm_installation.md).
-- Install TorchNPU (7.1.RC1 or later), CANN (8.2.RC1 or later), TaskD, and MindIO (7.2.RC1 or later) in the container. For details, see [Building a MindSpeed-LLM Training Image (PyTorch)](../../05_fault_recovery/01_resumable_training/03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469).
+- Install TorchNPU (7.1.RC1 or later), CANN (8.2.RC1 or later), TaskD (7.2.RC1 or later), and MindIO (7.2.RC1 or later) in the container. For details, see [Building a MindSpeed-LLM Training Image (PyTorch)](../../05_fault_recovery/01_resumable_training/03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469).
 
 **Procedure<a name="section188080175496"></a>**
 
@@ -29,7 +29,7 @@ This part describes the key steps for configuring online stress testing. For det
             ```
 
             >[!NOTE]
-            >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+            >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
         2. Add the following code to the training script to start TaskD Manager.
 
@@ -149,7 +149,7 @@ This part describes the key steps for configuring online stress testing. For det
 **Prerequisites<a name="zh-cn_topic_0000002194466236_section138036504533-duplicate-2"></a>**
 
 - Complete the installation of the following components on the corresponding nodes: Ascend Docker Runtime, Ascend Operator, ClusterD, Ascend Device Plugin, and Volcano (the versions of the preceding MindCluster components must match TaskD). For details about the installation procedure, see [Installation and Deployment](../../../03_installation_guide/02_installation/00_helm_installation.md).
-- Install MindSpore (2.7.0 or later), CANN (8.2.RC1 or later), TaskD, and MindIO (7.2.RC1 or later) in the container. For details, see [Building a MindFormers Training Image (MindSpore)](../../05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469-mindspore).
+- Install MindSpore (2.7.0 or later), CANN (8.2.RC1 or later), TaskD (7.2.RC1 or later), and MindIO (7.2.RC1 or later) in the container. For details, see [Building a MindFormers Training Image (MindSpore)](../../05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469-mindspore).
 
 **Procedure<a name="section9479182019317"></a>**
 
@@ -170,7 +170,7 @@ This part describes the key steps for configuring online stress testing. For det
             ```
 
             >[!NOTE]
-            >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+            >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
         2. Add the following code to the training script to start TaskD Manager.
 

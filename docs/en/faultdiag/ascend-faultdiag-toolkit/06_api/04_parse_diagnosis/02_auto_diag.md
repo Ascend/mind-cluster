@@ -12,8 +12,8 @@ Starts automatic diagnosis, which is suitable for unified diagnosis after batch 
 
 | Command Format | Description |
 |---------|------|
-| `auto_diag` | Starts automatic diagnosis, suitable for unified diagnosis after batch collection |
-| `auto_diag ?` | Views details |
+| `auto_diag` | Starts automatic diagnosis, suitable for unified diagnosis after batch collection. |
+| `auto_diag ?` | Displays details. |
 
 ## Parameter Description
 
@@ -25,7 +25,7 @@ Before running `auto_diag`, ensure that structured data exists in the cache dire
 
 ## Output Description
 
-- Success: `Diagnosis complete`
+- Success: `Diagnosis completed`
 - Report generation failed: `Report generation failed. Please release the file lock and run 'auto_diag' again to regenerate the report.`
 
 ## Examples
@@ -35,7 +35,7 @@ Non-interactive mode (command and output):
 ```bash
 ascend-fd-tk set_conn_config /home/user/conn.ini auto_collect auto_diag
 # Other log output...
-Diagnosis complete
+Diagnosis completed
 ```
 
 Interactive mode (showing commands and echoes):
@@ -43,5 +43,5 @@ Interactive mode (showing commands and echoes):
 ```bash
 ascend-fd-tk
 >>> auto_diag
-Diagnosis complete
+Diagnosis completed
 ```

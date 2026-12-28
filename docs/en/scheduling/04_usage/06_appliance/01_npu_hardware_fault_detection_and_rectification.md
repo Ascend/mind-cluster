@@ -9,7 +9,7 @@ In scenarios without K8s, there is no effective recovery method after a training
 |Function|Description|Principle and Configuration Steps|
 |--|--|--|
 |Fault Detection|This feature supports real-time detection of 350+ hardware faults.|[Fault Detection](#fault-detection)|
-|Fault Handling|For faults whose fault level is configured as `RestartRequestCodes`, `RestartBusinessCodes`, `FreeRestartNPUCodes`, and `RestartNPUCodes`, the faulty device can be automatically recovered without manual intervention after the fault occurs.|[Fault Handling](#fault-handling)|
+|Fault Handling|This feature provides fault handling. For the following faults, the faulty device can be automatically recovered without manual intervention after the fault occurs.<ul><li>Fault level is RestartRequest; the configuration item is `RestartRequestCodes`</li><li>Fault level is RestartBusiness; the configuration item is `RestartBusinessCodes`</li><li>Fault level is FreeRestartNPU; the configuration item is `FreeRestartNPUCodes`</li><li>Fault level is RestartNPU; the configuration item is `RestartNPUCodes`</li></ul>|[Fault Handling](#fault-handling)|
 |Container Recovery|You can configure container start/stop policies. For faults whose level is configured as `RestartRequestCodes`, `RestartBusinessCodes`, `FreeRestartNPUCodes`, and `RestartNPUCodes`, the container will be stopped when the fault occurs and restarted after the fault is recovered. For distributed job containers, you can configure the leader node and normal nodes through startup parameters such as `-leaderIp` and `-leaderAddrs` to implement cross-node consistent recovery.|[Container Recovery](#container-recovery)|
 
 > [!NOTE]
@@ -21,11 +21,11 @@ In scenarios without K8s, there is no effective recovery method after a training
 
 When Container Manager starts, it first registers the DCMI fault subscription interface. When a fault occurs, the driver reports the fault event to Container Manager through this interface. When the fault is recovered, the recovery event is reported to Container Manager through the same interface.
 
-When an NPU fault occurs, the fault management framework obtains the fault information and reports it to the NPU driver's fault management framework. After receiving the fault information, the fault management framework reports it to Container Manager through the DCMI, as shown in [Figure 1](#fig610813710515).
+When an NPU fault occurs, the fault information is reported to the NPU driver's fault management framework. After receiving the fault information, the fault management framework reports it to Container Manager through the DCMI, as shown in [Figure 1](#fig610813710515).
 
 **Figure 1**  Fault detection schematic diagram<a name="fig610813710515"></a>
 
-![](../../../figures/scheduling/fault-detection-schematic-diagram.png)
+![Fault detection principle diagram: processing link in which the NPU fault management framework reports fault and recovery events to Container Manager through the DCMI](../../../figures/scheduling/fault-detection-schematic-diagram.png)
 
 ### Fault Level Configuration<a name="ZH-CN_TOPIC_0000002518737701"></a>
 
@@ -113,7 +113,7 @@ After Container Manager obtains chip fault codes from the driver, it classifies 
 </thead>
 <tbody><tr id="zh-cn_topic_0000002171521445_row961811511228"><td class="cellrowborder" valign="top" width="23.830000000000002%" headers="mcps1.2.4.1.1 "><p id="zh-cn_topic_0000002171521445_p7618125114229"><a name="zh-cn_topic_0000002171521445_p7618125114229"></a><a name="zh-cn_topic_0000002171521445_p7618125114229"></a>NotHandleFault</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.73%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000002171521445_p1261835110227"><a name="zh-cn_topic_0000002171521445_p1261835110227"></a><a name="zh-cn_topic_0000002171521445_p1261835110227"></a>Faults that do not affect services and require no handling.</p>
+<td class="cellrowborder" valign="top" width="44.73%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000002171521445_p1261835110227"><a name="zh-cn_topic_0000002171521445_p1261835110227"></a><a name="zh-cn_topic_0000002171521445_p1261835110227"></a>Such faults are determined to require no handling, but they may still affect services. If you encounter a fault that actually affects services, adjust it to another fault level as required.</p>
 </td>
 <td class="cellrowborder" valign="top" width="31.44%" headers="mcps1.2.4.1.3 "><p id="zh-cn_topic_0000002171521445_p719714273546"><a name="zh-cn_topic_0000002171521445_p719714273546"></a><a name="zh-cn_topic_0000002171521445_p719714273546"></a>Not handled for now.</p>
 </td>
@@ -191,16 +191,16 @@ If you want to customize fault levels, create a custom fault code configuration 
     systemctl daemon-reload && systemctl restart container-manager.service # Reload the service configuration and restart the installed Container Manager service.
     ```
 
-If the log displays "load custom fault config file from /home/container-manager/faultCode.json success", the custom fault code configuration operation is successful.
+    If the log displays "load custom fault config file from /home/container-manager/faultCode.json success", the custom fault code configuration operation is successful.
 
->[!NOTICE]
+>[!NOTE]
 >
 >- The fault code configuration is a system configuration. Do not modify it arbitrarily unless you have special requirements. Otherwise, the system fault handling may malfunction.
 >- After the custom fault code configuration file is modified, you need to restart Container Manager for it to take effect. If the custom configuration file has format errors or other issues, Container Manager will directly report an error and exit.
 
 ## Fault Handling<a name="ZH-CN_TOPIC_0000002486738174"></a>
 
-When a `RestartRequest` or `RestartBusiness` fault persists for 60 seconds, or when a `FreeRestartNPU` or `RestartNPU` type fault is detected, Container Manager places the faulty chip and associated chips into the pending reset cache. Container Manager periodically attempts to reset the chips in the pending reset cache. When the chips meet the following conditions, Container Manager calls the DCMI to perform the chip reset operation.
+When a `RestartRequest` or `RestartBusiness` fault persists for 60 seconds, or when a `FreeRestartNPU` or `RestartNPU` type fault is detected, Container Manager places the faulty chip and associated chips into the pending reset chip cache. Container Manager periodically attempts to reset the chips in the pending reset chip cache. When the chips meet the following conditions, Container Manager calls the DCMI to perform the chip reset operation.
 
 - No job processes exist on the current faulty chip or associated chips.
 - No running containers occupy the current faulty chip or associated chips.
@@ -213,7 +213,7 @@ When a `RestartRequest` or `RestartBusiness` fault persists for 60 seconds, or w
 
 ## Container Recovery<a name="ZH-CN_TOPIC_0000002486578214"></a>
 
-When Container Manager detects that a chip is in a `RestartRequest`, `RestartBusiness`, `FreeRestartNPU`, or `RestartNPU` fault state, it stops and recovers containers according to the restart policy configured by the `-ctrStrategy` parameter of the `run` command. For details on the specific scope of container stop and recovery, see [Container Manager Startup Parameters](../../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#parameter-description).
+When Container Manager detects that a chip is in a `RestartRequest`, `RestartBusiness`, `FreeRestartNPU`, or `RestartNPU` fault state, it stops and recovers containers according to the container start/stop policy configured by the `-ctrStrategy` parameter of the `run` command. For details on the specific scope of container stop and recovery, see [Container Manager Startup Parameters](../../05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md#parameter-description).
 
 Depending on whether containers belong to a distributed job, container recovery is classified into normal container recovery and distributed job container recovery:
 
@@ -236,7 +236,7 @@ During container stop and start, the status changes as follows:
 
 ### Normal Container Recovery
 
-Containers for which the job identifier `huawei.com/job.id` is not configured, or `huawei.com/job.replica` is set to 1, are normal containers. After a chip fault occurs, Container Manager on the local node directly stops and recovers the normal containers that have the faulty chip mounted on the local node, according to the policy configured by the `-ctrStrategy` startup parameter and the recovery switch configured by the normal container label `huawei.com/job.enableRecover`. For status changes during the start and stop of normal containers, see [Container Recovery](#ZH-CN_TOPIC_0000002486578214) in this document. For details about container labels, see [Container Manager Job Information](../../06_api/18_container-manager.md#section_cm_task_info).
+Containers for which the job identifier `huawei.com/job.id` is not configured, or `huawei.com/job.replica` is set to 1, are normal containers. After a chip fault occurs, Container Manager on the local node directly stops and recovers the normal containers that have the faulty chip mounted on the local node, according to the container start/stop policy configured by the `-ctrStrategy` startup parameter and the recovery switch configured by the normal container label `huawei.com/job.enableRecover`. For status changes during the start and stop of normal containers, see [Container Recovery](#ZH-CN_TOPIC_0000002486578214) in this document. For details about container labels, see [Container Manager Job Information](../../06_api/18_container-manager.md#section_cm_task_info).
 
 ### Distributed Job Container Recovery
 

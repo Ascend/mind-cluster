@@ -41,18 +41,18 @@ This section guides users through installing and deploying Telegraf, and viewing
    | `-logFile` | string | `/var/log/mindx-dl/npu-exporter/npu-exporter.log` | Log file path. When a single log file exceeds 20 MB, automatic log rotation is triggered. The maximum file size limit is not configurable. | No |
    | `-maxBackups` | int | 30 | Maximum number of retained rotated log files. Range: `[1, 180]`. | No |
    | `-profilingTime` | int | 200 | PCIe bandwidth collection duration, in milliseconds. Range: `[1, 2000]`. | No |
-   | `-deviceResetTimeout` | int | 600 | Maximum wait time for the driver to report all chips when the component starts and the chip count is insufficient, in seconds. Range: `[10, 600]`. <ul><li><term>Atlas A2 training products</term>, Atlas 800I A2, A200I A2 Box: Recommended value: 150 seconds.</li><li><term>Atlas A3 training products</term>, A200T A3 Box8, Atlas 800I A3: Recommended value: 360 seconds.</li><li><term>Ascend 950PR&950DT products</term>: Recommended value: 600 seconds.</li></ul> | No |
+   | `-deviceResetTimeout` | int | 600 | Maximum wait time for the driver to report all chips when the component starts and the chip count is insufficient, in seconds. Range: `[10, 600]`. <ul><li><term>Atlas A2 training products</term>, Atlas 800I A2, A200I A2 Box: Recommended value: 150 seconds.</li><li><term>Atlas A3 training products</term>, Atlas 800I A3: Recommended value: 360 seconds.</li><li><term>Ascend 950PR&950DT products</term>: Recommended value: 600 seconds.</li></ul> | No |
    | `-textMetricsFilePath` | string | None | Specifies the path to a custom metrics file. For constraints, see [Constraints](../../../06_api/00_npu_exporter/03_custom_metrics_file.md#constraints). | No |
 
 3. (Optional) If Telegraf is not installed, perform the following steps to install Telegraf.
     - **Offline Installation (Recommended)**
         1. Go to the [Telegraf download page](https://github.com/influxdata/telegraf/releases).
-        2. Select the version you need and complete the download, for example, `telegraf-1.34.3_linux_arm64.tar.gz`.
+        2. Select the version you need and complete the download, for example, `telegraf-1.34.4\_linux\_arm64.tar.gz`.
         3. Upload the installation package to any path on the server.
         4. Run the following command in the directory where the package is located to decompress it. An example is shown below.
 
             ```shell
-            tar -zxvf telegraf-1.34.3_linux_arm64.tar.gz
+            tar -zxvf telegraf-1.34.4_linux_arm64.tar.gz
             ```
 
         5. Go to the decompressed directory, find the Telegraf binary file in the `./usr/bin` path, and copy the file to any path such as `/home/npu_plugin`.
@@ -82,7 +82,7 @@ This section guides users through installing and deploying Telegraf, and viewing
 
         After Telegraf starts successfully, the output is similar to the following example. The information starting from `npu_chip_link_speed` is the monitored data information of the Ascend AI processor.
 
-        ```ColdFusion
+        ```output
         2023-09-15T10:11:31Z I! Loading config file: ../npu_plugin.conf
         2023-09-15T10:11:31Z I! Starting Telegraf 1.34.4
         2023-09-15T10:11:31Z I! Available plugins: 236 inputs, 9 aggregators, 27 processors, 22 parsers, 57 outputs, 2 secret-stores

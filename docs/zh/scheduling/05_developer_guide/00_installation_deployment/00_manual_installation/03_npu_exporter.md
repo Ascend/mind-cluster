@@ -110,7 +110,7 @@
   | 60s        | sio, hbm, hccs, pcie, vnpu, roce, optical, network, ub |
   | 86400s（一天）| nodeBase                                               |
 
-### 26.3.0兼容性说明
+### 26.2.0兼容性说明
 
 - 指标组拆分：将原`network`指标组拆分为`network_bandwidth`和`network_link`两个指标组。
     - `network_bandwidth`：包含带宽类指标（如`npu_chip_info_bandwidth_tx`、`npu_chip_info_bandwidth_rx`等），默认采集周期为60s。

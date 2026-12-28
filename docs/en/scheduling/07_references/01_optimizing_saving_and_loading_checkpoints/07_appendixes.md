@@ -1,5 +1,7 @@
 # Appendix
 
+This section describes how to use the DPC file system to access storage to accelerate checkpoint loading, and provides the environment variable reference, user validity period and password complexity requirements, account list, and public website information.
+
 ## (Optional) Using DPC File System to Access Storage to Accelerate Checkpoint Loading
 
 Check whether the following conditions are met:
@@ -12,7 +14,7 @@ If all the above conditions are met, the NDS 1.0  direct‑pass read function is
 
 The criterion for determining whether NDS 1.0 is successfully loaded is to check whether the following message appears in the log:
 
-```text
+```output
 "initial and open nds file driver success"
 ```
 
@@ -54,9 +56,9 @@ For details about the parameters, see [Table 1](#table_acp_04).
 
 > [!NOTE]
 >
-> - The date format is "YYYY-MM-DD". For example, `chage -E 2017-12-01 test` indicates that the password for user `test` expires on December 1, 2017.
+> - The date format is "YYYY-MM-DD". For example, `chage -E 2017-12-01 test` indicates that user `test` expires on December 1, 2017.
 > - `user` is mandatory. Replace it with the specific user; defaulted to `root`.
-> - Account passwords should be updated regularly; otherwise, it may lead to security risks.
+> - User passwords should be updated regularly; otherwise, it may lead to security risks.
 
 Example: Change the validity period of user `test` to 90 days.
 

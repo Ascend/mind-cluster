@@ -1,5 +1,7 @@
 # Uninstallation with Helm<a name="ZH-CN_TOPIC_0000002511426390"></a>
 
+This section describes how to uninstall MindCluster components using Helm, including the procedure of confirming the Helm version and components, performing the uninstallation, and verifying the uninstallation result.
+
 ## Uninstallation Description<a name="section_uninstall_desc"></a>
 
 This document describes how to uninstall MindCluster components using Helm.
@@ -34,7 +36,7 @@ This document describes how to uninstall MindCluster components using Helm.
 
         Example Output:
 
-        ```ColdFusion
+        ```output
         version.BuildInfo{Version:"v3.17.0", GitCommit:"065003584b62a79f329070a946936374936021d6", GitTreeState:"clean",    GoVersion:"go1.19.5"}
         ```
 
@@ -47,10 +49,10 @@ This document describes how to uninstall MindCluster components using Helm.
 
        Example Output:
 
-       ```ColdFusion
+       ```output
        NAME               NAMESPACE   REVISION  UPDATED                                  STATUS       CHART                                        APP VERSION
-       mindcluster        default     1         2026-03-24 15:30:00.000000000 +0800 CST  deployed     mindcluster-deploy-tool-26.2.0               26.2.0
-       mindcluster-crds   default     1         2026-03-24 15:25:00.000000000 +0800 CST  deployed     mindcluster-crds-deploy-tool-26.2.0          26.2.0
+       mindcluster        default     1         2026-03-24 15:30:00.000000000 +0800 CST  deployed     mindcluster-deploy-tool-
+       mindcluster-crds   default     1         2026-03-24 15:25:00.000000000 +0800 CST  deployed     mindcluster-crds-deploy-tool-
        ```
 
    2. Determine whether the components are managed by Helm based on the command output.
@@ -64,7 +66,7 @@ This document describes how to uninstall MindCluster components using Helm.
 >- The uninstallation must be performed on the K8s management node.
 >- Before uninstallation, ensure that no workloads managed by MindCluster components are running in the cluster to avoid service interruption.
 
-1. (Optional) Disable pingmesh UnifiedBus network detection that provides NPU network fault detection for the HCCS network within a SuperPoD (including intra-node and inter-node) and monitors network connectivity between SuperPoDs. Disabling pingmesh before uninstallation prevents residual network detection configurations from interfering with the cluster network after uninstallation.
+1. (Optional) Disable pingmesh UnifiedBus network detection that provides NPU network fault detection for the HCCS network within a SuperPoD (including intra-node and inter-node) and monitors network connectivity within the SuperPoD. Disabling pingmesh before uninstallation prevents residual network detection configurations from interfering with the cluster network after uninstallation.
     1. Run the following command to edit the `pingmesh-config` ConfigMap.
 
         ```bash
@@ -83,21 +85,21 @@ This document describes how to uninstall MindCluster components using Helm.
     helm uninstall mindcluster
     ```
 
-    The following output indicates that a successful uninstallation:
+    The following output indicates a successful uninstallation:
 
-    ```ColdFusion
+    ```output
     release "mindcluster" uninstalled
     ```
 
-3. Uninstall the MindCluster CRD resources.
+3. Uninstall the MindCluster CRDs.
 
     ```bash
     helm uninstall mindcluster-crds
     ```
 
-    The following output indicates that a successful uninstallation:
+    The following output indicates a successful uninstallation:
 
-    ```ColdFusion
+    ```output
     release "mindcluster-crds" uninstalled
     ```
 
@@ -109,7 +111,7 @@ This document describes how to uninstall MindCluster components using Helm.
 
     Example Output:
 
-    ```ColdFusion
+    ```output
     namespace "mindx-dl" deleted
     namespace "cluster-system" deleted
     ```

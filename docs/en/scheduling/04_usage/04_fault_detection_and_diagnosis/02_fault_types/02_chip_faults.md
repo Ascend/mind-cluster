@@ -4,7 +4,7 @@ Chip faults refer to basic software faults and chip hardware faults that occur o
 
 ## NPU Reporting Mechanism<a name="section15950121613265"></a>
 
-When an NPU fault occurs, the fault management framework obtains the fault information and uploads it to the fault management framework of the NPU driver. After receiving the fault information, the fault management framework reports it to Ascend Device Plugin through the DCMI, as shown in [Figure 1](#fig3951191610267).
+When an NPU fault occurs, the fault management framework obtains the fault information and reports it to the fault management framework of the NPU driver. After receiving the fault information, the fault management framework reports it to Ascend Device Plugin through the DCMI, as shown in [Figure 1](#fig3951191610267).
 
 Ascend Device Plugin obtains the chip health status through the DCMI. The following two obtaining modes are currently provided:
 
@@ -13,23 +13,17 @@ Ascend Device Plugin obtains the chip health status through the DCMI. The follow
 
 **Figure 1** Chip fault reporting<a name="fig3951191610267"></a>
 
-![](../../../../figures/scheduling/chip-fault-reporting.png)
+![Chip fault reporting flow: an NPU fault is reported by the fault management framework to the driver and then to Ascend Device Plugin through the DCMI](../../../../figures/scheduling/chip-fault-reporting.png)
 
 ## Ascend Device Plugin Reporting Mechanism<a name="section0951116132615"></a>
 
 After obtaining the chip fault information, Ascend Device Plugin reports it to K8s in the form of a ConfigMap. The fault reporting mechanism of Ascend Device Plugin is as follows:
 
-**Figure 2**  Reporting a fault to K8s<a name="fig10951101692610"></a>
+**Figure 2** Reporting a fault to K8s<a name="fig10951101692610"></a>
 
-![](../../../../figures/scheduling/reporting-faults-to-K8s.png)
+![Flowchart of Ascend Device Plugin reporting chip faults to K8s through a ConfigMap](../../../../figures/scheduling/reporting-faults-to-K8s.png)
 
-For different fault handling modes, the reporting path differs to some extent.
-
-- Rescheduling mode: After Ascend Device Plugin obtains a chip fault, it writes the chip fault information to the device-info-cm of the node to which the chip belongs. For details about the fields, see the [DeviceInfoCfg](../../../06_api/02_ascend_device_plugin.md#chip-resources) table. ClusterD reads the `device-info-cm` of each node to detect chip faults and reports them to the scheduler.
-- Graceful fault tolerance mode (deprecated): After Ascend Device Plugin obtains a recoverable chip fault, it writes the chip fault information to the `reset-info-cm` of the job to which the chip belongs. Service containers perceive the chip fault by mounting `reset-info-cm` as a file and reading the file.
-
-    >[!NOTE]
-    >If the graceful fault tolerance mode fails to handle the fault and falls back to the rescheduling mode, the fault is reported along the rescheduling mode path.
+After Ascend Device Plugin obtains a chip fault, it writes the chip fault information to the device-info-cm of the node to which the chip belongs. For details about the fields, see the [DeviceInfoCfg](../../../06_api/02_ascend_device_plugin.md#chip-resources) table. ClusterD reads the `device-info-cm` of each node to detect chip faults and reports them to the scheduler.
 
 ## Required Components<a name="zh-cn_topic_0000002194466236_section138036504533"></a>
 
@@ -41,7 +35,7 @@ For **chip faults**, the fault detection feature provides a default fault freque
 
 ## Supported Fault Handling Types<a name="section099935818571"></a>
 
-Job-level rescheduling, Pod-level rescheduling, process-level rescheduling, process-level online recovery, and graceful fault tolerance (deprecated)
+Job-level rescheduling, Pod-level rescheduling, process-level rescheduling, and process-level online recovery
 
 >[!NOTE]
 >Only uncorrectable errors that occur on the on-chip memory support process-level online recovery. Other types of chip faults do not support process-level online recovery.

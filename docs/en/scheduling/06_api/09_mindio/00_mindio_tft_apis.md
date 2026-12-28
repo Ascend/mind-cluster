@@ -16,7 +16,7 @@ mindio_ttp.framework_ttp.tft_init_controller(rank: int, world_size: int, enable_
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |rank|Mandatory|NPU card number on which the training task is currently executed.|int, [-1, world_size). When MindCluster starts the Controller in the Torch Agent process, the rank value is -1.|
 |world_size|Mandatory|Number of cards in the entire cluster participating in the training task.|int, [1, 100000].|
@@ -42,7 +42,7 @@ mindio_ttp.framework_ttp.tft_start_controller(bind_ip: str, port: int, enable_tl
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |bind_ip|Mandatory|IP address or domain name of the node where the Controller resides.|An IPv4 address that conforms to the address specification, located in the cluster node IP addresses, all zeros prohibited, domain name supported.|
 |port|Mandatory|Listening port number of the Controller.|[1024, 65535]|
@@ -90,9 +90,9 @@ mindio_ttp.framework_ttp.tft_init_processor(rank: int, world_size: int, enable_l
 
 **Parameters**
 
-|Parameter|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|rank|Mandatory|NPU card number currently executing the training job.|int, [0, world_size).|
+|rank|Mandatory|NPU rank ID currently executing the training job.|int, [0, world_size).|
 |world_size|Mandatory|Number of cluster cards participating in the training job.|int, [1, 100000].|
 |enable_local_copy|Mandatory|Whether to enable local copy.|<ul><li>False: disabled</li><li>True: enabled</li></ul>|
 |enable_tls|Optional|TLS encrypted transmission switch.|<ul><li>False: disabled</li><li>True: enabled</li></ul>Defaults to True.|
@@ -119,7 +119,7 @@ mindio_ttp.framework_ttp.tft_start_processor(master_ip: str, port: int, local_ip
 
 **Parameters**
 
-|Parameter|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |master_ip|Mandatory|IP address or domain name of the node where the Controller resides.|An IPv4 address that conforms to the IP address specification, located in the cluster node IP addresses, all zeros prohibited, domain name supported.|
 |port|Mandatory|Listening port number of the Controller.|[1024, 65535]|
@@ -163,7 +163,7 @@ mindio_ttp.framework_ttp.tft_start_updating_os(backup_step: int)
 
 **Parameters**
 
-|Parameter|Mandatory or optional|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |backup_step|Mandatory|Step to back up.|-1 or a natural number, in the range [-1, 9223372036854775807).<ul><li>-1: indicates that no backup step is used.</li><li>Natural number: the step corresponding to the optimizer state data backed up before the optimizer update.</li></ul>|
 
@@ -205,7 +205,7 @@ mindio_ttp.framework_ttp.tft_end_updating_os(step: int)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |step|Mandatory|Current step.|Positive integer, range [1, 9223372036854775807).|
 
@@ -227,7 +227,7 @@ mindio_ttp.framework_ttp.tft_set_optimizer_replica(rank: int, replica_info: list
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |rank|Mandatory|NPU card number currently executing the training task.|int, [0, 100000).|
 |replica_info|Mandatory|Replica relationship list, where each element is a dictionary arranged in the index order of ATTENTION (0) and MOE (1).|[<br>{<br>"rank_list":list,   # The corresponding set of replica relationship rank lists. In the PyTorch scenario, it is the DP group rank list; in the MindSpore scenario, it is the list of all replica cards corresponding to this card. <br>"replica_cnt":int,   # Number of replicas. In the PyTorch scenario, it is the number of replicas; in the MindSpore scenario, it is the length of rank_list. <br>"replica_shift":int,  # Valid in the PyTorch scenario.<br>},<br>]|
@@ -250,7 +250,7 @@ mindio_ttp.framework_ttp.tft_exception_handler(func: Callable)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |func|Yes|Function as a parameter.|The train method of the framework.|
 
@@ -275,7 +275,7 @@ mindio_ttp.framework_ttp.tft_set_step_args(args)
 
 **Parameters**
 
-|Parameter|Mandatory or optional|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |args|Mandatory|The parameter set that the training framework configures to be saved. When MindIO TFT invokes the registered callback functions during the stop/clean/repair/rollback phases, it passes the parameter set back, and the framework completes the corresponding function based on the parameter set.|Determined by the training framework. MindIO TFT neither accesses nor modifies this parameter set. During the stop/clean/repair/rollback phases, it invokes the registered business callback to pass it back, and the business callback is responsible for validating the value range.|
 
@@ -300,7 +300,7 @@ mindio_ttp.framework_ttp.tft_register_rename_handler(func: Callable, ctx = None)
 
 **Parameters**
 
-|Name|Type|Mandatory|Description|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |func|Mandatory|The rename function, which renames the successfully saved terminal checkpoint in accordance with the native framework's checkpoint naming rules.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 1](#table_tft_06) and [Table 2](#table_tft_07). It is agreed that this callback function has no return value and throws an exception upon execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
@@ -340,14 +340,14 @@ mindio_ttp.framework_ttp.tft_register_save_ckpt_handler(func: Callable, ctx = No
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|Terminal Checkpoint saving function, which completes the function of saving the terminal Checkpoint.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 1](#table_tft_08). It is agreed that this callback function has no return value and throws an exception on execution failure.|
+|func|Mandatory|Terminal Checkpoint saving function, which completes the function of saving the terminal Checkpoint.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 3](#table_tft_08). It is agreed that this callback function has no return value and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_08"></a>**  Callback Function Parameters
+**Table 3<a id="table_tft_08"></a>**  Callback Function Parameters
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |step|The step corresponding to when the optimizer data is dumped.|Positive integer.|
 |save_info|The rank list when different optimizers participate in saving terminal dying gasps, where each element is a dictionary, and the dictionaries are arranged in the index order of ATTENTION (0) and MOE (1).|[<br>{<br>"type": int,   # optimizer type <br>"ranks": list, # rank list of the corresponding optimizer participating in saving terminal dying gasps<br>},<br>]|
@@ -375,14 +375,14 @@ mindio_ttp.framework_ttp.tft_register_exit_handler(func: Callable, ctx = None)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|Callback function for completing exit.|Callback function, must not be empty. For input parameter requirements, see [Table 1](#table_tft_09). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
+|func|Mandatory|Callback function for completing exit.|Callback function, must not be empty. For input parameter requirements, see [Table 4](#table_tft_09). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_09"></a>** Callback Function Parameters
+**Table 4<a id="table_tft_09"></a>** Callback Function Parameters
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |ctx|Callback function context.|Determined by the registering party.|
 
@@ -407,14 +407,14 @@ mindio_ttp.framework_ttp.tft_register_stop_handler(func: Callable, ctx = None)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|Callback function for stopping training. It implements the stop training function and throws a FORCE STOP exception to hand over control of the training main thread to the decorator.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 1](#table_tft_19). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
+|func|Mandatory|Callback function for stopping training. It implements the stop training function and throws a FORCE STOP exception to hand over control of the training main thread to the decorator.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 5](#table_tft_19). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_19"></a>**  Callback Function Parameters
+**Table 5<a id="table_tft_19"></a>**  Callback Function Parameters
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |args|Parameters set by tft_set_step_args.|Determined by the registering party.|
 |ctx|Callback function context.|Determined by the registering party.|
@@ -440,14 +440,14 @@ mindio_ttp.framework_ttp.tft_register_clean_handler(func: Callable, ctx = None)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|Callback function that cleans up residual operators and performs the functions of cleaning up residual operators and handling underlying faults.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 1](#table_tft_10). It is agreed that this callback function has the following return values: <ul><li>0: Success.</li><li>1: Failure.</li><li>2: UCE scenario where the model optimizer does not need to be rebuilt.</li></ul>|
+|func|Mandatory|Callback function that cleans up residual operators and performs the functions of cleaning up residual operators and handling underlying faults.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 6](#table_tft_10). It is agreed that this callback function has the following return values: <ul><li>0: Success.</li><li>1: Failure.</li><li>2: UCE scenario where the model optimizer does not need to be rebuilt.</li></ul>|
 |ctx|Optional|Callback function context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_10"></a>**  Callback function parameters
+**Table 6<a id="table_tft_10"></a>**  Callback function parameters
 
-|Name|Description|Value requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |is_uce_error|Indicates whether a UCE fault has occurred on this card.|<ul><li>False: No UCE fault has occurred.</li><li>True: A UCE fault has occurred.</li></ul>|
 |args|Parameters set by tft_set_step_args.|Determined by the registering party.|
@@ -474,14 +474,14 @@ mindio_ttp.framework_ttp.tft_register_rebuild_group_handler(func: Callable, ctx 
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|Callback function for MindIO ARF group rebuilding, which clears the old communication groups and rebuilds new communication groups for normal nodes and restarted nodes. The default execution timeout of the callback function is 180 seconds. If the timeout is exceeded, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, must not be empty. For input parameter requirements, see [Table 1](#table_tft_11). It is agreed that this callback function has no return value and throws an exception on execution failure.|
+|func|Mandatory|Callback function for MindIO ARF group rebuilding, which clears the old communication groups and rebuilds new communication groups for normal nodes and restarted nodes. The default execution timeout of the callback function is 180 seconds. If the timeout is exceeded, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, must not be empty. For input parameter requirements, see [Table 7](#table_tft_11). It is agreed that this callback function has no return value and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_11"></a>**  Callback Function Parameters
+**Table 7<a id="table_tft_11"></a>**  Callback Function Parameters
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |fault_ranks|Set of faulty cards.|list.|
 |args|Parameters configured by tft_set_step_args.|Determined by the registering party.|
@@ -510,14 +510,14 @@ mindio_ttp.framework_ttp.tft_register_repair_handler(func: Callable, ctx = None)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|The repair callback function, which completes data repair functions such as optimizer repair. The default execution timeout of the callback function is 180 seconds. If the timeout is exceeded, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|A callback function, which must not be empty. For input parameter requirements of the callback function, see [Table 1](#table_tft_12). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
+|func|Mandatory|The repair callback function, which completes data repair functions such as optimizer repair. The default execution timeout of the callback function is 180 seconds. If the timeout is exceeded, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|A callback function, which must not be empty. For input parameter requirements of the callback function, see [Table 8](#table_tft_12). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
 |ctx|Optional|The callback context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_12"></a>**  Callback Function Parameters
+**Table 8<a id="table_tft_12"></a>**  Callback Function Parameters
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |step|The step corresponding to the repair.|A positive integer.|
 |need_rebuild|Whether the repair requires rebuilding the model and optimizer.|<ul><li>False: No rebuild is required.</li><li>True: A rebuild is required.</li></ul>|
@@ -547,14 +547,14 @@ mindio_ttp.framework_ttp.tft_register_rollback_handler(func: Callable, ctx = Non
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|func|Mandatory|Rollback callback function, which completes reset operations such as dataset rollback. The callback function execution timeout defaults to 180 seconds. If a timeout occurs, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 1](#table_tft_13). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
+|func|Mandatory|Rollback callback function, which completes reset operations such as dataset rollback. The callback function execution timeout defaults to 180 seconds. If a timeout occurs, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, must not be empty. For input parameter requirements of the callback function, see [Table 9](#table_tft_13). It is agreed that this callback function has no return value, and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
 
-**Table 1<a id="table_tft_13"></a>**  Callback function parameters
+**Table 9<a id="table_tft_13"></a>**  Callback function parameters
 
-|Name|Description|Value requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |step|The step to roll back to.|Positive integer.|
 |args|Parameters set by tft_set_step_args.|Determined by the registering party.|
@@ -581,7 +581,7 @@ mindio_ttp.framework_ttp.tft_register_stream_sync_handler(func: Callable, ctx=No
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |func|Mandatory|Synchronous callback function that performs synchronization operations after training is paused. It prevents residual operators from remaining unexecuted in the operator queue after training is paused.|Callback function, must not be empty. The callback function has no parameters. It is agreed that this callback function has no return value and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Determined by the registering party.|
@@ -607,7 +607,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_rollback_handler(func: Callabl
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |func|Mandatory|Rollback callback function that completes reset operations such as dataset rollback. The default execution timeout of the callback function is 180 seconds. If the timeout is exceeded, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, must not be empty. It is agreed that this callback function has no return value and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
@@ -658,7 +658,7 @@ mindio_ttp.framework_ttp.tft_register_zit_upgrade_rebuild_handler(func: Callable
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |func|Mandatory|Rebuild callback function, which completes the repair operation of rebuilding the communication group during the upgrade process. The callback function execution timeout defaults to 180 seconds. If it times out, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, not empty. It is agreed that this callback function has no return value, and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
@@ -684,7 +684,7 @@ mindio_ttp.framework_ttp.tft_register_zit_downgrade_rebuild_handler(func: Callab
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |func|Mandatory|Rebuild callback function, which completes the rebuild and repair operation in the downgrade process. The default execution timeout of the callback function is 180 seconds. If the timeout is exceeded, it will cause process execution failure. Users can set the timeout via the environment variable TTP_NORMAL_ACTION_TIME_LIMIT.|Callback function, not empty. It is agreed that this callback function has no return value, and throws an exception on execution failure.|
 |ctx|Optional|Callback function context.|Defaults to empty.|
@@ -707,7 +707,7 @@ mindio_ttp.framework_ttp.tft_register_exception_handler(fault_pattern: str, faul
 
 **Parameters**
 
-|Parameter|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |fault_pattern|Mandatory|Exception keyword. Used to precisely match the exception type.|A keyword string in the exception information.|
 |fault_type|Mandatory|Exception type. Used together with the return value of fault_handle to report exception information in MindIO when the corresponding exception is caught.|String. The value range is as follows (for details, see [ReportState](#reportstate)):<ul><li>RS_NORMAL</li><li>RS_RETRY</li><li>RS_UCE</li><li>RS_UCE_CORRUPTED</li><li>RS_HCCL_FAILED</li><li>RS_INIT_FINISH</li><li>RS_PREREPAIR_FINISH</li><li>RS_STEP_FINISH</li><li>RS_UNKNOWN</li></ul>|
@@ -731,7 +731,7 @@ mindio_ttp.framework_ttp.tft_report_error(error_type: ReportState)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |error_type|Mandatory|Reports the exception type, which determines the subsequent repair process.|Actual error type. For the value range, see [ReportState](#reportstate).|
 
@@ -849,7 +849,7 @@ None
 A string.
 
 - arf: indicates process rescheduling.
-- hot switch: indicates sub-health hot switch.
+- hot switch: indicates sub-health hot switching.
 
 ## tft\_reset\_limit\_step
 
@@ -885,7 +885,7 @@ mindio_ttp.controller_ttp.tft_set_dp_group_info(rank: int, dp_rank_list: list)
 
 **Parameters**
 
-|Parameter|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |rank|Mandatory|Current rank.|Greater than or equal to 0.|
 |dp_rank_list|Mandatory|DP group information.|Non-empty.|
@@ -908,7 +908,7 @@ mindio_ttp.framework_ttp.tft_report_load_ckpt_step(step: int)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |step|Mandatory|Step loaded from the Checkpoint.|Non-negative integer.|
 
@@ -930,7 +930,7 @@ mindio_ttp.framework_ttp.tft_register_decrypt_handler(decryptor: Callable)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |decryptor|Mandatory|User-defined private key passphrase decryption function.|TLS encryption is configured through tft_start_controller and tft_init_processor, and if the passphrase is ciphertext, a decryption function must be registered. For specific configuration guidance, see [Importing TLS Certificates](../../07_references/00_fault_recovery_acceleration/04_security_management_and_hardening.md#importing-tls-certificates).|
 
@@ -981,7 +981,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_stop_train(fault_ranks: dict, st
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |fault_ranks|Mandatory|Information about the faulty card.|Dictionary of <int key, int errorType>:<ul><li>key is the rank number of the faulty card</li><li>errorType is the fault type:</li><ul><li>0: UCE fault</li><li>1: non-UCE fault</li></ul></ul>|
 |stop_type|Optional|Type of stopping training.|String, supporting the following two modes:<ul><li>"stop": pause training, taskabort mode.</li><li>"pause": pause training, non-taskabort mode.</li></ul>|
@@ -1006,7 +1006,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_on_global_rank(fault_ranks: dict
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |fault_ranks|Mandatory|Information about the faulty card.|Dictionary of <int key, int errorType>: <ul><li>key is the rank number of the faulty card</li><li>errorType is the fault type:</li><ul><li>0: UCE fault.</li><li>1: non-UCE fault.</li></ul></ul>|
 |time|Optional|Determined by the environment variable, it decides the maximum time for interacting with the MindCluster repair policy.|int, value range: [1, 3600], default value: 1, unit: s.|
@@ -1033,9 +1033,9 @@ mindio_ttp.controller_ttp.tft_notify_controller_prepare_action(action: str, faul
 
 **Parameters**
 
-|Name|Type|Mandatory|Description|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|action|Mandatory|Notifies MindIO TFT of the sub-health migration hot switch action.|str. The supported repair strategies are as follows: <ul><li>hot switch</li><li>stop switch</li></ul>|
+|action|Mandatory|Notifies MindIO TFT of the sub-health migration hot switching action.|str. The supported repair strategies are as follows: <ul><li>hot switch</li><li>stop switch</li></ul>|
 |fault_ranks|Optional|Information about the faulty card.|dict. The key is the rank number, ranging from 0 to 100000, and the value is errtype, ranging from 0 to 2.|
 
 **Return Value**
@@ -1060,7 +1060,7 @@ mindio_ttp.controller_ttp.tft_notify_controller_change_strategy(strategy: str, p
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |strategy|Mandatory|Notifies MindIO TFT of the repair strategy.|str. The supported repair strategies are as follows: <ul><li>retry</li><li>downgrade </li><li>upgrade</li><li>recover</li><li>dump</li><li>continue</li><li>migration</li><li>exit</li></ul>|
 |params|<ul><li>Mandatory for downgrade training</li><li>Optional for others</li></ul>|Downgrade training parameters.|str. Default value: "".|
@@ -1084,33 +1084,33 @@ mindio_ttp.controller_ttp.tft_register_mindx_callback(action: str, func: Callabl
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |action|Mandatory|The action name to be registered by the callback function.|str. Supported action names are as follows: <ul><li>report_fault_ranks</li> <li>report_stop_complete</li><li>report_strategies</li><li>report_result</li></ul>|
-|func|Mandatory|The function to be registered.|Callback function, must not be empty. For details about the callback function input parameters, see [Table 1](#table_tft_14) to [Table 4](#table_tft_17).|
+|func|Mandatory|The function to be registered.|Callback function, must not be empty. For details about the callback function input parameters, see [Table 10](#table_tft_14) to [Table 13](#table_tft_17).|
 
-**Table 1<a id="table_tft_14"></a>** Callback function parameters when action is report\_fault\_ranks
+**Table 10<a id="table_tft_14"></a>** Callback function parameters when action is report\_fault\_ranks
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |error_rank_dict|Information about the faulty card.|Dictionary of <int key, int errorType>: <ul><li>key is the rank number of the faulty card.</li><li>errorType is the fault type:</li><ul><li>0: UCE fault.</li><li>1: non-UCE fault.</li></ul></ul>|
 
-**Table 2<a id="table_tft_15"></a>** Callback function parameters when action is report\_stop\_complete
+**Table 11<a id="table_tft_15"></a>** Callback function parameters when action is report\_stop\_complete
 
-|Name|Description|Value Requirements|
+|Parameter|Description|Value Requirements|
 |--|--|--|
 |code|Execution result of the action.|<ul><li>0: success.</li><li>400: common error.</li><li>401: MindCluster task id does not exist.</li><li>402: model error.</li><li>403: sequence error.</li><li>404: not all Processors are ready.</li></ul>|
 |msg|Message indicating whether training is stopped.|str.|
 |error_rank_dict|Information about the faulty card.|Dictionary of <int key, int errorType>: <ul><li>key is the rank number of the faulty card.</li><li>errorType is the fault type:</li><ul><li>0: UCE fault.</li><li>1: non-UCE fault.</li></ul></ul>|
 
-**Table 3<a id="table_tft_16"></a>**  Callback function parameters when action is report\_strategies
+**Table 12<a id="table_tft_16"></a>**  Callback function parameters when action is report\_strategies
 
 |Parameter|Description|Value Requirements|
 |--|--|--|
 |error_rank_dict|Information about the faulty card.|Dictionary of <int key, int errorType>: <ul><li>key is the rank number of the faulty card.</li><li>errorType is the fault type:</li><ul><li>0: UCE fault.</li><li>1: non-UCE fault.</li></ul></ul>|
 |strategy_list|List of repair strategies supported by MindIO TFT based on the currently available replica information.|list. The supported repair strategy values are as follows (str): <ul><li>retry: execute UCE repair.</li><li>recover: execute ARF repair.</li><li>dump: execute terminal checkpoint.</li><li>exit: exit.</li></ul>|
 
-**Table 4<a id="table_tft_17"></a>**  Callback function parameters when action is report\_result
+**Table 13<a id="table_tft_17"></a>**  Callback function parameters when action is report\_result
 
 |Parameter|Description|Value Requirements|
 |--|--|--|
@@ -1161,7 +1161,7 @@ mindio_ttp.framework_ttp.tft_can_do_uce_repair(hbm_error_time: int, start_time: 
 
 **Parameters**
 
-|Parameter|Mandatory or optional|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |hbm_error_time|Mandatory|Time of the UCE fault triggered by the L2 Cache.|int|
 |start_time|Optional|Time obtained from the device before the optimizer performs local update.|int|
@@ -1185,7 +1185,7 @@ mindio_ttp.utils.tft_set_update_start_time(start_time: int = None)
 
 **Parameters**
 
-|Name|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |start_time|Optional|The time obtained from the device before the optimizer updates locally.|int|
 
@@ -1229,7 +1229,7 @@ mindio_ttp.framework_ttp.tft_pause_train(cur_step: int)
 
 **Parameters**
 
-|Parameter|Mandatory|Description|Value requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |cur_step|Mandatory|The number of steps executed by the current training framework.|Non-negative integer.|
 
@@ -1251,7 +1251,7 @@ mindio_ttp.framework_ttp.OptimizerType
 
 **Parameters**
 
-|Parameter|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
 |OptimizerType|Mandatory|Distinguishes the optimizer type: <ul><li>ATTENTION: attention mechanism type.</li><li>MOE: MOE scenario.</li></ul>|<ul><li>ATTENTION: 0</li><li>MOE: 1</li></ul>|
 
@@ -1295,9 +1295,9 @@ mindio_ttp.framework_ttp.ReportState
 
 **Parameters**
 
-|Name|Mandatory|Description|Value Requirements|
+|Parameter|Mandatory or Optional|Description|Value Requirements|
 |--|--|--|--|
-|ReportState|Mandatory|Distinguishes the type of training state reported:<ul><li>RS_NORMAL: normal state.</li><li>RS_UCE: UCE error.</li><li>RS_UCE_CORRUPTED: on-chip memory MULTI BIT ECC fault.</li><li>RS_HCCL_FAILED: HCCL recomputation failure.</li><li>RS_UNKNOWN: other errors.</li><li>RS_INIT_FINISH: in the MindSpore framework, the exception thrown by a newly started ARF node after the training process completes initialization.</li><li>RS_PREREPAIR_FINISH: the exception thrown by a newly started ARF node.</li><li>RS_STEP_FINISH: the exception thrown when the step-level pause in sub-health hot switch has completed.</li></ul>|<ul><li>RS_NORMAL.value: ttp_c2python_api.ReportState_RS_NORMAL.</li><li>RS_UCE.value: ttp_c2python_api.ReportState_RS_UCE.</li><li>RS_UCE_CORRUPTED: ttp_c2python_api.ReportState_RS_UCE_CORRUPTED.</li><li>RS_HCCL_FAILED.value: ttp_c2python_api.ReportState_RS_HCCL_FAILED.</li><li>RS_UNKNOWN.value: ttp_c2python_api.ReportState_RS_UNKNOWN.</li><li>RS_INIT_FINISH: ttp_c2python_api.ReportState_RS_INIT_FINISH.</li><li>RS_PREREPAIR_FINISH.value: ttp_c2python_api.ReportState_RS_PREREPAIR_FINISH.</li><li>RS_STEP_FINISH: ttp_c2python_api.ReportState_RS_STEP_FINISH.</li></ul>|
+|ReportState|Mandatory|Distinguishes the type of training state reported:<ul><li>RS_NORMAL: normal state.</li><li>RS_UCE: UCE error.</li><li>RS_UCE_CORRUPTED: on-chip memory MULTI BIT ECC fault.</li><li>RS_HCCL_FAILED: HCCL recomputation failure.</li><li>RS_UNKNOWN: other errors.</li><li>RS_INIT_FINISH: in the MindSpore framework, the exception thrown by a newly started ARF node after the training process completes initialization.</li><li>RS_PREREPAIR_FINISH: the exception thrown by a newly started ARF node.</li><li>RS_STEP_FINISH: the exception thrown when the step-level pause in sub-health hot switching has completed.</li></ul>|<ul><li>RS_NORMAL.value: ttp_c2python_api.ReportState_RS_NORMAL.</li><li>RS_UCE.value: ttp_c2python_api.ReportState_RS_UCE.</li><li>RS_UCE_CORRUPTED: ttp_c2python_api.ReportState_RS_UCE_CORRUPTED.</li><li>RS_HCCL_FAILED.value: ttp_c2python_api.ReportState_RS_HCCL_FAILED.</li><li>RS_UNKNOWN.value: ttp_c2python_api.ReportState_RS_UNKNOWN.</li><li>RS_INIT_FINISH: ttp_c2python_api.ReportState_RS_INIT_FINISH.</li><li>RS_PREREPAIR_FINISH.value: ttp_c2python_api.ReportState_RS_PREREPAIR_FINISH.</li><li>RS_STEP_FINISH: ttp_c2python_api.ReportState_RS_STEP_FINISH.</li></ul>|
 
 **Return Value**
 

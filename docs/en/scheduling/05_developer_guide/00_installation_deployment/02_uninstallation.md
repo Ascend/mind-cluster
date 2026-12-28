@@ -1,5 +1,7 @@
 # Manual uninstallation<a name="ZH-CN_TOPIC_0000002511426389"></a>
 
+This chapter describes how to manually uninstall cluster scheduling components.
+
 - To uninstall Ascend Docker Runtime, see [Uninstalling Ascend Docker Runtime](#section6134163311244).
 <!-- npu="950,A3,910b,910,310p" id2 -->
 - To uninstall Container Manager, see [Uninstalling Container Manager](#section1461059103619).
@@ -20,7 +22,7 @@
 >[!NOTE]
 >
 >- If you need to retain one of the container engines, reinstall it for the corresponding scenario after Ascend Docker Runtime is uninstalled.
->- Uninstalling Ascend Docker Runtime will restore the default runtime of Docker, Containerd, or CRI-O to runc.
+>- Uninstalling Ascend Docker Runtime will restore the default runtime of Docker, containerd, or CRI-O to runc.
 
 1. (Optional) Disable pingmesh UnifiedBus network detection.
     1. Run the following command to edit the `pingmesh-config` ConfigMap.
@@ -51,7 +53,7 @@
                 ./Ascend-docker-runtime_{version}_linux-{arch}.run --uninstall
                 ```
 
-            - Containerd scenario (or K8s integrated with Containerd)
+            - containerd scenario (or K8s integrated with containerd)
 
                 ```shell
                 ./Ascend-docker-runtime_{version}_linux-{arch}.run --uninstall --install-scene=containerd
@@ -65,13 +67,13 @@
 
             >[!NOTE]
             >- If the Docker configuration file path is not the default `/etc/docker/daemon.json`, add the `--config-file-path` parameter to specify the configuration file path.
-            >- If the Containerd configuration file path is not the default `/etc/containerd/config.toml`, add the `--config-file-path` parameter to specify the configuration file path.
+            >- If the containerd configuration file path is not the default `/etc/containerd/config.toml`, add the `--config-file-path` parameter to specify the configuration file path.
             >- If the CRI-O drop-in configuration file path is not the default `/etc/crio/crio.conf.d/99-ascend-runtime.conf`, add the `--config-file-path` parameter to specify the configuration file path.
             >- To uninstall Ascend Docker Runtime in a specified installation path, add the `--install-path=<path>` parameter to the uninstallation command.
 
             The command output is as follows, indicating a successful uninstallation.
 
-            ```ColdFusion
+            ```output
             Uncompressing ascend-docker-runtime  100%
             ...
             [INFO] ascend-docker-runtime uninstall success
@@ -93,7 +95,7 @@
                 ./uninstall.sh docker docker <daemon.json file path>
                 ```
 
-            - Containerd scenario (or K8s integrated with Containerd)
+            - containerd scenario (or K8s integrated with containerd)
 
                 ```shell
                 ./uninstall.sh containerd containerd <config.toml file path>
@@ -107,18 +109,18 @@
 
             >[!NOTE]
             >- You can omit the path to the Docker configuration file `daemon.json`. If not specified, `/etc/docker/daemon.json` is used by default.
-            >- You can omit the path to the Containerd configuration file `config.toml`. If not specified, `/etc/containerd/config.toml` is used by default.
+            >- You can omit the path to the containerd configuration file `config.toml`. If not specified, `/etc/containerd/config.toml` is used by default.
             >- You can omit the CRI-O drop-in file path. If not specified, `/etc/crio/crio.conf.d/99-ascend-runtime.conf` is used by default.
 
         The command output example is as follows, indicating a successful uninstallation.
 
-        ```ColdFusion
+        ```output
         [INFO]: You will recover Docker's daemon
         ...
         [INFO] uninstall.sh exec success
         ```
 
-3. (Optional) In the K8s integrated with Containerd scenario, if you need to restore the modified `kubeadm-flags.env`, see the [K8s official documentation](https://kubernetes.io/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd/) to restore the `kubeadm-flags.env` configuration file. This step can be skipped in other scenarios.
+3. (Optional) In the K8s integrated with containerd scenario, if you need to restore the modified `kubeadm-flags.env`, see the [K8s official documentation](https://kubernetes.io/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd/) to restore the `kubeadm-flags.env` configuration file. This step can be skipped in other scenarios.
 4. Restart the service.
     - Docker scenario (or K8s integrated with Docker)
 
@@ -126,7 +128,7 @@
         systemctl daemon-reload && systemctl restart docker
         ```
 
-    - Containerd scenario (or K8s integrated with Containerd)
+    - containerd scenario (or K8s integrated with containerd)
 
         ```shell
         systemctl daemon-reload && systemctl restart containerd
@@ -141,7 +143,7 @@
     >[!NOTE]
     > After the restart, some Pods on the node may report errors. An example of the error message is as follows:
     >
-    > ```ColdFusion
+    > ```output
     >  Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: unable to retrieve OCI runtime error (open /run/containerd/io.containerd.runtime.v2.task/k8s.io/device-plugin-01/log.json: no such file or directory): fork/exec /usr/local/Ascend/Ascend-Docker-Runtime/ascend-docker-runtime: no such file or directory
     >  ```
     >
@@ -164,7 +166,7 @@ Use the deployment script (`deploy.sh`) for uninstallation. The script automatic
 
     The following command output indicates a successful uninstallation:
 
-    ```shell
+    ```output
     [INFO] Uninstalling container-manager...
     [INFO] Stopping service...
     [INFO] Disabling service...
@@ -200,7 +202,7 @@ rm -f /usr/local/bin/kubectl-ascend_diag /usr/local/bin/kubectl-clusterops
 
 ## Uninstalling Other Components<a name="section6361146202520"></a>
 
-Uninstalling cluster scheduling components is supported. You can uninstall components and then reinstall the latest version. By uninstalling each component one by one and deleting the corresponding namespace, log directory, configuration file, etc., please select the corresponding uninstallation method based on the installation method.
+You can uninstall cluster scheduling components and then reinstall the latest version. To do this, uninstall each component one by one and delete the corresponding namespace, log directory, configuration files, and so on. Select the appropriate uninstallation method based on how the component is installed.
 
 1. (Optional) Disable pingmesh UnifiedBus network detection.
     1. Run the following command to edit the `pingmesh-config` ConfigMap.
@@ -233,7 +235,7 @@ Uninstalling cluster scheduling components is supported. You can uninstall compo
 
             Command output:
 
-            ```ColdFusion
+            ```output
             serviceaccount "ascend-device-plugin-sa-910" deleted
             clusterrole.rbac.authorization.k8s.io "pods-node-ascend-device-plugin-role-910" deleted
             clusterrolebinding.rbac.authorization.k8s.io "pods-node-ascend-device-plugin-rolebinding-910" deleted
@@ -267,17 +269,17 @@ Uninstalling cluster scheduling components is supported. You can uninstall compo
     Run the following command to delete the namespace created when installing the cluster scheduling components. Deleting a namespace will delete all resources under that namespace. Confirm before executing.
 
     ```shell
-    kubectl delete ns mindx-dl
+    kubectl delete ns mindx-dl cluster-system
     ```
 
     The command output is as follows:
 
-    ```ColdFusion
+    ```output
     namespace "mindx-dl" deleted
     namespace "cluster-system" deleted
     ```
 
-4. Delete log files. Refer to the [Creating Log Directories](./00_manual_installation/01_preparing_for_installation.md#optional-creating-log-directories) section and delete the log directories of the cluster scheduling components on the corresponding nodes. Take ClusterD as an example. Confirm before deleting.
+4. (Optional) Delete log files. Refer to the [Creating Log Directories](./00_manual_installation/01_preparing_for_installation.md#optional-creating-log-directories) section and delete the log directories of the cluster scheduling components on the corresponding nodes. Take ClusterD as an example. Confirm before deleting.
 
     ```shell
     rm -rf /var/log/mindx-dl/clusterd

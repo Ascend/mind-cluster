@@ -23,8 +23,8 @@ The following products support fault management and automatic recovery of faulty
 - <term>Atlas inference products</term>
 - <term>Atlas A2 products</term>
 - <term>Atlas A3 products</term>
-- Atlas 850E
-- Atlas 850
+- Atlas 850E SuperPoD (Air-Cooled)
+- Atlas 850 SuperPoD (Air-Cooled)
 - Atlas 650E
 - Atlas 650
 - Atlas 350 accelerator card

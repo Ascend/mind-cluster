@@ -1,5 +1,7 @@
 # Application Scenarios and Solutions<a name="ZH-CN_TOPIC_0000002511426823"></a>
 
+This section describes the application scenarios and solutions of HDK-based virtual instances, including the static and dynamic virtualization modes for partitioning vNPUs in physical machine and virtual machine scenarios, and various solutions for mounting vNPUs to containers.
+
 ## Application Scenarios<a name="section198715461917"></a>
 
 The HDK-based virtual instance function is suitable for scenarios with multiple users and parallel tasks, where the computing power requirement of each task is relatively small. For large model tasks with high computing power requirements, Ascend virtual instances are not supported.
@@ -64,7 +66,7 @@ The following solutions are available for mounting vNPUs to containers:
 - Native Docker: Only static virtualization is supported (creating multiple vNPUs using the `npu-smi` tool). vNPUs are mounted to containers when containers are started using Docker.
 
     >[!NOTE]
-    >Mounting vNPUs to containers when starting containers using native Containerd is not supported.
+    >Mounting vNPUs to containers when starting containers using native containerd is not supported.
 
 - Combined with MindCluster components:
     - Ascend Docker Runtime (container engine plugin): Used independently. Both static virtualization and dynamic virtualization are supported. vNPUs are mounted to containers when containers are started using Ascend Docker Runtime.

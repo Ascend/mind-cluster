@@ -15,7 +15,7 @@ Currently, this feature is supported only for MindIE CMotor inference jobs.
 
 **Figure 1** Elastic scaling principle<a name="zh-cn_topic_0000002356673977_fig685814101278"></a>
 
-![](../../../figures/scheduling/elastic-scaling-principle.png)
+![Elastic scaling principle flow: the job is grouped by group and mapped to scaling-rule; on a fault, instances are reduced according to the group ratio, and Pending instances are automatically scheduled after resources recover](../../../figures/scheduling/elastic-scaling-principle.png)
 
 1. The user configures multiple Jobs belonging to the same inference job, divides the Jobs into multiple groups, and configures a scaling rule.
 2. The elastic scaling rule is deployed in the cluster as a ConfigMap. Different types of instances correspond to different groups in the scaling-rule. For example, all Prefill instances can be classified as group0, and all Decode instances as group1.
@@ -25,7 +25,7 @@ Currently, this feature is supported only for MindIE CMotor inference jobs.
 6. After Volcano-Scheduler detects the Pod anomaly, it deletes all Pods of the instance.
 7. After detecting that the Pods have been deleted, Ascend Operator collects the running status of all instances under the scaling-rule corresponding to the current MindIE CMotor.
 8. Ascend Operator determines whether the current instance needs to create a Pod based on the scaling-rule.
-9. After the Pod is created, the scheduler schedule it, or the Pod enters the `Pending` state and waits for scheduling.
+9. After the Pod is created, the scheduler schedules it, or the Pod enters the `Pending` state and waits for scheduling.
 10. When resources are sufficient, the Pod in the `Pending` state automatically completes scheduling.
 11. If a Pod cannot be created currently, it waits for other instances to run successfully before creation.
 
@@ -36,7 +36,7 @@ You need to set specific scaling rules and deploy them to the k8s cluster in the
 > [!NOTE]
 > In the following examples, comments starting with `#` are only used to explain the meaning of the fields. Before applying the ConfigMap, please delete all comment lines starting with `#`; otherwise, the application will fail to parse `elastic_scaling.json` strings due to JSON parsing errors.
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # Fixed field, do not modify
@@ -86,7 +86,7 @@ metadata:
 
 In the above ConfigMap, the modifiable fields are described in the following table.
 
-**Table 2** Parameter description
+**Table 1** Parameter description
 
 <a name="zh-cn_topic_0000002356673977_zh-cn_topic_0000002193288232_table985012534578"></a>
 
@@ -94,7 +94,7 @@ In the above ConfigMap, the modifiable fields are described in the following tab
 |--|--|--|--|
 |metadata.name|Name of the ConfigMap that carries the scaling-rule.<p>Set it as needed. The value of the Job's label "mind-cluster/scaling-rule" must correspond to it, indicating that the Job is controlled by this scaling-rule.</p>|String|Yes|
 |metadata.namespace|Namespace of the ConfigMap that carries the scaling-rule.<p>Set it as needed, but it must be consistent with the inference job. If not set, the namespace defaults to "default".</p>|String|No|
-|group_name|Name of the group.<p>The Job's label "mind-cluster/group-name" must correspond to it, indicating that the Job belongs to this group.</p>|String|Yes|
+|group_name|Name of the group.<p>The Job's label “mind-cluster/group-name” must correspond to it, indicating that the Job belongs to this group.</p>|String|Yes|
 |group_num|Target number of Jobs in a group.<p>If the number of currently running Jobs under this group does not reach this target, an attempt will be made to start a Job under this group.</p>|string|Yes|
 |server_num_per_group|Target number of replicas for Jobs in a group.<p>This value must be consistent under the same group_name in different group_lists.</p>|String|Yes|
 
@@ -102,7 +102,7 @@ In the above ConfigMap, the modifiable fields are described in the following tab
 
 If two group0 Jobs and one group1 Job are already running, and you need to run an additional group0 Job, modify the scaling template in advance and then submit the new job. The modification example is as follows:
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # Fixed fields, do not modify
@@ -161,7 +161,7 @@ metadata:
 
 If you need to reduce one of the group0 Jobs while the job is running normally, you need to modify the template and then delete the job. The modification example is as follows.
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # Fixed field, do not modify
@@ -194,7 +194,7 @@ metadata:
 
 In the job YAML, modify or add the following fields to enable Job-level elastic scaling.
 
-```Yaml
+```yaml
 ...
 metadata:
    labels:
@@ -216,7 +216,7 @@ spec:
 
 Assume the scaling rules used by the service are as follows:
 
-```Yaml
+```yaml
 apiVersion: v1
 data:
   elastic_scaling.json: |          # Fixed field, do not modify
@@ -267,7 +267,7 @@ kubectl get pod --all-namespaces
 
 Command output:
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE
 ...
 mindie-motor     p0-master-0                         1/1     Running   0          20M
@@ -287,7 +287,7 @@ kubectl get pod --all-namespaces
 
 Command output:
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                READY   STATUS    RESTARTS   AGE
 ...
 mindie-motor     p0-master-0                         1/1     Running   0          20M

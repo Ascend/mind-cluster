@@ -1,6 +1,8 @@
 # Ascend Dynamic Resource Allocation<a name="ZH-CN_TOPIC_0000002511426333"></a>
 
-- Users who apply for NPU resources through the K8s Dynamic Resource Allocation (DRA) mechanism must install Ascend Dynamic Resource Allocation (hereinafter referred to as the DRA driver) on compute nodes. The DRA driver is deployed as a kubelet plugin. It is responsible for reporting the NPU resources on a node to K8s in the form of ResourceSlices, and completing device allocation and injection when a service container applies for NPU resources through a ResourceClaim.
+This chapter describes how to install and deploy Ascend Dynamic Resource Allocation (hereinafter referred to as the DRA driver).
+
+- Users who apply for NPU resources through the K8s Dynamic Resource Allocation (DRA) mechanism must install the DRA driver on compute nodes. The DRA driver is deployed as a kubelet plugin. It is responsible for reporting the NPU resources on a node to K8s in the form of ResourceSlices, and completing device allocation and injection when a service container applies for NPU resources through a ResourceClaim.
 - Users who do not use dynamic resource allocation do not need to install this component. Skip this chapter directly.
 
 ## Constraints<a name="section1362795652417"></a>
@@ -49,7 +51,7 @@ Before installing the DRA driver, familiarize yourself with the related constrai
 <tr id="row0414dra240021"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.3.1.1 "><p id="p0414dra240021"><a name="p0414dra240021"></a><a name="p0414dra240021"></a>Supported product forms</p>
 </td>
 <td class="cellrowborder" valign="top" width="75%" headers="mcps1.2.3.1.2 "><p id="p0414dra240022"><a name="p0414dra240022"></a><a name="p0414dra240022"></a>The following product forms are supported:</p>
-<a name="ul0414dra240021"></a><a name="ul0414dra240021"></a><ul id="ul0414dra240021"><li><term>Atlas A2 products</term></li><li><term>Atlas A3 products</term></li><li><term>Ascend 950PR&amp;950DT products</term></li></ul>
+<a name="ul0414dra240021"></a><a name="ul0414dra240021"></a><ul id="ul0414dra240021"><li><term>Ascend 950PR&amp;950DT products</term></li></ul>
 </td>
 </tr>
 <tr id="row0414dra240023"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.3.1.1 "><p id="p0414dra240023"><a name="p0414dra240023"></a><a name="p0414dra240023"></a>Health check port</p>
@@ -70,8 +72,8 @@ Before installing the DRA driver, familiarize yourself with the related constrai
 
     Command output:
 
-    ```ColdFusion
-    ascend-dra                         v26.2.0              29eec79eb693        About an hour ago   105MB
+    ```output
+    ascend-dra                         v26.3.0              29eec79eb693        About an hour ago   105MB
     ```
 
     - If yes, go to [step 2](#li2093514717dra01).
@@ -79,20 +81,52 @@ Before installing the DRA driver, familiarize yourself with the related constrai
 
 2. <a name="li2093514717dra01"></a>Copy the YAML file (ascend-dra-driver-v<i>{version}</i>.yaml) in the Ascend Dynamic Resource Allocation software package decompression directory to any directory on the K8s management node.
 
-3. If you do not need to modify the component startup parameters, skip this step. Otherwise, modify the DRA driver startup parameters in the YAML file as required. The startup parameters are located in the "command" line of the DaemonSet, as shown below. For the startup parameters, see [Table 3](#table20426115dra02). You can also run <b>./ascend-dra -h</b> to view the parameter description.
+3. Modify the DRA driver startup parameters as required. The startup parameters are located in the "command" line of the DaemonSet, as shown below. For the startup parameters, see [Table 3](#table20426115dra02). You can also run <b>./ascend-dra -h</b> to view them.
 
-    ```Yaml
+    ```yaml
     ...
           containers:
           - name: plugin
             securityContext:
               privileged: true
-            image: ascend-dra:v26.2.0
+            image: ascend-dra:v26.3.0
             command: ["/bin/bash", "-c", "exec ascend-dra --enable-healthz=true --healthz-address=11258"]
     ...
     ```
 
-4. In the path where the YAML file is stored on the management node, run the following command to start the DRA driver.
+4. <a name="section_dra_fault_code_configmap"></a>(Optional) Mount a custom fault code table through a ConfigMap.
+
+    > [!NOTE]
+    > Fault detection of Ascend DRA is currently a proof of concept (POC) feature. If you use the built-in fault code table of the image, skip this step.
+
+   The Ascend DRA image has a built-in `/usr/local/faultCode.json`. For the file format and a grouping example of a custom fault code table, see [Configuring Fault Levels Using faultCode.json](../../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#zh-cn_topic_0000001951258609_section112139052513).
+
+   Mount the configuration file to the DRA driver as follows. Create a ConfigMap in the namespace where the DRA driver resides, and replace the local file path `./faultCode.json` with the actual path. The following command uses the default namespace `kube-system` as an example.
+
+    ```shell
+    kubectl -n kube-system create configmap dra-fault-code --from-file=faultCode.json=./faultCode.json
+    ```
+
+   Append the following volume to `spec.template.spec.volumes` of the DaemonSet.
+
+    ```yaml
+    - name: dra-fault-code
+      configMap:
+        name: dra-fault-code
+    ```
+
+   Append the following single-file mount to `volumeMounts` of the `plugin` container.
+
+    ```yaml
+    - name: dra-fault-code
+      mountPath: /usr/local/faultCode.json
+      subPath: faultCode.json
+      readOnly: true
+    ```
+
+   DRA reads the fault code table once when it starts fault detection. After the ConfigMap is updated, restart the DRA pod. A fault code can be configured only once. Fault codes in the table are matched as strings, case-insensitive, and leading zeros are retained. If the file fails to be read or fails validation, DRA records the error, fault detection continues, and all fault codes are treated as not included. For the decision rules, see [Node Fault Annotations](../../../06_api/17_ascend_dynamic_resource_allocation.md#section_dra_node_fault_annotations).
+
+5. In the path where the YAML file is stored on the management node, run the following command to start the DRA driver.
 
     ```shell
     kubectl apply -f ascend-dra-driver-v{version}.yaml
@@ -100,21 +134,22 @@ Before installing the DRA driver, familiarize yourself with the related constrai
 
     Command output:
 
-    ```ColdFusion
+    ```output
     serviceaccount/ascend-dra-driver-service-account created
     clusterrole.rbac.authorization.k8s.io/ascend-dra-driver-role created
     clusterrolebinding.rbac.authorization.k8s.io/ascend-dra-driver-role-binding created
     daemonset.apps/ascend-dra-driver-kubeletplugin created
     deviceclass.resource.k8s.io/npu.huawei.com created
+    deviceclass.resource.k8s.io/npu-chip-healthy.huawei.com created
+    deviceclass.resource.k8s.io/npu-all-healthy.huawei.com created
     deviceclass.resource.k8s.io/static-vnpu.huawei.com created
     deviceclass.resource.k8s.io/dynamic-vnpu.huawei.com created
-    deviceclass.resource.k8s.io/ascend910.ext.huawei.com created
     deviceclass.resource.k8s.io/npu.ext.huawei.com created
     validatingadmissionpolicy.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
     validatingadmissionpolicybinding.admissionregistration.k8s.io/resourceslices-policy-ascend-dra-driver created
     ```
 
-5. Run the following command to check whether the component is started successfully.
+6. Run the following command to check whether the component is started successfully.
 
     ```shell
     kubectl get pod -n kube-system
@@ -122,12 +157,12 @@ Before installing the DRA driver, familiarize yourself with the related constrai
 
     The following is the output example. **Running** indicates that the component is started successfully.
 
-    ```ColdFusion
+    ```output
     NAME                                        READY   STATUS    RESTARTS   AGE
     ascend-dra-driver-kubeletplugin-5m2xv       1/1     Running   0          74s
     ```
 
-6. Run the following command to verify whether NPU resources are reported successfully.
+7. Run the following command to verify whether NPU resources are reported successfully.
 
     ```shell
     kubectl get deviceclass
@@ -136,17 +171,21 @@ Before installing the DRA driver, familiarize yourself with the related constrai
 
     The following is the output example. If all the DeviceClasses in [Table 2](#table_dra_deviceclass_list) can be queried and each compute node has a corresponding ResourceSlice, resources are reported successfully.
 
-    ```ColdFusion
-    NAME                       AGE
-    npu.huawei.com             2m
-    static-vnpu.huawei.com     2m
-    dynamic-vnpu.huawei.com    2m
-    ascend910.ext.huawei.com   2m
-    npu.ext.huawei.com         2m
+    ```output
+    NAME                           AGE
+    npu.huawei.com                 2m
+    npu-chip-healthy.huawei.com    2m
+    npu-all-healthy.huawei.com     2m
+    static-vnpu.huawei.com         2m
+    dynamic-vnpu.huawei.com        2m
+    npu.ext.huawei.com             2m
 
     NAME                                  POOLNAME     DEVICECOUNT   AGE
-    npu.huawei.com-node1-1a2b3c           node1        8             2m
+    00000-npu.huawei.com-node1-1a2b3      node1        8             2m
     ```
+
+    > [!NOTE]
+    > The two DeviceClasses that filter physical full cards by device health status are currently a proof of concept (POC) feature.
 
     **Table 2** DeviceClass description
 
@@ -155,14 +194,15 @@ Before installing the DRA driver, familiarize yourself with the related constrai
     | DeviceClass | Description |
     |--|--|
     | npu.huawei.com | Selects all unsliced physical NPUs for ResourceClaim to reference. No extended resource name. |
+    | npu-chip-healthy.huawei.com | Selects physical full cards whose `chipHealth` is `Healthy`, for ResourceClaim to reference. |
+    | npu-all-healthy.huawei.com | Selects physical full cards whose `chipHealth` and `networkHealth` are both `Healthy`, for ResourceClaim to reference. |
     | static-vnpu.huawei.com | Selects pre-created static vNPUs. No extended resource name. |
     | dynamic-vnpu.huawei.com | Selects physical NPUs that support dynamic hard partitioning. The template and capacity are specified by the ResourceClaim. No extended resource name. |
-    | ascend910.ext.huawei.com | Selects unsliced physical NPUs of the Ascend910 series. The extended resource name is `huawei.com/Ascend910`. |
-    | npu.ext.huawei.com | Selects unsliced physical NPUs of the Ascend950 series. The extended resource name is `huawei.com/npu`. |
+    | npu.ext.huawei.com | Selects unsliced physical full cards of the <term>Ascend 950PR&950DT products</term>. The extended resource name is `huawei.com/npu`. |
 
 >[!NOTE]
 >
->- Only `ascend910.ext.huawei.com` and `npu.ext.huawei.com` declare `extendedResourceName`. Only in this case can a job directly configure `huawei.com/Ascend910` or `huawei.com/npu` in the `resources.requests` and `resources.limits` of a Pod to request full cards without creating a `ResourceClaimTemplate`. This method requires K8s 1.36 or later, and the `DynamicResourceAllocation` and `DRAExtendedResource` feature gates must be enabled (they are enabled by default in K8s 1.36 and later), with kube-scheduler as the scheduler. DeviceClasses are created by the YAML file, and the driver does not synchronize DeviceClasses at startup. If a DeviceClass with the same name but a different signature already exists in the cluster, the YAML does not overwrite it. Delete the old object manually first.
+>- Only `npu.ext.huawei.com` declares `extendedResourceName` (`huawei.com/npu`). Only in this case can a job directly configure this resource name in the `resources.requests` and `resources.limits` of a Pod to request full cards without creating a `ResourceClaimTemplate`. This method requires K8s 1.36 or later, and the `DynamicResourceAllocation` and `DRAExtendedResource` feature gates must be enabled (they are enabled by default in K8s 1.36 and later), with kube-scheduler as the scheduler. DeviceClasses are created by the YAML file, and the driver does not synchronize DeviceClasses at startup. If a DeviceClass with the same name but a different signature already exists in the cluster, the YAML does not overwrite it. Delete the old object manually first.
 >- If the Pod status of the component is not `Running` after the component is installed, handle it by referring to [Component Pod status is not Running](https://gitcode.com/Ascend/mind-cluster/issues/342).
 >- If the Pod status of the component is `ContainerCreating` after the component is installed, handle it by referring to [Cluster scheduling component Pod is in ContainerCreating state](https://gitcode.com/Ascend/mind-cluster/issues/343).
 >- If the component is started successfully but the Pod corresponding to the component cannot be found, refer to [The component startup YAML is executed successfully but the Pod corresponding to the component cannot be found](https://gitcode.com/Ascend/mind-cluster/issues/345).

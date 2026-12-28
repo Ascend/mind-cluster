@@ -6,7 +6,7 @@ This document describes how to set up a development and compilation environment,
 
 ### Method 1: Using the Official Development Container
 
-The `.devcontainer` directory in the project root directory provides a `Dockerfile` and a `devcontainer.json`, which come with Go, Python, gcc, cmake, musl, swig, the Volcano source code, and so on preinstalled, and with environment variables such as `GOPROXY`, `GOTOOLCHAIN`, and `TZ` already configured. It works out of the box.
+The `.devcontainer` directory in the project root directory provides a `Dockerfile` and a `devcontainer.json`, which come with Go, Python, GCC, CMake, musl, swig, the Volcano source code, and so on preinstalled, and with environment variables such as `GOPROXY`, `GOTOOLCHAIN`, and `TZ` already configured. It works out of the box.
 
 1. Install Docker locally and install the `Dev Containers` extension in VS Code.
 2. Open the project root directory and choose "Reopen in Container" as the opening method.

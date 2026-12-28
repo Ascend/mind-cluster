@@ -8,8 +8,8 @@ Collects BMC dump info logs online. Based on the BMC connection information conf
 
 | Command Format | Description                    |
 |---------|-----------------------|
-| `collect_bmc_dump_info` | Collects BMC dump info logs online |
-| `collect_bmc_dump_info ?` | Views details                  |
+| `collect_bmc_dump_info` | Collects BMC dump info logs online. |
+| `collect_bmc_dump_info ?` | Displays details.                  |
 
 ## Parameter Description
 

@@ -6,17 +6,17 @@ Starts automatic information collection, supports offline and online collection,
 
 | Feature | Description                                             |
 |------|------------------------------------------------|
-| Collection Mode | Supports offline collection and online collection                                    |
-| Data Source | Automatically completes log collection and data parsing based on the configured data source (online connection configuration or offline log directory)         |
-| Applicable Scenario | Applicable to batch collection across different network planes (`auto_collect` can be executed multiple times to collect device information from different batches) |
-| Follow-up Step | After collection is complete, diagnosis or inspection must be performed on the parsed structured data              |
+| Collection Mode | Supports offline collection and online collection. |
+| Data Source | Automatically completes log collection and data parsing based on the configured data source (online connection configuration or offline log directory). |
+| Applicable Scenario | Applicable to batch collection across different network planes (`auto_collect` can be executed multiple times to collect device information from different batches). |
+| Follow-up Step | After collection is complete, diagnosis or inspection must be performed on the parsed structured data. |
 
 ## Command Format
 
 | Command Format | Description |
 |---------|------|
-| `auto_collect` | Starts automatic information collection, supports offline and online collection, applicable to batch collection across different network planes |
-| `auto_collect ?` | Views details |
+| `auto_collect` | Starts automatic information collection, supports offline and online collection, applicable to batch collection across different network planes. |
+| `auto_collect ?` | Displays details. |
 
 ## Parameter Description
 

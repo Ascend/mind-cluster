@@ -13,7 +13,7 @@ The environment requirements for using the container snapshot feature are as fol
 | Item             | Requirement                                                           |
 |------------------|-----------------------------------------------------------------------|
 | OS               | openEuler 24.03 LTS SP1 or later, or HCE3.0, with CRIU 3.19 installed |
-| Container engine | Containerd 1.6 or later; 1.6 recommended                              |
+| Container engine | containerd 1.6 or later; 1.6 recommended                              |
 
 **Prerequisites**
 
@@ -30,9 +30,9 @@ If they are not installed, refer to [Installation and Deployment](../../03_insta
 
 - NodeD
   - The NodeD image must be built using the `Dockerfile-container-snapshot` Dockerfile corresponding to the container snapshot feature in the component package.
-  - The startup YAML of NodeD must be `noded-container-snapshot.yaml` corresponding to the container snapshot feature in the component package. You can modify the CPU and memory resource requests and limits based on the actual snapshot size. In addition, the snapshot path `/user/snapshot` must be configured based on the actual situation and must be a shared storage path.
+  - NodeD must be started using the YAML whose name starts with `noded-container-snapshot`, which corresponds to the container snapshot feature in the component package. You can modify the CPU and memory resource requests and limits based on the actual snapshot size. In addition, the snapshot path `/user/snapshot` must be configured based on the actual situation and must be a shared storage path.
 
-      ```Yaml
+      ```yaml
       ...
           volumeMounts:
       ...
@@ -52,15 +52,20 @@ If they are not installed, refer to [Installation and Deployment](../../03_insta
 
   Add the snapshot path mount item to the startup YAML of Infer Operator, where `mountPath` and `hostPath` are configured according to the actual situation and must be the same as the snapshot path of NodeD. In addition, `snapshotTimeout` (>= 1, in minutes) can be configured, with a default of 60 minutes.
 
-  ```Yaml
-  - name: image-path
-    mountPath: /user/snapshot
-
-  - name: image-path
-    hostPath:
-      path: /user/snapshot
-      type: Directory
-
+  ```yaml
+  ...
+      volumeMounts:
+  ...
+        - name: image-path
+          mountPath: /user/snapshot
+  ...
+  volumes:
+  ...
+    - name: image-path
+      hostPath:
+        path: /user/snapshot
+        type: Directory
+  ...
   containers:
     - command: [ "/bin/bash", "-c", "--"]
       args: [ "infer-operator
@@ -88,7 +93,7 @@ modprobe ip6table_filter
 
 Container snapshot supports only jobs whose workload is of the `StatefulSet` type. For such jobs, the label `infer.huawei.com/container-snapshot` that enables container snapshot must be added and set to `true`. In addition, the same snapshot path as that of NodeD must be configured in the container environment variables, as shown below:
 
-```Yaml
+```yaml
   - name: prefill
     replicas: 1
     workload:
@@ -106,7 +111,7 @@ Container snapshot supports only jobs whose workload is of the `StatefulSet` typ
           value: "/user/snapshot"
 ```
 
-For details about inference job deployment and usage, see [Usage Instructions](https://gitcode.com/Ascend/MindIE-PyMotor/blob/master/docs/zh/user_guide/features/container_snapshot.md). The following example only shows the usage process.
+For details about inference job deployment and usage, see [Usage Instructions](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/en/user_guide/features/scaling_deployment/container_snapshot.md). The following example only shows the usage process.
 
 **Supported Product Forms**
 
@@ -127,7 +132,7 @@ kubectl get pod --all-namespaces
 
 Command output:
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
 default          my-test-hb-0-hybrid-0-0                      1/1     Running   0          20s
@@ -141,7 +146,7 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 
 View the snapshot in the previously configured snapshot path:
 
-```ColdFusion
+```shell
 [root@master]# cd /user/snapshot
 [root@master]# ls default/my-test-hb-0-hybrid/
 0 1 snapshot_status.json
@@ -151,7 +156,7 @@ container.id image rootfs-diff.digest rootfs-diff.tar rootfs-external-diff.tar
 
 If no snapshot file is generated, check the Ascend Docker Runtime logs on the corresponding compute node for faults:
 
-```ColdFusion
+```shell
 [root@worker]# cd /var/log/ascend-docker-runtime
 [root@worker]# tail -f runtime-run.log
 ```
@@ -164,9 +169,9 @@ Enter the container and terminate the inference service process:
 kill -9 xxx
 ```
 
-The pod restarts successfully:
+The following is an example output, indicating that the pod restarts successfully:
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
 ...
 default          my-test-hb-0-hybrid-0-0                      1/1     Running   0          20s
@@ -178,7 +183,7 @@ default          my-test-hb-0-hybrid-1-1                      1/1     Running   
 
 If the Pod fails to restart, check the fault in the restore log of Ascend Docker Runtime on the corresponding compute node:
 
-```ColdFusion
+```shell
 [root@worker]# cd /var/log/ascend-docker-runtime/restore
 [root@worker]# cd k8s.io_{container_id}/work
 [root@worker]# tail -f restore.log
@@ -188,7 +193,7 @@ If the Pod fails to restart, check the fault in the restore log of Ascend Docker
 
 View `runtime-run.log` in the Ascend Docker Runtime log directory, which indicates a successful container recovery:
 
-```ColdFusion
+```output
 ...
 [INFO] 1 runtime/runc.go:147 calling runc restore args: [--root /run/containerd/runc/k8s.io --log /run/containerd/io.containerd.runtime.v2.task/k8s.io/xxxxxx/log.json --log-format json --systemd-cgroup restore --bundle /run/con
 [INFO] 1 runtime/runc.go:158 calling runc restore xxxxxx success

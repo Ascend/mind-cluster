@@ -42,7 +42,7 @@ For details about the parameters, see the following table.
 |influence|Scope of fault impact|Slice, length >0 and ≤1000.|[]object, [faultInfo](#faultinfo0023698)|Yes|
 |description|Fault description|0 to 512 characters. Contains non-whitespace characters and spaces.|string|No|
 
-**Table 3**  faultInfo description
+**Table 3** faultInfo description
 
 <a name="faultinfo0023698"></a>
 

@@ -14,6 +14,7 @@ Return value: TaskD version number.
 
 Usage example:
 
-<pre>
+```python
 import taskd
-taskd.__version__</pre>
+taskd.__version__
+```

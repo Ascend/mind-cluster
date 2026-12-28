@@ -8,8 +8,8 @@ Exits the interactive program of the diagnostic tool. After execution, the tool 
 
 | Command Format | Description |
 |---------|------|
-| `exit` | Exits the program |
-| `exit ?` | Views details |
+| `exit` | Exits the program. |
+| `exit ?` | Displays details. |
 
 ## Parameter Description
 

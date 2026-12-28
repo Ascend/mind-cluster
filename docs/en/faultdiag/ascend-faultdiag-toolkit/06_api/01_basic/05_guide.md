@@ -9,7 +9,7 @@ Obtains the usage guide information of the diagnostic tool. It is recommended to
 | Command Format | Description |
 |---------|------|
 | `guide` | Obtains the wizard information. |
-| `guide ?` | Views details. |
+| `guide ?` | Displays details. |
 
 ## Parameter Description
 

@@ -17,7 +17,7 @@ When a hardware fault such as NPU loss occurs on a node where a job is running, 
 
 ### Recreating and Scheduling Pods of a Faulty Instance
 
-After the Pod to which the fault belongs is deleted by Volcano, it is recreated and rescheduled to join the resource pool of the reinforcement learning job. verl attempts to rebuild the worker group based on the current resources and resume training. The inference side performs token-level continuation based on the historically saved CKPT, reducing the fault recovery cost. For details about the token-level continuation principle, see [RFC](https://github.com/verl-project/verl/discussions/4355).
+After the Pod to which the fault belongs is deleted by Volcano, it is recreated and rescheduled to join the resource pool of the reinforcement learning job. verl attempts to rebuild the worker group based on the current resources and resume training. The inference side performs token-level continuation based on the historically saved checkpoint, reducing the fault recovery cost. For details about the token-level continuation principle, see [RFC](https://github.com/verl-project/verl/discussions/4355).
 
 ## Configuring Pod Rescheduling<a name="section96795436354"></a>
 
@@ -46,11 +46,11 @@ spec:
 
     The following is the output example. If the `STATUS` field is `Running`, the Pod is running properly:
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
-    default     verl-test-master-0            1/1     Running   0          <time>
-    default     verl-test-worker-0            1/1     Running   0          <time>
-    default     verl-test-worker-1            1/1     Running   0          <time>
+    default     mindspeed-rl-master-0            1/1     Running   0          <time>
+    default     mindspeed-rl-worker-0            1/1     Running   0          <time>
+    default     mindspeed-rl-worker-1            1/1     Running   0          <time>
     ```
 
     `<time>` is the Pod running duration.
@@ -58,7 +58,7 @@ spec:
 2. Manually construct a fault.
 
     ```shell
-    kubectl exec -it verl-test-worker-0 -- kill -9 <pid>
+    kubectl exec -it mindspeed-rl-worker-0 -- kill -9 <pid>
     ```
 
     `<pid>` is the PID of the verl process in the container.
@@ -69,13 +69,13 @@ spec:
     kubectl get pods -A
     ```
 
-    You will find that the status of `verl-test-worker-0` changes to `Error`:
+    You will find that the status of `mindspeed-rl-worker-0` changes to `Error`:
 
-    ```ColdFusion
+    ```output
     NAMESPACE   NAME                          READY   STATUS    RESTARTS   AGE
-    default     verl-test-master-0            1/1     Running   0          <time>
-    default     verl-test-worker-0            1/1     Error     0          <time>
-    default     verl-test-worker-1            1/1     Running   0          <time>
+    default     mindspeed-rl-master-0            1/1     Running   0          <time>
+    default     mindspeed-rl-worker-0            1/1     Error     0          <time>
+    default     mindspeed-rl-worker-1            1/1     Running   0          <time>
     ```
 
-    If the rescheduling configuration is correct, `verl-test-worker-0` is automatically rescheduled and returns to the `Running` state, and the corresponding `<time>` value is updated. The verl framework then rebuilds the worker group. After it is started properly, training can continue, and the inference job can be continued from the last CKPT.
+    If the rescheduling configuration is correct, `mindspeed-rl-worker-0` is automatically rescheduled and returns to the `Running` state, and the corresponding `<time>` value is updated. The verl framework then rebuilds the worker group. After it is started properly, training can continue, and the inference job can be continued from the last checkpoint.
