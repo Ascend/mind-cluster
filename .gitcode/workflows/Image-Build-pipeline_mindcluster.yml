@@ -428,7 +428,7 @@ stages:
         uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/k8s-rdma-shared-dev-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.ubuntu
-          harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dev-plugin
+          harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dp
           harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-ubuntu22.04-arm64
           target_platforms: ${{ env.PLATFORM_ARM }}
           base_image_map: ${{ env.MAP_UBUNTU }}
@@ -448,7 +448,7 @@ stages:
         uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/k8s-rdma-shared-dev-plugin/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile.openeuler
-          harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dev-plugin
+          harbor_image: ${{ env.IMAGE_ORG }}/k8s-rdma-shared-dp
           harbor_tag: v${{ jobs.pre_env.outputs.image_version }}-openeuler24.03-arm64
           target_platforms: ${{ env.PLATFORM_ARM }}
           base_image_map: ${{ env.MAP_OPENEULER }}
@@ -470,7 +470,7 @@ stages:
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
-          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpinelatest
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
@@ -510,7 +510,7 @@ stages:
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
-          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-alpinelatest
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
@@ -550,7 +550,7 @@ stages:
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-scheduler.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-scheduler
-          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-alpinelatest
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
@@ -591,7 +591,7 @@ stages:
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.9.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
-          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          harbor_tag: v1.9.0-v${{ jobs.pre_env.outputs.image_version }}-alpinelatest
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
@@ -631,7 +631,7 @@ stages:
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.12.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
-          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          harbor_tag: v1.12.0-v${{ jobs.pre_env.outputs.image_version }}-alpinelatest
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
@@ -671,7 +671,7 @@ stages:
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.mindcluster_branch }}/docker/ascend-for-volcano/volcano-v1.15.0/v${{ jobs.pre_env.outputs.image_version }}/Dockerfile-controller.alpine
           harbor_image: ${{ env.IMAGE_ORG }}/vc-controller-manager
-          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-alpine
+          harbor_tag: v1.15.0-v${{ jobs.pre_env.outputs.image_version }}-alpinelatest
           target_platforms: ${{ env.PLATFORM_DUAL }}
           base_image_map: ${{ env.MAP_ALPINE }}
           build_context: ${{ env.BUILD_CONTEXT }}
