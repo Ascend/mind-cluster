@@ -379,6 +379,7 @@ type DcV2DriverInterface interface {
 	DcGetDeviceVoltage(logicID int32) (float32, error)
 	DcGetDevicePowerInfo(logicID int32) (float32, error)
 	DcGetDeviceFrequency(logicID int32, devType common.DeviceType) (uint32, error)
+	DcGetAICoreFreqReducCause(logicID int32) (uint64, error)
 	DcGetHbmInfo(int32) (*common.HbmInfo, error)
 	DcGetDeviceErrorCode(logicID int32) (int32, int64, error)
 	DcGetChipInfo(logicID int32) (*common.ChipInfo, error)
@@ -656,6 +657,21 @@ func (d *DcV2Manager) DcGetDeviceFrequency(logicID int32, devType common.DeviceT
 			"frequency (name: %v, code:%d): %d", logicID, devType.Name, devType.Code, int64(cFrequency))
 	}
 	return uint32(cFrequency), nil
+}
+
+// DcGetAICoreFreqReducCause gets the raw 64-bit AI Core frequency reduction cause bitmask.
+func (d *DcV2Manager) DcGetAICoreFreqReducCause(logicID int32) (uint64, error) {
+	if !common.IsValidLogicIDOrPhyID(logicID) {
+		return 0, fmt.Errorf("logicID(%d) is invalid", logicID)
+	}
+
+	var cause C.ulonglong
+	size := C.uint(unsafe.Sizeof(cause))
+	if retCode := C.dcmiv2_get_device_info(C.int(logicID), C.enum_dcmi_main_cmd(MainCmdLp),
+		C.uint(LpSubCmdAICoreFreqReducCause), unsafe.Pointer(&cause), &size); int32(retCode) != common.Success {
+		return 0, buildDcmiV2Err(logicID, "AI Core frequency reduction cause", retCode)
+	}
+	return uint64(cause), nil
 }
 
 // DcGetHbmInfo get HBM information

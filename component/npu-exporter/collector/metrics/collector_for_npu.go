@@ -51,6 +51,9 @@ const (
 
 	// getHealthMaxAttempts is the max number of getHealth calls in one collection cycle.
 	getHealthMaxAttempts = 2
+
+	aiCoreFreqReductionCauseMetric    = "npu_chip_info_aicore_freq_reduction_cause"
+	aiCoreFreqReductionCauseLogDomain = "aicoreFreqReductionCause"
 )
 
 // defaultGetHealthTimeout is the max wait for GetDeviceHealth in one cycle.
@@ -95,6 +98,9 @@ var (
 
 	descAICoreFreq = colcommon.BuildDesc("npu_chip_info_aicore_current_freq",
 		"the npu ai core current frequency, unit is 'MHz'")
+	descAICoreFreqReductionCause = colcommon.BuildDesc(aiCoreFreqReductionCauseMetric,
+		"the npu ai core frequency reduction cause, a bitmask where each bit indicates one cause "+
+			"and 0 means no frequency reduction")
 	descHealthStatus = colcommon.BuildDescWithLabel("npu_chip_info_health_status", "the npu health status",
 		cardLabelForHealthStatus)
 	descDevProcessNum = colcommon.BuildDesc("npu_chip_info_process_info_num",
@@ -162,6 +168,8 @@ type chipCache struct {
 	NetHealthStatus string `json:"net_health_status"`
 	// DevProcessInfo chip process info
 	DevProcessInfo *common.DevProcessInfo
+	// FrequencyReductionCause the AI Core frequency reduction cause bitmask, -1 means query failed
+	FrequencyReductionCause float64 `json:"frequency_reduction_cause"`
 }
 
 // BaseInfoCollector collects the base info of the chip
@@ -183,6 +191,7 @@ func (c *BaseInfoCollector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- descHealthStatus
 	ch <- descNpuName
 	ch <- descAICoreFreq
+	ch <- descAICoreFreqReductionCause
 	ch <- descNPUSerialNumber
 	ch <- descDevProcessInfo
 	ch <- descNPUProduct
@@ -243,6 +252,7 @@ func (c *BaseInfoCollector) CollectToCache(n *colcommon.NpuCollector, chipList [
 			ErrorCodes:        errCodes,
 		}
 		collectPower(logicID, dmgr, cache)
+		collectFrequencyReductionCause(dmgr, logicID, cache)
 		if isSupportNetworkHealthDevices(n.Dmgr.GetDevType(), chip.MainBoardId) {
 			setNetHealthStatus(logicID, dmgr, cache)
 		}
@@ -284,6 +294,21 @@ func collectPower(logicID int32, dmgr devmanager.DeviceInterface, chip *chipCach
 	}
 }
 
+func collectFrequencyReductionCause(dmgr devmanager.DeviceInterface, logicID int32, cache *chipCache) {
+	cache.FrequencyReductionCause = common.RetError
+	if dmgr == nil || dmgr.GetDevType() != api.Ascend910A5 {
+		return
+	}
+
+	cause, err := dmgr.GetAICoreFreqReducCause(logicID)
+	if err != nil {
+		handleErr(err, aiCoreFreqReductionCauseLogDomain, logicID)
+		return
+	}
+	hwlog.ResetErrCnt(aiCoreFreqReductionCauseLogDomain, logicID)
+	cache.FrequencyReductionCause = float64(cause)
+}
+
 // UpdatePrometheus updates the base info of the chip
 func (c *BaseInfoCollector) UpdatePrometheus(ch chan<- prometheus.Metric, n *colcommon.NpuCollector,
 	containerMap map[int32][]container.DevicesInfo, chips []colcommon.HuaWeiAIChip) {
@@ -294,6 +319,8 @@ func (c *BaseInfoCollector) UpdatePrometheus(ch chan<- prometheus.Metric, n *col
 		doUpdateMetricWithValidateNum(ch, timestamp, float64(cache.Power), cardLabel, descPower)
 		doUpdateMetricWithValidateNum(ch, timestamp, float64(cache.Voltage), cardLabel, descVoltage)
 		doUpdateMetricWithValidateNum(ch, timestamp, float64(cache.AICoreCurrentFreq), cardLabel, descAICoreFreq)
+		doUpdateMetricWithValidateNum(ch, timestamp, cache.FrequencyReductionCause, cardLabel,
+			descAICoreFreqReductionCause)
 		doUpdateMetricWithValidateNum(ch, timestamp, float64(cache.Temperature), cardLabel, descTemp)
 		doUpdateMetricWithValidateNum(ch, timestamp, 1, cardLabel, descNpuName)
 		doUpdateMetricWithValidateNum(ch, timestamp, float64(getHealthCode(cache.HealthStatus)),
@@ -472,6 +499,8 @@ func (c *BaseInfoCollector) UpdateTelegraf(ch chan<- colcommon.TelegrafMetric, n
 		doUpdateTelegrafWithValidateNum(metric.Fields, descPower, float64(cache.Power), "")
 		doUpdateTelegrafWithValidateNum(metric.Fields, descVoltage, float64(cache.Voltage), "")
 		doUpdateTelegrafWithValidateNum(metric.Fields, descAICoreFreq, float64(cache.AICoreCurrentFreq), "")
+		doUpdateTelegrafWithValidateNum(metric.Fields, descAICoreFreqReductionCause,
+			cache.FrequencyReductionCause, "")
 		if isSupportNetworkHealthDevices(n.Dmgr.GetDevType(), chip.MainBoardId) {
 			doUpdateTelegrafWithValidateNum(metric.Fields, descNetworkStatus, float64(getHealthCode(cache.NetHealthStatus)), "")
 		}

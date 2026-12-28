@@ -362,6 +362,21 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p id="p14763162754112"><a name="p14763162754112"></a><a name="p14763162754112"></a>1：占位字符，无实际含义</p>
 </td>
 </tr>
+<tr id="row_aicore_freq_reduction_cause"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>NPU</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_aicore_freq_reduction_cause</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>昇腾AI处理器的AICore降频原因位图</p>
+<div class="note" id="note_aicore_freq_reduction_cause"><a name="note_aicore_freq_reduction_cause"></a><a name="note_aicore_freq_reduction_cause"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p>指标值以十进制数值上报，用户需自行按bit位解析各降频原因，0表示没有降频。各bit位对应的降频原因参见<a href="https://gitcode.com/cann/driver/blob/master/docs/zh/Ascend_950_DCMI_API/Ascend_950_DCMI_API/dcmiv2_get_device_info.md#dcmi_main_cmd_lp">DCMI接口说明</a></p>
+</div></div>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签1</a></p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>-</p>
+</td>
+<td class="cellrowborder" valign="top" width="20.13%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 950 SuperPoD液冷超节点</li><li>Atlas 950 SuperPoD Flex液冷超节点</li><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 350加速卡</li></ul>
+</td>
+</tr>
 <tr id="row1143413571446"><td class="cellrowborder" valign="top" width="8.43%" headers="mcps1.2.7.1.1 "><p id="p1346910221177"><a name="p1346910221177"></a><a name="p1346910221177"></a>NPU</p>
 <p id="p1469322121711"><a name="p1469322121711"></a><a name="p1469322121711"></a></p>
 <p id="p19469122261719"><a name="p19469122261719"></a><a name="p19469122261719"></a></p>
@@ -1544,7 +1559,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 </td>
 <td class="cellrowborder" valign="top" width="11.96119611961196%" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
-<td class="cellrowborder" rowspan="3" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 950 SuperPoD Flex液冷超节点</li></ul>
+<td class="cellrowborder" rowspan="7" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 950 SuperPoD Flex液冷超节点</li></ul>
 </td>
 </tr>
 <tr id="row184616483311"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
@@ -1569,14 +1584,94 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：mW</p>
 </td>
 </tr>
+<tr id="row_optical_host_snr"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_host_snr</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块ODSP主机侧信噪比。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为ODSP</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签14</a></p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：dB</p>
+</td>
+</tr>
+<tr id="row_optical_media_snr"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_media_snr</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块ODSP介质侧信噪比。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为ODSP</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签14</a></p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：dB</p>
+</td>
+</tr>
+<tr id="row_optical_tx_vpp"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_tx_vpp</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块LPO发端VPP。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为LPO</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签14</a></p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：mV</p>
+</td>
+</tr>
+<tr id="row_optical_rx_vpp"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>光模块</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.2 "><p>npu_chip_info_optical_rx_vpp</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.3 "><p>光模块LPO收端VPP。udie、port、lane、optical_type为标签，lane取值为[0:3]，optical_type为LPO</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.4 "><p><a href="#table191895615241">标签14</a></p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.7.1.5 "><p>单位：mV</p>
+</td>
+</tr>
 </tbody>
 </table>
 <!-- end id20 -->
 
+## SERDES数据信息<a name="section_serdes_metrics"></a>
+
+**表 15** SERDES数据信息
+
+<a name="table_serdes_metrics"></a>
+<table><thead align="left"><tr id="row_serdes_header"><th class="cellrowborder" valign="top" width="8.15%" id="mcps1.2.8.1.1"><p>类别</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.2.8.1.2"><p>数据信息名称</p>
+</th>
+<th class="cellrowborder" valign="top" width="25%" id="mcps1.2.8.1.3"><p>数据信息说明</p>
+</th>
+<th class="cellrowborder" valign="top" width="15%" id="mcps1.2.8.1.4"><p>数据信息标签字段</p>
+</th>
+<th class="cellrowborder" valign="top" width="10%" id="mcps1.2.8.1.5"><p>单位</p>
+</th>
+<th class="cellrowborder" valign="top" width="16.85%" id="mcps1.2.8.1.6"><p>支持的产品形态</p>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr id="row_optical_serdes_snr"><td class="cellrowborder" valign="top" headers="mcps1.2.8.1.1 "><p>SERDES</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.8.1.2 "><p>npu_chip_info_serdes_snr</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.8.1.3 "><p>端口SerDes信噪比。udie、port、lane为标签，lane取值为[0:3]</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.8.1.4 "><p><a href="#table191895615241">标签13</a></p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.8.1.5 "><p>-</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.8.1.6 "><ul><li>Atlas 950 SuperPoD液冷超节点</li><li>Atlas 950 SuperPoD Flex液冷超节点</li><li>Atlas 850E风冷超节点</li><li>Atlas 850风冷超节点</li><li>Atlas 650E服务器</li><li>Atlas 650服务器</li><li>Atlas 350加速卡</li></ul>
+</td>
+</tr>
+</tbody>
+</table>
+
 <!-- npu="950" id22 -->
 ## UB数据信息<a name="section9638996666653"></a>
 
-**表 15** UB数据信息
+**表 16** UB数据信息
 
 <a name="table9638996666653"></a>
 <table><thead align="left"><tr><th class="cellrowborder" valign="top" width="8.150815081508151%"><p>类别</p>
@@ -2675,7 +2770,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 该组指标与[vNPU数据信息](#section81411161343)中的`vnpu_pod_*`指标来源不同：前者来自enpu-manager，仅适用于软切分场景；后者由DCMI采集。两者不可混淆，HBM相关指标单位为Byte（1 KB = 1024 Byte）。
 
-**表 16** 软切分利用率数据信息
+**表 17** 软切分利用率数据信息
 
 <table>
 <thead align="left">
@@ -2715,7 +2810,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 
 关于以上表格中所用到的数据信息标签说明如下。
 
-**表 17** 数据信息标签
+**表 18** 数据信息标签
 
 <a name="table191895615241"></a>
 <table><thead align="left"><tr id="row8191356112418"><th class="cellrowborder" valign="top" width="9.43%" id="mcps1.2.4.1.1"><p id="p1919205692417"><a name="p1919205692417"></a><a name="p1919205692417"></a>名称</p>
@@ -3192,6 +3287,125 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
+<tr><td class="cellrowborder" rowspan="11" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签13</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>id：NPU的ID</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>model_name：昇腾AI处理器名称。该字段由芯片名称、芯片类型和芯片版本三部分组成。这三部分可通过<b>npu-smi info -t board -i</b> <i>NPU ID</i> <b>-c</b> <i>Chip ID</i>命令查询，分别对应返回信息中的Chip Name、Chip Type和Chip Version。</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><term>Atlas A3系列产品</term>的返回信息中无Chip Type字段。</div></div>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>namespace：命名空间名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>pcie_bus_info：昇腾AI处理器的PCIe信息</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>pod_name：Pod名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>port：Udie端口ID</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>udie：Ascend 950PR&950DT处理器Udie ID</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>lane：光模块Lane编号，取值范围为0~3。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="12" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签14</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>id：NPU的ID</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>model_name：昇腾AI处理器名称。该字段由芯片名称、芯片类型和芯片版本三部分组成。这三部分可通过<b>npu-smi info -t board -i</b> <i>NPU ID</i> <b>-c</b> <i>Chip ID</i>命令查询，分别对应返回信息中的Chip Name、Chip Type和Chip Version。</p><div class="note"><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><term>Atlas A3系列产品</term>的返回信息中无Chip Type字段。</div></div>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>namespace：命名空间名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>pcie_bus_info：昇腾AI处理器的PCIe信息</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>pod_name：Pod名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>port：Udie端口ID</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>udie：Ascend 950PR&950DT处理器Udie ID</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid：昇腾AI处理器的唯一标识，可作为NPU的UUID。<term>Atlas A2系列产品</term>/<term>Atlas A3系列产品</term>该值与vdie_id相同；<term>Ascend 950PR&950DT系列产品</term>该值为DDIE ID，此时vdie_id为空。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>lane：光模块Lane编号，取值范围为0~3。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>optical_type：光模块类型，取值为ODSP或LPO。</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
 </tbody>
 </table>
 
@@ -3208,7 +3422,7 @@ NPU Exporter是通过调用底层的HDK接口，获取相应的信息。数据�
 
 ## 状态码<a name="zh-cn_topic_0000001446964912_section1287016166169"></a>
 
-**表 18** 状态码
+**表 19** 状态码
 
 <a name="zh-cn_topic_0000001446964912_zh-cn_topic_0000001104815128_table10702170191419"></a>
 

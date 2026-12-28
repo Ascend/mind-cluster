@@ -58,6 +58,8 @@ const (
 	MainCmdVDevMng MainCmd = 52
 	// MainCmdSio SIO status between die
 	MainCmdSio MainCmd = 56
+	// MainCmdLp LP main cmd
+	MainCmdLp MainCmd = 8
 
 	// VmngSubCmdGetVDevResource get virtual device resource info
 	VmngSubCmdGetVDevResource VDevMngSubCmd = 0
@@ -75,6 +77,8 @@ const (
 	HccsSubCmdGetStatisticInfo VDevMngSubCmd = 3
 	// HccsSubCmdGetStatisticInfoU64 get statistic info in u64
 	HccsSubCmdGetStatisticInfoU64 VDevMngSubCmd = 5
+	// LpSubCmdAICoreFreqReducCause get AI Core frequency reduction cause
+	LpSubCmdAICoreFreqReducCause VDevMngSubCmd = 9
 
 	// NDIE NDie ID, only Ascend910 has
 	NDIE DieType = 0
