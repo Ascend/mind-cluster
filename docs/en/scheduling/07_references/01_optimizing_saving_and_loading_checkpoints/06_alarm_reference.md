@@ -1,6 +1,6 @@
 # Alarm Reference
 
-## ALM-0x1001001  MindIO ACP Persistent Checkpoint Data Anomaly
+## ALM-0x1001001 MindIO ACP Persistent Checkpoint Data Anomaly
 
 **Alarm Description**
 
@@ -20,7 +20,7 @@ None
 
 **Impact on the System**
 
-MindIO ACP becomes unavailable, and the system falls back to directly operating the back-end storage on the user side.
+MindIO ACP becomes unavailable, and the system falls back to directly operating the backend storage on the user side.
 
 **Possible Causes**
 
@@ -37,7 +37,7 @@ MindIO ACP becomes unavailable, and the system falls back to directly operating 
     - If the permissions are consistent, the alarm will be automatically cleared.
     - If the permissions are inconsistent, perform [Step 3](#step_acp_li008).
 
-3. <a id="step_acp_li008"></a>Collect fault or log information and contact technical support for handling.
+3. <a id="step_acp_li008"></a>Collect fault information or log information and submit an issue.
 
 **Reference**
 

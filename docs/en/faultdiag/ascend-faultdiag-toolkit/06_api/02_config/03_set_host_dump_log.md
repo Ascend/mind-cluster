@@ -8,8 +8,8 @@ Sets the server export log directory for offline analysis scenarios.
 
 | Command Format | Description |
 |---------|------|
-| `set_host_dump_log <directory>` | Sets the server export log directory |
-| `set_host_dump_log ?` | Views details |
+| `set_host_dump_log <directory>` | Sets the server export log directory. |
+| `set_host_dump_log ?` | Displays details. |
 
 ## Parameter Description
 

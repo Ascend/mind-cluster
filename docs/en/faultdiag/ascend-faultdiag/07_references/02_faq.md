@@ -10,7 +10,7 @@ python3 --version
 
 If the version does not meet the requirement, upgrade Python or use Conda to create an isolated environment.
 
-## Insufficient Drive Space During Cleaning
+## Insufficient Drive Space During Parsing
 
 The parsing output directory requires at least 5 GB of available drive space. Free up drive space or specify a different output directory.
 
@@ -30,7 +30,7 @@ export PATH=$PATH:/usr/local/python3.7.5/bin
 
 ## Diagnosis Fails in Large-Scale Clusters
 
-The default maximum number of file descriptors on a Linux system is 1,024. When the cluster scale exceeds 128 servers (1024 cards), you need to adjust the file descriptor limit:
+The default maximum number of file descriptors on a Linux system is 1024. When the cluster scale exceeds 128 servers (1024 cards), you need to adjust the file descriptor limit:
 
 ```shell
 ulimit -n 65535
@@ -42,15 +42,15 @@ The terminal displays only 16 faulty device entries by default. The complete inf
 
 ## "command not found" Is Displayed After ascend-fd Is Installed
 
-- ascend-fd fails to be installed. Reinstall it.
+- ascend-fd installation fails. Reinstall it.
 - The current device may have multiple Python versions, and ascend-fd is installed under a non-default Python.
 
   When ascend-fd is installed under a non-default Python, a prompt similar to the following is displayed:
 
-  ```bash
+  ```output
   WARNING: The script ascend-fd is installed in '/usr/local/python3.8/bin' which is not on PATH.
     Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
-  Successfully installed ascend-faultdiag-26.2.0
+  Successfully installed ascend-faultdiag-26.3.0
   ```
 
   You can resolve this issue as follows:
@@ -62,7 +62,7 @@ The terminal displays only 16 faulty device entries by default. The complete inf
 
       The output is similar to the following:
 
-      ```bash
+      ```output
       /usr/local/python3.8/bin/ascend-fd
       ```
 

@@ -1,5 +1,7 @@
 # Agent Core<a name="ZH-CN_TOPIC_0000002524428761"></a>
 
+This section describes the manual installation and deployment process of Agent Core.
+
 - Users who use the [ClusterOps Agent](../../../01_introduction/02_feature_description.md#ZH-CN_TOPIC_0000002524312690) feature must install Agent Core.
 - Agent Core is deployed on the management node as a Deployment. As the centralized control center for fault diagnosis, it receives diagnosis requests, schedules log collection on each node by job dimension, and performs centralized diagnosis.
 - Agent Core is scheduled through `nodeSelector` to the management node with the `masterselector=dls-master-node` label. For details about how to create node labels, see [Creating Node Labels](./01_preparing_for_installation.md#creating-node-labels).
@@ -16,8 +18,8 @@
 
     Command output:
 
-    ```ColdFusion
-    ascend-clusterops-agent       v26.2.0              c532e9d0889c        About an hour ago         698MB
+    ```output
+    ascend-clusterops-agent       v26.3.0              c532e9d0889c        About an hour ago         698MB
     ```
 
     - If yes, go to [step 2](#li4121412112711).
@@ -33,9 +35,9 @@
     kubectl apply -f agent-core.yaml
     ```
 
-    The following is an example:
+    The following is an example of the output:
 
-    ```ColdFusion
+    ```output
     configmap/agent-core-task-crds created
     serviceaccount/agent-core created
     ...
@@ -51,7 +53,7 @@
 
     The following is the output example. **Running** indicates that the component is started successfully.
 
-    ```ColdFusion
+    ```output
     NAME                          READY   STATUS    RESTARTS   AGE
     agent-core-7844cb867d-fwcj7   1/1     Running   0          45s
     ```

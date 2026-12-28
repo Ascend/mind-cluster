@@ -1,5 +1,7 @@
 # Preempt-based Tidal Scheduling for Inference/Training Jobs<a name="ZH-CN_TOPIC_000000_preempt_alternation"></a>
 
+This section describes the Preempt-based tidal scheduling solution for inference and training jobs. It explains how to use PriorityClass and the Volcano scheduler to preempt training NPU resources during inference peak hours and return the NPU resources during off-peak hours.
+
 ## Overview<a name="section_overview_preempt"></a>
 
 Preempt is a core mechanism of the Volcano scheduler: when a high-priority job cannot find sufficient resources, the scheduler selects a victim from low-priority jobs and evicts the Pods it occupies to release resources.
@@ -76,7 +78,7 @@ sequenceDiagram
            enablePreemptable: false      # Bypass gang protection to allow preempting any training Pod.
          - name: conformance
            enableNodeOrder: false
-         - name: volcano-npu_v26.2.0_linux-x86_64
+         - name: volcano-npu_v26.3.0_linux-x86_64
        - plugins:
          - name: drf
            enableNodeOrder: false
@@ -90,7 +92,7 @@ sequenceDiagram
        configurations:
          - name: init-params
            arguments: {"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2",
-       "useClusterInfoManager":"true","self-maintain-available-card":"true","super-pod-size": "48", "reserve-nodes": "2",
+       "useClusterInfoManager":"true","self-maintain-available-card":"true","super-pod-size": "128", "reserve-nodes": "2",
        "forceEnqueue": "true", "prefer-previous-node": "true"}
    </pre>
 
@@ -227,8 +229,12 @@ sequenceDiagram
 
       ```bash
       kubectl logs -n volcano-system <volcano-scheduler-pod> | grep "addPreferPreviousNodeScore"
-      # Output example:
-      # addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
+      ```
+
+      Example output:
+
+      ```output
+      addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
       ```
 
 The node where the training Pod is recreated should be the same as or highly consistent with the node before eviction. You can also continue to scale out the inference job again to check whether the scaled-out Pod returns to the original node for execution.

@@ -2,10 +2,7 @@
 
 Before installing the components, you must read [Overview](../01_introduction/00_overview.md) carefully to understand the detailed functions of each cluster scheduling component, and select the corresponding components to install based on the features you intend to use.
 
-The Elastic Agent, TaskD, and MindIO components must be deployed in containers. For detailed installation steps, see [Creating an Image](../04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/01_pytorch_examples_and_verification.md).
-
->[!NOTE]
-> Elastic Agent has been deprecated. Its documents will be removed in the version released on December 30, 2026.
+The TaskD and MindIO components must be deployed in containers. For detailed installation steps, see [Creating an Image](../04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/01_pytorch_examples_and_verification.md).
 
 ## Constraints <a name="section933252483715"></a>
 
@@ -19,12 +16,12 @@ The Elastic Agent, TaskD, and MindIO components must be deployed in containers. 
 When installing and deploying cluster scheduling components, you can refer to [Figure 1](#fig87391254145620) to install the corresponding components or other third-party software on the corresponding nodes. Most components are deployed using images; Ascend Docker Runtime and Container Manager are deployed using binaries; only NPU Exporter and DPU Exporter can be deployed using either images or binaries.
 
 **Figure 1** Component installation and deployment in the K8s environment<a name="fig87391254145620"></a>
-![](../../figures/scheduling/installation_guide_001.png)
+![K8s cluster scheduling component deployment: installation locations of components on each node in image and binary modes](../../figures/scheduling/installation_guide_001.png "installation_guide_001")
 
 >[!NOTE]
 >
 >- MindCluster provides Volcano, which integrates the Ascend-volcano-plugin on top of the open-source Volcano.
->- MindCluster provides K8s RDMA Shared Dev Plugin, which adds support for Huawei UB RDMA DPU device discovery and fault detection on the top of the open-source K8s Rdma Shared Dev Plugin.
+>- MindCluster provides K8s RDMA Shared Dev Plugin, which adds support for Huawei UB RDMA DPU device discovery and fault detection on top of the open-source K8s RDMA Shared Dev Plugin.
 
 ## Log Path Description<a name="section4837236204914"></a>
 

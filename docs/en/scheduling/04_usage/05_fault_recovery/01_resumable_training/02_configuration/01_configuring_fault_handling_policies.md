@@ -12,8 +12,8 @@ The system determines the corresponding handling behavior based on the fault typ
 
 | Fault Type | Fault Input | Key Job YAML Configuration | Handling Behavior |
 | ---- | ---- | ---- | ---- |
-| Hardware fault | A non-sub-healthy hardware fault reported by the fault detection feature. For details about fault levels and their meanings, see [Fault Level and Handling Description](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#table103716651410). | `fault-scheduling`, `recover-strategy`, `pod-rescheduling` | The system selects the handling measure from the recovery measures that are configured for the job and supported by the current fault. If an applicable process-level recovery capability is configured, process-level recovery is performed preferentially. If only Pod-level rescheduling is enabled, Pod-level rescheduling is performed preferentially. If no fine-grained recovery capability is enabled, Job-level rescheduling is performed. |
-| Hardware sub-health | The fault level is `SubHealthFault`. | `subHealthyStrategy` | Depending on the value of `subHealthyStrategy`, the system continues training, exits gracefully and then reschedules, exits directly and then reschedules, or performs sub-healthy hot switching. For details, see [Configuring Sub-Healthy Fault Handling Policies](#configuring-sub-healthy-fault-handling-policies). |
+| Hardware fault | A non-sub-health hardware fault reported by the fault detection feature. For details about fault levels and their meanings, see [Fault Level and Handling Description](../../../04_fault_detection_and_diagnosis/03_configuration/01_fault_classification.md#table103716651410). | `fault-scheduling`, `recover-strategy`, `pod-rescheduling` | The system selects the handling measure from the recovery measures that are configured for the job and supported by the current fault. If an applicable process-level recovery capability is configured, process-level recovery is performed preferentially. If only Pod-level rescheduling is enabled, Pod-level rescheduling is performed preferentially. If no fine-grained recovery capability is enabled, Job-level rescheduling is performed. |
+| Hardware sub-health | The fault level is `SubHealthFault`. | `subHealthyStrategy` | Depending on the value of `subHealthyStrategy`, the system continues training, exits gracefully and then reschedules, exits directly and then reschedules, or performs sub-health hot switching. For details, see [Configuring Sub-health Fault Handling Policies](#configuring-sub-health-fault-handling-policies). |
 | Software fault | The cluster scheduling component does not detect a corresponding hardware fault, but an exception in the training process causes the container to exit and the Pod status changes to `Failed`. | `fault-retry-times` and the rescheduling granularity configured for the job | When the number of remaining unconditional retries is greater than 0, job rescheduling is performed. If Pod-level rescheduling is enabled, the faulty Pod is rescheduled preferentially; otherwise, Job-level rescheduling is performed. |
 
 - `fault-scheduling` is used to enable resumable training and select the Pod deletion mode.
@@ -44,7 +44,7 @@ spec:
 
 For parameter details, see [YAML Configuration Description](../../../../06_api/15_yaml_configuration.md#yaml_configuration).
 
-### Configuring Sub-Healthy Fault Handling Policies
+### Configuring sub-health Fault Handling Policies
 
 #### Applicable Conditions
 
@@ -52,12 +52,12 @@ For parameter details, see [YAML Configuration Description](../../../../06_api/1
 
 #### Policy Selection
 
-| Policy | Current Job Behavior | CKPT Requirement | Subsequent Action | Detailed Configuration Entry |
+| Policy | Current Job Behavior | Checkpoint Requirement | Subsequent Action | Detailed Configuration Entry |
 | ---- | ---- | ---- | ---- | ---- |
-| `ignore` | Continue training | None | When a new job is scheduled, this sub-healthy node is not used within the default 10s backoff window. After the backoff window expires, this node is not preferentially selected. You can adjust the backoff window through [huawei.com/subhealthy.tolerance.after-time configuration description](../../../../06_api/15_yaml_configuration.md#p_subhealthy_tolerance_vcjob) | No additional recovery configuration |
-| `graceExit` | Stop using the sub-healthy node and exit gracefully | Dying gasp CKPT saving must be enabled | Avoid the sub-healthy node and reschedule | [Configuring Dying Gasp CKPT Saving](./02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544), [Configuring Rescheduling Recovery](#configuring-rescheduling-recovery) |
-| `forceExit` | Stop using the sub-healthy node and exit directly | Do not save dying gasp CKPT | Avoid the sub-healthy node and reschedule | [Configuring Rescheduling Recovery](#configuring-rescheduling-recovery) |
-| `hotSwitch` | Start a backup Pod, suspend training, and resume training on the new node | Restore the training state by the hot switching mechanism | Switch training to the backup node | [Configuring Sub-Healthy Hot Switching](#configuring-hot-switching) |
+| `ignore` | Continue training | None | When a new job is scheduled, this sub-health node is not used within the default 10s backoff window. After the backoff window expires, this node is not preferentially selected. You can adjust the backoff window through [huawei.com/subhealthy.tolerance.after-time configuration description](../../../../06_api/15_yaml_configuration.md#p_subhealthy_tolerance_vcjob) | No additional recovery configuration |
+| `graceExit` | Stop using the sub-health node and exit gracefully | Dying gasp checkpoint saving must be enabled | Avoid the sub-health node and reschedule | [Configuring Dying Gasp Checkpoint Saving](./02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544), [Configuring Rescheduling Recovery](#configuring-rescheduling-recovery) |
+| `forceExit` | Stop using the sub-health node and exit directly | Do not save dying gasp checkpoint | Avoid the sub-health node and reschedule | [Configuring Rescheduling Recovery](#configuring-rescheduling-recovery) |
+| `hotSwitch` | Start a backup Pod, suspend training, and resume training on the new node | Restore the training state by the hot switching mechanism | Switch training to the backup node | [Configuring sub-health Hot Switching](#configuring-hot-switching) |
 
 #### Configuration Method
 
@@ -74,7 +74,7 @@ For the parameter definition of `subHealthyStrategy`, see [YAML Configuration De
 #### Related Configuration Entries
 
 - `ignore`: No additional recovery mechanism needs to be configured.
-- `graceExit`: Configure [Dying Gasp CKPT Saving](./02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544) and [Rescheduling Recovery](#configuring-rescheduling-recovery).
+- `graceExit`: Configure [Dying Gasp Checkpoint Saving](./02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544) and [Rescheduling Recovery](#configuring-rescheduling-recovery).
 - `forceExit`: Configure [Rescheduling Recovery](#configuring-rescheduling-recovery).
 - `hotSwitch`: Configure [Hot Switching](#configuring-hot-switching).
 
@@ -93,7 +93,7 @@ Job-level Rescheduling is enabled by default. You only need to complete the step
 
 In the job YAML, add the following fields to enable Job-level rescheduling.
 
-```Yaml
+```yaml
 ...
 metadata:
    labels:
@@ -111,7 +111,7 @@ Use a Dockerfile to build a container image and add a startup command. An exampl
 
 ```shell
 # Adaptation script to MindCluster resumable training. TASKD_WHL is the path to the TaskD whl installation package. Fill in the actual path accordingly.
-# Optional. Under the PyTorch framework, the following commands must be configured when using graceful fault tolerance, Pod-level rescheduling, or process-level rescheduling.
+# Optional. Under the PyTorch framework, the following commands must be configured when Pod-level rescheduling or process-level rescheduling is used.
 RUN pip install $TASKD_WHL
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
 
@@ -172,7 +172,7 @@ metadata:
         ```
 
         >[!NOTE]
-        >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+        >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
     2. Add the following code to the training script (for example, `train_start.sh`) to start TaskD Manager. In the following code:
 
@@ -205,7 +205,7 @@ Use a Dockerfile to build a container image and add a startup command.
 
 ```shell
 # Adaptation script to MindCluster lossless resumable training. TASKD_WHL is the path to the TaskD whl installation package, and MINDIO_TTP_PKG is the path to the MindIO whl installation package. Fill them in according to the actual situation.
-# Optional. Under the PyTorch framework, the following commands must be configured when using graceful fault tolerance, Pod-level rescheduling, or process-level rescheduling.
+# Optional. Under the PyTorch framework, the following commands must be configured when Pod-level rescheduling or process-level rescheduling is used.
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
@@ -279,7 +279,7 @@ metadata:
         ```
 
         >[!NOTE]
-        >For details about the parameters in the manager.py file, see [def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+        >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
     2. Add the following code to the training script (for example, `train_start.sh`) to start TaskD Manager. In the following code, the two statements `TASKD_SO_PATH` and `export LD_PRELOAD` configure the path of `libtaskd.so` (from the TaskD installation) into the environment variable `LD_PRELOAD`. If these two statements fail to configure successfully, you can manually run the `pip show taskd` command to obtain the value of Location, append `/taskd/python/cython_api/libs/libtaskd.so` to it, and then set it via `export`.
 
@@ -366,7 +366,7 @@ After the distributed environment is initialized and the global rank is obtained
     ```
 
     >[!NOTE]
-    >For detailed parameter descriptions in the manager.py file, see [def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+    >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
 2. Add the following code to the training script to start TaskD Manager.
 
@@ -397,7 +397,7 @@ After the distributed environment is initialized and the global rank is obtained
     >```
     >
     >- `libmspti.so`: This `.so` file is provided by MindStudio and integrated in the CANN package. The default installation path is `/usr/local/Ascend/cann/lib64/libmspti.so`.
-    >- `libtaskd.so`: This `.so` file is provided by TaskD. After the whl package is installed, the path is `TaskD installation path/taskd/python/cython_api/libs/libtaskd.so`. You can run the following command to query the path where TaskD is located. The `Location` field in the command output is the target path.
+    >- `libtaskd.so`: This `.so` file is provided by TaskD. After the wheel package is installed, the path is `TaskD installation path/taskd/python/cython_api/libs/libtaskd.so`. You can run the following command to query the path where TaskD is located. The `Location` field in the command output is the target path.
     >
     >     ```shell
     >     pip show taskd
@@ -432,7 +432,7 @@ Use a Dockerfile to build a container image and add a startup command.
 
 ```shell
 # Adaptation script to MindCluster resumable training. TASKD_WHL is the path to the TaskD whl installation package, and MINDIO_TTP_PKG is the path to the MindIO whl installation package. Fill them in according to the actual situation.
-# Optional. Under the PyTorch framework, you must configure the following commands when using graceful fault tolerance, Pod-level rescheduling, process-level rescheduling, or process-level online recovery.
+# Optional. Under the PyTorch framework, the following commands must be configured when Pod-level rescheduling, process-level rescheduling, or process-level online recovery is used.
 RUN pip3 install $TASKD_WHL
 RUN pip3 install $MINDIO_TTP_PKG
 RUN sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
@@ -444,7 +444,7 @@ RUN pip3 install $MINDIO_TTP_PKG
 
 **Preparing the Job YAML<a name="zh-cn_topic_0000002134174097_section98717593512"></a>**
 
-In the job YAML, add the following bold fields to enable process-level recovery, modify the container port, and add port 9601 for TaskD communication under all Pods.
+In the job YAML, add the following bold fields to enable process-level online recovery and modify other necessary configurations.
 
 <pre codetype="yaml">
 ...
@@ -539,7 +539,7 @@ context:
         ```
 
         >[!NOTE]
-        >For detailed parameter descriptions in the manager.py file, see [def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+        >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
     2. Add the following code to the training script (for example, `train_start.sh`) to start TaskD Manager. In the following code, the two statements `TASKD_SO_PATH` and `export LD_PRELOAD` are used to configure the path of `libtaskd.so` (from TaskD installation) into the environment variable `LD_PRELOAD`. If these two statements fail to configure successfully, you can manually run the `pip show taskd` command to get the `Location` value, append `/taskd/python/cython_api/libs/libtaskd.so`, and then set it via `export`.
 
@@ -593,12 +593,12 @@ context:
 
 #### PyTorch Scenario (Based on MindSpeed-LLM)<a name="ZH-CN_TOPIC_0000002511426445"></a>
 
-This section describes how to configure suspension and switchback of link failover communication. For details about its features, restrictions, supported products, and working principles, see [Suspension and Switchback for Link Failover Communication](../01_solutions_principles/01_fault_handling.md).
+This section describes how to configure suspension and switchback of link failover communication. For details about its features, restrictions, supported products, and working principles, see [Suspension and Switchback for Link Failover Communication](../01_solutions_principles/01_fault_handling.md#suspension-and-switchback-of-link-failover-communication).
 
 **Prerequisites<a name="zh-cn_topic_0000002194466236_section138036504533"></a>**
 
 - Complete the installation of the following components on the corresponding nodes: Ascend Docker Runtime, Ascend Operator, ClusterD, Ascend Device Plugin, and Volcano (The MindCluster component versions must match the TaskD version). For details, see [Installation and Deployment](../../../../03_installation_guide/02_installation/00_helm_installation.md).
-- Install the following components in the container: TorchNPU (7.1.RC1 or later), CANN (8.2.RC1 or later), TaskD, and MindIO (7.1.RC1 or later). For details, see [Creating a MindSpeed-LLM Training Image (PyTorch)](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469).
+- Install the following components in the container: TorchNPU (7.1.RC1 or later), CANN (8.2.RC1 or later), TaskD (7.1.RC1 or later), and MindIO (7.1.RC1 or later). For details, see [Creating a MindSpeed-LLM Training Image (PyTorch)](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469).
 
 **Procedure<a name="section188080175496"></a>**
 
@@ -620,7 +620,7 @@ This section describes how to configure suspension and switchback of link failov
             ```
 
             >[!NOTE]
-            >For detailed parameter descriptions in the manager.py file, see [def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+            >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
         2. Add the following code to the training script to start TaskD Manager.
 
@@ -751,12 +751,12 @@ This section describes how to configure suspension and switchback of link failov
 
 #### MindSpore Scenario (Based on MindFormers)<a name="ZH-CN_TOPIC_0000002511346443"></a>
 
-This section describes how to configure suspension and switchback of link failover communication. For details about its features, restrictions, supported products, and working principles, see [Suspension and Switchback of Link Failover communication](../01_solutions_principles/01_fault_handling.md).
+This section describes how to configure suspension and switchback of link failover communication. For details about its features, restrictions, supported products, and working principles, see [Suspension and Switchback of Link Failover communication](../01_solutions_principles/01_fault_handling.md#suspension-and-switchback-of-link-failover-communication).
 
 **Prerequisites<a name="zh-cn_topic_0000002194466236_section138036504533-duplicate-2"></a>**
 
 - Complete the installation of the following components on the corresponding nodes: Ascend Docker Runtime, Ascend Operator, ClusterD, Ascend Device Plugin, and Volcano (The MindCluster component versions must match the TaskD version). For details, see [Installation and Deployment](../../../../03_installation_guide/02_installation/00_helm_installation.md).
-- Install the following components in the container: MindSpore (2.7.0 or later), CANN (8.2.RC1 or later), TaskD, and MindIO (7.1.RC1 or later). For details, see [Creating a MindFormers Training Image (MindSpore)](../03_examples_and_verification/02_mindspore_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469-mindspore).
+- Install the following components in the container: MindSpore (2.7.0 or later), CANN (8.2.RC1 or later), TaskD (7.1.RC1 or later), and MindIO (7.1.RC1 or later). For details, see [Creating a MindFormers Training Image (MindSpore)](../03_examples_and_verification/02_mindspore_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469-mindspore).
 
 **Procedure<a name="section9479182019317"></a>**
 
@@ -777,7 +777,7 @@ This section describes how to configure suspension and switchback of link failov
             ```
 
             >[!NOTE]
-            >For details about the parameters in the `manager.py` file, see [def init_taskd_manager(config:dict) -> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+            >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
         2. Add the following code to the training script to start TaskD Manager.
 
@@ -840,7 +840,7 @@ This section describes how to configure suspension and switchback of link failov
     >```
     >
     >- `libmspti.so`: This `.so` file is provided by MindStudio and integrated in the CANN package. The default installation path is `/usr/local/Ascend/cann/lib64/libmspti.so`.
-    >- `libtaskd.so`: This `.so` file is provided by TaskD. After the whl package is installed, the path is `TaskD installation path/taskd/python/cython_api/libs/libtaskd.so`. You can run the following command to query the path where TaskD is located. The `Location` field in the command output is the target path.
+    >- `libtaskd.so`: This `.so` file is provided by TaskD. After the wheel package is installed, the path is `TaskD installation path/taskd/python/cython_api/libs/libtaskd.so`. You can run the following command to query the path where TaskD is located. The `Location` field in the command output is the target path.
     >
     >     ```shell
     >     pip show taskd
@@ -916,7 +916,7 @@ This section describes how to configure elastic training. For details about its 
 **Prerequisites<a name="zh-cn_topic_0000002194466236_section138036504533-duplicate-3"></a>**
 
 - Complete the installation of the following components on the corresponding nodes: Ascend Docker Runtime, Ascend Operator, ClusterD, Ascend Device Plugin, and Volcano (The MindCluster component versions must match the TaskD version). For details, see [Installation and Deployment](../../../../03_installation_guide/02_installation/00_helm_installation.md).
-- Install the following components in the container: TorchNPU (7.1.RC1 or later), CANN (8.2.RC1 or later), TaskD, and MindIO (7.1.RC1 or later). For details, see [Creating a MindSpeed-LLM Training Image (PyTorch)](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469).
+- Install the following components in the container: TorchNPU (7.1.RC1 or later), CANN (8.2.RC1 or later), TaskD (7.2.RC1 or later), and MindIO (7.2.RC1 or later). For details, see [Creating a MindSpeed-LLM Training Image (PyTorch)](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469).
 
 **Procedure<a name="section188080175496-duplicate-2"></a>**
 
@@ -936,7 +936,7 @@ This section describes how to configure elastic training. For details about its 
         ```
 
         >[!NOTE]
-        >For detailed parameter descriptions in the manager.py file, see [def init_taskd_manager(config:dict) -\> bool:](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+        >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
     2. Add the following code to the training script to start TaskD Manager.
 
@@ -976,7 +976,7 @@ This section describes how to configure elastic training. For details about its 
                   containers:
                   - name: ascend # do not modify
                     env:
-                      <strong>- name: MINDIO_WAIT_MINDX_TIME         # When process-level rescheduling is not enabled, it is recommended to configure a value of 60 or higher in elastic training scenarios.</strong>
+                      <strong>- name: MINDIO_WAIT_MINDX_TIME         # When process-level rescheduling is not enabled, it is recommended to set this parameter to 60 or higher in elastic training scenarios.</strong>
                         <strong>value: "60"</strong>
                       <strong>- name: POD_IP                        # Configures the communication address for MindIO.</strong>
                         <strong>valueFrom:</strong>
@@ -1024,72 +1024,6 @@ This section describes how to configure elastic training. For details about its 
     ```
 <!-- end id6 -->
 
-<!-- npu="A3,910b,910" id7 -->
-## Configuring Graceful Fault Tolerance Mechanism
-
-### Configuring Graceful Fault Tolerance<a name="ZH-CN_TOPIC_0000002511346501"></a>
-
->[!NOTE]
->This function has been deprecated. It will not be supported in PyTorch versions beyond 7.2.RC1 and MindSpore versions beyond 7.1.RC1.
-
-This section describes how to configure graceful fault tolerance. For details about its features, restrictions, supported products, and working principles, see [(Optional) Graceful Fault Tolerance](../01_solutions_principles/01_fault_handling.md#optional-graceful-fault-tolerance).
-
-**Building an Image<a name="zh-cn_topic_0000002134174097_section178178450348-duplicate-3"></a>**
-
-Use a Dockerfile to build a container image and add a startup command.
-
-```shell
-# Adaptation script to MindCluster resumable training. MINDIO_TTP_PKG is the path to the MindIO whl installation package. Fill it in according to the actual situation.
-RUN pip3 install $MINDIO_TTP_PKG
-```
-
-**Adapting the Training Script<a name="section731511818483"></a>**
-
-In the startup script (for example, `train_start.sh`), add the following fields. An example is shown below.
-
-```shell
-...
-export MS_ENABLE_TFT="{RSC:1}"      # Configure this field in MindSpore scenarios to enable graceful fault tolerance.
-...
-```
-
-**Configuring the Startup YAML File<a name="zh-cn_topic_0000002138594553_section18371651403"></a>**
-
-Modify the startup YAML of Ascend Device Plugin, set `-hotReset=1` to enable hot reset, and use graceful fault tolerance mode. **Note: Graceful fault tolerance cannot be enabled simultaneously with process-level rescheduling or process-level online recovery.**
-
-```Yaml
-...
-      containers:
-      - image: ascend-k8sdeviceplugin:v{version}
-        name: device-plugin-01
-        resources:
-          requests:
-            memory: 500Mi
-            cpu: 500m
-          limits:
-            memory: 500Mi
-            cpu: 500m
-        command: [ "/bin/bash", "-c", "--"]
-        args: [ "device-plugin
-                 -volcanoType=true                    # Volcano must be used for rescheduling
-                 -autoStowing=true                    # This field has been deprecated. Whether to enable automatic management switch; defaults to true. Setting to false disables automatic management, meaning that when a chip's health status changes from unhealthy to healthy, it will not be automatically added back to the schedulable resource pool. With automatic management disabled, when the chip's parameter-plane network fault is recovered, it will not be automatically added back to the schedulable resource pool. This feature only applies to Atlas training products
-                 -listWatchPeriod=5                   # Sets the health check interval; range [3,1800]; unit is seconds
-                 -hotReset=1      # When using resumable training, the hot reset feature can be enabled on top of Job-level or Pod-level rescheduling to use graceful fault tolerance mode (this feature has been deprecated)
-                 -logFile=/var/log/mindx-dl/devicePlugin/devicePlugin.log
-                 -logLevel=0" ]
-        securityContext:
-          privileged: true
-          readOnlyRootFilesystem: true
-        env:
-              ...
-              - name: POD_IP                        # Configures the communication address for MindIO.
-                valueFrom:
-                  fieldRef:
-                    fieldPath: status.podIP         # Used for MindIO communication. If this parameter is not configured, it will affect the normal startup of training jobs.
-...
-```
-<!-- end id7 -->
-
 ## Parameter Description<a name="ZH-CN_TOPIC_0000002511346491"></a>
 
 Different fault handling modes require different parameters to be configured, as shown in [Table 1](#table1247342123814). For details about the meaning and filling instructions of each parameter, see [Table 2](#zh-cn_topic_0000002163392281_table1474820818115). In scenarios such as process-level rescheduling, process-level online recovery, process-level in-place recovery, and elastic training, Ascend Operator injects different environment variables based on the user-configured `recover-strategy` and `pod-rescheduling`, and automatically labels the job with `process-recover-enable=on` to enable process-level recovery, without requiring manual specification by the user. The specific injected environment variables are shown in [Table 3](#table10283161512105).
@@ -1110,26 +1044,7 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p37521612448"><a name="p37521612448"></a>Process-level Online Recovery</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p14247442143812"><a name="p14247442143812"></a>Graceful Fault Tolerance</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p84114121442"><a name="p84114121442"></a>Elastic Training</p>
-</td>
-</tr>
-<tr id="row7247154215383"><td class="cellrowborder" valign="top" width="15.24%"><p id="p22316366391"><a name="p22316366391"></a>hotReset</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p32233618390"><a name="p32233618390"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p1422133683919"><a name="p1422133683919"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p12221636143918"><a name="p12221636143918"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p52116364390"><a name="p52116364390"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p221173643911"><a name="p221173643911"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p0211836143914"><a name="p0211836143914"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p1321203633918"><a name="p1321203633918"></a>-</p>
 </td>
 </tr>
 <tr id="row1024894243810"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1218113612390"><a name="p1218113612390"></a>fault-scheduling</p>
@@ -1143,8 +1058,6 @@ Different fault handling modes require different parameters to be configured, as
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p1171736143916"><a name="p1171736143916"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p9171236113916"><a name="p9171236113916"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p12171236163917"><a name="p12171236163917"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p10161836143914"><a name="p10161836143914"></a>√</p>
 </td>
@@ -1161,8 +1074,6 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p713136113913"><a name="p713136113913"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p6134364397"><a name="p6134364397"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1813203617390"><a name="p1813203617390"></a>-</p>
 </td>
 </tr>
@@ -1177,8 +1088,6 @@ Different fault handling modes require different parameters to be configured, as
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p310103643919"><a name="p310103643919"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p91015365399"><a name="p91015365399"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p6105364395"><a name="p6105364395"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p191836133916"><a name="p191836133916"></a>√</p>
 </td>
@@ -1195,8 +1104,6 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p86173683915"><a name="p86173683915"></a>√</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p9673673919"><a name="p9673673919"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p66123611391"><a name="p66123611391"></a>√</p>
 </td>
 </tr>
@@ -1211,8 +1118,6 @@ Different fault handling modes require different parameters to be configured, as
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p83113663920"><a name="p83113663920"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p4323643914"><a name="p4323643914"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p736362397"><a name="p736362397"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p42163683917"><a name="p42163683917"></a>√</p>
 </td>
@@ -1229,26 +1134,7 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p1199873573913"><a name="p1199873573913"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p49985358399"><a name="p49985358399"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1799893511398"><a name="p1799893511398"></a>-</p>
-</td>
-</tr>
-<tr id="row19391344114010"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1794014446408"><a name="p1794014446408"></a>ELASTIC_PROCESS_RECOVER_ENABLE</p>
-</td>
-<td class="cellrowborder" valign="top" width="13%"><p id="p1494064419401"><a name="p1494064419401"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.92%"><p id="p19940944134019"><a name="p19940944134019"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.07%"><p id="p2094054414013"><a name="p2094054414013"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.87%"><p id="p494084464017"><a name="p494084464017"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.87%"><p id="p69402446400"><a name="p69402446400"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p894014464011"><a name="p894014464011"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="9.71%"><p id="p199403441401"><a name="p199403441401"></a>-</p>
 </td>
 </tr>
 <tr id="row448045664010"><td class="cellrowborder" valign="top" width="15.24%"><p id="p1848011565403"><a name="p1848011565403"></a>--enable-high-availability (MindSpeed-LLM parameter)</p>
@@ -1262,8 +1148,6 @@ Different fault handling modes require different parameters to be configured, as
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p448016564402"><a name="p448016564402"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p9480145674013"><a name="p9480145674013"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p1848055694012"><a name="p1848055694012"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p124809565404"><a name="p124809565404"></a>√</p>
 </td>
@@ -1280,8 +1164,6 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p1424720924114"><a name="p1424720924114"></a>√</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p152478914111"><a name="p152478914111"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p32471934114"><a name="p32471934114"></a>-</p>
 </td>
 </tr>
@@ -1296,8 +1178,6 @@ Different fault handling modes require different parameters to be configured, as
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p115118211413"><a name="p115118211413"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p10151142164119"><a name="p10151142164119"></a>-</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p161517211417"><a name="p161517211417"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p10151221164119"><a name="p10151221164119"></a>-</p>
 </td>
@@ -1314,8 +1194,6 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p11800143320417"><a name="p11800143320417"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p9800153364112"><a name="p9800153364112"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1780063324111"><a name="p1780063324111"></a>√</p>
 </td>
 </tr>
@@ -1330,8 +1208,6 @@ Different fault handling modes require different parameters to be configured, as
 <td class="cellrowborder" valign="top" width="13.87%"><p id="p1751215515414"><a name="p1751215515414"></a>√</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p10512125104113"><a name="p10512125104113"></a>√</p>
-</td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p751285111417"><a name="p751285111417"></a>-</p>
 </td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p051245113418"><a name="p051245113418"></a>-</p>
 </td>
@@ -1348,8 +1224,6 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p9104335421"><a name="p9104335421"></a>√</p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p1104163194212"><a name="p1104163194212"></a>-</p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p4104183114212"><a name="p4104183114212"></a>-</p>
 </td>
 </tr>
@@ -1365,8 +1239,6 @@ Different fault handling modes require different parameters to be configured, as
 </td>
 <td class="cellrowborder" valign="top" width="11.87%"><p id="p960913211138"><a name="p960913211138"></a><span id="ph8478143111413"><a name="ph8478143111413"></a>-</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="11.32%"><p id="p12609102110312"><a name="p12609102110312"></a><span id="ph1129711326411"><a name="ph1129711326411"></a>-</span></p>
-</td>
 <td class="cellrowborder" valign="top" width="9.71%"><p id="p1609421731"><a name="p1609421731"></a><span id="ph1301142311415"><a name="ph1301142311415"></a>√</span></p>
 </td>
 </tr>
@@ -1379,14 +1251,13 @@ Different fault handling modes require different parameters to be configured, as
 
 |Parameter Name|Parameter Location| Parameter Description                                                                                                                                                                                                                                                                                 |
 |--|--|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|hotReset|Startup YAML of Ascend Device Plugin | Graceful fault tolerance switch.<ul><li>Value 1: When using resumable training, you can enable the hot reset feature on top of Job-level or Pod-level rescheduling to use graceful fault tolerance mode;</li><li>Value 2: When using process-level recovery, set the hotReset parameter value to 2 to enable offline recovery mode.</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>The feature corresponding to value 1 has been sunset. Please configure other values.</p></div></div>                            |
+|hotReset|Startup YAML of Ascend Device Plugin| <ul><li>Value 2: When using process-level recovery, set the hotReset parameter value to 2 to enable offline recovery mode.</li></ul>                            |
 |pod-rescheduling|metadata.labels of the training job YAML| <ul><li>on: Enable Pod-level rescheduling.</li><li>Other values or not using this field: Disable Pod-level rescheduling.</li></ul>                                                                                                                                                                                                                      |
 |fault-scheduling|metadata.labels of the training job YAML| Rescheduling switch.                                                                                                                                                                                                                                                                               |
-|process-recover-enable|metadata.labels of the training job YAML| <ul><li>on: Enable process-level rescheduling and process-level online recovery. Process-level rescheduling and graceful fault tolerance cannot be enabled simultaneously. If both are enabled, checkpoint restart will resume training through Job-level rescheduling.</li><li>pause: Temporarily disable process-level rescheduling and process-level online recovery.</li><li>off or not using this field: Disable process-level rescheduling and process-level online recovery.</li></ul>                                                                                                                         |
+|process-recover-enable|metadata.labels of the training job YAML| <ul><li>on: Enable process-level rescheduling and process-level online recovery.</li><li>pause: Temporarily disable process-level rescheduling and process-level online recovery.</li><li>off or not using this field: Disable process-level rescheduling and process-level online recovery.</li></ul>                                                                                                                         |
 |recover-strategy|metadata.annotations of the training job YAML| Available recovery strategies for the job.<ul><li>retry: Process-level online recovery.</li><li>recover: Process-level rescheduling.</li><li>recover-in-place: Process-level in-place recovery.</li><li>elastic-training: Elastic training.</li><li>dump: Save dying gasps.</li><li>exit: Exit training.</li></ul>                                                                                                          |
-|PROCESS_RECOVER|spec.replicaSpecs.{ Master \|Scheduler\| Worker}.template.spec.containers.env of the training job YAML| Master switch on the Elastic Agent/TaskD side for process-level rescheduling and process-level online recovery.<ul><li>on: Enable.</li><li>off: Disable.</li></ul>                                                                                                                                                                                                      |
-|ELASTIC_PROCESS_RECOVER_ENABLE|spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args of the startup training YAML| Switch on the Elastic Agent side for process-level rescheduling, process-level online recovery, and last CKPT recovery features.<ul><li>Value 1: Enable this feature.</li><li>Other values: Disable this feature.<p>When disabling this feature, the related features on the MindIO side must be disabled simultaneously.</p></li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>Elastic Agent has been sunset, and related materials will be removed in the version released on December 30, 2026. This environment variable will be removed accordingly.</p></div></div> |
-|ENABLE_RESTART_FAULT_PROCESS|spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args of the startup training YAML| Switch for the Elastic Agent/TaskD component to enable the in-place recovery feature for faulty processes.<ul><li>on: Enable this feature;</li><li>Other values: Disable this feature</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>Elastic Agent has been sunset, and related materials will be removed in the version released on December 30, 2026.</p></div></div>                                                                                                                                                                                                   |
+|PROCESS_RECOVER|spec.replicaSpecs.{ Master \|Scheduler\| Worker}.template.spec.containers.env of the training job YAML| Master switch on the TaskD side for process-level rescheduling and process-level online recovery.<ul><li>on: Enable.</li><li>off: Disable.</li></ul>                                                                                                                                                                                                      |
+|ENABLE_RESTART_FAULT_PROCESS|spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args of the startup training YAML| Switch for the TaskD component to enable the in-place recovery feature for faulty processes.<ul><li>on: Enable this feature;</li><li>Other values: Disable this feature</li></ul>                                                                                                                                                                                                   |
 |--enable-high-availability|Startup parameter of the training script pretrain_gpt.py| Fault fast recovery feature switch, disabled by default. When configured, the dying gasp feature is enabled.                                                                                                                                                                                                                                                        |
 |--enable-hbmfault-repair|Startup parameter of the training script pretrain_gpt.py| Process-level online recovery feature switch, disabled by default. When configured, fault detection is performed on on-chip memory and online repair is completed. Must be enabled together with enable-high-availability.                                                                                                                                                                                                               |
 |--enable-worker-reboot|Startup parameter of the training script pretrain_gpt.py| Process-level rescheduling feature switch, disabled by default. When configured, process-level scheduling is performed when a general fault occurs. Must be enabled together with enable-high-availability.                                                                                                                                                                                                                |
@@ -1417,16 +1288,16 @@ Different fault handling modes require different parameters to be configured, as
 </tr>
 <tr id="row10283115171018"><td class="cellrowborder" valign="top" width="7.580000000000002%"><p id="p1621320131319"><a name="p1621320131319"></a><span id="ph1551815244211"><a name="ph1551815244211"></a>PyTorch</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="15.500000000000004%"><a name="ul22620111313"></a><ul id="ul22620111313"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>HIGH_AVAILABILITY=recover</li></ul>
+<td class="cellrowborder" valign="top" width="15.500000000000004%"><a name="ul22620111313"></a><ul id="ul22620111313"><li>PROCESS_RECOVER=on</li><li>HIGH_AVAILABILITY=recover</li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="14.830000000000002%"><a name="ul62102015138"></a><ul id="ul62102015138"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>HIGH_AVAILABILITY=retry<p id="p102420141318"><a name="p102420141318"></a></p>
+<td class="cellrowborder" valign="top" width="14.830000000000002%"><a name="ul62102015138"></a><ul id="ul62102015138"><li>PROCESS_RECOVER=on</li><li>HIGH_AVAILABILITY=retry<p id="p102420141318"><a name="p102420141318"></a></p>
 </li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="19.39%"><a name="ul721720131318"></a><ul id="ul721720131318"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>ENABLE_RESTART_FAULT_PROCESS=on</li><li>HIGH_AVAILABILITY=recover</li></ul>
+<td class="cellrowborder" valign="top" width="19.39%"><a name="ul721720131318"></a><ul id="ul721720131318"><li>PROCESS_RECOVER=on</li><li>ENABLE_RESTART_FAULT_PROCESS=on</li><li>HIGH_AVAILABILITY=recover</li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="9.920000000000002%"><a name="ul4462124162110"></a><ul id="ul4462124162110"><li>PROCESS_RECOVER=on</li><li>HIGH_AVAILABILITY=elastic-training</li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="16.200000000000003%"><a name="ul182142017135"></a><ul id="ul182142017135"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>HIGH_AVAILABILITY=dump<p id="p5216201131"><a name="p5216201131"></a></p>
+<td class="cellrowborder" valign="top" width="16.200000000000003%"><a name="ul182142017135"></a><ul id="ul182142017135"><li>PROCESS_RECOVER=on</li><li>HIGH_AVAILABILITY=dump<p id="p5216201131"><a name="p5216201131"></a></p>
 </li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="7.000000000000002%"><p id="p102102012138"><a name="p102102012138"></a>-</p>
@@ -1436,18 +1307,18 @@ Different fault handling modes require different parameters to be configured, as
 </tr>
 <tr id="row1628391516107"><td class="cellrowborder" valign="top" width="7.580000000000002%"><p id="p139556322136"><a name="p139556322136"></a>MindSpore</p>
 </td>
-<td class="cellrowborder" valign="top" width="15.500000000000004%"><a name="ul295563211139"></a><ul id="ul295563211139"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ ARF:1}<p id="p16955153219134"><a name="p16955153219134"></a></p>
+<td class="cellrowborder" valign="top" width="15.500000000000004%"><a name="ul295563211139"></a><ul id="ul295563211139"><li>PROCESS_RECOVER=on</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ ARF:1}<p id="p16955153219134"><a name="p16955153219134"></a></p>
 </li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="14.830000000000002%"><a name="ul109551632111320"></a><ul id="ul109551632111320"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ UCE:1, HCCE:1}<p id="p1595593241313"><a name="p1595593241313"></a></p>
+<td class="cellrowborder" valign="top" width="14.830000000000002%"><a name="ul109551632111320"></a><ul id="ul109551632111320"><li>PROCESS_RECOVER=on</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ UCE:1, HCCE:1}<p id="p1595593241313"><a name="p1595593241313"></a></p>
 </li></ul>
 </td>
-<td class="cellrowborder" valign="top" width="19.39%"><a name="ul195583215139"></a><ul id="ul195583215139"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>ENABLE_RESTART_FAULT_PROCESS=on</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ ARF:1}<p id="p1095514325133"><a name="p1095514325133"></a></p>
+<td class="cellrowborder" valign="top" width="19.39%"><a name="ul195583215139"></a><ul id="ul195583215139"><li>PROCESS_RECOVER=on</li><li>ENABLE_RESTART_FAULT_PROCESS=on</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ ARF:1}<p id="p1095514325133"><a name="p1095514325133"></a></p>
 </li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="9.920000000000002%"><p id="p324776161612"><a name="p324776161612"></a>-</p>
 </td>
-<td class="cellrowborder" valign="top" width="16.200000000000003%"><a name="ul1595513218133"></a><ul id="ul1595513218133"><li>PROCESS_RECOVER=on</li><li>ELASTIC_PROCESS_RECOVER_ENABLE=1</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ TTP:1}<p id="p495553210131"><a name="p495553210131"></a></p>
+<td class="cellrowborder" valign="top" width="16.200000000000003%"><a name="ul1595513218133"></a><ul id="ul1595513218133"><li>PROCESS_RECOVER=on</li><li>MINDIO_FOR_MINDSPORE=1</li><li>MS_ENABLE_TFT={ TTP:1}<p id="p495553210131"><a name="p495553210131"></a></p>
 </li></ul>
 </td>
 <td class="cellrowborder" valign="top" width="7.000000000000002%"><p id="p7955193220131"><a name="p7955193220131"></a>-</p>

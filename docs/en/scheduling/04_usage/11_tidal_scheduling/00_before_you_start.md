@@ -1,5 +1,7 @@
 # Before You Start<a name="ZH-CN_TOPIC_000000_task_alternation_overview"></a>
 
+This section describes how to configure tidal scheduling for inference and training jobs that share an NPU cluster, including the difference between Preempt and Reclaim and the training job restart mechanism.
+
 ## Overview<a name="section_overview_alternation"></a>
 
 In the scenario where large model inference and training share an NPU cluster, inference jobs scale in and out dynamically based on business traffic, while training jobs occupy NPU resources over a long period. When more NPUs are needed during inference peak hours, resources can be reclaimed from training jobs through Volcano's Preempt or Reclaim mechanism. After resources are released during inference off-peak hours, training jobs resume running.
@@ -18,7 +20,7 @@ This best practice describes how to configure tidal scheduling for inference and
 ## Prerequisites<a name="section_prerequisites_alternation"></a>
 
 - Volcano, Ascend Device Plugin, Ascend Docker Runtime, Ascend Operator, ClusterD, and NodeD have been installed and deployed. For details, see [Installation and Deployment](../../03_installation_guide/02_installation/00_helm_installation.md).
-- ascend-volcano-plugin version ≥ 26.1.0 (including the return-to-original-node preference feature).
+- ascend-volcano-plugin version ≥ 26.1.0 (including the return-to-original-node feature).
 - Image cache has been configured on the NPU cluster nodes.
 
 ## Differences Between Preempt and Reclaim<a name="section_preempt_vs_reclaim"></a>

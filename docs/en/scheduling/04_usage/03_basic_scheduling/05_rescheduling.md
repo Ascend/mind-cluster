@@ -101,7 +101,7 @@ For details, see [Viewing Job Progress](./03_full_npu_scheduling.md#viewing-job-
 
       Command output:
 
-      ```ColdFusion
+      ```output
       2398104
       2398105
       2398107
@@ -123,7 +123,7 @@ For details, see [Viewing Job Progress](./03_full_npu_scheduling.md#viewing-job-
 
    The following is an example of the Pod history status of the job. By observing the changes of the bold fields, you can find that the Pod of the job goes through the `Terminating` -> `Pending` -> `ContainerCreating` -> `Running` stages and then runs properly, indicating that the job rescheduling is successful:
 
-   <pre codetype="ColdFusion">
+   <pre codetype="output">
    trjob            taskmgr-npu-020-default-test-0                  1/1     Running             0          2s      xx.xx.xx.xx       node173                 &lt;none&gt;           &lt;none&gt;
    // ===================== Inject a fault ======================
    trjob            <strong>taskmgr-npu-020-default-test-0</strong>                 1/1     <strong>Terminating</strong>         0          43s     xx.xx.xx.xx      node173                 &lt;none&gt;           &lt;none&gt;

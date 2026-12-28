@@ -2,11 +2,11 @@
 
 ## Overview
 
-A silent fault is a special public fault comprehensively determined by ClusterD based on software fault and hardware fault information. This chapter describes how to enable silent fault detection and adjust detection and release parameters through the `silent_fault_policy.conf` item in the ConfigMap (`clusterd-config-cm`). For the definition, determination conditions, and detection principles of silent faults, see [Silent Faults](../02_fault_types/07_silent_faults.md).
+A silent fault is a special public fault comprehensively determined by ClusterD based on software fault and hardware fault information. This chapter describes how to configure silent fault detection and adjust detection and release parameters through the `silent_fault_policy.conf` item in the ConfigMap (`clusterd-config-cm`). For the definition, determination conditions, and detection principles of silent faults, see [Silent Faults](../02_fault_types/07_silent_faults.md).
 
 ## Configuration File Description
 
-Silent fault detection is disabled by default and must be explicitly enabled by users. ClusterD performs silent fault detection based on the content of `silent_fault_policy.conf` in the ConfigMap (`clusterd-config-cm`). For parameter descriptions of silent_fault_policy.conf, see [Table 1](#silent_table01).
+Silent fault detection is enabled by default. ClusterD performs silent fault detection based on the content of `silent_fault_policy.conf` in the ConfigMap (`clusterd-config-cm`). For parameter descriptions of silent_fault_policy.conf, see [Table 1](#silent_table01).
 
 >[!NOTE]
 >
@@ -18,7 +18,7 @@ Silent fault detection is disabled by default and must be explicitly enabled by 
 
 |Primary Parameter|Secondary Parameter|Type|Description|
 |--|--|--|--|
-|enabled|-|bool|Silent fault detection switch. Values include:<ul><li>true: enables silent fault detection.</li><li>false: disables silent fault detection.</li></ul><p>The default value is false. When this switch is disabled, ClusterD will clear the silent faults in the clusterd-manual-info-cm and statistic-fault-info ConfigMaps.</p>|
+|enabled|-|bool|Silent fault detection switch. Values include:<ul><li>true: enables silent fault detection.</li><li>false: disables silent fault detection.</li></ul><p>The default value is true. When this switch is disabled, ClusterD will clear the silent faults in the clusterd-manual-info-cm and statistic-fault-info ConfigMaps.</p>|
 |detect|min_task_cards|int|Total number of NPUs in a job required for silent fault determining. The value range is (0, 10000000), and the default value is 16.|
 |detect|consecutive_times|int|Number of valid rescheduling attempts that must be reached within the determining period before a silent fault is determined. The value range is (0, 10000), and the default value is 3.|
 |detect|hardware_fault_window_seconds|int|Window without hardware faults before and after rescheduling. The value range is (3, 86400), the default value is 30, and the unit is second.|
@@ -27,13 +27,13 @@ Silent fault detection is disabled by default and must be explicitly enabled by 
 
 >[!NOTE]
 >
->If the `enabled` field is missing, ClusterD recognizes it as `false`. If other fields are not configured or their values are invalid, ClusterD uses the default values of these fields.
+>If the `enabled` field is missing, ClusterD recognizes it as `true`. If other fields are not configured or their values are invalid, ClusterD uses the default values of these fields.
 
-## (Optional) Enabling Silent Fault Detection
+## (Optional) Configuring Silent Fault Detection
 
 **Procedure**
 
-The following describes how to enable silent fault detection.
+The following describes how to configure silent fault detection.
 
 1. Log in to the environment and run the following command to query the current configuration.
 
@@ -77,7 +77,7 @@ The following describes how to enable silent fault detection.
 
     The following is the output example, indicating that the ConfigMap is created successfully.
 
-    ```ColdFusion
+    ```output
     configmap/clusterd-config-cm created
     ```
 
@@ -128,7 +128,7 @@ The following describes how to enable silent fault detection.
 
         The following is the output example:
 
-        ```ColdFusion
+        ```output
         mindx-dl      clusterd-559bf4bd6-z9hv4   1/1     Running   0             4m23s
         ```
 

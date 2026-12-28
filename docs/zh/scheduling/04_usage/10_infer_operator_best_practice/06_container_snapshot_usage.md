@@ -111,7 +111,7 @@ modprobe ip6table_filter
           value: "/user/snapshot"
 ```
 
-推理任务部署使用说明详见[使用说明](https://gitcode.com/Ascend/MindIE-Motor/blob/master/docs/zh/user_guide/features/scaling_deployment/container_snapshot.md)，下面使用示例仅展示使用流程。
+推理任务部署使用说明详见[使用说明](https://gitcode.com/Ascend/MindIE-Motor/blob/v3.3.0/docs/zh/user_guide/features/scaling_deployment/container_snapshot.md)，下面使用示例仅展示使用流程。
 
 **支持的产品形态**
 

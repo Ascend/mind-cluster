@@ -20,7 +20,7 @@ Cache cleared
 ```bash
 # Set the Host server log directory, BMC log directory, and switch log directory + diagnosis
 ascend-fd-tk set_config_dir /path/to/your_config_path set_host_dump_log /path/to/host_logs set_bmc_dump_log /path/to/bmc_logs set_switch_dump_log /path/to/switch_logs auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 > [!NOTE]
@@ -71,9 +71,9 @@ Setting successful
 ```bash
 # Automatically complete collection and diagnosis.
 >>> auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 ## Viewing the Diagnostic Report
 
-After the diagnosis is complete, the report is automatically generated in the report subdirectory under the tool home directory. For details, see [Diagnostic/Inspection Report Description](06_fault_analysis_report.md).
+After the diagnosis is completed, the report is automatically generated in the report subdirectory under the tool home directory. For details, see [Diagnostic/Inspection Report Description](06_fault_analysis_report.md).

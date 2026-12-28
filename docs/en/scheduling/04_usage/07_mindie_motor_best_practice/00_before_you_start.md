@@ -3,7 +3,7 @@
 >[!NOTE]
 >The method of using MindIE CMotor with Ascend Operator has been deprecated. This section will be deleted from the version released on September 30, 2027. Currently, the method of using MindIE PyMotor with Infer Operator is recommended. For details, see [Deploying Infer Operator Inference Jobs Based on MindIE PyMotor](../../04_usage/10_infer_operator_best_practice/02_deploying_infer_operator_inference_job_with_mindie_pymotor.md).
 
-MindCluster support containerized deployment, fault rescheduling, and elastic scaling of MindIE CMotor by generating inference jobs of acjob type.
+MindCluster supports containerized deployment, fault rescheduling, and elastic scaling of MindIE CMotor by generating inference jobs of acjob type.
 
 This section only describes the principles of related features and provides corresponding configuration examples. The provided YAML examples are not sufficient to complete the deployment of MindIE jobs. For details about the complete deployment process of MindIE CMotor, see the [MindIE Motor CPP Development Guide](https://www.hiascend.com/document/detail/en/mindie/320/mindiellm/llmdev/mindie_motor_cpp/user_guide/introduction.md).
 

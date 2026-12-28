@@ -24,7 +24,7 @@ For elastic scaling based on Prometheus Adapter, service instances report load m
 
 **Figure 1** Elastic scaling principle for metrics reported by Prefill or Decode instances (metric type: Object)
 
-![](../../../figures/scheduling/elastic-scaling-principle-prefill-decode-instance.png)
+![Prefill or Decode instances report load metrics to Prometheus; after Adapter conversion, HPA references the metrics as the Object type and adjusts the replica count](../../../figures/scheduling/elastic-scaling-principle-prefill-decode-instance.png)
 
 Figure 1 is described as follows:
 
@@ -39,7 +39,7 @@ Figure 1 is described as follows:
 
 **Figure 2** Elastic scaling principle for metrics reported by the Coordinator (metric type: External)
 
-![](../../../figures/scheduling/elastic-scaling-principle-coordinator.png)
+![The Coordinator reports load metrics to Prometheus; after Adapter conversion, HPA references the metrics as the External type and adjusts the replica count](../../../figures/scheduling/elastic-scaling-principle-coordinator.png)
 
 Figure 2 is described as follows:
 
@@ -86,7 +86,7 @@ Steps for building the base environment:
 
 ### Prometheus Adapter Configuration Example
 
-The following uses the service metrics `num_requests_waiting` and `generation_tokens_per_second` as examples to provide a configuration example of Prometheus Adapter. You can customize promQL rules based on actual service metrics and trigger rules. For the deployment method of Prometheus Adapter, see the [Building the Elastic Scaling Base Environment](#building-the-elastic-scaling-base-environment-based-on-prometheus-adapter) section above.
+The following uses the service metric `num_requests_waiting` as an example to provide a configuration example of Prometheus Adapter. You can customize promQL rules based on actual service metrics and trigger rules. For the deployment method of Prometheus Adapter, see the [Building the Elastic Scaling Base Environment](#building-the-elastic-scaling-base-environment-based-on-prometheus-adapter) section above.
 
 **1. Creating Prometheus Adapter Configurations (ConfigMap)**
 

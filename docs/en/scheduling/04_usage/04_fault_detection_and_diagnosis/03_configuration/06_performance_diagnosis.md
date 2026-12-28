@@ -1,5 +1,7 @@
 # Configuring Performance Degradation, Slow Node, and Slow Network Diagnosis
 
+This chapter describes how to configure performance degradation, slow node, and slow network diagnosis.
+
 ## Configuring Performance Degradation Fault Detection
 
 ### Using TaskD 7.1.RC1 or Later
@@ -38,7 +40,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
 
               Make sure that the import order comes after `import torch` and `import torch_npu`. An example is shown below.
 
-              ```shell
+              ```python
               import torch
               import torch_npu
               import mstx_torch_plugin
@@ -67,13 +69,13 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
                   if args.manual_gc:
                       if args.manual_gc_interval != 0 and iteration % args.manual_gc_interval == 0:
                           gc.collect()
-
+                  <br>
                   if is_profile_enabled():
                       prof.step()
                   <strong>step_id +=1  # Increment the training step by one, used to mark the next step</strong>
                   <strong>torch.npu.mstx.range_end(range_id) # Mark the end of the current training step</strong></pre>
 
-  2. In the container, log in to the environment as the user running the CANN software package and run the source `\$\{install_path}/set_env.sh` command to set environment variables. `\$\{install_path}` is the installation directory of the CANN software. An example is shown below.
+  2. In the container, log in to the environment as the user running the CANN software package and run the `source ${install_path}/set_env.sh` command to set environment variables. `${install_path}` is the installation directory of the CANN software. An example is shown below.
 
       ```shell
       source /usr/local/Ascend/cann/set_env.sh
@@ -112,7 +114,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
               ```
 
               >[!NOTE]
-              >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+              >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
           2. Add the following code to the training script to start TaskD Manager and TaskD Proxy.
 
@@ -153,7 +155,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
               one_logger_utils.on_pretrain_start()</pre>
 
          >[!NOTE]
-        >In the preceding code `init_taskd_worker(rank,5000)`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the `upper_limit_of_disk_in_mb` parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
+         >In `init_taskd_worker(rank,5000)`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the `upper_limit_of_disk_in_mb` parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
 
   5. <a name="li5236yaml"></a>Modify the job YAML.
       1. Modify the container ports and add port 9601 used for TaskD communication under all Pods.
@@ -190,7 +192,8 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
                   ```
 
               >[!NOTE]
-              >- This mounting method is only suitable to obtain persisted data by enabling lightweight profiling through a ConfigMap.
+              >This mounting method is only suitable to obtain persisted data by enabling lightweight profiling through a ConfigMap.
+
           2. Mount the lightweight profiling persisted file. The lightweight profiling data is written to the `/user/cluster-info/profiling` path in the container. To obtain it on the host, modify the job YAML to mount this path out.
               - The following is an example of mounting in the container YAML.
 
@@ -229,7 +232,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
 
                   Output example:
 
-                  ```ColdFusion
+                  ```output
                   NAME                                              DATA   AGE
                   data-trace-default-test-pytorch-fault-mixtral     1      18h
                   ```
@@ -258,7 +261,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
 
                   The following output indicates that the ConfigMap is created successfully.
 
-                  ```ColdFusion
+                  ```output
                   configmap/data-trace-default-test-pytorch-fault-mixtral created
                   ```
 
@@ -283,7 +286,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
 
 - **MindSpore scenario**
 
-  1. In the container, log in to the environment as the user running the CANN software package and run the `source \$\{install_path}/set_env.sh` command to set environment variables. \$\{install\_path\} is the installation directory of the CANN software. An example is shown below.
+  1. In the container, log in to the environment as the user running the CANN software package and run the `source ${install_path}/set_env.sh` command to set environment variables. `${install_path}` is the installation directory of the CANN software. An example is shown below.
 
       ```shell
       source /usr/local/Ascend/cann/set_env.sh
@@ -323,7 +326,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
               ```
 
               >[!NOTE]
-              >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
+              >For detailed parameter descriptions in the `manager.py` file, see [def init\_taskd\_manager\(config:dict\) -\> bool](../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
 
           2. Add the following code to the training script to start TaskD Manager.
 
@@ -371,7 +374,7 @@ This solution applies only to TaskD 7.1.RC1 or later. If you use a component ear
                           initial_epoch=config.runner_config.initial_epoch)</pre>
 
       >[!NOTE]
-      >In the preceding code `init_taskd_worker(rank,5000)`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the "upper\_limit\_of\_disk\_in\_mb" parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
+      >In `init_taskd_worker(rank,5000,"ms")`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the "upper\_limit\_of\_disk\_in\_mb" parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
 
   4. Modify the job YAML. For details, see [step 5 in the PyTorch scenario](#li5236yaml).
   5. Enable lightweight profiling to obtain persisted data. For details, see [step 6 in the PyTorch scenario](#li52986profiling).
@@ -440,13 +443,13 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
               if args.manual_gc:
                   if args.manual_gc_interval != 0 and iteration % args.manual_gc_interval == 0:
                       gc.collect()
-
+              <br>
               if is_profile_enabled():
                   prof.step()
-                  <strong>step_id +=1  # Increment the training step by one, used to mark the next step</strong>
-                  <strong>torch.npu.mstx.range_end(range_id) # Mark the end of the current training step</strong></pre>
+              <strong>step_id +=1  # Increment the training step by one, used to mark the next step</strong>
+              <strong>torch.npu.mstx.range_end(range_id) # Mark the end of the current training step</strong></pre>
 
-  3. In the container, log in to the environment as the user running the CANN software package and run the `source \$\{install_path}/set_env.sh` command to set environment variables. `\$\{install_path}` is the installation directory of the CANN software. An example is shown below.
+  3. In the container, log in to the environment as the user running the CANN software package and run the `source ${install_path}/set_env.sh` command to set environment variables. `${install_path}` is the installation directory of the CANN software. An example is shown below.
 
       ```shell
       source /usr/local/Ascend/cann/set_env.sh
@@ -494,7 +497,7 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
             one_logger_utils.on_pretrain_start()</pre>
 
         >[!NOTE]
-        >In the preceding code `init_taskd_worker(rank,5000)`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the "upper\_limit\_of\_disk\_in\_mb" parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
+        >In `init_taskd_worker(rank,5000)`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the "upper\_limit\_of\_disk\_in\_mb" parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
 
   6. <a name="li5236890yaml"></a>Modify the job YAML.
           1. Mount the lightweight profiling configuration file: persist the data-trace ConfigMap corresponding to the job on the host to the `/user/cluster-info/datatrace-config/{namespace}.data-trace-{job name}/` folder, and mount the file named profilingSwitch to the specified path in the container: `/user/cluster-info/datatrace-config/`.
@@ -523,9 +526,9 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
 
   7. <a name="li52986890profiling"></a>Enable lightweight profiling to obtain persisted data. Modify the data-trace ConfigMap corresponding to the job or the gRPC interface provided by ClusterD (for details about the interface, see [ModifyTrainingDataTraceSwitch](../../../06_api/04_clusterd/04_performance_degradation_apis.md#modifytrainingdatatraceswitch)) to dynamically enable or disable the lightweight profiling capability.
 
-          The following uses the job named `default-test-pytorch-fault-mixtral` in the `default` namespace as an example to enable lightweight profiling persisted data by editing the ConfigMap.
+      The following uses the job named `default-test-pytorch-fault-mixtral` in the `default` namespace as an example to enable lightweight profiling persisted data by editing the ConfigMap.
 
-          1. Run the following command on the master node to query the ConfigMap corresponding to the job.
+      1. Run the following command on the master node to query the ConfigMap corresponding to the job.
 
           ```shell
           kubectl get cm
@@ -533,16 +536,16 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
 
           - If `data-trace-default-test-pytorch-fault-mixtral` already exists, perform [step 3](#zh-cn_topic_0000002194466236_li47511821334189) to edit the file.
 
-                  The following is an example.
+            The following is an example.
 
-              ```ColdFusion
-              NAME                                              DATA   AGE
-              data-trace-default-test-pytorch-fault-mixtral     1      18h
-              ```
+            ```output
+            NAME                                              DATA   AGE
+            data-trace-default-test-pytorch-fault-mixtral     1      18h
+            ```
 
           - If `data-trace-default-test-pytorch-fault-mixtral` does not exist, perform [step 2](#zh-cn_topic_0000002194466236_li16337681044126) to create the file.
 
-      1. <a name="zh-cn_topic_0000002194466236_li16337681044126"></a>Run the following command to create the ConfigMap file required for configuring lightweight profiling persisted data.
+      2. <a name="zh-cn_topic_0000002194466236_li16337681044126"></a>Run the following command to create the ConfigMap file required for configuring lightweight profiling persisted data.
           1. Write the following content to `datacm.yaml`.
 
               ```yaml
@@ -564,17 +567,17 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
 
               The following output indicates that the ConfigMap is created successfully.
 
-              ```ColdFusion
+              ```output
               configmap/data-trace-default-test-pytorch-fault-mixtral created
               ```
 
-      2. <a name="zh-cn_topic_0000002194466236_li47511821334189"></a>Run the following command to edit the ConfigMap file.
+      3. <a name="zh-cn_topic_0000002194466236_li47511821334189"></a>Run the following command to edit the ConfigMap file.
 
           ```shell
           kubectl edit cm data-trace-default-test-pytorch-fault-mixtral
           ```
 
-      3. To enable communication operators, change the value of the `CommunicationOperator` field to `"on"`.
+      4. To enable communication operators, change the value of the `CommunicationOperator` field to `"on"`.
 
           ```yaml
           apiVersion: v1
@@ -585,7 +588,7 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
           >[!NOTE]
           >Enabling communication operators may degrade training performance. Enabling them all the time is not recommended.
 
-      4. Press `Esc`, type `:wq!`, and press `Enter` to save and exit.
+      5. Press `Esc`, type `:wq!`, and press `Enter` to save and exit.
 
 - **MindSpore scenario**
 
@@ -647,7 +650,7 @@ This solution applies only to TaskD earlier than 7.1.RC1. If you use a component
                        initial_epoch=config.runner_config.initial_epoch)</pre>
 
       >[!NOTE]
-      >In the preceding code `init_taskd_worker(rank,5000)`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the "upper\_limit\_of\_disk\_in\_mb" parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
+      >In `init_taskd_worker(rank,5000,"ms")`, the input parameter 5000 is the upper limit of `/user/cluster-info/profiling`. For details, see the "upper\_limit\_of\_disk\_in\_mb" parameter in [def init\_taskd\_worker\(rank\_id: int, upper\_limit\_of\_disk\_in\_mb: int = 5000, framework: str = "pt"\) -\> bool](../../../06_api/07_taskd/01_taskd_worker_apis.md#ZH-CN_TOPIC_0000002479226866).
 
   4. Modify the job YAML. For details, see [step 6 in the PyTorch scenario](#li5236890yaml).
   5. Enable lightweight profiling to obtain persisted data. For details, see [step 7 in the PyTorch scenario](#li52986890profiling).
@@ -735,11 +738,11 @@ Start a slow node diagnosis job.
 2. Complete [Before You Start](#zh-cn_topic_0000002333550505_section420815439315) and [Deployment Mode](#zh-cn_topic_0000002333550505_section1048011118418).
 3. Run the `kubectl apply -f ajob-2pod-16npu.yaml` command to create a slow node diagnosis job and write it to the ConfigMap.
 
-    ![](../../../../figures/scheduling/zh-cn_image_0000002333860285.png)
+    ![Example of the terminal output after running kubectl apply to create the slow node diagnosis job ConfigMap](../../../../figures/scheduling/zh-cn_image_0000002333860285.png)
 
 4. The content of `ajob-2pod-16npu.yaml` is as follows. For details about each output, see [Table 3](#zh-cn_topic_0000002278667326_table1834456175114).
 
-    ![](../../../../figures/scheduling/zh-cn_image_0000002509443757.png)
+    ![Example of the ConfigMap configuration in ajob-2pod-16npu.yaml, including the FeatConf slow node detection parameters](../../../../figures/scheduling/zh-cn_image_0000002509443757.png)
 
     The following is a YAML example. It cannot be directly copied and compiled, and is for reference only.
 
@@ -783,19 +786,19 @@ Start a slow node diagnosis job.
 
     1. Configure the server.
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002300566136.png)
+        ![Example of configuring the server under the shared storage root path, showing the server directory and owner settings](../../../../figures/scheduling/zh-cn_image_0000002300566136.png)
 
     2. Modify the NodeD configuration.
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002384880596.png)
+        ![Example of modifying the shared storage root path parameter in the NodeD configuration file](../../../../figures/scheduling/zh-cn_image_0000002384880596.png)
 
     3. Modify the ClusterD configuration.
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002385041140.png)
+        ![Example of modifying the shared storage root path parameter in the ClusterD configuration file](../../../../figures/scheduling/zh-cn_image_0000002385041140.png)
 
     4. If the output of the `kubectl get pods -o wide -A` command is similar to the following example, the shared storage configuration is complete.
 
-        ![](../../../../figures/scheduling/zh-cn_image_0000002300409300.png)
+        ![Example of the Pod status output of kubectl get pods -o wide -A, confirming that the shared storage is configured](../../../../figures/scheduling/zh-cn_image_0000002300409300.png)
 
 2. Enable the fault detection switch.
     1. Log in to the environment and go to the NodeD decompression directory.
@@ -807,7 +810,7 @@ Start a slow node diagnosis job.
 
         Command output:
 
-        ```ColdFusion
+        ```output
         configmap/pingmesh-config created
         ```
 
@@ -825,6 +828,6 @@ Start a slow node diagnosis job.
         |--|--|--|
         |app|pingmesh|Key of one of the labels of the ConfigMap.|
         |global|-|Cluster configuration information.|
-        |"1"|Super node ID|Configuration example for the super node whose ID is 1. You can modify or add configurations based on the actual situation. After a super node is configured, NodeD uses the configuration information of the super node and ignores the global configuration information.|
+        |"1"|SuperPoD ID|Configuration example for the SuperPoDwhose ID is 1. You can modify or add configurations based on the actual situation. After a SuperPoD is configured, NodeD uses the configuration information of the SuperPoD and ignores the global configuration information.|
         |activate|<ul><li>on: enabled</li><li>off: disabled</li></ul>|Whether to enable the pingmesh function.|
         |task_interval|[1~60]|Interval of pingmesh tasks, in seconds.|

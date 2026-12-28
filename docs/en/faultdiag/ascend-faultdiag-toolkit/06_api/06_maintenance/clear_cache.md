@@ -13,7 +13,7 @@ Clears the cache.
 | Command Format | Description                                              |
 |---------|-------------------------------------------------|
 | `clear_cache` | Clears the cache. Be sure to run this command before executing a new diagnostic task to avoid interference with diagnostic results. (If the clearing does not take effect, open the tool in administrator mode.) |
-| `clear_cache ?` | Views details.                                            |
+| `clear_cache ?` | Displays details.                                            |
 
 ## Parameter Description
 

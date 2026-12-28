@@ -15,7 +15,7 @@ Non-interactive mode (command and output):
 
 ```bash
 ascend-fd-tk set_config_dir /path/to/your_config_path set_conn_config /path/to/conn.ini auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 ```
 
 Interactive mode (command and output):
@@ -27,7 +27,7 @@ Setting successful. Configuration directory: /path/to/your_config_path
 >>> set_conn_config /path/to/conn.ini
 Setting successful. Please delete the configuration file containing plaintext passwords as soon as possible.
 >>> auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 ```
 
 ## Offline Log Parsing
@@ -54,7 +54,7 @@ Non-interactive mode (command and output):
 
 ```bash
 ascend-fd-tk set_config_dir /path/to/your_config_path set_host_dump_log host_log_collection_directory/ set_bmc_dump_log bmc_log_collection_directory/ set_switch_dump_log switch_log_collection_directory/ auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 ```
 
 Interactive mode (command and output):
@@ -64,13 +64,13 @@ ascend-fd-tk
 >>> set_config_dir /path/to/your_config_path
 Setting successful. Configuration directory: /path/to/your_config_path
 >>> set_host_dump_log host_log_collection_directory/
-Setting successful.
+Setting successful
 >>> set_bmc_dump_log bmc_log_collection_directory/
 Setting successful.
 >>> set_switch_dump_log switch_log_collection_directory/
-Setting successful.
+Setting successful
 >>> auto_collect
-Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 ```
 
 ## Default Path Reading

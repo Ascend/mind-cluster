@@ -1,5 +1,7 @@
 # Common Operations<a name="ZH-CN_TOPIC_0000002511346991"></a>
 
+This chapter describes common operations of MindCluster, including scheduling configuration, NFS installation, fault information query, container image creation, and obtaining information about available devices in a cluster.
+
 ## Scheduling Configuration<a name="ZH-CN_TOPIC_0000002511427007"></a>
 
 Volcano supports native K8s scheduling and can use `nodeAffinity` for scheduling. The following example uses mandatory node affinity for scheduling. For more information about the `nodeAffinity` field, see the [official Kubernetes document](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/).
@@ -125,7 +127,7 @@ Network File System (NFS) allows computers in a network to share resources. In c
 
     If information similar to the following appears, the service is normal.
 
-    ```ColdFusion
+    ```output
     ● rpcbind.service - RPC bind portmap service
        Loaded: loaded (/lib/systemd/system/rpcbind.service; enabled; vendor preset: enabled)
        Active: active (running) since Fri 2024-01-08 16:39:03 CST; 6 days ago
@@ -155,7 +157,7 @@ Network File System (NFS) allows computers in a network to share resources. In c
 
     If information similar to the following appears, the service is normal. If the NFS service fails to start, see the [df -h execution failure, causing NFS startup failure](https://gitcode.com/Ascend/mind-cluster/issues/353) section for troubleshooting.
 
-    ```ColdFusion
+    ```output
     ● nfs-server.service - NFS server and services
        Loaded: loaded (/lib/systemd/system/nfs-server.service; enabled; vendor preset: enabled)
        Active: active (exited) since Fri 2024-01-08 16:39:03 CST; 6 days ago
@@ -179,7 +181,7 @@ Network File System (NFS) allows computers in a network to share resources. In c
 
     If information similar to the following appears, the service is normal.
 
-    ```ColdFusion
+    ```output
     /data/atlas_dls *(rw,...Configured permission)
     ```
 
@@ -193,7 +195,7 @@ apt install -y nfs-common
 
 ### CentOS OS<a name="ZH-CN_TOPIC_0000002511427005"></a>
 
-NFS is a network file system that allows computers on a network to share resources. In cluster scheduling scenarios, an NFS environment is required to ensure the normal running of training or inference tasks. NFS can be installed on the server or the client, and you can choose based on your needs.
+NFS allows computers on a network to share resources. In cluster scheduling scenarios, an NFS environment is required to ensure the normal running of training or inference tasks. NFS can be installed on the server or the client, and you can choose based on your needs.
 
 **Install on the server<a name="zh-cn_topic_0000001446805000_section1398218463486"></a>**
 
@@ -232,7 +234,7 @@ NFS is a network file system that allows computers on a network to share resourc
 
     If information similar to the following appears, the service is normal.
 
-    ```ColdFusion
+    ```output
     ● rpcbind.service - RPC bind service
        Loaded: loaded (/usr/lib/systemd/system/rpcbind.service; enabled; vendor preset: enabled)
        Active: active (running) since Fri 2024-01-15 15:54:44 CST; 28s ago
@@ -260,7 +262,7 @@ NFS is a network file system that allows computers on a network to share resourc
 
     If information similar to the following appears, the service is normal. If the NFS service fails to start, see the [df -h execution failure, causing NFS startup failure](https://gitcode.com/Ascend/mind-cluster/issues/353) section for troubleshooting.
 
-    ```ColdFusion
+    ```output
     ● nfs-server.service - NFS server and services
        Loaded: loaded (/usr/lib/systemd/system/nfs-server.service; enabled; vendor preset: disabled)
       Drop-In: /run/systemd/generator/nfs-server.service.d
@@ -282,7 +284,7 @@ NFS is a network file system that allows computers on a network to share resourc
 
     If the following response appears, the service is normal.
 
-    ```ColdFusion
+    ```output
     /data/atlas_dls *(rw,...Configured permission)
     ```
 
@@ -309,7 +311,7 @@ NFS is a network file system that allows computers on a network to share resourc
 
     If information similar to the following appears, the service is normal.
 
-    ```ColdFusion
+    ```output
     ● rpcbind.service - RPC Bind
        Loaded: loaded (/usr/lib/systemd/system/rpcbind.service; enabled; vendor preset: enabled)
        Active: active (running) since Thu 2024-03-14 04:59:22 EDT; 8s ago
@@ -338,7 +340,7 @@ NFS is a network file system that allows computers on a network to share resourc
 
 If information similar to the following appears, the service is normal.
 
-    ```ColdFusion
+    ```output
     ● nfs-server.service - NFS server and services
        Loaded: loaded (/usr/lib/systemd/system/nfs-server.service; enabled; vendor preset: disabled)
       Drop-In: /run/systemd/generator/nfs-server.service.d
@@ -353,7 +355,7 @@ If information similar to the following appears, the service is normal.
     Mar 14 04:59:40 localhost.localdomain systemd[1]: Started NFS server and services.
     ```
 
-1. (Optional) NFS requires the `mount` and `umount` commands. Generally, the system has the `mount` command built-in. If the current client does not have this command, run the following command.
+6. (Optional) NFS requires the `mount` and `umount` commands. Generally, the system has the `mount` command built-in. If the current client does not have this command, run the following command.
 
     ```shell
     yum install -y  util-linux
@@ -367,7 +369,7 @@ Volcano collects internal chip faults, parameter plane network faults, and node 
 
 The query command is `kubectl describe cm -n volcano-system vcjob-fault-npu-cm`. The command output is as follows. For key parameter descriptions, see [Table 2 vcjob-fault-npu-cm field description](../06_api/01_volcano.md#job-information).
 
-```ColdFusion
+```output
 Name:         vcjob-fault-npu-cm
 Namespace:    volcano-system
 Labels:       <none>
@@ -398,7 +400,7 @@ Query command: `kubectl describe cm -n kube-system mindx-dl-deviceinfo-${node_na
 
 Taking <term>Atlas A3 training products</term> as an example, the command output is as follows. The response parameters may vary for different devices, and the actual output shall prevail. For key parameter descriptions, see [Table 1 DeviceInfoCfg](../06_api/02_ascend_device_plugin.md#chip-resources).
 
-```ColdFusion
+```output
 {"DeviceInfo":{"DeviceList":{"huawei.com/Ascend910":"Ascend910-0,Ascend910-1,Ascend910-2,Ascend910-3,Ascend910-5,Ascend910-6,Ascend910-7","huawei.com/Ascend910-Fault":"[{\"fault_type\":\"CardNetworkUnhealthy\",\"npu_name\":\"Ascend910-0\",\"large_model_fault_level\":\"PreSeparateNPU\",\"fault_level\":\"PreSeparateNPU\",\"fault_handling\":\"PreSeparateNPU\",\"fault_code\":\"81078603\",\"fault_time_and_level_map\":{\"81078603\":{\"fault_time\":1744168468259,\"fault_level\":\"PreSeparateNPU\"}}},{\"fault_type\":\"CardUnhealthy\",\"npu_name\":\"Ascend910-4\",\"large_model_fault_level\":\"SeparateNPU\",\"fault_level\":\"SeparateNPU\",\"fault_handling\":\"SeparateNPU\",\"fault_code\":\"A8028801,A4028801,80E18402,80E18401\",\"fault_time_and_level_map\":{\"80E18401\":{\"fault_time\":1744167455784,\"fault_level\":\"NotHandleFault\"},\"80E18402\":{\"fault_time\":1744167455784,\"fault_level\":\"SeparateNPU\"},\"A4028801\":{\"fault_time\":1744167455784,\"fault_level\":\"NotHandleFault\"},\"A8028801\":{\"fault_time\":1744167455784,\"fault_level\":\"SeparateNPU\"}}}]","huawei.com/Ascend910-NetworkUnhealthy":"Ascend910-0","huawei.com/Ascend910-Recovering":"","huawei.com/Ascend910-Unhealthy":"Ascend910-4"},"UpdateTime":1744182144},"SuperPodID":-2,"ServerIndex":-2,"CheckCode":"a550811fdfafb5717555526816af2ca4ac6c3e102f5907574048578e0c8fcc73"}
 ```
 
@@ -406,7 +408,7 @@ Taking <term>Atlas A3 training products</term> as an example, the command output
 
 Fault events collected by Ascend Device Plugin can be reported through K8s event events. The query command is `kubectl get events -n kube-system`. Taking <term>Atlas training products</term> as an example, the command output is as follows. For parameter descriptions, see [Table 1](#table66076214393).
 
-```ColdFusion
+```output
 NAMESPACE     LAST SEEN   TYPE      REASON     OBJECT                                         MESSAGE
 kube-system   8s          Warning   Occur      pod/ascend-device-plugin-daemonset-910-dlpmv   device fault, nodeName:k8smaster, assertion:Occur, cardID:2, deviceID:0, faultCodes:8C084E00, faultLevelName:RestartBusiness, alarmRaisedTime:2023-11-21 05:36:53
 ```
@@ -434,7 +436,7 @@ Query command: `kubectl describe cm -n mindx-dl cluster-info-node-cm`
 
 Taking the <term>Atlas A3 training products</term> as an example, the command output is as follows. The response parameters may vary for different devices, and the actual output shall prevail. For key parameter descriptions, see [Table 1 cluster-info-node-cm](../06_api/04_clusterd/00_cluster_resources.md#cluster-info-configmap-description).
 
-```ColdFusion
+```output
 {"mindx-dl-nodeinfo-kwok-node-0":{"FaultDevList":[],"NodeStatus":"Healthy","CmName":"mindx-dl-nodeinfo-kwok-node-0"},"mindx-dl-deviceinfo-kwok-node-1001":{"FaultDevList":[],"NodeStatus":"Healthy","CmName":"mindx-dl-nodeinfo-kwok-node-1001"}}
 ```
 
@@ -446,7 +448,7 @@ Query command: `kubectl describe cm -n mindx-dl cluster-info-device-${m}`
 
 Taking the <term>Atlas A3 training products</term> as an example, the command output is as follows. The response parameters may vary for different devices, and the actual output shall prevail. For key parameter descriptions, see [Table 2 cluster-info-device-$\{m\}](../06_api/04_clusterd/00_cluster_resources.md#cluster-info-configmap-description).
 
-```ColdFusion
+```output
 {"mindx-dl-deviceinfo-kwok-node-0":{"DeviceList":{"huawei.com/Ascend910":"Ascend910-0,Ascend910-1,Ascend910-2,Ascend910-3,Ascend910-4,Ascend910-5,Ascend910-6,Ascend910-7","huawei.com/Ascend910-NetworkUnhealthy":"","huawei.com/Ascend910-Unhealthy":""},"UpdateTime":1693899390,"CmName":"mindx-dl-deviceinfo-kwok-node-0","SuperPodID":0,"ServerIndex":0},"mindx-dl-deviceinfo-kwok-node-1001":{"DeviceList":{"huawei.com/Ascend910":"Ascend910-0,Ascend910-1,Ascend910-2,Ascend910-3,Ascend910-4,Ascend910-5,Ascend910-6,Ascend910-7","huawei.com/Ascend910-NetworkUnhealthy":"","huawei.com/Ascend910-Unhealthy":""},"UpdateTime":1693899390,"CmName":"mindx-dl-deviceinfo-kwok-node-1001","SuperPodID":0,"ServerIndex":0}}
 ```
 
@@ -458,7 +460,7 @@ Query command: `kubectl describe cm -n mindx-dl cluster-info-switch-${m}`
 
 Taking <term>Atlas A3 training products</term> as an example, the command output is as follows. The response parameters may vary for different devices, and the actual output shall prevail. For key parameter descriptions, see [Table 1](#table9246232250).
 
-```ColdFusion
+```output
 {"FaultCode":[000001c1],"FaultLevel":"NotHandle","UpdateTime":1722845555,"NodeStatus":"Healthy"}
 ```
 
@@ -481,9 +483,9 @@ Query command:
 
 *m* is an integer incrementing from 0. For every additional 1000 nodes in a cluster, a new ConfigMap file `cluster-info-dpu-${m}` is added.
 
-Taking Atlas 950 SuperPoD as an example, the command output is as follows. The response parameters may vary for different devices, and the actual output shall prevail. For key parameter descriptions, see [ConfigMap Description](../06_api/11_k8s_rdma_shared_dev_plugin.md#ZH-CN_TOPIC_configmap_k8s_rdma_shared_dev_plugin).
+Taking Atlas 950 SuperPoD (Liquid-Cooled) as an example, the command output is as follows. The response parameters may vary for different devices, and the actual output shall prevail. For key parameter descriptions, see [ConfigMap Description](../06_api/11_k8s_rdma_shared_dev_plugin.md#ZH-CN_TOPIC_configmap_k8s_rdma_shared_dev_plugin).
 
-```ColdFusion
+```output
 {"dpuinfo-<nodename>":{"DPUInfo":{"DPUList":[{"HcaName":"hrn5_0","EthName":"ens0f0","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[0]},{"HcaName":"hrn5_1","EthName":"ens0f1","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[2]},{"HcaName":"hrn5_2","EthName":"ens0f2","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[4]},{"HcaName":"hrn5_3","EthName":"ens0f3","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[6]},{"HcaName":"hrn5_4","EthName":"ens1f0","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[1]},{"HcaName":"hrn5_5","EthName":"ens1f1","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[3]},{"HcaName":"hrn5_6","EthName":"ens1f2","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[5]},{"HcaName":"hrn5_7","EthName":"ens1f3","IpAddr":"","DeviceID":"0x8200","VendorID":"0xcc08","FaultList":null,"AffectedNPU":[7]}],"NodeEvent":{"NodeName":"<nodename>","FaultList":null}},"UpdateTime":1787715568988}}
 ```
 <!-- end id1 -->
@@ -494,7 +496,7 @@ NodeD collects node fault information and node health status information, and pl
 
 The query command is `kubectl describe cm mindx-dl-nodeinfo-<nodename> -n mindx-dl`. A command output is shown below. For key parameter descriptions, see [Table 1 mindx-dl-nodeinfo-_<nodename\>_](../06_api/03_noded.md#node-resources).
 
-```ColdFusion
+```output
 Name:         mindx-dl-nodeinfo-<nodename>
 Namespace:    mindx-dl
 Labels:       <none>
@@ -515,7 +517,7 @@ K8s RDMA Shared Dev Plugin collects fault information about UB NICs on a node, a
 
 The query command is `kubectl describe cm dpuinfo-<nodename> -n kube-system`. A command output is shown below. For key parameter descriptions, see [ConfigMap Description](../06_api/11_k8s_rdma_shared_dev_plugin.md#ZH-CN_TOPIC_configmap_k8s_rdma_shared_dev_plugin).
 
-```ColdFusion
+```output
 Name:         dpuinfo-<nodename>
 Namespace:    kube-system
 Labels:       huawei.com/consumer.clusterd=true
@@ -549,7 +551,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
 |Ascend-cann-toolkit_<i>{version}</i>_linux-<i>{arch}</i>.run|CANN Toolkit.|<p>[Download Link](https://www.hiascend.com/developer/download/community/result?module=cann)</p>|
 |<p>Ascend-cann-<em>{chip_type}</em>-ops_<em>{version}</em>_linux-<em>{arch}</em>.run</p>|<p>CANN operator package.</p><p>Before CANN 8.5.0, this package was named Ascend-cann-kernels-<em>{chip_type}</em>_<em>{version}</em>_linux-<em>{arch}</em>.run</p>|[Download Link](https://www.hiascend.com/developer/download/community/result?module=cann)|
 |apex-0.1+ascend-cp3x-cp3x-linux_<em>{arch}</em>.whl|<p>Mixed precision module.</p><p>cp3x in the package name indicates the Python version. For example, x being 10 indicates Python 3.10.</p>|See the "[Installing the APEX Module](https://gitcode.com/Ascend/apex/blob/master/docs/en/installing_apex.md)" section in *Ascend Extension for PyTorch Software Installation Guide*, and compile the APEX software package based on the actual situation.|
-|<ul><li><span>x86_64</span>: torch-<em>v{version}</em>+cpu-cp3x-cp3x-linux_x86_64.whl</li><li><span>ARM</span>: torch-<em>v{version}</em>-cp3x-cp3x-manylinux_2_17_aarch64.manylinux2014_aarch64.whl</li></ul>|<p>Official <span>PyTorch</span> package.</p><p>cp3x in the package name indicates the Python version. For example, x being 10 indicates Python 3.10.</p><p><em>{version}</em> indicates the <span>PyTorch</span> version. Currently, <span>PyTorch</span> 2.1.0 to 2.7.1 is supported.</p>|<p>[Download Link](https://download.pytorch.org/whl/torch/)</p><p>Select the <span>PyTorch</span> version to install based on the actual situation.</p>|
+|<ul><li><span>x86_64</span>: torch-<em>v{version}</em>+cpu.cxx11.abi-cp3x-cp3x-linux_x86_64.whl</li><li><span>ARM</span>: torch-<em>v{version}</em>-cp3x-cp3x-manylinux_2_17_aarch64.manylinux2014_aarch64.whl</li></ul>|<p>Official <span>PyTorch</span> package.</p><p>cp3x in the package name indicates the Python version. For example, x being 10 indicates Python 3.10.</p><p><em>{version}</em> indicates the <span>PyTorch</span> version. Currently, <span>PyTorch</span> 2.1.0 to 2.7.1 is supported.</p>|<p>[Download Link](https://download.pytorch.org/whl/torch/)</p><p>Select the <span>PyTorch</span> version to install based on the actual situation.</p>|
 |<p>torch_npu-<em>v{version}</em><em>.</em>post<em>{version}</em>-cp3x-cp3x-manylinux_2_17_<em>{arch}</em>.manylinux2014_<em>{arch}</em>.whl</p>|<p><span>Ascend Extension for PyTorch</span> plugin.</p><p>cp3x in the package name indicates the Python version. For example, x being 10 indicates Python 3.10.</p>|<p>[Download Link](https://www.hiascend.com/document/detail/en/Pytorch/latest/installguide/swinstall/docs/en/installation_guide/)</p><ul><li>Select a TorchNPU version that is compatible with <span>PyTorch</span>.</li><li>If using <span>PyTorch</span> models from the MindSpeed-LLM repository, <span>Ascend Extension for PyTorch</span> 2.1.0 or later is required.</li></ul>|
 |Dockerfile|Required for creating images.|Refer to [Dockerfile Writing Example](#zh-cn_topic_0000001497364957_li104026527188)|
 |dllogger-master|PyTorch logging tool.|[Download Link](https://github.com/NVIDIA/dllogger)|
@@ -609,7 +611,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
         vi Dockerfile
         ```
 
-    2. For the content to be written, refer to the [Dockerfile](#zh-cn_topic_0000001497364957_li104026527188) writing example, then run the `:wq` command to save the content. The content uses the Ubuntu OS as an example.
+    2. For the content to be written, refer to the [Dockerfile writing example](#zh-cn_topic_0000001497364957_li104026527188), then run the `:wq` command to save the content. The content uses the Ubuntu OS as an example.
 
 7. Go to the directory where the software packages are located and run the following command to build the container image. **Note: Do not omit the dot (".") at the end of the command.**
 
@@ -644,7 +646,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
 
     The command output is as follows:
 
-    ```ColdFusion
+    ```output
     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
     test_train_arm64    v1.0                d82746acd7f0        27 minutes ago      749MB
     ```
@@ -763,7 +765,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
     rm -f Ascend-cann-{chip_type}-ops_{version}_linux-{arch}.run
     rm -f apex-0.1+ascend-cp310-cp310-linux_{arch}.whl
     rm -f torch-v{version}+cpu.cxx11.abi-cp310-cp310-linux_{arch}.whl
-    rm -f torch_npu-v{version}.post7-cp310-cp310-manylinux_2_17_{arch}.manylinux2014_{arch}.whl
+    rm -f torch_npu-v{version}.post{version}-cp310-cp310-manylinux_2_17_{arch}.manylinux2014_{arch}.whl
     rm -f /etc/apt/apt.conf.d/80proxy
 
     ```
@@ -775,7 +777,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
         FROM ubuntu:18.04
         ARG PYTORCH_PKG=torch-v{version}+cpu.cxx11.abi-cp310-cp310-linux_aarch64.whl
         ARG PYTORCH_NPU_PKG=torch_npu-v{version}.post{version}-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
-        ARG APEX_PKG=apex-0.1_ascend-cp310-cp310-linux_aarch64.whl
+        ARG APEX_PKG=apex-0.1+ascend-cp310-cp310-linux_aarch64.whl
         ARG HOST_ASCEND_BASE=/usr/local/Ascend
         ARG TOOLKIT_PATH=/usr/local/Ascend/cann
         ARG INSTALL_ASCEND_PKGS_SH=install_ascend_pkgs.sh
@@ -796,7 +798,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
         RUN tar -zxvf Python-3.10.5.tgz && cd Python-3.10.5 && ./configure --prefix=/usr/local/python3.10.5 --enable-shared && make && make install
         RUN ln -s /usr/local/python3.10.5/bin/python3.10 /usr/local/python3.10.5/bin/python && \
             ln -s /usr/local/python3.10.5/bin/pip3.10 /usr/local/python3.10.5/bin/pip
-        # Configure Python pip source
+        # Configure Python pip repository
         RUN mkdir -p ~/.pip \
         && echo '[global] \n\
         index-url=https://pypi.doubanio.com/simple/\n\
@@ -855,7 +857,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
         FROM ubuntu:18.04
         ARG PYTORCH_PKG=torch-v{version}+cpu.cxx11.abi-cp310-cp310-linux_x86_64.whl
         ARG PYTORCH_NPU_PKG=torch_npu-v{version}.post{version}-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
-        ARG APEX_PKG=apex-0.1_ascend-cp310-cp310-linux_x86_64.whl
+        ARG APEX_PKG=apex-0.1+ascend-cp310-cp310-linux_x86_64.whl
         ARG HOST_ASCEND_BASE=/usr/local/Ascend
         ARG TOOLKIT_PATH=/usr/local/Ascend/cann
         ARG INSTALL_ASCEND_PKGS_SH=install_ascend_pkgs.sh
@@ -876,7 +878,7 @@ In the package name, *{version}* indicates the version, *{arch}* indicates the a
         RUN tar -zxvf Python-3.10.5.tgz && cd Python-3.10.5 && ./configure --prefix=/usr/local/python3.10.5 --enable-shared && make && make install
         RUN ln -s /usr/local/python3.10.5/bin/python3.10 /usr/local/python3.10.5/bin/python && \
             ln -s /usr/local/python3.10.5/bin/pip3.10 /usr/local/python3.10.5/bin/pip
-        # Configure Python pip source
+        # Configure Python pip repository
         RUN mkdir -p ~/.pip \
         && echo '[global] \n\
         index-url=https://pypi.doubanio.com/simple/\n\
@@ -942,7 +944,7 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
 |--|--|--|
 |Ascend-cann-toolkit_<i>{version}</i>_linux-<i>{arch}</i>.run|CANN Toolkit.|<p>[Download Link](https://www.hiascend.com/developer/download/community/result?module=cann)</p><p>A version earlier than CANN 8.5.0 is required.</p>|
 |Ascend-cann-kernels<em>-{chip_type}</em>_<em>{version}</em>_linux-<em>{arch}</em>.run|CANN operator package.|<p>[Download Link](https://www.hiascend.com/developer/download/community/result?module=cann)</p><p>A version earlier than CANN 8.5.0 is required.</p>|
-|mindspore-<em>{version}</em>-cp3<em>x</em>-cp3<em>x</em>-linux_<em>{arch}</em>.whl|<p>MindSpore framework whl package.</p><p>Currently supports Python 3.9 to 3.11. The x in the package name indicates 9, 10, or 11. Select the corresponding software package based on the actual situation.</p><p>For versions earlier than MindSpore 2.0.0, the package name is changed from mindspore to mindspore-ascend.</p>|[Download Link](https://www.mindspore.cn/install)|
+|mindspore-<em>{version}</em>-cp3<em>x</em>-cp3<em>x</em>-linux_<em>{arch}</em>.whl|<p>MindSpore framework wheel package.</p><p>Currently supports Python 3.9 to 3.11. The x in the package name indicates 9, 10, or 11. Select the corresponding software package based on the actual situation.</p><p>For versions earlier than MindSpore 2.0.0, the package name is changed from mindspore to mindspore-ascend.</p>|[Download Link](https://www.mindspore.cn/install)|
 |Dockerfile|Required for creating an image.|Refer to [Dockerfile writing example](#zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_li104026527188).|
 |ascend_install.info|Driver installation information file.|Copy the "/etc/ascend_install.info" file from the host.|
 |version.info|Driver version information file.|Copy the "/usr/local/Ascend/driver/version.info" file from the host.|
@@ -999,7 +1001,7 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
         vi Dockerfile
         ```
 
-    2. For the content to write, refer to the [Dockerfile](#zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_li104026527188) writing example. After writing, execute the `:wq` command to save the content. The content uses the Ubuntu OS as an example.
+    2. For the content to write, refer to the [Dockerfile writing example](#zh-cn_topic_0000001497124729_zh-cn_topic_0272789326_li104026527188). After writing, execute the `:wq` command to save the content. The content uses the Ubuntu OS as an example.
 
 7. Go to the directory where the software packages are located and run the following command to build the container image. **Note: Do not omit the dot (".") at the end of the command**.
 
@@ -1034,7 +1036,7 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
 
     The command output is as follows:
 
-    ```ColdFusion
+    ```output
     REPOSITORY                TAG                 IMAGE ID            CREATED             SIZE
     test_train_arm64          v1.0                d82746acd7f0        27 minutes ago      749MB
     ```
@@ -1054,7 +1056,7 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
 
         The command output is as follows, indicating that MindSpore is installed successfully.
 
-        ```ColdFusion
+        ```output
         MindSpore version: Version number
         The result of multiplication calculation is correct, MindSpore has been installed on platform [Ascend] successfully!
         ```
@@ -1237,20 +1239,20 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
             ln -s /usr/local/python3.9.2/bin/pip3.9 /usr/local/python3.9.2/bin/pip
 
 
-        # # configure Python pip source
+        # Configure Python pip repository
         RUN mkdir -p ~/.pip \
         && echo '[global] \n\
         index-url=https://pypi.doubanio.com/simple/\n\
         trusted-host=pypi.doubanio.com' >> ~/.pip/pip.conf
 
-        # # users need to modify the PYTHONPATH path according to the actual situation
+        # Modify the PYTHONPATH path according to the actual situation
         ENV LD_LIBRARY_PATH=/usr/local/python3.9.2/lib:$LD_LIBRARY_PATH
         ENV PATH=/usr/local/python3.9.2/bin:$PATH
         ENV PYTHONPATH=/usr/local/python3.9.2/lib/python3.9/site-packages:$PYTHONPATH
-        # # create HwHiAiUser user and owner. UID and GID must be consistent with the physical machine to avoid ownerless files. The example will automatically create the user and corresponding group, with both UID and GID set to 1000
+        # Create HwHiAiUser user and owner. UID and GID must be consistent with the physical machine to avoid ownerless files. The example will automatically create the user and corresponding group, with both UID and GID set to 1000
         RUN useradd -d /home/HwHiAiUser -u 1000 -m -s /bin/bash HwHiAiUser
 
-        # # install Python 3.9. If installing other versions, modify the following commands according to the actual situation
+        # Install Python 3.9. If installing other versions, modify the following commands according to the actual situation
         RUN pip install numpy && \
             pip install decorator && \
             pip install sympy==1.4 && \
@@ -1302,7 +1304,7 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
         ENV https_proxy http://xxx
 
 
-        # # System packages
+        # System packages
         RUN apt update && \
             apt install --no-install-recommends curl g++ pkg-config unzip wget build-essential zlib1g-dev libncurses5-dev libgdbm-dev libnss3-dev libssl-dev libreadline-dev libffi-dev \
                 libblas3 liblapack3 liblapack-dev openssl libssl-dev libblas-dev gfortran libhdf5-dev libffi-dev libicu60 libxml2 -y
@@ -1313,20 +1315,20 @@ In the package name, *{version}* indicates the version number, *{arch}* indicate
         RUN ln -s /usr/local/python3.9.2/bin/python3.9 /usr/local/python3.9.2/bin/python && \
             ln -s /usr/local/python3.9.2/bin/pip3.9 /usr/local/python3.9.2/bin/pip
 
-        # # Configure Python pip source
+        # Configure Python pip repository
         RUN mkdir -p ~/.pip \
         && echo '[global] \n\
         index-url=https://pypi.doubanio.com/simple/\n\
         trusted-host=pypi.doubanio.com' >> ~/.pip/pip.conf
 
-        # # Modify the PYTHONPATH path according to the actual situation
+        # Modify the PYTHONPATH path according to the actual situation
         ENV LD_LIBRARY_PATH=/usr/local/python3.9.2/lib:$LD_LIBRARY_PATH
         ENV PATH=/usr/local/python3.9.2/bin:$PATH
         ENV PYTHONPATH=/usr/local/python3.9.2/lib/python3.9/site-packages:$PYTHONPATH
         # # Create HwHiAiUser user and owner. UID and GID should be consistent with the physical machine to avoid ownerless files. In this example, the user and corresponding group are automatically created, with both UID and GID set to 1000
         RUN useradd -d /home/HwHiAiUser -u 1000 -m -s /bin/bash HwHiAiUser
 
-        # # Install Python 3.9. If installing other versions, modify the following commands according to the actual situation
+        # Install Python 3.9. If installing other versions, modify the following commands according to the actual situation
         RUN pip install numpy && \
             pip install decorator && \
             pip install sympy==1.4 && \
@@ -1419,7 +1421,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
         vi Dockerfile
         ```
 
-    2. Refer to the [Dockerfile](#zh-cn_topic_0000001497364777_li166241028113511) example and write the file based on your actual service requirements. After writing, run the `:wq` command to save the content.
+    2. Refer to the [Dockerfile writing example](#zh-cn_topic_0000001497364777_li166241028113511) and write the file based on your actual service requirements. After writing, run the `:wq` command to save the content.
 
 6. Go to the directory where the software packages are located and run the following command to build the container image. **Be careful not to omit the dot (".") at the end of the command**.
 
@@ -1458,7 +1460,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
     The command output is as follows:
 
-    ```ColdFusion
+    ```output
     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
     ubuntu-infer        v1                  fffbd83be42a        2 minutes ago       293MB
     ```
@@ -1524,7 +1526,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
         useradd -g xxx(User-defined; be consistent with that specified during driver installation) -s /usr/sbin/nologin (user login disabling; Ubuntu as an example) -m -d /home/xxx xxx(User-defined; be consistent with that specified during driver installation) && \
         chmod +x ${TOOLKIT_PKG} &&\
         ./${TOOLKIT_PKG} --quiet --install --install-for-all --whitelist=nnrt --force &&\
-        rm ${TOOLKIT_PKG}
+        rm ${TOOLKIT_PKG} &&\
         chmod +x ${OPS_PKG} &&\
         ./${OPS_PKG} --install --install-for-all --quiet --force &&\
         rm ${OPS_PKG}
@@ -1559,7 +1561,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
     The command output is as follows:
 
-    ```ColdFusion
+    ```output
     kube-public            cluster-info                                           1      19d
     mindx-dl               cluster-info-device-0                                  1      19h
     mindx-dl               cluster-info-node-cm                                   1      19h
@@ -1576,7 +1578,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
         The command output is as follows:
 
-        ```ColdFusion
+        ```output
         Name:         cluster-info-device-0
         Namespace:    mindx-dl
         Labels:       mx-consumer-volcano=true
@@ -1599,7 +1601,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
         The command output is as follows:
 
-        ```ColdFusion
+        ```output
         Name:         cluster-info-node-cm
         Namespace:    mindx-dl
         Labels:       mx-consumer-volcano=true
@@ -1627,7 +1629,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
         The command output is as follows:
 
-        ```ColdFusion
+        ```output
         Name:         cluster-info-switch-0
         Namespace:    mindx-dl
         Labels:       mx-consumer-volcano=true
@@ -1656,7 +1658,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
 ## Integrating UMDK into the Container Base Image<a name="ZH-CN_TOPIC_0000002516255288"></a>
 
-1. From the archive directory of the [Huawei Cloud Mirror Repository](https://mirrors.huaweicloud.com/ascend/), download the UMDK package in the corresponding format as needed, taking `umdk-urma-*.aarch64.rpm.tar.gz` as an example.
+1. From the archive directory of the [Huawei Cloud Mirror Repository](https://mirrors.huaweicloud.com/ascend/), download the UMDK package in the corresponding format as needed, taking `umdk-urma-*.aarch64.rpm.tar.gz` as an example. Currently, UMDK supports only AArch64.
 2. Log in to the server as the `root` user.
 3. Create the `/home/umdk` directory and upload the UMDK package to this directory.
 
@@ -1755,7 +1757,7 @@ This section uses Ubuntu x86_64 as an example. The code in the following steps i
 
    The command output is as follows:
 
-    ```ColdFusion
+    ```output
     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
     urma_aarch64        oe_2403lts          d82746acd7f1        26 minutes ago      200MB
     ```

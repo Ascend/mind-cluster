@@ -33,7 +33,7 @@ This tutorial guides you through setting up the most simplified Ascend NPU clust
 
 ### Install Components
 
-The following Atlas 800T A2 (compute node) with an AArch64 CPU architecture as an example.
+The following uses the Atlas 800T A2 (compute node) with an AArch64 CPU architecture as an example.
 
 1. Check the NPU status to ensure that the NPU driver matching the server has been correctly installed.
 
@@ -59,12 +59,12 @@ The following Atlas 800T A2 (compute node) with an AArch64 CPU architecture as a
 
     >[!NOTE]
     >
-    > The `VERSION` environment variable specifies the Ascend component version, and the `BASE` environment variable specifies the base image version type. This document uses `26.2.0` as an example. There are two image versions for `26.2.0`, namely `ubuntu22.04` and `openeuler24.03`. This document uses `openeuler24.03` as an example. These variables must be set in each independent code block.
+    > The `VERSION` environment variable specifies the Ascend component version, and the `BASE` environment variable specifies the base image version type. This document uses `26.3.0` as an example. There are two image versions for `26.3.0`, namely `ubuntu22.04` and `openeuler24.03`. This document uses `openeuler24.03` as an example. These variables must be set in each independent code block.
 
     1. Deploy Ascend Docker Runtime.
 
         ```shell
-        VERSION=26.2.0
+        VERSION=26.3.0
         mkdir -p /tmp/Ascend-docker-runtime
         cd /tmp/Ascend-docker-runtime
         wget https://gitcode.com/Ascend/mind-cluster/releases/download/v${VERSION}/Ascend-docker-runtime_${VERSION}_linux-aarch64.run
@@ -92,19 +92,20 @@ The following Atlas 800T A2 (compute node) with an AArch64 CPU architecture as a
     2. Pull the Ascend Device Plugin image.
 
         ```shell
-        VERSION=26.2.0
+        VERSION=26.3.0
         BASE=openeuler24.03
-        # Pull the Ascend Device Plugin image from the Huawei Cloud image repository.
-        docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v${VERSION}-${BASE}
+        REMOTE_TAG=v${VERSION}-${BASE}
 
-        # Add a local label to the image.
-        docker tag swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:v${VERSION}-${BASE} ascend-k8sdeviceplugin:v${VERSION}-${BASE}
+        docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:${REMOTE_TAG}
+        docker tag \
+        swr.cn-south-1.myhuaweicloud.com/ascendhub/ascend-k8sdeviceplugin:${REMOTE_TAG} \
+        ascend-k8sdeviceplugin:v${VERSION}
         ```
 
     3. Deploy Ascend Device Plugin.
 
         ```shell
-        VERSION=26.2.0
+        VERSION=26.3.0
         # Pull the configuration file.
         mkdir -p /tmp/devicePlugin
         cd /tmp/devicePlugin
@@ -194,10 +195,40 @@ The following Atlas 800T A2 (compute node) with an AArch64 CPU architecture as a
     npu-smi info
     ```
 
-5. Clean up test resources.
+5. Custom scheduler integration (Downward API).
+
+   In the preceding steps, when Ascend Device Plugin allocates NPU devices, it writes the allocation result to the `ASCEND_VISIBLE_DEVICES` environment variable of the container, and Ascend Docker Runtime reads this variable to mount the NPU devices. You can run the following command in the container to verify it:
 
     ```shell
-    VERSION=26.2.0
+    echo $ASCEND_VISIBLE_DEVICES
+    ```
+
+   The following is the output example, which indicates that NPU chip 0 is allocated to the current container.
+
+    ```output
+    0
+    ```
+
+   The standard integration solution for this environment variable is **full-NPU scheduling with the Volcano scheduler**: when binding a Pod, the Volcano scheduling plugin writes the list of actually allocated chip IDs to the Pod annotation; in the container, the Downward API reads this annotation and injects the `ASCEND_VISIBLE_DEVICES` environment variable, and Ascend Docker Runtime reads this variable to mount the NPU devices. When Volcano full-NPU scheduling is used, add the following environment variable to the container configuration of the Pod:
+
+    ```yaml
+    env:
+    - name: ASCEND_VISIBLE_DEVICES                       # Ascend Docker Runtime uses this field
+      valueFrom:
+        fieldRef:
+          fieldPath: metadata.annotations['huawei.com/Ascend910']   # The annotation name must be the same as the NPU resource name requested in resources
+    ```
+
+   >[!NOTE]
+   >
+   >- To integrate full-NPU scheduling through a custom scheduler, the following prerequisite must be met: the scheduler writes the list of actually allocated chip IDs to the `huawei.com/Ascend910` annotation during Pod binding, and the annotation value must be consistent with the actual allocation result of Ascend Device Plugin. Otherwise, NPU devices cannot be mounted properly.
+   >- Do not configure this environment variable for static vNPU scheduling or other scheduler scenarios. Delete the related fields from the example YAML.
+   >- For more parameter descriptions, see [Job YAML Configuration Description](../06_api/15_yaml_configuration.md) and [Environment Variable Description](../06_api/13_environment_variable_description.md).
+
+6. Clean up test resources.
+
+    ```shell
+    VERSION=26.3.0
     # Delete the test Pod
     kubectl delete pod npu-test
 
@@ -240,12 +271,12 @@ The Atlas 800T A2 is used as an example in the following steps. For detailed ins
 2. Install components. Using the AArch64 architecture as an example, download the software packages that match your actual architecture.
     >[!NOTE]
     >
-    >Helm is used as an example for quick deployment, which requires MindCluster version 26.2.0 or later. See [Installing with Helm](../03_installation_guide/02_installation/00_helm_installation.md).
+    >Helm is used as an example for quick deployment, which requires MindCluster version 26.3.0 or later. See [Installing with Helm](../03_installation_guide/02_installation/00_helm_installation.md).
 
     1. Install Ascend Docker Runtime.
 
         ```shell
-        VERSION=26.2.0
+        VERSION=26.3.0
         mkdir -p /tmp/Ascend-docker-runtime
         cd /tmp/Ascend-docker-runtime
         wget https://gitcode.com/Ascend/mind-cluster/releases/download/v${VERSION}/Ascend-docker-runtime_${VERSION}_linux-aarch64.run
@@ -257,7 +288,7 @@ The Atlas 800T A2 is used as an example in the following steps. For detailed ins
     2. Install NodeD, Ascend Device Plugin, Volcano, ClusterD, and Ascend Operator through Helm.
 
         ```shell
-        VERSION=26.2.0
+        VERSION=26.3.0
         mkdir /tmp/helm
         cd /tmp/helm
         wget https://gitcode.com/Ascend/mind-cluster/releases/download/v${VERSION}/Ascend-helm-deploy-tool_${VERSION}_linux.zip
@@ -296,7 +327,7 @@ The Atlas 800T A2 is used as an example in the following steps. For detailed ins
 
         The example output is as follows, indicating that NodeD is running normally.
 
-        ```shell
+        ```output
         NAME                                  READY   STATUS    RESTARTS   AGE
         ...
         noded-694474f599-54w6b                1/1     Running   0          11s

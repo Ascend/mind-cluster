@@ -30,7 +30,7 @@ The environment variables used by MindCluster components are described in [Table
 |TASKD_LOG_PATH|-|No|String|Indicates the disk path for TaskD running logs|
 |MINDX_SERVER_IP|Written by Ascend Operator during container creation|Yes|String|Indicates the IP address for communication between a job and ClusterD, which is also the svc IP of clusterd-grpc-svc|
 |MINDX_SERVER_DOMAIN|Written by Ascend Operator during container creation|Yes|String|Indicates the domain name for communication between a job and ClusterD. The default value is "clusterd-grpc-svc.mindx-dl.svc.cluster.local"|
-|MINDX_TASK_ID|Written by Ascend Operator during container creation|No|For MindIE inference jobs, the value is the value of the jobID field under the label field in an acjob |Required for Elastic Agent/TaskD to register the gRPC service with ClusterD and for the TaskD profiling feature to save logs|
+|MINDX_TASK_ID|Written by Ascend Operator during container creation|No|For MindIE inference jobs, the value is the value of the jobID field under the label field in an acjob |Required for TaskD to register the gRPC service with ClusterD and for the TaskD profiling feature to save logs|
 |GROUP_BASE_DIR|Written in the job startup script|No|Folder path|Indicates the parallel domain information export path of TaskD |
 |MINDIO_WAIT_MINDX_TIME|Written in the job YAML|No|Numeric string, with a value range of [1, 3600]|Timeout for waiting for faulty pod scheduling when process-level rescheduling is not enabled and elastic training is enabled|
 |RAS_NET_ROOT_PATH|User configuration|No|Root path of the shared directory between ClusterD and NodeD|In the slow network diagnosis scenario, ClusterD and NodeD interact through shared storage. For details, see [Slow Network Diagnosis](../04_usage/04_fault_detection_and_diagnosis/02_fault_types/05_performance_degradation.md#slow-network-diagnosis)|
@@ -133,7 +133,7 @@ Ascend Operator provides corresponding environment variables for distributed tra
 </tr>
 <tr id="row11721153544311"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p99031145174312"><a name="p99031145174312"></a><a name="p99031145174312"></a><span>MINDX_SERVER_IP</span></p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p49794118443"><a name="p49794118443"></a><a name="p49794118443"></a>IP address for communication between the <span>job and</span> <span id="ph767616278495"><a name="ph767616278495"></a><a name="ph767616278495"></a>ClusterD</span><span>, which is also the svc ip of clusterd-grpc-svc.</span></p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p49794118443"><a name="p49794118443"></a><a name="p49794118443"></a>IP address for communication between the <span>job and</span> <span id="ph767616278495"><a name="ph767616278495"></a><a name="ph767616278495"></a>ClusterD</span><span>, which is also the svc IP of clusterd-grpc-svc.</span></p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p2021818824510"><a name="p2021818824510"></a><a name="p2021818824510"></a>A valid IP address. The format is a string and must be in standard IPv4 or IPv6 format.</p>
 </td>
@@ -154,7 +154,7 @@ Ascend Operator provides corresponding environment variables for distributed tra
 </tr>
 <tr id="row0703116194918"><td class="cellrowborder" valign="top" width="16.869999999999997%" headers="mcps1.2.6.1.2 "><p id="p1022716206493"><a name="p1022716206493"></a><a name="p1022716206493"></a>MINDX_TASK_ID</p>
 </td>
-<td class="cellrowborder" valign="top" width="27.77%" headers="mcps1.2.6.1.3 "><p id="p922752054917"><a name="p922752054917"></a><a name="p922752054917"></a><span id="ph159662220018"><a name="ph159662220018"></a><a name="ph159662220018"></a>Elastic Agent</span>/<span id="ph126107511246"><a name="ph126107511246"></a><a name="ph126107511246"></a>TaskD</span> needs to provide the MINDX_TASK_ID information when registering the gRPC service with <span id="ph1722782017491"><a name="ph1722782017491"></a><a name="ph1722782017491"></a>ClusterD</span>.</p>
+<td class="cellrowborder" valign="top" width="27.77%" headers="mcps1.2.6.1.3 "><p id="p922752054917"><a name="p922752054917"></a><a name="p922752054917"></a><span id="ph126107511246"><a name="ph126107511246"></a><a name="ph126107511246"></a>TaskD</span> needs to provide the MINDX_TASK_ID information when registering the gRPC service with <span id="ph1722782017491"><a name="ph1722782017491"></a><a name="ph1722782017491"></a>ClusterD</span>.</p>
 <p id="p11227154910536"><a name="p11227154910536"></a><a name="p11227154910536"></a>For the MindIE inference jobs, the value is the value of the jobID field under the label field in an acjob.</p>
 </td>
 <td class="cellrowborder" valign="top" width="19.79%" headers="mcps1.2.6.1.4 "><p id="p6227142012497"><a name="p6227142012497"></a><a name="p6227142012497"></a>String</p>
@@ -285,26 +285,15 @@ Ascend Operator provides corresponding environment variables for distributed tra
 <a name="ul2113204145911"></a><a name="ul2113204145911"></a><ul id="ul2113204145911"><li>retry: Process-level online recovery</li><li>recover: Process-level rescheduling</li><li>dump: Save dying gasps</li><li>elastic-training: Elastic training</li></ul>
 </td>
 </tr>
-<tr id="row83631024143218"><td class="cellrowborder" valign="top" width="12.379999999999999%" headers="mcps1.2.6.1.1 "><p id="p1018165914322"><a name="p1018165914322"></a><a name="p1018165914322"></a><span id="ph12546182614219"><a name="ph12546182614219"></a><a name="ph12546182614219"></a>PyTorch</span>, MindSpore</p>
-</td>
-<td class="cellrowborder" valign="top" width="16.869999999999997%" headers="mcps1.2.6.1.2 "><p id="p118117596323"><a name="p118117596323"></a><a name="p118117596323"></a>ELASTIC_PROCESS_RECOVER_ENABLE</p>
-</td>
-<td class="cellrowborder" valign="top" width="27.77%" headers="mcps1.2.6.1.3 "><p id="p1518175973216"><a name="p1518175973216"></a><a name="p1518175973216"></a><span id="ph1072282311518"><a name="ph1072282311518"></a><a name="ph1072282311518"></a>Elastic Agent</span>-side switch for process-level rescheduling, process-level online recovery, and dying gasp checkpoint features.</p>
-</td>
-<td class="cellrowborder" valign="top" width="19.79%" headers="mcps1.2.6.1.4 "><a name="ul167945693511"></a><a name="ul167945693511"></a><ul id="ul167945693511"><li>Value is 1: Enable.</li><li>Value is other values: Disable. When this feature is disabled, the related features on the MindIO side must also be disabled.</li></ul>
-</td>
-<td class="cellrowborder" rowspan="4" valign="top" width="23.189999999999998%" headers="mcps1.2.6.1.5 "><p id="p923972485920"><a name="p923972485920"></a><a name="p923972485920"></a>Inject this environment variable in process-level rescheduling, process-level online recovery, and process-level in-place recovery scenarios.</p>
-</td>
-</tr>
 <tr id="row0765193853210"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p1918295993216"><a name="p1918295993216"></a><a name="p1918295993216"></a><span id="ph5168103016219"><a name="ph5168103016219"></a><a name="ph5168103016219"></a>PyTorch</span>, MindSpore</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.2 "><p id="p17182145910321"><a name="p17182145910321"></a><a name="p17182145910321"></a>ENABLE_RESTART_FAULT_PROCESS</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p71821759193216"><a name="p71821759193216"></a><a name="p71821759193216"></a><span id="ph249610307518"><a name="ph249610307518"></a><a name="ph249610307518"></a>Process-level</span>/<span id="ph1513354715617"><a name="ph1513354715617"></a><a name="ph1513354715617"></a>in-place</span> recovery switch for Elastic Agent and TaskD.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.6.1.3 "><p id="p71821759193216"><a name="p71821759193216"></a><a name="p71821759193216"></a><span id="ph1513354715617"><a name="ph1513354715617"></a><a name="ph1513354715617"></a>TaskD</span> component switch for in-place recovery of faulty processes.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.6.1.4 "><a name="ul1032320399361"></a><a name="ul1032320399361"></a><ul id="ul1032320399361"><li>on: Enable this feature.</li><li>Other values: Disable this feature.</li></ul>
-<div class="note" id="note21949542365"><a name="note21949542365"></a><a name="note21949542365"></a><span class="notetitle">Note:</span><div class="notebody"><a name="ul11833105863616"></a><a name="ul11833105863616"></a><ul id="ul11833105863616"><li>Under the <span id="ph1982841320618"><a name="ph1982841320618"></a><a name="ph1982841320618"></a>PyTorch</span> framework, this feature is provided by <span id="ph193151321661"><a name="ph193151321661"></a><a name="ph193151321661"></a>Elastic Agent/TaskD</span>.</li><li>Under the MindSpore framework, this feature is provided by <span id="ph5518105017616"><a name="ph5518105017616"></a><a name="ph5518105017616"></a>TaskD</span>.</li></ul>
-</div></div>
+</td>
+<td class="cellrowborder" rowspan="4" valign="top" width="23.189999999999998%" headers="mcps1.2.6.1.5 "><p id="p923972485920"><a name="p923972485920"></a><a name="p923972485920"></a>Inject this environment variable in process-level rescheduling, process-level online recovery, and process-level in-place recovery scenarios.</p>
 </td>
 </tr>
 <tr id="row1276511386323"><td class="cellrowborder" valign="top" headers="mcps1.2.6.1.1 "><p id="p618295953218"><a name="p618295953218"></a><a name="p618295953218"></a>MindSpore</p>
@@ -349,8 +338,8 @@ Ascend Device Plugin injects corresponding environment variables into the contai
 | Environment Variable | Function | Value | Description |
 |--|--|--|--|
 | ASCEND_VISIBLE_DEVICES | If a job requires NPU devices, ASCEND_VISIBLE_DEVICES must be used to specify the NPU devices to be mounted into the container; otherwise, NPU device mounting fails. When specifying devices by device index, both individual and range specifications are supported, and they can be used together. When specifying devices by chip name, multiple chip names of the same type can be specified simultaneously. | <ul><li>Mounting physical chips (NPUs)<ul><li>ASCEND_VISIBLE_DEVICES=0 indicates that NPU device 0 (/dev/davinci0) is mounted into the container.</li><li>ASCEND_VISIBLE_DEVICES=1,3 indicates that NPU devices 1 and 3 are mounted into the container.</li></ul></li><li>Mounting virtual chips (vNPUs)</li><ul><li>**Static virtualization**: The usage is the same as for physical chips; simply replace the physical chip ID with the virtual chip ID (vNPU ID).</li><li>**Dynamic virtualization**: ASCEND_VISIBLE_DEVICES=0 indicates that a certain number of AICores are allocated from NPU device 0.</li></ul></ul> | - |
-| ASCEND_ALLOW_LINK | Whether to allow soft links in mounted files or directories. This parameter must be specified in Atlas 500 A2 intelligent station, Atlas 200I A2 accelerator module, and Atlas 200I DK A2 scenarios. | <ul><li>ASCEND_ALLOW_LINK=True indicates that mounting driver files with soft links is allowed in Atlas 500 A2 intelligent station, Atlas 200I A2 accelerator module, Atlas 200I DK A2, Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 950 SuperPoD scenarios.</li><li>ASCEND_ALLOW_LINK=False or if this parameter is not specified, Ascend Docker Runtime cannot be used on Atlas 500 A2 intelligent station, Atlas 200I A2 accelerator module, and Atlas 200I DK A2.</li></ul> | - |
-| ASCEND_UB_DRV_MOUNT | Specifies whether to mount UnifiedBus driver-related files. In scenarios such as Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 950 SuperPoD that require the UnifiedBus communication protocol, this parameter determines whether to mount the UnifiedBus driver-related files of the host to the container. <p>For other devices such as <term>Atlas training products</term>, <term>Atlas A2 training products</term>, and <term>Atlas A3 training products</term>, this parameter can be used, but because they do not depend on UnifiedBus driver-related files, no additional specification is required.</p> | <ul><li>ASCEND_UB_DRV_MOUNT=False: In Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 950 SuperPoD scenarios, UnifiedBus driver-related files are not mounted. In this case, the related functions can be supported by installing the UnifiedBus driver user-mode software package in the container.</li><li>ASCEND_UB_DRV_MOUNT=True or if this parameter is not specified, Atlas 850E, Atlas 850, Atlas 650E, Atlas 650, and Atlas 950 SuperPoD mount UnifiedBus driver-related files. Since soft links exist in the UnifiedBus driver files, to successfully mount them, the soft link check is automatically skipped, and ASCEND_ALLOW_LINK=True does not need to be specified. If ub_driver.list needs to be mounted, specifying ASCEND_ALLOW_LINK=False is invalid.</li></ul> | - |
+| ASCEND_ALLOW_LINK | Whether to allow soft links in mounted files or directories. This parameter must be specified in Atlas 500 A2 intelligent station, Atlas 200I A2 accelerator module, and Atlas 200I DK A2 scenarios. | <ul><li>ASCEND_ALLOW_LINK=True indicates that mounting driver files with soft links is allowed in Atlas 500 A2 intelligent station, Atlas 200I A2 accelerator module, Atlas 200I DK A2, Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled) scenarios.</li><li>ASCEND_ALLOW_LINK=False or if this parameter is not specified, Ascend Docker Runtime cannot be used on Atlas 500 A2 intelligent station, Atlas 200I A2 accelerator module, and Atlas 200I DK A2.</li></ul> | - |
+| ASCEND_UB_DRV_MOUNT | Specifies whether to mount UnifiedBus driver-related files. In scenarios such as Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled) that require the UnifiedBus communication protocol, this parameter determines whether to mount the UnifiedBus driver-related files of the host to the container. <p>For other devices such as <term>Atlas training products</term>, <term>Atlas A2 training products</term>, and <term>Atlas A3 training products</term>, this parameter can be used, but because they do not depend on UnifiedBus driver-related files, no additional specification is required.</p> | <ul><li>ASCEND_UB_DRV_MOUNT=False: In Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled) scenarios, UnifiedBus driver-related files are not mounted. In this case, the related functions can be supported by installing the UnifiedBus driver user-mode software package in the container.</li><li>ASCEND_UB_DRV_MOUNT=True or if this parameter is not specified, Atlas 850E SuperPoD (Air-Cooled), Atlas 850 SuperPoD (Air-Cooled), Atlas 650E, Atlas 650, and Atlas 950 SuperPoD (Liquid-Cooled) mount UnifiedBus driver-related files. Since soft links exist in the UnifiedBus driver files, to successfully mount them, the soft link check is automatically skipped, and ASCEND_ALLOW_LINK=True does not need to be specified. If ub_driver.list needs to be mounted, specifying ASCEND_ALLOW_LINK=False is invalid.</li></ul> | - |
 | ASCEND_RUNTIME_OPTIONS | Imposes restrictions on the chip IDs specified in the ASCEND_VISIBLE_DEVICES parameter: <ul><li>NODRV: Indicates that driver-related directories are not mounted.</li><li>VIRTUAL: Indicates that the mounted chip is a virtual chip.</li><li>NODRV,VIRTUAL: Indicates that the mounted chip is a virtual chip and driver-related directories are not mounted.</li></ul> | <ul><li>ASCEND_RUNTIME_OPTIONS=NODRV</li><li>ASCEND_RUNTIME_OPTIONS=VIRTUAL</li><li>ASCEND_RUNTIME_OPTIONS=NODRV,VIRTUAL</li></ul> | - |
 | WORLD_SIZE | Total number of NPUs used by a job | Integer greater than or equal to 0 | Written only in dynamic vNPU scheduling scenarios |
 | LOCAL_WORLD_SIZE | Number of NPUs used by each node's Pod | Integer greater than or equal to 0 | Written only in dynamic vNPU scheduling scenarios |
@@ -363,28 +352,6 @@ Ascend Device Plugin injects corresponding environment variables into the contai
 | PERF_DUMP_CONFIG | Start/stop switch for iteration latency and grouping information | String | Written only in slow node detection scenarios |
 | KUBELET_PORT | Specifies the default port number of kubelet on the current node (if the user has not customized the kubelet port, no configuration is required). | Integer from 0 to 65535 | If the user modifies the default kubelet port, the value of this environment variable must be set to the custom port number.<p>If the user has not modified the default kubelet port, this environment variable is ignored.</p> |
 | HOST_IP | Specifies the physical IP address of the current node. | Valid IP address in the format of string; must be in standard IPv4 or IPv6 format | Fixed configuration item, provided in the initial YAML file. |
-
-<!-- npu="A3,910b" id1 -->
-## Elastic Agent Environment Variables<a name="section8853192413411"></a>
-
->[!NOTE]
->Elastic Agent has reached its end of life, and related information will be removed in the version released on December 30, 2026.
-
-The table below describes environment variables that can be configured when Elastic Agent is used. For other environment variables from the source code, see [PyTorch Documentation](https://pytorch.ac.cn/#google_vignette).
-
-**Table 4** Elastic Agent environment variables
-
-<a name="table159711045543"></a>
-
-| Environment Variable | Function | Value | Description |
-| --- | --- | --- | --- |
-| ELASTIC\_LOG\_PATH | Specifies the disk path for Elastic Agent running logs. | String | When configuring, differentiate the node name for this log. Reference example: <pre class="screen">ELASTIC_LOG_PATH=/job/code/alllogs/\$MINDX_TASK_ID/elasticlogs/elastic-log\$XDL_IP-\$RANK</pre><ul><li>Replace \$XDL_IP with the actual node IP.</li><li>Replace \$RANK with the actual node RANK.</li></ul> |
-| ELASTIC\_PROCESS\_RECOVER\_ENABLE | Switch for Elastic Agent-side process-level rescheduling, process-level online recovery, and dying gasp checkpoint recovery. | String | <ul><li>1: Enable this feature.</li><li>Other values: Disable this feature.</li></ul> When this feature is disabled, the related features on the MindIO side must also be disabled. |
-| ENABLE\_RESTART\_FAULT\_PROCESS | Switch for Elastic Agent to enable the process-level in-place recovery feature. | String | <ul><li>on: Enable this feature.</li><li>Other values: Disable this feature.</li></ul> |
-| RESTART\_FAULT\_PROCESS\_TYPE | Type of faulty process restart that Elastic Agent notifies MindIO to perform. | String | <ul><li>worker: Do not exit the Pod, and only restart the faulty process.</li><li>pod: Restart the Pod.</li></ul> |
-| RANK\_TABLE\_FILE | RankTable file path. | String | Path to the hccl.json file. |
-| PROCESS\_RECOVER | Switch for process-level rescheduling or process-level online recovery. | String | <ul><li>on: Enable this feature.</li><li>Other values: Disable this feature.</li></ul> |
-<!-- end id1 -->
 
 <!-- npu="950,A3,910b" id2 -->
 ## TaskD Environment Variables<a name="section6616275583"></a>
@@ -434,7 +401,7 @@ The table below describes environment variables that can be configured when Task
 | TTP_LOG_MODE | MindIO TFT log mode. <ul><li>ONLY_ONE: All MindIO TFT processes write to one log.</li><li>PER_PROC: Each MindIO TFT process writes an independent log. The log file path is {TTP_LOG_PATH}/ttp_log.log.{pid}.</li></ul> | <ul><li>ONLY_ONE</li><li>PER_PROC (if not specified as ONLY_ONE, the default value is PER_PROC)</li></ul> | PER_PROC |
 | TTP_LOG_STDOUT | MindIO TFT log recording mode. <ul><li>0: Records MindIO TFT running logs to the corresponding log file.</li><li>1: Directly prints MindIO TFT running logs without local storage.</li></ul> | <ul><li>0</li><li>1</li></ul> | 0 |
 | MASTER_ADDR | IP address or domain name of the training master node. | Valid IPv4 or IPv6 address, or domain name. | - |
-| MASTER_PORT | Communication port of the training master node. The port is configurable. If an invalid value is used, the default value 6000 is used. | [1024, 65535] | - |
+| MASTER_PORT | Communication port of the training master node. The port is configurable. If an invalid value is used, the default value 6000 is used. | [1024, 65535] | 6000 |
 | TTP_RETRY_TIMES | Number of TCP (Transmission Control Protocol) connection attempts by the Processor. | [1, 300] | 10 |
 | MINDIO_WAIT_MINDX_TIME | Maximum time the Controller waits for a MindCluster response. Unit: s. | [1, 3600] | 30 |
 | TTP_ACCLINK_CHECK_PERIOD_HOURS | After TLS authentication is enabled, the period for MindIO TFT to check certificate validity. Unit: h. | [24, 720] | 168 |

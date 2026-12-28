@@ -1,4 +1,6 @@
-# Ascend Operator<a name="ZH-CN_TOPIC_0000002479386414"></a>
+# Ascend Operator<a name="ZH-CN_TOPIC_0000002479386415"></a>
+
+This section describes how to install and deploy Ascend Operator.
 
 - Users who use full-NPU scheduling (training), static vNPU scheduling (training), resumable training, or elastic training must install Ascend Operator. If Volcano is used as the scheduler, it must be installed first; otherwise, Ascend Operator will fail to start.
 - Users who use full-NPU scheduling (inference) and rescheduling to submit distributed inference job of the AscendJob type must install Ascend Operator.
@@ -16,8 +18,8 @@
 
     The following is an example of the output:
 
-    ```ColdFusion
-    ascend-operator                      v26.2.0              c532e9d0889c        About an hour ago         137MB
+    ```output
+    ascend-operator                      v26.3.0              c532e9d0889c        About an hour ago         137MB
     ```
 
     - If correct, proceed to [Step 2](#li19793191914420).
@@ -64,7 +66,7 @@
 
     The following is a startup example:
 
-    ```ColdFusion
+    ```output
     deployment.apps/ascend-operator-manager created
     serviceaccount/ascend-operator-manager created
     clusterrole.rbac.authorization.k8s.io/ascend-operator-manager-role created
@@ -81,7 +83,7 @@
 
     The following is an example of the output. **Running** indicates that the component startup is successful.
 
-    ```ColdFusion
+    ```output
     NAME                                         READY   STATUS    RESTARTS   AGE
     ...
     ascend-operator-7667495b6b-hwmjw      1/1    Running  0         11s
@@ -153,7 +155,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p17615154874610"><a name="p17615154874610"></a><a name="p17615154874610"></a>30</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of log files retained after dumping. The value range is 1 to 30, in units of file count.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of log files retained after dumping. The value range is 1 to 180.</p>
 </td>
 </tr>
 <tr id="row25282845417"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p155314286546"><a name="p155314286546"></a><a name="p155314286546"></a>-enableGangScheduling</p>
@@ -162,7 +164,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p55362825414"><a name="p55362825414"></a><a name="p55362825414"></a>true</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p3537285549"><a name="p3537285549"></a><a name="p3537285549"></a>Whether to enable "gang" policy scheduling. It is enabled by default. When enabled, task scheduling is performed based on the scheduler specified by the task. For details about "gang" policy scheduling, see the <a href="https://volcano.sh/docs/scheduler/overview/" target="_blank" rel="noopener noreferrer">open-source Volcano official documentation</a>.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p3537285549"><a name="p3537285549"></a><a name="p3537285549"></a>Whether to enable "gang" policy scheduling. It is enabled by default. When enabled, task scheduling is performed based on the scheduler specified by the task. For details about "gang" policy scheduling, see the <a href="https://volcano.sh/docs/v1.9.0/Scheduler/Plugins" target="_blank" rel="noopener noreferrer">open-source Volcano official documentation</a>.</p>
 <a name="ul1161205685015"></a><a name="ul1161205685015"></a><ul id="ul1161205685015"><li>true: Enable "gang" policy scheduling.<p id="p1469315258274"><a name="p1469315258274"></a><a name="p1469315258274"></a>When using the job-level elastic scaling feature, the value of this field must be set to true.</p>
 </li><li>false: Disable "gang" policy scheduling.</li></ul>
 </td>
@@ -213,39 +215,39 @@
 <td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p172054590445"><a name="p172054590445"></a><a name="p172054590445"></a>Scan interval for clearing completed acjobs, in seconds. Value range: [300, 86400]. If the value is outside this range, the default value of 300 is used.</p>
 </td>
 </tr>
-<tr id="rowhz001-clusterd"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz001-clusterd"><a name="phz001-clusterd"></a><a name="phz001-clusterd"></a>--enable-healthz</p>
+<tr id="rowhz001-ascend-operator"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz001-ascend-operator"><a name="phz001-ascend-operator"></a><a name="phz001-ascend-operator"></a>--enable-healthz</p>
 </td>
-<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz001b-clusterd"><a name="phz001b-clusterd"></a><a name="phz001b-clusterd"></a>bool</p>
+<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz001b-ascend-operator"><a name="phz001b-ascend-operator"></a><a name="phz001b-ascend-operator"></a>bool</p>
 </td>
-<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz001c-clusterd"><a name="phz001c-clusterd"></a><a name="phz001c-clusterd"></a>false</p>
+<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz001c-ascend-operator"><a name="phz001c-ascend-operator"></a><a name="phz001c-ascend-operator"></a>false</p>
 </td>
 <td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz001d-clusterd"><a name="phz001d-clusterd"></a><a name="phz001d-clusterd"></a>Whether to enable the health check service. Enabled (true) via the component YAML configuration during K8s deployment.</p>
-<a name="ulhz001-clusterd"></a><a name="ulhz001-clusterd"></a><ul id="ulhz001-clusterd"><li>true: Enable.</li><li>false: disable.</li></ul>
+<a name="ulhz001-ascend-operator"></a><a name="ulhz001-ascend-operator"></a><ul id="ulhz001-ascend-operator"><li>true: Enable.</li><li>false: disable.</li></ul>
 </td>
 </tr>
-<tr id="rowhz002-clusterd"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz002-clusterd"><a name="phz002-clusterd"></a><a name="phz002-clusterd"></a>--healthz-address</p>
+<tr id="rowhz002-ascend-operator"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz002-ascend-operator"><a name="phz002-ascend-operator"></a><a name="phz002-ascend-operator"></a>--healthz-address</p>
 </td>
-<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz002b-clusterd"><a name="phz002b-clusterd"></a><a name="phz002b-clusterd"></a>string</p>
+<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz002b-ascend-operator"><a name="phz002b-ascend-operator"></a><a name="phz002b-ascend-operator"></a>string</p>
 </td>
-<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz002c-clusterd"><a name="phz002c-clusterd"></a><a name="phz002c-clusterd"></a>11251</p>
+<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz002c-ascend-operator"><a name="phz002c-ascend-operator"></a><a name="phz002c-ascend-operator"></a>11251</p>
 </td>
 <td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz002d-clusterd"><a name="phz002d-clusterd"></a><a name="phz002d-clusterd"></a>The port number on which the health check service listens, with a value range of 1025 to 65535. Configured as 11252 via the component YAML during K8s deployment. If the specified port is occupied, the component fails to start. </p>
 </td>
 </tr>
-<tr id="rowhz003-clusterd"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz003-clusterd"><a name="phz003-clusterd"></a><a name="phz003-clusterd"></a>--tls-cert-file</p>
+<tr id="rowhz003-ascend-operator"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz003-ascend-operator"><a name="phz003-ascend-operator"></a><a name="phz003-ascend-operator"></a>--tls-cert-file</p>
 </td>
-<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz003b-clusterd"><a name="phz003b-clusterd"></a><a name="phz003b-clusterd"></a>string</p>
+<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz003b-ascend-operator"><a name="phz003b-ascend-operator"></a><a name="phz003b-ascend-operator"></a>string</p>
 </td>
-<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz003c-clusterd"><a name="phz003c-clusterd"></a><a name="phz003c-clusterd"></a>""</p>
+<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz003c-ascend-operator"><a name="phz003c-ascend-operator"></a><a name="phz003c-ascend-operator"></a>""</p>
 </td>
 <td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz003d-clusterd"><a name="phz003d-clusterd"></a><a name="phz003d-clusterd"></a>Path to the HTTPS certificate file. If empty, the HTTP protocol is used. Must be configured together with --tls-private-key-file, or both left empty. For configuration methods and security considerations, see <a href="../../../07_references/04_security_hardening.md">Health Probe Security Hardening</a>.</p>
 </td>
 </tr>
-<tr id="rowhz004-clusterd"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz004-clusterd"><a name="phz004-clusterd"></a><a name="phz004-clusterd"></a>--tls-private-key-file</p>
+<tr id="rowhz004-ascend-operator"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz004-ascend-operator"><a name="phz004-ascend-operator"></a><a name="phz004-ascend-operator"></a>--tls-private-key-file</p>
 </td>
-<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz004b-clusterd"><a name="phz004b-clusterd"></a><a name="phz004b-clusterd"></a>string</p>
+<td class="cellrowborder" valign="top" width="14.979999999999999%" headers="mcps1.2.5.1.2 "><p id="phz004b-ascend-operator"><a name="phz004b-ascend-operator"></a><a name="phz004b-ascend-operator"></a>string</p>
 </td>
-<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz004c-clusterd"><a name="phz004c-clusterd"></a><a name="phz004c-clusterd"></a>""</p>
+<td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz004c-ascend-operator"><a name="phz004c-ascend-operator"></a><a name="phz004c-ascend-operator"></a>""</p>
 </td>
 <td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz004d-clusterd"><a name="phz004d-clusterd"></a><a name="phz004d-clusterd"></a>Path to the HTTPS private key file. If empty, the HTTP protocol is used. Must be configured together with --tls-cert-file, or both left empty. </p>
 </td>

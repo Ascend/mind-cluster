@@ -1,5 +1,7 @@
 # Dynamic vNPU Scheduling<a name="ZH-CN_TOPIC_0000002511427045"></a>
 
+This chapter describes the dynamic vNPU scheduling feature and the procedure for mounting vNPUs to containers through Ascend Docker Runtime and Kubernetes.
+
 ## Method 1: Mounting vNPU Using Ascend Docker Runtime
 
 Use Ascend Docker Runtime (a container engine plugin) alone to mount vNPUs to a container.
@@ -18,7 +20,7 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 
 >[!NOTE]
 >
->- When using dynamic virtualization, disable vNPU recovery.
+>- When using dynamic virtualization, disable vNPU recovery. For detailed description and operation guidance of this function, see the "[Setting the vNPU Configuration Recovery Enable Status](https://support.huawei.com/enterprise/zh/doc/EDOC1100621087/e9f81c84)" section under "Ascend Virtualization Instance (AVI) Related Commands" in the *Atlas Center Inference Card npu-smi Command Reference*.
 >- The available chip IDs can be queried and confirmed as follows:
 >
 >      ```shell
@@ -29,7 +31,7 @@ docker run -it --rm -e ASCEND_VISIBLE_DEVICES=0 -e ASCEND_VNPU_SPECS=vir04 {imag
 >- During use, do not repeatedly define or fix the `ASCEND_VISIBLE_DEVICES`, `ASCEND_RUNTIME_OPTIONS`, and `ASCEND_VNPU_SPECS` environment variables in the container image.
 >- When dynamic virtualization is used, if the server restarts, the vNPU may not be automatically destroyed in this scenario, and you need to destroy it manually.
 
-**Table 1**  Parameter description
+**Table 1** Parameter description
 
 |Parameter|Description|Example|
 |--|--|--|
@@ -115,7 +117,7 @@ The key operations are as follows:
 
 ### Usage Instructions<a name="section10769161412815"></a>
 
-**Table 3**  Scenario description
+**Table 3** Scenario description
 
 <a name="table625511844619"></a>
 <table><thead align="left"><tr id="row9255148204610"><th class="cellrowborder" valign="top" width="19.98%" id="mcps1.2.3.1.1"><p id="p4381442125317"><a name="p4381442125317"></a><a name="p4381442125317"></a>Scenario</p>
@@ -173,13 +175,13 @@ The key operations are as follows:
 <tr id="row1854910515540"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p12256108124616"><a name="p12256108124616"></a><a name="p12256108124616"></a>In the K8s scenario, vNPUs are automatically created, destroyed, and mounted, and operations cannot be mixed with those in the Docker scenario.</p>
 </td>
 </tr>
-<tr id="row151011624135113"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p18102182414515"><a name="p18102182414515"></a><a name="p18102182414515"></a>Nodes that perform dynamic virtualization cannot configure the chip CPU.</p>
+<tr id="row151011624135113"><td class="cellrowborder" valign="top" headers="mcps1.2.3.1.1 "><p id="p18102182414515"><a name="p18102182414515"></a><a name="p18102182414515"></a>Nodes that perform dynamic virtualization cannot configure the chip CPU. For details, see <span id="ph373734654014"><a name="ph373734654014"></a><a name="ph373734654014"></a>the "<a href="https://support.huawei.com/enterprise/zh/doc/EDOC1100621087/41c2fd3a" target="_blank" rel="noopener noreferrer">Querying the Number of AI CPUs, Control CPUs, and Data CPUs of All Chips</a>" section under "Information Query (info)" in the *Atlas Center Inference Card npu-smi Command Reference*.</span></p>
 </td>
 </tr>
 </tbody>
 </table>
 
-**Table 4**  Relationship between virtual instance templates and vNPU types
+**Table 4** Relationship between virtual instance templates and vNPU types
 
 <a name="table47415104403"></a>
 <table><thead align="left"><tr id="row67416101402"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.5.1.1"><p id="p117491014400"><a name="p117491014400"></a><a name="p117491014400"></a>NPU Type</p>
@@ -298,7 +300,7 @@ For the flow of using the dynamic vNPU scheduling feature through the command li
 
 **Figure 1** Usage flow<a name="zh-cn_topic_0000001559979444_fig242524985412"></a>
 
-![](../../../../../figures/scheduling/usage-process-3.png)
+![Usage flowchart of dynamic vNPU scheduling: create an inference image, adapt scripts, prepare the job YAML, and view the scheduling result after submitting the job](../../../../../figures/scheduling/usage-process-3.png)
 
 ### Implementation Principle<a name="ZH-CN_TOPIC_0000002511427057"></a>
 
@@ -310,7 +312,7 @@ The schematic diagram of vcjob is shown in [Figure 2](#fig1918122131712).
 
 **Figure 2** vcjob scheduling schematic diagram<a name="fig1918122131712"></a>
 
-![](../../../../../figures/scheduling/vcjon-scheduling-principle-4.png)
+![vcjob job scheduling schematic diagram: components report node and chip information, and Volcano selects nodes for the job after creating a PodGroup](../../../../../figures/scheduling/vcjon-scheduling-principle-4.png)
 
 The steps are described as follows:
 
@@ -332,7 +334,7 @@ The deploy job schematic diagram is shown in [Figure 3](#fig349112913199).
 
 **Figure 3** deploy job scheduling schematic diagram<a name="fig349112913199"></a>
 
-![](../../../../../figures/scheduling/deploy-job-scheduling-5.png)
+![deploy job scheduling schematic diagram: components report node and chip information, and Volcano schedules the Pod created by kube-controller](../../../../../figures/scheduling/deploy-job-scheduling-5.png)
 
 The steps are described as follows:
 
@@ -354,7 +356,7 @@ The steps are described as follows:
 
 You can obtain the inference image by using either of the following methods.
 
-- It is recommended that you download the **inference base image** (such as [mindie](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f)) from the [Ascend Image Repository](https://www.hiascend.com/developer/ascendhub) based on the system architecture (ARM or x86\_64).
+- It is recommended that you download the **inference base image** (such as [MindIE](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f)) from the [Ascend Image Repository](https://www.hiascend.com/developer/ascendhub) based on the system architecture (ARM or x86\_64).
 
     >[!NOTE]
     >The base image does not contain files such as inference models and scripts. Therefore, you need to make customized modifications based on your requirements (for example, adding inference script code and models) before using it.
@@ -374,7 +376,7 @@ This section uses the inference image in the Ascend image repository as an examp
 **Obtaining Example Scripts from the Ascend Image Repository<a name="section8181015175911"></a>**
 
 1. After ensuring that the server can access the Internet, visit the [Ascend Image Repository](https://www.hiascend.com/en/developer/ascendhub).
-2. In the left navigation pane, select the inference image, and then select the [mindie](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f) image to obtain the inference example scripts.
+2. In the left navigation pane, select the inference image, and then select the [MindIE](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f) image to obtain the inference example scripts.
 
     >[!NOTE]
     >If you do not have download permission, apply for permission as prompted on the page. After submitting the application, wait for the administrator to review it. Once approved, you can download the image.
@@ -390,7 +392,7 @@ This section uses the inference image in the Ascend image repository as an examp
 
 1. Obtain the corresponding YAML file.
 
-    **Table 5**  YAML description
+    **Table 5** YAML description
 
     <a name="table0265132716351"></a>
     <table><thead align="left"><tr id="row132651727163516"><th class="cellrowborder" valign="top" width="15.36%" id="mcps1.2.5.1.1"><p id="p1447515933616"><a name="p1447515933616"></a><a name="p1447515933616"></a>Job Type</p>
@@ -409,14 +411,14 @@ This section uses the inference image in the Ascend image repository as an examp
     </td>
     <td class="cellrowborder" valign="top" width="37.769999999999996%" headers="mcps1.2.5.1.3 "><p id="p142651427103519"><a name="p142651427103519"></a><a name="p142651427103519"></a>infer-deploy-dynamic.yaml</p>
     </td>
-    <td class="cellrowborder" valign="top" width="28.67%" headers="mcps1.2.5.1.4 "><p id="p1826522718352"><a name="p1826522718352"></a><a name="p1826522718352"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-dynamic.yaml" target="_blank" rel="noopener noreferrer">Obtain YAML</a></p>
+    <td class="cellrowborder" valign="top" width="28.67%" headers="mcps1.2.5.1.4 "><p id="p1826522718352"><a name="p1826522718352"></a><a name="p1826522718352"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-dynamic.yaml" target="_blank" rel="noopener noreferrer">Obtain YAML</a></p>
     </td>
     </tr>
     <tr id="row9265727173515"><td class="cellrowborder" valign="top" headers="mcps1.2.5.1.1 "><p id="p191941452171418"><a name="p191941452171418"></a><a name="p191941452171418"></a>Volcano Job</p>
     </td>
     <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.2 "><p id="p15629131423715"><a name="p15629131423715"></a><a name="p15629131423715"></a>infer-vcjob-dynamic.yaml</p>
     </td>
-    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p1626592713355"><a name="p1626592713355"></a><a name="p1626592713355"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-dynamic.yaml" target="_blank" rel="noopener noreferrer">Obtain YAML</a></p>
+    <td class="cellrowborder" valign="top" headers="mcps1.2.5.1.3 "><p id="p1626592713355"><a name="p1626592713355"></a><a name="p1626592713355"></a><a href="https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-dynamic.yaml" target="_blank" rel="noopener noreferrer">Obtain YAML</a></p>
     </td>
     </tr>
     </tbody>
@@ -674,8 +676,8 @@ On <term>Atlas inference products</term>, using `infer-deploy-dynamic.yaml` as a
     </tbody>
     </table>
 
-    >[!NOTICE]
-    >In the preceding table, for chip virtualization (non-full-NPU), the value of `vnpu-dvpp` can only be the corresponding value in the table. Any other value will cause the job to fail to be submitted.
+  >[!NOTE]
+  >In the preceding table, for chip virtualization (non-full-NPU), the value of `vnpu-dvpp` can only be the corresponding value in the table. Any other value will cause the job to fail to be submitted.
 
 1. Mount the weight files.
 
@@ -702,7 +704,7 @@ On <term>Atlas inference products</term>, using `infer-deploy-dynamic.yaml` as a
     ```
 
     >[!NOTE]
-    >- `path-to-weights` is the model weight, which needs to be prepared by the user. For the MindIE image, refer to the instructions in the `$ATB_SPEED_HOME_PATH/examples/models/llama3/README.md` file in the image to download it.
+    >- `/path-to-weights` is the model weight, which needs to be prepared by the user. For the MindIE image, refer to the instructions in the `$ATB_SPEED_HOME_PATH/examples/models/llama3/README.md` file in the image to download it.
     >- The default path of `ATB_SPEED_HOME_PATH` is `/usr/local/Ascend/atb-models`. It has been configured when the `set_env.sh` script is executed in the source model repository, and the user does not need to configure it.
 
 2. Modify the container startup command in the selected YAML, that is, the content of the `command` field. If it does not exist, add it.
@@ -734,7 +736,7 @@ kubectl apply -f infer-deploy-dynamic.yaml
 
 Output example:
 
-```ColdFusion
+```output
 deployment.apps/resnetinfer1-1-deploy created
 ```
 
@@ -753,7 +755,7 @@ deployment.apps/resnetinfer1-1-deploy created
 
     Output example:
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
     ...
     default          resnetinfer1-2-scpr5                      1/1     Running   0          8s
@@ -775,7 +777,7 @@ deployment.apps/resnetinfer1-1-deploy created
 
         Output example:
 
-        ```ColdFusion
+        ```output
         ...
         Allocated resources:
           (Total limits may be over 100 percent, i.e., overcommitted.)
@@ -806,7 +808,7 @@ kubectl logs -f resnetinfer1-2-scpr5
 
 Output example:
 
-```ColdFusion
+```output
 [2025-02-24 19:13:09,331] [2269] [281472887965984] [llm] [INFO] [logging.py-331] : Answer[0]:  Deep learning is a subset of machine learning that uses neural networks with multiple layers to model complex relationships between
 [2025-02-24 19:13:09,331] [2269] [281472887965984] [llm] [INFO] [logging.py-331] : Generate[0] token num: (0, 20)
 ```
@@ -830,8 +832,7 @@ kubectl delete -f infer-deploy-dynamic.yaml
 
 Output example:
 
-```ColdFusion
-root@ubuntu:/home/test/yaml# kubectl delete -f infer-deploy-dynamic.yaml
+```output
 deployment.apps "resnetinfer1-1-deploy" deleted
 ```
 

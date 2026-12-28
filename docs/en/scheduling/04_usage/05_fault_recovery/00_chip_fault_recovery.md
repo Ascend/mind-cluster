@@ -18,11 +18,11 @@ Chip fault recovery refers to the offline hot reset function of Ascend Device Pl
 - Atlas 900 A2 PoD
 - Atlas 900 A3 SuperPoD
 - Atlas 800T A3
-- Atlas 850E
-- Atlas 850
+- Atlas 850E SuperPoD (Air-Cooled)
+- Atlas 850 SuperPoD (Air-Cooled)
 - Atlas 650E
 - Atlas 650
-- Atlas 950 SuperPoD
+- Atlas 950 SuperPoD (Liquid-Cooled)
 - Atlas 350 accelerator card
 - Atlas 300I Pro inference card
 - Atlas 300V video analysis card

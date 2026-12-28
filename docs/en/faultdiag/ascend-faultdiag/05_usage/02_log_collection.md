@@ -1,16 +1,14 @@
 # Log Collection
 
-Log collection is the first prerequisites to use ascend-fd. You need to collect log files from each training/inference device and store them according to the specified structure.
+Log collection is the first step to use ascend-fd. You need to collect log files from each training/inference device and store them according to the specified structure.
 
 ## Log Collection Archive Directory Structure
 
-Currently, logs are classified into three types: host-side logs, BMC-side logs, and LCNE logs.
+Currently, logs are classified into the following three types:
 
-Host-side logs refer to all logs other than BMC-side logs and LCNE logs, such as `process_log`, `dl_log`, and `device_log`.
-
-BMC-side logs are logs collected on the BMC software.
-
-LCNE logs are logs generated during LCNE runtime.
+- Host-side logs: all logs other than BMC-side logs and LCNE logs, such as `process_log`, `dl_log`, and `device_log`.
+- BMC-side logs: logs collected on the BMC software.
+- LCNE logs: logs generated during LCNE runtime.
 
 Collect all logs into the same collection directory. The directory structure is as follows:
 
@@ -121,7 +119,7 @@ After training or inference is complete, copy the training or inference logs to 
 
 **Figure 1** Example of training and inference logs
 
-![Training and inference log example](../../figures/ascend-faultdiag/training-and-inference-logs.png)
+![Training and inference log example: a list of per-card training and inference log files named by rank-(rank_id) and worker-(worker_id)](../../figures/ascend-faultdiag/training-and-inference-logs.png)
 
 > [!NOTE]
 >
@@ -191,7 +189,7 @@ After training or inference is complete, the following logs need to be collected
 
 #### Host-Side Operating System Logs
 
-The host-side operating system logs `messages` are stored in the `/var/log` directory.
+The host-side operating system logs (`messages`) are stored in the `/var/log` directory.
 
 You need to manually copy the log information corresponding to the start and end times of training and inference to the `collection_directory`.
 
@@ -288,7 +286,7 @@ dmidecode > {collection_directory}/dmidecode.txt
         cp -r {timestamp_directory}/hisi_logs {collection_directory}/device_log
         ```
 
-    3. refer to the new version's method to collect UB maintenance and test information logs (`ub_info`) and place them under `{collection_directory}/device_log`, but only a small number of UB link issues can be identified.
+    3. Refer to the new version's method to collect UB maintenance and test information logs (`ub_info`) and place them under `{collection_directory}/device_log`, but only a small number of UB link issues can be identified.
 
 Directory Structure:
 
@@ -435,7 +433,7 @@ cp -r /var/log/mindx-dl/npu-exporter {collection_directory}/dl_log
 
 ### MindIE Component Logs
 
-After training or inference is complete, copy the MindIE component log file ( `mindie-{module}_{pid}_{datetime}.log`) to `{collection_directory}/mindie/log/debug`.
+After training or inference is complete, copy the MindIE component log file (`mindie-{module}_{pid}_{datetime}.log`) to `{collection_directory}/mindie/log/debug`.
 
 Before collection, first check whether the environment has a configured MindIE component log storage path:
 
@@ -445,7 +443,7 @@ env | grep "MINDIE_LOG_PATH"
 
 - If no result is displayed or the displayed result does not contain an absolute path, the output is as follows:
 
-    ```shell
+    ```output
     MINDIE_LOG_PATH="llm: llm"
     ```
 
@@ -457,7 +455,7 @@ env | grep "MINDIE_LOG_PATH"
 
 - If a result is displayed and the result contains an absolute path, the output is as follows:
 
-    ```shell
+    ```output
     MINDIE_LOG_PATH="llm: /home/working/"
     ```
 
@@ -494,14 +492,14 @@ You can run the command in any directory to collect logs. The procedure is as fo
 Log content example:
 
 <!-- markdownlint-disable-next-line MD033 -->
-<pre>
+```text
 ……
 INFO:root:status of ranktable is not completed, waiting for file update.
 INFO:root:status of ranktable is not completed, waiting for file update.
 INFO:root:status of ranktable is not completed, waiting for file update.
 {"IsMindIEEPJob":true,"status":"completed","server_list":[{"device":[{"device_id":"0","device_ip":"10.0.2.41","super_device_id":"113246208","rank_id":"0"},{"device_id":"1","device_ip":"10.0.3.41","super_device_id":"113311745","rank_id":"1"},{"device_id":"2","device_ip":"10.0.2.42","super_device_id":"113508354","rank_id":"2"},{"device_id":"3","device_ip":"10.0.3.42","super_device_id":"113573891","rank_id":"3"},{"device_id":"4","device_ip":"10.0.2.43","super_device_id":"113770500","rank_id":"4"},{"device_id":"5","device_ip":"10.0.3.43","super_device_id":"113836037","rank_id":"5"},{"device_id":"6","device_ip":"10.0.2.44","super_device_id":"114032646","rank_id":"6"},{"device_id":"7","device_ip":"10.0.3.44","super_device_id":"114098183","rank_id":"7"},{"device_id":"8","device_ip":"10.0.2.45","super_device_id":"114294792","rank_id":"8"},{"device_id":"9","device_ip":"10.0.3.45","super_device_id":"114360329","rank_id":"9"},{"device_id":"10","device_ip":"10.0.2.46","super_device_id":"114556938","rank_id":"10"},{"device_id":"11","device_ip":"10.0.3.46","super_device_id":"114622475","rank_id":"11"},{"device_id":"12","device_ip":"10.0.2.47","super_device_id":"114819084","rank_id":"12"},{"device_id":"13","device_ip":"10.0.3.47","super_device_id":"114884621","rank_id":"13"},{"device_id":"14","device_ip":"10.0.2.48","super_device_id":"115081230","rank_id":"14"},{"device_id":"15","device_ip":"10.0.3.48","super_device_id":"115146767","rank_id":"15"}],"server_id":"10.0.0.1","container_ip":"192.168.247.11"}],"server_count":"1","version":"1.2","super_pod_list":[{"super_pod_id":"1","server_list":[{"server_id":"10.0.0.1"}]}]}
 ……
-</pre>
+```
 
 ### AMCT Logs
 
@@ -541,7 +539,7 @@ When LCNE is running on <term>Ascend 950PR&950DT products</term>, the logs need 
   1. Go to the 1213 frontend of <term>Ascend 950PR&950DT products</term>, run the **collect diagnostic information** command to collect logs.
   2. Go to the `/opt/vrpv8/home/` directory of the 1213 backend of <term>Ascend 950PR&950DT products</term> to obtain `diagnostic_information_*.zip`, and manually decompress all the compressed logs.
 
-- PoD
+- SuperPoD
 
    Log in to PoDManager to collect UBM logs in one-click mode, and manually decompress all the compressed logs. The log directory is as follows:
 
@@ -596,7 +594,7 @@ You are required to manually copy the logs to `{collection_directory}/pymotor_vl
 
 **Memfabric/Memcache**
 
-For log address configuration, see the component document [Configuration Description](https://ascend-memcache.readthedocs.io/zh-cn/latest/memcache_config/#metaservice-config).
+For log address configuration, see [Configuration Description](https://ascend-memcache.readthedocs.io/zh-cn/latest/memcache_config/#metaservice-config).
 
 Assume the log address is `/var/log/memcache_hybrid/`. Run the following command to copy the logs to `{collection_directory}/pymotor_vllm_log/`:
 

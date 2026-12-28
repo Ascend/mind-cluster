@@ -1,7 +1,14 @@
 # K8s RDMA Shared Dev Plugin<a name="ZH-CN_TOPIC_0000002524312661"></a>
 
+This section describes how to install and deploy K8s RDMA Shared Dev Plugin.
+
 - When using the UB RDMA network feature, it is recommended to install K8s RDMA Shared Dev Plugin.
 - Users who only use basic containerization support and resource monitoring can skip installing this component and proceed directly to the next chapter.
+
+## Preparations Before Installation
+
+- When Ascend Docker Runtime is used to automatically mount RDMA devices and drivers, you must install and configure [Ascend Docker Runtime](./02_ascend_docker_runtime.md) first, and ensure that both K8s RDMA Shared Dev Plugin and service containers are created by this runtime. You can determine whether the container is started by Ascend Docker Runtime by checking whether the environment variables of process 1 of the K8s RDMA Shared Dev Plugin container contain `ASCEND_DOCKER_RUNTIME=true`. Reference command: `kubectl exec -n kube-system <pod-name> -- cat /proc/1/environ`.
+- The NAD resource YAML file (`k8s-rdma-shared-dp-nad.yaml`) contains 16 predefined NADs in the `default` namespace, named `ens0f0` to `ens3f3`. When RoCE NICs are used for containerized networking, deploy Multus CNI first, and then deploy this file to complete instantiation. For details about deploying Multus CNI, see [Using RoCE NICs for Containerized Networking](../../../04_usage/00_containerization/05_1825_container_network.md). For field constraints and templates, see [NAD Configuration Example](../../../06_api/19_ub_host_device_cni.md#ZH-CN_TOPIC_nad_config_example).
 
 ## Procedure<a name="section135381552125415"></a>
 
@@ -13,8 +20,8 @@
 
    The output is similar to the following:
 
-    ```ColdFusion
-    k8s-rdma-shared-dp         v26.2.0              ef801847acd2        29 minutes ago      133MB
+    ```output
+    k8s-rdma-shared-dp         v26.3.0              ef801847acd2        29 minutes ago      133MB
     ```
 
    - If yes, go to [Step 2](#li26221441299).
@@ -30,7 +37,7 @@
 
    Startup example:
 
-    ```ColdFusion
+    ```output
     serviceaccount/k8s-rdma-shared-dp created
     clusterrole.rbac.authorization.k8s.io/pods-rdma-role created
     clusterrolebinding.rbac.authorization.k8s.io/pods-rdma-rolebinding created
@@ -45,33 +52,45 @@
 
    The output is similar to the following. **Running** indicates that the component started successfully.
 
-    ```ColdFusion
+    ```output
     NAME                                             READY   STATUS    RESTARTS    AGE
     ...
     rdma-shared-dp-ds-fd6t8                           1/1    Running      0        74s
     ...
     ```
 
+6. <a name="li_nad_apply"></a>(Optional) When RoCE NICs are used for containerized networking, deploy Multus CNI first, and then run the following command to instantiate the predefined NADs.
+
+    ```shell
+    kubectl apply -f k8s-rdma-shared-dp-nad.yaml
+    ```
+
+   Run the following command to confirm that the NADs are instantiated successfully. The output should contain all 16 predefined NADs (`ens0f0` to `ens3f3`).
+
+    ```shell
+    kubectl get network-attachment-definitions -n default
+    ```
+
 > [!NOTE]
 >
->- After the component is installed, if the Pod status of the component is not
-   `Running`, refer to [Component Pod Status Is Not Running](https://gitcode.com/Ascend/mind-cluster/issues/342) for troubleshooting.
->- After the component is installed, if the Pod status of the component is
-   `ContainerCreating`, refer to [Cluster Scheduling Component Pod Is in ContainerCreating State](https://gitcode.com/Ascend/mind-cluster/issues/343) for troubleshooting.
+>- After the component is installed, if the Pod status of the component is not `Running`, refer to [Component Pod Status Is Not Running](https://gitcode.com/Ascend/mind-cluster/issues/342) for troubleshooting.
+>- After the component is installed, if the Pod status of the component is `ContainerCreating`, refer to [Cluster Scheduling Component Pod Is in ContainerCreating State](https://gitcode.com/Ascend/mind-cluster/issues/343) for troubleshooting.
+
+## NPU-DPU Affinity Retrieval<a name="section_npu_dpu_affinity"></a>
+
+K8s RDMA Shared Dev Plugin obtains the affinity between NPUs and UB NICs, which is used for reporting DPU resource information and fault association.
+
+1. The affinity is preferentially obtained from the driver interface: at startup, the component obtains the affinity between each NPU and UB NICs through the DCMI topology query interface (the data source is the same as that of [NPU-NIC Affinity Auto-Discovery](./04_ascend_device_plugin.md#section_npu_nic_auto_discovery)). After that, the component polls the number of valid NICs on the node every 5 minutes, and re-queries only when the number changes. If the query fails, the last valid result is retained.
+2. If the driver does not support this query interface or the query fails, the component falls back to reading the configuration file `/etc/rdma-plugin/npu-nic-mapping.json` built into the image to complete the mapping from NPU IDs to DPU devices.
+3. `-deviceResetTimeout` configures the maximum duration to wait for the driver (DCMI) initialization to complete when the component starts. The value range is [10, 600], in seconds, and the default value is 600. For parameter details, see [Table 1](#table1862682843615).
 
 ## Exclusive Mode Configuration (Beta Feature)<a name="section187410285361"></a>
 
-By default, the component works in shared mode. To use exclusive mode, modify the YAML file in [Step 3](#li26221441999) to add the `-ub-excl-mode` startup parameter. In exclusive mode, the component allocates the real UB devices discovered on the node to the Pod based on the NPU annotation of the service Pod and the NPU-DPU mapping relationship, and writes the allocation result to the Pod's `k8s.v1.cni.cncf.io/device-status` annotation for Multus CNI and UB Host Device CNI to complete device mounting.
+By default, the component works in shared mode. To use exclusive mode, add the `-ub-excl-mode` startup parameter for the component in [Step 3](#li26221441999).
 
-Exclusive mode configuration description:
+Exclusive mode applies only to UB-type devices. After kubelet selects devices, the component mounts the corresponding number of real devices based on the `Allocate` request, and does not support selecting DPUs based on NPU affinity. When Ascend Docker Runtime is used, the selected HCA names are passed through `ASCEND_RDMA_DEVICES`, and the runtime mounts the devices and drivers; otherwise, the component returns the character device mount information.
 
-1. To enable exclusive mode, add `-ub-excl-mode`. For details about the parameter, see [Table 1](#table1862682843615).
-2. The NPU-DPU mapping is obtained from the driver interface first: at startup, the component obtains the topology affinity between each NPU and UB NICs through the DCMI topology query interface (the same data source as [NPU-NIC Affinity Auto-Discovery](04_ascend_device_plugin.md#section_npu_nic_auto_discovery) of Ascend Device Plugin). After that, it polls the number of valid NICs on the node every 5 minutes and re-queries only when the number changes. If the query fails, the last valid result is retained.
-3. If the driver does not support this query interface or the query fails, the component falls back to the configuration file `/etc/rdma-plugin/npu-nic-mapping.json` built into the image to complete the mapping from the NPU ID to the DPU device.
-4. Device allocation in exclusive mode is based on UB-type RDMA devices.
-5. The maximum duration to wait for the driver (DCMI) initialization to complete when the component starts can be configured through `-deviceResetTimeout`. The value range is [10, 600], in seconds, and the default value is 600.
-
-After exclusive mode is enabled, when processing the Pod's `Allocate` request, the component obtains the NPU ID from the service Pod's `huawei.com/npu` annotation (automatically written by Volcano during scheduling), maps it to a DPU device based on the NPU-DPU mapping obtained from the driver query (or the fallback configuration), and completes the allocation.
+Currently, when Volcano is used together with rdma-dp exclusive mode, only full DPU card scheduling is supported.
 
 ## Parameter Description<a name="section1851191618363"></a>
 
@@ -159,7 +178,7 @@ After exclusive mode is enabled, when processing the Pod's `Allocate` request, t
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p19894131961517"><a name="p19894131961517"></a><a name="p19894131961517"></a><span id="ph67327379156"><a name="ph67327379156"></a><a name="ph67327379156"></a>false</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p589551971515"><a name="p589551971515"></a><a name="p589551971515"></a><span id="ph4556742141521"><a name="ph4556742141521"></a><a name="ph4556742141521"></a>Whether to enable the exclusive mode of UB devices. This parameter is a flag bit and does not require a value. After it is enabled, the component allocates real UB devices to the Pod based on the NPU-DPU mapping relationship, and writes the allocation result to the Pod's k8s.v1.cni.cncf.io/device-status annotation. Example: ./k8s-rdma-shared-dp -ub-excl-mode</span></p>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p589551971515"><a name="p589551971515"></a><a name="p589551971515"></a><span id="ph4556742141521"><a name="ph4556742141521"></a><a name="ph4556742141521"></a>Whether to enable the exclusive mode of UB devices. This parameter is a flag bit and does not require a value. After it is enabled, the component mounts the corresponding number of real UB devices based on kubelet's allocation result. Example: ./k8s-rdma-shared-dp -ub-excl-mode</span></p>
 <div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>For the configuration method of exclusive mode, see <a href="#section187410285361">Exclusive Mode Configuration</a>.</p></div></div>
 </td>
 </tr>

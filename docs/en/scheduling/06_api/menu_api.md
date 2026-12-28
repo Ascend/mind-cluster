@@ -8,9 +8,6 @@
 - [ClusterD](./04_clusterd/menu_clusterd.md)
 - [Ascend Operator](05_ascend_operator.md)
 <!-- end id1 -->
-<!-- npu="A3,910b" id2 -->
-- [Elastic-Agent (Interfaces for Resumable Training)](06_elastic_agent.md)
-<!-- end id2 -->
 <!-- npu="950,A3,910b,910,310p" id3 -->
 - [TaskD](./07_taskd/menu_taskd.md)
 - [Ascend Job](08_ascend_job.md)
@@ -42,6 +39,7 @@
 - [Container Manager](18_container-manager.md)
 <!-- end id9 -->
 <!-- npu="950" id10 -->
-- [UB Host Device Cni](19_ub_host_device_cni.md)
+- [UB Host Device CNI](19_ub_host_device_cni.md)
 <!-- end id10 -->
 - [Agent Core, Node Collector, and Kubectl Plugin](20_clusterops_agent.md)
+- [Query Tool APIs](21_clusterops_agent_tools.md)

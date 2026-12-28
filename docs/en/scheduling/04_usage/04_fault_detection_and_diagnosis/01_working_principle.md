@@ -1,10 +1,12 @@
 # Working Principle
 
+This section describes the fault detection and online stress testing mechanisms of MindCluster cluster scheduling components.
+
 ## Overall Architecture of Fault Detection
 
 Among MindCluster cluster scheduling components, Ascend Device Plugin detects NPU chip faults and NPU parameter plane network faults, NodeD detects server node faults, shared storage faults, and UnifiedBus slow network faults, ClusterD detects public faults, and Volcano detects service plane container exceptions. The overall fault detection architecture is shown in the following figure.
 
-![](../../../figures/scheduling/250411110432760.png)
+![Overall fault detection architecture: components on compute servers collect NPU chip, node, storage, and network faults and report them to ClusterD on the management server](../../../figures/scheduling/250411110432760.png)
 
 1. After Ascend Device Plugin on a compute server obtains NPU chip faults and parameter plane network faults through the driver, it reports the fault information to the management server.
 2. After NodeD on a compute server obtains server node fault, shared storage fault, and UnifiedBus slow network fault information through the driver, it reports the fault information to the management server.
@@ -33,7 +35,7 @@ MindCluster supports the online stress testing feature, that is, during training
 - Ensure that features related to process-level recovery have been enabled.
 - ClusterD cannot be restarted during stress testing. If ClusterD restarts abnormally, you need to restart training and deliver the stress testing job.
 - During stress testing, the hot reset function must be disabled.
-- For P2P stress testing, ensure that the free memory on the device side is greater than 10 GB.
+- For P2P stress testing, ensure that the free memory on the Device side is greater than 10 GB.
 - For the MindSpore training framework, set `export TASKD_PROCESS_ENABLE="on"` before starting TaskD Manager.
 - This function depends on the MindIO component. Before using it, learn about the [constraints](../../07_references/00_fault_recovery_acceleration/02_installation_and_deployment.md#constraints) of MindIO.
 
@@ -52,7 +54,7 @@ MindCluster supports the online stress testing feature, that is, during training
 
 **Figure 1** Working principle<a name="fig9336113210132"></a>
 
-![](../../../figures/scheduling/schematic-diagram-10.png "Working principle")
+![Online stress testing principle: the AI platform delivers a stress testing command through ClusterD, MindIO suspends training, TaskD performs hardware stress testing, and then training resumes](../../../figures/scheduling/schematic-diagram-10.png "Working principle")
 
 The steps in the preceding working principle diagram are described as follows.
 
@@ -106,7 +108,7 @@ For users who do not use MindSpeed-LLM or the MindCluster platform, complete the
 </td>
 <td class="cellrowborder" valign="top" width="18.01%" headers="mcps1.2.5.1.3 "><p id="p6553121803118"><a name="p6553121803118"></a>AI platform</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.75%" headers="mcps1.2.5.1.4 "><p id="p1660265933015"><a name="p1660265933015"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
+<td class="cellrowborder" valign="top" width="23.75%" headers="mcps1.2.5.1.4 "><p id="p1660265933015"><a name="p1660265933015"></a><a href="https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/clusterd/pkg/application/recover/om_controller.go" target="_blank" rel="noopener noreferrer">Link</a></p>
 </td>
 </tr>
 </tbody>

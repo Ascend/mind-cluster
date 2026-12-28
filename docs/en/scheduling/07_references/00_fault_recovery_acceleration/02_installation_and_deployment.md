@@ -1,10 +1,12 @@
 # Installation and Deployment
 
+This chapter describes how to install and deploy the MindIO TFT fault recovery acceleration feature, including preparations, software and hardware requirements, software package download and verification, and SDK installation and uninstallation on compute nodes.
+
 ## Before You Start
 
 ### Disclaimer
 
-This document may contain third-party information, products, services, software, components, data, or content (collectively referred to as "third-party content"). Huawei does not control and assumes no responsibility for third-party content, including but not limited to accuracy, compatibility, reliability, availability, legality, appropriateness, performance, non-infringement, update status, etc., unless otherwise explicitly stated in this document. Mentioning or referencing any third-party content in this document does not imply endorsement or warranty by Huawei.
+This document may contain third-party information, products, services, software, components, data, or content (collectively referred to as "third-party content"). Huawei does not control and assumes no responsibility for third-party content, including but not limited to accuracy, compatibility, reliability, availability, legality, appropriateness, performance, non-infringement, and update status, unless otherwise explicitly stated in this document. Mentioning or referencing any third-party content in this document does not imply endorsement or warranty by Huawei.
 
 If you require third-party licenses, obtain them through legal means, unless otherwise explicitly stated in this document.
 
@@ -32,7 +34,7 @@ If you require third-party licenses, obtain them through legal means, unless oth
 - MindIO TTP does not use the MindIO ACP feature. After MindIO TTP completes saving the dying gasp checkpoint, it terminates the training process. To ensure that the dying gasp checkpoint has been saved to persistent storage before the process exits, MindIO TTP is constrained to write data directly to persistent storage rather than using the asynchronous checkpoint saving method.
 - MindIO TFT currently does not support cascading failure scenarios. For example, if another fault occurs while MindIO TTP is saving, the save operation will fail.
 - MindIO TFT increases memory usage. For details, see [Table 1 Theoretical numerical changes of optimizer parameters between the native optimizer and the optimizer after enabling the fast fault recovery feature](./03_usage_guidance.md#table_tft_03).
-- The UCE fast fault recovery feature of MindIO TFT supports UCE faults occurring in the following memory space ranges: (1) model parameters (2) optimizer parameters
+- The UCE fast fault recovery feature of MindIO TFT supports UCE faults occurring in the following memory space ranges: (1) model parameters and (2) optimizer parameters.
 - The TLS (Transport Layer Security) is enabled by default. Disabling it may allow forged Controller connections, affecting the training process.
 - MindIO ARF requires multiple nodes (≥ 2), does not support Controller node failures, and does not support cascading failures. After MindIO ARF repair fails, MindCluster controls the subsequent process.
 - The default log storage path is the `logs/ttp_log.log` file in the same directory as the running script. You can configure it in the running script. The default log level is "INFO". The size limit for a single log file is 10 MB, and logs are written in append‑only mode. When a log file reaches the size limit, it rolls over to a new log file. The maximum number of rolling log files is five, with older files being overwritten in a circular manner.
@@ -43,7 +45,7 @@ If you require third-party licenses, obtain them through legal means, unless oth
 
 **Figure 1** Deployment logic diagram
 
-![](../../../figures/scheduling/deployment-logic-ttp.png)
+![Deep learning platform deployment logic diagram: the management node, compute nodes, and storage node are connected through the service plane, storage plane, and parameter plane networks, and MindIO TFT is deployed only on compute nodes](../../../figures/scheduling/deployment-logic-ttp.png)
 
 Nodes related to the deep learning platform and training tasks include compute nodes and storage nodes. The main functions of each type of node are as follows:
 
@@ -57,7 +59,7 @@ Network planes are divided into:
 - Parameter plane: Used for parameter exchange and connection between training nodes during distributed training.
 
     > [!NOTE]
-    > - The logical deployment diagram shows the complete schematic diagram of the deep learning platform. The MindIO TFT feature only requires deploying an SDK on the compute node, and does not involve the installation and deployment on the storage node.
+    > - The logical deployment diagram shows the complete architecture of the deep learning platform. The MindIO TFT feature only requires deploying an SDK on the compute node, and does not involve the installation and deployment on the storage node.
     > - The MindIO TFT SDK needs to communicate with each other on the compute nodes and send heartbeat packets, which requires the service plane network. The SDK is deployed symmetrically on all compute nodes running large model training. There is no distinction between management nodes and compute nodes during deployment.
 
 ### Environment Requirements
@@ -85,9 +87,9 @@ Before installation, ensure the following environments are installed, as shown i
 |Operating system|<ul><li>CentOS 7.6</li><li>Ubuntu 18.04</li><li>Ubuntu 20.04</li><li>Ubuntu 22.04</li></ul>|All nodes|-|
 |Python|3.8 to 3.12|Compute node|User-installed|
 |Torch|2.7.1|Compute node|User-installed|
-|TorchNPU|26.2.0|Compute node|User-installed|
-|CANN|9.2.0|Compute node|User-installed|
-|Driver and firmware|26.2.0|Compute node|User-installed|
+|TorchNPU|26.3.0|Compute node|User-installed|
+|CANN|9.3.0|Compute node|User-installed|
+|Driver and firmware|26.3.0|Compute node|User-installed|
 
 ### Preparing the Software Package
 
@@ -180,7 +182,7 @@ Install MindIO TFT SDK in the Python environment used by the large model trainin
 
     - If this is the first time you are installing the MindIO TFT SDK, the following output indicates a successful installation.
 
-        ```bash
+        ```output
         Processing ./mindio_ttp-{mindio_ttp_version}-py3-none-linux_{arch}.whl
         Installing collected packages: mindio_ttp
         Successfully installed mindio_ttp-{mindio_ttp_version}
@@ -188,7 +190,7 @@ Install MindIO TFT SDK in the Python environment used by the large model trainin
 
     - If this is not the first time you are installing the MindIO TFT SDK, the following output indicates a successful installation.
 
-        ```bash
+        ```output
         Processing ./mindio_ttp-{mindio_ttp_version}-py3-none-linux_{arch}.whl
         Installing collected packages: mindio_ttp
           Attempting uninstall: mindio-ttp

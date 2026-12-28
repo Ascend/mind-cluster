@@ -10,7 +10,7 @@ This section describes how to destroy a specified vNPU.
 
 Run **npu-smi set -t destroy-vnpu -i 0 -c 0 -v 100** to destroy vNPU 100 of chip 0 on device 0. If the following information is displayed, the vNPU is successfully destroyed:
 
-```ColdFusion
+```output
        Status : OK
        Message : Destroy vnpu 100 success
 ```

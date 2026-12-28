@@ -2,7 +2,7 @@
 
 MindCluster allows you to deploy inference jobs through Infer Operator for scheduling and rescheduling of faulty instances.
 
-This chapter only describes the principles of related features and corresponding configuration examples. You can refer to the configuration examples to deploy Infer Operator inference jobs.
+This chapter only describes the principles of the features of Infer Operator inference jobs and corresponding configuration examples. You can refer to the configuration examples to deploy Infer Operator inference jobs.
 
 ## Prerequisites
 
@@ -20,11 +20,11 @@ Before deploying an Infer Operator inference job, ensure that the related compon
 - Atlas 800I A2
 - Atlas 800I A3
 - Atlas 350 accelerator card
-- Atlas 850E
-- Atlas 850
+- Atlas 850E SuperPoD (Air-Cooled)
+- Atlas 850 SuperPoD (Air-Cooled)
 - Atlas 650E
 - Atlas 650
-- Atlas 950 SuperPoD
+- Atlas 950 SuperPoD (Liquid-Cooled)
 
 ## Usage Methods
 
@@ -35,7 +35,7 @@ MindCluster supports deploying Infer Operator inference jobs in the following wa
   - [One-Click Deployment Using the MindCluster Deployment Tool](./01_deploying_infer_operator_inference_job_with_vllm_proxy.md#one-click-deployment-and-usage-via-mindcluster-deployment-tool): Deploy the job using an automated script based on a reference design.
 - [Deploying an Infer Operator Inference Job Based on MindIE PyMotor](./02_deploying_infer_operator_inference_job_with_mindie_pymotor.md).
 
->[!NOTE]
+> [!NOTE]
 >
 > If you have not configured a RoCE network or the RoCE network is unhealthy:
 >
@@ -44,8 +44,8 @@ MindCluster supports deploying Infer Operator inference jobs in the following wa
 >
 > Infer Operator supports deploying the following roles within the same InferServiceSet:
 >
-> - Inference roles that request NPU resources (such as Prefill and Decode)
-> - General-computing roles that do not request NPU resources (such as Router, MetaService, etc.)
+> - Inference roles that request NPU resources (such as Prefill and Decode).
+> - General-computing roles that do not request NPU resources (such as Router, MetaService, etc.).
 >
 > The deployment, priority, and rescheduling configurations of general-computing roles are the same as those of inference roles and reuse the existing YAML parameters. The differences are:
 >

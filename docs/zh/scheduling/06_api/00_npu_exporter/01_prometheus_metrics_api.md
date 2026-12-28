@@ -2696,7 +2696,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 </th>
 </tr>
 </thead>
-<tbody><tr id="row191916565240"><td class="cellrowborder" rowspan="7" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p11251921132717"><a name="p11251921132717"></a><a name="p11251921132717"></a>标签1</p>
+<tbody><tr id="row191916565240"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p11251921132717"><a name="p11251921132717"></a><a name="p11251921132717"></a>标签1</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p845273212520"><a name="p845273212520"></a><a name="p845273212520"></a>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
 </td>
@@ -2728,7 +2728,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p175458386311"><a name="p175458386311"></a><a name="p175458386311"></a>string</p>
 </td>
 </tr>
-<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538"><a name="p173531633538"></a><a name="p173531633538"></a>string</p>
 </td>
@@ -2738,7 +2738,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538uu"><a name="p173531633538uu"></a><a name="p173531633538uu"></a>string</p>
 </td>
 </tr>
-<tr id="row3907925453"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p610614317312"><a name="p610614317312"></a><a name="p610614317312"></a>标签2</p>
+<tr id="row3907925453"><td class="cellrowborder" rowspan="10" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p610614317312"><a name="p610614317312"></a><a name="p610614317312"></a>标签2</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p189077251559"><a name="p189077251559"></a><a name="p189077251559"></a>container_name：容器名，输出格式为“Pod Namespace_Pod名_容器名”。如果进程运行在宿主机上，该值为空。一张NPU卡被多个Pod挂载的场景下，每个Pod只有1个业务进程时，该值正常展示；每个Pod有多个业务进程时，该值不保证准确性。</p>
 </td>
@@ -2775,7 +2775,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p189075251752"><a name="p189075251752"></a><a name="p189075251752"></a>string</p>
 </td>
 </tr>
-<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id：<span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id：<span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735"><a name="p110615431735"></a><a name="p110615431735"></a>string</p>
 </td>
@@ -2833,7 +2833,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1420741911167"><a name="p1420741911167"></a><a name="p1420741911167"></a>bool</p>
 </td>
 </tr>
-<tr id="row10217101831"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p19218160939"><a name="p19218160939"></a><a name="p19218160939"></a>标签4</p>
+<tr id="row10217101831"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p19218160939"><a name="p19218160939"></a><a name="p19218160939"></a>标签4</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p103704551136"><a name="p103704551136"></a><a name="p103704551136"></a>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
 </td>
@@ -2865,7 +2865,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p53720552037"><a name="p53720552037"></a><a name="p53720552037"></a>string</p>
 </td>
 </tr>
-<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id：<span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id：<span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>昇腾AI处理器</span>唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310"><a name="p173738556310"></a><a name="p173738556310"></a>string</p>
 </td>
@@ -2881,7 +2881,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p133731556314"><a name="p133731556314"></a><a name="p133731556314"></a>string</p>
 </td>
 </tr>
-<tr id="row97376712319"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p167371271038"><a name="p167371271038"></a><a name="p167371271038"></a>标签5</p>
+<tr id="row97376712319"><td class="cellrowborder" rowspan="10" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p167371271038"><a name="p167371271038"></a><a name="p167371271038"></a>标签5</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p13670533839"><a name="p13670533839"></a><a name="p13670533839"></a>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
 </td>
@@ -2923,7 +2923,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p109311556343"><a name="p109311556343"></a><a name="p109311556343"></a>string</p>
 </td>
 </tr>
-<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417"><a name="p693218593417"></a><a name="p693218593417"></a>string</p>
 </td>
@@ -2933,7 +2933,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417uu"><a name="p693218593417uu"></a><a name="p693218593417uu"></a>string</p>
 </td>
 </tr>
-<tr id="row11396133454012"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p127054914110"><a name="p127054914110"></a><a name="p127054914110"></a>标签6</p>
+<tr id="row11396133454012"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p127054914110"><a name="p127054914110"></a><a name="p127054914110"></a>标签6</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p1170559184111"><a name="p1170559184111"></a><a name="p1170559184111"></a>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
 </td>
@@ -2970,7 +2970,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p12706159184120"><a name="p12706159184120"></a><a name="p12706159184120"></a>string</p>
 </td>
 </tr>
-<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412"><a name="p137061791412"></a><a name="p137061791412"></a>string</p>
 </td>
@@ -2980,7 +2980,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412uu"><a name="p137061791412uu"></a><a name="p137061791412uu"></a>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签7</p>
+<tr><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签7</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
 </td>
@@ -3017,7 +3017,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
@@ -3027,7 +3027,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签8</p>
+<tr><td class="cellrowborder" rowspan="10" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签8</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>container_name：容器名。一张NPU卡被多个Pod挂载的场景下，该值为not_displayed_for_multi_pod。</p>
 </td>
@@ -3069,7 +3069,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用UUID标签；该标签后续版本将删除。</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id：昇腾AI处理器唯一标识，可作为NPU的UUID。<term>Ascend 950PR&950DT系列产品</term>该值为空，请使用uuid标签；该标签后续版本将删除。</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
 </td>
@@ -3115,7 +3115,7 @@ npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",
 </tr>
 <tr><td class="cellrowborder" rowspan="1" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>标签11</p>
 </td>
-<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>metric：有效性指标所描述的指标名称，用来指明当前这条valid指标说明的是哪个指标的数值是否有效。取值为所描述指标名去掉enpu_npu_或enpu_vnpu_前缀后的部分。例如：enpu_npu_metric_valid{phy_id="0",metric="utilization_percent"} 1 表示enpu_npu_utilization_percent当前值有效；enpu_vnpu_metric_valid{…,metric="hbm_used_bytes"} 1 表示enpu_vnpu_hbm_used_bytes当前值有效。取值范围：<ul><li>`enpu_npu_metric_valid`：utilization_percent、aicore_utilization_percent、aicpu_utilization_percent、ctrlcpu_utilization_percent、cube_utilization_percent、vector_utilization_percent</li><li>`enpu_vnpu_metric_valid`：hbm_used_bytes、utilization_percent、aicore_utilization_percent</li></ul></p>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>metric：有效性指标所描述的指标名称，用来指明当前这条指标的数值是否有效。取值为所描述指标名去掉enpu_npu_或enpu_vnpu_前缀后的部分。例如：enpu_npu_metric_valid{phy_id="0",metric="utilization_percent"} 1 表示enpu_npu_utilization_percent当前值有效；enpu_vnpu_metric_valid{…,metric="hbm_used_bytes"} 1 表示enpu_vnpu_hbm_used_bytes当前值有效。取值范围：<ul><li>enpu_npu_metric_valid：utilization_percent、aicore_utilization_percent、aicpu_utilization_percent、ctrlcpu_utilization_percent、cube_utilization_percent、vector_utilization_percent</li><li>enpu_vnpu_metric_valid：hbm_used_bytes、utilization_percent、aicore_utilization_percent</li></ul></p>
 </td>
 <td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>string</p>
 </td>

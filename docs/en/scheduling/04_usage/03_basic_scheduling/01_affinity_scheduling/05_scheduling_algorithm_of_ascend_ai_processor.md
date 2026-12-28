@@ -1,12 +1,14 @@
 # Scheduling Algorithm of Ascend AI Processor<a name="ZH-CN_TOPIC_0000002511346839"></a>
 
+This chapter describes the scheduling algorithm of Ascend AI processors, including the processes of job validation, node preselection, node prioritization, Ascend AI processor selection, and allocation result submission.
+
 ## Process Introduction<a name="ZH-CN_TOPIC_0000002511346865"></a>
 
-The scheduler's scheduling process mainly includes job validation, node pre-selection, node prioritization, Ascend AI processor selection, and submission of allocation results. For the implementation of Volcano's affinity scheduling code, please refer to the [ascend-for-volcano](https://gitcode.com/Ascend/mind-cluster/tree/master/component/ascend-for-volcano) open-source repository. You can refer to the code to integrate affinity scheduling strategies into your schedulers. The following uses the Ascend AI processor of <term>Atlas training products</term> as an example to introduce the Volcano scheduling process.
+The scheduler's scheduling process mainly includes job validation, node pre-selection, node prioritization, Ascend AI processor selection, and submission of allocation results. For the implementation of Volcano's affinity scheduling code, refer to the [ascend-for-volcano](https://gitcode.com/Ascend/mind-cluster/tree/master/component/ascend-for-volcano) open-source repository. You can refer to the code to integrate affinity scheduling strategies into your schedulers. The following uses the Ascend AI processor of <term>Atlas training products</term> as an example to introduce the Volcano scheduling process.
 
 **Figure 1** Volcano scheduling process<a name="fig17808636817"></a>
 
-![](../../../../figures/scheduling/volcano-scheduling.png)
+![Flowchart of Volcano affinity scheduling: the sequence of the five steps of job validation, node preselection, node prioritization, Ascend AI processor selection, and allocation result submission](../../../../figures/scheduling/volcano-scheduling.png)
 
 **Process Description<a name="section59871036124915"></a>**
 
@@ -24,7 +26,7 @@ Determines the number of Ascend AI processors required for a job. For <term>Atla
 
 **Specific Implementation<a name="section158817331130"></a>**
 
-For the specific code implementation, refer to the [ValidNPUJob](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/base/frame.go) method. The `ValidNPUJob` method is used to validate the rationality of the configuration submitted by the user. At this stage, it does not check whether the actual resources in the cluster environment are sufficient; instead, it simply validates whether the key fields of a job are complete, whether the field value ranges are correct, and whether the fields match each other.
+For the specific code implementation, refer to the [ValidNPUJob](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/base/frame.go) method. The `ValidNPUJob` method is used to validate the rationality of the configuration submitted by the user. At this stage, it does not check whether the actual resources in the cluster environment are sufficient; instead, it simply validates whether the key fields of a job are complete, whether the field value ranges are correct, and whether the fields match each other.
 
 ## Node Pre-selection<a name="ZH-CN_TOPIC_0000002479386932"></a>
 
@@ -36,7 +38,7 @@ For example, if a job requires 4 Ascend AI processors and a node has 4 Ascend AI
 
 **Specific Implementation<a name="section185864321413"></a>**
 
-For the specific code implementation, refer to the [CheckNodeNPUByTask](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go) method. It obtains the number of Ascend AI processors requested by the training job through the `GetTaskReqNPUNum` method, and then obtains the available NPU resources of the node through the `GetUsableTopFromNode` method. The `JudgeNodeAndTaskNPU` method implements the function of determining whether the node's NPU resources meet the job requirements.
+For the specific code implementation, refer to the [CheckNodeNPUByTask](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go) method. It obtains the number of Ascend AI processors requested by the training job through the `GetTaskReqNPUNum` method, and then obtains the available NPU resources of the node through the `GetUsableTopFromNode` method. The `JudgeNodeAndTaskNPU` method implements the function of determining whether the node's NPU resources meet the job requirements.
 
 ## Node Prioritization<a name="ZH-CN_TOPIC_0000002479226940"></a>
 
@@ -48,7 +50,7 @@ For example, a Pod requires 1 Ascend AI processor. There are two nodes A and B t
 
 **Specific Implementation<a name="section15355114514519"></a>**
 
-For the specific code implementation, refer to the [ScoreBestNPUNodes](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go) method, where the `getNodeBestScore` method implements node priority determination based on affinity. When selecting nodes, it first checks whether switch affinity scheduling and logical SuperPoD affinity scheduling are configured. If neither switch affinity scheduling nor logical SuperPoD affinity scheduling is configured, the normal node prioritization principle is used.
+For the specific code implementation, refer to the [ScoreBestNPUNodes](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go) method, where the `getNodeBestScore` method implements node priority determination based on affinity. When selecting nodes, it first checks whether switch affinity scheduling and logical SuperPoD affinity scheduling are configured. If neither switch affinity scheduling nor logical SuperPoD affinity scheduling is configured, the normal node prioritization principle is used.
 
 **Normal Node Prioritization Principle<a name="section1797111616358"></a>**
 
@@ -73,9 +75,9 @@ The idle switch resources are divided into two 2D arrays. One is partitioned hor
 - Partitioning method 1: Partition by nodes under a Leaf switch, for example, a group like `[node1,node2,node3,node4]`.
 - Partitioning method 2: Partition by relative position under a Leaf switch, for example, a group like `[node1,node5,node9,node13,node17,node21]`.
 
-**Figure 2**  2D array partitioning<a name="fig177844214611"></a>
+**Figure 2** 2D array partitioning<a name="fig177844214611"></a>
 
-![](../../../../figures/scheduling/2d_array_partitioning.png)
+![Schematic of 2D array partitioning for switch affinity scheduling: horizontal partitioning by nodes under a Leaf switch and vertical partitioning by node relative positions](../../../../figures/scheduling/2d_array_partitioning.png)
 
 **Table 1** Node prioritization principles
 
@@ -92,7 +94,7 @@ The idle switch resources are divided into two 2D arrays. One is partitioned hor
 
     **Figure 3** SuperPoD prioritization order<a name="fig0751121511273"></a>
 
-    ![](../../../../figures/scheduling/superpod_prioritization_order.png)
+    ![Schematic of the logical SuperPoD prioritization order: in Queue 1, SuperPoDs are selected in the order of 18, 26, 19, and 27 up to 33 available nodes](../../../../figures/scheduling/superpod_prioritization_order.png)
 
 3. If resources are still insufficient, use the resources in Queue 2. Queue 2 is sorted by the number of remaining nodes in descending order, and SuperPoD selection proceeds from the first entry onward.
 4. If resources are still insufficient, and the SuperPoD affinity scheduling policy configured for the job is `Soft` (non-mandatory affinity, `super-pod-affinity = soft`), use the resources in Queue 3. Queue 3 is sorted by remaining nodes in descending order, and SuperPoD selection proceeds from the first entry onward.
@@ -100,7 +102,7 @@ The idle switch resources are divided into two 2D arrays. One is partitioned hor
 >[!NOTE]
 >
 >- Soft affinity only supports Job-level rescheduling.
->- If soft affinity is enabled for a service, in order to prioritize service operation, when a physical SuperPoD cannot satisfy logical SuperPoD scheduling, cross-SuperPoD scheduling will be performed, but this may cause a certain decline in service performance.
+>- If soft affinity is enabled for a service, to prioritize service operation, when a physical SuperPoD cannot satisfy logical SuperPoD scheduling, cross-SuperPoD scheduling will be performed, but this may cause a certain decline in service performance.
 
 <!-- npu="950" id1 -->
 **Logical Rack Affinity Scheduling<a name="section941034517443"></a>**
@@ -110,7 +112,7 @@ The idle switch resources are divided into two 2D arrays. One is partitioned hor
 
     **Figure 4** Logical rack prioritization order<a name="fig_logic_frame_select_order"></a>
 
-    ![](../../../../figures/scheduling/logical-rack-prioritization-order.PNG)
+    ![Schematic of the logical rack prioritization order: when the remaining available nodes of physical racks are 2, 4, 6, and 8, the physical rack with 8 remaining nodes is preferentially selected](../../../../figures/scheduling/logical-rack-prioritization-order.PNG)
 
 3. If only physical racks with 2, 4, and 6 remaining available nodes exist in the SuperPoD, then following the principle of minimizing fragmentation, the physical rack with 2 remaining nodes is selected first, followed by the physical rack with 4 remaining nodes, and then the physical rack with 6 remaining nodes.
 4. If only physical racks with 2 and 4 remaining available nodes exist in the SuperPoD, and the `Soft` affinity policy is enabled (`super-pod-affinity = Soft`), selection will be made from other SuperPoDs, with the selection strategy being sorted by the number of remaining nodes in ascending order.
@@ -125,5 +127,5 @@ For example, if a Pod requires 1 Ascend AI processor and the two HCCL rings on t
 
 **Specific Implementation<a name="section94176351465"></a>**
 
-For specific code implementation, please refer to the [UseAnnotation](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go) method in the open-source code, where the `SelectNPUFromNode` method implements the function of selecting Ascend AI processors from a node based on affinity.
+For specific code implementation, refer to the [UseAnnotation](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.3.0/component/ascend-for-volcano/internal/npu/ascend910/ascend910old/module910x8/frame.go) method in the open-source code, where the `SelectNPUFromNode` method implements the function of selecting Ascend AI processors from a node based on affinity.
 <!-- end id1 -->

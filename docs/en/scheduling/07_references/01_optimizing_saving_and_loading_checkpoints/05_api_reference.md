@@ -5,7 +5,7 @@ MindIO ACP provides high-performance asynchronous checkpoint capabilities, enabl
 |API|Description|
 |--|--|
 |initialize|Initializes the MindIO ACP Client and configures parameters such as memory pool size and the number of concurrent write threads.|
-|save|Saves data to a specified path, supporting both memfs and fopen modes.|
+|save|Saves data to a specified path, supporting both MemFS and fopen modes.|
 |multi_save|Saves the same data to multiple files, suitable for multi-replica scenarios.|
 |register_checker|Registers an asynchronous callback function for data integrity verification.|
 |load|Loads objects persisted by the save/multi_save APIs from files.|

@@ -12,8 +12,8 @@ The fields in the custom metric file are shown in [Table 1](#ZH-CN_TOPIC_0000002
 |--|--|--|
 |version|string|Fixed value: 1.0.|
 |name|string|Metric name. Cannot be empty. Length cannot exceed 128. Only letters, digits, and underscores are supported, and the name cannot start with a digit.|
-|desc|string|Detailed description of the metric. Cannot be empty. Length cannot exceed 1024.|
-|timestamp|timestamp|Update timestamp of the metric, in us.|
+|desc|string|Detailed introduction of the metric. Cannot be empty. Length cannot exceed 1024.|
+|timestamp|timestamp|Update timestamp of the metric, in μs.|
 |data_list|list|Non-empty array. Length cannot exceed 128.|
 |-value|float|Value of the metric.|
 |-label|json|Label of the metric. Both keys and values in the JSON must be of string type. Keys can contain only letters, digits, and underscores, and cannot start with a digit. The number of child elements in the JSON cannot exceed 10.|
@@ -68,7 +68,7 @@ The fields in the custom metric file are shown in [Table 1](#ZH-CN_TOPIC_0000002
 
 ## Example of Custom Metric Reporting in Telegraf
 
-```ColdFusion
+```output
 /tmp/data/data.json,device=hisi_sicl10_pa0,direction=in,host=ubuntu20,link=0,numa=2,path=P0->P1 hccs_bandwidth=190.02 1766456419845127000
 /tmp/data/data.json,device=hisi_sicl10_pa0,direction=in,host=ubuntu20,link=1,numa=2,path=P2->P1 hccs_bandwidth=143.09 1766456419845127000
 ```

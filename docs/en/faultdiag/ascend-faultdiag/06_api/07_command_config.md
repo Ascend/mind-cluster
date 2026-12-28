@@ -2,7 +2,7 @@
 
 ## Function Description
 
-Used to manage custom configuration files. You can configure whether to support cleaning ModelArts key logs, configure the size of console logs to read, configure parsing of custom files, and so on.
+Used to manage custom configuration files. You can configure whether to support parsing ModelArts key logs, configure the size of console logs to read, configure parsing of custom files, and so on.
 
 ## Syntax
 
@@ -15,9 +15,9 @@ ascend-fd config [-h] (-u UPDATE | -s | -c)
 | Parameter    | Type   | Mandatory                          | Description                                                       |
 |--------------|--------|------------------------------------|-------------------------------------------------------------------|
 | `-h`, `--help`   | -      | No                                 | Displays help information.                                        |
-| `-u`, `--update` | String | Mandatory (mutually exclusive with `-s`, `-c`) | Path of the JSON file for adding or modifying custom configuration. |
-| `-s`, `--show`   | -      | Mandatory (mutually exclusive with `-u`, `-c`) | Views the current custom configuration information.               |
-| `-c`, `--check`  | -      | Mandatory (mutually exclusive with `-u`, `-s`) | Validates the `custom-fd-config.json` file.                         |
+| `-u`, `--update` | String | Yes (mutually exclusive with `-s`, `-c`) | Path of the JSON file for adding or modifying custom configuration. |
+| `-s`, `--show`   | -      | Yes (mutually exclusive with `-u`, `-c`) | Views the current custom configuration information.               |
+| `-c`, `--check`  | -      | Yes (mutually exclusive with `-u`, `-s`) | Validates the `custom-fd-config.json` file.                         |
 
 ## Usage Examples
 
@@ -34,7 +34,7 @@ ascend-fd config -u <custom-config.json>
 
 Example output:
 
-```text
+```output
 The custom config file was updated successfully.
 ```
 
@@ -80,9 +80,9 @@ The custom configuration file is in JSON format.
     | Field                                 | Type         | Default Value | Description                                                          |
     |---------------------------------------|--------------|---------------|---------------------------------------------------------------|
     | `enable_model_asrt`                   | Boolean      | `false`         | Whether to parse ModelArts key logs                               |
-    | `train_log_size`                      | Integer      | `1048576` (1MB) | Configures the size of console logs to read, in bytes                             |
+    | `train_log_size`                      | Integer      | `1048576` (1 MB) | Configures the size of console logs to read, in bytes                             |
     | `custom_parse_file`                   | List[Object] | []            | Configures custom files to parse, with a maximum of 10 supported                          |
-    | `custom_parse_file[].file_path_glob`  | String       | —             | Matches files by Unix-style wildcard pattern under the large directory specified by `--custom_log` |
+    | `custom_parse_file[].file_path_glob`  | String       | —             | Matches files by Unix-style wildcard pattern under the directory specified by `--custom_log` |
     | `custom_parse_file[].log_time_format` | String       | —             | Time format of the log file, following the standard date-time format string                |
     | `custom_parse_file[].source_file`     | List[String] | —             | Log file type, with a maximum of 10 supported                                  |
     | `timezone_config`                     | Object       | —             | Time zone configuration                                                      |
@@ -91,7 +91,7 @@ The custom configuration file is in JSON format.
 > [!NOTE]
 >
 > - If you have configured custom file parsing rules, that is, the `custom_parse_file` field in the JSON file, the command (`ascend-fd parse --custom_log worker0/ -o <output_dir>`) can be executed to parse the custom files. Files matched by the wildcard pattern (`worker0/test_custom/*.log` according to the example) will be parsed.
-> - For custom log file parsing, only the `--custom_log command` is supported; the `-i` command is not supported.
+> - For custom log file parsing, only the `--custom_log` command is supported; the `-i` command is not supported.
 
 ## Notes
 

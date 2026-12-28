@@ -1,5 +1,7 @@
 # DPU Exporter<a name="ZH-CN_TOPIC_0000002511426332"></a>
 
+This section describes how to install and deploy DPU Exporter.
+
 - When you use **DPU resource monitoring**, DPU Exporter must be installed. This component can connect to Prometheus and can be deployed in container mode or binary mode.
 - If you do not use **DPU resource monitoring**, you do not need to install DPU Exporter. Skip this section.
 
@@ -18,9 +20,15 @@ Before installing DPU Exporter, familiarize yourself with the related constraint
 </thead>
 <tbody><tr id="row115077513272"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p17925222412"><a name="p17925222412"></a><a name="p17925222412"></a>DPU driver and tools</p>
 </td>
-<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p450745142713"><a name="p450745142713"></a><a name="p450745142713"></a><span id="ph10112356112714"><a name="ph10112356112714"></a><a name="ph10112356112714"></a>DPU Exporter</span> periodically calls the <code>hinicadm5</code> tool to query DPU's global metrics and reads the sysfs interface under <code>/sys/class/net/</code> to obtain interface-level metrics. To upgrade the driver or tools, stop service jobs first and then stop the <span id="ph154413248376"><a name="ph154413248376"></a><a name="ph154413248376"></a>DPU Exporter</span> service.</p>
+<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p450745142713"><a name="p450745142713"></a><a name="p450745142713"></a><span id="ph10112356112714"><a name="ph10112356112714"></a><a name="ph10112356112714"></a>DPU Exporter</span> periodically calls the <code>hinicadm5</code> tool to query DPU card-level global metrics, runs the <code>rdma resource show</code> command to obtain RDMA device-level metrics, and reads the sysfs interface under <code>/sys/class/net/</code> to obtain interface-level metrics. To upgrade the driver or tools, stop service jobs first and then stop the <span id="ph154413248376"><a name="ph154413248376"></a><a name="ph154413248376"></a>DPU Exporter</span> service.</p>
 <div class="note" id="note1993172317416"><a name="note1993172317416"></a><a name="note1993172317416"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><div class="p" id="zh-cn_topic_0000002479226379_p18934232419"><a name="zh-cn_topic_0000002479226379_p18934232419"></a><a name="zh-cn_topic_0000002479226379_p18934232419"></a>In container deployment, ensure that <code>hinicadm5</code> on the host is located in the <code>/usr/sbin/</code> directory. The file has been mounted to the container through hostPath in the YAML. Dynamic link libraries that <code>hinicadm5</code> depends on (such as <code>libmnl</code>) have been installed in the image during image build.</div>
 </div></div>
+</td>
+</tr>
+<tr id="row_dpu_rdma"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p_dpu_rdma_cat">RDMA tool and network namespace</p>
+</td>
+<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_rdma_desc">DPU Exporter obtains RDMA device-level metrics by running the <code>rdma resource show</code> command. In container deployment, iproute2 is already installed in the Ubuntu image and iproute is already installed in the openEuler image, so <code>rdma</code> does not need to be mounted from the host. In binary deployment, iproute2 (Ubuntu/Debian) or iproute (openEuler/RHEL) must be installed on the host, and <code>rdma</code> is located in <code>/usr/bin/</code> and <code>/usr/sbin/</code> respectively.</p>
+<p id="p_dpu_rdma_netns">RDMA metrics include only the RDMA devices visible in the current network namespace (netns). When the RDMA subsystem works in <code>exclusive</code> mode, devices assigned to other netns are not included in the metrics.</p>
 </td>
 </tr>
 <tr id="row54685525283"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p5249201634115"><a name="p5249201634115"></a><a name="p5249201634115"></a><span id="ph1461172794117"><a name="ph1461172794117"></a><a name="ph1461172794117"></a>K8s</span> version</p>
@@ -35,7 +43,7 @@ Before installing DPU Exporter, familiarize yourself with the related constraint
 </tr>
 <tr id="row_dpu_sysfs"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p_dpu_sysfs_cat">sysfs file interface</p>
 </td>
-<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_sysfs_desc">DPU Exporter obtains interface-level metrics (carrier, carrier_changes, operstate, and all statistics items in the statistics directory) by reading files in the <code>/sys/class/net/&lt;interface_name&gt;/</code> directory. Ensure that the user running DPU-Exporter has the read permission on the directory. In container deployment, the container runs with <code>hostNetwork: true</code>, and <code>/sys/class/net/</code> in the container is the NIC information of the host.</p>
+<td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p_dpu_sysfs_desc">DPU Exporter obtains interface-level metrics (carrier, carrier_changes, operstate, and all statistics items in the statistics directory) by reading files in the <code>/sys/class/net/&lt;interface_name&gt;/</code> directory. Ensure that the user running DPU Exporter has the read permission on the directory. In container deployment, the container runs with <code>hostNetwork: true</code>, and <code>/sys/class/net/</code> in the container is the NIC information of the host.</p>
 </td>
 </tr>
 </tbody>
@@ -61,6 +69,7 @@ DPU Exporter supports two installation modes. You can select either of them base
         "hinicadm5CollectorInterval": 40,
         "sysfsCollectorInterval": 20,
         "dpuListRefreshInterval": 60,
+        "rdmaCollectorInterval": 60,
         "metricWhiteList": []
     }
     ```
@@ -69,10 +78,11 @@ DPU Exporter supports two installation modes. You can select either of them base
 
     |Parameter|Description|
     |---|---|
-    |hinicadm5CollectorInterval|Collection period of global metrics (hinicadm5 counter), in seconds. The value range includes -1 and 20 to 3600, and the default value is 40. <ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
+    |hinicadm5CollectorInterval|Collection period of DPU card-level global metrics (hinicadm5 counter), in seconds. The value range includes -1 and 20 to 3600, and the default value is 40. <ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
     |sysfsCollectorInterval|Collection period of interface-level metrics (sysfs file interface), in seconds. The value range includes -1 and 20 to 3600, and the default value is 20.<ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
     |dpuListRefreshInterval|Refresh period of the DPU device list, in seconds. The value range includes -1 and 20 to 3600, and the default value is 60.<ul><li>-1: refresh once upon startup. No repeat refresh.</li><li>20 to 3600: refresh by a specified period. If configured to any other value, the default value is used.</li></ul>|
-    |metricWhiteList|Custom metric trustlist, which supports prefix matching (ending with `*`). When it is empty, the [Default Trustlist](../../../06_api/16_dpu_exporter.md#default-trustlist) is used.|
+    |rdmaCollectorInterval|Collection period of RDMA device-level metrics (`rdma resource show`), in seconds. The value range includes -1 and 20 to 3600, and the default value is 60.<ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
+    |metricWhiteList|Custom metric trustlist, which supports prefix matching (ending with `*`). When it is empty, the [Default Trustlist](../../../06_api/16_dpu_exporter.md#default-trustlist) is used. This trustlist applies only to the DPU card-level global metrics collected by hinicadm5.|
 
     The configuration file can be mounted in either of the following modes. The method for modifying the configuration depends on the selected mount mode. For details, see [Dynamically Loading Configurations](#dynamically-loading-configurations).
 
@@ -89,11 +99,11 @@ DPU Exporter supports two installation modes. You can select either of them base
 
         Command output:
 
-        ```ColdFusion
-        dpu-exporter                         v26.2.0              20185c45f1bc        About an hour ago         90.1MB
+        ```output
+        dpu-exporter                         v26.3.0              20185c45f1bc        About an hour ago         90.1MB
         ```
 
-    - **Containerd scenario**: Run the following command.
+    - **containerd scenario**: Run the following command.
 
         ```shell
         ctr -n k8s.io i ls | grep dpu-exporter
@@ -108,12 +118,12 @@ DPU Exporter supports two installation modes. You can select either of them base
 6. In the directory where the YAML file is stored on the management node, run the following command to start DPU Exporter.
 
     ```shell
-    kubectl apply -f dpu-exporter-v26.2.0.yaml
+    kubectl apply -f dpu-exporter-v26.3.0.yaml
     ```
 
     Command output:
 
-    ```ColdFusion
+    ```output
     namespace/dpu-exporter created
     configmap/dpu-exporter-config created
     daemonset.apps/dpu-exporter created
@@ -121,7 +131,7 @@ DPU Exporter supports two installation modes. You can select either of them base
     ```
 
     >[!NOTE]
-    >When starting DPU Exporter, if the error "Error from server (NotFound): error when creating "dpu-exporter-v26.2.0.yaml":namespaces "dpu-exporter" not found" occurs, the namespace of DPU Exporter fails to be created. Run the following command to create it manually.
+    >When starting DPU Exporter, if the error "Error from server (NotFound): error when creating "dpu-exporter-v26.3.0.yaml":namespaces "dpu-exporter" not found" occurs, the namespace of DPU Exporter fails to be created. Run the following command to create it manually.
     >
     >```shell
     >kubectl create ns dpu-exporter
@@ -135,7 +145,7 @@ DPU Exporter supports two installation modes. You can select either of them base
 
     The following is the output example. The presence of **Running** indicates that the component has started successfully.
 
-    ```ColdFusion
+    ```output
     NAME                      READY   STATUS    RESTARTS   AGE
     dpu-exporter-xxxxx        1/1     Running   0          11s
     ```
@@ -157,7 +167,7 @@ DPU Exporter supports two installation modes. You can select either of them base
     curl http://<node-ip>:8083/metrics
     ```
 
-    Normally, metrics prefixed with `dpu_` and `dpu_interface_` can be seen.
+    Normally, metrics prefixed with `dpu_` (including `dpu_roce_`) and `dpu_interface_` can be seen.
 
 ## Running in Binary Mode<a name="section103551921135918"></a>
 
@@ -197,6 +207,7 @@ When DPU Exporter runs in container mode, privileged containers, the `root` user
             "hinicadm5CollectorInterval": 40,
             "sysfsCollectorInterval": 20,
             "dpuListRefreshInterval": 60,
+            "rdmaCollectorInterval": 60,
             "metricWhiteList": []
         }
         ```
@@ -205,10 +216,11 @@ When DPU Exporter runs in container mode, privileged containers, the `root` user
 
         |Parameter|Description|
         |---|---|
-        |hinicadm5CollectorInterval|Collection period of global metrics (hinicadm5 counter), in seconds. The value range includes -1 and 20 to 3600, and the default value is 40. <ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
+        |hinicadm5CollectorInterval|Collection period of DPU card-level global metrics (hinicadm5 counter), in seconds. The value range includes -1 and 20 to 3600, and the default value is 40. <ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
         |sysfsCollectorInterval|Collection period of interface-level metrics (sysfs file interface), in seconds. The value range includes -1 and 20 to 3600, and the default value is 20.<ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
         |dpuListRefreshInterval|Refresh period of the DPU device list, in seconds. The value range includes -1 and 20 to 3600, and the default value is 60.<ul><li>-1: refresh once upon startup. No repeat refresh.</li><li>20 to 3600: refresh by a specified period. If configured to any other value, the default value is used.</li></ul>|
-        |metricWhiteList|Custom metric trustlist, which supports prefix matching (ending with `*`). When it is empty, the [Default Trustlist](../../../06_api/16_dpu_exporter.md#default-trustlist) is used.|
+        |rdmaCollectorInterval|Collection period of RDMA device-level metrics (`rdma resource show`), in seconds. The value range includes -1 and 20 to 3600, and the default value is 60.<ul><li>-1: collect only once. No repeat collection.</li><li>20 to 3600: collect by a specified period. If configured to any other value, the default value is used.</li></ul>|
+        |metricWhiteList|Custom metric trustlist, which supports prefix matching (ending with `*`). When it is empty, the [Default Trustlist](../../../06_api/16_dpu_exporter.md#default-trustlist) is used. This trustlist applies only to the DPU card-level global metrics collected by hinicadm5.|
 
     4. <a name="li18459954104719"></a>Press `Esc`, type `:wq!`, and press `Enter` to save and exit.
 
@@ -292,7 +304,7 @@ When DPU Exporter runs in container mode, privileged containers, the `root` user
     curl http://127.0.0.1:8083/metrics
     ```
 
-    Normally, metrics prefixed with `dpu_` and `dpu_interface_` can be seen.
+    Normally, metrics prefixed with `dpu_` (including `dpu_roce_`) and `dpu_interface_` can be seen.
 
 ## Parameter Description<a name="section2042611570393"></a>
 
@@ -379,10 +391,10 @@ kubectl edit cm -n dpu-exporter dpu-exporter-config
 Alternatively, modify the configuration values in the YAML and redeploy directly:
 
 ```bash
-kubectl apply -f dpu-exporter-v26.2.0.yaml
+kubectl apply -f dpu-exporter-v26.3.0.yaml
 ```
 
->[!NOTICE]
+>[!NOTE]
 >
 >The ConfigMap must be mounted directly to the directory. **`subPath` cannot be used.**
 >
@@ -405,7 +417,7 @@ kubectl logs -n dpu-exporter <pod-name> --tail=100
 
 If the configuration is loaded successfully, logs similar to the following are printed:
 
-```text
+```output
 reloading config...
 config loaded from /etc/dpu-exporter/config.json
 collector chains rebuilt after config reload
@@ -414,7 +426,7 @@ config reload completed
 
 ## Trustlist Configuration Description<a name="whitelist-configuration-description"></a>
 
-DPU Exporter controls the collection scope of hinicadm5 global metrics through the trustlist mechanism to avoid collecting unnecessary metrics.
+DPU Exporter uses the trustlist mechanism to control the scope of DPU card-level global metrics collected by hinicadm5, avoiding unnecessary metric collection.
 
 ### Trustlist Priority
 
@@ -435,6 +447,7 @@ Configure a custom trustlist in `config.json`:
     "hinicadm5CollectorInterval": 40,
     "sysfsCollectorInterval": 20,
     "dpuListRefreshInterval": 60,
+    "rdmaCollectorInterval": 60,
     "metricWhiteList": [
         "roce_rx_*",
         "roce_tx_*",

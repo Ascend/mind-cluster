@@ -8,8 +8,8 @@ Clears the content displayed on the current terminal screen to facilitate viewin
 
 | Command Format | Description |
 |---------|------|
-| `clear` | Clears the screen |
-| `clear ?` | Views details |
+| `clear` | Clears the screen. |
+| `clear ?` | Displays details. |
 
 ## Parameter Description
 

@@ -2,7 +2,7 @@
 
 After Telegraf runs, the monitored data information of the Ascend AI Processor will be displayed. The following information is for reference only, and the actual display shall prevail. For detailed description of the data information, see below or [Data Description.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/6d94cd44e839440a329507e803dc225beb80d46e/Data_Description.xlsx).
 
-```ColdFusion
+```output
 ...
 Ascend910-0,host=xxx  npu_chip_link_speed=104857600000i,npu_chip_roce_rx_cnp_pkt_num=0i,npu_chip_roce_unexpected_ack_num=0i,npu_chip_optical_vcc=3245.1,npu_chip_optical_rx_power_1=0.8585,npu_chip_info_hbm_used_memory=0i,npu_chip_mac_rx_pause_num=0i,npu_chip_roce_tx_all_pkt_num=0i,npu_chip_roce_tx_cnp_pkt_num=0i,npu_chip_info_temperature=46,npu_chip_mac_rx_bad_pkt_num=0i,npu_chip_roce_tx_err_pkt_num=0i,npu_chip_optical_rx_power_3=0.8466,npu_chip_optical_rx_power_0=0.7933,npu_chip_info_network_status=0i,npu_chip_mac_rx_pfc_pkt_num=0i,npu_chip_mac_tx_bad_pkt_num=0i,npu_chip_roce_rx_all_pkt_num=0i,npu_chip_mac_rx_bad_oct_num=0i,npu_chip_optical_tx_power_1=0.9162,npu_chip_info_utilization=0,npu_chip_info_power=73.9000015258789,npu_chip_info_link_status=1i,npu_chip_info_bandwidth_rx=0,npu_chip_mac_tx_pfc_pkt_num=0i,npu_chip_roce_rx_err_pkt_num=0i,npu_chip_roce_verification_err_num=0i,npu_chip_optical_state=1i,npu_chip_info_bandwidth_tx=0,npu_chip_mac_tx_bad_oct_num=0i,npu_chip_roce_out_of_order_num=0i,npu_chip_roce_qp_status_err_num=0i,npu_chip_optical_rx_power_2=0.855,npu_chip_optical_tx_power_0=0.9095,npu_chip_info_hbm_utilization=0,npu_chip_link_up_num=2i,npu_chip_info_health_status=1i,npu_chip_mac_tx_pause_num=0i,npu_chip_roce_new_pkt_rty_num=0i,npu_chip_optical_temp=53,npu_chip_optical_tx_power_2=1.0342,npu_chip_optical_tx_power_3=0.9715 1694772754612200641,npu_chip_info_process_info_num=0i
 ```
@@ -47,6 +47,9 @@ This interface supports querying default metric groups and custom metric groups.
 <!-- npu="950" id21 -->
   - [UB Data Information](#ub-data-information)
 <!-- end id21 -->
+<!-- npu="950,A3,910b" id23 -->
+  - [Soft Partitioning Utilization Data Information](#section_enpu_telegraf)
+<!-- end id23 -->
 
 >[!NOTE]
 >
@@ -152,7 +155,7 @@ This interface supports querying default metric groups and custom metric groups.
 </td>
 <td class="cellrowborder" valign="top" width="24.279999999999998%" headers="mcps1.2.6.1.2 "><p id="p_machine_unknown_npu_nums_name">machine_unknown_npu_nums</p>
 </td>
-<td class="cellrowborder" valign="top" width="22.3%" headers="mcps1.2.6.1.3 "><p id="p_machine_unknown_npu_nums_desc">Number of Ascend AI Processors whose health status cannot be obtained via the DCMI interface</p>
+<td class="cellrowborder" valign="top" width="22.3%" headers="mcps1.2.6.1.3 "><p id="p_machine_unknown_npu_nums_desc">Number of Ascend AI Processors whose health status cannot be obtained via the DCMI</p>
 </td>
 <td class="cellrowborder" valign="top" width="19.68%" headers="mcps1.2.6.1.4 "><p id="p_machine_unknown_npu_nums_unit">Unit: count</p>
 </td>
@@ -413,8 +416,8 @@ This interface supports querying default metric groups and custom metric groups.
 **Table 7** network_link data information
 
 <a name="table133306180111"></a>
-<table><thead align="left"><tr id="row1033041814119"><td class="cellrowborder" valign="top" width="20%" id="mcps1.2.6.1.1"><p id="p9187428181111"><a name="p9187428181111"></a><a name="p9187428181111"></a>Category</p>
-</td>
+<table><thead align="left"><tr id="row1033041814119"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.6.1.1"><p id="p9187428181111"><a name="p9187428181111"></a><a name="p9187428181111"></a>Category</p>
+</th>
 <th class="cellrowborder" valign="top" width="20%" id="mcps1.2.6.1.2"><p id="p18187728181116"><a name="p18187728181116"></a><a name="p18187728181116"></a>Data Information Name</p>
 </th>
 <th class="cellrowborder" valign="top" width="20%" id="mcps1.2.6.1.3"><p id="p1118742891112"><a name="p1118742891112"></a><a name="p1118742891112"></a>Data Information Description</p>
@@ -616,8 +619,8 @@ This interface supports querying default metric groups and custom metric groups.
 <a name="table9399845122516"></a>
 <table><thead align="left"><tr id="row153998454253"><th class="cellrowborder" valign="top" width="8.950000000000001%" id="mcps1.2.6.1.1"><p id="p94879162267"><a name="p94879162267"></a><a name="p94879162267"></a>Category</p>
 </th>
-<td class="cellrowborder" valign="top" width="28.190000000000005%" id="mcps1.2.6.1.2"><p id="p10487151652611"><a name="p10487151652611"></a><a name="p10487151652611"></a>Data Information Name</p>
-</td>
+<th class="cellrowborder" valign="top" width="28.190000000000005%" id="mcps1.2.6.1.2"><p id="p10487151652611"><a name="p10487151652611"></a><a name="p10487151652611"></a>Data Information Name</p>
+</th>
 <th class="cellrowborder" valign="top" width="21.990000000000006%" id="mcps1.2.6.1.3"><p id="p1648711682615"><a name="p1648711682615"></a><a name="p1648711682615"></a>Data Information Description</p>
 </th>
 <th class="cellrowborder" valign="top" width="15.570000000000004%" id="mcps1.2.6.1.4"><p id="p174873165265"><a name="p174873165265"></a><a name="p174873165265"></a>Unit</p>
@@ -1645,10 +1648,52 @@ This interface supports querying default metric groups and custom metric groups.
 </table>
 <!-- end id22 -->
 
+<!-- npu="950,A3,910b" id24 -->
+## Soft Partitioning Utilization Data Information<a name="section_enpu_telegraf"></a>
+
+This group of metrics applies to soft partitioning (vCANN-RT) scenarios and is provided by enpu-manager. The measurement name is `enpu`, and they are not collected by default. To collect them, see [NPU Exporter Installation and Deployment](../../05_developer_guide/00_installation_deployment/00_manual_installation/03_npu_exporter.md#section83111543151612).
+
+This group of metrics differs from the `vnpu_pod_*` metrics in [vNPU Data Information](#section814111613432) in source: the former comes from enpu-manager and applies only to soft partitioning scenarios, while the latter is collected by DCMI. The two must not be calculated together. The unit of HBM-related metrics is Byte (1 KB = 1024 Byte).
+
+**Table 16** Soft partitioning utilization data information
+
+<table>
+<thead align="left">
+<tr>
+<th class="cellrowborder" valign="top" width="8%"><p>Category</p></th>
+<th class="cellrowborder" valign="top" width="32%"><p>Data Information Name</p></th>
+<th class="cellrowborder" valign="top" width="30%"><p>Data Information Description</p></th>
+<th class="cellrowborder" valign="top" width="9%"><p>Unit</p></th>
+<th class="cellrowborder" valign="top" width="21%"><p>Supported Product Forms</p></th>
+</tr>
+</thead>
+<tbody align="left">
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_utilization_percent</td><td class="cellrowborder">Utilization of the entire physical NPU</td><td class="cellrowborder">%</td><td class="cellrowborder" rowspan="16" valign="top"><ul><li><term>Atlas A2 products</term></li><li><term>Atlas A3 products</term></li><li><term>Ascend 950PR&950DT products</term></li></ul></td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_aicore_utilization_percent</td><td class="cellrowborder">AICore utilization of the physical NPU</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_aicpu_utilization_percent</td><td class="cellrowborder">AICPU utilization of the physical NPU</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_ctrlcpu_utilization_percent</td><td class="cellrowborder">CtrlCPU utilization of the physical NPU</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_cube_utilization_percent</td><td class="cellrowborder">AICube utilization of the physical NPU</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_vector_utilization_percent</td><td class="cellrowborder">VectorCore utilization of the physical NPU</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_metric_valid</td><td class="cellrowborder">Whether the data of the physical NPU metrics is valid. 1 indicates valid, and 0 indicates invalid.</td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_allocation_info</td><td class="cellrowborder">vNPU allocation information. The value is fixed at 1 and is used to associate service information with physical devices.</td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_utilization_percent</td><td class="cellrowborder">Estimated utilization of the vNPU, not the quota usage</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_aicore_utilization_percent</td><td class="cellrowborder">Estimated AICore utilization of the vNPU, not the quota usage</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_aicore_quota_percent</td><td class="cellrowborder">AICore computing power quota configured for the vNPU. This metric is reported only when computing power throttling is enabled.</td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_core_limit_enabled</td><td class="cellrowborder">Whether AICore computing power throttling is enabled for the vNPU. 1 indicates enabled, and 0 indicates disabled.</td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_request_bytes</td><td class="cellrowborder">HBM request amount configured for the vNPU</td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_limit_bytes</td><td class="cellrowborder">HBM upper limit configured for the vNPU</td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_used_bytes</td><td class="cellrowborder">Actual HBM usage of the service container on the bound device</td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_metric_valid</td><td class="cellrowborder">Whether the data of the vNPU metrics is valid. 1 indicates valid, and 0 indicates invalid.</td><td class="cellrowborder">-</td></tr>
+</tbody>
+</table>
+
+For detailed metric information (including labels, validity, and scheduling policy), see the "Querying Prometheus Metrics" chapter in the [enpu-manager documentation](https://gitcode.com/openeuler/ubs-virt/tree/master/ubs-virt-enpu/enpu-manager).
+<!-- end id24 -->
+
 ## HDK Interface Call<a name="section345820153363"></a>
 
 NPU Exporter obtains corresponding information by calling the underlying HDK interfaces. For more details, refer to [HDK APIs Called by NPU Exporter.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/bf05e2cc441c9cf12792bc8f4536c4b01f7f00a8/HDK_APIs_called_by_NPU_Exporter.xlsx). To find the HDK interface corresponding to the data information, refer to the following steps.
 
 1. Log in to the [Ascend Computing Documentation](https://support.huawei.com/enterprise/en/category/ascend-computing-pid-1557196528909?submodel=doc) center, select and click the corresponding product name to enter the documentation page. For example, to search for the Atlas 800I A2 documentation, click "Atlas 800I A2".
-2. Find "Secondary Development" in the left navigation bar.
+2. Find "Secondary Development" in the left navigation bar, and select the corresponding document based on the interface type.
 3. In the search bar on the document homepage, directly search for the corresponding interface name or keyword to obtain relevant information about the interface.

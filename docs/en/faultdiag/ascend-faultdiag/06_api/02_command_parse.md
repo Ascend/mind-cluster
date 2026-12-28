@@ -21,8 +21,8 @@ ascend-fd parse [-h] [-i INPUT_PATH] -o OUTPUT_PATH \
 | Parameter          | Type   | Mandatory (Yes/No)             | Description                                                       |
 |--------------------|--------|------------------------|-------------------------------------------------------------------|
 | `-h`, `--help`         | -      | No                     | Displays help information.                                        |
-| `-i`, `--input_path`   | String | No                     | Input path of preprocessed data.                                  |
-| `-o`, `--output_path`  | String | Yes                    | Output path of the cleaning result.                               |
+| `-i`, `--input_path`   | String | No                     | Input path of data to be preprocessed.                                  |
+| `-o`, `--output_path`  | String | Yes                    | Output path of the parsing result.                               |
 | `--host_log`         | String | No                     | Host OS log directory.                                            |
 | `--device_log`       | String | No                     | Device-side log directory.                                        |
 | `--train_log`        | String | No                     | User training and inference log directory, up to 20 entries.      |
@@ -52,7 +52,7 @@ ascend-fd parse -i /tmp/log_dir -o /tmp/parse_out
 ascend-fd parse -i /tmp/log_dir -o /tmp/parse_out -p
 ```
 
-### Specific-Component Parsing Logs
+### Parsing Logs of a Specific Component
 
 ```shell
 ascend-fd parse --process_log /tmp/cann_log --train_log /tmp/train_log -o /tmp/parse_out

@@ -6,8 +6,8 @@
 
 Receives online stress testing requests from the O&M platform and delivers stress testing operations to the specified nodes of a given training job. This interface requires that the training job has already run successfully and produced iterations before being called, ensuring that the job has been registered with ClusterD. The online stress testing interface is a manual O&M operation. Please ensure that the server environment is normal before calling the interface.
 
-**NOTE**:
-Please deliver the online stress testing command only after the training has produced normal iterations.
+>[!NOTE]
+>Please deliver the online stress testing command only after the training has produced normal iterations.
 
 *Prototype<a name="section3958124212115"></a>**
 
@@ -79,7 +79,7 @@ rpc SubscribeNotifyExecStressTest(ClientInfo) returns (stream StressTestRankPara
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|stream|grpc stream|<ul><li>This interface returns a gRPC stream (the specific data structure of the return value depends on the programming language chosen by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language chosen by the client) to receive data pushed by the server.</li></ul>|
+|stream|gRPC stream|<ul><li>This interface returns a gRPC stream (the specific data structure of the return value depends on the programming language chosen by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language chosen by the client) to receive data pushed by the server.</li></ul>|
 
 ## ReplyStressTestResult<a name="ZH-CN_TOPIC_0000002511346775"></a>
 
@@ -97,10 +97,10 @@ rpc ReplyStressTestResult(StressTestResult) returns (Status) {}
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|StressTestResult|<p>message StressTestResult {</p><p>string jobId = 1;</p><p>map<string, StressTestRankResult> stressResult = 2;</p>}<p>message StressTestRankResult {<p>map<string, StressTestOpResult> rankResult= 1;</p>}</p><p>message StressTestOpResult {<p>string code = 1;</p><p>string result = 2;</p>}</p>|<p>**StressTestResult.jobId**: Job ID.</p><p>**StressTestResult.stressResult**: Result of the instruction execution. The key is the global rank ID that executed the stress testing; the value is the execution result of stress testing.</p><p>**StressTestRankResult.rankResult**: Result of the stress testing executed on a specific card. The key is the stress testing operation, where `0` indicates "AIC" stress testing and `1` indicates "P2P" stress testing.</p><p>**StressTestOpResult.code**: Error code of the stress testing result.<ul><li>`0` indicates successful execution; no fault</li><li>`1` indicates stress testing failure; training can be resumed normally</li><li>`2` indicates a stress testing fault detected; the corresponding node needs to be isolated</li><li>`3` indicates stress testing timeout; the job exits and restarts</li><li>`4` indicates stress testing voltage not recovered; the job exits and restarts</li></ul></p><p>**StressTestOpResult.result**: Description of the stress testing result.</p>|
+|StressTestResult|<p>message StressTestResult {</p><p>string jobId = 1;</p><p>map<string, StressTestRankResult> stressResult = 2;</p>}<p>message StressTestRankResult {<p>map<string, StressTestOpResult> rankResult = 1;</p>}</p><p>message StressTestOpResult {<p>string code = 1;</p><p>string result = 2;</p>}</p>|<p>**StressTestResult.jobId**: Job ID.</p><p>**StressTestResult.stressResult**: Result of the instruction execution. The key is the global rank ID that executed the stress testing; the value is the execution result of stress testing.</p><p>**StressTestRankResult.rankResult**: Result of the stress testing executed on a specific card. The key is the stress testing operation, where `0` indicates "AIC" stress testing and `1` indicates "P2P" stress testing.</p><p>**StressTestOpResult.code**: Error code of the stress testing result.<ul><li>`0` indicates successful execution; no fault</li><li>`1` indicates stress testing failure; training can be resumed normally</li><li>`2` indicates a stress testing fault detected; the corresponding node needs to be isolated</li><li>`3` indicates stress testing timeout; the job exits and restarts</li><li>`4` indicates stress testing voltage not recovered; the job exits and restarts</li></ul></p><p>**StressTestOpResult.result**: Description of the stress testing result.</p>|
 
 **Return Value <a name="section69806312314"></a>**
 
 |Parameter|Type (Protobuf Definition)|Description|
 |--|--|--|
-|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info =2;</p>}|**Status.code**: Return code.<ul><li>Value `0`: normal process</li><li>Other values: abnormal process</li></ul>**Status.info**: Return information.|
+|Status|<p>message Status{</p><p>int32 code = 1;</p><p>string info = 2;</p>}|**Status.code**: Return code.<ul><li>Value `0`: the process is normal.</li><li>Other values: the process is abnormal.</li></ul>**Status.info**: Return information.|

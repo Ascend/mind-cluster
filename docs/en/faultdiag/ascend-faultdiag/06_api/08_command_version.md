@@ -1,6 +1,6 @@
 # version Command (Display Version Information)
 
-## Function
+## Function Description
 
 Displays the version information of ascend-fd.
 
@@ -14,7 +14,7 @@ ascend-fd version [-h]
 
 | Parameter       | Type | Mandatory | Description        |
 |------------|------|-----------|--------------------|
-| `-h`, `--help` | -    | No        | Display help info. |
+| `-h`, `--help` | -    | No        | Displays help information. |
 
 ## Usage Examples
 
@@ -24,6 +24,6 @@ ascend-fd version
 
 Example output:
 
-```text
-ascend-fd v26.2.0
+```output
+ascend-fd v26.3.0
 ```

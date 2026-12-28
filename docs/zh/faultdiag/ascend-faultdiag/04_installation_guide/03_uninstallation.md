@@ -30,11 +30,10 @@ rm -rf ~/.ascend_faultdiag
 
 >[!NOTE]
 >
-> `rm -rf ~/.ascend_faultdiag` 仅适用于未设置环境变量 `ASCEND_FD_HOME_PATH` 的情况。
-> 若用户在安装或使用过程中设置过 `ASCEND_FD_HOME_PATH`，残留文件可能存放在该变量指向的目录，此时请先确认该目录是否专供ascend-fd使用，再谨慎删除：
+> `rm -rf ~/.ascend_faultdiag` 仅适用于未设置环境变量 `ASCEND_FD_HOME_PATH` 的情况。若用户在安装或使用过程中设置过 `ASCEND_FD_HOME_PATH`，残留文件可能存放在该变量指向的目录，此时请先确认该目录是否专供ascend-fd使用，再谨慎删除：
 >
 > - 若专供ascend-fd使用，可删除整个目录：`rm -rf "$ASCEND_FD_HOME_PATH"`
-> - 若与其他程序共用，请仅删除ascend-fd生成的残留：
+> - 若与其他程序共用，仅删除ascend-fd生成的残留：
 >   - "$ASCEND_FD_HOME_PATH"/RUN_LOG
 >   - "$ASCEND_FD_HOME_PATH"/custom-ascend-kg-config.json
 >   - "$ASCEND_FD_HOME_PATH"/custom-fd-config.json

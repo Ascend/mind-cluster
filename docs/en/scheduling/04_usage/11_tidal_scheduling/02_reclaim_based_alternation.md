@@ -1,5 +1,7 @@
 # Tidal Scheduling of Inference/Training Jobs Based on Reclaim<a name="ZH-CN_TOPIC_000000_reclaim_alternation"></a>
 
+This section describes the Reclaim-based tidal scheduling of inference and training jobs. It explains how to use the queue `reclaimable` configuration to reclaim training queue resources during inference peak hours and return the resources to training jobs during inference off-peak hours.
+
 ## Overview<a name="section_overview_reclaim"></a>
 
 Reclaim is the resource return mechanism of the Volcano scheduler: when resources are insufficient, resources are reclaimed from queues with `reclaimable: true`. Unlike Preempt, which is based on job priority, Reclaim determines whether resources can be reclaimed based on the queue's reclaimable configuration, making it suitable for managing resource priorities by business line.
@@ -74,7 +76,7 @@ sequenceDiagram
            enableReclaimable: false       # Bypass gang protection to allow reclaiming any training Pod, for example, the Pod of a training job.
          - name: conformance
            enableNodeOrder: false
-         - name: volcano-npu_v26.2.0_linux-x86_64
+         - name: volcano-npu_v26.3.0_linux-x86_64
        - plugins:
          - name: drf
            enableNodeOrder: false
@@ -88,7 +90,7 @@ sequenceDiagram
        configurations:
          - name: init-params
            arguments: {"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2",
-       "useClusterInfoManager":"true","self-maintain-available-card":"true","super-pod-size": "48", "reserve-nodes": "2",
+       "useClusterInfoManager":"true","self-maintain-available-card":"true","super-pod-size": "128", "reserve-nodes": "2",
        "forceEnqueue": "true", "prefer-previous-node": "true"}
    ```
 
@@ -181,7 +183,7 @@ sequenceDiagram
    ```bash
    kubectl apply -f inference-deploy.yaml
    kubectl get pods -l app=inference -o wide
-   kubectl describe pod -l volcano.sh/job-name=train-job | grep hccl/rankIndex
+   kubectl describe pod -l app=inference | grep hccl/rankIndex
    ```
 
 5. Trigger job alternation.
@@ -223,8 +225,12 @@ sequenceDiagram
 
       ```bash
       kubectl logs -n volcano-system <volcano-scheduler-pod> | grep "addPreferPreviousNodeScore"
-      # Output example:
-      # addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
+      ```
+
+      Example output:
+
+      ```output
+      addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
       ```
 
 After the training Pod is rebuilt, the node where it resides should be the same as or highly consistent with the node before eviction.

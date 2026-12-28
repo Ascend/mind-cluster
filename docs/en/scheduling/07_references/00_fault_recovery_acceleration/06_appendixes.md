@@ -1,5 +1,7 @@
 # Appendix
 
+This section describes the MindIO TFT environment variables, user validity period setting, password complexity requirements, and account list.
+
 ## Environment Variables
 
 For MindIO TFT environment variables, see [MindIO TFT Environment Variables](../../06_api/13_environment_variable_description.md#section10131935156854).
@@ -33,9 +35,9 @@ For related parameters, see [Table 1](#table_tft_18).
 
 > [!NOTE]
 >
-> - The date format is "YYYY-MM-DD". For example, `chage -E 2017-12-01 test` indicates that the password for user `test` expires on December 1, 2017.
-> - Replace the user with the actual user. The  default user is `root`.
-> - Account passwords should be updated regularly; otherwise, it may lead to security risks.
+> - The date format is "YYYY-MM-DD". For example, `chage -E 2017-12-01 test` indicates that user `test` expires on December 1, 2017.
+> - Replace the user with the actual user. The default user is `root`.
+> - User passwords should be updated regularly; otherwise, it may lead to security risks.
 
 Example: Modify the validity period of user `test` to 90 days.
 

@@ -25,11 +25,11 @@ Cache cleared
     ```bash
     # Step 1: Collect information.
     ascend-fd-tk set_config_dir /path/to/your_config_path set_conn_config /path/to/conn.ini auto_collect
-    Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+    Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 
     # Step 2: Run inspection for a specific customer type.
     ascend-fd-tk auto_inspection <customer_type>
-    Diagnosis complete
+    Inspection completed
     ```
 
 - Offline scenario
@@ -37,11 +37,11 @@ Cache cleared
     ```bash
     # Step 1: Collect information.
     ascend-fd-tk set_config_dir /path/to/your_config_path set_host_dump_log /path/to/host_logs set_bmc_dump_log /path/to/bmc_logs set_switch_dump_log /path/to/switch_logs auto_collect
-    Collection complete. If all collections are completed, please proceed with diagnosis/inspection.
+    Collection completed. If all collections are completed, please proceed with diagnosis/inspection.
 
     # Step 2: Run the inspection for a specific customer type.
     ascend-fd-tk auto_inspection <customer_type>
-    Diagnosis complete
+    Inspection completed
     ```
 
 ## Interactive Mode (Commands and Outputs)
@@ -74,9 +74,9 @@ Use the [auto_inspection](../06_api/05_inspection/auto_inspection.md) command to
 
 ```bash
 >>> auto_inspection <customer_type>
-Diagnosis complete
+Inspection completed
 ```
 
 ## Viewing the Inspection Report
 
-After the inspection is complete, the report is automatically generated in the report subdirectory under the tool's home directory. For details, see [Diagnostics/Inspection Report Description](06_fault_analysis_report.md).
+After the inspection is completed, the report is automatically generated in the report subdirectory under the tool's home directory. For details, see [Diagnostics/Inspection Report Description](06_fault_analysis_report.md).

@@ -1,5 +1,7 @@
 # Security Hardening<a name="ZH-CN_TOPIC_0000002493263486"></a>
 
+This chapter describes security hardening, including hardening instructions, OS security hardening, Docker and container security hardening, Kubernetes security hardening, and the configurations of ClusterD, TaskD, and health probes.
+
 ## Hardening Notes<a name="ZH-CN_TOPIC_0000002511346367"></a>
 
 The security hardening measures listed in this document are basic hardening recommendations. You should re-evaluate the network security hardening measures for the entire system based on your own business needs, and may refer to industry best hardening practices and security expert recommendations when necessary.
@@ -147,7 +149,7 @@ Enabling the audit function will allow the system to collect logs and other rela
     - If the `"daemon.json"` file does not exist by default, it indicates that the product is not using this file for configuration. You can execute the following command to set the configuration file to empty in the startup parameters, so that this file is not used as the default configuration file, preventing attackers from maliciously creating and modifying the configuration.
 
         ```shell
-        docker --config-file=""
+        dockerd --config-file=""
         ```
 
     - If the `"daemon.json"` file exists in the product environment, it indicates that this file has been used for configuration operations. You need to set the corresponding permissions to prevent malicious modification.
@@ -165,7 +167,7 @@ Enabling the audit function will allow the system to collect logs and other rela
 
 **Docker-Related Directory and File Permission Control<a name="zh-cn_topic_0000001497205397_section1997971395714"></a>**
 
-**Table 1** Docker-related directory and file permission control
+**Table 2** Docker-related directory and file permission control
 
 |Directory|File Owner|File Permissions|
 |--|--|--|
@@ -204,7 +206,7 @@ To prevent attackers from using commands inside a container to launch fork bombs
 
 2. Modify the configuration file.
 
-    Locate the line containing `"/usr/bin/dockerd"` in the configuration file, and add the `nofile` (created file handles) parameter and `nproc` (processes) parameter limits after that line.
+    Locate the line containing `"/usr/bin/dockerd"` in the configuration file, and add the `nofile` (created file handles) parameter and `nproc` (number of processes) parameter limits after that line.
 
     The following is a modification example. Please set the corresponding values based on the actual situation.
 
@@ -295,9 +297,9 @@ There are two configuration methods provided to modify the MindCluster component
 
 >[!NOTE]
 >
->- All MindCluster components, except for Elastic Agent and TaskD, require modification of the startup configuration file.
+>- All MindCluster components, except for TaskD, require modification of the startup configuration file.
 
-```Yaml
+```yaml
     metadata:
       labels:
         app: clusterd
@@ -713,7 +715,7 @@ Before performing mutual authentication, prepare the following certificate files
 
 6. Add the following fields to the task pod.
 
-    ```Yaml
+    ```yaml
         # Add to the containers section in the Deployment
                - name: nginx
                  image: nginx:latest
@@ -740,13 +742,6 @@ Before performing mutual authentication, prepare the following certificate files
     nginx -c /etc/nginx/conf/{master or worker}_nginx.conf
     ```
 
-## Elastic Agent Security Hardening<a name="ZH-CN_TOPIC_0000002511346397"></a>
-
-> [!NOTE]
-> Elastic Agent has reached its end of life, and related materials will be removed in the version released on December 30, 2026.
-
-For security hardening of Elastic Agent, see the [TaskD Security Hardening](#taskd-security-hardening) section.
-
 ## Health Probe Security Hardening<a name="ZH-CN_TOPIC_0000002511346467"></a>
 
 Components (Ascend Device Plugin, Ascend Operator, ClusterD, Infer Operator, NodeD, NPU Exporter, and so on) have a built-in HTTP health probe service, which is used by the K8s livenessProbe mechanism to detect the component's liveness status. The HTTP protocol is used by default.
@@ -766,7 +761,7 @@ If the above scenarios do not apply, the default HTTP configuration is sufficien
 1. Prepare the certificate and private key.
 
    Users must generate or obtain the TLS certificate and private key files themselves. The certificate SAN must contain the domain name or IP address of the target node. The certificate and private key are managed and periodically renewed by the user; MindCluster does not provide certificate generation or automatic rotation capabilities.
-   >[!NOTICE]
+   >[!NOTE]
    >
    >- The private key is stored in **plaintext** in the K8s Secret, posing a risk of leakage. It is recommended to strictly restrict access to the Secret using K8s RBAC.
    >- After the certificate expires, the probe service will become unavailable. The Secret must be manually updated and the Pod restarted. It is recommended to reserve sufficient time for replacement before the expiration date.
@@ -871,7 +866,7 @@ If you need to have a timestamp record in the history command file (combined wit
 
 After adding, you need to execute the `source /etc/profile` command to make the environment variable take effect. After adding the timestamp, the result of the history command is as follows:
 
-```shell
+```output
 2025-12-02 20:44:34 xxx.xxx.xxx.xxx:root systemctl start container-manager.service
 2025-12-02 20:44:34 xxx.xxx.xxx.xxx:root systemctl restart container-manager.timer
 2025-12-02 20:44:34 xxx.xxx.xxx.xxx:root systemctl restart container-manager.service

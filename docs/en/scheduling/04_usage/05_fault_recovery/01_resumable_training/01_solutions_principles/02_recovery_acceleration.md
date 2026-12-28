@@ -1,18 +1,20 @@
 # Recovery Acceleration Principles
 
+This chapter describes the acceleration principles of fault recovery for resumable training. It explains the composition of fault recovery time and describes the acceleration capabilities from the aspects of reducing training state rollback, shortening state recovery time, shortening training startup time, and improving the success rate of recovery and startup.
+
 ## Fault Recovery Time and Training Loss
 
 The resumable training feature can resume training after a training fault occurs, reducing the training loss caused by the fault. The overall fault recovery time of resumable training can be divided into the training rollback time and the training startup time, as shown in [Figure 1](#zh-cn_topic_0000002003001306_fig13371418134510).
 
 **Figure 1** Fault recovery stages<a name="zh-cn_topic_0000002003001306_fig13371418134510"></a>
 
-![](../../../../../figures/scheduling/fault-recovery-phase.png)
+![Timeline of fault recovery stages: the total loss time of a single fault consists of T0 training rollback, T1 fault detection and resource handling, T2 collective communication, T3 checkpoint loading, and T4 compilation and initialization in sequence](../../../../../figures/scheduling/fault-recovery-phase.png)
 
 - T0: Training rollback loss time
 
-    After a training fault occurs, the original training data is lost, and training needs to be resumed from the saved checkpoint (CKPT) file. In large model training, because saving a CKPT each time reduces training efficiency, a CKPT file is usually saved only once every 1 hour or more. After each fault, the training data from the last CKPT saving time point to the current fault time point is lost. The training rollback time is the time required to train from the last saved CKPT file to the fault point. Assume that the average training rollback time is T<sub>0</sub> and the CKPT saving period is G<sub>f</sub>. Then the average training rollback time is T<sub>0</sub>=G<sub>f</sub>/2.
+    After a training fault occurs, the original training data is lost, and training needs to be resumed from the saved checkpoint file. In large model training, because saving a checkpoint each time reduces training efficiency, a checkpoint file is usually saved only once every 1 hour or more. After each fault, the training data from the last checkpoint saving time point to the current fault time point is lost. The training rollback time is the time required to train from the last saved checkpoint file to the fault point. Assume that the average training rollback time is T<sub>0</sub> and the checkpoint saving period is G<sub>f</sub>. Then the average training rollback time is T<sub>0</sub>=G<sub>f</sub>/2.
 
-    After a training fault occurs, the training job needs to be started again to restore the training container and training process, and training continues only after the procedures of fault detection, faulty resource handling or isolation, rescheduling of the resources required for recovery, collective communication initialization, CKPT loading, and compilation are completed. After a training fault, a complete training startup time must elapse before training can continue. An excessively long training startup time causes resource waste.
+    After a training fault occurs, the training job needs to be started again to restore the training container and training process, and training continues only after the procedures of fault detection, faulty resource handling or isolation, rescheduling of the resources required for recovery, collective communication initialization, checkpoint loading, and compilation are completed. After a training fault, a complete training startup time must elapse before training can continue. An excessively long training startup time causes resource waste.
 
 - T1: Fault discovery and resource handling time
 
@@ -22,9 +24,9 @@ The resumable training feature can resume training after a training fault occurs
 
     The collective communication time T<sub>2</sub> is the time required to complete collective communication initialization when the training job is started again.
 
-- T3: CKPT loading time
+- T3: checkpoint loading time
 
-    The CKPT loading time T<sub>3</sub> is the time required to load the CKPT and restore the training state when the training job is started again.
+    The checkpoint loading time T<sub>3</sub> is the time required to load the checkpoint and restore the training state when the training job is started again.
 
 - T4: Compilation and initialization time
 
@@ -39,47 +41,47 @@ Watchdog is used to shorten the fault detection time in T<sub>1</sub>, and the c
 
 ## Reducing Training State Rollback
 
-### Periodic CKPT<a name="ZH-CN_TOPIC_0000002479386434"></a>
+### Periodic Checkpoint<a name="ZH-CN_TOPIC_0000002479386434"></a>
 
-Existing large-scale cluster training mainly uses the CKPT mechanism, that is, periodically saving training process data (such as model parameters) as a CKPT during training. When the service platform detects that a fault has occurred, it can exit the current training job and resume training from the CKPT saving time by reloading the CKPT data, avoiding retraining from scratch.
+Existing large-scale cluster training mainly uses the checkpoint mechanism, that is, periodically saving training process data (such as model parameters) as a checkpoint during training. When the service platform detects that a fault has occurred, it can exit the current training job and resume training from the checkpoint saving time by reloading the checkpoint data, avoiding retraining from scratch.
 
 **Recommended Configuration<a name="section883116216236"></a>**
 
-When the CKPT saving capability of fault rescheduling is used, the frequency of periodically saving CKPTs must be selected based on actual conditions. You can refer to the recommended frequency shown in [Figure 2](#fig41241253101).
+When the checkpoint saving capability of fault rescheduling is used, the frequency of periodically saving checkpoints must be selected based on actual conditions. You can refer to the recommended frequency shown in [Figure 2](#fig41241253101).
 
-**Figure 2** Recommended periodic CKPT saving frequency<a name="fig41241253101"></a>
+**Figure 2** Recommended periodic checkpoint saving frequency<a name="fig41241253101"></a>
 
-![](../../../../../figures/scheduling/recommended-frequencies-for-periodic-checkpoint-saving.png)
+![Recommended periodic checkpoint saving frequency curve: a shorter saving interval reduces the loss of training state, but the training time loss caused by the saving overhead increases](../../../../../figures/scheduling/recommended-frequencies-for-periodic-checkpoint-saving.png)
 
-If the periodic CKPT recovery capability is used, the training state from the last periodic saving point to the fault point is lost after training recovery. Therefore, to reduce the training state loss caused by each fault, the periodic saving interval needs to be reduced. However, each saving requires interrupting training and writing the CKPT from the device side to the storage side, which wastes a large amount of training time. If the periodic saving interval is reduced, training time is wasted, which also causes training time loss. In summary, if the time of a single saving is constant, a comprehensive trade-off between the saving loss and the fault loss is usually required.
+If the periodic checkpoint recovery capability is used, the training state from the last periodic saving point to the fault point is lost after training recovery. Therefore, to reduce the training state loss caused by each fault, the periodic saving interval needs to be reduced. However, each saving requires interrupting training and writing the checkpoint from the device side to the storage side, which wastes a large amount of training time. If the periodic saving interval is reduced, training time is wasted, which also causes training time loss. In summary, if the time of a single saving is constant, a comprehensive trade-off between the saving loss and the fault loss is usually required.
 
-To reduce the preceding losses, the time of a single saving needs to be reduced. The time of a single saving is affected by the amount of saved data and the storage performance, and it is usually difficult to change these two factors. This product provides the MindIO ACP product to solve the problem of high periodic CKPT recovery loss.
+To reduce the preceding losses, the time of a single saving needs to be reduced. The time of a single saving is affected by the amount of saved data and the storage performance, and it is usually difficult to change these two factors. This product provides MindIO ACP to solve the problem of high periodic checkpoint recovery loss.
 
-For the configuration procedure, see [Configuring Periodic CKPT Saving](../02_configuration/02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226552).
+For the configuration procedure, see [Configuring Periodic Checkpoint Saving](../02_configuration/02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226552).
 
-### Asynchronous CKPT Saving
+### Asynchronous Checkpoint Saving
 
-MindIO ACP provides the capability of asynchronously saving periodic CKPTs. When MindIO ACP is not used, the parameters to be saved need to be copied from the device to the host side and then written from the host side to the storage, which usually takes minutes. MindIO ACP provides the asynchronous disk writing capability. After the parameters to be saved are copied from the device to the host side, an asynchronous process writes them to the storage, which does not block the training process, and training can continue during disk writing.
+MindIO ACP provides the capability of asynchronously saving periodic checkpoints. When MindIO ACP is not used, the parameters to be saved need to be copied from the device to the host side and then written from the host side to the storage, which usually takes minutes. MindIO ACP provides the asynchronous disk writing capability. After the parameters to be saved are copied from the device to the host side, an asynchronous process writes them to the storage, which does not block the training process, and training can continue during disk writing.
 
-For the configuration procedure, see [Configuring Asynchronous CKPT Saving (PyTorch)](../02_configuration/02_configuring_training_recovery.md).
+For the configuration procedure, see [Configuring Asynchronous Checkpoint Saving (PyTorch)](../02_configuration/02_configuring_training_recovery.md).
 
-### Dying Gasp CKPT<a name="ZH-CN_TOPIC_0000002511426397"></a>
+### Dying Gasp Checkpoint<a name="ZH-CN_TOPIC_0000002511426397"></a>
 
-Although asynchronously saving periodic CKPTs can reduce the periodic saving interval and thus reduce the loss of each fault, the fault loss is still difficult to control at the second level because of the saving overhead. Therefore, the MindCluster cluster scheduling components provide the dying gasp CKPT saving capability, which saves the parameter state at the beginning of the current step at the fault moment, thereby reducing the training recovery state loss to within one "step".
+Although asynchronously saving periodic checkpoints can reduce the periodic saving interval and thus reduce the loss of each fault, the fault loss is still difficult to control at the second level because of the saving overhead. Therefore, the MindCluster cluster scheduling components provide the dying gasp checkpoint saving capability, which saves the parameter state at the beginning of the current step at the fault moment, thereby reducing the training recovery state loss to within one "step".
 
-MindCluster MindIO Try To Persist (hereinafter referred to as MindIO TTP) provides the dying gasp CKPT capability to help users save the CKPT upon faults.
+MindCluster MindIO Try To Persist (hereinafter referred to as MindIO TTP) provides the dying gasp checkpoint capability to help users save the checkpoint upon faults.
 
-For details about dying gasp CKPT saving, see [Fault Recovery Acceleration](../../../../07_references/00_fault_recovery_acceleration/01_product_description.md).
+For details about dying gasp checkpoint saving, see [Fault Recovery Acceleration](../../../../07_references/00_fault_recovery_acceleration/01_product_description.md).
 
-For the configuration procedure of dying gasp CKPT saving, see [Configuring Dying Gasp CKPT Saving](../02_configuration/02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544).
+For the configuration procedure of dying gasp checkpoint saving, see [Configuring Dying Gasp Checkpoint Saving](../02_configuration/02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479226544).
 
 **Adaptation Function Points<a name="section1446615300284"></a>**
 
-In dying gasp CKPT, the framework first initializes the MindIO service. After the service is started, the corresponding status is reported to MindIO when the optimizer is updated. Then, a DP replica group and an optimizer replica are created to ensure redundant backup of model parameters. When an exception occurs, the fault mode is captured by the exception capture decorator, and then operator resource cleanup is performed, and dying gasp CKPT saving is completed based on the replica.
+In dying gasp checkpoint, the framework first initializes the MindIO service. After the service is started, the corresponding status is reported to MindIO when the optimizer is updated. Then, a DP replica group and an optimizer replica are created to ensure redundant backup of model parameters. When an exception occurs, the fault mode is captured by the exception capture decorator, and then operator resource cleanup is performed, and dying gasp checkpoint saving is completed based on the replica.
 
 For users who do not use MindSpeed-LLM, complete the function adaptation in [Table 1](#table19955141136109) on the framework side.
 
-**Table 1** Function points to be adapted for dying gasp CKPT saving
+**Table 1** Function points to be adapted for dying gasp checkpoint saving
 
 <a name="table19955141136109"></a>
 <table><thead align="left"><tr id="row169591493619"><th class="cellrowborder" valign="top" width="20.632063206320634%" id="mcps1.2.4.1.1"><p id="p46603387387"><a name="p46603387387"></a>Adaptation Point</p>
@@ -122,39 +124,39 @@ For users who do not use MindSpeed-LLM, complete the function adaptation in [Tab
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p14822105475115"><a name="p14822105475115"></a>Complete operator cleanup and restore the operator delivery capability through a callback function.</p>
 </td>
 </tr>
-<tr id="row1375943411593"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p138221254105112"><a name="p138221254105112"></a>Dying gasp CKPT</p>
+<tr id="row1375943411593"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p138221254105112"><a name="p138221254105112"></a>Dying gasp checkpoint</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1582210547513"><a name="p1582210547513"></a>Complete dying gasp CKPT saving by adding a callback function and an optimizer replica dump method.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1582210547513"><a name="p1582210547513"></a>Complete dying gasp checkpoint saving by adding a callback function and an optimizer replica dump method.</p>
 </td>
 </tr>
 </tbody>
 </table>
 
-### Proactive Sub-Health CKPT
+### Proactive Sub-Health Checkpoint
 
-When a sub-health fault occurs, the dying gasp can be saved through proactive sub-health CKPT. This capability requires that the sub-health policy be configured as `graceExit`, the fault recovery policy be configured as `dump`, and TaskD and ClusterD work properly. For details, see [Configuring Proactive Checkpoint Saving for Sub-healthy Policy](../02_configuration/02_configuring_training_recovery.md#configuring-proactive-checkpoint-saving-for-sub-healthy-policy).
+When a sub-health fault occurs, the dying gasp can be saved through proactive sub-health checkpoint. This capability requires that the sub-health policy be configured as `graceExit`, the fault recovery policy be configured as `dump`, and TaskD and ClusterD work properly. For details, see [Configuring Proactive Checkpoint Saving for Sub-health Policy](../02_configuration/02_configuring_training_recovery.md#configuring-proactive-checkpoint-saving-for-sub-health-policy).
 
 ## Shortening State Recovery Time
 
-### Memory-Based CKPT Loading
+### Memory-Based Checkpoint Loading
 
-MindIO ACP provides the capability of memory-based periodic CKPT loading. During training recovery, the previously saved periodic CKPT usually needs to be loaded from the storage, and training continues only after the training state is restored. However, due to the large data volume and storage performance limitations, the loading time of large model jobs is usually minutes. To reduce the CKPT loading time and thus reduce the training recovery time, MindIO ACP provides a memory-based periodic CKPT loading mechanism, which loads directly from the memory after a fault, greatly reducing the loading time.
+MindIO ACP provides the capability of memory-based periodic checkpoint loading. During training recovery, the previously saved periodic checkpoint usually needs to be loaded from the storage, and training continues only after the training state is restored. However, due to the large data volume and storage performance limitations, the loading time of large model jobs is usually minutes. To reduce the checkpoint loading time and thus reduce the training recovery time, MindIO ACP provides a memory-based periodic checkpoint loading mechanism, which loads directly from the memory after a fault, greatly reducing the loading time.
 
-For the configuration procedure, see [Configuring Memory-Based CKPT Loading (PyTorch)](../02_configuration/02_configuring_training_recovery.md).
+For the configuration procedure, see [Configuring Memory-Based Checkpoint Loading (PyTorch)](../02_configuration/02_configuring_training_recovery.md).
 
-### Parameter Plane CKPT Transmission<a name="ZH-CN_TOPIC_0000002511426371"></a>
+### Parameter Plane Checkpoint Transmission<a name="ZH-CN_TOPIC_0000002511426371"></a>
 
-The dying gasp CKPT capability can reduce the training rollback loss caused by the CKPT rollback mechanism in each training to within one "step". However, when a fault occurs, data needs to be written to disks, and after fault tolerance completes training recovery, the CKPT in the storage needs to be loaded for recovery, which prolongs the overall fault recovery time. Therefore, to reduce the fault recovery time, the MindCluster cluster scheduling component provides the parameter plane CKPT transmission recovery capability.
+The dying gasp checkpoint capability can reduce the training rollback loss caused by the checkpoint rollback mechanism in each training to within one "step". However, when a fault occurs, data needs to be written to disks, and after fault tolerance completes training recovery, the checkpoint in the storage needs to be loaded for recovery, which prolongs the overall fault recovery time. Therefore, to reduce the fault recovery time, the MindCluster cluster scheduling component provides the parameter plane checkpoint transmission recovery capability.
 
 At fault occurrence, the parameter state is retained on the device side. When fault tolerance completes training recovery, the parameter state in the healthy cards is transmitted to the cards that underwent fault tolerance handling through the parameter plane network, so as to quickly restore the parameter state of those cards. Currently, this capability must be used together with process-level rescheduling and process-level online recovery, and cannot be used independently by users.
 
-For the configuration procedure of parameter plane CKPT, see [Configuring Parameter Plane CKPT Transmission Recovery](../02_configuration/02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479386502).
+For the configuration procedure of parameter plane checkpoint, see [Configuring Parameter Plane Checkpoint Transmission Recovery](../02_configuration/02_configuring_training_recovery.md#ZH-CN_TOPIC_0000002479386502).
 
 ## Shortening Training Startup Time
 
 ### Collective Communication Initialization Optimization
 
-Parallel Store multi-threaded link setup optimization: When the PyTorch framework creates a communication group, TCP Store is used for information exchange. As the job scale increases, the information processing performance of the native TCP Store is affected, resulting in an excessively long communication group creation time. To solve this problem, the PyTorch Adapter plugin supports Parallel Store, an optimized version of the native TCP Store. For details, see [Parallel Store Function Description](../02_configuration/02_configuring_training_recovery.md#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220).
+Parallel Store multi-threaded link setup optimization: When the PyTorch framework creates a communication group, TCP Store is used for information exchange. As the job scale increases, the information processing performance of the native TCP Store is affected, resulting in an excessively long communication group creation time. To solve this problem, TorchNPU supports Parallel Store, an optimized version of the native TCP Store. For details, see [Parallel Store Function Description](../02_configuration/02_configuring_training_recovery.md#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table14133757143220).
 
 Native HCCL link setup performance optimization: In the PyTorch framework, after collective communication information is exchanged on the NPU side, links are established between NPUs. As the job scale increases, the link setup time increases greatly. To solve this problem, CANN optimizes the performance of native HCCL link setup. For details, see [Native HCCL Link Setup Performance Optimization Function Description](../02_configuration/02_configuring_training_recovery.md#zh-cn_topic_0000002163883997_zh-cn_topic_0000002017918296_table10637950133911).
 
@@ -177,4 +179,4 @@ When a training job is started again during resumable training, a computation gr
 
 In the PyTorch single-operator scenario, HCCL link setup is in lazy loading mode. After a Torch communication group is established, the first operator delivered by the communication group triggers the creation of the HCCL communication domain, and inter-card link setup is completed after the creation. Therefore, to complete the link setup of all communication domains in the training initialization phase, you only need to deliver one communication operator to each communication group in the initialization phase.
 
-Proactive HCCL link setup is used to reduce the risk of recovery failure caused by a fault occurring in the link setup phase. The existing text does not provide direct evidence that it shortens T<sub>2</sub>, so it is not counted in the collective communication initialization time optimization.
+Proactive HCCL link setup is used to reduce the risk of recovery failure caused by a fault occurring in the link setup phase. This document does not provide direct evidence that it shortens T<sub>2</sub>, so it is not counted in the collective communication initialization time optimization.

@@ -53,7 +53,7 @@ Diagnostic items are categorized by device type, and each diagnostic item specif
 <td>Optical module SNR abnormal: lane0: Host SNR value 7.2 dB, below the threshold of 8.0 dB</td>
 </tr>
 <tr>
-<td>Optical module SNR inter-lane difference</td>
+<td>Optical module SNR inter-lane difference detection</td>
 <td>Check whether the SNR difference between different lanes exceeds the threshold.</td>
 <td>Optical module SNR inter-lane difference abnormal: the difference between LANE0 and LANE3 is 4.2 dB</td>
 </tr>
@@ -116,7 +116,7 @@ Diagnostic items are categorized by device type, and each diagnostic item specif
 <td>Link status detection</td>
 <td><code>hccn_tool -i {chip_phy_id} -link_stat -g</code></td>
 <td>V1: <code>hccn_tool.log</code><br>V2: <code>hccn_log/optical.log</code><br>V3: <code>optical.log</code></td>
-<td>Count the number of port link downs within 24 hours: a count of 5 or more is determined as a link fault (critical), and 3 or more as a link sub-healthy state (warning).</td>
+<td>Count the number of port link downs within 24 hours: a count of 5 or more is determined as a link fault (critical), and 3 or more as a link sub-health state (warning).</td>
 <td>Link fault: the number of link downs within 24 hours is 5. Down time: 2025-10-01 14:30:00, 2025-10-01 14:35:00</td>
 </tr>
 <tr>
@@ -257,7 +257,7 @@ The host-side diagnostic items of <term>Ascend 950PR&950DT products</term> have 
 <td>NIC port bias abnormal: Lane1 bias current 78 mA is below the threshold of 90 mA</td>
 </tr>
 <tr>
-<td>NIC optical nodule SNR detection</td>
+<td>NIC optical module SNR detection</td>
 <td>Check whether the Host SNR/Media SNR values of each lane of the NIC port are below the threshold.</td>
 <td>NIC port host_snr abnormal: Lane1 Host SNR value 7.2 dB is below the threshold of 8.0 dB</td>
 </tr>
@@ -357,7 +357,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>AIV</td>
 <td><code>0x80cb800a</code></td>
 <td>AIV operator timeout, NPU warm reset</td>
-<td>It is recommended to perform AICore stress testing on the hardware.</td>
+<td>It is recommended to perform AI Core stress testing on the hardware.</td>
 </tr>
 <tr>
 <td>AIV</td>
@@ -387,7 +387,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>NPU overheating</td>
 <td><code>0x56000009</code></td>
 <td>NPU shutdown due to overheating</td>
-<td>The NPU is shutdown due to overheating. Contact O&M personnel.</td>
+<td>The NPU is shut down due to overheating. Contact O&M personnel.</td>
 </tr>
 <tr>
 <td>Abnormal power-off</td>
@@ -411,7 +411,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>NPU abnormal power loss</td>
 <td><code>0x5D00001F</code></td>
 <td>NPU abnormal power loss alarm (subdivided by voltage link identifier: <code>V_DVDD09_BUS_DVFS</code>, <code>PG_12V0_</code>, <code>V_DVDD25_2V5_HBM_FIX</code>, <code>V_DVDD075_HBMPHY_FIX</code>, <code>PG_54V0_HAM</code>, <code>V_DRMOS</code>)</td>
-<td>If the fault persists after an AC restart, replace the corresponding module; or a 6A/20A PSIP fault; or a 54V link component failure; or battery brick high-temperature protection-triggered power-off has occurred. Contact O&M for handling.</td>
+<td>If the fault persists after an AC restart, replace the corresponding module. Or in the event of a 6A/20A PSIP fault, a 54V link component failure, or a battery brick high-temperature protection power-off, contact O&M personnel for handling.</td>
 </tr>
 <tr>
 <td>PSU over-temperature</td>
@@ -508,19 +508,19 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>Optical module link Los alarm, cause: received signal loss.</td>
 </tr>
 <tr>
-<td>Optical module Flag (transmit/receive optical indicator) status detection</td>
+<td>Flag (transmit/receive optical indicator) status detection</td>
 <td rowspan="3"><code>dis optical-module interface {interface}</code></td>
 <td rowspan="3"><code>switch_cli_output.txt</code>, <code>diag_info.txt</code></td>
 <td>Check the Flag field value of the optical module transmit/receive optical indicators. The expected value is Normal. Abnormal items are output by lane.</td>
 <td>Port 10GE1/0/1 flag information abnormal: lane2 transmit/receive optical indicator Flag value abnormal: 0x03, expected: Normal</td>
 </tr>
 <tr>
-<td>Optical module Datapath State (channel status) detection</td>
+<td>Datapath State (channel status) detection</td>
 <td>Check the Datapath State field value of the optical module channel status. The expected value is Active. Abnormal items are output by lane.</td>
 <td>Port 10GE1/0/1 flag information abnormal: lane2 Datapath State abnormal: Inactive, expected: Active</td>
 </tr>
 <tr>
-<td>Optical module Module State (power mode) detection</td>
+<td>Module State (power mode) detection</td>
 <td>Check the Module State field value of the optical module power mode. The expected value is Ready.</td>
 <td>Port 10GE1/0/1 flag information abnormal: power mode Module State abnormal: PowerDown, expected: Ready</td>
 </tr>
@@ -563,7 +563,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <tr>
 <td>Dual-ended optical module current detection</td>
 <td>Obtain the peer through the port mapping relationship, and perform comparative analysis on the bias current of the dual-ended optical modules.</td>
-<td>The local switch bias current is 8 mA, and the peer host bias current is 105 mA</td>
+<td>The local switch bias current is 85 mA, and the peer host bias current is 105 mA</td>
 </tr>
 <tr>
 <td>Port QoS credit insufficiency detection</td>
@@ -589,14 +589,14 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 </thead>
 <tbody>
 <tr>
-<td>HCCS Serdes CDR loss-of-lock detection</td>
+<td>HCCS SerDes CDR loss-of-lock detection</td>
 <td rowspan="2"><code>display for info enp s 1 c {chip_id} "get port serdes dump-info macro-id {port_id} lane-id {lane_id} hilink {type}"</code></td>
 <td rowspan="2"><code>switch_cli_output.txt</code>, <code>diag_info.txt</code></td>
 <td>When hilink_type is 4, check whether the CDR is out of lock (<code>cdr_los == "1"</code>).</td>
 <td>Switch chip: 0, port: 24, CDR loss of lock</td>
 </tr>
 <tr>
-<td>HCCS Serdes power fault detection</td>
+<td>HCCS SerDes power fault detection</td>
 <td>When hilink_type is 1, check whether the power fault code <code>csr119_data</code> starts with <code>0x380</code>.</td>
 <td>Switch chip: 0, port: 24, power fault, fault code: 0x3802</td>
 </tr>
@@ -618,7 +618,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>HCCS RP TX timeout detection (timeout statistics)</td>
 <td rowspan="8"><code>display hccs proxy response statistics</code>, <code>display hccs proxy response detail interface {interface}</code></td>
 <td rowspan="8"><code>switch_cli_output.txt</code>, <code>diag_info.txt</code></td>
-<td>Parse the RP TX timeout statistics and outputs the number of timeouts.</td>
+<td>Parse the RP TX timeout statistics and output the number of timeouts.</td>
 <td>HCCS RP TX timeout, number of timeouts: 3</td>
 </tr>
 <tr>
@@ -649,7 +649,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <tr>
 <td>HCCS RP TX timeout detection (peer LP packet accumulation)</td>
 <td>If an RP TX timeout occurs and packets accumulate in the LP of the peer port, a peer port fault is determined.</td>
-<td>PL packet accumulation</td>
+<td>LP packet accumulation</td>
 </tr>
 <tr>
 <td>HCCS RP TX timeout detection (peer VOQ packet accumulation)</td>
@@ -660,7 +660,7 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>HCCS RX timeout detection (timeout statistics)</td>
 <td rowspan="5"><code>display hccs proxy response statistics</code>, <code>display interface</code>, <code>display for info enp s 1 c {chip_id} "get port link start 0 end 47"</code></td>
 <td rowspan="5"><code>switch_cli_output.txt</code>, <code>diag_info.txt</code></td>
-<td>Filter the interfaces where RX timeouts occur (<code>rp_rx</code> or <code>lp_tx</code> timeout), and outputs the number of timeouts</td>
+<td>Filter the interfaces where RX timeouts occur (<code>rp_rx</code> or <code>lp_tx</code> timeout), and output the number of timeouts</td>
 <td>HCCS RX timeout, number of timeouts: 3</td>
 </tr>
 <tr>
@@ -703,21 +703,21 @@ The following table lists the main BMC alarm codes recognized by the tool and th
 <td>Host-side inter-lane power difference detection</td>
 <td><code>hccn_tool -i {chip_phy_id} -optical -g</code></td>
 <td><code>hccn_log/optical.log</code></td>
-<td>Calculate the difference between the maximum and minimum TX/RX power between different lanes of the same port, and determines whether it exceeds the threshold (3 dB). If it is abnormal, troubleshoot the optical module and check the port.</td>
+<td>Calculate the difference between the maximum and minimum TX/RX power between different lanes of the same port, and determine whether it exceeds the threshold (3 dB). If it is abnormal, troubleshoot the optical module and check the port.</td>
 <td>The difference between the maximum and minimum TX port lane values exceeds 3 dB. Actual maximum lane0: -12.0 dBm, minimum lane3: -16.0 dBm</td>
 </tr>
 <tr>
 <td>Switch-side inter-lane power difference detection</td>
 <td><code>dis optical-module interface {interface}</code></td>
 <td><code>switch_cli_output.txt</code>, <code>diag_info.txt</code></td>
-<td>Calculate the difference between the maximum and minimum TX/RX power between different lanes of the same port, and determines whether it exceeds the threshold (3 dB). The threshold on the switch side is selected based on the port rate: 800G ports use the 800G optical module threshold, and other ports use the default threshold.</td>
+<td>Calculate the difference between the maximum and minimum TX/RX power between different lanes of the same port, and determine whether it exceeds the threshold (3 dB). The threshold on the switch side is selected based on the port rate: 800G ports use the 800G optical module threshold, and other ports use the default threshold.</td>
 <td>Switch port 10GE1/0/1 TX inter-lane difference greater than 3 dB, actual maximum lane0: -12.0 dBm, minimum lane3: -16.0 dBm</td>
 </tr>
 <tr>
 <td>BMC-side inter-lane power difference detection</td>
 <td><code>ipmcget -t sensor -d list</code></td>
 <td><code>dump_info/AppDump/sensor/sensor_info.txt</code></td>
-<td>Calculate the difference between the maximum and minimum TX/RX power between different lanes of the same port, and determines whether it exceeds the threshold (3 dB). If it is abnormal, troubleshoot the optical module and check the port.</td>
+<td>Calculate the difference between the maximum and minimum TX/RX power between different lanes of the same port, and determine whether it exceeds the threshold (3 dB). If it is abnormal, troubleshoot the optical module and check the port.</td>
 <td>BMC NPU0 port TX inter-lane difference greater than 3 dB, actual maximum lane0: -12.0 dBm, minimum lane3: -16.0 dBm</td>
 </tr>
 </tbody>

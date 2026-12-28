@@ -8,8 +8,8 @@ Collects BMC dump info logs online. Based on the BMC connection information conf
 
 | Command Format | Description                    |
 |---------|-----------------------|
-| `collect_bmc_dump_info` | Collects BMC dump info logs online |
-| `collect_bmc_dump_info ?` | Views details                  |
+| `collect_bmc_dump_info` | Collects BMC dump info logs online. |
+| `collect_bmc_dump_info ?` | Displays details.                  |
 
 ## Parameter Description
 
@@ -18,7 +18,7 @@ Collects BMC dump info logs online. Based on the BMC connection information conf
 
 ## Output Description
 
-After the collection is complete, the console returns `Collection complete. Check the log path {path}`. Logs are stored in `{home_directory}/cache/bmc_dump_cache` by default.
+After the collection is completed, the console returns `Collection completed. Check the log path {path}`. Logs are stored in `{home_directory}/cache/bmc_dump_cache` by default.
 
 ## Examples
 
@@ -27,7 +27,7 @@ Non-interactive mode (command and output):
 ```bash
 ascend-fd-tk set_conn_config /home/user/conn.ini collect_bmc_dump_info
 Setting successful. Please delete the configuration file containing plaintext passwords as soon as possible.
-Collection complete. Please check the log path: /home/user/.ascend-faultdiag-toolkit/cache/bmc_dump_cache
+Collection completed. Please check the log path: /home/user/.ascend-faultdiag-toolkit/cache/bmc_dump_cache
 ```
 
 Interactive mode (command and output):
@@ -37,5 +37,5 @@ ascend-fd-tk
 >>> set_conn_config /home/user/conn.ini
 Setting successful. Please delete the configuration file containing plaintext passwords as soon as possible.
 >>> collect_bmc_dump_info
-Collection complete. Please check the log path: /home/user/.ascend-faultdiag-toolkit/cache/bmc_dump_cache
+Collection completed. Please check the log path: /home/user/.ascend-faultdiag-toolkit/cache/bmc_dump_cache
 ```

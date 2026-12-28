@@ -17,11 +17,11 @@ ascend-fd blacklist [-h] (-a ADD | -f FILE | -s | -d DELETE [DELETE ...]) [--for
 | Parameter        | Type                  | Mandatory                          | Description                                                          |
 |-------------|-----------------------|------------------------------------|----------------------------------------------------------------------|
 | `-h`, `--help`  | -                     | No                                 | Displays help information.                                           |
-| `-a`, `--add`   | String/List[String]   | Mandatory (mutually exclusive with `-f`, `-s`, `-d`) | Adds masking rules containing keywords. Multiple keywords are supported. |
-| `-f`, `--file`  | String                | Mandatory (mutually exclusive with `-a`, `-s`, `-d`) | Path of the JSON file for importing masking rules.                 |
-| `-s`, `--show`  | -                     | Mandatory (mutually exclusive with `-a`, `-f`, `-d`) | Displays the current masking rules.                                |
-| `-d`, `--delete` | Integer/List[Integer] | Mandatory (mutually exclusive with `-a`, `-f`, `-s`) | Deletes masking rules. Multiple rule numbers are supported.        |
-| `--force`     | -                     | Optional (only used with `-d`, `-f`)  | Skips the confirmation prompt when deleting or importing (overwriting existing rules). |
+| `-a`, `--add`   | String/List[String]   | Yes (mutually exclusive with `-f`, `-s`, `-d`) | Adds masking rules containing keywords. Multiple keywords are supported. |
+| `-f`, `--file`  | String                | Yes (mutually exclusive with `-a`, `-s`, `-d`) | Path of the JSON file for importing masking rules.                 |
+| `-s`, `--show`  | -                     | Yes (mutually exclusive with `-a`, `-f`, `-d`) | Displays the current masking rules.                                |
+| `-d`, `--delete` | Integer/List[Integer] | Yes (mutually exclusive with `-a`, `-f`, `-s`) | Deletes masking rules. Multiple rule numbers are supported.        |
+| `--force`     | -                     | No (only used with `-d`, `-f`)  | Skips the confirmation prompt when deleting or importing (overwriting existing rules). |
 
 ## Usage Examples
 
@@ -74,7 +74,7 @@ ascend-fd blacklist -s
 
 Example output:
 
-```text
+```output
 [BLACKLIST]
 0. ERROR1, ERROR2, ERROR3
 1. ERR_A, ERR_B

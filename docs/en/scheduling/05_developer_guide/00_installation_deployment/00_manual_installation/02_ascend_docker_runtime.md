@@ -1,12 +1,14 @@
 # Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002479226434"></a>
 
+This chapter describes how to install and deploy Ascend Docker Runtime, including the Docker, containerd, and CRI-O installation scenarios.
+
 - Users who demand containerization support, full-NPU scheduling, static vNPU scheduling, dynamic vNPU scheduling, resumable training, elastic training, chip fault recovery, or rescheduling must install Ascend Docker Runtime.
 - Users who only use resource monitoring do not need to install Ascend Docker Runtime and can skip this chapter directly.
 
 ## Prerequisites<a name="section137058405153"></a>
 
 - Before installation, ensure that the user ID of the `runc` file is 0.
-- Before installation, in the Containerd scenario, ensure that the user and user group of the `/etc/containerd/config.toml` file are `root`; in the Docker scenario or Isula scenario, ensure that the user and user group of the `/etc/docker/daemon.json` file are `root`; in the CRI-O scenario, ensure that the user and user group of the `/etc/crio/crio.config.d` directory are `root`.
+- Before installation, in the containerd scenario, ensure that the user and user group of the `/etc/containerd/config.toml` file are `root`; in the Docker scenario or iSula scenario, ensure that the user and user group of the `/etc/docker/daemon.json` file are `root`; in the CRI-O scenario, ensure that the user and user group of the `/etc/crio/crio.config.d` directory are `root`.
 - Before installation, ensure that the `RPATH` and `RUNPATH` of the so files configured in `/etc/ld.so.preload` do not contain the HDK driver directory with a relative path (you can check this using the `readelf -d xxx.so` command).
 
 ## Confirming the Installation Scenario<a name="zh-cn_topic_0000001930317932_section1235447163310"></a>
@@ -21,7 +23,7 @@ Currently, only the `root` user is supported for installing Ascend Docker Runtim
 
     Example output:
 
-    ```ColdFusion
+    ```output
     NAME       STATUS   ROLES           AGE   VERSION
     ubuntu     Ready    worker          23h   v1.17.3
     ```
@@ -31,14 +33,14 @@ Currently, only the `root` user is supported for installing Ascend Docker Runtim
 
         ```shell
         docker --version      # Docker
-        containerd --version     # Containerd
+        containerd --version     # containerd
         crio --version     # CRI-O
         ```
 
         - If the output shows Docker version information, the current scenario is [Docker scenario](#zh-cn_topic_0000001930317932_section1443063532919).
-        - If the output shows Containerd version information, the current scenario is [Containerd scenario](#zh-cn_topic_0000001930317932_section196591123133116).
+        - If the output shows containerd version information, the current scenario is [containerd scenario](#zh-cn_topic_0000001930317932_section196591123133116).
         - If the output shows CRI-O version information, the current scenario is [CRI-O scenario](#zh-cn_topic_0000001930317932_section196591123133117).
-        - If version information for multiple container runtimes is displayed, determine which container runtime to use for job execution yourself.
+        - If version information for multiple container runtimes is displayed, determine which container runtime to use for job execution.
 
     - K8s integrated container runtime scenario: Run the following command on the management node.
 
@@ -47,7 +49,7 @@ Currently, only the `root` user is supported for installing Ascend Docker Runtim
         ```
 
         - If the output contains Docker information, this indicates a [K8s integrated Docker scenario](#zh-cn_topic_0000001930317932_section1443063532919).
-        - If the output contains Containerd information, this indicates a [K8s integrated Containerd scenario](#zh-cn_topic_0000001930317932_section14600174633116).
+        - If the output contains containerd information, this indicates a [K8s integrated containerd scenario](#zh-cn_topic_0000001930317932_section14600174633116).
         - If the output contains CRI-O information, this indicates a [K8s integrated CRI-O scenario](#zh-cn_topic_0000001930317932_section14600174633117).
 
 ## Installing Ascend Docker Runtime in a Docker Scenario<a name="zh-cn_topic_0000001930317932_section1443063532919"></a>
@@ -86,7 +88,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 
     If the output is as follows, the installation is successful:
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -101,7 +103,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 
     Ascend Device Plugin automatically detects whether Ascend Docker Runtime exists when it starts. Therefore, Ascend Docker Runtime must be started first, followed by Ascend Device Plugin. If Ascend Device Plugin is started before Ascend Docker Runtime, you need to restart Ascend Device Plugin as described in [Ascend Device Plugin](./04_ascend_device_plugin.md).
 
-## Installing Ascend Docker Runtime in the Containerd Scenario<a name="zh-cn_topic_0000001930317932_section196591123133116"></a>
+## Installing Ascend Docker Runtime in the containerd Scenario<a name="zh-cn_topic_0000001930317932_section196591123133116"></a>
 
 1. After the software package is downloaded, go to the path where the software package (run package) is located.
 
@@ -131,20 +133,20 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 
         >[!NOTE]
         >- An absolute path must be used for specifying the installation path.
-        >- If the Containerd configuration file path is not the default `/etc/containerd/config.toml`, you need to add the `--config-file-path` parameter to specify the configuration file path.
+        >- If the containerd configuration file path is not the default `/etc/containerd/config.toml`, you need to add the `--config-file-path` parameter to specify the configuration file path.
 
     The following example output indicates a successful installation.
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
     [INFO] ascend-docker-runtime install success
     ```
 
-4. <a name="zh-cn_topic_0000001930317932_section19659112313311605"></a>(Optional) If the installation fails, refer to the following steps to modify the Containerd configuration file.
+4. <a name="zh-cn_topic_0000001930317932_section19659112313311605"></a>(Optional) If the installation fails, refer to the following steps to modify the containerd configuration file.
     1. Open the configuration file.
-        - **Scenario where Containerd has no default configuration file**: Run the following commands in sequence to create and modify the configuration file.
+        - **Scenario where containerd has no default configuration file**: Run the following commands in sequence to create and modify the configuration file.
 
             ```shell
             mkdir /etc/containerd
@@ -152,14 +154,14 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
             vim /etc/containerd/config.toml
             ```
 
-        - **Scenario with an existing Containerd configuration file**: Open and modify the configuration file.
+        - **Scenario with an existing containerd configuration file**: Open and modify the configuration file.
 
             ```shell
             vim /etc/containerd/config.toml
             ```
 
     2. Add `ascend runtime` and set it as the default runtime. An example is shown below.
-       1. Locate the following runc configuration in the configuration file (note that `io.containerd.cri.v1.runtime` may vary across different Containerd versions; use the actual value):
+       1. Locate the following runc configuration in the configuration file (note that `io.containerd.cri.v1.runtime` may vary across different containerd versions; use the actual value):
 
             <pre>
              [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc]
@@ -189,7 +191,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
                  SystemdCgroup = true
             ...</pre>
 
-       2. Copy the above configuration content, change `runc` to `ascend` and set the value of `BinaryName` to the installation path of the ascend-docker-runtime executable file. Refer to the following (where `io.containerd.cri.v1.runtime` may vary across different Containerd versions; use the actual value):
+       2. Copy the above configuration content, change `runc` to `ascend` and set the value of `BinaryName` to the installation path of the ascend-docker-runtime executable file. Refer to the following (where `io.containerd.cri.v1.runtime` may vary across different containerd versions; use the actual value):
 
             <pre>
              [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.ascend]
@@ -219,7 +221,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
                  SystemdCgroup = true
             ...</pre>
 
-       3. Locate the following configuration item and change the value of `default_runtime_name` to `ascend` (where `io.containerd.cri.v1.runtime` may vary across different Containerd versions; use the actual value):
+       3. Locate the following configuration item and change the value of `default_runtime_name` to `ascend` (where `io.containerd.cri.v1.runtime` may vary across different containerd versions; use the actual value):
 
             Before modification:
             <pre>
@@ -237,7 +239,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
               ignore_rdt_not_enabled_errors = false
             ...</pre>
 
-5. Run the following command to restart Containerd.
+5. Run the following command to restart containerd.
 
     ```shell
     systemctl daemon-reload && systemctl restart containerd
@@ -283,7 +285,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 
     The following example output indicates a successful installation.
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -296,7 +298,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
     systemctl daemon-reload && systemctl restart crio
     ```
 
-## Installing Ascend Docker Runtime in the K8s-Containerd Integrated Scenario<a name="zh-cn_topic_0000001930317932_section14600174633116"></a>
+## Installing Ascend Docker Runtime in the K8s-containerd Integrated Scenario<a name="zh-cn_topic_0000001930317932_section14600174633116"></a>
 
 1. After the software package is downloaded, first go to the path where the installation package (run package) is located.
 
@@ -329,16 +331,16 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 
     The following example output indicates a successful installation.
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
     [INFO] ascend-docker-runtime install success
     ```
 
-4. (Optional) If the installation fails, refer to [Step 4](#zh-cn_topic_0000001930317932_section19659112313311605) in [Installing Ascend Docker Runtime in the Containerd Scenario](#zh-cn_topic_0000001930317932_section196591123133116).
+4. (Optional) If the installation fails, refer to [Step 4](#zh-cn_topic_0000001930317932_section19659112313311605) in [Installing Ascend Docker Runtime in the containerd Scenario](#zh-cn_topic_0000001930317932_section196591123133116).
 
-5. If you need to change the container runtime on the node from Docker to Containerd, you must modify the kubelet configuration file `kubeadm-flags.env` on the node. For details, see the [K8s official documentation](https://kubernetes.io/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd/).
+5. If you need to change the container runtime on the node from Docker to containerd, you must modify the kubelet configuration file `kubeadm-flags.env` on the node. For details, see the [K8s official documentation](https://kubernetes.io/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd/).
 
 6. If a Docker service exists, run the following command to stop the corresponding service.
 
@@ -346,7 +348,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
     systemctl stop docker
     ```
 
-7. Run the command to restart Containerd and kubelet. The following is an example output.
+7. Run the command to restart containerd and kubelet. The following is an example output.
 
     ```shell
     systemctl daemon-reload && systemctl restart containerd kubelet
@@ -385,7 +387,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 
     The following example output indicates a successful installation.
 
-    ```ColdFusion
+    ```output
     Uncompressing ascend-docker-runtime  100%
     [INFO]: installing ascend-docker-runtime
     ...
@@ -418,6 +420,11 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 <td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p1356892011218"><a name="zh-cn_topic_0000001930317932_p1356892011218"></a><a name="zh-cn_topic_0000001930317932_p1356892011218"></a>Display help information.</p>
 </td>
 </tr>
+<tr><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p><a name="zh-cn_topic_0000001930317932_p75697203214"></a><a name="zh-cn_topic_0000001930317932_p75697203214"></a>--check</p>
+</td>
+<td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p><a name="zh-cn_topic_0000001930317932_p1357015208213"></a><a name="zh-cn_topic_0000001930317932_p1357015208213"></a>Verifies the consistency and integrity of the installation files in the software package.</p>
+</td>
+</tr>
 <tr id="zh-cn_topic_0000001930317932_row156942092116"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p75697203214"><a name="zh-cn_topic_0000001930317932_p75697203214"></a><a name="zh-cn_topic_0000001930317932_p75697203214"></a>--install</p>
 </td>
 <td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p1357015208213"><a name="zh-cn_topic_0000001930317932_p1357015208213"></a><a name="zh-cn_topic_0000001930317932_p1357015208213"></a>Install the software package. You can specify the installation path using --install-path=&lt;path&gt;, or install to the default path without specifying it.</p>
@@ -432,7 +439,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 <tr id="zh-cn_topic_0000001930317932_row1444404185013"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p1144584125019"><a name="zh-cn_topic_0000001930317932_p1144584125019"></a><a name="zh-cn_topic_0000001930317932_p1144584125019"></a>--install-scene=&lt;scene&gt;</p>
 </td>
 <td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p153510190174"><a name="zh-cn_topic_0000001930317932_p153510190174"></a><a name="zh-cn_topic_0000001930317932_p153510190174"></a><span id="zh-cn_topic_0000001930317932_ph1308455195116"><a name="zh-cn_topic_0000001930317932_ph1308455195116"></a><a name="zh-cn_topic_0000001930317932_ph1308455195116"></a>Ascend Docker Runtime</span> installation scenario.<span id="zh-cn_topic_0000001930317932_ph1641213426170"><a name="zh-cn_topic_0000001930317932_ph1641213426170"></a><a name="zh-cn_topic_0000001930317932_ph1641213426170"></a>The default value is </span><span id="zh-cn_topic_0000001930317932_ph8821719135318"><a name="zh-cn_topic_0000001930317932_ph8821719135318"></a><a name="zh-cn_topic_0000001930317932_ph8821719135318"></a>docker.</span> Valid values are as follows</p>
-<a name="zh-cn_topic_0000001930317932_ul8352122811918"></a><a name="zh-cn_topic_0000001930317932_ul8352122811918"></a><ul id="zh-cn_topic_0000001930317932_ul8352122811918"><li><span id="zh-cn_topic_0000001930317932_ph3371331161710"><a name="zh-cn_topic_0000001930317932_ph3371331161710"></a><a name="zh-cn_topic_0000001930317932_ph3371331161710"></a>docker</span>: Install in the <span id="zh-cn_topic_0000001930317932_ph1159416519530"><a name="zh-cn_topic_0000001930317932_ph1159416519530"></a><a name="zh-cn_topic_0000001930317932_ph1159416519530"></a>Docker</span> (or<span id="zh-cn_topic_0000001930317932_ph5391475179"><a name="zh-cn_topic_0000001930317932_ph5391475179"></a><a name="zh-cn_topic_0000001930317932_ph5391475179"></a> K8s integrated with Docker</span>) scenario.</li><li>containerd: install in the Containerd(or K8s integrated with Containerd) scenario.</li><li>isula: install in the iSula container engine scenario.</li><li>crio: install in the CRI-O container engine scenario.</li></ul><p>--install-scene cannot be used alone; it must be used together with --install, --uninstall, or --upgrade.</p>
+<a name="zh-cn_topic_0000001930317932_ul8352122811918"></a><a name="zh-cn_topic_0000001930317932_ul8352122811918"></a><ul id="zh-cn_topic_0000001930317932_ul8352122811918"><li><span id="zh-cn_topic_0000001930317932_ph3371331161710"><a name="zh-cn_topic_0000001930317932_ph3371331161710"></a><a name="zh-cn_topic_0000001930317932_ph3371331161710"></a>docker</span>: Install in the <span id="zh-cn_topic_0000001930317932_ph1159416519530"><a name="zh-cn_topic_0000001930317932_ph1159416519530"></a><a name="zh-cn_topic_0000001930317932_ph1159416519530"></a>Docker</span> (or<span id="zh-cn_topic_0000001930317932_ph5391475179"><a name="zh-cn_topic_0000001930317932_ph5391475179"></a><a name="zh-cn_topic_0000001930317932_ph5391475179"></a> K8s integrated with Docker</span>) scenario.</li><li>containerd: install in the containerd(or K8s integrated with containerd) scenario.</li><li>isula: install in the iSula container engine scenario.</li><li>crio: install in the CRI-O container engine scenario.</li></ul><p>--install-scene cannot be used alone; it must be used together with --install, --uninstall, or --upgrade.</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001930317932_row1895631155201"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p895631155201"><a name="zh-cn_topic_0000001930317932_p895631155201"></a><a name="zh-cn_topic_0000001930317932_p895631155201"></a>--injection-mode=&lt;mode&gt;</p>
@@ -443,7 +450,7 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 </tr>
 <tr id="zh-cn_topic_0000001930317932_row16570162013216"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p1457092012114"><a name="zh-cn_topic_0000001930317932_p1457092012114"></a><a name="zh-cn_topic_0000001930317932_p1457092012114"></a>--uninstall</p>
 </td>
-<td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 ">\&lt;p id="zh-cn_topic_0000001930317932_p35701320182115"&gt;<a name="zh-cn_topic_0000001930317932_p35701320182115"></a><a name="zh-cn_topic_0000001930317932_p35701320182115"></a>Uninstall the software. If an installation path was specified during installation, the same path must be specified during uninstallation using --install-path=&lt;path&gt;./p>
+<td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p35701320182115"><a name="zh-cn_topic_0000001930317932_p35701320182115"></a><a name="zh-cn_topic_0000001930317932_p35701320182115"></a>Uninstall the software. If an installation path was specified during installation, the same path must be specified during uninstallation using --install-path=&lt;path&gt;.</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001930317932_row757019209212"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p11570122092117"><a name="zh-cn_topic_0000001930317932_p11570122092117"></a><a name="zh-cn_topic_0000001930317932_p11570122092117"></a>--upgrade</p>
@@ -453,8 +460,8 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 </tr>
 <tr id="zh-cn_topic_0000001930317932_row106534178110"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p17661618012"><a name="zh-cn_topic_0000001930317932_p17661618012"></a><a name="zh-cn_topic_0000001930317932_p17661618012"></a>--config-file-path=&lt;path&gt;</p>
 </td>
-<td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p18661121811111"><a name="zh-cn_topic_0000001930317932_p18661121811111"></a><a name="zh-cn_topic_0000001930317932_p18661121811111"></a><span id="zh-cn_topic_0000001930317932_ph86621218919"><a name="zh-cn_topic_0000001930317932_ph86621218919"></a><a name="zh-cn_topic_0000001930317932_ph86621218919"></a>Docker</span> or <span id="zh-cn_topic_0000001930317932_ph196625181110"><a name="zh-cn_topic_0000001930317932_ph196625181110"></a><a name="zh-cn_topic_0000001930317932_ph196625181110"></a>Containerd</span> configuration file path. If this parameter is not specified, the following default paths are used.</p>
-<a name="zh-cn_topic_0000001930317932_ul1666216181816"></a><a name="zh-cn_topic_0000001930317932_ul1666216181816"></a><ul id="zh-cn_topic_0000001930317932_ul1666216181816"><li><span id="zh-cn_topic_0000001930317932_ph146627186110"><a name="zh-cn_topic_0000001930317932_ph146627186110"></a><a name="zh-cn_topic_0000001930317932_ph146627186110"></a>Docker</span>: /etc/docker/daemon.json</li><li><span id="zh-cn_topic_0000001930317932_ph4662118513"><a name="zh-cn_topic_0000001930317932_ph4662118513"></a><a name="zh-cn_topic_0000001930317932_ph4662118513"></a>Containerd</span>: /etc/containerd/config.toml</li></ul>
+<td class="cellrowborder" valign="top" width="67.57%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001930317932_p18661121811111"><a name="zh-cn_topic_0000001930317932_p18661121811111"></a><a name="zh-cn_topic_0000001930317932_p18661121811111"></a><span id="zh-cn_topic_0000001930317932_ph86621218919"><a name="zh-cn_topic_0000001930317932_ph86621218919"></a><a name="zh-cn_topic_0000001930317932_ph86621218919"></a>Docker</span> or <span id="zh-cn_topic_0000001930317932_ph196625181110"><a name="zh-cn_topic_0000001930317932_ph196625181110"></a><a name="zh-cn_topic_0000001930317932_ph196625181110"></a>containerd</span> configuration file path. If this parameter is not specified, the following default paths are used.</p>
+<a name="zh-cn_topic_0000001930317932_ul1666216181816"></a><a name="zh-cn_topic_0000001930317932_ul1666216181816"></a><ul id="zh-cn_topic_0000001930317932_ul1666216181816"><li><span id="zh-cn_topic_0000001930317932_ph146627186110"><a name="zh-cn_topic_0000001930317932_ph146627186110"></a><a name="zh-cn_topic_0000001930317932_ph146627186110"></a>Docker</span>: /etc/docker/daemon.json</li><li><span id="zh-cn_topic_0000001930317932_ph4662118513"><a name="zh-cn_topic_0000001930317932_ph4662118513"></a><a name="zh-cn_topic_0000001930317932_ph4662118513"></a>containerd</span>: /etc/containerd/config.toml</li></ul>
 </td>
 </tr>
 <tr id="zh-cn_topic_0000001930317932_row1857082012216"><td class="cellrowborder" valign="top" width="32.43%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001930317932_p65701620122117"><a name="zh-cn_topic_0000001930317932_p65701620122117"></a><a name="zh-cn_topic_0000001930317932_p65701620122117"></a>--install-type=&lt;type&gt;</p>
@@ -472,3 +479,11 @@ The installation procedure of Ascend Docker Runtime in the K8s-Docker integrated
 </tr>
 </tbody>
 </table>
+
+<!-- npu="950" id1 -->
+>[!NOTE]
+>
+>- When mounting UB NIC devices and drivers, use the Legacy injection mode (the default mode, or specify `--injection-mode=legacy`). CDI mode ignores `ASCEND_RDMA_DEVICES`, does not automatically inject RDMA devices or mount the corresponding driver files based on this parameter, and users can still mount the files manually through volumes.
+>- During installation and upgrade, the RDMA configuration files `rdma_devices.conf` and `rdma_*.list` are deployed to the "/etc/ascend-docker-runtime.d/" directory, overwriting files with the same names (permission 440). Ascend Docker Runtime can be installed before the UB NIC driver. For details about how to use it, see [Before You Start](../../../04_usage/00_containerization/00_before_you_start.md).
+
+<!-- end id1 -->
