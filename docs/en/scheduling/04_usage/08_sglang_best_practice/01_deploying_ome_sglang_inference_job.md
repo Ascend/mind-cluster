@@ -1,24 +1,26 @@
 # Deploying OME-Based SGLang Inference Jobs<a name="ZH-CN_TOPIC_0000002480571816"></a>
 
+This chapter describes how to deploy OME-based SGLang inference jobs, including the implementation principles and the procedures for command-line deployment and one-click script deployment.
+
 ## Implementation Principles<a name="ZH-CN_TOPIC_0000002512818803"></a>
 
 1. The cluster scheduling components periodically report node and chip information.
     - kubelet reports the number of chips on the node to the node object.
     - Ascend Device Plugin reports chip memory and topology information.
 
-For chips with on-chip memory, Ascend Device Plugin reports the chip memory status at startup, as described in the node-label description; it reports full-NPU information, uploading the chip's physical ID to `device-info-cm`; the total number of allocatable chips (allocatable), the number of allocated chips, and basic chip information (device ip and super_device_ip) are reported to the node for full-NPU scheduling.
+For chips with on-chip memory, Ascend Device Plugin reports the chip memory status at startup, as described in the node-label description; it reports full-NPU information, uploading the chip's physical ID to `device-info-cm`; the total number of allocatable chips, the number of allocated chips, and basic chip information (device ip and super_device_ip) are reported to the node for full-NPU scheduling.
 
     - When a fault exists on a node, NodeD periodically reports the node health status and node hardware fault information to `node-info-cm`, and reports shared storage faults to ClusterD's public faults.
 
-2. After ClusterD reads the information in `device-info-cm` and `node-info-cm`, as well as the public fault information, it integrates the information into `cluster-info-cm`.
-3. The user submits an SGLang inference job based on the OME framework through kubectl or another deep learning platform. OME generates a sub-workload of `Deployment` or `LeaderWorkerSet` (LWS) based on the inference job configuration, and the corresponding sub-workload then generates multiple Pods for the inference service. For detailed descriptions of `Deployment` or `LeaderWorkerSet`, see the [OME documentation](https://ome-projects.github.io/ome/docs/concepts/inference_service/).
-4. volcano-controller or `LeaderWorkerSet` creates the corresponding PodGroup for the job. For detailed descriptions of PodGroup, see the [official open-source Volcano documentation](https://volcano.sh/docs/v1.9.0/Concepts/podgroup). The PodGroup generation policy is as follows:
+1. After ClusterD reads the information in `device-info-cm` and `node-info-cm`, as well as the public fault information, it integrates the information into `cluster-info-cm`.
+2. The user submits an SGLang inference job based on the OME framework through kubectl or another deep learning platform. OME generates a sub-workload of `Deployment` or `LeaderWorkerSet` (LWS) based on the inference job configuration, and the corresponding sub-workload then generates multiple Pods for the inference service. For detailed descriptions of `Deployment` or `LeaderWorkerSet`, see the [OME documentation](https://ome-projects.github.io/ome/docs/concepts/inference_service/).
+3. volcano-controller or `LeaderWorkerSet` creates the corresponding PodGroup for the job. For detailed descriptions of PodGroup, see the [official open-source Volcano documentation](https://volcano.sh/docs/v1.9.0/Concepts/podgroup). The PodGroup generation policy is as follows:
 
     Under the OME framework, there are two different types of PodGroup mapping methods:
      - For jobs where instances do not span nodes (`Deployment` scenario), a `Deployment` requiring NPUs created by OME contains all instances of one type (P/D), and the corresponding PodGroup is created and managed by volcano-controller. A single PodGroup manages all Pods of that type of instance, with one Pod corresponding to one inference instance.
      - For jobs where instances span nodes (`LeaderWorkerSet` scenario), a `LeaderWorkerSet` requiring NPUs created by OME contains all instances of one type (P/D). When Volcano group scheduling is enabled, the LeaderWorkerSet creates a PodGroup for each inference instance, and these PodGroups are created and managed by the `LeaderWorkerSet` Controller. A single PodGroup manages all Pods of that instance, with multiple Pods belonging to the same PodGroup together forming one inference instance, and one PodGroup corresponding to one inference instance.
-5. For SGLang inference job pods, volcano-scheduler selects appropriate nodes based on node memory, CPU, labels, and affinity. volcano-scheduler also selects appropriate nodes based on chip topology information, and writes the selected chip information and node hardware information to the pod's annotations.
-6. When kubelet creates a container, for SGLang inference jobs deployed based on OME, it calls Ascend Device Plugin to mount chips. Ascend Device Plugin or volcano-scheduler writes chip and node hardware information to the pod's annotations. The Ascend Docker Runtime assists in mounting the corresponding resources.
+4. For SGLang inference job pods, volcano-scheduler selects appropriate nodes based on node memory, CPU, labels, and affinity. volcano-scheduler also selects appropriate nodes based on chip topology information, and writes the selected chip information and node hardware information to the pod's annotations.
+5. When kubelet creates a container, for SGLang inference jobs deployed based on OME, it calls Ascend Device Plugin to mount chips. Ascend Device Plugin or volcano-scheduler writes chip and node hardware information to the pod's annotations. The Ascend Docker Runtime assists in mounting the corresponding resources.
 
 ## Using via Command Line<a name="ZH-CN_TOPIC_0000002480898900"></a>
 
@@ -34,7 +36,7 @@ For detailed instructions, see the [OME documentation](https://ome-projects.gith
 
 **Figure 1** Usage flow<a name="fig38991911205815"></a>
 
-![](../../../figures/scheduling/usage-process-15.png)
+![Flowchart of command-line deployment of an OME-based SGLang inference job: prepare the job YAML, submit the job, view the scheduling result, and delete the job](../../../figures/scheduling/usage-process-15.png)
 
 ### Preparing a job YAML<a name="ZH-CN_TOPIC_0000002480835892"></a>
 
@@ -42,7 +44,7 @@ Prepare for image creation as required, select a YAML file, and modify the YAML 
 
 **Prerequisites<a name="section3759720141513"></a>**
 
-The image preparation is complete. The SGLang inference image can be obtained from the [SGLang documentation](https://docs.sglang.ai/get_started/install.html), and the MemFabric Hybrid dependency in the image can be obtained from [MemFabric Hybrid](https://gitcode.com/Ascend/memfabric_hybrid).
+The image preparation is complete. The SGLang inference image can be obtained from the [SGLang documentation](https://docs.sglang.io/docs/get-started/install), and the MemFabric Hybrid dependency in the image can be obtained from [MemFabric Hybrid](https://gitcode.com/Ascend/memfabric_hybrid).
 
 **YAML Selection<a name="section1419519264165"></a>**
 
@@ -73,6 +75,8 @@ metadata:
   name: srt-llama-3-2-1b-instruct-distributed
 spec:
   decoderConfig:
+    labels:
+      <strong>pod-rescheduling: "on"         #Enable Pod-level rescheduling</strong>
     annotations:
       <strong>huawei.com/schedule_policy: "chip2-node16-sp"</strong>
       <strong>sp-block: "16"  #Configured only for Atlas 800I A3. The value is the total number of NPUs requested by the Pod corresponding to one P/D instance</strong>
@@ -106,7 +110,7 @@ spec:
       ...
       <strong>- name: driver</strong>
         <strong>hostPath:</strong>
-        <strong>path: /usr/local/Ascend/driver</strong>
+          <strong>path: /usr/local/Ascend/driver</strong>
     ...</pre>
 
 ### YAML Parameter Description<a name="ZH-CN_TOPIC_0000002513115345"></a>
@@ -213,7 +217,7 @@ The current script only supports P/D disaggregation deployment, and can simultan
 
     - `-c, --config`: configuration file path; required.
     - `-k, --kubeconfig`: KubeConfig file path; optional. The default value is `~/.kube/config`.
-    - `--dry-run`: trial run (this parameter is not deployed actually, and is used to display the generated YAML file); optional.
+    - `--dry-run`: trial run (not deployed actually; used to display the generated YAML file); optional.
 
 9. Check the job running status.
 
@@ -223,7 +227,7 @@ The current script only supports P/D disaggregation deployment, and can simultan
 
     The parameter description is as follows:
 
-    - `-n, --app-name`: App name; required. `my-test` is `app_name`" set in `config/isvc-config.yaml`.
+    - `-n, --app-name`: App name; required. `my-test` is `app_name` set in `config/isvc-config.yaml`.
     - `-ns, --namespace`: App namespace; optional. The default value is `default`.
     - `-k, --kubeconfig`: KubeConfig file path; optional. The default value is `~/.kube/config`.
 

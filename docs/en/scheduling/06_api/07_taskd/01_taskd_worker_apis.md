@@ -8,13 +8,11 @@ The user-side code calls this function to initialize TaskD Worker.
 
 **Parameters<a name="section126587317332"></a>**
 
-**Table 1**  Input parameters
-
 |Parameter|Type|Description|
 |--|--|--|
 |rank_id|int|Global rank ID of the current training process.|
 |upper_limit_of_disk_in_mb|int|Upper limit of storage space in the profiling folder that all training processes can use. The actual size fluctuates around this threshold, in MB. A non-negative value, defaulted to `5000`.|
-|framework|str|AI framework used by the job.|
+|framework|str|Indicates the AI framework used by the job. The value can be `"pt"` (PyTorch) or `"ms"` (MindSpore). The default value is `"pt"`.|
 
 **Return Value<a name="section134891539193315"></a>**
 
@@ -38,7 +36,7 @@ No input parameters.
 |--|--|
 |bool|Indicates whether the startup is successful.<ul><li>`True:` Startup succeed.</li><li>`False`: Startup failed.</li></ul>|
 
-## def destroy_taskd_worker() -> bool:<a name="ZH-CN_TOPIC_0000002511426721"></a>
+## def destroy_taskd_worker() -> bool<a name="ZH-CN_TOPIC_0000002511426721"></a>
 
 **Function Description<a name="section3468140175411"></a>**
 
@@ -49,8 +47,6 @@ The user-side code calls this function to destroy the TaskD Worker communication
 None
 
 **Return Value<a name="section4468173015517"></a>**
-
-**Table 1**  Return value
 
 |Return Value Type|Description|
 |--|--|

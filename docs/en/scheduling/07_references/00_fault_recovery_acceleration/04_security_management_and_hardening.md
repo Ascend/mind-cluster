@@ -1,5 +1,7 @@
 # Security Management and Hardening
 
+This section describes the security management and hardening of MindIO TFT, covering antivirus check, log management, vulnerability fixing, OS security hardening, and TLS authentication configuration.
+
 ## Security Management
 
 > [!NOTE]

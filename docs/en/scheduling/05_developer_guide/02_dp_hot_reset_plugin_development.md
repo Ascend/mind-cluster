@@ -64,7 +64,7 @@ type ResetDevice struct {
 
    The following example implements an NPU log collection plugin that collects device-side logs through the `msnpureport` command before driver reset, covering only the `PreReset` hook:
 
-   - **Plugin function**: Collect NPU device-side logs before hot reset to facilitate problem locating after reset.
+   - **Plugin function**: Collect NPU device-side logs before hot reset to facilitate fault locating after reset.
    - **Hook implementation**: Only `PreReset` is implemented, which executes the `msnpureport` command before driver reset. `CustomReset` and `AfterReset` use the default implementation of `HotResetPluginAdapter` (no custom reset is performed and reset results are not processed).
    - **Timeout control**: Pass the context to the child process through `exec.CommandContext`, so that command execution is automatically terminated after the framework timeout.
 

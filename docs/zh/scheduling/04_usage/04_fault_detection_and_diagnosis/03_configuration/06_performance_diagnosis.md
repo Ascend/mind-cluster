@@ -192,7 +192,8 @@
                   ```
 
               >[!NOTE]
-              >- 该挂载方式仅适用于通过ConfigMap方式开启轻量profiling获取落盘数据。
+              >该挂载方式仅适用于通过ConfigMap方式开启轻量profiling获取落盘数据。
+
           2. 挂载轻量profiling落盘文件：轻量profiling数据写在容器内的/user/cluster-info/profiling路径下。如需在宿主机获取，请修改任务YAML，将该路径挂出。
               - 容器内YAML挂载示例如下。
 

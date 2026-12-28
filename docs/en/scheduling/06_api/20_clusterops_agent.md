@@ -2,6 +2,8 @@
 
 The ClusterOps Agent includes the following three components: Agent Core is the centralized control center for diagnosis, Node Collector is responsible for node log collection and parsing, and Kubectl Plugin provides the `kubectl ascend_diag` and `kubectl clusterops` command entries.
 
+In addition to the diagnosis capability, Agent Core provides four read-only query tools (faulty device, isolated chip, cluster resource, and job status) and one wrapped diagnosis tool, which are exposed through `GET /tools` and `POST /tools/{name}`. For details, see [Query Tool APIs](21_clusterops_agent_tools.md).
+
 - **Agent Core**: Deployed as a Deployment. It maintains the central relationship cache between jobs and Pods, delivers collection instructions to Node Collector on each node, aggregates the parsing output and calls ascend-fd diag to perform centralized diagnosis, and generates a diagnosis report.
 - **Node Collector**: Deployed as a DaemonSet, one for each NPU node. It collects job logs from the host according to the collection contract, locally calls ascend-fd parse to complete cleansing, and reports the result.
 - **Kubectl Plugin**: Implemented with the pure standard library. It reuses the local kubeconfig for authentication and accesses the Agent Core service through `kubectl port-forward`.
@@ -21,7 +23,7 @@ This ConfigMap resides in the `cluster-system` namespace, and its data key is `p
 |Parameter|Description|
 |--|--|
 |profiles|Set of mount pairs of job Pods. The key is `profile_id` (the hash of the mount pair content), and the value is the mount pair list `pairs` (`host:container` format). Pods with the same mounts in the same job share one profile.|
-|pods|Job Pod entries. The key is the pod UID and the entry contains the following fields.|
+|pods|Job Pod entries. The key is the Pod UID and the entry contains the following fields.|
 |-profile|`profile_id` to which the Pod belongs.|
 |-env|Literal `env` values of the Pod (`valueFrom` references are skipped), used to resolve env-type collection entities (such as `ASCEND_PROCESS_LOG_PATH`).|
 |-pod_ip|Host IP of the Pod (hostIP; the Pod IP is used when hostIP is empty), used to match the plog directory on shared storage.|
@@ -83,7 +85,28 @@ Estimated at 8 cards per job, the amount of data that can be stored in 100 MB is
 
 ## HTTP Interfaces<a name="sectionascendclusteropshttp"></a>
 
-**Table 4** Diagnosis interface
+**Table 4** HTTP API summary
+
+| Method | Path | Listener | API |
+|------|------|------|------|
+| POST | `/diag` | 9700 (CLI, in-cluster) | Diagnostic API |
+| GET | `/tools` | 9700 (CLI, in-cluster) | Tool capability discovery |
+| POST | `/tools/{name}` | 9700 (CLI, in-cluster) | Unified tool execution |
+| POST | `/chat/stream` | 30443 (external, 9743 on the container side) | Chat API |
+| POST | `/api/v1/auth/check` | 30443 (external, 9743 on the container side) | Token verification |
+| GET | `/ui` | 30443 (external, 9743 on the container side) | WebUI entry |
+
+>[!NOTE]
+>
+> The listener is the primary entry of the API: `/diag`, `/tools`, and `/tools/{name}` are mainly served on 9700 (in-cluster), and can also be accessed with a valid WebUI token through the service listener (30443, 9743 on the container side); `/chat/stream`, `/api/v1/auth/check`, and `/ui` are served only on the service listener and return 404 on 9700.
+
+For details about the HTTP interfaces of Agent Core, see the sections below: [Diagnostic API](#sectionascendclusteropsdiag) (`POST /diag`), [Chat API](#sectionascendclusteropschat) (`POST /chat/stream`), [WebUI](#sectionascendclusteropswebui) (`GET /ui`), and [Shared Token Verification API](#sectionascendclusteropsauthtoken) (`POST /api/v1/auth/check`). Capability discovery and unified execution interfaces (`GET /tools` and `POST /tools/{name}`) are also provided. For the request/response contracts of the four read-only query tools and the diagnosis tool, see [Query Tool APIs](21_clusterops_agent_tools.md).
+
+### Diagnostic API<a name="sectionascendclusteropsdiag"></a>
+
+An API that triggers diagnosis at the job level. The `kubectl ascend_diag` plugin is a wrapper around this API.
+
+**Table 5** Diagnostic API
 
 | Item | Description |
 |------|------|
@@ -92,7 +115,7 @@ Estimated at 8 cards per job, the amount of data that can be stored in 100 MB is
 | Default port | 9700 |
 | Protocol | HTTP |
 
-**Table 5** Request parameters
+**Table 6** Request parameters
 
 | Parameter | Type | Mandatory | Description |
 |------|------|------|------|
@@ -100,12 +123,12 @@ Estimated at 8 cards per job, the amount of data that can be stored in 100 MB is
 | namespace | string | No | Namespace where the job resides. The default value is `default`. |
 | refresh | bool | No | Whether to ignore the cache and forcibly refresh. The default value is `false`. |
 
-**Table 6** Response description
+**Table 7** Response description
 
 | Parameter | Type | Description |
 |------|------|------|
 | pods | array | Information about the Pods involved in the job. |
-| collected | array | Collection and cleaning results of each node (node, host_ip, success status, and so on). |
+| collected | array | Collection and parsing results of each node (node, host_ip, success status, and so on). |
 | diag_report | object | ascend-fd diagnosis report. |
 | diag_report_text | string | Text of the deterministic diagnosis report (including supplementary notes such as incomplete nodes). |
 | incomplete_nodes | array | List of nodes with incomplete collection. |
@@ -120,6 +143,142 @@ Estimated at 8 cards per job, the amount of data that can be stored in 100 MB is
 >
 > 9700 is an internal port of the cluster and is not exposed externally. From outside the cluster, call this API through Kubectl Plugin (`kubectl ascend_diag`, accessed through `kubectl port-forward`). For details, see [Kubectl Plugin](#sectionascendclusteropskubectl).
 
+### Chat API<a name="sectionascendclusteropschat"></a>
+
+The conversational O&M API of Agent Core, on which the WebUI is based. A single request sends one message and the response is a stream of SSE events. Requests with the same `session_id` reuse the same session memory. The request/response contract is as follows.
+
+**Table 8** Chat API
+
+| Item | Description |
+|------|------|
+| Path | `/chat/stream` |
+| Method | POST |
+| External port | 30443 (NodePort, 9743 on the container side; the same service listener as the WebUI and `/api/v1/*`). |
+| Protocol | HTTPS |
+| Authentication | The request header `Authorization: Bearer <shared WebUI token>`. The same token is used for WebUI login. |
+
+**Table 9** Request parameters
+
+| Parameter | Type | Mandatory | Description |
+|------|------|------|------|
+| session_id | string | Yes | Session key. Only `A-Z`, `a-z`, `0-9`, `_`, and `-` are allowed, up to 128 characters. |
+| message | string | Yes | User message. The total number of UTF-8 bytes cannot exceed 16384. |
+
+If parameter verification fails, 422 is returned, and the `detail` array describes the reason for each verification failure.
+
+**Table 10** Response events (SSE)
+
+Each frame consists of two lines: `event: <event name>` and `data: <JSON payload>` (heartbeat comment frames are the exception). The event sequence is `start` → (zero or more `token` events, or `tool_call` followed by `tool_result`, which may repeat for multiple rounds) → `done`. For a failed round, an `error` event is sent before `done`. Once the stream is established, the response is always HTTP 200, and success or failure is indicated by events; parameter verification failure returns 422, exceeding the rate limit returns 429, an uninitialized chat pipeline returns 503, and authentication failure returns HTTP 200 with a JSON error (see below).
+
+| Event | Description |
+|------|------|
+| start | The round starts. The payload contains the echoed session_id. |
+| token | Incremental text fragment output by the model. Concatenating them in order produces the answer. |
+| tool_call | The agent initiates a tool call. |
+| tool_result | The tool returns a result. If a single result exceeds 9000 characters, it is truncated and the truncation is declared in the result. |
+| error | Failure description. The message is fixed: LLM not configured (with usage guidance), maximum number of inference steps exceeded, single-round timeout (1800 seconds), model service unavailable, and so on. |
+| done | The final frame indicating the end of the round. |
+
+Other stream behaviors:
+
+- Heartbeat: During idle waiting, the server sends an SSE comment frame (`: keep-alive`, without `event`/`data` lines, which the client should ignore) every 15 seconds to prevent proxies from closing the connection due to an idle timeout.
+- Authentication failure: If the token is missing or invalid, HTTP 200 and the JSON error body `{"ok": false, "error": {"code": "UNAUTHENTICATED", "message": "Shared token is invalid or missing"}}` are returned, the `X-WebUI-Auth` response header is `unauthenticated`, and the SSE stream is not entered.
+- Session memory: It is stored only in the memory of the Agent Core process and is lost after the service restarts. While the process is alive, the same `session_id` continues the context; interrupted rounds are not replayed or resumed.
+
+>[!NOTE]
+>
+> To call the API directly from outside the cluster, obtain the shared WebUI token first. For HTTPS access details, see [Secure HTTPS Access](../04_usage/14_clusterops_agent/07_https_access.md). For instructions on using the chat capability through the WebUI, see [Conversational O&M Using the WebUI](../04_usage/14_clusterops_agent/06_using_webui.md).
+
+Example:
+
+```shell
+curl -kN -X POST https://<node IP>:30443/chat/stream \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <WebUI token>" \
+  -d '{"session_id":"demo-1","message":"What tools are available in the cluster?"}'
+```
+
+### WebUI<a name="sectionascendclusteropswebui"></a>
+
+The entry of the WebUI reference interface built into Agent Core. After accessing it in a browser and logging in, you can use the conversational O&M capability (which is based on the [Chat API](#sectionascendclusteropschat) above).
+
+**Table 11** WebUI API
+
+| Item | Description |
+|------|------|
+| Path | `/ui` (equivalent entries: `/ui/` and `/ui/index.html`). |
+| Method | GET |
+| External port | 30443 (NodePort, 9743 on the container side). |
+| Protocol | HTTPS |
+| Authentication | If no token is carried or the token is invalid, HTTP 200 and the login page HTML are returned; if a valid token is carried, the reference interface is returned. |
+
+**Table 12** WebUI-related paths
+
+| Path | Access Requirements and Behavior |
+|------|------|
+| /ui, /ui/, /ui/index.html | Interface entry. The behavior is described in the preceding table. |
+| /ui/login, /ui/login.html | Login route and login page, accessible anonymously. Enter the shared token on the login page; after verification succeeds, the interface is loaded. |
+| .js and .css files under /ui/ | Static resources of the interface, accessible anonymously. |
+| Other HTML files and files with extensions under /ui/ | A valid token is required. If the token is invalid, HTTP 200 and a JSON error are returned, and the `X-WebUI-Auth` response header indicates authentication failure. |
+
+>[!NOTE]
+>
+> For interface usage instructions, see [Conversational O&M Using the WebUI](../04_usage/14_clusterops_agent/06_using_webui.md). For token acquisition and HTTPS access details, see [Secure HTTPS Access](../04_usage/14_clusterops_agent/07_https_access.md). Port 9700 is the CLI diagnosis port and does not provide WebUI pages.
+
+Example:
+
+```shell
+curl -k https://<node IP>:30443/ui/
+curl -k -H "Authorization: Bearer <WebUI token>" https://<node IP>:30443/ui/
+```
+
+`-k` skips self-signed certificate verification. The first command does not carry a token and returns HTTP 200 with the login page HTML; the second command carries a token and returns the reference interface. A bare `/ui` with a token is redirected to `/ui/` with 307 (curl does not follow redirects by default), so the examples use `/ui/` directly.
+
+### Shared Token Verification API (POST /api/v1/auth/check)<a name="sectionascendclusteropsauthtoken"></a>
+
+Used by the WebUI login page and scripts to verify the shared token. There is no request body.
+
+**Table 13** Shared token verification API
+
+| Item | Description |
+|------|------|
+| Path | `/api/v1/auth/check` |
+| Method | POST |
+| Port | 9743 (default external NodePort: 30443) |
+| Protocol | HTTPS |
+
+**Table 14**  Request header description
+
+| Parameter | Mandatory | Description |
+|------|------|------|
+| Authorization | Yes | `Bearer <token>` |
+| X-WebUI-Token-Encoding | No | Set to `base64` when the token contains non-ASCII characters, and put the base64 of the UTF-8 encoded token in Authorization |
+
+Response example:
+
+Verification succeeds:
+
+```json
+{"ok": true}
+```
+
+Verification fails:
+
+```json
+{"ok": false, "error": {"code": "UNAUTHENTICATED", "message": "Shared token is invalid or missing"}}
+```
+
+Verification failure still returns 200 with the response header `X-WebUI-Auth: unauthenticated`; the caller must check the response body.
+
+Example:
+
+```bash
+curl -k https://<node IP>:30443/api/v1/auth/check \
+  -X POST -H "Authorization: Bearer <token>"
+```
+
+`-k` skips self-signed certificate verification. The token is matched exactly against the original value, and the response does not echo the token.
+
 ## Diagnosis Result Cache<a name="sectionascendclusteropscache"></a>
 
 Agent Core provides the following two levels of diagnosis result cache:
@@ -132,7 +291,7 @@ When the same job (ns, job) is diagnosed repeatedly within 10 seconds, the lates
 
 After each successful diagnosis, the diagnosis result is written to the persistent cache file (the result is cached whether the job is running or stopped). When the same job is diagnosed again, if the cache is hit, the cached result is directly returned (with the prompt "Result from cache; run --refresh for the latest diagnosis").
 
-**Table 7** Cache file description
+**Table 15** Cache files
 
 | Item | Description |
 |------|------|
@@ -141,7 +300,7 @@ After each successful diagnosis, the diagnosis result is written to the persiste
 | Eviction mechanism | The cache file has no fixed retention period. After each diagnosis, the file is evicted according to the total capacity quota of the `WORK_ROOT` directory (10 GB by default, adjustable through the environment variable `WORK_ROOT_MAX_BYTES`). When the quota is exceeded, the file is deleted together with the diagnosis artifacts, with the oldest deleted first. |
 | Diagnosable window | Within 7 days after the job ends or the Pod is deleted (the default value of the environment variable `POD_TTL` in `agent-core.yaml`, which can be modified), the job record still exists in relcache, and diagnosis can still be executed and the cache can still be hit. After this period, the job record expires and the system returns that the job does not exist. |
 
-**Table 8** Cache data description
+**Table 16** Cached data
 
 | Parameter | Description |
 |------|------|
@@ -164,7 +323,7 @@ After each successful diagnosis, the diagnosis result is written to the persiste
 
 ## gRPC Interfaces<a name="sectionascendclusteropsgrpc"></a>
 
-**Table 9** gRPC interface description
+**Table 17** gRPC interfaces
 
 | Service | Port | Interface | Direction | Description |
 |------|------|------|------|------|
@@ -173,7 +332,7 @@ After each successful diagnosis, the diagnosis result is written to the persiste
 
 >[!NOTE]
 >
-> 9710 and 9720 are internal ports of the cluster, are not exposed externally, and are used only for mutual calls between Agent Core and Node Collector within the cluster.
+> Ports 9710 and 9720 are internal cluster ports that are not exposed externally. They are used only for calls between Agent Core and Node Collector within the cluster.
 
 ## Kubectl Plugin<a name="sectionascendclusteropskubectl"></a>
 
@@ -181,7 +340,7 @@ After each successful diagnosis, the diagnosis result is written to the persiste
 
 Triggers the ClusterOps Agent by job dimension.
 
-**Table 10** Parameter description
+**Table 18** Parameter description
 
 | Parameter | Description |
 |------|------|
@@ -192,7 +351,7 @@ Triggers the ClusterOps Agent by job dimension.
 | --collect-manifest | Writes the local collection contract to the cluster ConfigMap and then exits. It is used alone and is mutually exclusive with other commands. |
 | --agent-core-service | Specifies the Agent Core service in the format svc.ns:9700. The default value is `agent-core.mindx-dl:9700`. Used together with `--job`. |
 
-Usage example:
+Example:
 
 ```shell
 kubectl ascend_diag --job job-x -n training
@@ -202,9 +361,11 @@ kubectl ascend_diag --collect-manifest ./collect_manifest.yaml
 
 ### kubectl clusterops<a name="sectionascendclusteropsclusterops"></a>
 
-Configures and clears the LLM service configuration.
+In addition to configuring and clearing the LLM service configuration, `kubectl clusterops` also provides capability discovery and generic tool entries (`tools` and `tool`). The four types of query and diagnosis tools are invoked through `kubectl clusterops tool <name>`, and alias subcommands for individual tools are no longer provided. For details about subcommands, parameter syntax, response bodies, and exit codes, see [Query Tool APIs](21_clusterops_agent_tools.md#sectionclusteropstoolscli). The legacy diagnosis entry `kubectl ascend_diag` remains unchanged.
 
-**Table 11** Parameter description
+The parameters for configuring and clearing the LLM service configuration are as follows.
+
+**Table 19**  Parameter description
 
 | Parameter | Description |
 |------|------|
@@ -216,7 +377,7 @@ Configures and clears the LLM service configuration.
 >[!NOTE]
 >The update or clearing takes effect in real time without restarting Agent Core.
 
-Usage example:
+Example:
 
 ```shell
 kubectl clusterops --create-llm-config

@@ -1,7 +1,5 @@
 # Configuring Priority Scheduling for Inference Jobs
 
-<!-- md-trans-meta sourceCommit=b3ad2e48550e7547214af4f421007ec4d2082590 translatedAt=2026-09-01T08:02:35.474Z pushedAt=2026-09-01T08:03:28.200Z -->
-
 Infer Operator supports configuring priority levels for multiple roles to ensure that high-priority roles are created and scheduled first.
 
 ## Prerequisites

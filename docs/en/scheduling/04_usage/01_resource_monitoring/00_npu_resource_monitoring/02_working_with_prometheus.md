@@ -20,7 +20,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
 3. The `prometheus.yaml` file already includes the default configuration for obtaining NPU Exporter metrics. You can modify the corresponding configuration as needed. The content starting from `job_name` below is the configuration for obtaining NPU Exporter metrics.
 
-    ```Yaml
+    ```yaml
     ...
     apiVersion: v1
     kind: ConfigMap
@@ -63,8 +63,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
     The sample output is as follows, which indicates a successful installation:
 
-    ```ColdFusion
-    [root@centos check_env]# kubectl apply -f prometheus.yaml
+    ```output
     clusterrole.rbac.authorization.k8s.io/prometheus created
     serviceaccount/prometheus created
     clusterrolebinding.rbac.authorization.k8s.io/prometheus created
@@ -81,7 +80,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
     The sample output is as follows. A `Running` status indicates that Prometheus has started successfully.
 
-    ```ColdFusion
+    ```output
     kube-system      prometheus-58c69548b4-rhxsc                1/1     Running            0          6d14h
     ```
 
@@ -93,8 +92,8 @@ This chapter guides users through installing and deploying Prometheus-related so
 
     3. Select the relevant NPU labels to view the corresponding data information. The following figure shows the power information of NPUs in the cluster over the past 15 minutes.
 
-        **Figure 1** NPU power information<a name="fig-npu-power-query"></a>
-        ![](../../../../figures/scheduling/Prometheus-example-01.png)
+        **Figure 1** Querying NPU card power information in the cluster<a name="fig-npu-power-query"></a>
+        ![Prometheus query page with NPU labels selected, showing NPU card power data for the cluster over the past 15 minutes in a table](../../../../figures/scheduling/Prometheus-example-01.png)
 
 ## Connecting to Prometheus via Prometheus Operator<a name="section1031014512341"></a>
 
@@ -117,7 +116,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         The sample output is as follows, which indicates that Prometheus Operator has been installed successfully.
 
-        ```ColdFusion
+        ```output
         namespace/monitoring created
         ...
         deployment.apps/prometheus-operator created
@@ -133,7 +132,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         The sample output is as follows. A `Running` state indicates that Prometheus Operator has started successfully.
 
-        ```ColdFusion
+        ```output
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          58s   192.168.xx.xx   node133   <none>           <none>
         ```
 
@@ -148,7 +147,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         The sample output is as follows, which indicates a successful installation:
 
-        ```ColdFusion
+        ```output
         service/prometheus created
         prometheus.monitoring.coreos.com/prometheus created
         serviceaccount/prometheus-service-account created
@@ -164,18 +163,18 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         Sample output:
 
-        ```ColdFusion
+        ```output
         kube-system    prometheus-prometheus-0                    2/2     Running   1          3m47s   192.168.xx.xx   node133   <none>           <none>
         monitoring     prometheus-operator-7649c7454f-wp84n       2/2     Running   0          5m52s   192.168.xx.xx   node133   <none>           <none>
         ```
 
 4. <a name="li15822115020428"></a>Connect NPU Exporter to Prometheus through Prometheus Operator.
-    1. Obtain [npu-exporter-svc.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/utils/prometheus/prometheus_operator/npu-exporter-svc.yaml) and [servicemonitor.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.2.0/samples/utils/prometheus/prometheus_operator/servicemonitor.yaml).
+    1. Obtain [npu-exporter-svc.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/utils/prometheus/prometheus_operator/npu-exporter-svc.yaml) and [servicemonitor.yaml](https://gitcode.com/Ascend/mindxdl-deploy/blob/release_v26.3.0/samples/utils/prometheus/prometheus_operator/servicemonitor.yaml).
 
         >[!NOTE]
         >If Prometheus has been installed in advance, ensure that the following fields in `servicemonitor.yaml` are consistent with `matchLabels` configured in `serviceMonitorSelector` of the deployed Prometheus.
         >
-        >```Yaml
+        >```yaml
         >...
         >  labels:
         >    serviceMonitorSelector: prometheus
@@ -191,7 +190,7 @@ This chapter guides users through installing and deploying Prometheus-related so
     2. (Optional) Modify the labels of NPU Exporter based on the actual situation. If no modification is required, skip this step.
         1. In `npu-exporter-svc.yaml`, modify the labels based on the actual situation.
 
-            ```Yaml
+            ```yaml
             apiVersion: v1
             kind: Service
             metadata:
@@ -209,7 +208,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         2. In `servicemonitor.yaml`, modify the labels of NPU Exporter according to the actual situation, and ensure that the modifications are consistent with those in `npu-exporter-svc.yaml`.
 
-            ```Yaml
+            ```yaml
             ...
             spec:
               endpoints:
@@ -239,7 +238,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         The sample output is as follows, which indicates that NPU Exporter is successfully connected to Prometheus Operator.
 
-        ```ColdFusion
+        ```output
         npu-exporter   npu-exporter          ClusterIP   10.98.xx.xx     <none>        8082/TCP                       31s
         ```
 
@@ -251,7 +250,7 @@ This chapter guides users through installing and deploying Prometheus-related so
 
         The sample output is as follows, which indicates that Prometheus Operator is successfully connected to Prometheus.
 
-        ```ColdFusion
+        ```output
         kube-system   npu-exporter   55s
         ```
 
@@ -263,5 +262,5 @@ This chapter guides users through installing and deploying Prometheus-related so
 
     3. Select the relevant labels for the NPU to view the corresponding data information. The following figure shows the temperature information of NPUs in the cluster over the past 15 minutes.
 
-        **Figure 2** NPU temperature information in the cluster<a name="fig-npu-temperature-query"></a>
-        ![](../../../../figures/scheduling/Prometheus-example-02.png)
+        **Figure 2** Querying NPU card temperature information in the cluster<a name="fig-npu-temperature-query"></a>
+        ![Prometheus query page with NPU labels selected, showing NPU card temperature data for the cluster over the past 15 minutes in a table](../../../../figures/scheduling/Prometheus-example-02.png)

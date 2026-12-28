@@ -110,7 +110,7 @@ ascend-fd支持通过Whl包安装和使用MindCluster Ascend Deployer安装，�
 
 MindCluster Ascend Deployer支持7.1.RC1及以上版本的ascend-fd组件安装。
 
-单台或多台设备批量安装ascend-fd组件，请参见《MindCluster Ascend Deployer 用户指南》中的“[安装昇腾软件](https://gitcode.com/Ascend/ascend-deployer/blob/dev/docs/zh/05_installation_and_upgrade/02_install_softwares.md)”章节。
+单台或多台设备批量安装ascend-fd组件，请参见《MindCluster Ascend Deployer 用户指南》中的“[安装昇腾软件](https://gitcode.com/Ascend/ascend-deployer/blob/release_v26.3.0/docs/zh/05_installation_and_upgrade/02_install_softwares.md)”章节。
 
 ## 参考
 

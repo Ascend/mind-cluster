@@ -1,5 +1,7 @@
 # NodeD<a name="ZH-CN_TOPIC_0000002479226406"></a>
 
+This chapter describes how to install and deploy NodeD.
+
 - NodeD must be installed when full-NPU scheduling, static vNPU scheduling, dynamic vNPU scheduling, chip fault recovery, rescheduling, resumable training, or elastic training are required.
 - Users who only use containerization support and resource monitoring can skip installing NodeD and proceed directly past this chapter.
 - NodeD must be installed before using the slow node & slow network fault detection feature. For details, see [Slow Node and Slow Network Faults](../../../04_usage/04_fault_detection_and_diagnosis/02_fault_types/05_performance_degradation.md#slow-node-and-slow-network-faults).
@@ -14,8 +16,8 @@
 
     The following is an example of the command output:
 
-    ```ColdFusion
-    noded                               v26.2.0              ef801847acd2        29 minutes ago      133MB
+    ```output
+    noded                               v26.3.0              ef801847acd2        29 minutes ago      133MB
     ```
 
     - If correct, proceed to [Step 2](#li26221447455).
@@ -25,7 +27,7 @@
 3. If you do not modify the component startup parameters, you can skip this step. Otherwise, modify the NodeD startup parameters in the YAML file according to the actual situation. For startup parameters, see [Table 1](#table1862682843614). You can run `./noded -h` to view parameter descriptions.
 4. (Optional) When using **resumable training** or **elastic training**, you need to configure the node status report interval. Add the `-reportInterval` parameter in the `args` line of the NodeD startup YAML file, as shown below:
 
-    ```Yaml
+    ```yaml
     ...
               env:
                 - name: NODE_NAME
@@ -54,15 +56,15 @@
         kubectl apply -f noded-v{version}.yaml
         ```
 
-    - If the environment requires DPC fault detection, run the following command to start NodeD.
+    - If the environment requires shared storage fault detection, run the following command to start NodeD.
 
         ```shell
         kubectl apply -f noded-dpc-v{version}.yaml
         ```
 
-        This YAML contains fault detection for two types of shared storage: DPC and DTFS. If the node has only the DPC client, delete `dtfsstatus` and its sub-items. If the node has only the DTFS client, delete `dpcstatus` and its sub-items.
+        This YAML contains fault detection for two types of shared storage: DPC and DTFS. If the node has only DPC, delete `dtfsstatus` and its sub-items. If the node has only the DTFS client, delete `dpcstatus` and its sub-items.
 
-        ```Yaml
+        ```yaml
       volumes:
         ...
         - name: dpcstatus
@@ -73,7 +75,7 @@
             path: /proc/dtfs
         ```
 
-    - If you need to use the [container snapshot](../../../04_usage/10_infer_operator_best_practice/06_container_snapshot_usage.md#) feature, run the following command to start NodeD.
+    - If you need to use the [container snapshot](../../../04_usage/10_infer_operator_best_practice/06_container_snapshot_usage.md) feature, run the following command to start NodeD.
 
         ```shell
         kubectl apply -f noded-container-snapshot-v{version}.yaml
@@ -81,7 +83,7 @@
 
         The snapshot path `/user/snapshot` must be configured based on the actual situation and must be a shared storage path. In addition, if components such as Ascend Docker Runtime and the driver on the host are not installed in the default paths, modify the `/usr/local/Ascend/driver` and `/usr/local/Ascend/Ascend-Docker-Runtime` mount items in the YAML to the correct installation paths. The mount paths inside the container do not need to be modified.
 
-        ```Yaml
+        ```yaml
       ...
           volumeMounts:
       ...
@@ -109,7 +111,7 @@
 
         Example:
 
-        ```ColdFusion
+        ```output
         serviceaccount/noded created
         clusterrole.rbac.authorization.k8s.io/pods-noded-role created
         clusterrolebinding.rbac.authorization.k8s.io/pods-noded-rolebinding created
@@ -124,7 +126,7 @@
 
     The following is an example of the output. `Running` indicates that the component startup is successful.
 
-    ```ColdFusion
+    ```output
     NAME                              READY   STATUS    RESTARTS   AGE
     ...
     noded-fd6t8                  1/1    Running  0        74s
@@ -162,13 +164,40 @@
 <td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><a name="ul49338283283"></a><a name="ul49338283283"></a><ul id="ul49338283283"><li>Minimum interval for reporting node fault information. If the node status changes, it will be reported within 5s. If the node status remains unchanged, the reporting period is 30 minutes.</li><li>Value range: 1 to 300, unit: seconds.</li><li>When the request pressure on the K8s APIServer increases, you can increase the interval based on the actual situation to reduce the pressure on the APIServer.</li></ul>
 </td>
 </tr>
-<tr id="row1240181274312"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1691522724316"><a name="p1691522724316"></a><a name="p1691522724316"></a>-monitorPeriod</p>
+<tr id="row1240181274312"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1691522724316"><a name="p1691522724316"></a><a name="p1691522724316"></a>-ipmiMonitorPeriod</p>
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.2 "><p id="p17916227194316"><a name="p17916227194316"></a><a name="p17916227194316"></a>int</p>
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p1491652715431"><a name="p1491652715431"></a><a name="p1491652715431"></a>60</p>
 </td>
-<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p139161227154317"><a name="p139161227154317"></a><a name="p139161227154317"></a>Polling detection period for node hardware faults. Value range: 60 to 600, unit: seconds.</p>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p139161227154317"><a name="p139161227154317"></a><a name="p139161227154317"></a>Polling detection period for IPMI plugins (node hardware faults). Value range: 60 to 600, unit: seconds.</p>
+</td>
+</tr>
+<tr id="row1240181274315"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1691522724319"><a name="p1691522724319"></a><a name="p1691522724319"></a>-monitorPeriod</p>
+</td>
+<td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.2 "><p id="p17916227194319"><a name="p17916227194319"></a><a name="p17916227194319"></a>int</p>
+</td>
+<td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p1491652715434"><a name="p1491652715434"></a><a name="p1491652715434"></a>60</p>
+</td>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p139161227154320"><a name="p139161227154320"></a><a name="p139161227154320"></a>Deprecated (sunset parameter). It takes effect in the same way as -ipmiMonitorPeriod and will be replaced by -ipmiMonitorPeriod in later versions. If both -monitorPeriod and -ipmiMonitorPeriod are configured, the value of -monitorPeriod takes precedence.</p>
+</td>
+</tr>
+<tr id="row1240181274313"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1691522724317"><a name="p1691522724317"></a><a name="p1691522724317"></a>-dpcMonitorPeriod</p>
+</td>
+<td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.2 "><p id="p17916227194317"><a name="p17916227194317"></a><a name="p17916227194317"></a>int</p>
+</td>
+<td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p1491652715432"><a name="p1491652715432"></a><a name="p1491652715432"></a>5</p>
+</td>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p139161227154318"><a name="p139161227154318"></a><a name="p139161227154318"></a>Polling detection period for DPC plugins (storage faults). Value range: 1 to 300, unit: seconds.</p>
+</td>
+</tr>
+<tr id="row1240181274314"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1691522724318"><a name="p1691522724318"></a><a name="p1691522724318"></a>-dtfsMonitorPeriod</p>
+</td>
+<td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.2 "><p id="p17916227194318"><a name="p17916227194318"></a><a name="p17916227194318"></a>int</p>
+</td>
+<td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p1491652715433"><a name="p1491652715433"></a><a name="p1491652715433"></a>5</p>
+</td>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p139161227154319"><a name="p139161227154319"></a><a name="p139161227154319"></a>Polling detection period for DTFS plugins (storage faults). Value range: 1 to 300, unit: seconds.</p>
 </td>
 </tr>
 <tr id="row562722803619"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p862732803617"><a name="p862732803617"></a><a name="p862732803617"></a>-version</p>
@@ -207,7 +236,7 @@
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p48961228192511"><a name="p48961228192511"></a><a name="p48961228192511"></a>7</p>
 </td>
 <td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p198961128162516"><a name="p198961128162516"></a><a name="p198961128162516"></a>Number of days to retain pingmesh result backup files. Value range: [7, 700], unit: days.</p>
-<div class="note" id="note1058610517274"><a name="note1058610517274"></a><a name="note1058610517274"></a><span class="notetitle">[!NOTE] Description</span><div class="notebody"><p id="p946415413280"><a name="p946415413280"></a><a name="p946415413280"></a>This parameter is supported only on <span id="ph077885871817"><a name="ph077885871817"></a><a name="ph077885871817"></a>Atlas 900 A3 SuperPoD</span>. The driver version must be ≥ 24.1.RC1.</p>
+<div class="note" id="note1058610517274"><a name="note1058610517274"></a><a name="note1058610517274"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p946415413280"><a name="p946415413280"></a><a name="p946415413280"></a>This parameter is supported only on <span id="ph077885871817"><a name="ph077885871817"></a><a name="ph077885871817"></a>Atlas 900 A3 SuperPoD</span>, and the driver version must be ≥ 24.1.RC1.</p>
 </div></div>
 </td>
 </tr>
@@ -226,7 +255,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15%" headers="mcps1.2.5.1.3 "><p id="p16628182814362"><a name="p16628182814362"></a><a name="p16628182814362"></a>30</p>
 </td>
-<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p1062817287368"><a name="p1062817287368"></a><a name="p1062817287368"></a>Maximum number of rotated log files to retain. Value range: 1 to 30, unit: files.</p>
+<td class="cellrowborder" valign="top" width="45%" headers="mcps1.2.5.1.4 "><p id="p1062817287368"><a name="p1062817287368"></a><a name="p1062817287368"></a>Maximum number of rotated log files to retain. Value range: 1 to 180.</p>
 </td>
 </tr>
 <tr id="row68317556187"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p0894319101519"><a name="p0894319101519"></a><a name="p0894319101519"></a><span id="ph96781327191516"><a name="ph96781327191516"></a><a name="ph96781327191516"></a>-deviceResetTimeout</span></p>

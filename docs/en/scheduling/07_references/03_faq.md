@@ -1,13 +1,13 @@
 # FAQs
 
-> The FAQs in this document has been migrated to GitCode Issues. Click the corresponding problem description to view details.
+> The FAQs in this document have been migrated to GitCode Issues. Click the corresponding question description to view details.
 
 ## Faults During Installation
 
 - [Kubernetes initialization failure](https://gitcode.com/Ascend/mind-cluster/issues/338)
 - [Kubernetes 1.25.10 and later versions do not support vNPU recovery](https://gitcode.com/Ascend/mind-cluster/issues/339)
 - [Docker fails to work when using Kubernetes version 1.24 or later](https://gitcode.com/Ascend/mind-cluster/issues/340)
-- [Cluster initialization fails when Containerd is used as the Kubernetes container engine](https://gitcode.com/Ascend/mind-cluster/issues/341)
+- [Cluster initialization fails when containerd is used as the Kubernetes container engine](https://gitcode.com/Ascend/mind-cluster/issues/341)
 - [Component Pod status is not Running](https://gitcode.com/Ascend/mind-cluster/issues/342)
 - [Cluster scheduling component Pod is in ContainerCreating status](https://gitcode.com/Ascend/mind-cluster/issues/343)
 - [User UID or GID is occupied](https://gitcode.com/Ascend/mind-cluster/issues/337)
@@ -27,9 +27,9 @@
 
 Generally, fault handling involves three stages: "Collect information > Locate the fault > Troubleshoot the fault". After receiving an alarm, you need to collect fault symptom information, analyze the fault cause, locate the fault, and troubleshoot the fault before services can be restored to normal. For the public fault handling process, see [Figure 1](#fig16356123319514).
 
-**Figure 1**  Fault handling<a name="fig16356123319514"></a>
+**Figure 1** Fault handling<a name="fig16356123319514"></a>
 
-![](../../figures/scheduling/fault-handling.png)
+![Fault handling flowchart](../../figures/scheduling/fault-handling.png "Fault handling")
 
 - [After kubelet restarts, NPU Exporter cannot obtain current container information](https://gitcode.com/Ascend/mind-cluster/issues/321)
 - [The hccl.json file is not generated](https://gitcode.com/Ascend/mind-cluster/issues/323)

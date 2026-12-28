@@ -2,24 +2,27 @@
 
 ## Command Function
 
-Sets the configuration file directory path. The tool automatically scans and loads the configuration files in this directory. Currently, it supports loading the equipment room configuration file `LLD.xlsx` (which contains the UnifiedBus L1/L2 network mapping relationships), used to associate location information such as the cabinets and equipment room in diagnostic reports; it also supports loading the threshold configuration file `threshold_config.json` to override the default diagnosis thresholds.
+Sets the configuration file directory path. The tool automatically scans and loads the configuration files in this directory. Currently, it supports loading the equipment room location configuration file `LLD.xlsx` (which contains the UnifiedBus L1/L2 network mapping relationships), used to associate location information such as the cabinets and equipment room in diagnostic reports; it also supports loading the threshold configuration file `threshold_config.json` to override the default diagnosis thresholds.
+
+>[!NOTE]
+> `set_config_dir` is an optional configuration command. The tool still works when it is not set, but it will not perform correlation analysis on the equipment room location dimension, and the fault thresholds are configured with default values.
 
 ## Command Format
 
 | Command Format | Description |
 |---------|------|
-| `set_config_dir <directory_path>` | Sets the configuration file directory path |
-| `set_config_dir ?` | Views details |
+| `set_config_dir <directory_path>` | Sets the configuration file directory path. |
+| `set_config_dir ?` | Displays details. |
 
 ## Parameter Description
 
 | Name | Type | Mandatory | Description |
 |------|-----|------|------|
-| `<directory_path>` | String | Yes | Directory path where the configuration file resides. The directory must contain `LLD.xlsx` and `threshold_config.json`. |
+| `<directory_path>` | String | Yes | Directory path where the configuration file resides. |
 
 ## LLD.xlsx Description
 
-You need to provide the `LLD.xlsx` file. For a sample file, see [LLD.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/81bc2b850ea97aab32379a9cd6e65935857e620b/LLD.xlsx). The file must contain two sheets:
+The equipment room location configuration file `LLD.xlsx` is used to associate location dimensions such as cabinets and equipment rooms in the diagnosis report. The file must be placed in the directory set by `set_config_dir`, and the tool automatically reads it when loading the configuration. For a sample file, see [LLD.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/1c76693517e8e08dc2b3403497eb945134946916/LLD.xlsx). The file must contain two sheets:
 
 | Sheet Name | Mandatory Fields | Purpose |
 |----------|--------|------|
@@ -28,7 +31,7 @@ You need to provide the `LLD.xlsx` file. For a sample file, see [LLD.xlsx](https
 
 ## threshold_config.json Description
 
-The threshold configuration file `threshold_config.json` is used to override the default thresholds of each diagnosis item, so that the fault diagnosis criteria can be adjusted based on the actual environment. The file must be placed in the configuration directory set by `set_config_dir` and is automatically read when the tool loads the configuration. When the file is not placed, the built-in default thresholds in the code are used. For a complete sample file, see [threshold_config.json](https://raw.gitcode.com/Ascend/mind-cluster/blobs/a507a1f8b90420c25290e69c7d431c947e522ef2/threshold_config.json).
+The threshold configuration file `threshold_config.json` is used to override the default thresholds of each diagnostic item, so that the fault diagnosis criteria can be adjusted based on the actual environment. The file must be placed in the configuration directory set by `set_config_dir` and is automatically read when the tool loads the configuration. When the file is not placed, the built-in default thresholds in the code are used. For a sample file, see [threshold_config.json](https://raw.gitcode.com/Ascend/mind-cluster/blobs/a507a1f8b90420c25290e69c7d431c947e522ef2/threshold_config.json).
 
 The configuration file is a JSON object. Each configuration item corresponds to a threshold name, and the threshold fields are uniformly nested in the `threshold` sub-object, for example:
 
@@ -97,9 +100,6 @@ Configuration validation rules:
 - `desc`, `unit`, and `normal_value_alarm` must be strings; otherwise, the field is ignored.
 - If `desc` exceeds 128 characters or `unit` exceeds 16 characters, the field is ignored. It is not recommended to modify `desc` or `unit`; otherwise, the determination and result display are affected.
 - Invalid content such as unknown field names or non-object configuration items is ignored and a warning log is recorded, which does not affect the other configurations taking effect.
-
->[!NOTE]
-> `set_config_dir` is an optional configuration command. The tool still works when it is not set, but it will not perform correlation analysis on the equipment room location dimension, and the fault thresholds are configured with default values.
 
 ## Output Description
 

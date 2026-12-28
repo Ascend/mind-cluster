@@ -2,7 +2,7 @@
 
 This section describes the uninstallation process of ascend-fd-tk.
 
-1. Uninstall the Whl package.
+1. Uninstall the wheel package.
 
     ```bash
     pip3 uninstall ascend-faultdiag-toolkit
@@ -10,7 +10,7 @@ This section describes the uninstallation process of ascend-fd-tk.
 
     Example of a successful uninstallation:
 
-    ```txt
+    ```output
     Successfully uninstalled ascend-faultdiag-toolkit-{version}
     ```
 

@@ -1,18 +1,17 @@
 # Supported Product Forms and OSs
 
-The product forms supported by the management nodes, compute nodes, and storage nodes in the cluster scenario differ from each other; among them, the product forms supported by the compute nodes are consistent with those supported in the single-server scenario.
+The product forms supported by the management nodes, compute nodes, and storage nodes in the cluster scenario differ from each other.
 
-## Cluster Scenario
+## Management Nodes
 
-- Management node: supports multiple types of servers, such as the TaiShan 200 server (model 2280), FusionServer Pro 2288H V5, and so on.
-- Compute node: supports the same product forms as those supported in the single-server scenario. See the following tables.
-- Storage node: supports storage servers.
+Supports multiple types of servers, such as the TaiShan 200 server (model 2280), FusionServer Pro 2288H V5, and so on.
+MindCluster components on management nodes have no strong dependency on the OS. K8s-supported OS versions are recommended.
 
-## Single-Server Scenario
+## Compute Nodes
 
-In the single-server scenario, the product forms and operating systems supported for both training and inference are shown in the following table.
+Compute nodes support the product forms and OSs described in the following tables.
 
-**Table 1** Supported product forms and OSs
+**Table 1** Product forms and OSs supported in both training and inference scenarios
 
 <a name="tableAtlasGeneral"></a>
 <table><thead align="left"><tr>
@@ -23,22 +22,22 @@ In the single-server scenario, the product forms and operating systems supported
 </thead>
 <tbody><tr id="rowAtlas950"><td class="cellrowborder" rowspan="7" valign="top" width="15.93%" headers="mcpsGen1.2.4.1.1 "><p id="pAtlas950"><a name="pAtlas950"></a><a name="pAtlas950"></a><span id="phAtlas950"><a name="phAtlas950"></a><a name="phAtlas950"></a>Ascend 950PR&950DT products</span></p>
 </td>
-<td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas950SuperPoD"><a name="pAtlas950SuperPoD"></a><a name="pAtlas950SuperPoD"></a><span id="phAtlas950SuperPoD"><a name="phAtlas950SuperPoD"></a><a name="phAtlas950SuperPoD"></a>Atlas 950 SuperPoD</span></p>
+<td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas950SuperPoD"><a name="pAtlas950SuperPoD"></a><a name="pAtlas950SuperPoD"></a><span id="phAtlas950SuperPoD"><a name="phAtlas950SuperPoD"></a><a name="phAtlas950SuperPoD"></a>Atlas 950 SuperPoD (Liquid-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="50.4%" headers="mcpsGen1.2.4.1.3 "><p id="pAtlas950OS"><a name="pAtlas950OS"></a><a name="pAtlas950OS"></a>openEuler 24.03 LTS SP4 for aarch64</p>
 </td>
 </tr>
-<tr id="rowAtlas950SuperPoDFlex"><td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas950SuperPoDFlex"><a name="pAtlas950SuperPoDFlex"></a><a name="pAtlas950SuperPoDFlex"></a><span id="phAtlas950SuperPoDFlex"><a name="phAtlas950SuperPoDFlex"></a><a name="phAtlas950SuperPoDFlex"></a>Atlas 950 SuperPoD Flex</span></p>
+<tr id="rowAtlas950SuperPoDFlex"><td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas950SuperPoDFlex"><a name="pAtlas950SuperPoDFlex"></a><a name="pAtlas950SuperPoDFlex"></a><span id="phAtlas950SuperPoDFlex"><a name="phAtlas950SuperPoDFlex"></a><a name="phAtlas950SuperPoDFlex"></a>Atlas 950 SuperPoD Flex (Liquid-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="50.4%" headers="mcpsGen1.2.4.1.3 "><p id="pAtlas950SuperPoDFlexOS"><a name="pAtlas950SuperPoDFlexOS"></a><a name="pAtlas950SuperPoDFlexOS"></a>openEuler 24.03 LTS SP4 for aarch64</p>
 </td>
 </tr>
-<tr id="rowAtlas850"><td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas850Server"><a name="pAtlas850Server"></a><a name="pAtlas850Server"></a><span id="phAtlas850Server"><a name="phAtlas850Server"></a><a name="phAtlas850Server"></a>Atlas 850E</span></p>
+<tr id="rowAtlas850"><td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas850Server"><a name="pAtlas850Server"></a><a name="pAtlas850Server"></a><span id="phAtlas850Server"><a name="phAtlas850Server"></a><a name="phAtlas850Server"></a>Atlas 850E SuperPoD (Air-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="50.4%" headers="mcpsGen1.2.4.1.3 "><p id="pAtlas850ServerOS"><a name="pAtlas850ServerOS"></a><a name="pAtlas850ServerOS"></a>openEuler 24.03 LTS SP4 for aarch64</p>
 </td>
 </tr>
-<tr id="rowAtlas850"><td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas850Server"><a name="pAtlas850Server"></a><a name="pAtlas850Server"></a><span id="phAtlas850Server"><a name="phAtlas850Server"></a><a name="phAtlas850Server"></a>Atlas 850</span></p>
+<tr id="rowAtlas850"><td class="cellrowborder" valign="top" width="33.67%" headers="mcpsGen1.2.4.1.2 "><p id="pAtlas850Server"><a name="pAtlas850Server"></a><a name="pAtlas850Server"></a><span id="phAtlas850Server"><a name="phAtlas850Server"></a><a name="phAtlas850Server"></a>Atlas 850 SuperPoD (Air-Cooled)</span></p>
 </td>
 <td class="cellrowborder" valign="top" width="50.4%" headers="mcpsGen1.2.4.1.3 "><p id="pAtlas850ServerOS"><a name="pAtlas850ServerOS"></a><a name="pAtlas850ServerOS"></a>openEuler 24.03 LTS SP4 for aarch64</p>
 </td>
@@ -61,11 +60,7 @@ In the single-server scenario, the product forms and operating systems supported
 </tbody>
 </table>
 
-## Single-Server Training Scenario
-
-In the single-server training scenario, the supported product forms and OSs are shown in the following table.
-
-**Table 2**  Supported product forms and OSs
+**Table 2** Product forms and OSs supported in training scenarios
 
 <a name="table7314423114217"></a>
 <table><thead align="left"><tr id="row83141238425"><th class="cellrowborder" valign="top" width="15.93%" id="mcps1.2.4.1.1"><p id="p1731452318420"><a name="p1731452318420"></a><a name="p1731452318420"></a>Product Series</p>
@@ -150,11 +145,7 @@ In the single-server training scenario, the supported product forms and OSs are 
 </tbody>
 </table>
 
-## Single-Server Inference Scenario
-
-In the single-server inference scenario, the supported product forms and operating systems are listed in the following table.
-
-**Table 3**  Supported product forms and OSs
+**Table 3** Product forms and OSs supported in inference scenarios
 
 <a name="table107471445138"></a>
 <table><thead align="left"><tr id="row207471745039"><th class="cellrowborder" valign="top" width="15.93%" id="mcps1.2.4.1.1"><p id="p074714451932"><a name="p074714451932"></a><a name="p074714451932"></a>Product Series</p>
@@ -275,3 +266,7 @@ In the single-server inference scenario, the supported product forms and operati
 </tr>
 </tbody>
 </table>
+
+## Storage Nodes
+
+No MindCluster components are deployed on storage nodes. Use storage servers that meet the requirements of the actual storage scenario.

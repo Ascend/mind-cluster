@@ -12,7 +12,7 @@ To enable the offline reset feature for MindIE CMotor inference jobs, simply set
 
 If Ascend Device Plugin has not been started, you can directly modify the YAML startup parameters of Ascend Device Plugin to enable the offline reset feature. If Ascend Device Plugin has already been started, you can use the following method to enable the offline reset feature.
 
-1. View Ascend Device Plugin DaemonSet information.
+1. View the DaemonSet information of the Ascend Device Plugin component.
 
     ```shell
     kubectl get daemonsets -A
@@ -27,7 +27,7 @@ If Ascend Device Plugin has not been started, you can directly modify the YAML s
     ...
     ```
 
-2. Edit the DaemonSet of Ascend Device Plugin.
+2. Edit the DaemonSet information of the Ascend Device Plugin component.
 
     ```shell
     kubectl edit daemonset ascend-device-plugin-daemonset -n kube-system
@@ -45,13 +45,13 @@ If Ascend Device Plugin has not been started, you can directly modify the YAML s
     ...
     ...</pre>
 
-**Table 1**  Parameter description
+**Table 1** Parameter description
 
 <a name="table173461839165111"></a>
 
 |Parameter|Type|Default Value|Description|
 |--|--|--|--|
-|-hotReset|int|-1|Device hot reset. When this function is enabled, if a chip fault occurs, Ascend Device Plugin performs a hot reset operation to restore the chip to a healthy state.<ul><li>-1: Disable the chip reset function</li><li>0: Enable the inference device reset function</li><li>1: Enable the training device online reset function</li><li>2: Enable the training/inference device offline reset function</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>The function corresponding to the value 1 has been deprecated. Configure other values.</p></div></div>Supported devices for this parameter: <ul><li>Atlas 800 training server (model 9000) (fully populated with NPUs)</li><li>Atlas 800 training server (model 9010) (fully populated with NPUs)</li><li>Atlas 900T PoD Lite</li><li>Atlas 900 PoD (model 9000)</li><li>Atlas 800T A2</li><li>Atlas 900 A2 PoD</li><li>Atlas 900 A3 SuperPod</li><li>Atlas 800T A3</li><li>Atlas 850E</li><li>Atlas 850</li><li>Atlas 650E</li><li>Atlas 650</li><li>Atlas 950 SuperPoD</li><li>Atlas 350 accelerator card</li><li>Atlas 300I Pro inference card</li><li>Atlas 300V video analysis card</li><li>Atlas 300V Pro video analysis card</li><li>Atlas 300I Duo inference card</li><li>Atlas 300I inference card (model 3000) (entire card)</li><li>Atlas 300I inference card (model 3010)</li><li>Atlas 800I A2</li><li>A200I A2 Box</li><li>Atlas 800I A3</li></ul>|
+|-hotReset|int|-1|Device hot reset. When this function is enabled, if a chip fault occurs, Ascend Device Plugin performs a hot reset operation to restore the chip to a healthy state.<ul><li>-1: Disable the chip reset function</li><li>0: Enable the training/inference device offline reset function</li><li>2: Enable the training/inference device offline reset function</li></ul><div class="note"><span class="notetitle">[!NOTE]</span></div>Supported devices for this parameter: <ul><li>Atlas 800 training server (model 9000) (fully populated with NPUs)</li><li>Atlas 800 training server (model 9010) (fully populated with NPUs)</li><li>Atlas 900T PoD Lite</li><li>Atlas 900 PoD (model 9000)</li><li>Atlas 800T A2</li><li>Atlas 900 A2 PoD</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 800T A3</li><li>Atlas 850E SuperPoD (Air-Cooled)</li><li>Atlas 850 SuperPoD (Air-Cooled)</li><li>Atlas 650E Server</li><li>Atlas 650 Server</li><li>Atlas 950 SuperPoD (Liquid-Cooled)</li><li>Atlas 350 accelerator card</li><li>Atlas 300I Pro inference card</li><li>Atlas 300V video analysis card</li><li>Atlas 300V Pro video analysis card</li><li>Atlas 300I Duo inference card</li><li>Atlas 300I inference card (model 3000) (entire card)</li><li>Atlas 300I inference card (model 3010)</li><li>Atlas 800I A2</li><li>A200I A2 Box</li><li>Atlas 800I A3</li></ul>|
 
 >[!NOTE]
 >Atlas 800I A2 supports the following two fault recovery methods. An Atlas 800I A2 can use only one fault recovery method, which is automatically identified by cluster scheduling components.
@@ -69,7 +69,7 @@ Run the following command to query basic device information.
 
 When an NPU device has a fault, the output is as follows:
 
-```ColdFusion
+```output
 +------------------------------------------------------------------------------------------------+
 | npu-smi 23.0.5                   Version: 23.0.5                                               |
 +---------------------------+---------------+----------------------------------------------------+
@@ -97,7 +97,7 @@ When an NPU device has a fault, the output is as follows:
 
 After the offline reset feature is successfully executed, the NPU device status will change from "Warning" to "OK".
 
-```ColdFusion
+```output
 +------------------------------------------------------------------------------------------------+
 | npu-smi 23.0.5                   Version: 23.0.5                                               |
 +---------------------------+---------------+----------------------------------------------------+

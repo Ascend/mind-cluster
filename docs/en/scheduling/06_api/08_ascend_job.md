@@ -11,7 +11,7 @@ AscendJob: Abbreviated as acjob, it is a custom job type defined by MindCluster.
 
 The `pytorch_multinodes_acjob_910b.yaml` example is as follows.
 
-```Yaml
+```yaml
 apiVersion: mindxdl.gitee.com/v1
 kind: AscendJob
 metadata:
@@ -212,7 +212,7 @@ spec:
 
 After starting a training Job, you can run the `kubectl get acjob` command to view the running status of the acjob. The current running statuses are as follows.
 
-**Table 2**  Description of acjob statuses
+**Table 1**  Description of acjob statuses
 
 |Status|Description|
 |--|--|
@@ -224,7 +224,7 @@ After starting a training Job, you can run the `kubectl get acjob` command to vi
 
 ## Description of Job Exception Conditions<a name="zh-cn_topic_0000002377698613_section177175313295"></a>
 
-When a job encounters an exception, the `status.conditions` field of Ascend Job records detailed exception information. Each condition contains the following fields:
+When a job encounters an exception, the `status.conditions` field of AscendJob records detailed exception information. Each condition contains the following fields:
 
 |Field|Type|Description|
 |--|--|--|

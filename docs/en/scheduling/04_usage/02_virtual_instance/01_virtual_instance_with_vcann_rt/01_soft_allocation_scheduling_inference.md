@@ -1,5 +1,7 @@
 # Soft Partitioning Scheduling (Inference)<a name="ZH-CN_TOPIC_0000002511428569"></a>
 
+This section describes the soft partitioning scheduling (inference) feature, including how to manage and schedule Ascend processors and soft partitioning containers through cluster scheduling components in Kubernetes scenarios.
+
 ## Before You Start<a name="ZH-CN_TOPIC_0000002511347125"></a>
 
 ### Usage Notes<a name="ZH-CN_TOPIC_00000025113463450356vcann"></a>
@@ -90,11 +92,22 @@ The key operations are as follows:
     In a scenario where soft partitioning virtualization and non-soft partitioning virtualization are deployed in a mixed manner, if a node does not support the soft partitioning virtualization feature, add the label `huawei.com/scheduler.chip1softsharedev.enable=false` to the node.
 
 2. Obtain `Ascend-docker-runtime_{version}_linux-{arch}.run` and install Ascend Docker Runtime.
-3. See [Installation and Deployment](../../../03_installation_guide/02_installation/00_helm_installation.md) to complete the installation of each component.
+3. (Optional) To query the vNPU utilization metrics of soft partitioning containers, refer to the "Deployment" and "Starting the Service" chapters in the [enpu-manager deployment description](https://gitcode.com/openeuler/ubs-virt/tree/master/ubs-virt-enpu/enpu-manager) to complete the installation and startup, and confirm that the service is available before installing subsequent components.
+
+    The constraints on installing, uninstalling, and restarting enpu-manager are as follows:
+
+    - **Before installing or uninstalling enpu-manager**: Confirm that no soft partitioning job is running on the node, and suspend scheduling of new soft partitioning jobs to the node until the operation is complete. Existing jobs end in the original manner before the operation.
+    - **After uninstalling enpu-manager**: Restart Ascend Device Plugin on the node, and remove the `/run/enpu/` directory mount from its YAML.
+    - **Restarting the enpu-manager service**: This can be performed while soft partitioning jobs are running and does not affect existing jobs. After the service recovers, first confirm that the socket is connectable, and then restart Ascend Device Plugin and NPU Exporter on the node.
+    - **Not installing enpu-manager**: The soft partitioning function is still available (Ascend Device Plugin generates the `npu_info.config` file locally), but the vNPU utilization metrics of soft partitioning containers cannot be queried, and the `/run/enpu/` directory mount does not need to be added in subsequent steps.
+
+    To display vNPU utilization metrics through Prometheus or Telegraf, you also need to configure the `enpu` metric group by referring to [NPU Exporter](../../../05_developer_guide/00_installation_deployment/00_manual_installation/03_npu_exporter.md).
+
+4. See [Installation and Deployment](../../../03_installation_guide/02_installation/00_helm_installation.md) to complete the installation of each component.
 
     Ascend Device Plugin parameters need to be modified for virtualization. Modify and use the corresponding YAML for installation and deployment as follows:
 
-    1. Add `-shareDevCount=100 -softShareDevConfigDir=/share_device/` to `device-plugin-volcano-v{version}.yaml`, where `/share_device/` is manually created by the user. When <b>Atlas A3 products</b> use the soft partitioning virtualization feature, additionally add `-useSingleDieMode=true`.
+    1. Add `-shareDevCount=100 -softShareDevConfigDir=/share_device/` to `device-plugin-volcano-v{version}.yaml`, where `/share_device/` is manually created by the user. When <term>Atlas A3 products</term> use the soft partitioning virtualization feature, additionally add `-useSingleDieMode=true`.
     2. In `device-plugin-volcano-v{version}.yaml`, add mount items named `enpu-config-dir` and `share-device-config-dir` to `volumeMounts` and `volumes`. The path of `enpu-config-dir` is fixed to `/etc/enpu/`, which is used to store the generated configuration file `npu_info.config` for soft partitioning virtualization tasks. The path of `share-device-config-dir` must be consistent with the value of the `-softShareDevConfigDir` parameter, and is used to store the shared memory configuration file for soft partitioning virtualization tasks.
 
        ```yaml
@@ -109,6 +122,9 @@ The key operations are as follows:
                    mountPath: /etc/enpu/
                  - name: share-device-config-dir
                    mountPath: /share_device/
+                 - name: enpu-manager-socket-dir
+                   mountPath: /run/enpu/
+                   readOnly: true
            ...
        volumes:
              ...
@@ -119,6 +135,10 @@ The key operations are as follows:
            hostPath:
              path: /share_device/
              type: DirectoryOrCreate
+         - name: enpu-manager-socket-dir
+           hostPath:
+             path: /run/enpu/
+             type: Directory
        ```
 
         The startup parameters of the soft partitioning virtualization are described as follows:
@@ -131,11 +151,11 @@ The key operations are as follows:
        |--|--|--|--|
        |`-shareDevCount`|uint|1| When using the soft partitioning virtualization feature, the value can only be `100`.|
        |`-softShareDevConfigDir`|string|""| Configuration directory for the soft partitioning virtualization scenario.|
-       |`-useSingleDieMode`|bool|false| Whether to enable single-die passthrough mode for <b>Atlas A3 products</b>.<ul><li>`true`: enable single-die passthrough mode.</li><li>`false`: disable single-die passthrough mode.</li></ul>When using the soft partitioning virtualization feature, this parameter must be set to `true`. |
+       |`-useSingleDieMode`|bool|false| Whether to enable single-die passthrough mode for <term>Atlas A3 products</term>.<ul><li>`true`: enable single-die passthrough mode.</li><li>`false`: disable single-die passthrough mode.</li></ul>When using the soft partitioning virtualization feature, this parameter must be set to `true`. |
 
     3. (Optional) For the hybrid deployment scenario of the soft partitioning virtualization feature and the non-soft partitioning virtualization feature, modify the YAML of Ascend Device Plugin as follows.
 
-       - Install Ascend Device Plugin that supports the soft partitioning feature on nodes that support the soft partitioning virtualization feature, and copy `device-plugin-volcano-v\{version\}.yaml` as `softsharedev-device-plugin-volcano-v\{version\}.yaml`. Modify `softsharedev-device-plugin-volcano-v\{version\}.yaml` as follows:
+       - Install Ascend Device Plugin that supports the soft partitioning feature on nodes that support the soft partitioning virtualization feature, and copy `device-plugin-volcano-v{version}.yaml` as `softsharedev-device-plugin-volcano-v{version}.yaml`. Modify `softsharedev-device-plugin-volcano-v{version}.yaml` as follows:
 
          ```yaml
          apiVersion: apps/v1
@@ -164,6 +184,9 @@ The key operations are as follows:
                      mountPath: /etc/enpu/
                    - name: share-device-config-dir
                      mountPath: /share_device/
+                   - name: enpu-manager-socket-dir
+                     mountPath: /run/enpu/
+                     readOnly: true
              ...
          volumes:
                ...
@@ -174,9 +197,13 @@ The key operations are as follows:
              hostPath:
                path: /share_device/
                type: DirectoryOrCreate
+           - name: enpu-manager-socket-dir
+             hostPath:
+               path: /run/enpu/
+               type: Directory
          ```
 
-       - Install the original Ascend Device Plugin on nodes that do not support the soft partitioning virtualization feature, and modify `device-plugin-volcano-v\{version\}.yaml` as follows:
+       - Install the original Ascend Device Plugin on nodes that do not support the soft partitioning virtualization feature, and modify `device-plugin-volcano-v{version}.yaml` as follows:
 
          ```yaml
          apiVersion: apps/v1
@@ -209,7 +236,7 @@ For the procedure of using the soft partitioning scheduling feature through the 
 
 **Figure 1** Procedure<a name="fig24252498666vcann"></a>
 
-![](../../../../figures/scheduling/basic_scheduling_001.png "basic_scheduling_001")
+![Command-line procedure for using the soft partitioning scheduling feature: environment preparation, vCANN-RT preparation, image creation, script adaptation, job YAML preparation, and job submission](../../../../figures/scheduling/basic_scheduling_001.png "basic_scheduling_001")
 
 ## Implementation Principles
 
@@ -217,7 +244,7 @@ Taking an Ascend Job (acjob) as an example, its schematic diagram is shown in [F
 
 **Figure 2** Schematic diagram of acjob scheduling<a name="fig23698010123"></a>
 
-![](../../../../figures/scheduling/basic_scheduling_002.PNG)
+![Ascend Job scheduling principle diagram: components report chip information, ClusterD integrates the information and creates a PodGroup, and volcano-scheduler selects nodes](../../../../figures/scheduling/basic_scheduling_002.PNG)
 
 The steps are described as follows:
 
@@ -290,7 +317,7 @@ Refer to the official [vCANN-RT](https://gitcode.com/openeuler/ubs-virt/blob/mas
 
 You can obtain the inference image in either of the following ways.
 
-- It is recommended that you download the **inference base image (such as [mindie](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f))** from the [Ascend image repository](https://www.hiascend.com/en/developer/ascendhub) based on the system architecture (ARM or x86\_64).
+- It is recommended that you download the **inference base image (such as [MindIE](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f))** from the [Ascend image repository](https://www.hiascend.com/en/developer/ascendhub) based on the system architecture (ARM or x86\_64).
 
     >[!NOTE]
     >The base image does not contain files such as inference models and scripts. Therefore, users need to make customized modifications (such as adding inference script code and models) according to their own requirements before using it.
@@ -310,7 +337,7 @@ This section uses the inference image in the Ascend image repository as an examp
 **Obtaining Sample Scripts from the Ascend Image Repository<a name="section8181015175911"></a>**
 
 1. After ensuring that the server can access the Internet, visit the [Ascend image repository](https://www.hiascend.com/developer/ascendhub).
-2. In the left navigation pane, select inference images, and then select the [mindie](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f) image to obtain the inference sample scripts.
+2. In the left navigation pane, select inference images, and then select the [MindIE](https://www.hiascend.com/developer/ascendhub/detail/af85b724a7e5469ebd7ea13c3439d48f) image to obtain the inference sample scripts.
 
     >[!NOTE]
     >If you do not have download permission, apply for permission as prompted on the page. After submitting the application, wait for the administrator to review it. Once approved, you can download the image.
@@ -341,40 +368,40 @@ This section uses the inference image in the Ascend image repository as an examp
     <td class="cellrowborder" rowspan="2" align="center" valign="center" width="22%"><p>Ascend Job</p></td>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Atlas A2 products</term></p><p><term>Atlas A3 products</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>pytorch_acjob_infer_910b_softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_acjob_infer_910b_softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_acjob_infer_910b_softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Ascend 950PR&950DT products</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>pytorch_acjob_infer_950_softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/pytorch_acjob_infer_950_softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/pytorch_acjob_infer_950_softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" rowspan="2" align="center" valign="center" width="22%"><p>Volcano Job</p></td>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Atlas A2 products</term></p><p><term>Atlas A3 products</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-vcjob-910-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-910-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-910-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Ascend 950PR&950DT products</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-vcjob-950-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-vcjob-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-vcjob-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" rowspan="2" align="center" valign="center" width="22%"><p>Deployment</p></td>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Atlas A2 products</term></p><p><term>Atlas A3 products</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-deploy-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
     </tr>
     <tr>
     <td class="cellrowborder" valign="top" width="47%"><p><term>Ascend 950PR&950DT products</term></p></td>
     <td class="cellrowborder" align="center" valign="center"  width="21%"><p>infer-deploy-950-softsharedev.yaml</p></td>
-    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.2.0/samples/inference/volcano/infer-deploy-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
+    <td class="cellrowborder" align="center" valign="center"  width="10%"><p><a href="https://gitcode.com/Ascend/mindcluster-deploy/blob/release_v26.3.0/samples/inference/volcano/infer-deploy-950-softsharedev.yaml" target="_blank" rel="noopener noreferrer">YAML</a></p></td>
     </tr>
     </tbody>
     </table>
 2. Upload the YAML file to any directory on the management node and modify the file content based on the actual situation.
 
-    On the Atlas 800I A2, using `pytorch_acjob_infer_910b_softsharedev.yaml` as an example, the following shows a parameter configuration example that requests a chip AICore percentage of 50%, a chip high bandwidth memory of 2048 MB, and a soft partitioning policy of fixed-share. For YAML configuration, see [YAML Configuration](../../../06_api/15_yaml_configuration.md#).
+    On the Atlas 800I A2, using `pytorch_acjob_infer_910b_softsharedev.yaml` as an example, the following shows a parameter configuration example that requests a chip AICore percentage of 50%, a chip high bandwidth memory of 2048 MB, and a soft partitioning policy of fixed-share. For YAML configuration, see [YAML Configuration](../../../06_api/15_yaml_configuration.md).
 
     <pre codetype="yaml">
     apiVersion: mindxdl.gitee.com/v1
@@ -462,9 +489,9 @@ This section uses the inference image in the Ascend image repository as an examp
 
 <!-- npu="A3" id1 -->
 >[!NOTE]
->When a soft partitioning virtualization task is submitted on **Atlas A3 products**, only one die (that is, one Da Vinci device) is actually mounted under `/dev` in the task container. However, running the <b>npu-smi info</b> command shows that two dies are mounted. This is normal. The sample output is as follows:
+>When a soft partitioning virtualization task is submitted on <term>Atlas A3 products</term>, only one die (that is, one Da Vinci device) is actually mounted under `/dev` in the task container. However, running the <b>npu-smi info</b> command shows that two dies are mounted. This is normal. The sample output is as follows:
 >
-> ```ColdFusion
+> ```output
 > +-----------------------------------------------------------------------------------------------+
 > | npu-smi xxx.xxx.xxx                Version: xxx.xxx.xxx                                       |
 > +---------------------------+---------------+---------------------------------------------------+
@@ -501,7 +528,7 @@ kubectl apply -f pytorch_acjob_infer_910b_softsharedev.yaml
 
 Output example:
 
-```ColdFusion
+```output
 ascendjob.mindxdl.gitee.com/default-infer-test-pytorch-910b created
 ```
 
@@ -522,7 +549,7 @@ The following uses <term>Atlas A2 products</term> as an example to describe the 
 
    Output example:
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE
     ...
     default         default-infer-test-pytorch-910b-master-0    1/1     Running   0          8s
@@ -544,7 +571,7 @@ The following uses <term>Atlas A2 products</term> as an example to describe the 
 
         Output example:
 
-        ```ColdFusion
+        ```output
         ...
         Allocated resources:
           (Total limits may be over 100 percent, i.e., overcommitted.)
@@ -575,7 +602,7 @@ kubectl logs -f default-infer-test-pytorch-910b-master-0
 
 The output example is as follows. The actual output prevails.
 
-```ColdFusion
+```output
 [20260304150146] [INFO] [eNPU] [vCANN_RT] [1799:281472853921824:config.c:145] Success to load config: physical-npu-id, value: 2
 [20260304150146] [INFO] [eNPU] [vCANN_RT] [1799:281472853921824:config.c:145] Success to load config: virtual-npu-id, value: 0
 [20260304150146] [INFO] [eNPU] [vCANN_RT] [1799:281472853921824:config.c:145] Success to load config: aicore-quota, value: 50
@@ -609,7 +636,7 @@ kubectl delete -f pytorch_acjob_infer_910b_softsharedev.yaml
 
 Output example:
 
-```ColdFusion
+```output
 root@ubuntu:/home/test/yaml# kubectl delete -f pytorch_acjob_infer_910b_softsharedev.yaml
 ascendjob.mindxdl.gitee.com "default-infer-test-pytorch-910b" deleted
 ```

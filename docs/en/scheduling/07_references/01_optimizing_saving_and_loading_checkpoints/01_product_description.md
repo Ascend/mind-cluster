@@ -1,12 +1,14 @@
 # Product Description
 
+This section describes how MindIO ACP accelerates the saving and loading of large model checkpoints, including the checkpoint write and read processes in this system.
+
 ## Overview
 
 MindCluster MindIO Async Checkpoint Persistence ( MindIO ACP) primarily accelerates the saving and loading of checkpoints during large model training. Checkpoint data is first written to the memory system of a training server and then asynchronously written to a reliable backend storage device. This document focuses on the vertical acceleration aspect, covering the checkpoint write and read processes within this system.
 
 ## Benefits
 
-Large Language Model (LLM) is currently the focus of global competition in the technology sector. Training LLMs often takes dozens of days or even months. Checkpoints are key points for resuming training after model interruption. The density of checkpoints and the performance of saving and restoring them are critical, as they can improve the effective throughput of the training system. MindIO ACP introduces a checkpoint acceleration solution, helping Ascend products expand their market share in the LLM field.
+Large Language Model (LLM) is currently the focus of global competition in the technology sector. Training LLMs often takes dozens of days or even months. Checkpoints are key points for resuming training after model interruption. The density of checkpoints and the performance of saving and restoring them are critical, as they can improve the effective throughput of the training system. MindIO ACP introduces a checkpoint acceleration solution, helping Ascend products expand their market space in the LLM field.
 
 This solution improves the training throughput of LLMs on the Ascend platform, with performance surpassing the [Microsoft Azure Nebula solution](https://learn.microsoft.com/azure/machine-learning/reference-checkpoint-performance-for-large-models?view=azureml-api-2&tabs=PYTORCH).
 

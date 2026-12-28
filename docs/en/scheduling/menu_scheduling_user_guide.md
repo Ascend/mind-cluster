@@ -31,8 +31,11 @@
     - [Before You Start](./04_usage/00_containerization/00_before_you_start.md)
     - [(Optional) Configuring Custom Mounted Content](./04_usage/00_containerization/01_configuring_custom_mounted_content.md)
     - [Usage on the Docker Client](./04_usage/00_containerization/02_usage_on_the_docker_client.md)
-    - [Usage on the Containerd Client](./04_usage/00_containerization/03_usage_on_the_containerd_client.md)
+    - [Usage on the containerd Client](./04_usage/00_containerization/03_usage_on_the_containerd_client.md)
     - [Usage on the CRI-O Client Using the crictl CLI](./04_usage/00_containerization/04_usage_on_the_crio_client.md)
+    <!-- npu="950" id1825 -->
+    - [Using ROCE NICs in Containerized Networking](./04_usage/00_containerization/05_1825_container_network.md)
+    <!-- end id1825 -->
   <!-- npu="950,A3,910b,910,310p" id1 -->
   - [Resource Monitoring Feature Guide](./04_usage/01_resource_monitoring/menu_resource_monitoring.md)
     - [NPU Resource Monitoring](./04_usage/01_resource_monitoring/00_npu_resource_monitoring/menu_npu_resource_monitoring.md)
@@ -135,6 +138,7 @@
         - [Configuring Fault Handling](./04_usage/05_fault_recovery/01_resumable_training/02_configuration/01_configuring_fault_handling_policies.md)
         - [Configuring Recovery Acceleration](./04_usage/05_fault_recovery/01_resumable_training/02_configuration/02_configuring_training_recovery.md)
       - [Examples and Verification](./04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/menu_examples_and_verification.md)
+        - [(Optional) Configuring Components](./04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/00_before_you_start.md)
         - [PyTorch Examples and Verification](./04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/01_pytorch_examples_and_verification.md)
         - [MindSpore Examples and Verification](./04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)
     <!-- end id43 -->
@@ -215,6 +219,7 @@
     - [Configuring Log Collection](./04_usage/14_clusterops_agent/02_configuring_log_collection.md)
     - [Using Fault Diagnosis](./04_usage/14_clusterops_agent/03_using_fault_diagnosis.md)
     - [Configuring and Clearing the LLM](./04_usage/14_clusterops_agent/04_configuring_llm.md)
+- [Querying Cluster and Task Status](./04_usage/14_clusterops_agent/05_querying_cluster_status.md)
 - [Developer Guide](./05_developer_guide/menu_developer_guide.md)
   - [Manual Installation and Deployment](./05_developer_guide/00_installation_deployment/menu_installation_deployment.md)
     - [Installation and Deployment](./05_developer_guide/00_installation_deployment/00_manual_installation/menu_manual_installation.md)
@@ -236,6 +241,7 @@
       - [Container Manager](./05_developer_guide/00_installation_deployment/00_manual_installation/10_container-manager.md)
       <!-- end id42 -->
       <!-- npu="950" id25 -->
+      - [UB Host Device CNI](./05_developer_guide/00_installation_deployment/00_manual_installation/17_ub_host_device_cni.md)
       - [K8s RDMA Shared Dev Plugin](./05_developer_guide/00_installation_deployment/00_manual_installation/11_k8s_rdma_shared_dev_plugin.md)
       - [DPU Exporter](./05_developer_guide/00_installation_deployment/00_manual_installation/12_dpu_exporter.md)
       <!-- end id25 -->
@@ -253,6 +259,7 @@
   - [Public Fault Reporting](./05_developer_guide/03_clusterd_fault_awareness.md)
   <!-- end id27 -->
   - [Setting Up the Development and Compilation Environment](./05_developer_guide/04_development_environment.md)
+  - [Third-Party Scheduler Adaptation](./05_developer_guide/05_third_party_scheduler_adaptation.md)
 - [API Reference](./06_api/menu_api.md)
   <!-- npu="950,A3,910b,910,310p" id28 -->
   - [NPU Exporter](./06_api/00_npu_exporter/menu_npu_exporter.md)
@@ -279,9 +286,6 @@
     - [Cluster Version Information](./06_api/04_clusterd/11_cluster_version.md)
   - [Ascend Operator](./06_api/05_ascend_operator.md)
   <!-- end id28 -->
-  <!-- npu="A3,910b" id29 -->
-  - [Elastic-Agent (Resumable Training APIs)](./06_api/06_elastic_agent.md)
-  <!-- end id29 -->
   <!-- npu="950,A3,910b" id30 -->
   - [TaskD](./06_api/07_taskd/menu_taskd.md)
     - [taskd.\_\_version_\_](./06_api/07_taskd/00_taskd_version.md)
@@ -330,6 +334,7 @@
   - [UB Host Device Cni](./06_api/19_ub_host_device_cni.md)
   <!-- end id38 -->
   - [Agent Core, Node Collector, and Kubectl Plugin](./06_api/20_clusterops_agent.md)
+  - [Agent Core Query Tool APIs](./06_api/21_clusterops_agent_tools.md)
 - [References](./07_references/menu_references.md)
   <!-- npu="950,A3,910b" id40 -->
   - [Fault Recovery Acceleration](./07_references/00_fault_recovery_acceleration/menu_fault_recovery_acceleration.md)

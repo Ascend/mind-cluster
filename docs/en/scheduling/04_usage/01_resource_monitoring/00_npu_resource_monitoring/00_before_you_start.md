@@ -30,5 +30,5 @@ The following products support resource monitoring.
 - A200I A2 Box
 - Atlas 800I A3
 - Atlas 350 accelerator card
-- Atlas 950 SuperPoD
-- Atlas 950 SuperPoD Flex
+- Atlas 950 SuperPoD (Liquid-Cooled)
+- Atlas 950 SuperPoD Flex (Liquid-Cooled)

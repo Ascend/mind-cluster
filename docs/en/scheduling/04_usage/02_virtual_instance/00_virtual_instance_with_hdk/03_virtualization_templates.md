@@ -1,5 +1,7 @@
 # Virtualization Templates<a name="ZH-CN_TOPIC_0000002511346345"></a>
 
+This section describes the virtual instance templates supported by each product.
+
 [Table 1](#zh-cn_topic_0000002038226813_table140421911260) shows virtual instance templates currently supported by each product.
 
 **Table 1** Virtual instance templates

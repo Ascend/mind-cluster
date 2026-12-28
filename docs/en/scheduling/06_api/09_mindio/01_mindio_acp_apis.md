@@ -335,7 +335,7 @@ mindio_acp.open_file(path: str)
 
 \_ReadableFileWrapper instance.
 
-> [!NOTE]Description
+> [!NOTE]
 > For details, see the [MindSpore documentation](https://www.mindspore.cn/docs/en/master/api_python/mindspore/mindspore.load_checkpoint.html#mindspore.load_checkpoint).
 
 ## create_file
@@ -397,4 +397,3 @@ mindio_acp.create_file(path: str, mode: int = 0o600)
 
 > [!NOTE]
 > For details about the API, see [MindSpore documentation](https://www.mindspore.cn/docs/en/master/api_python/mindspore/mindspore.save_checkpoint.html#mindspore.save_checkpoint).
->

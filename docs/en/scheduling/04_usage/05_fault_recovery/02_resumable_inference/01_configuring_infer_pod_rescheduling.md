@@ -14,7 +14,7 @@ When Infer Operator deploys instances of different roles, it creates `Deployment
 
 The following example YAML describes the meaning of each configuration item:
 
-- `fault-scheduling: external-force-pod-failed`: Handles only service plane faults (a process in a Pod exits with a non-zero code). In the case of a hardware fault, the Pod on the faulty node is not deleted.
+- `fault-scheduling: external-force-pod-failed`: Handles only service plane faults (a process in a Pod exits with a non-zero code). In the case of a hardware fault, the faulty Pod is not deleted.
 - `pod-rescheduling: on`: When the value is on, faulty Pods are deleted at the Pod granularity. When the value is another value, they are deleted at the instance granularity.
 - `fault-retry-times`: Number of retries upon service plane faults.
 

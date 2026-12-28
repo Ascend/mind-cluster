@@ -1,6 +1,6 @@
 # Quick Start
 
-This document guides you through the diagnosis operation with ascend-fd-tk, demonstrating the link failure diagnosis feature based on offline switch logs.
+This section guides you through the first diagnosis operation with ascend-fd-tk, demonstrating the link failure diagnosis feature based on offline switch logs.
 
 ## Prerequisites
 
@@ -9,24 +9,24 @@ This document guides you through the diagnosis operation with ascend-fd-tk, demo
 
 ## Step 1: Install the Tool
 
-1. Download the software package.
+1. Download the ascend-fd-tk package.
 
     ```bash
-    # Download the fault diagnosis ZIP package of version v26.2.0 (because the ascend-fd-tk Whl installation package is architecture-independent, the following example directly downloads the aarch64 architecture).
-    wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.2.0/Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
-    unzip Ascend-mindxdl-faultdiag_26.2.0_linux-aarch64.zip
+    # Download the ascend-fd-tk package of version v26.3.0 (because the ascend-fd-tk Whl installation package is architecture-independent, the following example directly downloads the aarch64 architecture package).
+    wget https://gitcode.com/Ascend/mind-cluster/releases/download/v26.3.0/Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
+    unzip Ascend-mindxdl-faultdiag_26.3.0_linux-aarch64.zip
     ```
 
-2. Install the software package.
+2. Install the ascend-fd-tk package.
 
     ```bash
-    pip3 install ascend_faultdiag_toolkit-26.2.0-py3-none-any.whl
+    pip3 install ascend_faultdiag_toolkit-26.3.0-py3-none-any.whl
     ```
 
     Output if installation succeeds:
 
-    ```txt
-    Successfully installed ascend-faultdiag-toolkit-26.2.0
+    ```output
+    Successfully installed ascend-faultdiag-toolkit-26.3.0
     ```
 
 3. Verify whether the installation is successful.
@@ -37,8 +37,8 @@ This document guides you through the diagnosis operation with ascend-fd-tk, demo
 
     Output if installation succeeds:
 
-    ```text
-    MindCluster ascend-faultdiag-toolkit version: 26.2.0
+    ```output
+    MindCluster ascend-faultdiag-toolkit version: 26.3.0
     ```
 
 ## Step 2: Clear the Cache
@@ -51,7 +51,7 @@ ascend-fd-tk clear_cache
 
 Output if clearing succeeds:
 
-```text
+```output
 Clearing successful
 ```
 
@@ -77,7 +77,7 @@ Take switch offline logs as an example. Place the [sample logs](../../../resourc
 
     Output if the operation succeeds:
 
-    ```text
+    ```output
     Configuration successful
     ...
     Diagnosis completed

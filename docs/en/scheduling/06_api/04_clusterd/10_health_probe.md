@@ -9,9 +9,9 @@ ClusterD starts an HTTP health probe service within the component, which is used
 | Path | `/` |
 | Method | GET |
 | Default port | 11253 |
-| Protocol | HTTP (HTTPS when the --tls-cert-file and --tls-private-key-file parameters are correctly configured) |
+| Protocol | HTTP (HTTPS when the `--tls-cert-file` and `--tls-private-key-file` parameters are correctly configured) |
 
-**Table 2**  Response description
+**Table 2** Response description
 
 | Status Code | Trigger Condition | Description |
 |--------|---------|------|

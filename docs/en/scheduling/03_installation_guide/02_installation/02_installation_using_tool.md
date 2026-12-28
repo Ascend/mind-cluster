@@ -13,9 +13,9 @@ With Ascend Deployer, you can install cluster scheduling components in batches, 
    4. Checking installation results
    5. Configuring environment variables
 
-For the list of hardware products, operating systems, and installation scenarios currently supported by Ascend Deployer, see [Supported Products and OSs](https://gitcode.com/Ascend/ascend-deployer/blob/dev/docs/en/01_introduction/02_supported_product_and_os.md) in *MindCluster Ascend Deployer User Guide*, to determine whether to use Ascend Deployer.
+For the list of hardware products, operating systems, and installation scenarios currently supported by Ascend Deployer, see [Supported Products and OSs](https://gitcode.com/Ascend/ascend-deployer/blob/release_v26.3.0/docs/en/01_introduction/02_supported_product_and_os.md) in *MindCluster Ascend Deployer User Guide*. Determine whether to use Ascend Deployer according to the support status in the "Deployment Supported" column.
 
-To use Ascend Deployer, see [Installing Ascend Software](https://gitcode.com/Ascend/ascend-deployer/blob/dev/docs/en/05_installation_and_upgrade/02_install_softwares.md) in *MindCluster Ascend Deployer User Guide*.
+To use Ascend Deployer, see [Installing Ascend Software](https://gitcode.com/Ascend/ascend-deployer/blob/release_v26.3.0/docs/en/05_installation_and_upgrade/02_install_softwares.md) in *MindCluster Ascend Deployer User Guide*.
 
 >[!NOTE]
 >

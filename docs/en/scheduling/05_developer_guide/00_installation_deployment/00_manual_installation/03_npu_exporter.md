@@ -1,5 +1,7 @@
 # NPU Exporter<a name="ZH-CN_TOPIC_0000002511426331"></a>
 
+This section describes how to install and deploy NPU Exporter.
+
 - When using **resource monitoring**, NPU Exporter must be installed. This component supports integration with Prometheus or Telegraf.
     - When integrating with Prometheus, NPU Exporter can be deployed in either image mode or binary mode. For deployment differences, see [Image and Binary Deployment Differences](../../../07_references/05_appendix.md#differences-between-image-and-binary-deployments).
     - When integrating with Telegraf, see [Working with Telegraf](../../../04_usage/01_resource_monitoring/00_npu_resource_monitoring/03_working_with_telegraf.md) to install NPU Exporter and Telegraf.
@@ -22,7 +24,7 @@ Before installing NPU Exporter, read the relevant constraints described in [Tabl
 <tbody><tr id="row115077513271"><td class="cellrowborder" valign="top" width="29.970000000000002%" headers="mcps1.2.3.1.1 "><p id="p17925222411"><a name="p17925222411"></a><a name="p17925222411"></a>NPU driver</p>
 </td>
 <td class="cellrowborder" valign="top" width="70.03%" headers="mcps1.2.3.1.2 "><p id="p450745142712"><a name="p450745142712"></a><a name="p450745142712"></a><span id="ph10112356112713"><a name="ph10112356112713"></a><a name="ph10112356112713"></a>NPU Exporter</span> periodically invokes the NPU driver's related interfaces to detect the NPU status. To upgrade the driver, stop tasks first, and then stop the <span id="ph154413248375"><a name="ph154413248375"></a><a name="ph154413248375"></a>NPU Exporter</span> container service.</p>
-<div class="note" id="note1993172317415"><a name="note1993172317415"></a><a name="note1993172317415"></a><span class="notetitle">Note</span><div class="notebody"><div class="p" id="zh-cn_topic_0000002479226378_p18934232419"><a name="zh-cn_topic_0000002479226378_p18934232419"></a><a name="zh-cn_topic_0000002479226378_p18934232419"></a>To ensure that <span id="zh-cn_topic_0000002479226378_ph7206429154119"><a name="zh-cn_topic_0000002479226378_ph7206429154119"></a><a name="zh-cn_topic_0000002479226378_ph7206429154119"></a>NPU Exporter</span> can be installed by a non-root user (such as "hwMindX") when deployed in binary mode, use the "--install-for-all" parameter when installing the driver. An example is as follows.<pre class="screen" id="zh-cn_topic_0000002479226378_screen15239164112445"><a name="zh-cn_topic_0000002479226378_screen15239164112445"></a><a name="zh-cn_topic_0000002479226378_screen15239164112445"></a>./Ascend-hdk-&lt;chip_type&gt;-npu-driver_&lt;version&gt;_linux-&lt;arch&gt;.run --full --install-for-all</pre>
+<div class="note" id="note1993172317415"><a name="note1993172317415"></a><a name="note1993172317415"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><div class="p" id="zh-cn_topic_0000002479226378_p18934232419"><a name="zh-cn_topic_0000002479226378_p18934232419"></a><a name="zh-cn_topic_0000002479226378_p18934232419"></a>To ensure that <span id="zh-cn_topic_0000002479226378_ph7206429154119"><a name="zh-cn_topic_0000002479226378_ph7206429154119"></a><a name="zh-cn_topic_0000002479226378_ph7206429154119"></a>NPU Exporter</span> can be installed by a non-root user (such as "hwMindX") when deployed in binary mode, use the "--install-for-all" parameter when installing the driver. An example is as follows.<pre class="screen" id="zh-cn_topic_0000002479226378_screen15239164112445"><a name="zh-cn_topic_0000002479226378_screen15239164112445"></a><a name="zh-cn_topic_0000002479226378_screen15239164112445"></a>./Ascend-hdk-&lt;chip_type&gt;-npu-driver_&lt;version&gt;_linux-&lt;arch&gt;.run --full --install-for-all</pre>
 </div>
 </div></div>
 </td>
@@ -176,6 +178,18 @@ NPU Exporter supports two installation modes. You can select either one based on
     4. <a name="li151815494115"></a>Press `Esc`, type `:wq!` to save and exit.
     5. Refer to [2.b](#li11364381194) through [2.d](#li151815494115), modify the `pluginConfiguration.json` file, and configure the collection switch and collection interval of custom metric groups as needed.
 
+        >[!NOTE]
+        > To report metrics such as the vNPU utilization of a soft-partitioned container, set `state` of the `enpu` metric group in `pluginConfiguration.json` to `ON`. If an older configuration file that does not contain this metric group is used, add the configuration first. `enpu` is a plugin metric group and can be configured only in `pluginConfiguration.json`, not in `metricConfiguration.json`. The `enpu` metric group depends on enpu-manager on the node. Before enabling it, install enpu-manager by referring to [Soft Partitioning Scheduling](../../../04_usage/02_virtual_instance/01_virtual_instance_with_vcann_rt/01_soft_allocation_scheduling_inference.md), and confirm that `/run/enpu/enpu-manager.sock` is accessible.
+
+        The following is an example of `pluginConfiguration.json`. The `enpu` metric group is disabled (`OFF`) by default. To report soft partitioning metrics, change its `state` to `ON`:
+
+        ```json
+            [
+                {"metricsGroup": "text", "state": "ON", "intervalSeconds": 60},
+                {"metricsGroup": "enpu", "state": "OFF", "intervalSeconds": 60}
+            ]
+        ```
+
         <a name="table970154420512"></a>
 
         |Name|Description|
@@ -200,7 +214,8 @@ NPU Exporter supports two installation modes. You can select either one based on
     >[!NOTE]
     >You can run the `kubectl get nodes -o wide` command and check the output in the **CONTAINER-RUNTIME** column to determine the container runtime:
     >- If the output is `docker://xxx`, the Docker scenario applies.
-    >- If the output is `containerd://xxx`, the Containerd scenario applies.
+    >- If the output is `containerd://xxx`, the containerd scenario applies.
+    >- If the output is `cri-o://xxx`, the CRI-O scenario applies.
 
     - **Docker**: Run the following command.
 
@@ -210,11 +225,11 @@ NPU Exporter supports two installation modes. You can select either one based on
 
         Command output:
 
-        ```ColdFusion
-        npu-exporter                         v26.2.0              20185c45f1bc        About an hour ago         90.1MB
+        ```output
+        npu-exporter                         v26.3.0              20185c45f1bc        About an hour ago         90.1MB
         ```
 
-    - **Containerd**: Run the following command.
+    - **containerd**: Run the following command.
 
         ```shell
         ctr -n k8s.io i ls | grep npu-exporter
@@ -222,8 +237,15 @@ NPU Exporter supports two installation modes. You can select either one based on
 
         Command output:
 
-        ```ColdFusion
-        docker.io/library/npu-exporter:v26.2.0                                                         application/vnd.docker.distribution.manifest.v2+json      sha256:38fd69ee9f5753e73a55a216d039f6ed4ea8a5de15c0e6b3bb503022db470c7b 91.5 MiB  linux/arm64
+        ```output
+        docker.io/library/npu-exporter:v26.3.0                                                         application/vnd.docker.distribution.manifest.v2+json      sha256:38fd69ee9f5753e73a55a216d039f6ed4ea8a5de15c0e6b3bb503022db470c7b 91.5 MiB  linux/arm64
+        ```
+
+    - **CRI-O**: On the deployment node, use crictl to view the images in the CRI-O image store. The universal YAML uses `imagePullPolicy: Never`, so make sure that every deployment node has an NPU Exporter image whose name and version match those in the YAML.
+
+        ```shell
+        crictl --runtime-endpoint=unix:///var/run/crio/crio.sock \
+          --image-endpoint=unix:///var/run/crio/crio.sock images | grep npu-exporter
         ```
 
     - Yes, proceed to [Step 5](#li0640635114211).
@@ -231,7 +253,18 @@ NPU Exporter supports two installation modes. You can select either one based on
 
 5. <a name="li0640635114211"></a>Copy the YAML file in the NPU Exporter package extraction directory to any directory on the Kubernetes management node.
 6. Select the following steps based on the container runtime actually in use.
-    - **Containerd**: Set `containerMode` to `containerd` and modify the following bolded code.
+
+    The universal YAML contains mount configurations for different container runtimes. Keep only the entries for the runtime in use. For Docker, containerd, and iSula scenarios, delete the entries named `crio` from `volumeMounts` and `volumes`.
+
+    - **CRI-O**: Reuse the universal `npu-exporter-v{version}.yaml` in the package; a dedicated CRI-O YAML is not required. Replace `-containerMode=docker` in the startup parameters with `-containerMode=crio` and keep the other startup parameters.
+
+        By default, it connects to `unix:///var/run/crio/crio.sock`, and `-endpoint` does not need to be specified. CRI-O mode uses only the CRI interface and does not support `-containerd`; if both are specified, the startup parameter validation fails and the startup stops. Use `-endpoint` to specify the CRI address. CRI-O mode does not fall back to other container runtimes.
+
+        The universal YAML already contains `volumeMounts` and `volumes` entries named `crio`, which mount the `/var/run/crio` directory. For the CRI-O scenario, keep these two entries, delete the two sets of entries named `docker-shim`, `docker`, `cri-dockerd`, `containerd`, and `isulad`, and keep the universal mounts such as the driver, DCMI, and log mounts.
+
+        Before deployment, make sure that CRI-O on the node is started and that `/var/run/crio/crio.sock` is an accessible Unix socket. Mount the directory that contains the socket instead of binding the socket file only. If a custom path is used, adjust `hostPath`, `mountPath`, and `-endpoint=unix:///actual-path-in-container/crio.sock` together so that endpoint points to a CRI-O socket accessible in the container.
+
+    - **containerd**: Set `containerMode` to `containerd` and modify the following bolded code.
 
         If the default NPU Exporter startup parameter `-containerMode=docker` is used, skip this step.
 
@@ -293,7 +326,7 @@ NPU Exporter supports two installation modes. You can select either one based on
 
         If the NPU Exporter startup parameter `-containerMode=containerd` is used, you can skip this step.
 
-        >[!NOTICE]
+        >[!NOTE]
         >This step can effectively resolve the NPU Exporter data loss caused by kubelet restart. After adding the mount directory, many mount files, such as `docker.sock`, are also added, which poses a risk of container escape.
 
         <pre codetype="yaml">
@@ -341,6 +374,24 @@ NPU Exporter supports two installation modes. You can select either one based on
                     path: /run/containerd
          ...</pre>
 
+    (Optional; required only when the `enpu` metric group is enabled) enpu-manager must be installed on the node. Add a read-only mount of the `/run/enpu` directory to `volumeMounts` and `volumes` in the YAML, and set `state` of the `enpu` metric group in `pluginConfiguration.json` to `ON`.
+
+    ```yaml
+    ...
+          volumeMounts:
+    ...
+            - name: enpu-manager-socket-dir
+              mountPath: /run/enpu/
+              readOnly: true
+    ...
+          volumes:
+    ...
+            - name: enpu-manager-socket-dir
+              hostPath:
+                path: /run/enpu/
+                type: Directory
+    ```
+
 7. If you do not need to modify other startup parameters of the component, skip this step. Otherwise, modify the startup parameters of NPU Exporter in the YAML file as required. The startup parameters are described in [Table 2](#table872410431914). You can also run <b>./npu-exporter -h</b> to view the parameter description.
 8. In the directory where the YAML file resides on the management node, run the following command to start NPU Exporter.
 
@@ -358,7 +409,7 @@ NPU Exporter supports two installation modes. You can select either one based on
 
     A startup example is as follows:
 
-    ```ColdFusion
+    ```output
     namespace/npu-exporter created
     networkpolicy.networking.k8s.io/exporter-network-policy created
     daemonset.apps/npu-exporter created
@@ -379,7 +430,7 @@ NPU Exporter supports two installation modes. You can select either one based on
 
     An example of the output is as follows. **Running** indicates that the component starts successfully. If the status is **CrashLoopBackOff**, it may be caused by incorrect directory permissions. For details, see [NPU Exporter fails to check the dynamic path, and the log shows check uid or mode failed](https://gitcode.com/Ascend/mind-cluster/issues/350).
 
-    ```ColdFusion
+    ```output
     NAME                            READY   STATUS    RESTARTS   AGE
     ...
     npu-exporter-hqpxl        1/1    Running   0        11s
@@ -395,12 +446,13 @@ NPU Exporter supports two installation modes. You can select either one based on
 
 ## Binary Mode<a name="section103551921135917"></a>
 
-When NPU Exporter runs in image mode, it requires a privileged container, the root user, and the socket file of docker-shim or Containerd to be mounted. If the container is maliciously exploited, there is a risk of container escape. When higher security is required, you can run it directly on the physical machine in binary mode.
+When NPU Exporter runs in image mode, it requires a privileged container, the root user, and the socket file of the container runtime in use (for example, Docker, containerd, or CRI-O) to be mounted. If the container is maliciously exploited, there is a risk of container escape. When higher security is required, you can run it directly on the physical machine in binary mode.
 
 >[!NOTE]
 >
 >- When deploying NPU Exporter in binary mode, you can use a non-root user (for example, `hwMindX`) for deployment. Change the permission of the log directory to hwMindX. The command example is as follows: **chown <i>hwMindX:hwMindX</i> /var/log/mindx-dl/npu-exporter**.
 >- The user in the following steps is `hwMindX`.
+>- To report metrics such as the vNPU utilization of a soft-partitioned container, install and start enpu-manager on the node first, and set `state` of the `enpu` metric group in `pluginConfiguration.json` to `ON`. In binary mode, NPU Exporter accesses the default host path `/run/enpu/enpu-manager.sock` directly, so no extra mount is required.
 
 1. Log in to the server as the `root` user.
 2. Upload the NPU Exporter package to any directory on the server (for example, `/home/ascend-npu-exporter`) and extract it.
@@ -502,6 +554,14 @@ When NPU Exporter runs in image mode, it requires a privileged container, the ro
 
         By default, NPU Exporter listens only on 127.0.0.1. You can modify the IP address to listen on by changing the startup parameters `-ip` and the `ExecStart` field in the `npu-exporter.service` file.
 
+        **CRI-O scenario**: Binary deployment does not require a YAML file or container volume mounts. Make sure that the CRI-O service on the local node is started, and add `-containerMode=crio` before the output redirection of the `ExecStart` field, for example:
+
+        ```ini
+        ExecStart=/bin/bash -c "/usr/local/bin/npu-exporter -ip=127.0.0.1 -port=8082 -containerMode=crio -logFile=/var/log/mindx-dl/npu-exporter/npu-exporter.log >/dev/null 2>&1 &"
+        ```
+
+        By default, it connects to `unix:///var/run/crio/crio.sock` on the local node. If a custom socket is used, add `-endpoint=unix:///actual-path/crio.sock`. CRI-O mode does not require `-containerd`. Non-root deployment must still meet the driver access, directory permission, and container runtime access requirements described in this section.
+
     3. Press `Esc` and type `:wq!` to save and exit.
 
 6. Create and edit the `npu-exporter.timer` file. By configuring a delayed startup through the timer, you can ensure that the NPU cards are in place when NPU Exporter starts.
@@ -577,9 +637,9 @@ When NPU Exporter runs in image mode, it requires a privileged container, the ro
 |-maxAge|int|7| Log backup retention time. Value range: 7 to 700, in days.|
 |-logFile|string|/var/log/mindx-dl/npu-exporter/npu-exporter.log| Log file.<p>When a single log file exceeds 20 MB, automatic rotation is triggered. The maximum file size cannot be modified. The naming format of rotated files is: npu-exporter-<i>{rotation_time}</i>.log, for example: npu-exporter-2023-10-07T03-38-24.402.log.</p>|
 |-maxBackups|int|30| Maximum number of rotated log files to retain. Value range: 1 to 180, in files.|
-|-containerMode|string|docker| Sets the container runtime type.<ul><li>Set to docker to indicate that the current environment uses Docker as the container runtime.</li><li>Set to containerd to indicate that the current environment uses Containerd as the container runtime.</li><li>Set to "isula" to indicate that the current environment uses iSula as the container runtime.</li></ul>|
-|-containerd|string|<ul><li>(Docker)unix:/run/docker/containerd/docker-containerd.sock</li><li>(Containerd)unix:///run/containerd/containerd.sock</li><li>(iSula)unix:///run/isulad.sock</li></ul>| Endpoint of the containerd daemon process, used to communicate with Containerd.<ul><li>If containerMode=docker, the default value is /run/docker/containerd/docker-containerd.sock. If the connection fails, it automatically attempts to connect to unix:///run/containerd/containerd.sock and unix:///run/docker/containerd/containerd.sock.</li><li>If containerMode=containerd, the default value is /run/containerd/containerd.sock.</li><li>If containerMode=isula, the default value is /run/isulad.sock.</li></ul><p>In general, use the default value. If you have modified the sock file path of Containerd, modify the corresponding path accordingly.</p><p>You can run the **ps aux \| grep containerd** command to check whether the sock file path of Containerd has been modified.</p>|
-|-endpoint|string|<ul><li>(Docker)unix:///var/run/dockershim.sock</li><li>(Containerd)unix:///run/containerd/containerd.sock</li><li>(iSula)unix:///run/isulad.sock</li></ul>| Sock address of the CRI server:<ul><li>If containerMode=docker, it connects to Dockershim to obtain the container list. The default value is /var/run/dockershim.sock.</li><li>If containerMode=containerd, the default value is /run/containerd/containerd.sock.</li><li>If containerMode=isula, the default value is /run/isulad.sock.</li></ul><p>In general, use the default value unless you have modified the sock file path of Dockershim or Containerd.</p><p>If the connection fails, it automatically attempts to connect to unix:///run/cri-dockerd.sock.</p>|
+|-containerMode|string|docker| Sets the container runtime type.<ul><li>Set to docker to indicate that the current environment uses Docker as the container runtime.</li><li>Set to containerd to indicate that the current environment uses containerd as the container runtime.</li><li>Set to "isula" to indicate that the current environment uses iSula as the container runtime.</li><li>Set to crio to indicate that the current environment uses CRI-O as the container runtime.</li></ul>|
+|-containerd|string|<ul><li>(Docker)unix:/run/docker/containerd/docker-containerd.sock</li><li>(containerd)unix:///run/containerd/containerd.sock</li><li>(iSula)unix:///run/isulad.sock</li></ul>| Endpoint of the containerd daemon process, used to communicate with containerd. CRI-O mode does not support this parameter; if both are specified, the startup parameter validation fails.<ul><li>If containerMode=docker, the default value is /run/docker/containerd/docker-containerd.sock. If the connection fails, it automatically attempts to connect to unix:///run/containerd/containerd.sock and unix:///run/docker/containerd/containerd.sock.</li><li>If containerMode=containerd, the default value is /run/containerd/containerd.sock.</li><li>If containerMode=isula, the default value is /run/isulad.sock.</li></ul><p>In general, use the default value. If you have modified the sock file path of containerd, modify the corresponding path accordingly.</p><p>You can run the **ps aux \| grep containerd** command to check whether the sock file path of containerd has been modified.</p>|
+|-endpoint|string|<ul><li>(Docker)unix:///var/run/dockershim.sock</li><li>(containerd)unix:///run/containerd/containerd.sock</li><li>(iSula)unix:///run/isulad.sock</li><li>(CRI-O)unix:///var/run/crio/crio.sock</li></ul>| Sock address of the CRI server:<ul><li>If containerMode=docker, it connects to Dockershim to obtain the container list. The default value is /var/run/dockershim.sock.</li><li>If containerMode=containerd, the default value is /run/containerd/containerd.sock.</li><li>If containerMode=isula, the default value is /run/isulad.sock.</li><li>If containerMode=crio, the default value is unix:///var/run/crio/crio.sock.</li></ul><p>In general, use the default value. If a custom sock path is used, specify it explicitly with this parameter.</p><p>If endpoint is not explicitly specified and the mode is not CRI-O, it automatically attempts to connect to unix:///run/cri-dockerd.sock after the connection fails. In CRI-O mode, or when endpoint is explicitly specified, it does not fall back to other sockets.</p>|
 |-limitIPConn|int|5| Value range of the TCP connection limit per IP: 1 to 128.|
 |-limitTotalConn|int|20| Value range of the total TCP connection limit of the program: 1 to 512.|
 |-limitIPReq|string|20/1| Request limit per IP. 20/1 indicates a limit of 20 requests per second. Each side of "/" supports a maximum of three digits.|
@@ -674,7 +734,7 @@ Modify the configuration file on the host. NPU Exporter automatically detects fi
           name: npu-exporter-metric-config
     ```
 
-    >[!NOTICE]
+    >[!NOTE]
     >
     >- When uninstalling the component directly through the YAML in the NPU Exporter package, the `npu-exporter-metric-config` ConfigMap will be deleted. If you need to retain the configuration, back it up in advance:
     >
@@ -703,7 +763,7 @@ tail -100f /var/log/mindx-dl/npu-exporter/npu-plugin.log
 
 A successful configuration load prints logs similar to the following:
 
-```text
+```output
 detected config change: ...
 reloading configuration...
 ```

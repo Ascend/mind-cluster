@@ -1,8 +1,10 @@
 # Manual Upgrade<a name="ZH-CN_TOPIC_0000002479226452"></a>
 
+This chapter is intended to guide you through upgrading the MindCluster cluster scheduling components to a new version.
+
 ## Upgrade Instructions<a name="ZH-CN_TOPIC_0000002511346381"></a>
 
-This chapter is intended to guide you through upgrading the MindCluster cluster scheduling components to a new version. The upgrade supports the following two methods.
+The upgrade supports the following two methods.
 
 - Full upgrade: This type of upgrade not only upgrades the binary image files of each component, but also allows modification of the component's configuration files after the upgrade. This type of upgrade supports cross-version upgrades; for example, you can upgrade from version 5.0.x to version 7.0.x.
 - Image upgrade: This type of upgrade only upgrades the binary files of each component. It does not support modifying permissions, startup parameters, etc., and does not require a pre-upgrade environment check. This type of upgrade only supports upgrades within the same version.
@@ -19,7 +21,7 @@ This chapter is intended to guide you through upgrading the MindCluster cluster 
     >[!NOTE]
     >This chapter does not apply to the following scenario: The user has modified the source code (excluding configuration files) of the old MindCluster cluster scheduling components. In this case, analyze the version code differences before upgrading.
 
-**Upgrade Environment Check<a name="section19242859587a"></a>**
+**Upgrade Environment Check<a name="section19242859587"></a>**
 
 Before performing the upgrade steps for each component, select the corresponding component for checking based on the actual installation scenario.
 
@@ -32,7 +34,7 @@ Before performing the upgrade steps for each component, select the corresponding
 
         The output example is as follows.
 
-        ```ColdFusion
+        ```output
         NAMESPACE        NAME                                       READY   STATUS    RESTARTS         AGE
         default          ubuntu-pod                                 1/1     Running   32 (118m ago)    3d18h ...
         ```
@@ -47,12 +49,12 @@ Before performing the upgrade steps for each component, select the corresponding
     1. Execute the following command to edit the `pingmesh-config` ConfigMap.
 
         ```shell
-        kubectl edit cm -n cluster-system pingmesh-config
+        kubectl edit cm -n cluster-system   pingmesh-config
         ```
 
        If the output is as follows, it indicates that the pingmesh UnifiedBus network detection switch is off. There is no need to perform [Step 2](#li1427143773119).
 
-        ```ColdFusion
+        ```output
         Error from server (NotFound): configmaps "pingmesh-config" not found
         ```
 
@@ -72,7 +74,7 @@ Before performing the upgrade steps for each component, select the corresponding
 
         The output example as follows indicates that TaskD has been installed in the image.
 
-        ```ColdFusion
+        ```output
         Name: taskd
         Version: x.x.x
         Summary: Ascend MindCluster taskd is a new library for training management
@@ -90,8 +92,6 @@ Before performing the upgrade steps for each component, select the corresponding
 4. (Optional) If MindCluster cluster scheduling components have not been installed, refer to the [Installation and Deployment](00_manual_installation/00_obtaining_software_packages.md) chapter to install them first. For the installation steps of TaskD, refer to the [Preparing an Image](../../04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/01_pytorch_examples_and_verification.md#building-an-image) chapter.
 
 ## Upgrading Ascend Docker Runtime<a name="ZH-CN_TOPIC_0000002479226420"></a>
-
-Only Ascend Docker Runtime supports upgrade via the command line. Other cluster scheduling components can be upgraded by uninstalling them and then reinstalling them.
 
 Currently, only the `root` user is supported for upgrading Ascend Docker Runtime.
 
@@ -124,7 +124,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 
         The output example is as follows, indicating a successful upgrade.
 
-        ```ColdFusion
+        ```output
         Uncompressing ascend-docker-runtime  100%
         ...
         [INFO] ascend-docker-runtime upgrade success
@@ -137,7 +137,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
         systemctl daemon-reload && systemctl restart docker
         ```
 
-    - Containerd scenario (or K8s integrated with Containerd)
+    - containerd scenario (or K8s integrated with containerd)
 
         ```shell
         systemctl daemon-reload && systemctl restart containerd
@@ -155,7 +155,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 <!-- npu="950,A3,910b" id1 -->
 ## Upgrading TaskD<a name="ZH-CN_TOPIC_0000002479226444"></a>
 
-TaskD is installed inside the training image. Re-install the whl package inside the training image to complete the upgrade.
+TaskD is installed inside the training image. Re-install the wheel package inside the training image to complete the upgrade.
 
 **Prerequisites<a name="section18616132394915"></a>**
 
@@ -167,7 +167,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 2. After the download is complete, enter the path where the installation package is located and decompress the installation package.
 3. Execute the `ls -l` command. The output example is as follows.
 
-    ```ColdFusion
+    ```output
     -rw-r--r-- 1 root root 1493228 Mar 14 02:09 Ascend-mindxdl-taskd_{version}_linux-aarch64.zip
     -r-------- 1 root root 1506842 Mar 12 18:07 taskd-{version}-py3-none-linux_aarch64.whl
     ```
@@ -187,7 +187,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 
         The output example is as follows, indicating a successful uninstallation.
 
-        ```ColdFusion
+        ```output
         Successfully uninstalled taskd-{version}
         ```
 
@@ -199,7 +199,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 
         The output is as follows:
 
-        ```ColdFusion
+        ```output
         Successfully installed taskd-{version}
         ```
 
@@ -211,7 +211,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 
         The output is as follows:
 
-        ```ColdFusion
+        ```output
         CONTAINER ID   IMAGE                  COMMAND                  CREATED        STATUS        PORTS     NAMES
         8b70390775f2   fd6acb527bad           "/bin/bash -c 'sleep…"   2 hours ago    Up 2 hours              k8s_ascend_default-last-test-deepseek2-60b
         ```
@@ -264,14 +264,14 @@ Use the deployment script (`deploy.sh`) to perform the upgrade. The script autom
 
     After a successful upgrade, the output example is as follows:
 
-    ```shell
+    ```output
     [INFO] Upgrading container-manager...
     [INFO] Current version : container-manager version: v26.1.0_linux-x86-64
-    [INFO] Target version  : container-manager version: v26.2.0_linux-x86-64
+    [INFO] Target version  : container-manager version: v26.3.0_linux-x86-64
     [INFO] Stopping service...
     [INFO] Replacing binary...
     [INFO] Starting service...
-    [INFO] Binary upgraded to: container-manager version: v26.2.0_linux-x86-64
+    [INFO] Binary upgraded to: container-manager version: v26.3.0_linux-x86-64
     [INFO] Upgrade completed successfully
     ```
 
@@ -284,7 +284,7 @@ Use the deployment script (`deploy.sh`) to perform the upgrade. The script autom
 
         Output example:
 
-        ```ColdFusion
+        ```output
         ● container-manager.service - Ascend container manager
              Loaded: loaded (/etc/systemd/system/container-manager.service; disabled; vendor preset: enabled)
              Active: active (running) since Wed 2025-11-26 20:56:50 UTC; 16s ago
@@ -305,7 +305,7 @@ Use the deployment script (`deploy.sh`) to perform the upgrade. The script autom
 
         Output example for the Atlas 800I A3:
 
-        ```ColdFusion
+        ```output
         [INFO]     2025/11/25 22:46:59.007163 1       hwlog/api.go:108    container-manager.log's logger init success
         [INFO]     2025/11/25 22:46:59.007288 1       command/run.go:150    init log success
         [INFO]     2025/11/25 22:46:59.007506 1       devmanager/devmanager.go:134    get card list from dcmi reset timeout is 60
@@ -317,7 +317,7 @@ Use the deployment script (`deploy.sh`) to perform the upgrade. The script autom
 
         If the following print information appears, it indicates that the component is running normally.
 
-        ```ColdFusion
+        ```output
         ...
         [INFO]     2025/11/25 22:46:59.289352 1       devmgr/workflow.go:57    init module <hwDev manager> success
         [INFO]     2025/11/25 22:46:59.293773 1       app/config.go:40    load fault config from /home/faultCode.json success
@@ -428,7 +428,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 
     The output example is as follows, indicating a successful upgrade.
 
-    ```ColdFusion
+    ```output
     installed. Verification:
     OK: kubectl ascend-diag / kubectl clusterops are available
     ```
@@ -442,7 +442,7 @@ The [upgrade environment check](#upgrade-instructions) has been completed.
 
     The following is an example of the command output, which indicates that the plugin is upgraded successfully.
 
-    ```ColdFusion
+    ```output
     $ kubectl ascend-diag --help
     usage: kubectl-ascend_diag [-h] [--job JOB] [-n NAMESPACE] [--agent-core-service AGENT_CORE_SERVICE] [--refresh] [--json] [--collect-manifest PATH]
 
@@ -488,8 +488,8 @@ If a job with resumable training enabled is running, upgrading ClusterD will cau
 
 **Upgrade Steps<a name="section65996266718"></a>**
 
-1. Uninstall the old version of MindCluster components. For details, see [Uninstalling Other Components](02_uninstallation.md#uninstalling-other-components).
-2. Refer to the [Obtain Software Packages](00_manual_installation/00_obtaining_software_packages.md) chapter to download the new of the component installation packages.
+1. Uninstall the old version of MindCluster components. For details, see "step 2" in [Uninstalling Other Components](02_uninstallation.md#uninstalling-other-components).
+2. Refer to the [Obtain Software Packages](00_manual_installation/00_obtaining_software_packages.md) chapter to download the new component installation packages.
 3. (Optional) Prepare the new image of the MindCluster cluster scheduling components. If the new component is installed using binary files, you can skip this step.
 
     Refer to the [Preparing an Image](00_manual_installation/01_preparing_for_installation.md#preparing-an-image) chapter to pull the new version image from the Ascend image repository or create a new version image. Note that the tag of the new version component image must be inconsistent with that of the old component image to avoid overwriting the old component image.
@@ -521,7 +521,7 @@ This chapter only guides users on upgrading the binary file version within a con
 
     Taking ClusterD as an example, the output example is as follows.
 
-    ```ColdFusion
+    ```output
     mindx-dl         clusterd        1/1     1      1       45h
     ```
 
@@ -533,7 +533,7 @@ This chapter only guides users on upgrading the binary file version within a con
 
     Taking ClusterD as an example, the output example is as follows.
 
-    ```ColdFusion
+    ```output
     deployment.apps/clusterd restarted
     ```
 
@@ -545,7 +545,7 @@ This chapter only guides users on upgrading the binary file version within a con
 
     Taking ClusterD as an example, the output example is as follows, indicating that the Pod has been launched successfully.
 
-    ```ColdFusion
+    ```output
     mindx-dl   clusterd-99f8795c8-drqb4  1/1  Running 0       1m
     ```
 
@@ -564,7 +564,7 @@ This chapter only guides users on upgrading the binary file version within a con
 
     Taking NodeD as an example, the output example is as follows.
 
-    ```ColdFusion
+    ```output
     mindx-dl         noded        1/1     1      1       45h
     ```
 
@@ -576,7 +576,7 @@ This chapter only guides users on upgrading the binary file version within a con
 
     Taking NodeD as an example, the output example is as follows.
 
-    ```ColdFusion
+    ```output
     daemonsets.apps/noded restarted
     ```
 
@@ -588,145 +588,6 @@ This chapter only guides users on upgrading the binary file version within a con
 
     Taking NodeD as an example, the output example is as follows, indicating that the Pod has been started.
 
-    ```ColdFusion
-    mindx-dl   noded- m4j4r  1/1  Running 0     1m
+    ```output
+    mindx-dl   noded-m4j4r  1/1  Running 0     1m
     ```
-
-<!-- npu="A3,910b" id4 -->
-## Elastic Agent (Deprecated) Upgrade to TaskD<a name="ZH-CN_TOPIC_0000002515202401"></a>
-
->[!NOTE]
->Elastic Agent has been deprecated as of version 7.3.0. This chapter is retained solely as a historical migration reference. If Elastic Agent is no longer used in your current environment, you may skip this chapter.
-
-This chapter provides operational guidance for upgrading Elastic Agent to TaskD.
-
-**Prerequisites<a name="section565512391204"></a>**
-
-- The upgrade environment check has been completed.
-- Elastic Agent is installed in the training image.
-
-**Steps<a name="section1643711813"></a>**
-
-1. Refer to the [Obtain Software Packages](00_manual_installation/00_obtaining_software_packages.md) chapter to download the new version of the TaskD installation package.
-2. After the download is completed, enter the path where the installation package is located and decompress the installation package.
-3. Execute the `ls -l` command. The output example is as follows.
-
-    ```ColdFusion
-    -rw-r--r-- 1 root root 6134726 Nov 10 10:32 Ascend-mindxdl-taskd_{version}_linux-aarch64.zip
-    -r-------- 1 root root 6205642 Nov  5 23:38 taskd-{version}-py3-none-linux_aarch64.whl
-    ```
-
-4. Based on the existing training image, uninstall Elastic Agent and install the new version of TaskD.
-    1. Run the training image.
-
-        ```shell
-        docker run -it  -v /host/packagepath:/container/packagepath training_image:latest /bin/bash
-        ```
-
-    2. Uninstall the installed Elastic Agent.
-
-        ```shell
-        pip uninstall mindx-elastic -y
-        ```
-
-        The output example as follows indicates a successful uninstallation.
-
-        ```ColdFusion
-        Successfully uninstalled mindx_elastic-{version}
-        ```
-
-    3. Delete the Elastic Agent startup code.
-
-        ```shell
-        sed -i '/mindx_elastic.api/d' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-        ```
-
-        (Optional) Execute the following command to check whether the Elastic Agent embedded code has been deleted from the corresponding file.
-
-        ```shell
-        vi $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-        ```
-
-    4. Install the new version of TaskD.
-
-        ```shell
-        pip install taskd-{version}-py3-none-linux_aarch64.whl
-        ```
-
-        The output example is as follows, indicating a successful installation.
-
-        ```ColdFusion
-        Successfully installed taskd-{version}
-        ```
-
-        Execute the following command to start TaskD.
-
-        ```shell
-        sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-        ```
-
-    5. After installing the new version of TaskD, save the container as a new image.
-
-        ```shell
-        docker ps
-        ```
-
-        The output example is as follows:
-
-        ```ColdFusion
-        CONTAINER ID   IMAGE                  COMMAND                  CREATED        STATUS        PORTS     NAMES
-        bb118ca00041    f76142d63d3a           "/bin/bash -c 'sleep…"   2 hours ago    Up 2 hours              k8s_ascend_default-last-test-deepseek2-60b
-        ```
-
-        Commit this container as the new version training container image. Note that the tag of the new image is inconsistent with the old image.
-
-        ```shell
-        docker commit bb118ca00041 newimage:latest
-        ```
-
-5. Check whether TaskD replacement is completed. Refer to the [Checking TaskD](#upgrade-instructions) chapter to check whether the component status is normal.
-6. Modify the training script (for example, `train_start.sh`) and the job YAML.
-    1. Create the `manager.py` file and place it in the current directory when calling the training script. The content of the `manager.py` file is as follows.
-
-        ```Python
-        from taskd.api import init_taskd_manager, start_taskd_manager
-        import os
-
-        job_id=os.getenv("MINDX_TASK_ID")
-        node_nums=XX         # Total number of nodes
-        proc_per_node=XX     # Training processes per node
-
-        init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-        start_taskd_manager()
-        ```
-
-        >[!NOTE]
-        >For detailed parameter descriptions in the manager.py file, see [def init\_taskd\_manager\(config:dict\) -\> bool:](../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool).
-
-    2. Add the following code to the training script to start TaskD Manager.
-
-        ```python
-        export TASKD_PROCESS_ENABLE="on"
-        # Take PyTorch framework as an example
-        if [[ "${RANK}" == 0 ]]; then
-            export MASTER_ADDR=${POD_IP}
-            python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # The specific execution path of manager.py is determined by the current path, and the error.log path must be created in advance.
-        fi
-
-        torchrun ...
-        ```
-
-    3. Modify the container port in the job YAML, and add `port 9601` for TaskD communication under all Pods.
-
-        ```yaml
-        ...
-                spec:
-        ...
-                   containers:
-        ...
-                     ports:
-                       - containerPort: 9601
-                         name: taskd-port
-        ...
-        ```
-<!-- end id4 -->

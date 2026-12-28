@@ -23,10 +23,12 @@ The following two development approaches are supported for custom metrics.
         - `IsSupported`: Detects the current environment and determines whether the current device is supported.
         - `PreCollect`: Executed once before collection officially starts. It can be used for device initialization and may be empty.
         - `PostCollect`: Executed once after collection ends. It can be used for data reclamation and may be empty.
-    - `register.go`: Provides the plugin registration function. It completes plugin registration and DCMI initialization when NPU Exporter starts. **Do not modify the RegisterPlugin function signature.** In the `RegisterPlugin` function, registration is completed through `registerPlugin(plugin name, &plugin class{})`. The metric name must be consistent with the metric group name in `pluginConfiguration.json`.
-    - The metric names defined in a plugin metric group must not duplicate the existing plugin metrics (current NPU metrics and plugin metrics).
-    - The metric names and metric labels defined in a plugin metric group can only use letters, digits, and underscores, and cannot start with a digit.
-    - If the collection time of a custom plugin exceeds 10s, NPU Exporter prints a log indicating that the plugin collection takes too long, and proceeds to collect the next plugin.
+    - `register.go`: Provides the plugin registration function. It completes plugin registration and DCMI initialization when NPU Exporter starts. The constraints are as follows:
+        - Do not modify the `RegisterPlugin` function signature.
+        - In the `RegisterPlugin` function, registration is completed through `registerPlugin(plugin name, &plugin class{})`.
+        - The plugin name must be consistent with the metric group name in `pluginConfiguration.json`.
+    - The metric names and metric labels defined in a plugin metric group can only use letters, digits, and underscores, cannot start with a digit, and must not duplicate the existing plugin metrics (current NPU metrics and plugin metrics).
+    - If the collection time of a custom plugin exceeds 10s, NPU Exporter prints a log indicating a collection timeout, aborts the current collection of this plugin, and proceeds to collect the next plugin.
 
     **dcmi.go Example**
 
@@ -45,7 +47,7 @@ The following two development approaches are supported for custom metrics.
        limitations under the License.
     */
 
-    // Package plugins this for dcmi interface
+    // Package plugins this for dcmi
     package plugins
 
     // #cgo LDFLAGS: -ldl
@@ -380,8 +382,7 @@ The following two development approaches are supported for custom metrics.
 
     After compilation is complete, new binary files and related configuration files are generated in the output directory. Enable or disable the corresponding switches as needed, and redeploy the image according to the installation instructions in the installation and deployment chapter.
 
->[!NOTICE]
+>[!NOTE]
 >
->- Developers are responsible for the stability of custom plugins and must ensure that issues such as runtime panics are not introduced.
->- Developers are responsible for the correctness of the custom metric file format.
+>- Developers are responsible for the stability of custom plugins (ensuring that issues such as runtime panics are not introduced) and for the correctness of the custom metric file format.
 >- The DCMIs in the sample code must be verified for availability based on the product generation.

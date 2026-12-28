@@ -1,8 +1,10 @@
 # Mounting vNPUs (Static Virtualization)<a name="ZH-CN_TOPIC_0000002479386388"></a>
 
+This chapter describes how to mount vNPUs (static virtualization). It provides instructions for mounting vNPUs into containers in three ways: native Docker, Ascend Docker Runtime, and Kubernetes.
+
 ## Method 1: Mounting vNPUs Based on Native Docker
 
-In the native Docker scenario (where MindCluster cluster scheduling components are not deployed), you need to use the npu-smi tool to create vNPUs and then mount the vNPUs into containers.
+In the native Docker scenario (where MindCluster cluster scheduling components are not deployed), you need to use the npu-smi tool to create vNPUs and then mount the vNPUs into containers. For details, see the "[Installing and Uninstalling Ascend Virtual Instance (AVI) in Container Scenarios > Installing in Multi-Container Scenarios](https://support.huawei.com/enterprise/zh/doc/EDOC1100591788/5b32515a)" chapter of the *Atlas Central Training Server NPU Driver and Firmware Installation Guide*, which describes how to install Docker and mount vNPUs into containers.
 
 ## Method 2: Mounting vNPUs Using Ascend Docker Runtime
 
@@ -38,7 +40,7 @@ docker run -it -e ASCEND_VISIBLE_DEVICES=100 -e ASCEND_RUNTIME_OPTIONS=VIRTUAL {
 >- `image-name:tag`: image name and tag. Modify them based on the actual situation.
 >- During use, do not repeatedly define the `ASCEND_VISIBLE_DEVICES` and `ASCEND_RUNTIME_OPTIONS` environment variables or fix them in the container image.
 
-**Table 1**  Parameter description
+**Table 1** Parameter description
 
 |Parameter|Description|Example|
 |--|--|--|
@@ -62,7 +64,7 @@ In Kubernetes scenarios, when you need to use vNPU resources, use Ascend Device 
 >
 >- Volcano: If you use your own scheduling component, you need to configure parameters. For details, see [Table 3](#table1064314568229). You can also directly use this component for task scheduling.
 >- Ascend Operator: This component needs to be selected only when training products are used; it can be omitted when inference products are used.
->- ClusterD: This component needs to be selected only when Volcano is used. For details, see [Installing Volcano](../../../../05_developer_guide/00_installation_deployment/00_manual_installation/02_ascend_docker_runtime.md).
+>- ClusterD: This component needs to be selected only when Volcano is used. For details, see [Installing Volcano](../../../../05_developer_guide/00_installation_deployment/00_manual_installation/05_volcano.md).
 
 ### Usage Restrictions<a name="ZH-CN_TOPIC_0000002479226392"></a>
 
@@ -86,7 +88,7 @@ In Kubernetes scenarios, when you need to use vNPU resources, use Ascend Device 
   ...
   ```
 
-**Table 2**  Relationship between virtual instance templates and vNPU types
+**Table 2** Relationship between virtual instance templates and vNPU types
 
 <a name="table47415104403"></a>
 <table><thead align="left"><tr id="row67416101402"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.5.1.1"><p id="p117491014400"><a name="p117491014400"></a><a name="p117491014400"></a>NPU Type</p>
@@ -318,7 +320,7 @@ In Kubernetes scenarios, when you need to use vNPU resources, use Ascend Device 
 
         In the Volcano deployment file `volcano-v{version}.yaml`, set `presetVirtualDevice` to `true`.
 
-        ```Yaml
+        ```yaml
         ...
         data:
           volcano-scheduler.conf: |
@@ -328,7 +330,7 @@ In Kubernetes scenarios, when you need to use vNPU resources, use Ascend Device 
               - name: priority
               - name: gang
               - name: conformance
-              - name: volcano-npu-v26.2.0_linux-aarch64    # Where 26.2.0 is the MindCluster version number, and the value varies depending on the version.
+              - name: volcano-npu-v26.3.0_linux-aarch64    # Where 26.3.0 is the MindCluster version number, and the value varies depending on the version.
             - plugins:
               - name: drf
               - name: predicates
@@ -348,7 +350,7 @@ In Kubernetes scenarios, when you need to use vNPU resources, use Ascend Device 
 
     The resource types specified for `requests` and `limits` in `resources` should be changed to `huawei.com/Ascend910-Y`, where the `Y` value is related to the vNPU type. For details about the value, see the "vNPU Type" column in [Table 2 Relationship between virtual instance templates and vNPU types](#table47415104403).
 
-    ```Yaml
+    ```yaml
     ...
               resources:
                 requests:
@@ -362,7 +364,7 @@ In Kubernetes scenarios, when you need to use vNPU resources, use Ascend Device 
 
     The `requests` and `limits` resource types set in `resources` should be changed to `huawei.com/Ascend310P-Y`, where the `Y` value is related to the vNPU type. For the specific value, refer to the "vNPU Type" column in [Table 2 Relationship between virtual instance templates and vNPU types](#table47415104403).
 
-    ```Yaml
+    ```yaml
     ...
               resources:
                 requests:

@@ -56,17 +56,17 @@ The number of Ascend AI processors that a job can request is 1, 2, 4, 6, 8, 10, 
 <!-- end id4 -->
 
 <!-- npu="950" id5 -->
-### Atlas 850E/Atlas 850<a name="ZH-CN_TOPIC_0000002479386928"></a>
+### Atlas 850E SuperPoD (Air-Cooled)/Atlas 850 SuperPoD (Air-Cooled)<a name="ZH-CN_TOPIC_0000002479386928"></a>
 
-The Ascend AI processor in the Atlas 850E and Atlas 850 is a high-performance AI processor developed by Huawei. Internally, it consists of two compute DIEs and two IO DIEs packaged into a single chip. Each SuperPoD contains eight Ascend AI processors. The Ascend AI processors are interconnected via HCCS to form a full-mesh connection. Servers are connected through 5808 switches, with each 5808 switch supporting a maximum of 16 SuperPoDs and a maximum of 128 Ascend AI processors. A two-layer 5808 switch network can support a 1K-scale SuperPoD, allowing flexible customization of the SuperPoD scale based on requirements.
+The Ascend AI processor in the Atlas 850E SuperPoD (Air-Cooled) and Atlas 850 SuperPoD (Air-Cooled) is a high-performance AI processor developed by Huawei. Internally, it consists of two compute DIEs and two IO DIEs packaged into a single chip. Each SuperPoD contains eight Ascend AI processors. The Ascend AI processors are interconnected via HCCS to form a full-mesh connection. Servers are connected through 5808 switches, with each 5808 switch supporting a maximum of 16 SuperPoDs and a maximum of 128 Ascend AI processors. A two-layer 5808 switch network can support a 1K-scale SuperPoD, allowing flexible customization of the SuperPoD scale based on requirements.
 
 The number of Ascend AI processors that a standalone job can request is 1 to 8. The requested Ascend AI processors must preferentially occupy the entire node. Distributed jobs only support full-NPU scheduling, that is, configured as 8. The scheduling priority is sorted from high to low based on communication efficiency, meaning that scheduling within the node is prioritized. If node resources are insufficient, scheduling is performed on Ascend AI processors within the SuperPoD.
 
-### Atlas 950 SuperPoD<a name="ZH-CN_TOPIC_0000002479386928"></a>
+### Atlas 950 SuperPoD (Liquid-Cooled)<a name="ZH-CN_TOPIC_0000002479386928"></a>
 
-The Ascend AI processor of the Atlas 950 SuperPoD is a high-performance AI processor developed by Huawei. Its interior consists of two compute DIEs and two IO DIEs packaged into a single chip. Each Atlas 950 SuperPoD contains eight Ascend AI processors. The Ascend AI processors are interconnected via HCCS to form a full-mesh connection, constituting the X-axis in 1D-FullMesh. The rack of the Atlas 950 SuperPoD contains eight OSs. Ascend AI processors at the same Y-axis position within the rack achieve cross-board interconnection through LRS, and the 64 Ascend AI processors across the eight OSs achieve 2D full interconnection, constituting the Y-axis in 2D-FullMesh. Between racks of the Atlas 950 SuperPoD, LRS outputs UB x128 IO for Z-axis connection, and multiple racks form a physical SuperPoD, creating direct full interconnection and constituting the Z-axis in 3D-FullMesh. Matching LLM traffic locality, the X-Y-Z axes provide progressively converged bandwidth.
+The Ascend AI processor of the Atlas 950 SuperPoD (Liquid-Cooled) is a high-performance AI processor developed by Huawei. Its interior consists of two compute DIEs and two IO DIEs packaged into a single chip. Each Atlas 950 SuperPoD (Liquid-Cooled) contains eight Ascend AI processors. The Ascend AI processors are interconnected via HCCS to form a full-mesh connection, constituting the X-axis in 1D-FullMesh. The rack of the Atlas 950 SuperPoD (Liquid-Cooled) contains eight OSs. Ascend AI processors at the same Y-axis position within the rack achieve cross-board interconnection through LRS, and the 64 Ascend AI processors across the eight OSs achieve 2D full interconnection, constituting the Y-axis in 2D-FullMesh. Between racks of the Atlas 950 SuperPoD (Liquid-Cooled), LRS outputs UB x128 IO for Z-axis connection, and multiple racks form a physical SuperPoD, creating direct full interconnection and constituting the Z-axis in 3D-FullMesh. Matching LLM traffic locality, the X-Y-Z axes provide progressively converged bandwidth.
 
-**Figure 4** Atlas 950 SuperPoD interconnection topology<a name="fig1920102817143"></a>
+**Figure 4** Atlas 950 SuperPoD (Liquid-Cooled) interconnection topology<a name="fig1920102817143"></a>
 
 ![](../../../../figures/scheduling/Atlas-950-SuperPoD.png)
 
@@ -125,7 +125,7 @@ A job can configure the strictness of chip affinity scheduling through the `huaw
 
 ### Single-Node Scheduling Scenario<a name="section_chip_affinity_single_node_scene"></a>
 
-In the single-node scheduling scenario, a job does not need to have the `huawei.com/schedule_policy` annotation configured, and Volcano applies the chip affinity scheduling policy by default. For example, for a single-node job on Atlas 950 SuperPoD Flex (16 Ascend AI processors on a single node, with every eight processors on one interconnection ring), the job only needs to request the `huawei.com/npu` resource without configuring `huawei.com/schedule_policy`. Volcano then preferentially places the chips requested by the job into the same interconnection ring with closer interconnection according to the chip affinity scheduling policy, reducing cross-ring communication overhead.
+In the single-node scheduling scenario, a job does not need to have the `huawei.com/schedule_policy` annotation configured, and Volcano applies the chip affinity scheduling policy by default. For example, for a single-node job on Atlas 950 SuperPoD Flex (Liquid-Cooled) (16 Ascend AI processors on a single node, with every eight processors on one interconnection ring), the job only needs to request the `huawei.com/npu` resource without configuring `huawei.com/schedule_policy`. Volcano then preferentially places the chips requested by the job into the same interconnection ring with closer interconnection according to the chip affinity scheduling policy, reducing cross-ring communication overhead.
 
 ### Constraints<a name="section_chip_affinity_constraint"></a>
 
@@ -288,11 +288,11 @@ Based on the service model, the following requirements are imposed on the resour
 
 #### Affinity Scheduling Policy<a name="ZH-CN_TOPIC_0000002511426811"></a>
 
-The characteristics and resource utilization rules of the inference server (with Atlas 300I inference card) are shown in [Table 8](#table768417221315).
+The characteristics and resource utilization rules of the inference server (with Atlas 300I inference card) are shown in [Table 8](#table768417221325).
 
 **Table 8** Affinity policy for inference server (with Atlas 300I inference card)
 
-<a name="table768417221315"></a>
+<a name="table768417221325"></a>
 
 |Policy Name|Policy Description|
 |--|--|
@@ -330,13 +330,13 @@ Based on the service model, the following requirements apply to such inference j
 <!-- end id10 -->
 
 <!-- npu="950" id11 -->
-### Atlas 350 Accelerator Card (Non-interconnected 8 Processors)
+### Server with Atlas 350 Accelerator Cards (Non-interconnected Eight Cards)
 
 #### Affinity Scheduling Policy
 
-The characteristics and resource utilization rules of the Atlas 350 accelerator card (non-interconnected 8 processors) are shown in the following table.
+The characteristics and resource utilization rules are shown in the following table.
 
-**Table 10** Affinity policy for Atlas 350 accelerator card (non-interconnected 8 processors)
+**Table 10** Affinity policy
 
 | Priority | Policy Name | Policy Description |
 |--|--|--|
@@ -344,17 +344,17 @@ The characteristics and resource utilization rules of the Atlas 350 accelerator 
 
 #### Resource Request Constraint
 
-- There are 8 Ascend AI processors in the accelerator card, with no internal interconnection.
+- There is one Ascend AI processor in the Atlas 350 accelerator card, with no internal interconnection.
 - The number of Ascend AI processors requested by a single-node/distributed job supports 1-8.
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
 
-### Atlas 350 Accelerator Card (Non-interconnected 16 Processors)
+### Server with Atlas 350 Accelerator Cards (Non-interconnected 16 Cards)
 
 #### Affinity Scheduling Policy
 
-The characteristics and resource utilization rules of the Atlas 350 accelerator card (non-interconnected 16 processors) are shown in the following table.
+The characteristics and resource utilization rules are shown in the following table.
 
-**Table 11** Affinity policy for Atlas 350 accelerator card (non-interconnected 16 processors)
+**Table 11** Affinity policy
 
 |Priority|Policy Name|Policy Description|
 |--|--|--|
@@ -362,17 +362,17 @@ The characteristics and resource utilization rules of the Atlas 350 accelerator 
 
 #### Resource Request Constraints
 
-- There are 16 Ascend AI processors in the Atlas 350 accelerator card, with no internal interconnection.
+- There is one Ascend AI processor in the Atlas 350 accelerator card, with no internal interconnection.
 - The number of Ascend AI processors requested by a single-node/distributed job supports 1–16.
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
 
-### Atlas 350 Accelerator Card (8 Processors, with Every Four Meshed)
+### Server with Atlas 350 Accelerator Cards (Eight Cards, with Every Four Meshed)
 
 #### Affinity Scheduling Policy
 
-The characteristics and resource utilization rules of the Atlas 350 accelerator card (8 processors, with every four meshed) are shown in the following table.
+The characteristics and resource utilization rules are shown in the following table.
 
-**Table 12** Atlas 350 accelerator card (8 processors, with every four meshed) affinity policy
+**Table 12** Affinity policy
 
 |Priority|Policy Name|Policy Description|
 |--|--|--|
@@ -380,17 +380,17 @@ The characteristics and resource utilization rules of the Atlas 350 accelerator 
 
 #### Resource Request Constraint
 
-- There are 8 Ascend AI processors in the accelerator card, with 4 Ascend processors meshed internally.
+- A server has eight Atlas 350 accelerator cards, and each Atlas 350 accelerator card contains one Ascend AI Processor. Every four Atlas 350 accelerator cards are interconnected in a full mesh via a mezzanine board.
 - The number of Ascend AI processors requested by a standalone/distributed job supports 1, 2, 3, 4, or 8 (affinity guaranteed), while requesting 5, 6, or 7 does not guarantee affinity.
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
 
-### Atlas 350 Accelerator Card (16 Processors, with Every Four Meshed)
+### Server with Atlas 350 Accelerator Cards (16 Cards, with Every Four Meshed)
 
 #### Affinity Scheduling Policy
 
-The characteristics and resource utilization rules of the Atlas 350 accelerator card (16 processors, with every four meshed) are shown in the following table.
+The characteristics and resource utilization rules are shown in the following table.
 
-**Table 13** Atlas 350 accelerator card (16 processors, with every four meshed) affinity policy
+**Table 13** Affinity policy
 
 | Priority | Policy Name | Policy Description |
 |--|--|--|
@@ -398,7 +398,7 @@ The characteristics and resource utilization rules of the Atlas 350 accelerator 
 
 #### Resource Request Constraint
 
-- There are 16 Ascend AI processors in the accelerator card, with 4 Ascend processors meshed internally.
+- A server has 16 Atlas 350 accelerator cards, and each Atlas 350 accelerator card contains one Ascend AI Processor. Every four Atlas 350 accelerator cards are interconnected in a full mesh via a mezzanine board.
 - For standalone/distributed jobs, the number of requested Ascend AI processors supports 1, 2, 3, 4, 8, 12, and 16 (affinity guaranteed), while requesting 5, 6, 7, 9, 10, 11, 13, 14, or 15 does not guarantee affinity.
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
 
@@ -416,17 +416,17 @@ The characteristics and resource utilization rules of Atlas 650E and Atlas 650 a
 
 #### Resource Request Constraint
 
-- There are 8 Ascend AI processors in a server, and the internal 8 Ascend processors are fully meshed.
+- There are 8 Ascend AI processors in a server, and the internal 8 Ascend AI processors are fully meshed.
 - The number of Ascend AI processors requested by a standalone/distributed job supports 1, 2, 4, and 8 (affinity satisfied).
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
 
-### Atlas 850E and Atlas 850
+### Atlas 850E SuperPoD (Air-Cooled) and Atlas 850 SuperPoD (Air-Cooled)
 
 #### Affinity Scheduling Policy
 
-The characteristics and resource utilization rules of Atlas 850E and Atlas 850 are shown in the following table.
+The characteristics and resource utilization rules of Atlas 850E SuperPoD (Air-Cooled) and Atlas 850 SuperPoD (Air-Cooled) are shown in the following table.
 
-**Table 15** Affinity policy for Atlas 850E and Atlas 850
+**Table 15** Affinity policy for Atlas 850E SuperPoD (Air-Cooled) and Atlas 850 SuperPoD (Air-Cooled)
 
 | Priority | Policy Name | Policy Description |
 |--|--|--|
@@ -436,29 +436,52 @@ The characteristics and resource utilization rules of Atlas 850E and Atlas 850 a
 
 #### Resource Request Constraints
 
-- Within a server, there are 8 Ascend AI processors, and the internal 8 Ascend processors are fully meshed.
+- Within a server, there are 8 Ascend AI processors, and the internal 8 Ascend AI processors are fully meshed.
 - The number of Ascend AI processors requested by a standalone job supports 1, 2, 4, or 8 (satisfying affinity), while distributed jobs only support full-processor scheduling, meaning the configuration is 8.
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
 
-### Atlas 950 SuperPoD
+### Atlas 950 SuperPoD (Liquid-Cooled)
 
 #### Affinity Scheduling Policy
 
-The characteristics and resource utilization rules of Atlas 950 SuperPoD are shown in the following table.
+The characteristics and resource utilization rules of Atlas 950 SuperPoD (Liquid-Cooled) are shown in the following table.
 
-**Table 16** Atlas 950 SuperPoD affinity policy
+**Table 16** Atlas 950 SuperPoD (Liquid-Cooled) affinity policy
 
 |Priority|Policy Name|Policy Description|
 |--|--|--|
-|1|Preferentially occupying a node | Nodes with fewer processors have higher priority.<p>When a single-node job is submitted, the job may not fully occupy a node.</p><ul><li>Phenomenon description: For example, in Atlas 950 SuperPoD, when 2-processor and 6-processor jobs are submitted simultaneously, the 2-processor and 6-processor jobs may not be scheduled to the same node.</li><li>Cause analysis: After Volcano schedules a job, there is a delay in the Ascend Device Plugin reporting the topology of the scheduled Ascend AI processor to mindx-dl-deviceinfo-${node_name}. This causes Volcano to fail in verifying the number of Ascend AI processors on that node, and the job is scheduled to another node.</li></ul>|
+|1|Preferentially occupying a node | Nodes with fewer processors have higher priority.<p>When a single-node job is submitted, the job may not fully occupy a node.</p><ul><li>Phenomenon description: For example, in Atlas 950 SuperPoD (Liquid-Cooled), when 2-processor and 6-processor jobs are submitted simultaneously, the 2-processor and 6-processor jobs may not be scheduled to the same node.</li><li>Cause analysis: After Volcano schedules a job, there is a delay in the Ascend Device Plugin reporting the topology of the scheduled Ascend AI processor to mindx-dl-deviceinfo-${node_name}. This causes Volcano to fail in verifying the number of Ascend AI processors on that node, and the job is scheduled to another node.</li></ul>|
 |2|Remaining node priority|When the number of reserved nodes for a SuperPoD is 2, and the two SuperPoDs have 3 and 2 remaining nodes respectively, the SuperPoD with 3 remaining nodes is prioritized.|
 |3|Preferentially occupying a SuperPoD|When the number of reserved nodes for a SuperPoD is 2, and the two SuperPoDs have 4 and 3 remaining nodes respectively, the SuperPoD with 3 remaining nodes is prioritized.|
 
 #### Resource Request Constraint
 
-- Within an OS, there are 8 Ascend AI processors, and the internal 8 Ascend processors are fully meshed.
+- Within an OS, there are 8 Ascend AI processors, and the internal 8 Ascend AI processors are fully meshed.
 - The number of Ascend AI processors requested by a single-node job supports 1–8 (satisfying affinity), while distributed jobs only support full-NPU scheduling, that is, the requested number of Ascend AI processors is 8.
 - When multiple job Pods are scheduled to a single node, collective communication between Pods is not supported.
+
+### Atlas 950 SuperPoD Flex (Liquid-Cooled)
+
+#### Affinity Scheduling Policy
+
+The characteristics and resource utilization rules of Atlas 950 SuperPoD Flex (Liquid-Cooled) are shown in the following table.
+
+**Table 17** Atlas 950 SuperPoD Flex (Liquid-Cooled) affinity policies
+
+|Priority|Policy Name|Policy Description|
+|--|--|--|
+|1|Preferentially occupying a node|Nodes with fewer processors have higher priority.|
+|2|Preferentially scheduling within the same 8P mesh|When the number of requested processors is no greater than 8, all processors are preferentially allocated to the same 8P mesh. If both meshes can accommodate them, the mesh with fewer remaining available processors is preferentially selected (bin packing principle, keeping the other mesh completely idle as far as possible), and processors within the mesh are allocated in ascending order of the processor sequence number.|
+|3|Cross-mesh fallback|In `soft` mode, the job is first packed within a single 8P mesh, and if that cannot be satisfied (9-15 processors requested), processors are allocated across two meshes. In `hard` mode, processors must be strictly limited to the same affinity domain, so 9-15 processors cannot be requested.|
+
+#### Resource Request Constraint
+
+- A single node has 16 Ascend AI processors in total, and every 8 Ascend AI processors form an 8P mesh via UBC (2 8P meshes per node); 8P meshes and servers are interconnected via 5808 switches. The node declares mesh grouping through the `huawei.com/npu.topology` annotation, with a value such as `[[0,1,2,3,4,5,6,7],[8,9,10,11,12,13,14,15]]`, where each sub-array corresponds to an 8P mesh that Volcano identifies as an independent affinity domain (allocation domain).
+- The number of Ascend AI processors requested by a single-node job is determined by `huawei.com/schedule.mode`: 1-16 when it is `soft` (default), and only 1-8 and 16 when it is `hard`.
+- Logical SuperPoD affinity jobs: When the `sp-block` field in the job YAML is configured to specify the number of processors in a logical SuperPoD, the `sp-block` value of a single-node job must be the same as the number of processors requested by the job.
+
+> [!NOTE]
+> For job YAML scheduling policy configuration examples, see [Selecting a YAML Example](../03_full_npu_scheduling.md#selecting-a-yaml-example) in "Full-NPU Scheduling".
 <!-- end id11 -->
 
 ## Affinity Policy in Distributed Scenarios<a name="ZH-CN_TOPIC_0000002511426821"></a>
@@ -509,14 +532,23 @@ The number of Ascend AI processors requested by the job supports 2, 4, 6, 8, 10,
 - The number of Ascend AI processors requested by a job cannot exceed the total number of Ascend AI processors on a node.
 - When the number of Ascend AI processors requested by a job is less than or equal to 8, the job must be scheduled within the same server.
 
-**Distributed Affinity Policy for Atlas 850E/Atlas 850<a name="section235141656114619"></a>**
+**Distributed Affinity Policy for Atlas 850E SuperPoD (Air-Cooled)/Atlas 850 SuperPoD (Air-Cooled)<a name="section235141656114619"></a>**
 
-- For distributed jobs on Atlas 850E and Atlas 850, the number of Ascend AI processors requested per node is fixed at 8, and the eight processors within the server are fully meshed.
+- For distributed jobs on Atlas 850E SuperPoD (Air-Cooled) and Atlas 850 SuperPoD (Air-Cooled), the number of Ascend AI processors requested per node is fixed at 8, and the eight processors within the server are fully meshed.
 - For logical SuperPoD affinity jobs, that is, when the `sp-block` field in the job YAML configures the logical SuperPoD size, the number of Ascend AI processors requested can only be a multiple of `sp-block`.
 
-**Distributed Affinity Policy for Atlas 950 SuperPoD<a name="section245141656114620"></a>**
+**Distributed Affinity Policy for Atlas 950 SuperPoD (Liquid-Cooled)<a name="section245141656114620"></a>**
 
-- For Atlas 950 SuperPoD distributed jobs, the number of Ascend AI processors requested per node is fixed at 8, and the 8 processors within the OS are fully meshed.
+- For Atlas 950 SuperPoD (Liquid-Cooled) distributed jobs, the number of Ascend AI processors requested per node is fixed at 8, and the 8 processors within the OS are fully meshed.
 - For logical SuperPoD affinity jobs, where the `sp-block` field in the job YAML configures the logical SuperPoD size, the number of Ascend AI processors requested must be a multiple of `sp-block`.
 - For rack affinity jobs, where the `ra-block` field in the job YAML configures the logical rack size, the number of Ascend AI processors requested must be a common multiple of `ra-block` and `sp-block`.
+
+**Distributed Affinity Policy for Atlas 950 SuperPoD Flex (Liquid-Cooled)<a name="section245141656114621"></a>**
+
+- When `huawei.com/schedule_policy` is `chip8-node16-sp`, distributed jobs are scheduled by logical SuperPoD, and the number of Ascend AI processors requested per node is fixed at 16.
+- When scheduling by logical SuperPoD, if the `sp-block` field in the job YAML configures the logical SuperPoD size, the number of Ascend AI processors requested can only be a multiple of `sp-block`, and the `sp-block` value must be a multiple of 16.
+- For jobs that are not logical SuperPoD jobs (without `huawei.com/schedule_policy` configured), chip affinity scheduling is used by default, and the scheduling policy can be declared by `huawei.com/schedule.mode`: when it is `soft` (default), a distributed job can be scheduled as long as the number of processors is sufficient; when it is `hard`, only jobs requesting 1-8 and 16 Ascend AI processors are supported.
+
+> [!NOTE]
+> For job YAML scheduling policy configuration examples, see [Selecting a YAML Example](../03_full_npu_scheduling.md#selecting-a-yaml-example) in "Full-NPU Scheduling".
 <!-- end id16 -->

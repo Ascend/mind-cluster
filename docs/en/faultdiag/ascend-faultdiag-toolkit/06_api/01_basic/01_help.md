@@ -8,8 +8,8 @@ Displays help information for all available commands, facilitating quick retriev
 
 | Command Format | Description |
 |---------|------|
-| `help` | Displays help information |
-| `help ?` | Views details |
+| `help` | Displays help information. |
+| `help ?` | Displays details. |
 
 ## Parameter Description
 
@@ -36,9 +36,9 @@ set_host_dump_log          - Set server exported log directory. Supports " set_h
 set_bmc_dump_log           - Set BMC exported log directory. Supports " set_bmc_dump_log <directory> " to set the directory, or " set_bmc_dump_log ? " to view details
 set_switch_dump_log        - Set switch command output export directory. Supports " set_switch_dump_log <directory> " to set the directory, or " set_switch_dump_log ? " to view details
 collect_bmc_dump_info      - Collect BMC dump info logs online
-auto_collect               - Start automatic information collection, supports offline and online collection, suitable for staged collection across different network planes
-auto_inspection            - Start inspection result diagnosis, suitable for unified diagnosis after staged collection
-auto_diag                  - Start automatic diagnosis, suitable for unified diagnosis after staged collection
+auto_collect               - Start automatic information collection, supports offline and online collection, suitable for batch collection across different network planes
+auto_inspection            - Start inspection result diagnosis, suitable for unified diagnosis after batch collection
+auto_diag                  - Start automatic diagnosis, suitable for unified diagnosis after batch collection
 auto_collect_diag          - Start one-click automatic collection (online device collection or offline log collection) and diagnosis
 clear_cache                - Clear cache. Must be executed before starting a new diagnosis task! Prevents interference with diagnosis results (if clearing is ineffective, please open the tool in administrator mode)
 ```

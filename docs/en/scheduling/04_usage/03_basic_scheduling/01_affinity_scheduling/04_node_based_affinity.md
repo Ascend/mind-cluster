@@ -37,13 +37,13 @@ Switch affinity means that multiple nodes exist under a Leaf switch. The system 
 <!-- npu="A3" id3 -->
 - Logical SuperPoD Affinity Scheduling
 
-    For Atlas 900 A3 SuperPoD, when delivering training jobs, the cluster scheduling components divide the physical SuperPoD into logical SuperPoDs based on the partitioning policy, which are used for affinity scheduling of training products.
+    For Atlas 900 A3 SuperPoD, when delivering training jobs, the cluster scheduling components divide the physical SuperPoD into logical SuperPoDs based on the partitioning policy, which are used for affinity scheduling of training jobs.
 <!-- end id3 -->
 
 <!-- npu="950" id1 -->
 - Logical Rack Affinity Scheduling
 
-    The Atlas 950 SuperPoD consists of multiple physical racks, and each physical rack has 8 nodes in total. The network communication performance between nodes in a racks is better. When delivering training jobs, the cluster scheduling components divide the physical racks into logical racks based on the partitioning policy, which are used for affinity scheduling of training products.
+    The Atlas 950 SuperPoD (Liquid-Cooled) consists of multiple physical racks, and each physical rack has 8 nodes in total. The network communication performance between nodes in a rack is better. When delivering training jobs, the cluster scheduling components divide the physical racks into logical racks based on the partitioning policy, which are used for affinity scheduling of training jobs.
 <!-- end id1 -->
 
 >[!NOTE]
@@ -81,8 +81,8 @@ The steps are described as follows:
 2. The user submits a training job from the deep learning platform or via CLI.
 3. Based on the information obtained from `basic-tor-node-cm`, Volcano schedules the job Pods to appropriate compute nodes and writes the switch status of the current node at the time of scheduling into the annotation of the job Pod.
 4. ClusterD detects that the job has been scheduled to appropriate compute nodes through the informer mechanism and aggregates the information of all Pods in the job.
-5. ClusterD writes the job information into the `job-summary-_<JobName>_ ConfigMap`.
-6. iMaster NCE-Fabric reads the job information from the `job-summary-_<JobName>_ ConfigMap` file and dynamically calculates the network path for communication during the training job.
+5. ClusterD writes the job information into the `job-summary-_<JobName>_` ConfigMap.
+6. iMaster NCE-Fabric reads the job information from the `job-summary-_<JobName>_` ConfigMap file and dynamically calculates the network path for communication during the training job.
 <!-- end id8 -->
 
 <!-- npu="910b,910" id13 -->
@@ -189,7 +189,7 @@ When a fault occurs on the node or Ascend AI Processor where the job is running,
 - Jobs can only be deployed under the same switch.
 - On the premise of satisfying job requirements, preferentially select nodes under the switch with fewer remaining nodes.
 
-**Fault Rescheduling<a name="section1980293903511"></a>**
+**Fault Job Rescheduling<a name="section1980293903511"></a>**
 
 When a fault occurs on the node or Ascend AI processor where the job is located, the job will undergo fault rescheduling. Before rescheduling, the Pods on the normally running nodes will be scheduled to the original nodes again to continue training, and the Pods on the faulty nodes will be rescheduled to new nodes.
 <!-- end id11 -->

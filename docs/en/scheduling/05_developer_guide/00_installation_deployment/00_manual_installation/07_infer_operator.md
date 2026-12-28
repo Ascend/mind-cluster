@@ -1,5 +1,7 @@
 # Infer Operator<a name="ZH-CN_TOPIC_0000002479386414"></a>
 
+This section describes how to install and deploy Infer Operator.
+
 - To deliver inference jobs of the InferServiceSet type, you must install Infer Operator.
 - Before installing Infer Operator, it is recommended to install Volcano first. Otherwise, Infer Operator does not support gang scheduling. If a job has gang scheduling enabled (that is, the `infer.huawei.com/gang-schedule` parameter is set to `'true'`), Infer Operator reports an error and the job fails to start normally.
 
@@ -13,8 +15,8 @@
 
     The following is an example of the command output:
 
-    ```ColdFusion
-    infer-operator                      v26.2.0              c7221984e8ae        About an hour ago         140MB
+    ```output
+    infer-operator                      v26.3.0              c7221984e8ae        About an hour ago         140MB
     ```
 
     - If correct, proceed to [Step 2](#li19793191914420).
@@ -30,7 +32,7 @@
 
     Example:
 
-    ```ColdFusion
+    ```output
     configmap/infer-operator-config created
     deployment.apps/infer-operator-manager created
     serviceaccount/infer-operator-manager created
@@ -50,7 +52,7 @@
 
     The following is an example of the command output. `Running` indicates that the component startup is successful.
 
-    ```ColdFusion
+    ```output
     NAME                                         READY   STATUS    RESTARTS   AGE
     ...
     infer-operator-8322455ba7b-hwmjw      1/1    Running  0         11s
@@ -121,7 +123,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="p17615154874610"><a name="p17615154874610"></a><a name="p17615154874610"></a>30</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of log files retained after dump. The value range is 1 to 30, in number of files.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="p16151648144619"><a name="p16151648144619"></a><a name="p16151648144619"></a>Maximum number of log files retained after dump. The value range is 1 to 180.</p>
 </td>
 </tr>
 <tr id="row1758314497918"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p1231919131198"><a name="p1231919131198"></a><a name="p1231919131198"></a>-isCompress</p>
@@ -159,7 +161,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz003c-infer-operator"><a name="phz003c-infer-operator"></a><a name="phz003c-infer-operator"></a>""</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz003d-infer-operator"><a name="phz003d-infer-operator"></a><a name="phz003d-infer-operator"></a>Path to the HTTPS certificate file. If empty, the HTTP protocol is used. Must be configured together with `--tls-private-key-file`, or both left empty. For configuration methods and security considerations, refer to <a href="../../../07_references/04_security_hardening.md">Health Probe Security Hardening</a>.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz003d-infer-operator"><a name="phz003d-infer-operator"></a><a name="phz003d-infer-operator"></a>Path to the HTTPS certificate file. If empty, the HTTP protocol is used. Must be configured together with `--tls-private-key-file`, or both left empty. For configuration methods and security considerations, refer to <a href="../../../07_references/04_security_hardening.md#ZH-CN_TOPIC_0000002511346467">Health Probe Security Hardening</a>.</p>
 </td>
 </tr>
 <tr id="rowhz004-infer-operator"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="phz004-infer-operator"><a name="phz004-infer-operator"></a><a name="phz004-infer-operator"></a>--tls-private-key-file</p>
@@ -177,7 +179,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.02%" headers="mcps1.2.5.1.3 "><p id="phz005c-infer-operator"><a name="phz005c-infer-operator"></a><a name="phz005c-infer-operator"></a>60</p>
 </td>
-<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz005d-infer-operator"><a name="phz005d-infer-operator"></a><a name="phz005d-infer-operator"></a>Container snapshot timeout. Value range: 1-600, in minute.</p>
+<td class="cellrowborder" valign="top" width="40%" headers="mcps1.2.5.1.4 "><p id="phz005d-infer-operator"><a name="phz005d-infer-operator"></a><a name="phz005d-infer-operator"></a>Container snapshot timeout. Value range: 1 to 600, in minutes.</p>
 </td>
 </tr>
 <tr id="row2615144813463"><td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.1 "><p id="p1061594884617"><a name="p1061594884617"></a><a name="p1061594884617"></a>-h or -help</p>

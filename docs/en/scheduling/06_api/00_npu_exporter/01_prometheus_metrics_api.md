@@ -19,7 +19,7 @@ None
 
 Data is returned in the Prometheus-specific format. The relevant data information is shown below for reference only, and the actual echo shall prevail. For detailed description of the data information, see the following text or [Data Description.xlsx](https://raw.gitcode.com/Ascend/mind-cluster/blobs/6d94cd44e839440a329507e803dc225beb80d46e/Data_Description.xlsx). The data information that comes with Prometheus does not need attention and is not shown here. Some data information is only supported by certain product forms, and the actually reported data information shall prevail.
 
-```ColdFusion
+```output
 ...
 
 # HELP machine_npu_nums Amount of npu installed on the machine.
@@ -39,17 +39,17 @@ machine_unknown_npu_nums 1
 machine_card_nums 8
 # HELP npu_chip_info_aicore_current_freq the npu ai core current frequency, unit is 'MHz'
 # TYPE npu_chip_info_aicore_current_freq gauge
-npu_chip_info_aicore_current_freq{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 1000 1723621883587
-npu_chip_info_aicore_current_freq{container_name="",id="1",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DB:00.0",pod_name="",vdie_id="185011D4-21E04718-93B2ED94-14CC040A-BF102003"} 1000 1723621883932
-npu_chip_info_aicore_current_freq{container_name="",id="2",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B2:00.0",pod_name="",vdie_id="185011D4-20C02418-59D4ED94-14CC040A-F9102003"} 1000 1723621884277
-npu_chip_info_aicore_current_freq{container_name="",id="3",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3E:00.0",pod_name="",vdie_id="185011D4-21502C18-0464ED94-14CC040A-6E102003"} 1000 1723621884682
-npu_chip_info_aicore_current_freq{container_name="",id="4",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:60:00.0",pod_name="",vdie_id="185011D4-21A02418-64946D94-14CC040A-F8102003"} 1000 1723621885026
-npu_chip_info_aicore_current_freq{container_name="",id="5",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DA:00.0",pod_name="",vdie_id="185011DC-21F02B18-C4B66D94-14CC040A-57102003"} 1000 1723621885385
-npu_chip_info_aicore_current_freq{container_name="",id="6",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B1:00.0",pod_name="",vdie_id="185011D4-20602118-14646D94-14CC040A-8A102003"} 1000 1723621885784
-npu_chip_info_aicore_current_freq{container_name="",id="7",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3D:00.0",pod_name="",vdie_id="185011D4-21504C18-10656D94-14CC040A-6B102003"} 1000 1723621886131
+npu_chip_info_aicore_current_freq{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",uuid="185011D4-21104518-A0C4ED94-14CC040A-56102003",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 1000 1723621883587
+npu_chip_info_aicore_current_freq{container_name="",id="1",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DB:00.0",pod_name="",uuid="185011D4-21E04718-93B2ED94-14CC040A-BF102003",vdie_id="185011D4-21E04718-93B2ED94-14CC040A-BF102003"} 1000 1723621883932
+npu_chip_info_aicore_current_freq{container_name="",id="2",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B2:00.0",pod_name="",uuid="185011D4-20C02418-59D4ED94-14CC040A-F9102003",vdie_id="185011D4-20C02418-59D4ED94-14CC040A-F9102003"} 1000 1723621884277
+npu_chip_info_aicore_current_freq{container_name="",id="3",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3E:00.0",pod_name="",uuid="185011D4-21502C18-0464ED94-14CC040A-6E102003",vdie_id="185011D4-21502C18-0464ED94-14CC040A-6E102003"} 1000 1723621884682
+npu_chip_info_aicore_current_freq{container_name="",id="4",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:60:00.0",pod_name="",uuid="185011D4-21A02418-64946D94-14CC040A-F8102003",vdie_id="185011D4-21A02418-64946D94-14CC040A-F8102003"} 1000 1723621885026
+npu_chip_info_aicore_current_freq{container_name="",id="5",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:DA:00.0",pod_name="",uuid="185011DC-21F02B18-C4B66D94-14CC040A-57102003",vdie_id="185011DC-21F02B18-C4B66D94-14CC040A-57102003"} 1000 1723621885385
+npu_chip_info_aicore_current_freq{container_name="",id="6",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:B1:00.0",pod_name="",uuid="185011D4-20602118-14646D94-14CC040A-8A102003",vdie_id="185011D4-20602118-14646D94-14CC040A-8A102003"} 1000 1723621885784
+npu_chip_info_aicore_current_freq{container_name="",id="7",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:3D:00.0",pod_name="",uuid="185011D4-21504C18-10656D94-14CC040A-6B102003",vdie_id="185011D4-21504C18-10656D94-14CC040A-6B102003"} 1000 1723621886131
 # HELP npu_chip_info_bandwidth_rx the npu interface receive speed, unit is 'MB/s'
 # TYPE npu_chip_info_bandwidth_rx gauge
-npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 0 1723621883587
+npu_chip_info_bandwidth_rx{container_name="",id="0",model_name="910A-Ascend-V1",namespace="",pcie_bus_info="0000:61:00.0",pod_name="",uuid="185011D4-21104518-A0C4ED94-14CC040A-56102003",vdie_id="185011D4-21104518-A0C4ED94-14CC040A-56102003"} 0 1723621883587
 ...
 ```
 
@@ -93,6 +93,9 @@ This interface supports querying default metric groups and custom metric groups.
 <!-- npu="950" id21 -->
 - [UB Data Information](#section9638996666653)
 <!-- end id21 -->
+<!-- npu="950,A3,910b" id23 -->
+- [Soft Partitioning Utilization Data Information](#section_enpu_metrics)
+<!-- end id23 -->
 
 To understand the description of labels in the above data information, see [Data Label Information](#section129583351126).
 
@@ -1522,7 +1525,7 @@ To understand the description of labels in the above data information, see [Data
 </td>
 <td class="cellrowborder" valign="top" width="11.96119611961196%" headers="mcps1.2.7.1.5 "><p>-</p>
 </td>
-<td class="cellrowborder" rowspan="3" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E</li><li>Atlas 850</li><li>Atlas 650E</li><li>Atlas 650</li><li>Atlas 950 SuperPoD Flex</li></ul>
+<td class="cellrowborder" rowspan="3" valign="top" width="22.872287228722872%" headers="mcps1.2.7.1.6 "><ul><li>Atlas 850E SuperPoD (Air-Cooled)</li><li>Atlas 850 SuperPoD (Air-Cooled)</li><li>Atlas 650E Server</li><li>Atlas 650 Server</li><li>Atlas 950 SuperPoD Flex (Liquid-Cooled)</li></ul>
 </td>
 </tr>
 <tr id="row184616483311"><td class="cellrowborder" valign="top" headers="mcps1.2.7.1.1 "><p>Optical Module</p>
@@ -2635,11 +2638,54 @@ To understand the description of labels in the above data information, see [Data
 </table>
 <!-- end id22 -->
 
+<!-- npu="950,A3,910b" id24 -->
+## Soft Partitioning Utilization Data Information<a name="section_enpu_metrics"></a>
+
+This group of metrics applies to soft partitioning (vCANN-RT) scenarios and is provided by enpu-manager. They are not collected by default. To collect them, see [NPU Exporter Installation and Deployment](../../05_developer_guide/00_installation_deployment/00_manual_installation/03_npu_exporter.md#section83111543151612).
+
+This group of metrics differs from the `vnpu_pod_*` metrics in [vNPU Data Information](#section81411161343) in source: the former comes from enpu-manager and applies only to soft partitioning scenarios, while the latter is collected by DCMI. The two must not be confused. The unit of HBM-related metrics is Byte (1 KB = 1024 Byte).
+
+**Table 16** Soft partitioning utilization data information
+
+<table>
+<thead align="left">
+<tr>
+<th class="cellrowborder" valign="top" width="7%"><p>Category</p></th>
+<th class="cellrowborder" valign="top" width="26%"><p>Data Information Name</p></th>
+<th class="cellrowborder" valign="top" width="24%"><p>Data Information Description</p></th>
+<th class="cellrowborder" valign="top" width="18%"><p>Data Label Field</p></th>
+<th class="cellrowborder" valign="top" width="8%"><p>Unit</p></th>
+<th class="cellrowborder" valign="top" width="17%"><p>Supported Product Forms</p></th>
+</tr>
+</thead>
+<tbody align="left">
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_utilization_percent</td><td class="cellrowborder">Utilization of the entire physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td><td class="cellrowborder" rowspan="16" valign="top"><ul><li><term>Atlas A2 products</term></li><li><term>Atlas A3 products</term></li><li><term>Ascend 950PR&950DT products</term></li></ul></td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_aicore_utilization_percent</td><td class="cellrowborder">AICore utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_aicpu_utilization_percent</td><td class="cellrowborder">AICPU utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_ctrlcpu_utilization_percent</td><td class="cellrowborder">CtrlCPU utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_cube_utilization_percent</td><td class="cellrowborder">AICube utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_vector_utilization_percent</td><td class="cellrowborder">VectorCore utilization of the physical NPU</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_npu_metric_valid</td><td class="cellrowborder">Whether the data of the physical NPU metrics is valid. 1 indicates valid, and 0 indicates invalid.</td><td class="cellrowborder"><a href="#table191895615241">Label 9</a>, <a href="#table191895615241">Label 11</a></td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_allocation_info</td><td class="cellrowborder">vNPU allocation information. The value is fixed at 1 and is used to associate service information with physical devices.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_utilization_percent</td><td class="cellrowborder">Estimated utilization of the vNPU, not the quota usage</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_aicore_utilization_percent</td><td class="cellrowborder">Estimated AICore utilization of the vNPU, not the quota usage</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_aicore_quota_percent</td><td class="cellrowborder">AICore computing power quota configured for the vNPU. This metric is reported only when computing power throttling is enabled.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">%</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_core_limit_enabled</td><td class="cellrowborder">Whether AICore computing power throttling is enabled for the vNPU. 1 indicates enabled, and 0 indicates disabled.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">-</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_request_bytes</td><td class="cellrowborder">HBM request amount configured for the vNPU</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_limit_bytes</td><td class="cellrowborder">HBM upper limit configured for the vNPU</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_hbm_used_bytes</td><td class="cellrowborder">Actual HBM usage of the service container on the bound device</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a></td><td class="cellrowborder">Byte</td></tr>
+<tr><td class="cellrowborder">enpu</td><td class="cellrowborder">enpu_vnpu_metric_valid</td><td class="cellrowborder">Whether the data of the vNPU metrics is valid. 1 indicates valid, and 0 indicates invalid.</td><td class="cellrowborder"><a href="#table191895615241">Label 10</a>, <a href="#table191895615241">Label 11</a></td><td class="cellrowborder">-</td></tr>
+</tbody>
+</table>
+
+For detailed metric information (including labels, validity, and scheduling policy), see the "Querying Prometheus Metrics" chapter in the [enpu-manager documentation](https://gitcode.com/openeuler/ubs-virt/tree/master/ubs-virt-enpu/enpu-manager).
+<!-- end id24 -->
+
 ## Data Label Information <a name="section129583351126"></a>
 
 The data labels used in the above tables are described as follows.
 
-**Table 16** Data label information
+**Table 17** Data label information
 
 <a name="table191895615241"></a>
 <table><thead align="left"><tr id="row8191356112418"><th class="cellrowborder" valign="top" width="9.43%" id="mcps1.2.4.1.1"><p id="p1919205692417"><a name="p1919205692417"></a><a name="p1919205692417"></a>Label</p>
@@ -2650,7 +2696,7 @@ The data labels used in the above tables are described as follows.
 </th>
 </tr>
 </thead>
-<tbody><tr id="row191916565240"><td class="cellrowborder" rowspan="7" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p11251921132717"><a name="p11251921132717"></a><a name="p11251921132717"></a>Label 1</p>
+<tbody><tr id="row191916565240"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p11251921132717"><a name="p11251921132717"></a><a name="p11251921132717"></a>Label 1</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p845273212520"><a name="p845273212520"></a><a name="p845273212520"></a>container_name: Container name. When a single NPU is mounted by multiple Pods, this value is not_displayed_for_multi_pod.</p>
 </td>
@@ -2682,12 +2728,17 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p175458386311"><a name="p175458386311"></a><a name="p175458386311"></a>String</p>
 </td>
 </tr>
-<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU.</p>
+<tr id="row1235318335319"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515"><a name="p1829345012515"></a><a name="p1829345012515"></a>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538"><a name="p173531633538"></a><a name="p173531633538"></a>String</p>
 </td>
 </tr>
-<tr id="row3907925453"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p610614317312"><a name="p610614317312"></a><a name="p610614317312"></a>Label 2</p>
+<tr id="row1235318335319uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1829345012515uu"><a name="p1829345012515uu"></a><a name="p1829345012515uu"></a>uuid: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173531633538uu"><a name="p173531633538uu"></a><a name="p173531633538uu"></a>string</p>
+</td>
+</tr>
+<tr id="row3907925453"><td class="cellrowborder" rowspan="10" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p610614317312"><a name="p610614317312"></a><a name="p610614317312"></a>Label 2</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p189077251559"><a name="p189077251559"></a><a name="p189077251559"></a>container_name: Container name, in the format "Pod Namespace_{Pod_Name}_{Container_Name}". If the process runs on the host, this value is empty. In scenarios where a single NPU is mounted by multiple Pods, this value is displayed normally when each Pod has only one service process; when each Pod has multiple service processes, the accuracy of this value is not guaranteed.</p>
 </td>
@@ -2724,9 +2775,14 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p189075251752"><a name="p189075251752"></a><a name="p189075251752"></a>String</p>
 </td>
 </tr>
-<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id: Unique identifier of the <span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>Ascend AI Processor</span>, which can be used as the UUID of the NPU</p>
+<tr id="row1510613431434"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337"><a name="p41063431337"></a><a name="p41063431337"></a>vdie_id: Unique identifier of the <span id="ph3109101422915"><a name="ph3109101422915"></a><a name="ph3109101422915"></a>Ascend AI Processor</span>, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735"><a name="p110615431735"></a><a name="p110615431735"></a>String</p>
+</td>
+</tr>
+<tr id="row1510613431434uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p41063431337uu"><a name="p41063431337uu"></a><a name="p41063431337uu"></a>uuid: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p110615431735uu"><a name="p110615431735uu"></a><a name="p110615431735uu"></a>string</p>
 </td>
 </tr>
 <tr id="row18906135864"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><div class="p" id="p191091814162910"><a name="p191091814162910"></a><a name="p191091814162910"></a>process_id:<a name="ul8109141402915"></a><a name="ul8109141402915"></a><ul id="ul8109141402915"><li><span id="ph4109014172916"><a name="ph4109014172916"></a><a name="ph4109014172916"></a>NPU Exporter</span> is started by the root user in a privileged container, and the queried PID is the process PID on the host.</li><li>When started in a host scenario, the queried PID is the process PID on the host.</li><li>In other container scenarios, the queried PID is the process PID within the current container.</li></ul>
@@ -2777,7 +2833,7 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1420741911167"><a name="p1420741911167"></a><a name="p1420741911167"></a>Bool</p>
 </td>
 </tr>
-<tr id="row10217101831"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p19218160939"><a name="p19218160939"></a><a name="p19218160939"></a>Label 4</p>
+<tr id="row10217101831"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p19218160939"><a name="p19218160939"></a><a name="p19218160939"></a>Label 4</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p103704551136"><a name="p103704551136"></a><a name="p103704551136"></a>container_name: Container name. When a single NPU is mounted by multiple Pods, this value is not_displayed_for_multi_pod.</p>
 </td>
@@ -2809,9 +2865,14 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p53720552037"><a name="p53720552037"></a><a name="p53720552037"></a>String</p>
 </td>
 </tr>
-<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id: Unique identifier of the <span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>Ascend AI Processor</span>, which can be used as the UUID of the NPU</p>
+<tr id="row42181701639"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231"><a name="p2372955231"></a><a name="p2372955231"></a>vdie_id: Unique identifier of the <span id="ph1372195512316"><a name="ph1372195512316"></a><a name="ph1372195512316"></a>Ascend AI Processor</span>, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310"><a name="p173738556310"></a><a name="p173738556310"></a>String</p>
+</td>
+</tr>
+<tr id="row42181701639uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p2372955231uu"><a name="p2372955231uu"></a><a name="p2372955231uu"></a>uuid: Unique identifier of the Ascend AI processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p173738556310uu"><a name="p173738556310uu"></a><a name="p173738556310uu"></a>string</p>
 </td>
 </tr>
 <tr id="row221813016314"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><div class="p" id="p243419475489"><a name="p243419475489"></a><a name="p243419475489"></a>pcie_bw_type: Statistical value of PCIe bandwidth for remote writes.<a name="ul16373185519314"></a><a name="ul16373185519314"></a><ul id="ul16373185519314"><li>minPcieBw: Minimum value</li><li>maxPcieBw: Maximum value</li><li>avgPcieBw: Average value</li></ul>
@@ -2820,7 +2881,7 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p133731556314"><a name="p133731556314"></a><a name="p133731556314"></a>String</p>
 </td>
 </tr>
-<tr id="row97376712319"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p167371271038"><a name="p167371271038"></a><a name="p167371271038"></a>Label 5</p>
+<tr id="row97376712319"><td class="cellrowborder" rowspan="10" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p167371271038"><a name="p167371271038"></a><a name="p167371271038"></a>Label 5</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p13670533839"><a name="p13670533839"></a><a name="p13670533839"></a>container_name: Container name. When a single NPU is mounted by multiple Pods, this value is not_displayed_for_multi_pod.</p>
 </td>
@@ -2862,12 +2923,17 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p109311556343"><a name="p109311556343"></a><a name="p109311556343"></a>String</p>
 </td>
 </tr>
-<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU</p>
+<tr id="row14170441549"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311"><a name="p1467093319311"></a><a name="p1467093319311"></a>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417"><a name="p693218593417"></a><a name="p693218593417"></a>String</p>
 </td>
 </tr>
-<tr id="row11396133454012"><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p127054914110"><a name="p127054914110"></a><a name="p127054914110"></a>Label 6</p>
+<tr id="row14170441549uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1467093319311uu"><a name="p1467093319311uu"></a><a name="p1467093319311uu"></a>uuid: Unique identifier of the Ascend AI processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p693218593417uu"><a name="p693218593417uu"></a><a name="p693218593417uu"></a>string</p>
+</td>
+</tr>
+<tr id="row11396133454012"><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p id="p127054914110"><a name="p127054914110"></a><a name="p127054914110"></a>Label 6</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p id="p1170559184111"><a name="p1170559184111"></a><a name="p1170559184111"></a>container_name: Container name. When a single NPU is mounted by multiple Pods, this value is not_displayed_for_multi_pod.</p>
 </td>
@@ -2904,12 +2970,17 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p12706159184120"><a name="p12706159184120"></a><a name="p12706159184120"></a>String</p>
 </td>
 </tr>
-<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id: Unique identifier of the Ascend AI processor, which can be used as the UUID of the NPU.</p>
+<tr id="row204371949104015"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416"><a name="p1170617912416"></a><a name="p1170617912416"></a>vdie_id: Unique identifier of the Ascend AI processor, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412"><a name="p137061791412"></a><a name="p137061791412"></a>String</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" rowspan="8" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 7</p>
+<tr id="row204371949104015uu"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1170617912416uu"><a name="p1170617912416uu"></a><a name="p1170617912416uu"></a>uuid: Unique identifier of the Ascend AI processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p137061791412uu"><a name="p137061791412uu"></a><a name="p137061791412uu"></a>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 7</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>container_name: Container name. When a single NPU is mounted by multiple Pods, this value is not_displayed_for_multi_pod.</p>
 </td>
@@ -2946,12 +3017,17 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" rowspan="9" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 8</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="10" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 8</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>container_name: Container name. When a single NPU is mounted by multiple Pods, this value is not_displayed_for_multi_pod.</p>
 </td>
@@ -2993,9 +3069,55 @@ The data labels used in the above tables are described as follows.
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
 </td>
 </tr>
-<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU</p>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vdie_id: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Ascend 950PR&950DT products</term>, this value is empty. Use the uuid label instead; this label will be deleted in a later version.</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>uuid: Unique identifier of the Ascend AI Processor, which can be used as the UUID of the NPU. For <term>Atlas A2 products</term>/<term>Atlas A3 products</term>, this value is the same as vdie_id; for <term>Ascend 950PR&950DT products</term>, this value is the DDIE ID, and vdie_id is empty.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>string</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="1" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 9</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>phy_id: Physical NPU ID within the node</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="5" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 10</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>allocation_id: Unique identifier of the vNPU allocation</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>phy_id: Physical NPU ID within the node</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>vnpu_id: vNPU ID under the physical NPU</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>pod_uid: UID of the service Pod. This field is an empty string if it is not specified.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p>container_name: Name of the service container. This field is an empty string if it is not specified.</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p>String</p>
+</td>
+</tr>
+<tr><td class="cellrowborder" rowspan="1" valign="top" width="9.43%" headers="mcps1.2.4.1.1 "><p>Label 11</p>
+</td>
+<td class="cellrowborder" valign="top" width="45.45%" headers="mcps1.2.4.1.2 "><p>metric: Name of the metric described by the validity metric, which indicates whether the value of the described metric is valid. The value is the described metric name with the enpu_npu_ or enpu_vnpu_ prefix removed. For example, enpu_npu_metric_valid{phy_id="0",metric="utilization_percent"} 1 indicates that the current value of enpu_npu_utilization_percent is valid; enpu_vnpu_metric_valid{...,metric="hbm_used_bytes"} 1 indicates that the current value of enpu_vnpu_hbm_used_bytes is valid. Value range: <ul><li>enpu_npu_metric_valid: utilization_percent, aicore_utilization_percent, aicpu_utilization_percent, ctrlcpu_utilization_percent, cube_utilization_percent, vector_utilization_percent</li><li>enpu_vnpu_metric_valid: hbm_used_bytes, utilization_percent, aicore_utilization_percent</li></ul></p>
+</td>
+<td class="cellrowborder" valign="top" width="45.12%" headers="mcps1.2.4.1.3 "><p>String</p>
 </td>
 </tr>
 </tbody>
@@ -3007,11 +3129,14 @@ NPU Exporter obtains corresponding information by calling the underlying HDK int
 
 1. Log in to the [Ascend Computing Documentation](https://support.huawei.com/enterprise/en/category/ascend-computing-pid-1557196528909?submodel=doc) center, select and click the corresponding product name to enter the documentation page. For example, to search for the Atlas 800I A2 documentation, click "Atlas 800I A2".
 2. Find "Secondary Development" in the left navigation bar, and select the corresponding document based on the interface type.
+    - For DCMI interfaces, select "API Reference" and click [DCMI API Reference](https://support.huawei.com/enterprise/en/ascend-computing/ascend-hdk-pid-252764743?category=developer-documents&subcategory=api-reference).
+    - For HCCN Tool interfaces, select "Interface Reference" and click [Atlas A2 Center Inference and Training Hardware HCCN Tool Interface Reference](https://support.huawei.com/enterprise/en/doc/EDOC1100621102/426cffd9).
+
 3. In the search bar on the document homepage, directly search for the corresponding interface name or keyword to obtain relevant information about the interface.
 
 ## Status Codes<a name="zh-cn_topic_0000001446964912_section1287016166169"></a>
 
-**Table 17** Status codes
+**Table 18** Status codes
 
 <a name="zh-cn_topic_0000001446964912_zh-cn_topic_0000001104815128_table10702170191419"></a>
 

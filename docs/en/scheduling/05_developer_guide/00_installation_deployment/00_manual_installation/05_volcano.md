@@ -1,18 +1,20 @@
 # Volcano<a name="ZH-CN_TOPIC_0000002479226394"></a>
 
+This chapter describes how to install and deploy Volcano.
+
 ## Installing Volcano<a name="ZH-CN_TOPIC_0000002511426351"></a>
 
 - Users who use full-NPU scheduling, static vNPU scheduling, dynamic vNPU scheduling, resumable training, elastic training, chip fault recovery, or chip fault rescheduling must install a **scheduler** on the management node. This scheduler can be Volcano or another scheduler.
-- If Volcano is used for job scheduling, it is not recommended to create or mount NPU containers through Docker or Containerd instructions and run jobs inside the containers. Otherwise, Volcano scheduling issues may be triggered.
+- If Volcano is used for job scheduling, it is not recommended to create or mount NPU containers through Docker or containerd instructions and run jobs inside the containers. Otherwise, Volcano scheduling issues may be triggered.
 - Users who only use containerization support and resource monitoring do not need to install Volcano. Please skip this chapter directly.
 
-    This chapter provides installation guidance for the Volcano components (vc-scheduler and vc-controller-manager) for cluster scheduling. If you need to use other components of open-source Volcano, install them yourself and ensure their security.
+    This chapter provides installation guidance for vc-scheduler and vc-controller-manager for cluster scheduling. If you need to use other components of open-source Volcano, install them yourself and ensure their security.
 
     >[!NOTE]
     >- In this document, Volcano refers to Volcano included in the cluster scheduler components by default. Other schedulers based on open-source Volcano can integrate the Ascend-volcano-plugin for developers to implement NPU scheduling-related functions. For details, see  [(Optional) Integrating Ascend Plugins to Extend Open-Source Volcano](#optional-integrating-ascend-plugins-to-extend-open-source-volcano).
     >- NodeD versions 6.0.RC1 and later are incompatible with earlier versions of Volcano. If you are using NodeD 6.0.RC1 or later, you must use Volcano 6.0.RC1 or later.
     >- For Volcano 6.0.RC2 and later, ClusterD must be installed by default. If ClusterD is not installed, the startup parameters of Volcano must be modified; otherwise, Volcano will not be able to schedule jobs normally.
-- Managing the same node resources with Volcano, and other schedulers is not supported.
+- Managing the same node resources with Volcano and other schedulers is not supported.
 
 **Procedure<a name="section57241227172819"></a>**
 
@@ -24,7 +26,7 @@
 
     Command output:
 
-    ```ColdFusion
+    ```output
     volcanosh/vc-controller-manager      v1.9.0              84c73128cc55        3 days ago          44.5MB
     volcanosh/vc-scheduler               v1.9.0              e90c114c75b1        3 days ago          188MB
     ```
@@ -41,7 +43,7 @@
     1. On the master node, in the `/etc/logrotate.d` directory, run the following command to create a log dumping configuration file.
 
         ```shell
-        vi /etc/logrotate.d/File name
+        vi /etc/logrotate.d/{file_name}
         ```
 
         For example:
@@ -73,8 +75,8 @@
     2. Run the following commands in sequence to set the configuration file permissions to `640` and the owner to `root`.
 
         ```shell
-        chmod 640 /etc/logrotate.d/File name
-        chown root /etc/logrotate.d/File name
+        chmod 640 /etc/logrotate.d/{file_name}
+        chown root /etc/logrotate.d/{file_name}
         ```
 
         For example:
@@ -117,8 +119,8 @@
     </td>
     <td class="cellrowborder" valign="top" width="45.82458245824582%" headers="mcps1.2.4.1.3 "><p id="p131273112314"><a name="p131273112314"></a><a name="p131273112314"></a>The size unit can be specified as:</p>
     <a name="ul1012771118311"></a><a name="ul1012771118311"></a><ul id="ul1012771118311"><li>byte (default)</li><li>K</li><li>M</li></ul>
-    <p id="p1112761173115"><a name="p1112761173115"></a><a name="p1112761173115"></a>For example, size 50M means the log file is dumped when it reaches 50 MB.</p>
-    <div class="note" id="note191277111311"><a name="note191277111311"></a><a name="note191277111311"></a><span class="notetitle">[!NOTE] NOTE</span><div class="notebody"><p id="p17127191193120"><a name="p17127191193120"></a><a name="p17127191193120"></a>logrotate periodically checks the log file size based on the configured dumping frequency. Only files whose size exceeds the size limit during the check will trigger dumping.</p>
+    <p id="p1112761173115"><a name="p1112761173115"></a><a name="p1112761173115"></a>For example, "size 50M" indicates that dumping is triggered when the log file reaches 50 MB.</p>
+    <div class="note" id="note191277111311"><a name="note191277111311"></a><a name="note191277111311"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p17127191193120"><a name="p17127191193120"></a><a name="p17127191193120"></a>logrotate periodically checks the log file size based on the configured dumping frequency. Only files whose size exceeds the size limit during the check will trigger dumping.</p>
     <p id="p112771153111"><a name="p112771153111"></a><a name="p112771153111"></a>This means that logrotate does not dump the log file immediately when it reaches the size limit.</p>
     </div></div>
     </td>
@@ -181,7 +183,7 @@
 
 6. (Optional) Tune scheduling time performance. It is supported to configure the plugins used by Volcano in `volcano-v{version}.yaml`. Refer to the tables of Volcano advanced configuration parameters and supported plugins list in the [Open-Source Volcano Official Documentation](https://support.huaweicloud.com/usermanual-cce/cce_10_0193.html) for operation.
 
-    ```Yaml
+    ```yaml
     ...
     data:
       volcano-scheduler.conf: |
@@ -194,7 +196,7 @@
             enableNodeOrder: false
           - name: conformance
             enableNodeOrder: false
-          - name: volcano-npu_v26.2.0_linux-aarch64   # v26.2.0 is MindCluster version number, which varies according to the actual version in use.
+          - name: volcano-npu_v26.3.0_linux-aarch64   # v26.3.0 is MindCluster version number, which varies according to the actual version in use.
         - plugins:
           - name: drf
             enableNodeOrder: false
@@ -226,7 +228,7 @@
       template:
     ...
             - name: volcano-scheduler
-              image: volcanosh/vc-scheduler:v1.9.0-v26.2.0   # Starting from MindCluster v26.1.0, the tag must include the corresponding version number
+              image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # Starting from MindCluster v26.1.0, the tag must include the corresponding version number
               args: [ ...
                   ...
                   <strong>--enable-healthz=true   # To ensure normal access to the Volcano health check port, this parameter value must be "true"</strong>
@@ -294,10 +296,10 @@
     ...
         configurations:
           - name: init-params
-            arguments: {<strong>"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","self-maintain-available-card":"true","super-pod-size": "48","reserve-nodes": "2","forceEnqueue":"true","prefer-previous-node":"true"</strong>}
+            arguments: {<strong>"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","self-maintain-available-card":"true","super-pod-size": "128","reserve-nodes": "2","forceEnqueue":"true","prefer-previous-node":"true"</strong>}
     ...</pre>
 
-    **Table 3**  Parameter description
+    **Table 3** Parameter description
 
     <a name="table208981646194315"></a>
     <table><thead align="left"><tr id="row08991746174316"><th class="cellrowborder" valign="top" width="20%" id="mcps1.2.4.1.1"><p id="p132621494445"><a name="p132621494445"></a><a name="p132621494445"></a>Parameter</p>
@@ -328,7 +330,7 @@
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p6484146114619"><a name="p6484146114619"></a><a name="p6484146114619"></a>1.0</p>
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p7830165414514"><a name="p7830165414514"></a><a name="p7830165414514"></a>The version of switch affinity scheduling. Valid values are 1.0 and 2.0.</p>
-    <div class="note" id="note882315541054"><a name="note882315541054"></a><a name="note882315541054"></a><span class="notetitle">Note</span><div class="notebody"><a name="ul59831535122714"></a><a name="ul59831535122714"></a><ul id="ul59831535122714"><li>Switch affinity scheduling v1.0 supports <span id="ph1157665817140"><a name="ph1157665817140"></a><a name="ph1157665817140"></a><term>Atlas training products</term></span> and <span id="ph168598363399"><a name="ph168598363399"></a><a name="ph168598363399"></a><term id="zh-cn_topic_0000001519959665_term57208119917"><a name="zh-cn_topic_0000001519959665_term57208119917"></a><a name="zh-cn_topic_0000001519959665_term57208119917"></a>Atlas A2 training products</term></span>; supports <span id="ph4181625925"><a name="ph4181625925"></a><a name="ph4181625925"></a>PyTorch</span> and <span id="ph61882510210"><a name="ph61882510210"></a><a name="ph61882510210"></a>MindSpore</span>.</li><li>>Switch affinity scheduling v2.0 supports <span id="ph311717506401"><a name="ph311717506401"></a><a name="ph311717506401"></a><term id="zh-cn_topic_0000001519959665_term57208119917_1"><a name="zh-cn_topic_0000001519959665_term57208119917_1"></a><a name="zh-cn_topic_0000001519959665_term57208119917_1"></a>Atlas A2 training products</term></span>; supports<span id="ph619244413568"><a name="ph619244413568"></a><a name="ph619244413568"></a>PyTorch</span>.</li></ul>
+    <div class="note" id="note882315541054"><a name="note882315541054"></a><a name="note882315541054"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><a name="ul59831535122714"></a><a name="ul59831535122714"></a><ul id="ul59831535122714"><li>Switch affinity scheduling v1.0 supports <span id="ph1157665817140"><a name="ph1157665817140"></a><a name="ph1157665817140"></a><term>Atlas training products</term></span> and <span id="ph168598363399"><a name="ph168598363399"></a><a name="ph168598363399"></a><term id="zh-cn_topic_0000001519959665_term57208119917"><a name="zh-cn_topic_0000001519959665_term57208119917"></a><a name="zh-cn_topic_0000001519959665_term57208119917"></a>Atlas A2 training products</term></span>; supports <span id="ph4181625925"><a name="ph4181625925"></a><a name="ph4181625925"></a>PyTorch</span> and <span id="ph61882510210"><a name="ph61882510210"></a><a name="ph61882510210"></a>MindSpore</span>.</li><li>Switch affinity scheduling v2.0 supports <span id="ph311717506401"><a name="ph311717506401"></a><a name="ph311717506401"></a><term id="zh-cn_topic_0000001519959665_term57208119917_1"><a name="zh-cn_topic_0000001519959665_term57208119917_1"></a><a name="zh-cn_topic_0000001519959665_term57208119917_1"></a>Atlas A2 training products</term></span>; supports<span id="ph619244413568"><a name="ph619244413568"></a><a name="ph619244413568"></a>PyTorch</span>.</li></ul>
     </div></div>
     </td>
     </tr>
@@ -337,7 +339,7 @@
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p989910464439"><a name="p989910464439"></a><a name="p989910464439"></a>2</p>
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p925113215214"><a name="p925113215214"></a><a name="p925113215214"></a>The maximum number of shared switches that can be used by a single job in switch affinity scheduling v2.0. Valid values are 1 or 2. This parameter only takes effect when `nslb-version` is set to 2.0.</p>
-    <p id="p1856962434719"><a name="p1856962434719"></a><a name="p1856962434719"></a>For more information on switch affinity scheduling (v1.0 or v2.0), refer to the <a href="../../../04_usage/03_basic_scheduling/01_affinity_scheduling/04_node_based_affinity.md">Node-Based Affinity</a>.</p>
+    <p id="p1856962434719"><a name="p1856962434719"></a><a name="p1856962434719"></a>For more information on switch affinity scheduling (1.0 or 2.0), refer to the <a href="../../../04_usage/03_basic_scheduling/01_affinity_scheduling/04_node_based_affinity.md">Node-Based Affinity</a>.</p>
     </td>
     </tr>
     <tr id="row797916276295"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p9621013114312"><a name="p9621013114312"></a><a name="p9621013114312"></a>useClusterInfoManager</p>
@@ -345,8 +347,8 @@
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p1024875418187"><a name="p1024875418187"></a><a name="p1024875418187"></a>true</p>
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p1797510751015"><a name="p1797510751015"></a><a name="p1797510751015"></a><span id="ph18393155819297"><a name="ph18393155819297"></a><a name="ph18393155819297"></a></span>The method by which Volcano obtains cluster information. Valid values are as follows:</p>
-    <a name="ul675021361014"></a><a name="ul675021361014"></a><ul id="ul675021361014"><li>true: Read<span id="ph16899408574"><a name="ph16899408574"></a><a name="ph16899408574"></a>the ConfigMap</span> reported by<span id="ph1921415457302"><a name="ph1921415457302"></a><a name="ph1921415457302"></a>ClusterD</span>.</li><li>false: Read the ConfigMaps reported<span id="ph19274234236"><a name="ph19274234236"></a><a name="ph19274234236"></a>Ascend Device Plugin</span> and <span id="ph144095321390"><a name="ph144095321390"></a><a name="ph144095321390"></a>NodeD</span>.<span id="ph039324431114"><a name="ph039324431114"></a><a name="ph039324431114"></a></span></li></ul>
-    <div class="note" id="note1466414341216"><a name="note1466414341216"></a><a name="note1466414341216"></a><span class="notetitle">Note</span><div class="notebody"><p id="p1166463181214"><a name="p1166463181214"></a><a name="p1166463181214"></a>By default, <span id="ph19101421151220"><a name="ph19101421151220"></a><a name="ph19101421151220"></a>the ConfigMap reported </span>by ClusterD<span id="ph139579361121"><a name="ph139579361121"></a><a name="ph139579361121"></a> is used</span>. Future versions will no longer support <span id="ph3588183951516"><a name="ph3588183951516"></a><a name="ph3588183951516"></a>reading the ConfigMaps</span><span id="ph1758893981514"><a name="ph1758893981514"></a><a name="ph1758893981514"></a> reported by</span> Ascend Device Plugin<span id="ph75887392157"><a name="ph75887392157"></a><a name="ph75887392157"></a> and NodeD.</span></p>
+    <a name="ul675021361014"></a><a name="ul675021361014"></a><ul id="ul675021361014"><li>true: Read<span id="ph16899408574"><a name="ph16899408574"></a><a name="ph16899408574"></a>the ConfigMap</span> reported by<span id="ph1921415457302"><a name="ph1921415457302"></a><a name="ph1921415457302"></a>ClusterD</span>.</li><li>false: Read the ConfigMaps reported by<span id="ph19274234236"><a name="ph19274234236"></a><a name="ph19274234236"></a>Ascend Device Plugin</span> and <span id="ph144095321390"><a name="ph144095321390"></a><a name="ph144095321390"></a>NodeD</span>.<span id="ph039324431114"><a name="ph039324431114"></a><a name="ph039324431114"></a></span></li></ul>
+    <div class="note" id="note1466414341216"><a name="note1466414341216"></a><a name="note1466414341216"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p1166463181214"><a name="p1166463181214"></a><a name="p1166463181214"></a>By default, <span id="ph19101421151220"><a name="ph19101421151220"></a><a name="ph19101421151220"></a>the ConfigMap reported </span>by ClusterD<span id="ph139579361121"><a name="ph139579361121"></a><a name="ph139579361121"></a> is used</span>. Future versions will no longer support <span id="ph3588183951516"><a name="ph3588183951516"></a><a name="ph3588183951516"></a>reading the ConfigMaps</span><span id="ph1758893981514"><a name="ph1758893981514"></a><a name="ph1758893981514"></a> reported by</span> Ascend Device Plugin<span id="ph75887392157"><a name="ph75887392157"></a><a name="ph75887392157"></a> and NodeD.</span></p>
     </div></div>
     </td>
     </tr>
@@ -360,10 +362,10 @@
     </tr>
     <tr id="row4612538250"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p26130381510"><a name="p26130381510"></a><a name="p26130381510"></a>super-pod-size</p>
     </td>
-    <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p6613173818516"><a name="p6613173818516"></a><a name="p6613173818516"></a>48</p>
+    <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p6613173818516"><a name="p6613173818516"></a><a name="p6613173818516"></a>128</p>
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p461323812519"><a name="p461323812519"></a><a name="p461323812519"></a>The number of nodes in a SuperPoD.</p>
-    <p id="p1704246153099"><a name="p1704246153099"></a><a name="p1704246153099"></a>Value range: greater than 0. If set to 0, a negative number, or a non-numeric value, it is treated as a configuration error and the default value of 48 is used.</p>
+    <p id="p1704246153099"><a name="p1704246153099"></a><a name="p1704246153099"></a>Value range: greater than 0. If set to 0, a negative number, or a non-numeric value, it is treated as a configuration error and the default value 128 is used.</p>
     </td>
     </tr>
     <tr id="row9561856657"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p956215565514"><a name="p956215565514"></a><a name="p956215565514"></a>reserve-nodes</p>
@@ -371,9 +373,10 @@
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p125626567516"><a name="p125626567516"></a><a name="p125626567516"></a>2</p>
     </td>
     <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p25637568515"><a name="p25637568515"></a><a name="p25637568515"></a>The number of reserved nodes within a SuperPoD.</p>
-    <p id="p1704246153100"><a name="p1704246153100"></a><a name="p1704246153100"></a>Value range: greater than or equal to `0`. When set to `0`, no nodes are reserved.</p>
-    <div class="note" id="note1514175285210"><a name="note1514175285210"></a><a name="note1514175285210"></a><span class="notetitle">Note</span><div class="notebody"><p id="p96481321115510"><a name="p96481321115510"></a><a name="p96481321115510"></a>If reserve-nodes is greater than or equal to super-pod-size, the following scenarios apply.</p>
-    <a name="ul13842528165510"></a><a name="ul13842528165510"></a><ul id="ul13842528165510"><li>If super-pod-size is greater than 2, reserve-nodes is reset to 2 by default</li><li>If super-pod-size is less than or equal to 2, reserve-nodes is reset to 0 by default.</li></ul>
+    <p id="p1704246153100"><a name="p1704246153100"></a><a name="p1704246153100"></a>Value range: greater than or equal to 0. When set to 0, no nodes are reserved.</p>
+    <p id="p1704246153101"><a name="p1704246153101"></a><a name="p1704246153101"></a>Reservation policy: This reservation is a best-effort reservation for multi-replica job scenarios under the SuperPoD scheduling policy, not a hard constraint. Jobs submitted under other scheduling scenarios may occupy these reserved nodes.</p>
+    <div class="note" id="note1514175285210"><a name="note1514175285210"></a><a name="note1514175285210"></a><span class="notetitle">[!NOTE]</span><div class="notebody"><p id="p96481321115510"><a name="p96481321115510"></a><a name="p96481321115510"></a>If reserve-nodes is greater than or equal to super-pod-size, the following scenarios apply.</p>
+    <a name="ul13842528165510"></a><a name="ul13842528165510"></a><ul id="ul13842528165510"><li>If super-pod-size is greater than 2, reserve-nodes is reset to 2 by default.</li><li>If super-pod-size is less than or equal to 2, reserve-nodes is reset to 0 by default.</li></ul>
     <p id="p96481321115511"><a name="p96481321115511"></a><a name="p96481321115511"></a>When the scheduling policy is chip8-node8-ra64-sp, the reserve-nodes configuration does not take effect.</p>
     </div></div>
     </td>
@@ -391,7 +394,7 @@
     </td>
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p>Empty by default</p>
     </td>
-    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p>A JSON configuration of network resource levels corresponding to nodes in the cluster.</p><p>This parameter is only used in multi-level scheduling jobs and does not need to be configured for non-multi-level scheduling jobs.</p><p>Valid values are as follows:</p><ul><li>The first-level key in the JSON file is the name of the network topology tree, and the corresponding value is the detailed definition of that network topology tree.</li><li>In the detailed definition of the network topology tree, keys identify specific network levels, with the format `level` + the network level number `n` (where `n` is a positive integer ≥ 1). The value is the corresponding network level definition structure.</li><li>In the network level definition structure, the following fields exist:<ul><li>label: Identifies the key of the node label for that network level. The value is a string.</li><li>reservedNode: Identifies the number of reserved nodes at the sub-level. The value is an integer. This only takes effect in the level1 configuration. During multi-level scheduling, the scheduler first attempts to deduct the reserved number of nodes for scheduling. If scheduling with the reserved nodes deducted fails, the reserved node resources are then used normally.</li></ul></li></ul><p>>For detailed information and examples of this parameter, refer to<a href="../../../04_usage/03_basic_scheduling/04_multi_level_scheduling.md#configuring-volcano-startup-parameters"> Configuring Volcano Startup Parameters</a>.</p>
+    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p>A JSON configuration of network resource levels corresponding to nodes in the cluster.</p><p>This parameter is only used in multi-level scheduling jobs and does not need to be configured for non-multi-level scheduling jobs.</p><p>Valid values are as follows:</p><ul><li>The first-level key in the JSON file is the name of the network topology tree, and the corresponding value is the detailed definition of that network topology tree.</li><li>In the detailed definition of the network topology tree, keys identify specific network levels, with the format `level` + the network level number `n` (where `n` is a positive integer ≥ 1). The value is the corresponding network level definition structure.</li><li>In the network level definition structure, the following fields exist:<ul><li>label: Identifies the key of the node label for that network level. The value is a string.</li><li>reservedNode: Identifies the number of reserved nodes at the sub-level. The value is an integer. This only takes effect in the level1 configuration. During multi-level scheduling, the scheduler first attempts to deduct the reserved number of nodes for scheduling. If scheduling with the reserved nodes deducted fails, the reserved node resources are then used normally.</li></ul></li></ul><p>For detailed information and examples of this parameter, refer to <a href="../../../04_usage/03_basic_scheduling/04_multi_level_scheduling.md#configuring-volcano-startup-parameters">Configuring Volcano Startup Parameters</a>.</p>
     </td>
     </tr>
     <tr id="row_prefer_previous_node"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p_prefer_previous_node_name"><a name="p_prefer_previous_node_name"></a><a name="p_prefer_previous_node_name"></a>prefer-previous-node</p>
@@ -407,11 +410,12 @@
     <a name="ul_prefer_previous_node_affinity"></a><a name="ul_prefer_previous_node_affinity"></a><ul id="ul_prefer_previous_node_affinity"><li>In non-fault rescheduling scenarios (e.g., rescheduling after eviction), if all nodes from the previous run are still available, each Pod is scheduled back to its original node to continue running.</li><li>In fault rescheduling scenarios, the scheduler performs node replacement according to the original scheduling logic. For detailed rescheduling strategies for each scheduling policy, refer to <a href="../../../04_usage/03_basic_scheduling/01_affinity_scheduling/04_node_based_affinity.md">Node-Based Affinity</a>.</li></ul>
     </td>
     </tr>
-    <tr id="row_scheduler_downgrade_timeout"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p_scheduler_downgrade_timeout_name"><a name="p_scheduler_downgrade_timeout_name"></a><a name="p_scheduler_downgrade_timeout_name"></a>scheduler-downgrade-timeout</p>
+    <tr id="row_scheduler_downgrade_timeout"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p_scheduler_downgrade_timeout_name"><a name="p_scheduler_downgrade_timeout_name"></a><a name="p_scheduler_downgrade_timeout_name"></a>huawei.com/scheduler.downgrade.timeout</p>
     </td>
     <td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.2 "><p id="p_scheduler_downgrade_timeout_default"><a name="p_scheduler_downgrade_timeout_default"></a><a name="p_scheduler_downgrade_timeout_default"></a>120</p>
     </td>
-    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p_scheduler_downgrade_timeout_desc"><a name="p_scheduler_downgrade_timeout_desc"></a><a name="p_scheduler_downgrade_timeout_desc"></a>The global fallback time for scheduling constraint downgrade, in seconds. It takes effect only for A3 SuperPoD jobs that have the downgrade switch enabled (the <code>huawei.com/scheduler.downgrade</code> annotation on the PodGroup or Pod is set to <code>true</code>). If a job cannot be scheduled with the original sp-block for longer than this period, sp-block is halved (if the value is not an integer multiple of the node's NPU count, the NPU count of a single node is used). The value range is [1, 86400]. If the parameter is not configured or the value is invalid, the default value 120 is used.</p>
+    <td class="cellrowborder" valign="top" width="60%" headers="mcps1.2.4.1.3 "><p id="p_scheduler_downgrade_timeout_desc"><a name="p_scheduler_downgrade_timeout_desc"></a><a name="p_scheduler_downgrade_timeout_desc"></a>The global downgrade window for scheduling constraint downgrade, in seconds. It takes effect for SuperPoD jobs and multi-level scheduling jobs that support downgrade: if a job cannot be scheduled with the original topology constraints (sp-block, ra-block, or affinity-config) for longer than this period, the constraints are relaxed level by level.</p>
+    <ul><li>The value range is [1, 86400] or -1. If the parameter is not configured or cannot be parsed, the default value 120 is used. If the value is out of range, the nearest boundary value (1 or 86400) takes effect.</li><li>When set to -1, the global downgrade switch is disabled.</li><li>You can set a job-level window by configuring the annotation of the same name <code>huawei.com/scheduler.downgrade.timeout</code> on the PodGroup or Pod. The job-level configuration takes precedence over the global configuration.</li></ul>
     </td>
     </tr>
     <tr id="row_ascend_score_weight"><td class="cellrowborder" valign="top" width="20%" headers="mcps1.2.4.1.1 "><p id="p_ascend_score_weight_name"><a name="p_ascend_score_weight_name"></a><a name="p_ascend_score_weight_name"></a>ascend.scoreWeight</p>
@@ -447,7 +451,7 @@
     ...
           containers:
             - name: volcano-scheduler
-              image: volcanosh/vc-scheduler:v1.9.0-v26.2.0   # Starting from MindCluster v26.1.0, the tag must include the Volcano version number
+              image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # Starting from MindCluster v26.1.0, the tag must include the Volcano version number
               command: ["/bin/ash"]
               args: ["-c", "umask 027; <strong>GOMEMLIMIT=15000000000 GOGC=off</strong> /vc-scheduler      <strong># Add the GOMEMLIMIT=15000000000 and GOGC=off fields</strong>
                       --scheduler-conf=/volcano.scheduler/volcano-scheduler.conf
@@ -455,7 +459,7 @@
                       --logtostderr=false
                       --log_dir=/var/log/mindx-dl/volcano-scheduler
                       --log_file=/var/log/mindx-dl/volcano-scheduler/volcano-scheduler.log
-                      -v=2 2>&1"]
+                      -v=3 2>&1"]
               imagePullPolicy: "IfNotPresent"
               resources:
                 requests:
@@ -474,7 +478,7 @@
 
     Example:
 
-    ```ColdFusion
+    ```output
     namespace/volcano-system created
     namespace/volcano-monitoring created
     configmap/volcano-scheduler-configmap created
@@ -502,7 +506,7 @@
 
     The following is an example of the response. `Running` indicates that the component startup is successful:
 
-    ```ColdFusion
+    ```output
     NAME                                          READY    STATUS     RESTARTS     AGE
     volcano-controllers-5cf8d788d5-qdpzq   1/1     Running   0          1m
     volcano-scheduler-6cffd555c9-45k7c     1/1     Running   0          1m
@@ -518,7 +522,7 @@
 
 **Parameter Description<a name="section1317934882010"></a>**
 
-**Table 4**  volcano-scheduler startup parameters
+**Table 4** volcano-scheduler startup parameters
 
 <a name="table5305150122116"></a>
 <table><thead align="left"><tr id="row63052016218"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p133052042113"><a name="p133052042113"></a><a name="p133052042113"></a>Parameter</p>
@@ -574,7 +578,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="15.310000000000002%" headers="mcps1.2.5.1.2 "><p id="p133061010218"><a name="p133061010218"></a><a name="p133061010218"></a>int</p>
 </td>
-<td class="cellrowborder" valign="top" width="29.69%" headers="mcps1.2.5.1.3 "><p id="p23068042118"><a name="p23068042118"></a><a name="p23068042118"></a>2</p>
+<td class="cellrowborder" valign="top" width="29.69%" headers="mcps1.2.5.1.3 "><p id="p23068042118"><a name="p23068042118"></a><a name="p23068042118"></a>3</p>
 </td>
 <td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p43067042115"><a name="p43067042115"></a><a name="p43067042115"></a>Log output level:</p>
 <a name="ul03064012212"></a><a name="ul03064012212"></a><ul id="ul03064012212"><li>Value is 1: error</li><li>Value is 2: warning</li><li>Value is 3: info</li><li>Value is 4: debug</li></ul>
@@ -616,7 +620,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="29.69%" headers="mcps1.2.5.1.3 "><p id="p19866311462"><a name="p19866311462"></a><a name="p19866311462"></a>false</p>
 </td>
-<td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p4986143184611"><a name="p4986143184611"></a><a name="p4986143184611"></a>Start leader election mode when starting with multiple replicas.</p>
+<td class="cellrowborder" valign="top" width="30%" headers="mcps1.2.5.1.4 "><p id="p4986143184611"><a name="p4986143184611"></a><a name="p4986143184611"></a>Enable leader election mode when starting with multiple replicas.</p>
 </td>
 </tr>
 <tr id="row1253065634617"><td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.1 "><p id="p1453015644610"><a name="p1453015644610"></a><a name="p1453015644610"></a>--percentage-nodes-to-find</p>
@@ -631,7 +635,7 @@
 </tbody>
 </table>
 
-**Table 5**  volcano-controller startup parameters
+**Table 5** volcano-controller startup parameters
 
 <a name="table203077022111"></a>
 <table><thead align="left"><tr id="row18307705217"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.5.1.1"><p id="p193071001218"><a name="p193071001218"></a><a name="p193071001218"></a>Parameter</p>
@@ -749,7 +753,7 @@ Volcano supports switch affinity scheduling. To use this feature, you need to up
 
     The following is a command output example, indicating that the creation is successful.
 
-    ```ColdFusion
+    ```output
     NAME                DATA   AGE
     basic-tor-node-cm   1      8s
     ```
@@ -758,7 +762,7 @@ Volcano supports switch affinity scheduling. To use this feature, you need to up
 
 To configure switch affinity scheduling, you need to configure the `tor-affinity` parameter in the job YAML. The location and configuration description of `tor-affinity` are shown in the following table.
 
-**Table 1** YAML parameter description
+**Table 6** YAML parameter description
 
 <a name="table325141716575"></a>
 
@@ -768,7 +772,7 @@ To configure switch affinity scheduling, you need to configure the `tor-affinity
 
 ## (Optional) Integrating Ascend Plugins to Extend Open-Source Volcano<a name="ZH-CN_TOPIC_0000002511426365"></a>
 
-The cluster scheduling Volcano component adds NPU scheduling-related features on top of the open-source Volcano. This functionality can be implemented by integrating the Ascend-volcano-plugin provided by cluster scheduling for developers. The open-source [Volcano](https://volcano.sh/#home_slider) framework supports a plugin mechanism for users to register scheduling plugins and implement different scheduling policies.
+The cluster scheduling Volcano component adds NPU scheduling-related features on top of the open-source Volcano. This functionality can be implemented by integrating the Ascend-volcano-plugin provided by cluster scheduling for developers. The open-source [Volcano](https://volcano.sh/docs/v1.9.0/Home/Introduction) framework supports a plugin mechanism for users to register scheduling plugins and implement different scheduling policies.
 
 >[!NOTE]
 >Ascend-volcano-plugin currently supports open-source Volcano v1.9.0, and no modifications have been made to the open-source Volcano framework.
@@ -795,9 +799,9 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
     >[!NOTE]
     >The compiled binary files and dynamic link library files are located in the `$GOPATH/src/volcano.sh/volcano/pkg/scheduler/plugins/ascend-volcano-plugin/output` directory.
 
-    For the list of compiled files, see [Table 1](#table5623201371819).
+    For the list of compiled files, see [Table 7](#table5623201371819).
 
-    **Table 1** Files in the output path
+    **Table 7** Files in the output path
 
     <a name="table5623201371819"></a>
 
@@ -816,7 +820,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
 
             ```shell
             # Starting from MindCluster v26.1.0, the tag must include the Volcano version number.
-            docker build --no-cache -t volcanosh/vc-scheduler:v1.9.0-v26.2.0 ./ -f ./Dockerfile-scheduler
+            docker build --no-cache -t volcanosh/vc-scheduler:v1.9.0-v26.3.0 ./ -f ./Dockerfile-scheduler
             ```
 
         2. Run the following command to start the volcano-scheduler component.
@@ -827,7 +831,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
 
             Example:
 
-            ```ColdFusion
+            ```output
             namespace/volcano-system created
             namespace/volcano-monitoring created
             configmap/volcano-scheduler-configmap created
@@ -848,7 +852,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
             ```
 
     - Using the startup YAML of the open-source Volcano
-        1. Copy the `volcano-npu-_{version}_.so` file compiled in [Step 3](#li627818212613) to the `$GOPATH/src/volcano.sh/volcano` directory of the open-source Volcano; add the following command to the Dockerfile of the open-source Volcano (path: `$GOPATH/src/volcano.sh/volcano/installer/dockerfile/scheduler/Dockerfile`).
+        1. Copy the `volcano-npu-{version}.so` file compiled in [Step 3](#li627818212613) to the `$GOPATH/src/volcano.sh/volcano` directory of the open-source Volcano; add the following command to the Dockerfile of the open-source Volcano (path: `$GOPATH/src/volcano.sh/volcano/installer/dockerfile/scheduler/Dockerfile`).
 
             ```shell
             FROM golang:1.19.1 AS builder
@@ -866,7 +870,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
             ```shell
             cd $GOPATH/src/volcano.sh/volcano
             # Starting from MindCluster v26.1.0, the tag must include the Volcano version number.
-            docker build --no-cache -t volcanosh/vc-scheduler:v1.9.0-v26.2.0 ./ -f installer/dockerfile/scheduler/Dockerfile
+            docker build --no-cache -t volcanosh/vc-scheduler:v1.9.0-v26.3.0 ./ -f installer/dockerfile/scheduler/Dockerfile
             ```
 
         3. Modify `volcano-development.yaml`. The file path is `$GOPATH/src/volcano.sh/volcano/installer/volcano-development.yaml`.
@@ -886,7 +890,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
                    - name: gang
                      enablePreemptable: false
                    - name: conformance
-                   <strong>- name: volcano-npu_v26.2.0_linux-x86_64    # Custom scheduling plugin added in ConfigMap. Ensure version compatibility between components.</strong>
+                   <strong>- name: volcano-npu_v26.3.0_linux-x86_64    # Custom scheduling plugin added in ConfigMap. Ensure version compatibility between components.</strong>
                  - plugins:
                    - name: overcommit
                    - name: drf
@@ -897,7 +901,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
                    - name: binpack
                 <strong>configurations:           # Add the following bold fields, which are Volcano configuration fields</strong>
                   <strong>- name: init-params</strong>
-                    <strong>arguments: {"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","super-pod-size": "48","reserve-nodes": "2"}</strong>
+                    <strong>arguments: {"grace-over-time":"900","presetVirtualDevice":"true","nslb-version":"1.0","shared-tor-num":"2","useClusterInfoManager":"false","super-pod-size": "128","reserve-nodes": "2"}</strong>
             ...
             kind: Deployment
             apiVersion: apps/v1
@@ -911,7 +915,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
               template:
             ...
                     - name: volcano-scheduler
-                      image: volcanosh/vc-scheduler:v1.9.0-v26.2.0   # Starting from MindCluster v26.1.0, the tag must include the Volcano version number
+                      image: volcanosh/vc-scheduler:v1.9.0-v26.3.0   # Starting from MindCluster v26.1.0, the tag must include the Volcano version number
                       args:
                         - --logtostderr
                         - --scheduler-conf=/volcano.scheduler/volcano-scheduler.conf
@@ -950,7 +954,7 @@ The cluster scheduling Volcano component adds NPU scheduling-related features on
 
             Command output:
 
-            ```ColdFusion
+            ```output
             namespace/volcano-system created
             namespace/volcano-monitoring created
             serviceaccount/volcano-admission created

@@ -4,7 +4,7 @@ ascend-fd provides the following features. This chapter describes the usage and 
 
 ## Usage Instructions
 
-- Due to the Linux system's maximum file descriptor limit (1024 by default), the cluster scale is recommended not to exceed 128 servers (1024 cards) for the diagnostics feature. If this scale is exceeded, use the `ulimit -n <value>` command to adjust the file descriptor limit. For details, see [Diagnosis Fails due to Large-Scale Clusters](../07_references/02_faq.md#diagnosis-fails-in-large-scale-clusters).
+- Due to the Linux system's maximum file descriptor limit (1024 by default), it is recommended that the cluster scale not exceed 128 servers (1024 cards) for the diagnostics feature. If this scale is exceeded, use the `ulimit -n <value>` command to adjust the file descriptor limit. For details, see [Diagnosis Fails due to Large-Scale Clusters](../07_references/02_faq.md#diagnosis-fails-in-large-scale-clusters).
 - When using the `ascend-fd` command, avoid using pipe commands as much as possible, as they may affect user IP acquisition and log auditing.
 
 ## Task Specifications
@@ -24,7 +24,7 @@ ascend-fd provides fault diagnostics only for training or inference tasks that o
 | CANN App log         | CANN                                    | 7.0.RC1 or later                                          | Host-side and device-side App log    |
 | PyTorch framework log | PyTorch adapter plugin                 | 5.0.RC3 or later                                          | -                                    |
 | MindSpore framework log | MindSpore                             | 2.1.0 or later                                            | Some faults have specific version requirements |
-| Host OS log          | Operating system                        | CentOS 7.6, Debian 10.0, EulerOS 2.10/2.12, CTyunOS 22.06 | Recommend the log size to be within 512 MB    |
+| Host OS log          | Operating system                        | CentOS 7.6, Debian 10.0, EulerOS 2.10/2.12, CTyunOS 22.06 | Recommend log size: 512 MB or less    |
 | Device-side log      | Ascend HDK                              | 23.0.RC3 or later                                         | -                                    |
 | MindCluster component log | Ascend Device Plugin, NodeD, Volcano, etc. | 6.0.RC3 or later                                      | -                                    |
 | MindIE component log | MindIE Server, LLM, SD, RT, etc.        | 6.0.0 or later                                            | -                                    |

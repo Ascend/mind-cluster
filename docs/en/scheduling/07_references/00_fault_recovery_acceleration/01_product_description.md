@@ -1,8 +1,10 @@
 # Overview
 
+This chapter describes the MindIO TFT product, including dying gasp checkpoint saving, process-level online recovery, and process-level rescheduling.
+
 ## Product Introduction
 
-MindCluster MindIO Training Fault Tolerance ( MindIO TFT) includes features such as dying gasp checkpoint saving, process-level online recovery, and process-level rescheduling.
+MindCluster MindIO Training Fault Tolerance (MindIO TFT) includes features such as dying gasp checkpoint saving, process-level online recovery, and process-level rescheduling.
 
 - MindCluster MindIO Try To Persist (MindIO TTP) is designed to accelerate fault recovery during large model training. When a fault occurs during training, it verifies the integrity and consistency of intermediate state data, generates an dying gasp checkpoint, and uses this checkpoint to resume training, thereby reducing the loss of training iterations caused by the fault.
 - MindCluster MindIO Uncorrectable Memory Error (MindIO UCE) is designed for UCE detection in on-chip memory during large model training and performs online repair to achieve step-level recomputation.
@@ -18,7 +20,7 @@ Additionally, for LLM training, the time required to save and load checkpoint da
 
 ![](../../../figures/scheduling/mindio-tft-architecture.png)
 
-All functions of MindIO TFT are integrated into a single whl package for external use. Adaptation to large model frameworks such as MindSpeed-LLM and use of the corresponding functions require importing modules.
+All functions of MindIO TFT are integrated into a single wheel package for external use. Adaptation to large model frameworks such as MindSpeed-LLM and use of the corresponding functions require importing modules.
 
 The key points of MindIO TFT are as follows:
 
@@ -37,7 +39,7 @@ The key points of MindIO TFT are as follows:
 ## Logical Model
 
 - Controller module: Responsible for coordinating distributed tasks. It maintains an internal state machine that supports process control for different scenarios. It collects training status from each training process in real time. When a training anomaly occurs, it triggers the state machine based on the anomaly type and sends the corresponding actions to the Processor module for execution.
-- Processor module: Responsible for interacting with the training framework, obtaining training status from training processes, and reporting it to the Controller. It also executes the actions issued by the Controller module.
+- Processor module: Responsible for interacting with the training framework, obtaining training status from training processes, and reporting it to the Controller. It also executes the `Action` objects issued by the Controller module.
 - Adaptor module: Responsible for adapting the training framework to the MindIO TTP, MindIO UCE, and MindIO ARF features. Currently, MindIO TFT has completed adaptation for the [MindSpeed-LLM](./03_usage_guidance.md) training framework. For other training frameworks, refer to the reference implementation.
 
 ## **Deployment Form**

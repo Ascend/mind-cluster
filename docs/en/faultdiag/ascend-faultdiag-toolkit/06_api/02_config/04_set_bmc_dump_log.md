@@ -8,8 +8,8 @@ Sets the BMC export log directory for offline analysis scenarios.
 
 | Command Format | Description            |
 |---------|---------------|
-| `set_bmc_dump_log <directory>` | Sets the BMC export log directory |
-| `set_bmc_dump_log ?` | Views details          |
+| `set_bmc_dump_log <directory>` | Sets the BMC export log directory. |
+| `set_bmc_dump_log ?` | Displays details.          |
 
 ## Parameter Description
 

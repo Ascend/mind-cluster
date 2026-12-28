@@ -17,7 +17,7 @@ Related query entries:
 - [ClusterD fault information](../../07_references/02_common_operations.md#ZH-CN_TOPIC_0000002511347035)
 - [NodeD fault information](../../07_references/02_common_operations.md#ZH-CN_TOPIC_0000002511427003)
 <!-- npu="950" id3 -->
-- [UB NIC fault information](../../07_references/02_common_operations.md)
+- [UB NIC fault information](../../07_references/02_common_operations.md#ZH-CN_TOPIC_0000002511347042)
 <!-- end id3 -->
 
 <!-- npu="A3" id1 -->
@@ -41,8 +41,8 @@ The pingmesh result of UnifiedBus network detection is written to the file "&lt;
 |physicID|Physical ID of the NPU card.|[0—15]|
 |taskID|Task ID. 0 indicates intra-node, and 1 indicates inter-node.|0 or 1|
 |DestNum|Number of target addresses of this pingmesh task.|[0—47]|
-|source_addr|Source address|IPv4 network address|
-|target_addr|Target address|IPv4 network address|
+|source_addr|Source address.|IPv4 network address|
+|target_addr|Target address.|IPv4 network address|
 |suc_pkt_num|Number of successfully sent packets.|-|
 |fail_pkt_num|Number of packets that failed to be sent.|-|
 |max_time|Longest response time.|<ul><li>When the ping fails, the value is -1.</li><li>Under normal conditions, the value is a non-negative value.</li></ul>|
@@ -92,25 +92,25 @@ After a slow node task is created, you can view the diagnosis task details by qu
 
 1. Run the `kubectl get pods -n mindx-dl` command to query the started ClusterD and NodeD node data.
 
-    ![](../../../figures/scheduling/zh-cn_image_0000002477523808.png)
+    ![Output of the kubectl get pods command, listing the Pods and status of ClusterD and NodeD in the mindx-dl namespace](../../../figures/scheduling/zh-cn_image_0000002477523808.png)
 
 2. Then run the `kubectl logs -n mindx-dl clusterd-7d5db546d8-kdslz | grep "got degradation, slow rank"` command to query log data.
 3. If data shown in the following figure appears in the log, node degradation occurs.
 
-    ![](../../../figures/scheduling/zh-cn_image_0000002457147010.png)
+    ![Output of filtering online ClusterD logs for got degradation, slow rank; the presence of this record indicates node degradation](../../../figures/scheduling/zh-cn_image_0000002457147010.png)
 
 ### Method 2: Querying Cluster-Side Slow Node Diagnosis Logs Through Persistent Logs
 
 1. Run the `cat /var/log/mindx-dl.clusterd.clusterd.log | grep "got degradation, slow rank"` command to query log data.
 2. If data shown in the following figure appears in the log, node degradation occurs.
 
-    ![](../../../figures/scheduling/zh-cn_image_0000002490267057.png)
+    ![Output of filtering on-disk clusterd logs for got degradation, slow rank; the presence of this record indicates node degradation](../../../figures/scheduling/zh-cn_image_0000002490267057.png)
 
 ### Method 3: Querying Node-Side Slow Node Diagnosis Logs
 
 Run the `kubectl logs -n mindx-dl node-9ld8k | grep "is degradation"` command to query logs. If data shown in the following figure appears in the log, node degradation occurs.
 
-![](../../../figures/scheduling/zh-cn_image_0000002457149146.png)
+![Output of filtering NodeD logs for is degradation; the presence of this record indicates node degradation](../../../figures/scheduling/zh-cn_image_0000002457149146.png)
 
 ### Supported Slow Node Network Faults<a name="zh-cn_topic_0000002278667326_section10496211245"></a>
 
@@ -153,7 +153,7 @@ When a slow network fault is diagnosed, it is reported to the public fault manag
 
 The related information is displayed in the ConfigMap file and is automatically cleared after 5 seconds.
 
-![](../../../figures/scheduling/zh-cn_image_0000002300581874.png)
+![Slow network fault gRPC report information in the ConfigMap, including public fault fields, automatically cleared after 5 seconds](../../../figures/scheduling/zh-cn_image_0000002300581874.png)
 
 ### Supported Slow Network Faults<a name="zh-cn_topic_0000002313236861_section19919834124518"></a>
 

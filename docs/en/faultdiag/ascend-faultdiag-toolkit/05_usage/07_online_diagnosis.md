@@ -19,7 +19,7 @@ Cache cleared
 
 ```bash
 ascend-fd-tk set_config_dir /path/to/your_config_path set_conn_config /path/to/conn.ini auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 The command `set_config_dir` for setting the configuration file path is optional.
@@ -65,9 +65,9 @@ Setting successful. Please delete the configuration file containing plaintext pa
 ```bash
 # Automatically complete collection and diagnosis
 >>> auto_collect_diag
-Diagnosis complete
+Diagnosis completed
 ```
 
 ## View Diagnostic Report
 
-After diagnosis is complete, the report is automatically generated in the report subdirectory under the tool home directory. For details, see [Diagnostic/Inspection Report Description](06_fault_analysis_report.md).
+After diagnosis is completed, the report is automatically generated in the report subdirectory under the tool home directory. For details, see [Diagnostic/Inspection Report Description](06_fault_analysis_report.md).

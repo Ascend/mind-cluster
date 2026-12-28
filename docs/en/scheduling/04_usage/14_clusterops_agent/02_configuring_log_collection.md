@@ -10,7 +10,7 @@ The core of the collection contract is the `entities` list. Each entity defines 
 entities:
   - name: process_log            # CANN plog, container-mounted file logs
     env: ASCEND_PROCESS_LOG_PATH  # When explicitly configured in the pod spec, agent-core records it and delivers it with the collection instruction; node-collector reads it and reverse-looks up the host path
-    mount_keywords: [plog]        # Fallback: scan the statically mounted shared storage first, then match mount pairs/host subdirectories, and filter by MINDX_TASK_ID + pod IP
+    mount_keywords: [plog]        # Fallback: scan the statically mounted shared storage first, then match mount pairs/host subdirectories, and filter by MINDX_TASK_ID + Pod IP
                                   # The operations on the host and the shared storage are the same: after the first plog directory is hit, the
                                   # run/debug/security subdirectories (recursively) under it are copied to process_log
 
@@ -54,9 +54,9 @@ An entity can have only one of the fields configured, or several at the same tim
 
 | Priority | Field | Processing Logic |
 |---|---|---|
-| 1 | `env` | Environment variable. While the Pod is alive, Agent Core records the `env` value and all `hostPath` mount pairs into the central mount relationship table and delivers them with the Pod list in the TriggerCollect collection instruction. Node Collector reads the `env` value (in-container path), reverse-looks up the host path through the mount pair, and collects logs from the host. When `env` collection succeeds, `paths`, `commands`, and `mount_keywords` are not executed. When `env` is not recorded or the reverse lookup fails, the lower-priority fields continue to be processed |
-| 2 | `paths` / `commands` | Fields at the same level, which are both executed when `env` is not configured or collection fails. `paths` preferentially matches the mount pair of the job Pod by in-container path, reverse-looks up the host path, and then copies files (directory structure retained). If the job Pod has no matching mount pair, the configured path is read directly as a host path. The `dl_log` and `host_log` entities are special cases: their `paths` are always read directly as host paths without matching the mount pairs of the job Pod. `commands` runs commands in a temporary directory to generate files and copies them to the collection directory. The entire command string must exactly match the trustlist; otherwise, execution is refused |
-| 3 | `mount_keywords` | Keyword fallback. It is executed only when `paths` is not configured. The **statically mounted shared storage** is scanned first (`/mnt/shared-storage`; the protocol is not restricted, such as NFS, CephFS, or cloud disks, and it is mounted by the deployer), and the Pod IP and job identifier (`MINDX_TASK_ID`) are used to filter out the log subdirectory belonging to the Pod. The scan ends at the first hit. If no hit is found in the shared storage, all mount pairs of the job Pod are matched by keyword (a hit occurs when the host or container path contains the keyword). If there is no direct hit, the subdirectories of the mounted host path are scanned |
+| 1 | `env` | Environment variable. While the Pod is alive, Agent Core records the `env` value and all `hostPath` mount pairs into the central mount relationship table and delivers them with the Pod list in the TriggerCollect collection instruction. Node Collector reads the `env` value (in-container path), reverse-looks up the host path through the mount pair, and collects logs from the host. When `env` collection succeeds, `paths`, `commands`, and `mount_keywords` are not executed. When `env` is not recorded or the reverse lookup fails, the lower-priority fields continue to be processed. |
+| 2 | `paths` / `commands` | Fields at the same level, which are both executed when `env` is not configured or collection fails. `paths` preferentially matches the mount pair of the job Pod by in-container path, reverse-looks up the host path, and then copies files (directory structure retained). If the job Pod has no matching mount pair, the configured path is read directly as a host path. The `dl_log` and `host_log` entities are special cases: their `paths` are always read directly as host paths without matching the mount pairs of the job Pod. `commands` runs commands in a temporary directory to generate files and copies them to the collection directory. The entire command string must exactly match the trustlist; otherwise, execution is refused. |
+| 3 | `mount_keywords` | Keyword fallback. It is executed only when `paths` is not configured. The **statically mounted shared storage** is scanned first (`/mnt/shared-storage`; the protocol is not restricted, such as NFS, CephFS, or cloud disks, and it is mounted by the deployer), and the Pod IP and job identifier (`MINDX_TASK_ID`) are used to filter out the log subdirectory belonging to the Pod. The scan ends at the first hit. If no hit is found in the shared storage, all mount pairs of the job Pod are matched by keyword (a hit occurs when the host or container path contains the keyword). If there is no direct hit, the subdirectories of the mounted host path are scanned. |
 
 > [!NOTE]
 >
@@ -73,7 +73,7 @@ CANN plog is the runtime log of training or inference processes. It contains key
 entities:
   - name: process_log            # CANN plog, container-mounted file logs
     env: ASCEND_PROCESS_LOG_PATH  # When explicitly configured in the pod spec, agent-core records it and delivers it with the collection instruction; node-collector reads it and reverse-looks up the host path
-    mount_keywords: [plog]        # Fallback: scan the statically mounted shared storage first, then match mount pairs/host subdirectories, and filter by MINDX_TASK_ID + pod IP
+    mount_keywords: [plog]        # Fallback: scan the statically mounted shared storage first, then match mount pairs/host subdirectories, and filter by MINDX_TASK_ID + Pod IP
                                   # The operations on the host and the shared storage are the same: after the first plog directory is hit, the
                                   # run/debug/security subdirectories (recursively) under it are copied to process_log
 ```
@@ -162,7 +162,7 @@ The plog directory path on the shared storage may contain two levels of dynamic 
 | Dynamic ID | Source | Purpose |
 |---|---|---|
 | `MINDX_TASK_ID` (for example, `task-42`) | Job Pod environment variable | Filters out log directories of other jobs on the same shared storage |
-| pod IP (for example, `10.0.0.5`) | Job Pod status | Filters out log subdirectories of other Pods of the same job |
+| Pod IP (for example, `10.0.0.5`) | Job Pod status | Filters out log subdirectories of other Pods of the same job |
 
 ```text
 # Layout 1: task_id before pod_ip
@@ -176,13 +176,13 @@ The plog directory path on the shared storage may contain two levels of dynamic 
 # Layout 3: contains the keyword and only the pod_ip
 /job/code/alllogs/task-42/plog/10.0.0.5/    # Hit
 
-# Layout 4: plain keyword directory (no task_id/pod_ip)
+# Layout 4: plain keyword directory (no task_id/Pod IP)
 /job/code/plog/                             # Hit: regarded as the plog directory exclusively used by the Pod (for example, host mount or single-job scenario)
 ```
 
 The mapping between this job YAML and the collection contract is as follows:
 
-1. Agent Core records the literal env value of the Pod (including `MINDX_TASK_ID`) and the pod IP and delivers them to Node Collector with the collection instruction. The pathmap does not record the mount information of the shared storage volume (server/path/mount_path).
+1. Agent Core records the literal env value of the Pod (including `MINDX_TASK_ID`) and the Pod IP and delivers them to Node Collector with the collection instruction. The pathmap does not record the mount information of the shared storage volume (server/path/mount_path).
 2. `ASCEND_PROCESS_LOG_PATH` is injected by the startup script (and is not in the Pod spec). After the env reverse lookup fails, the `mount_keywords` fallback is used.
 3. Node Collector matches plog directories by the keyword `plog` under the statically mounted shared storage (`/mnt/shared-storage`) and then filters out the plog directory of this Pod using `MINDX_TASK_ID` (`task-42`) and the Pod IP (for example, `10.0.0.5`) before collection.
 
@@ -200,7 +200,7 @@ Node Collector is a DaemonSet independent of job Pods and runs on each NPU node.
 > [!NOTE]
 >
 > - **The shared storage must be statically mounted to `/mnt/shared-storage` of Node Collector.** If shared logs such as job plogs are stored on the shared storage (NFS, CephFS, cloud disks, and so on; the protocol is not restricted), the shared storage must be mounted to `/mnt/shared-storage` of Node Collector; otherwise, plogs on the shared storage cannot be collected. The shared storage is mounted by kubelet/CSI (see the commented `shared-storage` example in `node-collector.yaml`; fill in the `nfs` or `csi` parameters according to the actual protocol of the cluster and uncomment them to enable the configuration), and Node Collector reads the mount point directly (so collection is still possible after the job Pod is deleted).
-> - **The plog host address must be mounted in node-collector.yaml.** If the plog host directory of the job Pod is not within the existing mount scope of Node Collector (for example, `/data/plog` in the example above), Node Collector cannot read the plog directory from the host, causing plog collection to fail. In this case, you must add a `hostPath` mount for the host directory in `node-collector.yaml`.
+> - **The plog host path must be mounted in node-collector.yaml.** If the plog host directory of the job Pod is not within the existing mount scope of Node Collector (for example, `/data/plog` in the example above), Node Collector cannot read the plog directory from the host, causing plog collection to fail. In this case, you must add a `hostPath` mount for the host directory in `node-collector.yaml`.
 
 The following uses mounting `/data/plog` as an example. Add the following configuration to `volumeMounts` and `volumes` in `node-collector.yaml` respectively:
 
@@ -278,7 +278,7 @@ kubectl ascend_diag --collect-manifest ./collect_manifest.yaml
 
 After the command is executed successfully, the output is as follows:
 
-```text
+```output
 collect manifest written to ConfigMap collect-manifest/cluster-system: ./collect_manifest.yaml
 subsequent diagnostics will use the updated collect manifest (node-collector re-reads this CM on every collection, no restart needed)
 ```

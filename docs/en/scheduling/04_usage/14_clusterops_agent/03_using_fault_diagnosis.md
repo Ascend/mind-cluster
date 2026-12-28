@@ -1,6 +1,6 @@
 # Using Fault Diagnosis<a name="ZH-CN_TOPIC_00000026faultdiagnosis04"></a>
 
-When a training or inference job becomes abnormal, you can trigger ClusterOps Agent with one command by job dimension using the `kubectl ascend_diag` command.
+When a training or inference job becomes abnormal, you can trigger the fault diagnosis of ClusterOps Agent with one command by job dimension using the `kubectl ascend_diag` command.
 
 ## Diagnosis Process<a name="sectionfaultdiagnosisprocess"></a>
 
@@ -30,7 +30,7 @@ Where:
 
 **Diagnosis output example**:
 
-```text
+```output
 $ kubectl ascend_diag --job job-x -n training
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
@@ -38,7 +38,7 @@ The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
 |     Version Information     |       Type       | Version                                                                                                                                    |
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
-|              | Fault-Diag | 26.2.0                                                                                                         |
+|              | Fault-Diag | 26.3.0                                                                                                         |
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
 |   Root Cause Node Analysis  |       Type       | Description                                                                                                                                |
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
@@ -72,7 +72,7 @@ kubectl ascend_diag --job job-x -n training --json
 
 When diagnosis is repeatedly executed for the same job **within 10 seconds**, the latest diagnosis result (cached data) is directly returned, and you are prompted to use `--refresh` to obtain real-time data:
 
-```text
+```output
 $ kubectl ascend_diag --job job-x -n training
 Result from cache; run --refresh for the latest diagnosis
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
@@ -81,7 +81,7 @@ The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
 |     Version Information     |       Type       | Version                                                                                                                                    |
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
-|              | Fault-Diag | 26.2.0                                                                                                         |
+|              | Fault-Diag | 26.3.0                                                                                                         |
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
 |   Root Cause Node Analysis  |       Type       | Description                                                                                                                                |
 +-----------------------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------+
@@ -108,7 +108,7 @@ Tip: to output the full diagnosis JSON, add --json after the command
 > [!NOTE]
 >
 > - If diagnosis is executed again for the same job while it is being diagnosed, the message `job=job-x is being diagnosed (started at HH:MM:SS), please do not run it again` is displayed, and collection is not repeated.
-> - If the job does not exist (the job CR has been deleted and there is no Pod record of the job in `relcache`), `Training/inference task not found: job=job-x in ns=training` is directly returned and diagnosis is terminated. If the job CR has been deleted but there is still a pod record of the job in `relcache` (within the deletion TTL, and the logs are still retained on the node or shared disk), diagnosis continues.
+> - If the job does not exist (the job CR has been deleted and there is no Pod record of the job in `relcache`), `Training/inference task not found: job=job-x in ns=training` is directly returned and diagnosis is terminated. If the job CR has been deleted but there is still a Pod record of the job in `relcache` (within the deletion TTL, and the logs are still retained on the node or shared disk), diagnosis continues.
 > - For details about the diagnosis result cache, see the [Diagnosis Result Cache](../../06_api/20_clusterops_agent.md#sectionascendclusteropscache) chapter.
 
 ## Data Persistence and Space Reclamation<a name="sectionfaultdiagnosisstorage"></a>
@@ -127,14 +127,14 @@ Agent Core and Node Collector persist collection and diagnosis outputs by job di
 ├── {YYYYMMDD}/
 │   └── {namespace}_{job}/
 │       ├── parse-result-{job}-{node}.tar.gz          # Collection archive reported by each node
-│       ├── diag-input/                               # Centralized diagnosis input (summary of the cleaning output of each node)
-│       │   ├── 10.0.0.5/                             # Cleaning output of node 1, named by machine IP
-│       │   │   ├── plog-parser-{pid}-{0|1}.log       # Logs cleaned for root cause node analysis (saved by process ID)
-│       │   │   ├── ascend-rc-parser.json             # Cleaning result of root cause node analysis
-│       │   │   ├── ascend-kg-parser.json             # Cleaning result of fault event analysis (inference engine input)
-│       │   │   ├── ascend-kg-analyzer.json           # Cleaning result of fault event analysis
+│       ├── diag-input/                               # Centralized diagnosis input (summary of the parsing output of each node)
+│       │   ├── 10.0.0.5/                             # Parsing output of node 1, named by machine IP
+│       │   │   ├── plog-parser-{pid}-{0|1}.log       # Logs parsed for root cause node analysis (saved by process ID)
+│       │   │   ├── ascend-rc-parser.json             # Parsing result of root cause node analysis
+│       │   │   ├── ascend-kg-parser.json             # Parsing result of fault event analysis (inference engine input)
+│       │   │   ├── ascend-kg-analyzer.json           # Parsing result of fault event analysis
 │       │   │   └── server-info.json                  # Device IP information
-│       │   └── 10.0.0.6/                             # Cleaning output of node 2 (same content as above)
+│       │   └── 10.0.0.6/                             # Parsing output of node 2 (same content as above)
 │       └── diag-output/
 │           └── fault_diag_result/
 │               └── diag_report.json                   # Centralized diagnosis report
@@ -170,15 +170,15 @@ Agent Core and Node Collector persist collection and diagnosis outputs by job di
         │       ├── messages
         │       └── sysmonitor.log
         └── parse-output/                              # ascend-fd parse output
-            ├── plog-parser-{pid}-{0|1}.log            # Logs cleaned for root cause node analysis (saved by process ID)
-            ├── ascend-rc-parser.json                  # Cleaning result of root cause node analysis
-            ├── ascend-kg-parser.json                  # Cleaning result of fault event analysis (inference engine input)
-            ├── ascend-kg-analyzer.json                # Cleaning result of fault event analysis
+            ├── plog-parser-{pid}-{0|1}.log            # Logs parsed for root cause node analysis (saved by process ID)
+            ├── ascend-rc-parser.json                  # Parsing result of root cause node analysis
+            ├── ascend-kg-parser.json                  # Parsing result of fault event analysis (inference engine input)
+            ├── ascend-kg-analyzer.json                # Parsing result of fault event analysis
             └── server-info.json                       # Device IP information
 ```
 
 - `collect/`: original logs collected from the host according to the collection contract. The directory structure corresponds to the entities in the collection contract (`process_log`, `dl_log`, `device_log`, `host_log`, and so on).
-- `parse-output/`: output cleaned by the local `ascend-fd parse`.
+- `parse-output/`: output parsed by the local `ascend-fd parse`.
 - The persisted content is for reference only. The actual persisted data may increase or decrease depending on the logs collected. The actual persisted data prevails.
 
 ### Retention Policy<a name="sectionfaultdiagnosisretention"></a>

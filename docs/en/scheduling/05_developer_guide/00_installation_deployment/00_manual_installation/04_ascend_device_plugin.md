@@ -1,5 +1,7 @@
 # Ascend Device Plugin<a name="ZH-CN_TOPIC_0000002511426341"></a>
 
+This chapter describes how to install and deploy Ascend Device Plugin.
+
 - Users who use full-NPU scheduling, static vNPU scheduling, dynamic vNPU scheduling, resumable training, elastic training, chip fault recovery, or rescheduling must install Ascend Device Plugin on compute nodes.
 - Users who only use containerization support and resource monitoring do not need to install Ascend Device Plugin and can skip this chapter directly.
 - Before installing Ascend Device Plugin, install Ascend Docker Runtime first. Ascend Device Plugin automatically detects whether Ascend Docker Runtime has been installed on a node.
@@ -11,7 +13,7 @@
 
 Before installing Ascend Device Plugin, you need to understand the relevant constraints. For details, see <a href="#table113813012140">Table 1</a>.
 
-**Table 1**  Constraints
+**Table 1** Constraints
 
 <a name="table113813012140"></a>
 <table><thead align="left"><tr id="row193815031414"><th class="cellrowborder" valign="top" width="25%" id="mcps1.2.3.1.1"><p id="p13383051411"><a name="p13383051411"></a><a name="p13383051411"></a>Scenario</p>
@@ -87,8 +89,8 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
 
     Command output:
 
-    ```ColdFusion
-    ascend-k8sdeviceplugin               v26.2.0              29eec79eb693        About an hour ago   105MB
+    ```output
+    ascend-k8sdeviceplugin               v26.3.0              29eec79eb693        About an hour ago   105MB
     ```
 
     - If correct, go to [Step 2](#zh-cn_topic_0000001497364849_li922154411117).
@@ -116,7 +118,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
     - For other types of nodes, modify the startup parameters of Ascend Device Plugin in the corresponding startup YAML file.
 
    <!-- npu="950" id1 -->
-4. <a name="step_npu_nic_mapping"></a> (Optional for Ascend 950PR&950DT products) If the compute node has a 1825 NIC (DPU), Ascend Device Plugin automatically obtains the NPU-NIC affinity from the driver at startup, which is used to generate RoCE communication addresses for Ascend 950PR&950DT products. Manual configuration is usually not required. If the driver does not support this query interface or the query fails, the component falls back to `npu-nic-mapping.json`. In that case, create and mount the mapping file as follows. For the automatic discovery mechanism, see [NPU-NIC Affinity Auto-Discovery](#section_npu_nic_auto_discovery).
+4. <a name="step_npu_nic_mapping"></a> (Optional for Ascend 950PR&950DT products) If the compute node has a UB NIC (DPU), Ascend Device Plugin automatically obtains the NPU-NIC affinity from the driver at startup, which is used to generate RoCE communication addresses for Ascend 950PR&950DT products. Manual configuration is usually not required. If the driver does not support this query interface or the query fails, the component falls back to `npu-nic-mapping.json`. In that case, create and mount the mapping file as follows. For the automatic discovery mechanism, see [NPU-NIC Affinity Auto-Discovery](#section_npu_nic_auto_discovery).
 
     1. Obtain the physical connection relationship between NPUs and UB NICs from the driver side.
 
@@ -169,7 +171,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
         `hostPath.path` above is the actual path of the file on the compute node (the host path can be adjusted, but symbolic links are not supported).
 
     >[!NOTE]
-    >- The physical connection relationships between NPUs and 1825 NICs may differ across nodes. Create and mount the fallback configuration file separately according to the actual topology of each node.
+    >- The physical connection relationships between NPUs and UB NICs may differ across nodes. Create and mount the fallback configuration file separately according to the actual topology of each node.
     >- The component preferentially uses the driver query result. This configuration file is read only when the driver query fails during component startup. After modification, the component needs to be restarted for the configuration to take effect.
     <!-- end id1 -->
 
@@ -178,7 +180,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
     <pre codetype="yaml">
     ...
           containers:
-          - image: ascend-k8sdeviceplugin:v26.2.0
+          - image: ascend-k8sdeviceplugin:v26.3.0
             name: device-plugin-01
             resources:
               requests:
@@ -204,7 +206,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
 
     <pre codetype="yaml">
           containers:
-          - image: ascend-k8sdeviceplugin:v26.2.0
+          - image: ascend-k8sdeviceplugin:v26.3.0
             name: device-plugin-01
             resources:
               requests:
@@ -221,7 +223,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
                      -logLevel=0" ]
     ...</pre>
 
-7. (Optional) If you need to change the default port of kubelet, modify the startup YAML of the Ascend Device Plugin component. The following is an example.
+7. (Optional) If you need to adapt to the default port of kubelet or the kubelet root directory, modify the startup YAML of Ascend Device Plugin. The following is an example.
 
     <pre codetype="yaml">
       env:
@@ -241,7 +243,22 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
            path: /var/lib/kubelet/device-plugins
     ...</pre>
 
-8. (Optional) If Ascend Docker Runtime is not installed, you need to manually mount the Docker or Containerd sock file. Examples are as follows depending on the runtime type.
+    If the kubelet root directory is customized during K8s installation by using the `--root-dir` parameter (or the `rootDirectory` field in the kubelet configuration file), kubelet places the Pod resource socket in the `<kubelet root directory>/pod-resources` directory. In this case, you need to modify the `hostPath` of the `pod-resource` volume in the YAML accordingly, and keep the `mountPath` in `volumeMounts` unchanged. The following uses the kubelet root directory `/data/kubelet` as an example:
+
+    <pre codetype="yaml">
+    <strong>volumes:
+       - name: pod-resource
+         hostPath:
+           path: /data/kubelet/pod-resources # Configure based on the actual kubelet installation path
+    volumeMounts:
+       - name: pod-resource
+         mountPath: /var/lib/kubelet/pod-resources</strong> # Path in the container, no modification required
+    ...</pre>
+
+    >[!NOTE]
+    >The `device-plugin` volume corresponds to the kubelet device plugin directory and defaults to `/var/lib/kubelet/device-plugins`. It is not affected by `--root-dir` and usually does not need to be modified. Only when this directory is customized separately do you need to modify its `hostPath` accordingly.
+
+8. (Optional) If Ascend Docker Runtime is not installed, you need to manually mount the Docker or containerd sock file. Examples are as follows depending on the runtime type.
 
     - If the container runtime is Docker, retain the `docker-sock` and `docker-dir` mount configurations. Example:
 
@@ -272,16 +289,16 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
 
     - If the container runtime is containerd, delete the `docker-sock` and `docker-dir` mount configurations and retain the containerd mount configuration. Example:
 
-        ```Yaml
+        ```yaml
         volumeMounts:
             ...
             - name: containerd
-            mountPath: /run/containerd
-            readOnly: true
+              mountPath: /run/containerd
+              readOnly: true
         volumes:
             ...
             - name: containerd
-            hostPath:
+              hostPath:
                 path: /run/containerd
         ```
 
@@ -321,7 +338,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
 
     Startup example:
 
-    ```ColdFusion
+    ```output
     serviceaccount/ascend-device-plugin-sa created
     clusterrole.rbac.authorization.k8s.io/pods-node-ascend-device-plugin-role created
     clusterrolebinding.rbac.authorization.k8s.io/pods-node-ascend-device-plugin-rolebinding created
@@ -336,7 +353,7 @@ Before installing Ascend Device Plugin, you need to understand the relevant cons
 
     The following is an example of the output. `Running` indicates that the component startup is successful.
 
-    ```ColdFusion
+    ```output
     NAME                                        READY   STATUS    RESTARTS   AGE
     ...
     ascend-device-plugin-daemonset-d5ctz  1/1   Running   0        11s
@@ -398,7 +415,7 @@ If the driver does not support the topology query interface (for example, the dr
 | `-logLevel` | int | 0 | Log level:<ul><li>`-1`: debug</li><li>`0`: info</li><li>`1`: warning</li><li>`2`: error</li><li>`3`: critical</li></ul> |
 | `-maxAge` | int | 7 | Log backup retention period, in days, value range 7–700. |
 | `-logFile` | string | `/var/log/mindx-dl/devicePlugin/devicePlugin.log` | Non-edge scenario log file. Takes effect when `fdFlag` is set to `false`.<p>Automatic log rotation is triggered when a single log file exceeds 20 MB. The maximum file size is not configurable. Rotated files are named in the format: devicePlugin-<i>{rotation_time}</i>.log, e.g., `devicePlugin-2023-10-07T03-38-24.402.log`.</p> |
-| `-hotReset` | int | -1 | Device hot reset feature parameter. When enabled, if a chip fails, Ascend Device Plugin performs a hot reset to recover the chip.<ul><li>`-1`: Disable chip reset</li><li>`0`: Enable inference device reset</li><li>`1`: Enable training device online reset</li><li>`2`: Enable training/inference device offline reset</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>The functionality corresponding to value `1` is deprecated. Please configure other values.</p></div></div><p>Supported devices for this parameter:</p><ul><li>Atlas 800 training server (model 9000) (fully populated with NPUs)</li><li>Atlas 800 training server (model 9010) (fully populated with NPUs)</li><li>Atlas 900T PoD Lite</li><li>Atlas 900 PoD (model 9000)</li><li>Atlas 800T A2</li><li>Atlas 900 A2 PoD</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 800T A3</li><li>Atlas 850E</li><li>Atlas 850</li><li>Atlas 650E</li><li>Atlas 650</li><li>Atlas 950 SuperPoD</li><li>Atlas 350 accelerator card</li><li>Atlas 300I Pro inference card</li><li>Atlas 300V video analysis card</li><li>Atlas 300V Pro video analysis card</li><li>Atlas 300I Duo inference card</li><li>Atlas 300I inference card (model 3000) (entire card)</li><li>Atlas 300I inference card (model 3010)</li><li>Atlas 800I A2</li><li>A200I A2 Box</li><li>Atlas 800I A3</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><ul><li>For the Atlas 300I Duo inference card form factor hardware, only card-level reset is supported, meaning both chips are reset simultaneously.</li><li>For Atlas 800I A2, there are two hot reset modes. Each server can only use one mode, and the cluster scheduling components automatically identify which mode to use.<ul><li>Mode 1: If no HCCS ring exists on the device, during inference tasks, when an NPU fails, Ascend Device Plugin waits for that NPU to become idle and then performs a reset on that NPU.</li><li>Mode 2: If an HCCS ring exists on the device, during inference tasks, when one or more NPUs on the server fail, Ascend Device Plugin waits for all NPUs on the ring to become idle and then resets all NPUs on the ring at once.</li></ul></li><li>When performing a hot reset on the Atlas 900 A3 SuperPoD, Atlas 800T A3, or Atlas 800I A3, the NPU module where the specified chip is located and the NPU modules that have a port mutual-aid relationship with it are reset.</li><li>Hot reset recovery cannot cover all faults. Some faults may fail to recover, e.g., faults causing card removal, device OS hang, etc.</li></ul></div></div> |
+| `-hotReset` | int | -1 | Device hot reset feature parameter. When enabled, if a chip fails, Ascend Device Plugin performs a hot reset to recover the chip.<ul><li>`-1`: Disable chip reset</li><li>`0`: Enable training/inference device offline reset</li><li>`2`: Enable training/inference device offline reset</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>The functionality corresponding to value `1` is deprecated. Please configure other values.</p></div></div><p>Supported devices for this parameter:</p><ul><li>Atlas 800 training server (model 9000) (fully populated with NPUs)</li><li>Atlas 800 training server (model 9010) (fully populated with NPUs)</li><li>Atlas 900T PoD Lite</li><li>Atlas 900 PoD (model 9000)</li><li>Atlas 800T A2</li><li>Atlas 900 A2 PoD</li><li>Atlas 900 A3 SuperPoD</li><li>Atlas 800T A3</li><li>Atlas 850E</li><li>Atlas 850</li><li>Atlas 650E</li><li>Atlas 650</li><li>Atlas 950 SuperPoD</li><li>Atlas 350 accelerator card</li><li>Atlas 300I Pro inference card</li><li>Atlas 300V video analysis card</li><li>Atlas 300V Pro video analysis card</li><li>Atlas 300I Duo inference card</li><li>Atlas 300I inference card (model 3000) (entire card)</li><li>Atlas 300I inference card (model 3010)</li><li>Atlas 800I A2</li><li>A200I A2 Box</li><li>Atlas 800I A3</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><ul><li>For the Atlas 300I Duo inference card form factor hardware, only card-level reset is supported, meaning both chips are reset simultaneously.</li><li>For Atlas 800I A2, there are two hot reset modes. Each server can only use one mode, and the cluster scheduling components automatically identify which mode to use.<ul><li>Mode 1: If no HCCS ring exists on the device, during inference tasks, when an NPU fails, Ascend Device Plugin waits for that NPU to become idle and then performs a reset on that NPU.</li><li>Mode 2: If an HCCS ring exists on the device, during inference tasks, when one or more NPUs on the server fail, Ascend Device Plugin waits for all NPUs on the ring to become idle and then resets all NPUs on the ring at once.</li></ul></li><li>When performing a hot reset on the Atlas 900 A3 SuperPoD, Atlas 800T A3, or Atlas 800I A3, the NPU module where the specified chip is located and the NPU modules that have a port mutual-aid relationship with it are reset.</li><li>Hot reset recovery cannot cover all faults. Some faults may fail to recover, e.g., faults causing card removal, device OS hang, etc.</li></ul></div></div> |
 | `-enableSlowNode` | bool | false | Whether to enable the slow node detection (degradation diagnosis) feature.<ul><li>`true`: Enable.</li><li>`false`: Disable.</li></ul><div class="note"><span class="notetitle">[!NOTE]</span><div class="notebody"><p>For detailed information on degradation diagnosis, refer to the "[Degradation Diagnosis](https://support.huawei.com/hedex/hdx.do?docid=EDOC1100445519&id=ZH-CN_TOPIC_0000002147436540)" section in the *iMaster CCAE Product Documentation*.</p></div></div> |
 | `-dealWatchHandler` | bool | false | Whether to refresh the local Pod informer cache when the informer connection terminates abnormally.<ul><li>`true`: Refresh the Pod informer cache.</li><li>`false`: Do not refresh the Pod informer cache.</li></ul> |
 | `-checkCachedPods` | bool | true | Whether to periodically check Pods in the cache. The default value is `true`. If a Pod in the cache has not been updated for more than 1 hour, Ascend Device Plugin will actively request the api-server to check the Pod status.<ul><li>`true`: Check.</li><li>`false`: Do not check.</li></ul> |

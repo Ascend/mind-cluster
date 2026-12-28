@@ -68,7 +68,7 @@ The following uses HBMC Ca Parity error with fault code 80E18005 as an example t
     {
       "EventId": [
         "80C98000","80B78000","80B58000","80A18008","80A38008","80A58008","80B98000","80B98008","80BB8000",
-        "80BB8008","80BD8000","80BD8008","80C78008","80CB8008","80CD8008","80CF8008","80D98008",
+        "80BB8008","80BD8000","80BD8008","80C78008","80C98008","80CB8008","80CD8008","80CF8008","80D98008",
         "80DF8008","80DE1801","80E01801","80E18008","80E38008","80E39200","80E3A202","80E3A203","80E78000",
         "80E78008","80F18000","80F18008","80F38008","80F78008","81318008","81338008","813B8008","81478008",
         "81578008","815F8008","81938008","81958008","81978008"
@@ -94,6 +94,33 @@ The following uses HBMC Ca Parity error with fault code 80E18005 as an example t
 >     - Faults that cannot be identified as hardware or software faults: Such faults cannot be accurately identified as hardware or software faults and affect training jobs. No initialization configuration is provided to upgrade the fault level. You are advised to manually configure, based on the actual situation, the maximum number of resumable training attempts supported by the job and the handling policy for the fault after the maximum number is reached. For details, see [(Optional) Configuring the Chip Fault Frequency and Duration](#ZH-CN_TOPIC_0000002511426473).
 >     - Software configuration faults: Such faults are software configuration problems and do not occur under normal conditions. No initialization configuration is provided to upgrade the fault level. You are advised to check whether the software versions match each other.
 
+**EscalationMode (Fault Escalation Mode) Description**
+
+`EscalationMode` is an optional parameter under `FaultFrequency` that controls whether fault frequency counting and the fault duration policy take effect in a linked manner. The value can be `combined` or `independent`.
+
+- `combined`: Frequency counting is triggered by duration timeout. Each duration timeout counts as one fault occurrence, and each duration recovery counts as one fault recovery.
+- `independent`: Frequency counting is independent of duration timeout. Each fault occurrence directly counts as one frequency occurrence, and each fault recovery directly counts as one frequency recovery. Duration timeout only triggers duration escalation.
+- If this parameter is not configured, the value is derived automatically: `combined` if the fault code is configured in `FaultDuration`, and `independent` otherwise.
+- If the value is `combined` but the fault code is not configured in `FaultDuration`, the mode is automatically downgraded to `independent`.
+
+The following example uses fault code 81078603 and `EscalationMode: independent` (frequency counting independent of duration timeout).
+
+```json
+{
+  "EventId": ["81078603"],
+  "TimeWindow": 86400,
+  "Times": 5,
+  "FaultHandling": "ManuallySeparateNPU",
+  "ReleaseTimeWindow": 172800,
+  "EscalationMode": "independent"
+}
+```
+
+>[!NOTE]
+>
+>- A fault code supports only one `FaultFrequency` entry, and `EscalationMode` can have only one value (`combined` or `independent`) for the same fault code.
+>- Configuring two entries to represent fault judgment in `combined` and `independent` modes is not supported. If the same fault code is configured repeatedly, the later entry is ignored and the warning log `duplicated event id detected` is printed.
+
 **faultCustomization.json Parameter Description<a name="zh-cn_topic_0000002171521445_section33036167576"></a>**
 
 If the user does not manually modify the `faultCustomization.json` file, Ascend Device Plugin handles faults based on the default configuration (default values) of `faultCustomization.json`. For details about the parameters of the `faultCustomization.json` file, see [Table 2](../../../06_api/02_ascend_device_plugin.md#ZH-CN_TOPIC_0000002511346805).
@@ -102,7 +129,7 @@ If the user does not manually modify the `faultCustomization.json` file, Ascend 
 
 When the Ascend Device Plugin image is built, the `faultCode.json` and `faultCustomization.json` configuration files are built into the image. When Ascend Device Plugin is started, the default configurations of these two files are read as the basis for current fault handling. For details about `faultCode.json` and `faultCustomization.json`, see [Configuration File Description](#ZH-CN_TOPIC_0000002511346521).
 
-If you want to customize fault levels or graceful fault tolerance related configurations, you can create a ConfigMap file (`mindx-dl-fault-config`) in the cluster.
+If you want to customize fault levels, you can create a ConfigMap file (`mindx-dl-fault-config`) in the cluster.
 
 - If `mindx-dl-fault-config` already exists in the cluster when Ascend Device Plugin is started, Ascend Device Plugin preferentially uses the content configured in the existing `mindx-dl-fault-config` as the basis for current fault handling.
 - If `mindx-dl-fault-config` already exists in the cluster after Ascend Device Plugin is reinstalled, the default `faultCode.json` of Ascend Device Plugin does not take effect, and the existing `mindx-dl-fault-config` in the cluster is used.
@@ -122,7 +149,7 @@ The following uses "dmp\_daemon node status check exception" with fault code 80E
 
     Command output:
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-fault-config created
     ```
 
@@ -212,7 +239,7 @@ The following uses "dmp\_daemon node status check exception" with fault code 80E
 
         Command output:
 
-        ```ColdFusion
+        ```output
         kube-system      ascend-device-plugin-daemonset-910-jmlf5   1/1     Running   0              6h34m
         ```
 
@@ -223,6 +250,10 @@ The following uses "dmp\_daemon node status check exception" with fault code 80E
         ```
 
         If "load fault code from configmap success" appears in the log, the manual fault code configuration is successful.
+
+>[!NOTE]
+>
+>- When configuring the chip fault level in `faultCode.json`, the network fault with fault ID 81078603 supports only the `NotHandleFault`, `PreSeparateNPU`, and `SeparateNPU` handling policies. If another policy (such as `RestartNPUCodes`) is configured, the default configuration `NotHandleFault` is used for this fault code.
 
 ### (Optional) Configuring the Chip Fault Frequency and Duration<a name="ZH-CN_TOPIC_0000002511426473"></a>
 
@@ -260,7 +291,7 @@ The following uses fault code `80CB8002` as an example. If the `80CB8002` fault 
 
     Command output:
 
-    ```ColdFusion
+    ```output
     configmap/mindx-dl-fault-config created
     ```
 
@@ -307,7 +338,7 @@ The following uses fault code `80CB8002` as an example. If the `80CB8002` fault 
     </td>
     <td class="cellrowborder" valign="top" width="11.701170117011701%" headers="mcps1.2.4.1.2 "><p id="zh-cn_topic_0000002136360238_zh-cn_topic_0000001762151497_p122981952113016"><a name="zh-cn_topic_0000002136360238_zh-cn_topic_0000001762151497_p122981952113016"></a>No</p>
     </td>
-    <td class="cellrowborder" valign="top" width="54.96549654965496%" headers="mcps1.2.4.1.3 "><p id="zh-cn_topic_0000002136360238_zh-cn_topic_0000001762151497_p7298145218303"><a name="zh-cn_topic_0000002136360238_zh-cn_topic_0000001762151497_p7298145218303"></a>Used to customize the graceful fault tolerance time, fault frequency, and fault duration (supported only for parameter plane network faults). If this parameter is not specified, there is no fault frequency configuration and other configurations are processed using default values.</p>
+    <td class="cellrowborder" valign="top" width="54.96549654965496%" headers="mcps1.2.4.1.3 "><p id="zh-cn_topic_0000002136360238_zh-cn_topic_0000001762151497_p7298145218303"><a name="zh-cn_topic_0000002136360238_zh-cn_topic_0000001762151497_p7298145218303"></a>Used to customize configurations such as the fault frequency and fault duration (supported only for parameter plane network faults). If this parameter is not specified, there is no fault frequency configuration, and other configurations are processed using default values. Set the value to the same name as the faultCustomization.json file.</p>
     </td>
     </tr>
     </tbody>
@@ -338,16 +369,11 @@ The following uses fault code `80CB8002` as an example. If the `80CB8002` fault 
     # Modify the fault frequency and duration of chip faults
     faultCustomization.json: |
     {
-     "GraceTolerance": {
-     "WaitProcessReadCMTime": 30,
-     "WaitDeviceResetTime": 150,
-     "WaitFaultSelfHealingTime": 15
-    },
     "FaultFrequency": [
      {
       "EventId": [
         "80C98000","80B78000","80B58000","80A18008","80A38008","80A58008","80B98000","80B98008","80BB8000",
-        "80BB8008","80BD8000","80BD8008","80C78008","80CB8008","80CD8008","80CF8008","80D98008",
+        "80BB8008","80BD8000","80BD8008","80C78008","80C98008","80CB8008","80CD8008","80CF8008","80D98008",
         "80DF8008","80DE1801","80E01801","80E18008","80E38008","80E39200","80E3A202","80E3A203","80E78000",
         "80E78008","80F18000","80F18008","80F38008","80F78008","81318008","81338008","813B8008","81478008",
         "81578008","815F8008","81938008","81958008","81978008"
@@ -416,7 +442,7 @@ The following uses fault code `80CB8002` as an example. If the `80CB8002` fault 
 
         Command output:
 
-        ```ColdFusion
+        ```output
         kube-system      ascend-device-plugin-daemonset-910-jmlf5   1/1     Running   0              6h34m
         ```
 
@@ -446,7 +472,7 @@ The following uses fault code `80CB8002` as an example. If the `80CB8002` fault 
 
     3. Delete the names of the chips that have recovered to health after `ManuallySeparateNPU` under `data`.
 
-        ```Yaml
+        ```yaml
         apiVersion: v1
         kind: ConfigMap
         data:
@@ -463,6 +489,13 @@ The following uses fault code `80CB8002` as an example. If the `80CB8002` fault 
         ```shell
         kubectl describe cm -n kube-system {configMapName}
         ```
+
+>[!NOTE]
+>
+>- If a fault code is configured with both the fault frequency (`FaultFrequency`) and the fault duration policy (`FaultDuration`), and the number of timeouts of the fault code in the `TimeWindow` reaches the maximum number supported by the job, the most severe of the following three levels is used: the handling policy of the fault itself, and the handling policies configured in `FaultFrequency` and `FaultDuration`.
+>- If a fault code is configured with both the fault frequency and the fault duration policy, in the default escalation mode (`combined`), the fault is counted only after the duration times out, and the frequency increases by one. The fault is considered recovered only after the recovery exceeds `RecoverTimeout`, and the next count can be accumulated only after the fault times out again. If `EscalationMode` is set to `independent` in `FaultFrequency`, each fault occurrence directly counts as one frequency occurrence; duration timeout no longer increases the frequency and only triggers duration escalation.
+>- When Ascend Device Plugin is upgraded from a version earlier than 26.0.0 to 26.0.0 or later, if the ConfigMap of Ascend Device Plugin already contains the ManuallySeparateNPU key, its downgrade time window is the maximum `ReleaseTimeWindow` value in `faultCustomization.json`. If no fault code is configured with `ReleaseTimeWindow`, the existing ManuallySeparateNPU in the ConfigMap is not downgraded.
+>- After the policy in mindx-dl-fault-config is modified or deleted, an escalated fault handling policy is also updated with the configuration. However, after the ManuallySeparateNPU policy is escalated, deleting the fault handling policy configuration item does not release it; the ManuallySeparateNPU release method must be followed. In addition, when another fault level configuration is updated to ManuallySeparateNPU, the configuration does not take effect or does not meet expectations.
 
 ## ClusterD<a name="ZH-CN_TOPIC_0000002511346521_03"></a>
 
@@ -503,7 +536,7 @@ The following uses adjusting the manual chip isolation threshold from the defaul
 
     Save the following content as the file `cm.yaml`:
 
-    ```Yaml
+    ```yaml
         apiVersion: v1
         kind: ConfigMap
         metadata:
@@ -528,7 +561,7 @@ The following uses adjusting the manual chip isolation threshold from the defaul
 
     The following is a command output, which indicates that the creation is successful.
 
-    ```ColdFusion
+    ```output
     configmap/clusterd-config-cm created
     ```
 
@@ -540,7 +573,7 @@ The following uses adjusting the manual chip isolation threshold from the defaul
 
     Modify the fault frequency of manual chip isolation based on the actual situation. For details about the parameters, see [Table 1](../../../05_developer_guide/00_installation_deployment/00_manual_installation/06_clusterd.md#table208901).
 
-    ```Yaml
+    ```yaml
     # Please edit the object below. Lines beginning with a '#' will be ignored,
     # and an empty file will abort the edit. If an error occurs while saving this file will be
     # reopened with the relevant failures.
@@ -580,7 +613,7 @@ The following uses adjusting the manual chip isolation threshold from the defaul
 
         Command output:
 
-        ```ColdFusion
+        ```output
         mindx-dl      clusterd-559bf4bd6-z9hv4   1/1     Running   0             4m23s
         ```
 

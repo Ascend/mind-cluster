@@ -46,7 +46,7 @@ rpc SubscribeRankTable(ClientInfo) returns (stream RankTableStream) {}
 
 |Return Value|Type (Protobuf Definition)|Description|
 |--|--|--|
-|stream|grpc stream|<ul><li>This API returns a gRPC stream (the specific data structure of the return value depends on the programming language selected by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language selected by the client) to receive data pushed by the server.</li></ul>|
+|stream|gRPC stream|<ul><li>This API returns a gRPC stream (the specific data structure of the return value depends on the programming language selected by the client).</li><li>The client can call the stream's `Receive` method (the specific method name depends on the programming language selected by the client) to receive data pushed by the server.</li></ul>|
 
 **Sending Data Description<a name="section8539121202217"></a>**
 
