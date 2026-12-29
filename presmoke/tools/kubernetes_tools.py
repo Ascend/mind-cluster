@@ -16,7 +16,6 @@
 # ==============================================================================
 import json
 import logging
-import os
 import shlex
 import time
 from dataclasses import dataclass
@@ -24,6 +23,8 @@ from dataclasses import dataclass
 from presmoke.set_env import MIND_CLUSTER_YAML_DIR
 
 logger = logging.getLogger(__name__)
+
+DEVICE_PLUGIN_DAEMONSET = 'ascend-device-plugin-daemonset'
 
 
 @dataclass
@@ -45,6 +46,19 @@ class CoreWorkload:
         return f'{shlex.quote(resource)} -n {shlex.quote(self.namespace)}'
 
 
+def verify_controller_image(client, target: CoreWorkload):
+    """Check the live template even if a stale tag points to the same local image ID."""
+    resource = target.kubectl_args()
+    output = client.run_checked(f'kubectl get {resource} --ignore-not-found -o json', timeout=10)
+    if not output.strip():
+        raise AssertionError(f'Missing {resource}')
+    containers = json.loads(output)['spec']['template']['spec']['containers']
+    main = target.pod_spec['containers'][0]['name']
+    image = next((c['image'] for c in containers if c['name'] == main), None)
+    if image != target.image:
+        raise AssertionError(f'{resource}: expected {target.image}, got {image}')
+
+
 def inspect_image(client, image: str) -> list[str]:
     """Record the local Docker ID and any registry digests before apply."""
     fmt = '{{.Id}}{{range .RepoDigests}} docker-pullable://{{.}}{{end}}'
@@ -55,33 +69,17 @@ def inspect_image(client, image: str) -> list[str]:
     return ids
 
 
-def needs_daily_restore(client, target: CoreWorkload) -> bool:
-    """Recognize a previous PR by the main image only."""
-    resource = target.kubectl_args()
-    live = json.loads(client.run_checked(f'kubectl get {resource} -o json', timeout=10))
-    containers = live['spec']['template']['spec'].get('containers', [])
-    current = containers[0].get('image') if containers else None
-    if current == target.image:
-        return False
-    registry = os.getenv('PRESMOKE_IMAGE_REGISTRY', '').strip().rstrip('/')
-    if current and registry and current.startswith(registry + '/'):
-        original = current[len(registry) + 1 :]
-    elif current and current.endswith('-presmoke'):
-        original = current.removesuffix('-presmoke')
-    else:
-        original = None
-    if original and original.rsplit(':', 1)[0] == target.image.rsplit(':', 1)[0]:
-        return True
-    raise RuntimeError(f'{resource}: expected {target.image}, got {current}')
-
-
 def verify_workload_pods(client, target: CoreWorkload, image_ids: list[str]) -> list[dict]:
     """Require every active Pod to be Ready and running the expected image."""
     resource = target.kubectl_args()
     selector = shlex.quote(','.join(f'{key}={value}' for key, value in target.match_labels.items()))
     query = f'kubectl get pods -n {shlex.quote(target.namespace)} -l {selector}'
+    # The previous Device Plugin Pod can take 30 seconds to terminate before its replacement starts.
+    rollout_timeout = 60 if target.name == DEVICE_PLUGIN_DAEMONSET else 40
     try:
-        client.run_checked(f'kubectl rollout status {resource} --timeout=40s', timeout=45)
+        client.run_checked(
+            f'kubectl rollout status {resource} --timeout={rollout_timeout}s', timeout=rollout_timeout + 5
+        )
     except RuntimeError:
         result = client.execute_command(f'{query} -o wide', timeout=5)
         detail = result['stdout'] or result['stderr']
@@ -91,18 +89,21 @@ def verify_workload_pods(client, target: CoreWorkload, image_ids: list[str]) -> 
     items = json.loads(client.run_checked(f'{query} -o json', timeout=10))['items']
     pods = [pod for pod in items if not pod['metadata'].get('deletionTimestamp')]
     if not pods:
-        raise RuntimeError(f'No active Pods for {resource} with selector {selector}')
+        raise AssertionError(f'No active Pods for {resource} with selector {selector}')
 
     for pod in pods:
         name = pod['metadata']['name']
         status = pod['status']
         if not any(c['type'] == 'Ready' and c['status'] == 'True' for c in status.get('conditions', [])):
-            raise RuntimeError(f'{name} is not Ready')
+            raise AssertionError(f'{name} is not Ready')
+        main = target.pod_spec['containers'][0]['name']
         actual_ids = {
-            c['imageID'].removeprefix('docker://') for c in status.get('containerStatuses', []) if c.get('imageID')
+            c['imageID'].removeprefix('docker://')
+            for c in status.get('containerStatuses', [])
+            if c.get('name') == main and c.get('imageID')
         }
         if actual_ids.isdisjoint(image_ids):
-            raise RuntimeError(f'{name}: expected {target.image} {image_ids}, got {actual_ids}')
+            raise AssertionError(f'{name}: expected {target.image} {image_ids}, got {actual_ids}')
     client.logger.info('%s: verified %d Ready Pods running %s', resource, len(pods), target.image)
     return pods
 

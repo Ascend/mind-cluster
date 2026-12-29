@@ -14,17 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-from pathlib import Path
+import unittest
 
-from presmoke.tools.component_deploy.base_deployer import Installer, manifest_pattern
+from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import VOLCANO
 
 
-class DevicePluginInstaller(Installer):
-    component_name = 'device-plugin'
-
-    def get_yaml_path(self):
-        pattern = manifest_pattern(self.component_name)
-        matches = [path for path in Path(self.extract_dir).rglob(pattern) if path.is_file()]
-        if len(matches) != 1:
-            raise RuntimeError(f'Expected one {pattern} in {self.extract_dir}, found {matches}')
-        return str(matches[0])
+class VolcanoDeploymentTest(unittest.TestCase):
+    def test_volcano_deployment(self):
+        """Deploy volcano and verify the running image."""
+        deploy_for_test(self, VOLCANO)

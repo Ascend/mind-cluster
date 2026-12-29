@@ -17,9 +17,10 @@
 import unittest
 
 from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import NODED
 
 
 class NodedDeploymentTest(unittest.TestCase):
     def test_noded_deployment(self):
-        """test_noded_deployment deploys the noded PR package and restores the daily deployment."""
-        deploy_for_test(self, 'noded')
+        """Deploy noded and verify the running image."""
+        deploy_for_test(self, NODED)

@@ -23,26 +23,8 @@ from presmoke.tools.component_deploy.version_compatibility import VOLCANO_K8S_RA
 
 VOLCANO_YAML_RE = re.compile(r'^volcano-v(\d+)\.(\d+)\.(\d+)\.yaml$')
 
-logrotate_content = """/var/log/mindx-dl/volcano-*/*.log{
-   daily
-   rotate 8
-   size 50M
-   compress
-   dateext
-   missingok
-   notifempty
-   copytruncate
-   create 0640 hwMindX hwMindX
-   sharedscripts
-   postrotate
-       chmod 640 /var/log/mindx-dl/volcano-*/*.log
-       chmod 440 /var/log/mindx-dl/volcano-*/*.log-*
-   endscript
-}"""
-
 
 class VolcanoInstaller(Installer):
-    component_name = 'volcano'
     dockerfiles = {'vc-controller-manager': 'Dockerfile-controller', 'vc-scheduler': 'Dockerfile-scheduler'}
 
     def get_yaml_path(self):
@@ -108,7 +90,7 @@ class VolcanoInstaller(Installer):
             raise RuntimeError(f'Expected one Volcano controller and one scheduler image, got {images}')
         for name, image in zip(names, images):
             self.module.run_checked(
-                f'docker build -q -t {shlex.quote(image)} -f {self.dockerfiles[name]} .', path=build_dir, timeout=60
+                f'docker build -q -t {shlex.quote(image)} -f {self.dockerfiles[name]} .', path=build_dir, timeout=120
             )
             save_name = f'{name}_{self.arch}.tar'
             self.module.run_checked(f'docker save -o {save_name} {shlex.quote(image)}', path=build_dir, timeout=30)

@@ -14,18 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import os
+import unittest
 
-from presmoke.tools.component_deploy.base_deployer import Installer
+from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import INFER_OPERATOR
 
 
-class ClusterdInstaller(Installer):
-    component_name = 'clusterd'
-
-    def get_yaml_path(self):
-        """pick clusterd deployment yaml, exclude fdConfig.yaml and other config files"""
-        for root, _, files in os.walk(self.extract_dir):
-            for filename in files:
-                if filename.startswith('clusterd-v') and filename.endswith('.yaml'):
-                    return os.path.join(root, filename)
-        raise RuntimeError("Failed to find clusterd yaml in {}".format(self.extract_dir))
+class InferOperatorDeploymentTest(unittest.TestCase):
+    def test_infer_operator_deployment(self):
+        """Deploy infer-operator and verify the running image."""
+        deploy_for_test(self, INFER_OPERATOR)

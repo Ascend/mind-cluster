@@ -14,18 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import os
+import unittest
 
-from presmoke.tools.component_deploy.base_deployer import Installer
+from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import DPU_EXPORTER
 
 
-class NpuExporterInstaller(Installer):
-    component_name = 'npu-exporter'
-
-    def get_yaml_path(self):
-        """pick npu-exporter deployment yaml, exclude fdConfig.yaml and other config files"""
-        for root, _, files in os.walk(self.extract_dir):
-            for filename in files:
-                if filename.startswith('npu-exporter-v') and "1usoc" not in filename and filename.endswith('.yaml'):
-                    return os.path.join(root, filename)
-        raise RuntimeError("Failed to find npu-exporter yaml in {}".format(self.extract_dir))
+class DpuExporterDeploymentTest(unittest.TestCase):
+    def test_dpu_exporter_deployment(self):
+        """Deploy dpu-exporter and verify the running image."""
+        deploy_for_test(self, DPU_EXPORTER)
