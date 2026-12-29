@@ -1,18 +1,17 @@
-/*
- * Copyright 2026 Huawei Technologies Co., Ltd.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+/* Copyright 2026 Huawei Technologies Co., Ltd.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+*/
 
 // Package kubeclient provides the k8s client used by the DRA driver for node
 // operations, such as writing the component version annotation.
@@ -21,6 +20,7 @@ package kubeclient
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"time"
 
@@ -43,6 +43,18 @@ const retryTime = 3
 type ClientK8s struct {
 	ClientSet coreclientset.Interface
 	NodeName  string
+}
+
+// NewCoreClient creates a core Kubernetes client from the shared configuration.
+func NewCoreClient(config *draFlags.KubeClientConfig) (coreclientset.Interface, error) {
+	if config == nil {
+		return nil, errors.New("Kubernetes client config is required")
+	}
+	clientSets, err := config.NewClientSets()
+	if err != nil {
+		return nil, err
+	}
+	return clientSets.Core, nil
 }
 
 // NewClientK8s builds a ClientK8s from the kube client config and node name.
