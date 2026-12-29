@@ -14,49 +14,33 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import logging
-import os
 
-from presmoke.tools.command_tools import ClassCLI
-from presmoke.tools.common import select_package
-from presmoke.tools.component_deploy.deploy_ascend_operator import AscendOperatorInstaller
-from presmoke.tools.component_deploy.deploy_clusterd import ClusterdInstaller
-from presmoke.tools.component_deploy.deploy_device_plugin import DevicePluginInstaller
-from presmoke.tools.component_deploy.deploy_noded import NodedInstaller
-from presmoke.tools.component_deploy.deploy_npu_exporter import NpuExporterInstaller
+import logging
+from pathlib import Path
+
+from presmoke.tools.common import get_arch, select_package
+from presmoke.tools.component_deploy.base_deployer import CORE_CONTROLLERS, VOLCANO, Installer
 from presmoke.tools.component_deploy.deploy_volcano import VolcanoInstaller
 
 logger = logging.getLogger(__name__)
 
 
-class InstallManager:
-    def __init__(self, ip, username, password, resource_dir, component_name):
-        if not resource_dir or not os.path.isdir(resource_dir):
-            raise ValueError(f"Invalid package directory: {resource_dir!r}")
-        self.component_name = component_name
-        self.resource_dir = resource_dir
-        cli = ClassCLI(ip, username, password)
-        self.installer_dict = {
-            'device-plugin': DevicePluginInstaller(cli, resource_dir),
-            'ascend-operator': AscendOperatorInstaller(cli, resource_dir),
-            'noded': NodedInstaller(cli, resource_dir),
-            'npu-exporter': NpuExporterInstaller(cli, resource_dir),
-            'volcano': VolcanoInstaller(cli, resource_dir),
-            'clusterd': ClusterdInstaller(cli, resource_dir),
-        }
+def component_package(resource_dir, component):
+    """Find this component's ZIP for the executor architecture."""
+    if component not in CORE_CONTROLLERS:
+        raise ValueError(f'Unsupported component: {component}')
+    if not resource_dir or not Path(resource_dir).is_dir():
+        raise ValueError(f'Invalid PR_OUTPUT_DIR: {resource_dir!r}')
+    name = select_package(resource_dir, f'Ascend-mindxdl-{component}_?*_linux-{get_arch()}.zip')
+    if not name:
+        return None
+    package = Path(resource_dir) / name
+    if not package.stat().st_size:
+        raise RuntimeError(f'Empty package: {package}')
+    return package
 
-    def entry(self):
-        """Return the verified Pods, or an empty list when the PR has no package for this component."""
-        installer = self.installer_dict[self.component_name]
-        pattern = f"Ascend-mindxdl-{self.component_name}_?*_linux-{installer.arch}.zip"
-        package = select_package(self.resource_dir, pattern)
-        if not package:
-            other = select_package(self.resource_dir, f"Ascend-mindxdl-{self.component_name}_?*_linux-*.zip")
-            if other:
-                raise RuntimeError(f'Expected {installer.arch} package for {self.component_name}, got {other}')
-            logger.info("No %s package for %s, keeping existing deployment", installer.arch, self.component_name)
-            return []
 
-        logger.info("Deploying %s from %s", self.component_name, package)
-        installer.package_name = package
-        return installer.run()
+def install_component(client, component, package):
+    logger.info('Deploying %s from %s', component, package)
+    installer = VolcanoInstaller if component == VOLCANO else Installer
+    return installer(client, package, component).run()

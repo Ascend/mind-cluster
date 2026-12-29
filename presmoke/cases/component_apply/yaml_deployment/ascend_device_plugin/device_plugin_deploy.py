@@ -17,9 +17,10 @@
 import unittest
 
 from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import DEVICE_PLUGIN
 
 
 class DevicePluginDeploymentTest(unittest.TestCase):
     def test_device_plugin_deployment(self):
-        """test_device_plugin_deployment deploys the device-plugin PR package and restores the daily deployment."""
-        deploy_for_test(self, 'device-plugin')
+        """Deploy device-plugin and verify the running image."""
+        deploy_for_test(self, DEVICE_PLUGIN)

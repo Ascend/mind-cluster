@@ -14,18 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import os
+import unittest
 
-from presmoke.tools.component_deploy.base_deployer import Installer
+from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import RDMA_DEVICE_PLUGIN
 
 
-class NodedInstaller(Installer):
-    component_name = 'noded'
-
-    def get_yaml_path(self):
-        """pick noded deployment yaml, exclude fdConfig.yaml and other config files"""
-        for root, _, files in os.walk(self.extract_dir):
-            for filename in files:
-                if filename.startswith('noded-v') and filename.endswith('.yaml'):
-                    return os.path.join(root, filename)
-        raise RuntimeError("Failed to find noded yaml in {}".format(self.extract_dir))
+class RdmaDevicePluginDeploymentTest(unittest.TestCase):
+    def test_rdma_device_plugin_deployment(self):
+        """Deploy the RDMA device plugin and verify the running image."""
+        deploy_for_test(self, RDMA_DEVICE_PLUGIN)

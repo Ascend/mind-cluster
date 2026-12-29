@@ -17,9 +17,10 @@
 import unittest
 
 from presmoke.cases.component_apply.yaml_deployment.common import deploy_for_test
+from presmoke.tools.component_deploy.base_deployer import NPU_EXPORTER
 
 
 class NpuExporterDeploymentTest(unittest.TestCase):
     def test_npu_exporter_deployment(self):
-        """test_npu_exporter_deployment deploys the npu-exporter PR package and restores the daily deployment."""
-        deploy_for_test(self, 'npu-exporter')
+        """Deploy npu-exporter and verify the running image."""
+        deploy_for_test(self, NPU_EXPORTER)

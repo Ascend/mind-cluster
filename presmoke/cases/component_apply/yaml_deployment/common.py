@@ -14,17 +14,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+
+from contextlib import closing
+
 from presmoke.set_env import PR_OUTPUT_DIR, ipv4_address, password, username
 from presmoke.tools.command_tools import ClassCLI
-from presmoke.tools.component_deploy.base_deployer import restore_component
-from presmoke.tools.component_deploy.deploy_component import InstallManager
+from presmoke.tools.component_deploy.deploy_component import component_package, install_component
 
 
 def deploy_for_test(case, component):
-    """Require a PR package for a standalone case and restore the daily deployment on exit."""
-    client = ClassCLI(ipv4_address, username, password)
-    case.addCleanup(client.close)
-    manager = InstallManager(ipv4_address, username, password, PR_OUTPUT_DIR, component)
-    pods = manager.entry()
-    case.assertTrue(pods, f'No {component} package in {PR_OUTPUT_DIR}')
-    case.addCleanup(restore_component, client, component)
+    """Leave the verified deployment running for the following feature tests."""
+    package = component_package(PR_OUTPUT_DIR, component)
+    if package is None:
+        case.skipTest(f'No matching {component} ZIP in {PR_OUTPUT_DIR}')
+    with closing(ClassCLI(ipv4_address, username, password)) as client:
+        pods = install_component(client, component, package)
+    case.assertTrue(pods, f'No verified Pods for {component}')

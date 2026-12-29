@@ -25,27 +25,62 @@ from pathlib import Path
 import yaml
 
 from presmoke.tools.kubernetes_tools import (
+    DEVICE_PLUGIN_DAEMONSET,
     CoreWorkload,
     inspect_image,
-    needs_daily_restore,
+    verify_controller_image,
     verify_workload_pods,
 )
 from presmoke.set_env import BACKUP_YAML_DIR, MIND_CLUSTER_YAML_DIR
 from presmoke.tools.common import get_arch
 
+DEVICE_PLUGIN = 'device-plugin'
+ASCEND_OPERATOR = 'ascend-operator'
+NODED = 'noded'
+NPU_EXPORTER = 'npu-exporter'
+VOLCANO = 'volcano'
+CLUSTERD = 'clusterd'
+INFER_OPERATOR = 'infer-operator'
+DPU_EXPORTER = 'dpu-exporter'
+RDMA_DEVICE_PLUGIN = 'k8s-rdma-shared-dev-plugin'
+
 CORE_CONTROLLERS = {
-    'device-plugin': ['ascend-device-plugin-daemonset'],
-    'ascend-operator': ['ascend-operator-manager'],
-    'noded': ['noded'],
-    'npu-exporter': ['npu-exporter'],
-    'volcano': ['volcano-controllers', 'volcano-scheduler'],
-    'clusterd': ['clusterd'],
+    DEVICE_PLUGIN: [DEVICE_PLUGIN_DAEMONSET],
+    ASCEND_OPERATOR: ['ascend-operator-manager'],
+    NODED: [NODED],
+    NPU_EXPORTER: [NPU_EXPORTER],
+    VOLCANO: ['volcano-controllers', 'volcano-scheduler'],
+    CLUSTERD: [CLUSTERD],
+    INFER_OPERATOR: ['infer-operator-manager'],
+    DPU_EXPORTER: [DPU_EXPORTER],
+    RDMA_DEVICE_PLUGIN: ['rdma-shared-dp-ds'],
+}
+
+DAILY_COMPONENTS = {
+    # Add INFER_OPERATOR once both A2 daily jobs deploy it and back up its YAML.
+    'A2': (DEVICE_PLUGIN, VOLCANO, ASCEND_OPERATOR, CLUSTERD, NODED, NPU_EXPORTER),
+}
+
+MANIFEST_PREFIXES = {
+    DEVICE_PLUGIN: 'device-plugin-volcano',
+    RDMA_DEVICE_PLUGIN: 'k8s-rdma-shared-dp',
 }
 
 
 def manifest_pattern(component):
-    prefix = 'device-plugin-volcano' if component == 'device-plugin' else component
+    prefix = MANIFEST_PREFIXES.get(component, component)
     return f'{prefix}-v[0-9]*.yaml'
+
+
+def daily_manifest(component):
+    """Select the daily YAML before the working directory is initialized."""
+    if not BACKUP_YAML_DIR:
+        raise RuntimeError('Set BACKUP_YAML_DIR to the daily backup directory')
+    pattern = manifest_pattern(component)
+    backups = list(Path(BACKUP_YAML_DIR).glob(pattern))
+    if len(backups) != 1 or not backups[0].is_file() or not backups[0].stat().st_size:
+        raise RuntimeError(f'Expected one nonempty {pattern} in {BACKUP_YAML_DIR}, found {backups}')
+    return backups[0]
 
 
 def manifest_paths(component):
@@ -55,14 +90,11 @@ def manifest_paths(component):
     backup_dir, work_dir = Path(BACKUP_YAML_DIR), Path(MIND_CLUSTER_YAML_DIR)
     if backup_dir.samefile(work_dir):
         raise RuntimeError('The working directory must be separate from the daily backup')
-    pattern = manifest_pattern(component)
-    backups = list(backup_dir.glob(pattern))
-    active = list(work_dir.glob(pattern))
-    if len(backups) != 1 or not backups[0].is_file() or not backups[0].stat().st_size:
-        raise RuntimeError(f'Expected one nonempty {pattern} in {backup_dir}, found {backups}')
+    backup = daily_manifest(component)
+    active = list(work_dir.glob(manifest_pattern(component)))
     if len(active) > 1 or (active and not active[0].is_file()):
         raise RuntimeError(f'Invalid working manifests for {component}: {active}')
-    return backups[0], active[0] if active else work_dir / backups[0].name
+    return backup, active[0] if active else work_dir / backup.name
 
 
 def parse_core_workloads(documents, component: str) -> list[CoreWorkload]:
@@ -98,60 +130,72 @@ def parse_core_workloads(documents, component: str) -> list[CoreWorkload]:
     return list(targets.values())
 
 
-def apply_manifest(client, current, filename, content, targets: list[CoreWorkload]) -> list[dict]:
-    """Publish the working YAML once the selected Pods are Ready and use the expected images."""
-    image_ids = {target.image: inspect_image(client, target.image) for target in targets}
+def write_manifest(current, filename, content):
+    """Replace the working copy atomically, even when the version in its name changes."""
     with tempfile.TemporaryDirectory(dir=current.parent) as tmp:
-        temp_yaml = Path(tmp) / filename
-        temp_yaml.write_bytes(content)
-        client.run_checked(f'kubectl apply -f {shlex.quote(str(temp_yaml))}', timeout=30)
-        pods = []
-        for target in targets:
-            pods.extend(verify_workload_pods(client, target, image_ids[target.image]))
-        temp_yaml.replace(current)
-        if current.name != filename:
-            current.rename(current.with_name(filename))
-    client.logger.info('Applied %s', filename)
+        staged = Path(tmp) / filename
+        staged.write_bytes(content)
+        staged.replace(current)
+        return current.rename(current.with_name(filename)) if current.name != filename else current
+
+
+def apply_manifest(client, path, targets: list[CoreWorkload]) -> list[dict]:
+    image_ids = {target.image: inspect_image(client, target.image) for target in targets}
+    client.run_checked(f'kubectl apply -f {shlex.quote(str(path))}', timeout=30)
+    pods = []
+    for target in targets:
+        pods.extend(verify_workload_pods(client, target, image_ids[target.image]))
+    client.logger.info('Applied %s', path.name)
     return pods
+
+
+def ensure_daily_baseline(client, generation):
+    """Check the live cluster once before any PR deployments, restoring each affected component once."""
+    components = DAILY_COMPONENTS.get(generation)
+    if not components:
+        raise ValueError(f'No daily components configured for {generation}')
+    for component in components:
+        backup = daily_manifest(component)
+        targets = parse_core_workloads(yaml.safe_load_all(backup.read_bytes()), component)
+        try:
+            for target in targets:
+                verify_controller_image(client, target)
+            for target in targets:
+                verify_workload_pods(client, target, inspect_image(client, target.image))
+        except AssertionError as error:
+            client.logger.warning('Restoring daily %s: %s', component, error)
+            # apply_manifest checks the rollout, Pod readiness and image IDs for all controllers.
+            apply_manifest(client, backup, targets)
+            for target in targets:
+                verify_controller_image(client, target)
+
+
+def needs_recovery(component):
+    """Only deployments with a modified working YAML need the daily manifest reapplied."""
+    if not MIND_CLUSTER_YAML_DIR or not Path(MIND_CLUSTER_YAML_DIR).is_dir():
+        raise RuntimeError('Set MIND_CLUSTER_YAML_DIR to the working directory')
+    if not any(Path(MIND_CLUSTER_YAML_DIR).glob(manifest_pattern(component))):
+        return False
+    backup, current = manifest_paths(component)
+    return current.name != backup.name or current.read_bytes() != backup.read_bytes()
 
 
 def restore_component(client, component):
     backup, current = manifest_paths(component)
     content = backup.read_bytes()
     targets = parse_core_workloads(yaml.safe_load_all(content), component)
-    apply_manifest(client, current, backup.name, content, targets)
-
-
-def ensure_daily_baseline(client):
-    """Check all six components before selecting this PR's packages."""
-    for component in CORE_CONTROLLERS:
-        backup, _ = manifest_paths(component)
-        targets = parse_core_workloads(yaml.safe_load_all(backup.read_bytes()), component)
-        # Check both Volcano controllers before changing either one.
-        restore_required = False
-        for target in targets:
-            if needs_daily_restore(client, target):
-                restore_required = True
-            else:
-                verify_workload_pods(client, target, inspect_image(client, target.image))
-        if restore_required:
-            client.logger.warning('Restoring leftover presmoke deployment: %s', component)
-            restore_component(client, component)
+    apply_manifest(client, backup, targets)
+    # A failed restore must leave the working YAML available for the next recovery attempt.
+    write_manifest(current, backup.name, content)
 
 
 class Installer:
-    component_name = ''
-    user_id = 9000
-    group_id = 9000
-
-    def __init__(self, client, resource_dir):
+    def __init__(self, client, package, component_name):
+        self.component_name = component_name
         self.module = client
-        self.resources_dir = resource_dir
-        self.package_name = ""
+        self.package = package
         self.arch = get_arch()
-        self.package_dir = os.path.join('/workspace/', 'dlPackage', self.arch, self.component_name)
         self.extract_dir = os.path.join('/workspace/', 'dlDeployPackages', self.arch, self.component_name)
-        self.dl_log = '/var/log/mindx-dl'
         self.registry = os.getenv('PRESMOKE_IMAGE_REGISTRY', '').strip().rstrip('/')
         self.yaml_file_path = ''
 
@@ -165,18 +209,18 @@ class Installer:
 
     def get_yaml_path(self):
         """Return the deployment YAML selected by the component installer."""
-        raise NotImplementedError
+        pattern = manifest_pattern(self.component_name)
+        matches = [path for path in Path(self.extract_dir).rglob(pattern) if path.is_file()]
+        if len(matches) != 1:
+            raise RuntimeError(f'Expected one {pattern} in {self.extract_dir}, found {matches}')
+        return str(matches[0])
 
     def check_and_prepare(self):
         if self.component_name not in CORE_CONTROLLERS:
             raise RuntimeError(f'Unknown component: {self.component_name}')
-        if os.path.exists(self.package_dir):
-            shutil.rmtree(self.package_dir)
-        shutil.copytree(self.resources_dir, self.package_dir)
-        src = os.path.join(self.package_dir, self.package_name)
         if os.path.exists(self.extract_dir):
             shutil.rmtree(self.extract_dir)
-        with zipfile.ZipFile(src) as zf:
+        with zipfile.ZipFile(self.package) as zf:
             zf.extractall(self.extract_dir)
         yaml_file = self.get_yaml_path()
         if not os.path.exists(yaml_file):
@@ -208,24 +252,13 @@ class Installer:
             raise RuntimeError(f'Expected one image for {self.component_name}, got {images}')
         self.module.run_checked(f'docker build -t {shlex.quote(images[0])} .', path=build_dir, timeout=60)
 
-    def create_log_dir(self):
-        log_path = os.path.join(self.dl_log, self.component_name)
-        if not os.path.exists(log_path):
-            if not hasattr(os, 'chown'):
-                raise NotImplementedError("Creating component log directories requires os.chown")
-            os.makedirs(log_path, 0o750)
-            shutil.chown(log_path, user=self.user_id, group=self.group_id)
-
-    def install(self):
-        # The container uses numeric IDs. Do not change a group on the host.
-        self.create_log_dir()
-
     def create_namespace(self):
         # Volcano and NPU Exporter include Namespace resources in their YAML.
         namespaces = {
-            'ascend-operator': ('mindx-dl',),
-            'noded': ('mindx-dl',),
-            'clusterd': ('mindx-dl', 'cluster-system'),
+            ASCEND_OPERATOR: ('mindx-dl',),
+            INFER_OPERATOR: ('mindx-dl',),
+            NODED: ('mindx-dl',),
+            CLUSTERD: ('mindx-dl', 'cluster-system'),
         }
         for name in namespaces.get(self.component_name, ()):
             found = self.module.run_checked(f'kubectl get namespace {name} --ignore-not-found -o name', timeout=10)
@@ -233,8 +266,10 @@ class Installer:
                 self.module.run_checked(f'kubectl create namespace {name}', timeout=10)
 
     def run(self):
-        self.check_and_prepare()
         backup, current = manifest_paths(self.component_name)
+        if current.exists() and current.read_bytes() != backup.read_bytes():
+            raise RuntimeError(f'Restore {self.component_name} before redeploying: {current}')
+        self.check_and_prepare()
         manifest = Path(self.yaml_file_path)
         if not manifest.match(manifest_pattern(self.component_name)):
             raise RuntimeError(f'Unexpected manifest for {self.component_name}: {manifest}')
@@ -242,15 +277,7 @@ class Installer:
         targets = parse_core_workloads(documents, self.component_name)
         self.build(targets)
         content = yaml.safe_dump_all(documents, allow_unicode=True, sort_keys=False).encode('utf-8')
-        self.install()
         self.create_namespace()
-        try:
-            return apply_manifest(self.module, current, manifest.name, content, targets)
-        except Exception as error:
-            # kubectl may update some resources before reporting a failure.
-            self.module.logger.error('Deploying %s failed, restoring %s', self.component_name, backup)
-            try:
-                restore_component(self.module, self.component_name)
-            except Exception as recovery_error:
-                raise RuntimeError(f'Deployment failed: {error}. Recovery failed: {recovery_error}') from recovery_error
-            raise
+        # Record the PR manifest before kubectl can make a partial change.
+        path = write_manifest(current, manifest.name, content)
+        return apply_manifest(self.module, path, targets)

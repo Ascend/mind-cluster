@@ -14,6 +14,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+import shlex
+
 from presmoke.tools.ssh_client import ClassSsh
 
 
@@ -24,9 +26,11 @@ class ClassCLI(ClassSsh):
             command_dict["directory"] = path
         return self.cmd(command_dict, timeout=timeout)
 
-    def run_checked(self, command, timeout=60, path=None):
-        """Return stdout on success. Use execute_command for expected failures."""
-        result = self.execute_command(command, timeout=timeout, path=path)
+    def run_checked(self, command, timeout=60, path=None, inputList=None):
+        """Run a shell command or a sequence of arguments and return stdout on success."""
+        if isinstance(command, (list, tuple)):
+            command = shlex.join(map(str, command))
+        result = self.execute_command(command, timeout=timeout, path=path, inputList=inputList)
         if result["rc"] != 0:
             detail = result["stderr"] or result["stdout"] or "no output"
             message = f"Command failed on {self.ip} (rc={result['rc']}): {command}\n{detail}"
