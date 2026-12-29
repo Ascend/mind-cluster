@@ -95,7 +95,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
             <strong>resourceClaimTemplateName: ascend-npu-template</strong>
           containers:
           - name: test
-            image: ubuntu:22.04
+            image: ubuntu:24.04
             imagePullPolicy: IfNotPresent
             command:
             - /bin/bash
@@ -290,7 +290,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
 ## 方案二：使用扩展资源名申请资源<a name="section_scheme_extended_resource"></a>
 
-不创建ResourceClaim，直接在Pod的`resources.requests`与`resources.limits`中配置扩展资源名申请未切分的物理整卡。kube-scheduler按DeviceClass的`extendedResourceName`匹配设备，自动合成ResourceClaim并完成分配，分配结果记录在`pod.status.extendedResourceClaimStatus`中。
+不创建ResourceClaim，直接在Pod（或Pod模板）的`resources.requests`与`resources.limits`中配置扩展资源名申请未切分的物理整卡。kube-scheduler按DeviceClass的`extendedResourceName`匹配设备，自动合成ResourceClaim并完成分配，分配结果记录在`pod.status.extendedResourceClaimStatus`中。
 
 该方式只支持申请未切分的物理整卡。`resources.requests`与`resources.limits`必须同时配置且数值相等，取值`1`表示申请一张未切分的物理整卡。`static-vnpu.huawei.com`与`dynamic-vnpu.huawei.com`没有`extendedResourceName`，虚拟卡不能使用这种方式申请，请改用[方案一](#section_scheme_claim_template)。
 
@@ -314,28 +314,39 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
     >
     > 同一节点不要同时部署Ascend Device Plugin。Device Plugin上报的扩展资源名与本表相同，两者同时存在会对同一张卡重复计数，并触发资源名冲突。
 
-2. 创建`dra-extended-npu.yaml`文件，业务Pod只需配置`requests`与`limits`，不配置`spec.resourceClaims`：
+2. 创建`dra-extended-npu.yaml`文件。以下以多副本Deployment为例，Pod模板中的业务容器只需配置`requests`与`limits`，Pod模板不配置`spec.resourceClaims`：
 
     <pre codetype="yaml">
-    apiVersion: v1
-    kind: Pod
+    apiVersion: apps/v1
+    kind: Deployment
     metadata:
       name: dra-extended-npu
       namespace: default
+      labels:
+        app: dra-extended-npu
     spec:
-      containers:
-      - name: test
-        image: ubuntu:22.04
-        imagePullPolicy: IfNotPresent
-        command:
-        - /bin/bash
-        - -c
-        - sleep inf
-        resources:
-          <strong>requests:</strong>
-            <strong>huawei.com/npu: 1     # 申请1张未切分的物理整卡，按需修改</strong>
-          <strong>limits:</strong>
-            <strong>huawei.com/npu: 1     # 必须与requests相等</strong>
+      <strong>replicas: 2                               # 副本数，示例下发2个Pod，按需修改</strong>
+      selector:
+        matchLabels:
+          app: dra-extended-npu
+      template:
+        metadata:
+          labels:
+            app: dra-extended-npu
+        spec:
+          containers:
+          - name: test
+            image: ubuntu:24.04
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/bash
+            - -c
+            - sleep inf
+            resources:
+              <strong>requests:</strong>
+                <strong>huawei.com/npu: 1     # 申请1张未切分的物理整卡，按需修改</strong>
+              <strong>limits:</strong>
+                <strong>huawei.com/npu: 1     # 必须与requests相等</strong>
     </pre>
 
 ### 下发任务<a name="section_extended_apply"></a>
@@ -346,29 +357,31 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
    kubectl apply -f dra-extended-npu.yaml
    ```
 
-2. 验证Pod进入Running状态，且调度器已完成资源分配。
+2. 验证所有Pod进入Running状态，且调度器已完成资源分配。
 
    ```bash
-   kubectl get pod dra-extended-npu
-   kubectl get pod dra-extended-npu -o jsonpath='{.status.extendedResourceClaimStatus.resourceClaimName}'
+   kubectl get pod -l app=dra-extended-npu
+   kubectl get pod -l app=dra-extended-npu -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.extendedResourceClaimStatus.resourceClaimName}{"\n"}{end}'
    ```
 
-   回显示例如下，第一条`STATUS`为`Running`表示容器已启动，第二条输出的`resourceClaimName`非空表示调度器已完成资源分配：
+   回显示例如下，第一条命令中所有Pod的`STATUS`为`Running`表示容器已启动，第二条命令中每个Pod输出的`resourceClaimName`非空表示调度器已完成资源分配：
 
    ```output
-   NAME                READY   STATUS    RESTARTS   AGE
-   dra-extended-npu    1/1     Running   0          25s
+   NAME                               READY   STATUS    RESTARTS   AGE
+   dra-extended-npu-5f7c8d9b6-abcde   1/1     Running   0          25s
+   dra-extended-npu-5f7c8d9b6-fghij   1/1     Running   0          25s
 
-   dra-extended-npu-abcde
+   dra-extended-npu-5f7c8d9b6-abcde    <claim-name-1>
+   dra-extended-npu-5f7c8d9b6-fghij    <claim-name-2>
    ```
 
-3. 进入业务Pod容器，验证NPU设备已注入。
+3. 进入任一业务Pod容器，验证NPU设备已注入。
 
    ```bash
-   kubectl exec -it dra-extended-npu -- ls /dev/davinci*
+   kubectl exec -it <pod-name> -- ls /dev/davinci*
    ```
 
-   回显示例如下：
+   其中，`<pod-name>`替换为上一步查询到的任一Pod名称。回显示例如下：
 
    ```output
    /dev/davinci0
@@ -376,9 +389,9 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
 
 ### 删除任务<a name="section_extended_delete"></a>
 
-删除Pod后，kubelet会自动调用DRA插件的`UnprepareResourceClaims`回调，释放设备并清理CDI spec文件。与本方案合成的ResourceClaim由集群随Pod一并清理，无需手工删除。
+删除Deployment后，每个Pod被删除时kubelet会自动调用DRA插件的`UnprepareResourceClaims`回调，释放设备并清理CDI spec文件。与本方案合成的ResourceClaim由集群随对应Pod一并清理，无需手工删除。
 
-1. 删除Pod。
+1. 删除Deployment。
 
    ```bash
    kubectl delete -f dra-extended-npu.yaml
@@ -387,7 +400,7 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
    回显示例如下：
 
    ```output
-   pod "dra-extended-npu" deleted
+   deployment.apps "dra-extended-npu" deleted
    ```
 
 2. 验证设备已释放。
@@ -403,9 +416,11 @@ Ascend DRA基于Kubernetes动态资源分配（Dynamic Resource Allocation，DRA
    devices unprepared for claim <claim-uid>
    ```
 
+   多副本场景下，每个Pod被删除时均会输出上述日志。
+
 3. 确认CDI spec文件已清理。
 
-   在原Pod所在节点执行以下命令：
+   在已删除Pod所在的各节点分别执行以下命令：
 
    ```bash
    ls /var/run/cdi/
