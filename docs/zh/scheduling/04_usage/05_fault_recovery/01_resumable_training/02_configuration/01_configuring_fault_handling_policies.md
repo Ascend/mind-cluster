@@ -469,7 +469,7 @@ spec:
 **前提条件<a name="zh-cn_topic_0000002194466236_section138036504533"></a>**
 
 - 在相应节点上完成以下组件的安装：Ascend Docker Runtime、Ascend Operator、ClusterD、Ascend Device Plugin和Volcano（以上MindCluster组件版本均需与TaskD配套），详细安装步骤请参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)。
-- 在容器内安装TorchNPU（2.10.0及以上版本）、CANN（9.2.0及以上版本）、TaskD和MindIO（26.3.0及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
+- 在容器内安装TorchNPU（2.10.0及以上版本）、CANN（9.2.0及以上版本）、TaskD（26.3.0及以上版本）和MindIO（26.3.0及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
 
 **操作步骤<a name="section188080175496"></a>**
 
@@ -574,40 +574,24 @@ spec:
 **前提条件<a name="zh-cn_topic_0000002194466236_section138036504533-duplicate-3"></a>**
 
 - 在相应节点上完成以下组件的安装：Ascend Docker Runtime、Ascend Operator、ClusterD、Ascend Device Plugin和Volcano（以上MindCluster组件版本均需与TaskD配套），详细安装步骤请参见[安装部署](../../../../03_installation_guide/02_installation/00_helm_installation.md)。
-- 在容器内安装TorchNPU（7.1.RC1及以上版本）、CANN（8.2.RC1及以上版本）、TaskD（7.2.RC1及以上版本）和MindIO（7.2.RC1及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
+- 在容器内安装TorchNPU（2.10.0及以上版本）、CANN（9.2.0及以上版本）、TaskD（26.3.0及以上版本）和MindIO（26.3.0及以上版本），详情请参见[制作MindSpeed LLM训练镜像（PyTorch框架）](../03_examples_and_verification/01_pytorch_examples_and_verification.md#ZH-CN_TOPIC_0000002511426469)。
 
 **操作步骤<a name="section188080175496-duplicate-2"></a>**
 
-1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
-    1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本）。manager.py文件内容如下所示。
+1. 拉起TaskD Manager。
 
-        ```Python
-        from taskd.api import init_taskd_manager, start_taskd_manager
-        import os
+    根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取[samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash](https://gitcode.com/Ascend/mindcluster-deploy/tree/release_v26.3.0/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash)目录下的`scripts/train_start.sh`和`manager.py`，在管理节点构造如下目录结构。
 
-        job_id=os.getenv("MINDX_TASK_ID")
-        node_nums=XX         # 用户填入任务节点总数
-        proc_per_node=XX     # 用户填入任务每个节点的训练进程数量
+    ```text
+    scripts/
+    └── train_start.sh
+    manager.py
+    ```
 
-        init_taskd_manager({"job_id":job_id, "node_nums": node_nums, "proc_per_node": proc_per_node})
-        start_taskd_manager()
-        ```
-
-        >[!NOTE]
-        >manager.py文件中的参数详细说明请参见[def init\_taskd\_manager\(config:dict\) -\> bool](../../../../06_api/07_taskd/04_taskd_manager_apis.md#def-init_taskd_managerconfigdict---bool)。
-
-    2. 在训练脚本中增加以下代码，拉起TaskD Manager。
-
-        ```shell
-        sed -i '/import os/i import taskd.python.adaptor.patch' $(pip3 show torch | grep Location | awk -F ' ' '{print $2}')/torch/distributed/run.py
-        export TASKD_PROCESS_ENABLE="on"
-        if [[ "${RANK}" == 0 ]]; then
-            export MASTER_ADDR=${POD_IP}
-            python /job/code/manager.py 2>> /job/code/alllogs/$MINDX_TASK_ID/taskd/error.log &           # manager.py具体执行路径由当前路径决定，error.log日志路径需提前创建
-        fi
-
-        torchrun ...
-        ```
+    >[!NOTE]
+    >
+    >- 样例已内置TaskD patch注入、libtaskd.so预加载、`TASKD_PROCESS_ENABLE`（默认`on`）和manager拉起，无需再手工修改`torch/distributed/run.py`或添加manager启动代码。
+    >- 样例的manager.py从环境变量`WORLD_SIZE`和`LOCAL_WORLD_SIZE`中自动计算节点总数和每节点训练进程数，弹性扩缩容后重新拉起任务时无需手工修改参数。
 
 2. 修改任务YAML。
 
@@ -618,8 +602,8 @@ spec:
            labels:
              ...
              <strong>fault-scheduling: "grace"</strong>
+             <strong>fault-retry-times: "10"                  # 业务面故障无条件重试次数，取值为正整数；需要在业务面故障场景下开启弹性训练时，必须配置</strong>
          ...
-        ...
            annotations:
              ...
              <strong>wait-reschedule-timeout: "270" # 进程级别重调度等待故障节点重调度的超时时间，默认为270秒，取值范围为30~270。进程级别重调度和弹性训练均开启时，等待此时间后若故障节点调度成功，则进行进程级别重调度，否则触发弹性训练</strong>
@@ -627,8 +611,12 @@ spec:
          ...
         ...
         spec:
+          runPolicy:
+            schedulingPolicy:
+              <strong>minAvailable: 2                     # 参与弹性扩缩容的任务总副本数，扩缩容时需同步修改，且需与Master和Worker的replicas之和保持一致</strong>
           replicaSpecs:
             Master:
+              replicas: 1
               template:
                 spec:
                   containers:
@@ -643,13 +631,14 @@ spec:
                     args:
                       - |
                         ...
-                        bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
+                        bash scripts/train_start.sh \
                           ...
                     <strong>ports:</strong>
                        <strong>- containerPort: 9601                # 在所有的Pod下增加TaskD通信使用的端口9601</strong>
                          <strong>name: taskd-port</strong>
         ...
             Worker:
+              replicas: 1
               template:
                 spec:
                   containers:
@@ -664,7 +653,7 @@ spec:
                     args:
                       - |
                         ...
-                        bash scripts/train_start.sh /job/code /job/output pretrain_gpt.py \
+                        bash scripts/train_start.sh \
                           ...
                     <strong>ports:</strong>
                        <strong>- containerPort: 9601                # 在所有的Pod下增加TaskD通信使用的端口9601</strong>
@@ -673,13 +662,29 @@ spec:
 
 3. 修改训练框架代码。
 
-    进入“[mindcluster-deploy](https://gitcode.com/Ascend/mindxdl-deploy)”仓库，根据[mindcluster-deploy开源仓版本说明](../../../../07_references/05_appendix.md#mindcluster-deploy开源仓版本说明)进入版本对应分支，获取“samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/Qwen3”目录下的train\_start.sh文件，在管理节点构造成如下的目录结构。
+    根据[步骤1](#section188080175496-duplicate-2)获取样例`train_start.sh`后，按实际训练模型修改脚本中的模型入口和训练参数。弹性训练扩缩容前后使用检查点（CKPT）续训时，脚本中的并行策略和训练参数需按以下示例修改：
 
-    ```text
-    root@ubuntu:/data/atlas_dls/public/code/QWEN3_for_PyTorch_2.7_code/scripts#
-    scripts/
-    └── train_start.sh
+    ```shell
+    # 并行策略：弹性训练不支持EP（专家并行）大于1或CP（上下文并行）大于1，
+    # 通过调整DP（数据并行）规模实现扩缩容；TP和PP可根据模型实际情况调整，
+    # 示例中取TP=1、PP=1、EP=1、CP=1
+    TP=1
+    PP=1
+    EP=1
+    CP=1
+    MBS=1
+    GBS=48
+
+    TRAIN_ARGS="
+        ...
+        # 使用lr-warmup-fraction替代lr-warmup-iters配置warmup，避免warmup步数随GBS变化，
+        # 加载检查点（CKPT）时报OptimizerParamScheduler: class input value ... and
+        # checkpointvalue ... for warmup iterations do not match错误
+        --lr-warmup-fraction 0.01 \
+        ...
+    "
     ```
+
 <!-- end id6 -->
 
 ## 参数说明<a name="ZH-CN_TOPIC_0000002511346491"></a>
