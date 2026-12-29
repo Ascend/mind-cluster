@@ -1,4 +1,4 @@
-name: test-Nightly-CI-Component-pipeline_MindCluster.yml
+name: Nightly-CI-Component-pipeline_MindCluster.yml
 
 concurrency:
   max: 120
@@ -12,9 +12,12 @@ concurrency:
 # Runner 必须可访问 GitCode、制品库和 OBS。
 on:
   workflow_dispatch: {}
-  # schedule:
-  #   - cron: '0 9 * * *'
+  schedule:
+    - cron: '35 0 * * *'
 
+env:
+  VERSION: "26.3.0"
+  BUILD_IMAGE_X86: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:mindcluster_openeuler_2403_20261119
 
 stages:
   stage_prepare:
@@ -25,6 +28,7 @@ stages:
         name: 准备运行路径
         runs-on:
           - self-hosted
+          - version
           - x86
           - cpu=32
         container:
@@ -32,7 +36,6 @@ stages:
         outputs:
           context: ${{ steps.identity.outputs.context }}
           run_id: ${{ steps.identity.outputs.run_id }}
-          obs_prefix: ${{ steps.identity.outputs.obs_prefix }}
         steps:
           - name: 获取流水线代码
             uses: checkout
@@ -40,15 +43,13 @@ stages:
             id: identity
             shell: bash
             env:
-              SOURCE_REPO: ${{ atomgit.repositoryurl }}
-              SOURCE_REF: master
-              VERSION: "26.3.0"
+              SOURCE_REPO: https://gitcode.com/Ascend/mind-cluster.git
+              SOURCE_REF: release_v26.3.0
             run: |
               set -eo pipefail
               export RUN_ID="$(TZ=Asia/Shanghai date +%Y%m%d).${ATOMGIT_RUN_NUMBER:?ATOMGIT_RUN_NUMBER is required}"
-              export OBS_PREFIX="mind-cluster/daily/actions_migration/version/$VERSION/$RUN_ID"
+              export OBS_PREFIX="mind-cluster/daily/version/$VERSION/$RUN_ID"
               echo "run_id=$RUN_ID" >> "$ATOMGIT_OUTPUT"
-              echo "obs_prefix=$OBS_PREFIX" >> "$ATOMGIT_OUTPUT"
               python3 - <<'PY'
               import json, os
               context = {key.lower(): os.environ[key] for key in ("SOURCE_REPO", "SOURCE_REF", "VERSION", "RUN_ID", "OBS_PREFIX")}
@@ -62,7 +63,7 @@ stages:
     fail_fast: false
     jobs:
       Build_ascend_device_plugin_x86:
-        name: 编译打包 ascend-device-plugin（X86）
+        name: Build ascend-device-plugin（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -70,7 +71,7 @@ stages:
           runs_on_arch: x86
 
       Build_ascend_device_plugin_arm:
-        name: 编译打包 ascend-device-plugin（ARM）
+        name: Build ascend-device-plugin（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -78,7 +79,7 @@ stages:
           runs_on_arch: arm
 
       Build_ascend_docker_runtime_x86:
-        name: 编译打包 ascend-docker-runtime（X86）
+        name: Build ascend-docker-runtime（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -86,7 +87,7 @@ stages:
           runs_on_arch: x86
 
       Build_ascend_docker_runtime_arm:
-        name: 编译打包 ascend-docker-runtime（ARM）
+        name: Build ascend-docker-runtime（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -94,7 +95,7 @@ stages:
           runs_on_arch: arm
 
       Build_ascend_for_volcano_x86:
-        name: 编译打包 ascend-for-volcano（X86）
+        name: Build ascend-for-volcano（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -102,7 +103,7 @@ stages:
           runs_on_arch: x86
 
       Build_ascend_for_volcano_arm:
-        name: 编译打包 ascend-for-volcano（ARM）
+        name: Build ascend-for-volcano（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -110,7 +111,7 @@ stages:
           runs_on_arch: arm
 
       Build_npu_exporter_x86:
-        name: 编译打包 npu-exporter（X86）
+        name: Build npu-exporter（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -118,7 +119,7 @@ stages:
           runs_on_arch: x86
 
       Build_npu_exporter_arm:
-        name: 编译打包 npu-exporter（ARM）
+        name: Build npu-exporter（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -126,7 +127,7 @@ stages:
           runs_on_arch: arm
 
       Build_ascend_operator_x86:
-        name: 编译打包 ascend-operator（X86）
+        name: Build ascend-operator（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -134,7 +135,7 @@ stages:
           runs_on_arch: x86
 
       Build_ascend_operator_arm:
-        name: 编译打包 ascend-operator（ARM）
+        name: Build ascend-operator（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -142,7 +143,7 @@ stages:
           runs_on_arch: arm
 
       Build_noded_x86:
-        name: 编译打包 noded（X86）
+        name: Build noded（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -150,7 +151,7 @@ stages:
           runs_on_arch: x86
 
       Build_noded_arm:
-        name: 编译打包 noded（ARM）
+        name: Build noded（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -158,7 +159,7 @@ stages:
           runs_on_arch: arm
 
       Build_k8s_rdma_shared_dev_plugin_x86:
-        name: 编译打包 k8s-rdma-shared-dev-plugin（X86）
+        name: Build k8s-rdma-shared-dev-plugin（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -166,7 +167,7 @@ stages:
           runs_on_arch: x86
 
       Build_k8s_rdma_shared_dev_plugin_arm:
-        name: 编译打包 k8s-rdma-shared-dev-plugin（ARM）
+        name: Build k8s-rdma-shared-dev-plugin（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -174,7 +175,7 @@ stages:
           runs_on_arch: arm
 
       Build_ascend_dynamic_resource_allocation_x86:
-        name: 编译打包 ascend-dynamic-resource-allocation（X86）
+        name: Build ascend-dynamic-resource-allocation（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -182,7 +183,7 @@ stages:
           runs_on_arch: x86
 
       Build_ascend_dynamic_resource_allocation_arm:
-        name: 编译打包 ascend-dynamic-resource-allocation（ARM）
+        name: Build ascend-dynamic-resource-allocation（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -190,7 +191,7 @@ stages:
           runs_on_arch: arm
 
       Build_dpu_exporter_x86:
-        name: 编译打包 dpu-exporter（X86）
+        name: Build dpu-exporter（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -198,7 +199,7 @@ stages:
           runs_on_arch: x86
 
       Build_dpu_exporter_arm:
-        name: 编译打包 dpu-exporter（ARM）
+        name: Build dpu-exporter（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -206,7 +207,7 @@ stages:
           runs_on_arch: arm
 
       Build_ub_host_device_cni_x86:
-        name: 编译打包 ub-host-device-cni（X86）
+        name: Build ub-host-device-cni（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -214,7 +215,7 @@ stages:
           runs_on_arch: x86
 
       Build_ub_host_device_cni_arm:
-        name: 编译打包 ub-host-device-cni（ARM）
+        name: Build ub-host-device-cni（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -222,7 +223,7 @@ stages:
           runs_on_arch: arm
 
       Build_clusterd_x86:
-        name: 编译打包 clusterd（X86）
+        name: Build clusterd（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -230,7 +231,7 @@ stages:
           runs_on_arch: x86
 
       Build_clusterd_arm:
-        name: 编译打包 clusterd（ARM）
+        name: Build clusterd（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -238,7 +239,7 @@ stages:
           runs_on_arch: arm
 
       Build_taskd_x86:
-        name: 编译打包 taskd（X86）
+        name: Build taskd（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -246,7 +247,7 @@ stages:
           runs_on_arch: x86
 
       Build_taskd_arm:
-        name: 编译打包 taskd（ARM）
+        name: Build taskd（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -254,7 +255,7 @@ stages:
           runs_on_arch: arm
 
       Build_container_manager_x86:
-        name: 编译打包 container-manager（X86）
+        name: Build container-manager（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -262,7 +263,7 @@ stages:
           runs_on_arch: x86
 
       Build_container_manager_arm:
-        name: 编译打包 container-manager（ARM）
+        name: Build container-manager（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -270,7 +271,7 @@ stages:
           runs_on_arch: arm
 
       Build_infer_operator_x86:
-        name: 编译打包 infer-operator（X86）
+        name: Build infer-operator（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -278,7 +279,7 @@ stages:
           runs_on_arch: x86
 
       Build_infer_operator_arm:
-        name: 编译打包 infer-operator（ARM）
+        name: Build infer-operator（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -286,7 +287,7 @@ stages:
           runs_on_arch: arm
 
       Build_mindio_x86:
-        name: 编译打包 mindio（X86）
+        name: Build mindio（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -294,7 +295,7 @@ stages:
           runs_on_arch: x86
 
       Build_mindio_arm:
-        name: 编译打包 mindio（ARM）
+        name: Build mindio（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -302,7 +303,7 @@ stages:
           runs_on_arch: arm
 
       Build_ascend_faultdiag_x86:
-        name: 编译打包 ascend-faultdiag（X86）
+        name: Build ascend-faultdiag（X86）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -310,7 +311,7 @@ stages:
           runs_on_arch: x86
 
       Build_ascend_faultdiag_arm:
-        name: 编译打包 ascend-faultdiag（ARM）
+        name: Build ascend-faultdiag（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -318,7 +319,7 @@ stages:
           runs_on_arch: arm
 
       Build_ascend_clusterops_agent_arm:
-        name: 编译打包 ascend-clusterops-agent（ARM）
+        name: Build ascend-clusterops-agent（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
@@ -326,12 +327,56 @@ stages:
           runs_on_arch: arm
 
       Build_helm_deploy_tool_arm:
-        name: 编译打包 helm-deploy-tool（ARM）
+        name: Build helm-deploy-tool（ARM）
         uses: .gitcode/workflows/.version_build_mindcluster.yml
         with:
           context: ${{ jobs.Prepare.outputs.context }}
           servicename: helm-deploy-tool
           runs_on_arch: arm
+
+      Archive_test_bundle:
+        needs:
+          - Build_ascend_device_plugin_x86
+          - Build_ascend_device_plugin_arm
+          - Build_ascend_docker_runtime_x86
+          - Build_ascend_docker_runtime_arm
+          - Build_ascend_for_volcano_x86
+          - Build_ascend_for_volcano_arm
+          - Build_npu_exporter_x86
+          - Build_npu_exporter_arm
+          - Build_ascend_operator_x86
+          - Build_ascend_operator_arm
+          - Build_noded_x86
+          - Build_noded_arm
+          - Build_k8s_rdma_shared_dev_plugin_x86
+          - Build_k8s_rdma_shared_dev_plugin_arm
+          - Build_ascend_dynamic_resource_allocation_x86
+          - Build_ascend_dynamic_resource_allocation_arm
+          - Build_dpu_exporter_x86
+          - Build_dpu_exporter_arm
+          - Build_ub_host_device_cni_x86
+          - Build_ub_host_device_cni_arm
+          - Build_clusterd_x86
+          - Build_clusterd_arm
+          - Build_taskd_x86
+          - Build_taskd_arm
+          - Build_container_manager_x86
+          - Build_container_manager_arm
+          - Build_infer_operator_x86
+          - Build_infer_operator_arm
+          - Build_mindio_x86
+          - Build_mindio_arm
+          - Build_ascend_faultdiag_x86
+          - Build_ascend_faultdiag_arm
+          - Build_ascend_clusterops_agent_arm
+          - Build_helm_deploy_tool_arm
+        uses: .gitcode/workflows/.nightly_test_bundle.yml
+        permissions:
+          repository: read
+        secrets: inherit
+        with:
+          VERSION: ${{ env.VERSION }}
+          IMAGE_FLAG: ${{ env.BUILD_IMAGE_X86 }}
 
   stage_smoke:
     name: 五组冒烟测试
@@ -350,8 +395,6 @@ stages:
           task_id: smoke-fd-${{ jobs.Prepare.outputs.run_id }}
           testcase_config_file: resources/pytest_mindcluster_fd.ini
           env_device_resource: ${{ secrets.ENV_DEVICE_RESOURCE_1 }}
-          obs_bucket: mindcluster
-          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
 
       Smoke_dual_910B:
         needs: Smoke_fd
@@ -366,8 +409,6 @@ stages:
           task_id: smoke-dual_910B-${{ jobs.Prepare.outputs.run_id }}
           testcase_config_file: resources/pytest_mindcluster_dl_dual_910B.ini
           env_device_resource: ${{ secrets.ENV_DEVICE_RESOURCE_2 }}
-          obs_bucket: mindcluster
-          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
 
       Smoke_310P:
         permissions:
@@ -381,8 +422,6 @@ stages:
           task_id: smoke-310P-${{ jobs.Prepare.outputs.run_id }}
           testcase_config_file: resources/pytest_mindcluster_dl_310P.ini
           env_device_resource: ${{ secrets.ENV_DEVICE_RESOURCE_3 }}
-          obs_bucket: mindcluster
-          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
 
       Smoke_910A:
         permissions:
@@ -396,8 +435,6 @@ stages:
           task_id: smoke-910A-${{ jobs.Prepare.outputs.run_id }}
           testcase_config_file: resources/pytest_mindcluster_dl_910A.ini
           env_device_resource: ${{ secrets.ENV_DEVICE_RESOURCE_4 }}
-          obs_bucket: mindcluster
-          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
 
       Smoke_VIR:
         permissions:
@@ -411,8 +448,6 @@ stages:
           task_id: smoke-VIR-${{ jobs.Prepare.outputs.run_id }}
           testcase_config_file: resources/pytest_mindcluster_dl_VIR.ini
           env_device_resource: ${{ secrets.ENV_DEVICE_RESOURCE_5 }}
-          obs_bucket: mindcluster
-          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
 
   stage_archive:
     name: 冒烟通过产物归档

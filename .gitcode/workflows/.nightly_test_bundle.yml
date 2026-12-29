@@ -1,0 +1,70 @@
+name: Nightly 测试包归档
+
+on:
+  workflow_call:
+    inputs:
+      VERSION:
+        required: true
+        type: string
+      IMAGE_FLAG:
+        required: true
+        type: string
+    secrets:
+      MINDCLUSTER_OBS_AK:
+        required: true
+      MINDCLUSTER_OBS_SK:
+        required: true
+
+jobs:
+  Archive:
+    name: 归档测试包
+    runs-on: [self-hosted, version, x86, cpu=2]
+    container:
+      image: ${{ inputs.IMAGE_FLAG }}
+      options: --user root
+    env:
+      ZIP_NAME: mind-cluster-${{ inputs.VERSION }}-latest.zip
+      OBS_BUCKET: mindcluster
+      OBS_ENDPOINT: obs.cn-north-4.myhuaweicloud.com
+      TARGET_PREFIX: mind-cluster/daily/version/${{ inputs.VERSION }}/latest_zip
+    steps:
+      - name: 准备测试包目录
+        shell: bash
+        run: |
+          set -eu
+          rm -rf -- .nightly/test-bundle
+          mkdir -p .nightly/test-bundle/{downloads,artifacts,upload}
+
+      - name: 下载本轮构建制品
+        uses: download-artifact
+        with:
+          pattern: nightly-build-*
+          path: .nightly/test-bundle/downloads/
+          merge-multiple: true
+
+      - name: 打包测试制品
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle_dir=.nightly/test-bundle
+          for archive in "$bundle_dir"/downloads/artifacts_*.zip; do
+            unzip -oq "$archive" -d "$bundle_dir/artifacts/"
+          done
+          zip -q -j -r "$bundle_dir/upload/$ZIP_NAME" "$bundle_dir/artifacts/"
+
+      - name: 上传最新测试包
+        uses: obs-upload
+        with:
+          endpoint: ${{ env.OBS_ENDPOINT }}
+          bucket: ${{ env.OBS_BUCKET }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: .nightly/test-bundle/upload/
+          object-prefix: ${{ env.TARGET_PREFIX }}/
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+
+      - name: 输出测试包地址
+        shell: bash
+        run: printf 'obs://%s/%s/%s\n' "$OBS_BUCKET" "$TARGET_PREFIX" "$ZIP_NAME"

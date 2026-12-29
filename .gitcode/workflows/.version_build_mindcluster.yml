@@ -21,7 +21,7 @@ jobs:
     name: 编译打包并发布本轮组件
     runs-on:
       - self-hosted
-      - default
+      - version
       - ${{ inputs.runs_on_arch }}
       - cpu=16
     container:
@@ -68,10 +68,14 @@ jobs:
           mkdir -p .nightly
           git clone --no-checkout --single-branch --depth 1 -b "$ATOMGIT_REF_NAME" "https://gitcode.com/$ATOMGIT_REPOSITORY.git" .nightly/workflow
           git -C .nightly/workflow fetch --depth 1 origin "$ATOMGIT_SHA"
-          git -C .nightly/workflow checkout "$ATOMGIT_SHA" -- .gitcode/workflows/scripts
+          git -C .nightly/workflow checkout "$ATOMGIT_SHA" -- \
+            .gitcode/workflows/scripts \
+            .gitcode/workflows/build/ci_build.sh \
+            .gitcode/workflows/build/build_package.sh \
+            .gitcode/workflows/build/utils.sh
           bash .nightly/workflow/.gitcode/workflows/scripts/nightly_prepare.sh
 
-      - name: 编译并整理本轮制品
+      - name: build_编译并整理本轮制品
         id: package
         shell: bash
         run: bash .nightly/workflow/.gitcode/workflows/scripts/nightly_build.sh
