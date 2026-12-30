@@ -1,0 +1,50 @@
+apiVersion: mindxdl.gitee.com/v1
+kind: AscendJob
+metadata:
+  name: presmoke-a5-ranktable-1x8
+  namespace: default
+  labels:
+    framework: pytorch
+    ring-controller.atlas: ascend-npu
+spec:
+  schedulerName: volcano
+  runPolicy:
+    schedulingPolicy:
+      minAvailable: 1
+      queue: default
+  successPolicy: AllWorkers
+  replicaSpecs:
+    Master:
+      replicas: 1
+      restartPolicy: Never
+      template:
+        metadata:
+          labels:
+            ring-controller.atlas: ascend-npu
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: type
+                        operator: NotIn
+                        values:
+                          - kwok
+          containers:
+            - name: ascend
+              image: ubuntu:22.04
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/bash", "-c", "sleep 3600"]
+              resources:
+                requests:
+                  huawei.com/npu: "8"
+                limits:
+                  huawei.com/npu: "8"
+              volumeMounts:
+                - name: ranktable
+                  mountPath: /user/serverid/devindex/config
+          volumes:
+            - name: ranktable
+              configMap:
+                name: rings-config-presmoke-a5-ranktable-1x8
