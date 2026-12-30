@@ -1,0 +1,53 @@
+apiVersion: mindxdl.gitee.com/v1
+kind: AscendJob
+metadata:
+  name: presmoke-a3-ranktable-consistency
+  namespace: default
+  labels:
+    framework: pytorch
+    ring-controller.atlas: ascend-910b
+  annotations:
+    sp-block: "16"
+    huawei.com/schedule_policy: "chip2-node16-sp"
+spec:
+  schedulerName: volcano
+  runPolicy:
+    schedulingPolicy:
+      minAvailable: 1
+      queue: default
+  successPolicy: AllWorkers
+  replicaSpecs:
+    Master:
+      replicas: 1
+      restartPolicy: Never
+      template:
+        metadata:
+          labels:
+            ring-controller.atlas: ascend-910b
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: type
+                        operator: NotIn
+                        values:
+                          - kwok
+          containers:
+            - name: ascend
+              image: ubuntu:22.04
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/bash", "-c", "sleep 3600"]
+              resources:
+                requests:
+                  huawei.com/Ascend910: "16"
+                limits:
+                  huawei.com/Ascend910: "16"
+              volumeMounts:
+                - name: ranktable
+                  mountPath: /user/serverid/devindex/config
+          volumes:
+            - name: ranktable
+              configMap:
+                name: rings-config-presmoke-a3-ranktable-consistency
