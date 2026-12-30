@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# Copyright 2026. Huawei Technologies Co.,Ltd. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ==============================================================================
+"""A5 dual-node 2.0 RankTable device and Rank pre-smoke."""
+
+import unittest
+from pathlib import Path
+
+from presmoke.cases.ascend_operator_collective_communication.a5.rank_table_generation_and_mount.common import (
+    RankTableA5CaseMixin,
+)
+from presmoke.set_env import ipv4_address
+
+RESOURCE_DIR = Path(__file__).resolve().parent / "resources_0002"
+
+
+@unittest.skipUnless(ipv4_address, "not a presmoke runner")
+class RankTableDualNodeA5Test(RankTableA5CaseMixin, unittest.TestCase):
+    """Validate A5 dual-node v2.0 RankTable devices, levels, and ranks."""
+
+    JOB_NAME = "presmoke-a5-ranktable-2x8"
+    CONFIGMAP_NAME = "rings-config-presmoke-a5-ranktable-2x8"
+    CONFIGMAP_YAML = RESOURCE_DIR / "ranktable_configmap.yaml"
+    JOB_YAML = RESOURCE_DIR / "ascendjob_2x8.yaml"
+    EXPECTED_POD_COUNT = 2
+    EXPECTED_NODE_COUNT = 2
+    EXPECTED_DEVICES_PER_POD = 8
+
+    def test_generates_and_mounts_a5_ranktable_2x8_v20(self):
+        """Verify A5 dual-node 2x8p v2.0 RankTable devices, local IDs, level topology, and rank IDs."""
+        self._run_rank_table_case()
