@@ -337,7 +337,7 @@
 
 >[!NOTE]
 >
->- 为保证优雅容错与进程级在线恢复功能的正常使用，请将K8s集群master节点与worker节点的时钟保持一致。
+>- 为保证进程级在线恢复功能的正常使用，请将K8s集群master节点与worker节点的时钟保持一致。
 >- 断点续训展示的组件代码为开源代码，其中涉及到相关安全说明请参见[安全说明](../../../../07_references/05_appendix.md#安全说明)。
 >- 下文中模型示例代码可能与实际版本存在差异，请以实际版本代码为准。
 >- 模型的参数配置，根据模型仓的模型配置以实际情况来写。若修改不当，可能会引发不可预知的问题。
@@ -440,8 +440,6 @@
     ```
 
 6. 获取[训练任务YAML](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/train/resumable-training/fault-tolerance/without-ranktable/pytorch/DeepSeek-V4-Flash/yamls/pytorch_multinodes_acjob_deepseek4.yaml)。该YAML默认使用Atlas 950双机16卡和进程级恢复，并已给出Pod级别重调度、进程级在线恢复等配置说明。根据实际情况配置镜像、挂载卷服务器IP地址和重调度级别等。
-
-    进程级别重调度、进程级在线恢复、弹性训练等训练进程级别的恢复与优雅容错不可同时存在。优雅容错的配置步骤请参见[优雅容错模式](#ZH-CN_TOPIC_0000002511346479)。
 
 7. 配置训练启动脚本train\_start.sh和训练任务YAML，请根据实际情况进行修改。
     1. 修改启动脚本基础参数。
@@ -923,48 +921,6 @@ recent-reschedule-records:
 {"default/default-test-pytorch-141274b7-ce93-4d31-adde-6c24456a8a3b":{"JobID":"default/default-test-pytorch-141274b7-ce93-4d31-adde-6c24456a8a3b","TotalRescheduleTimes":1,"RescheduleRecords":[{"LogFileFormatTime":"I0908 11:36:10","RescheduleTimeStamp":1759683370,"ReasonOfTask":[{"RescheduleReason":"pod-failed","PodName":"default-test-pytorch-worker-0","NodeName":"node2","NodeRankIndex":"1"}]}]}}
 Events:  <none>
 ```
-
-### 优雅容错模式（本功能已日落）<a name="ZH-CN_TOPIC_0000002511346479"></a>
-
-本章节指导用户查看使用故障处理的优雅容错模式的训练信息。当芯片发生故障时，进程退出后进行优雅容错处理，恢复后重新拉起进程。
-
-**日志说明<a name="section83075820188"></a>**
-
-重新拉起的训练进程的训练日志在“_训练脚本路径_/newlog”中，具体说明如下。
-
-- DeepSeek-V4-Flash（PyTorch）训练日志：“/data/atlas\_dls/public/code/DeepSeek\_V4\_Flash\_for\_PyTorch\_2.10\_code/alllogs”。
-
-**操作步骤<a name="section25042117188"></a>**
-
-1. 登录管理节点，执行以下命令查看芯片情况。
-
-    ```shell
-    npu-smi info
-    ```
-
-    回显示例如下，此时表示训练进程占用片上内存，正常训练中。
-
-    ![](../../../../../../en/figures/scheduling/1-13.png)
-
-2. 故障发生后，执行以下命令查看芯片信息。
-
-    ```shell
-    npu-smi info
-    ```
-
-    回显示例如下，此时表示训练进程已退出，释放片上内存。
-
-    ![](../../../../../../en/figures/scheduling/2.png)
-
-3. 故障恢复后，执行以下命令查看芯片信息。
-
-    ```shell
-    npu-smi info
-    ```
-
-    回显示例如下，此时表示训练进程已重新拉起占用片上内存，正常训练中。
-
-    ![](../../../../../../en/figures/scheduling/3.png)
 
 ## 构造故障并验证故障处理
 
