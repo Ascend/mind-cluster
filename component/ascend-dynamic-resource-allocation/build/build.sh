@@ -32,7 +32,8 @@ GIT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
 GO_VERSION=$(go version | awk '{print $3}')
 os_type=$(arch)
 
-dra_name="npu-kubelet-plugin"
+npu_name="npu-kubelet-plugin"
+dpu_name="dpu-kubelet-plugin"
 build_type=build
 
 if [ "$1" == "ci" ] || [ "$2" == "ci" ]; then
@@ -55,24 +56,22 @@ function build_plugin() {
     export CGO_ENABLED=1
     export CGO_CFLAGS="-fstack-protector-strong -D_FORTIFY_SOURCE=2 -O2 -fPIC -ftrapv"
     export CGO_CPPFLAGS="-fstack-protector-strong -D_FORTIFY_SOURCE=2 -O2 -fPIC -ftrapv"
-    go build -mod=mod -buildmode=pie -v -ldflags "-bindnow -X ascend-common/common-utils/version.Version=${build_version} \
+    local version_ldflags="-X ascend-common/common-utils/version.Version=${build_version} \
         -X ascend-common/common-utils/version.GitCommit=${GIT_COMMIT} \
         -X ascend-common/common-utils/version.GitBranch=${GIT_BRANCH} \
         -X ascend-common/common-utils/version.BuildOS=linux \
         -X ascend-common/common-utils/version.BuildArch=${os_type} \
-        -X ascend-common/common-utils/version.GoVersion=${GO_VERSION} \
-        -buildid none \
-        -s" \
-        -o npu-kubelet-plugin  ${TOP_DIR}
-    ls "${dra_name}"
-    if [ $? -ne 0 ]; then
-        echo "fail to find ${dra_name}"
-        exit 1
-    fi
+        -X ascend-common/common-utils/version.GoVersion=${GO_VERSION}"
+    local build_ldflags="-bindnow -buildid none -s ${version_ldflags}"
+    go build -mod=mod -buildmode=pie -v -ldflags "${build_ldflags}" \
+        -o "${npu_name}" "${TOP_DIR}"
+    go build -mod=mod -buildmode=pie -v -ldflags "${build_ldflags}" \
+        -o "${dpu_name}" ./cmd/dpu-kubelet-plugin
 }
 
 function mv_file() {
-    mv "${TOP_DIR}/${dra_name}"   "${TOP_DIR}"/output
+    mv "${TOP_DIR}/${npu_name}"   "${TOP_DIR}"/output
+    mv "${TOP_DIR}/${dpu_name}"   "${TOP_DIR}"/output
     cp "${TOP_DIR}/build/Dockerfile"   "${TOP_DIR}"/output
     cp "${TOP_DIR}/build/Dockerfile.openeuler"   "${TOP_DIR}"/output
     cp "${TOP_DIR}/build/ascend-dra-driver.yaml"   "${TOP_DIR}"/output/ascend-dra-driver-"${build_version}".yaml
@@ -87,7 +86,7 @@ function mv_file() {
 
 function change_mod() {
     chmod 400 "$TOP_DIR"/output/*
-    chmod 500 "${TOP_DIR}/output/${dra_name}"
+    chmod 500 "${TOP_DIR}/output/${npu_name}" "${TOP_DIR}/output/${dpu_name}"
 }
 
 function main() {

@@ -59,6 +59,7 @@ spec:
         app.kubernetes.io/instance: ascend-dra-driver
         app.kubernetes.io/component: kubeletplugin
     spec:
+      hostNetwork: true
       priorityClassName: system-node-critical
       serviceAccountName: ascend-dra-driver-service-account
       securityContext: {}
@@ -81,7 +82,7 @@ spec:
           runAsNonRoot: false
         volumeMounts:
         - name: dra-log
-          mountPath: /var/log
+          mountPath: /var/log/mindx-dl
       containers:
       - name: npu-kubelet-plugin
         securityContext:
@@ -127,7 +128,7 @@ spec:
           mountPath: /var/run/cdi
         - name: dra-log
           mountPath: /var/log/mindx-dl/ascend-dra
-          subPath: mindx-dl/ascend-dra
+          subPath: ascend-dra
           readOnly: false
         - name: ascend-dra-mounts
           mountPath: /etc/ascend-dra/mounts
@@ -144,8 +145,60 @@ spec:
         - name: host-etc
           mountPath: /hostRoot/etc
           readOnly: true
-        - name: hiai-driver
+        - name: ascend-driver
           mountPath: /usr/local/Ascend/driver
+          readOnly: true
+      - name: dpu-kubelet-plugin
+        securityContext:
+          privileged: true
+        image: ascend-dra:v6.0.0
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/bash
+        - -c
+        - |
+          exec /usr/local/bin/dpu-kubelet-plugin \
+            --dpu-sysfs-root=/sys/bus/ub/devices \
+            --cdi-root=/var/run/cdi \
+            --kubelet-registrar-directory-path=/var/lib/kubelet/plugins_registry \
+            --kubelet-plugins-directory-path=/var/lib/kubelet/plugins \
+            --enable-healthz=true \
+            --healthz-address=11260
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 11260
+          initialDelaySeconds: 10
+          failureThreshold: 3
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: 200Mi
+            cpu: 100m
+          limits:
+            memory: 200Mi
+            cpu: 100m
+        env:
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        volumeMounts:
+        - name: plugins-registry
+          mountPath: /var/lib/kubelet/plugins_registry
+        - name: plugins
+          mountPath: /var/lib/kubelet/plugins
+        - name: cdi
+          mountPath: /var/run/cdi
+        - name: host-dev-root
+          mountPath: /dev
+          readOnly: true
+        - name: dra-log
+          mountPath: /var/log/mindx-dl/ascend-dra
+          subPath: ascend-dra
+          readOnly: false
+        - name: host-sys
+          mountPath: /sys
           readOnly: true
       volumes:
       - name: plugins-registry
@@ -159,8 +212,8 @@ spec:
           path: /var/run/cdi
       - name: dra-log
         hostPath:
-          path: /var/log
-          type: Directory
+          path: /var/log/mindx-dl
+          type: DirectoryOrCreate
       - name: ascend-dra-mounts
         hostPath:
           path: /etc/ascend-dra/mounts
@@ -168,6 +221,12 @@ spec:
       - name: host-dev
         hostPath:
           path: /dev
+      - name: host-dev-root
+        hostPath:
+          path: /dev
+      - name: host-sys
+        hostPath:
+          path: /sys
       - name: host-usr
         hostPath:
           path: /usr
@@ -177,7 +236,7 @@ spec:
       - name: host-etc
         hostPath:
           path: /etc
-      - name: hiai-driver
+      - name: ascend-driver
         hostPath:
           path: /usr/local/Ascend/driver
 ---
@@ -231,8 +290,6 @@ spec:
         device.driver == 'npu.huawei.com' &&
         device.attributes['npu.huawei.com'].deviceKind == 'static-vnpu'
 ---
-# A single class selects any physical NPU reporting consumable AI-core capacity.
-# The ResourceClaim supplies the DCMI template and requested capacity.
 apiVersion: resource.k8s.io/v1
 kind: DeviceClass
 metadata:
@@ -257,6 +314,16 @@ spec:
         (device.attributes['npu.huawei.com'].chipName.startsWith('Ascend950') ||
          device.attributes['npu.huawei.com'].chipName.startsWith('Ascend960'))
   extendedResourceName: huawei.com/npu
+---
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: dpu.huawei.com
+spec:
+  selectors:
+  - cel:
+      expression: >-
+        device.driver == 'dpu.huawei.com'
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
@@ -297,4 +364,3 @@ metadata:
 spec:
   policyName: resourceslices-policy-ascend-dra-driver
   validationActions: [Deny]
-  # All ResourceSlices are matched.
