@@ -18,6 +18,8 @@ package dpu
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync/atomic"
@@ -28,6 +30,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/dynamic-resource-allocation/kubeletplugin"
+	"sigs.k8s.io/yaml"
 	"tags.cncf.io/container-device-interface/specs-go"
 
 	"ascend-dynamic-resource-allocation/internal/cdi"
@@ -590,5 +593,228 @@ func TestUnknownClaimCleanupPreservesOtherClaim(t *testing.T) {
 	}
 	if _, exists := writer.written[claimSpecName("other")]; !exists || len(writer.written) != 1 {
 		t.Fatalf("unknown claim cleanup changed another claim: %+v", writer.written)
+	}
+}
+
+func TestSubrequestCDIIdentity(t *testing.T) {
+	seen := make(map[string]bool)
+	for _, tc := range []struct{ request, preparedID string }{
+		{"dpu/fast", ""}, {"dpu-fast", ""}, {"dpu", deviceKind + "=saved-device"},
+	} {
+		t.Run(tc.request, func(t *testing.T) {
+			manager, _, writer := testDPUManager(t, "0")
+			claim := newDPUClaim("sub-claim", "0")
+			claim.Status.Allocation.Devices.Results[0].Request = tc.request
+			if tc.preparedID != "" {
+				state := &checkpoint.ClaimState{ClaimUID: string(claim.UID), Devices: []checkpoint.ClaimDevice{{
+					Request: tc.request, DriverName: DriverName, PoolName: "node-1", DeviceName: "0", CDIDeviceIDs: []string{tc.preparedID},
+				}}}
+				if err := checkpoint.GlobalStore.Put(state); err != nil {
+					t.Fatal(err)
+				}
+			}
+			preparedDevices, err := manager.Prepare(context.Background(), claim)
+			if err != nil || len(preparedDevices) != 1 || seen[preparedDevices[0].CDIDeviceIDs[0]] || (tc.preparedID != "" && preparedDevices[0].CDIDeviceIDs[0] != tc.preparedID) {
+				t.Fatalf("subrequest CDI identity collided or changed: %v, %v", preparedDevices, err)
+			}
+			seen[preparedDevices[0].CDIDeviceIDs[0]] = true
+			spec := writer.written[claimSpecName(string(claim.UID))]
+			if tc.preparedID != "" {
+				if writer.writeCalls != 0 || len(writer.written) != 0 {
+					t.Fatal("an existing claim must not rewrite its CDI")
+				}
+			} else if len(writer.written) != 1 || len(spec.Devices) != 1 || deviceKind+"="+spec.Devices[0].Name != preparedDevices[0].CDIDeviceIDs[0] {
+				t.Fatalf("claim file was not consolidated: %+v", writer.written)
+			}
+			if state, err := checkpoint.GlobalStore.Get(string(claim.UID)); err != nil || state.Devices[0].Request != tc.request {
+				t.Fatalf("original allocation request changed: %+v, %v", state, err)
+			}
+		})
+	}
+}
+
+func TestClaimCDIContainsAllDevicesAndRequests(t *testing.T) {
+	for _, scenario := range []string{"two devices in one request", "two requests", "partial checkpoint"} {
+		t.Run(scenario, func(t *testing.T) {
+			ctx := context.Background()
+			manager, discovery, writer := testDPUManager(t, "0", "1")
+			dir := t.TempDir()
+			store := &failingStore{Store: testCheckpointStore(t, dir)}
+			checkpoint.GlobalStore = store
+			claim := newDPUClaim("multi-claim", "0")
+			next := claim.Status.Allocation.Devices.Results[0]
+			next.Device = "1"
+			if scenario != "two devices in one request" {
+				next.Request = "second"
+			}
+			claim.Status.Allocation.Devices.Results = append(claim.Status.Allocation.Devices.Results, next)
+			other := next
+			other.Driver = "npu.huawei.com"
+			claim.Status.Allocation.Devices.Results = append(claim.Status.Allocation.Devices.Results, other)
+			if scenario == "partial checkpoint" {
+				previous := &checkpoint.ClaimState{ClaimUID: string(claim.UID), Devices: []checkpoint.ClaimDevice{{
+					Request: "dpu", DriverName: DriverName, PoolName: "node-1", DeviceName: "0", CDIDeviceIDs: []string{deviceKind + "=legacy-device"},
+				}}}
+				if err := store.Store.Put(previous); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := manager.Discovery(ctx); err != nil {
+					t.Fatal(err)
+				}
+				if err := manager.writeClaimCDI(previous); err != nil {
+					t.Fatal(err)
+				}
+				beforeWrites := writer.writeCalls
+				if devices, err := manager.Prepare(ctx, claim); err == nil || len(devices) != 0 {
+					t.Fatalf("an existing claim must reject additional allocations: devices=%v, err=%v", devices, err)
+				}
+				spec := writer.written[claimSpecName(string(claim.UID))]
+				state, err := store.Get(string(claim.UID))
+				if err != nil || len(spec.Devices) != 1 || spec.Devices[0].Name != "legacy-device" || !reflect.DeepEqual(state, previous) ||
+					writer.writeCalls != beforeWrites || store.putCalls != 0 || len(manager.allocated[string(claim.UID)]) != 1 {
+					t.Fatalf("allocation mismatch changed the existing prepared state: %+v, %v", state, err)
+				}
+				return
+			}
+			beforeWrites := writer.writeCalls
+			preparedDevices, err := manager.Prepare(ctx, claim)
+			if err != nil {
+				t.Fatal(err)
+			}
+			name := claimSpecName(string(claim.UID))
+			if len(writer.written) != 1 || len(writer.written[name].Devices) != 2 || len(preparedDevices) != 2 ||
+				writer.writeCalls != beforeWrites+1 || store.putCalls != 1 || len(manager.allocated[string(claim.UID)]) != 2 {
+				t.Fatalf("whole claim must write CDI and checkpoint exactly once: %+v", writer.written)
+			}
+			for i, prepared := range preparedDevices {
+				allocation := claim.Status.Allocation.Devices.Results[i]
+				if len(prepared.Requests) != 1 || prepared.Requests[0] != allocation.Request || prepared.DeviceName != allocation.Device || prepared.PoolName != allocation.Pool {
+					t.Fatalf("request-to-device association changed: %+v", prepared)
+				}
+			}
+			reordered := claim.DeepCopy()
+			results := reordered.Status.Allocation.Devices.Results
+			results[0], results[1] = results[1], results[0]
+			again, err := manager.Prepare(ctx, reordered)
+			if err != nil || !reflect.DeepEqual(again, preparedDevices) || store.putCalls != 1 || writer.writeCalls != beforeWrites+1 {
+				t.Fatalf("unchanged allocations must reuse checkpoint identities without persisting: devices=%v, err=%v", again, err)
+			}
+			duplicate := claim.DeepCopy()
+			duplicate.Status.Allocation.Devices.Results[1] = duplicate.Status.Allocation.Devices.Results[0]
+			if devices, err := manager.Prepare(ctx, duplicate); err == nil || len(devices) != 0 || store.putCalls != 1 || writer.writeCalls != beforeWrites+1 {
+				t.Fatalf("duplicate allocations must not match two saved devices: devices=%v, err=%v", devices, err)
+			}
+			specDir := t.TempDir()
+			realWriter, err := cdi.NewCDIFileManager(specDir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			restarted := newTestDeviceMgr(t, discovery, testCheckpointStore(t, dir), realWriter)
+			data, err := os.ReadFile(filepath.Join(specDir, name))
+			var rebuilt specs.Spec
+			if err != nil || yaml.Unmarshal(data, &rebuilt) != nil || !strings.HasSuffix(name, ".yaml") ||
+				!strings.HasPrefix(string(data), "---\n") || len(rebuilt.Devices) != 2 || len(rebuilt.Annotations) != 0 {
+				t.Fatalf("restart lost claim CDI entries: %s, %v", data, err)
+			}
+			for i, device := range preparedDevices {
+				if device.CDIDeviceIDs[0] != deviceKind+"="+rebuilt.Devices[i].Name {
+					t.Fatalf("restart changed CDI IDs: %v, %+v", preparedDevices, rebuilt)
+				}
+			}
+			if entries, err := os.ReadDir(specDir); err != nil || len(entries) != 1 {
+				t.Fatalf("expected exactly one real CDI file: %v, %v", entries, err)
+			}
+			if err := restarted.Unprepare(ctx, kubeletplugin.NamespacedObject{UID: claim.UID}); err != nil {
+				t.Fatal(err)
+			}
+			if entries, err := os.ReadDir(specDir); err != nil || len(entries) != 0 {
+				t.Fatalf("claim file was not deleted: %v, %v", entries, err)
+			}
+		})
+	}
+}
+
+func TestDPUDeviceMgrCheckpointModeAndCurrentDevices(t *testing.T) {
+	ctx := context.Background()
+	for _, mode := range []string{dpu.ModeShared, dpu.ModeExclusive} {
+		t.Run(mode, func(t *testing.T) {
+			discovery := &fakeDiscovery{}
+			for _, name := range []string{"0", "1"} {
+				device := NewDPUDevice("node-1", name)
+				device.RDMACharDevices = []string{"/dev/infiniband/rdma_cm", "/dev/infiniband/uverbs" + name}
+				discovery.devices = append(discovery.devices, device)
+			}
+			dir := t.TempDir()
+			initialWriter := &fakeWriter{}
+			store := testCheckpointStore(t, dir)
+			initial := newTestDeviceMgr(t, discovery, store, initialWriter, mode)
+			oldClaim := newDPUClaim("old", "0")
+			prepared, err := initial.Prepare(ctx, oldClaim)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := store.Get("old")
+			if err != nil || len(state.Devices[0].DeviceData) != 1 || string(state.Devices[0].DeviceData[deviceDataMode]) != `"`+mode+`"` {
+				t.Fatalf("checkpoint must save the allocation mode instead of RDMA paths: %+v, %v", state, err)
+			}
+			otherMode := dpu.ModeExclusive
+			if mode == dpu.ModeExclusive {
+				otherMode = dpu.ModeShared
+			}
+			discovery.devices = nil
+			rejectedWriter := &fakeWriter{}
+			if manager, err := createTestDeviceMgr(t, discovery, store, rejectedWriter, otherMode); manager != nil || err == nil ||
+				!strings.Contains(err.Error(), "mode mismatch") || rejectedWriter.writeCalls != 0 || len(rejectedWriter.deleteCalls) != 0 {
+				t.Fatalf("mode mismatch must fail before missing-device cleanup: %v", err)
+			}
+			current, added := NewDPUDevice("node-1", "0"), NewDPUDevice("node-1", "2")
+			current.RDMACharDevices = []string{"/dev/infiniband/rdma_cm", "/dev/infiniband/uverbs8"}
+			added.RDMACharDevices = []string{"/dev/infiniband/rdma_cm", "/dev/infiniband/uverbs2"}
+			discovery.devices = []*DPUDevice{current, added}
+			writer := &fakeWriter{}
+			restarted := newTestDeviceMgr(t, discovery, testCheckpointStore(t, dir), writer, mode)
+			wantPaths := []string{"/dev/infiniband/rdma_cm", "/dev/infiniband/uverbs8"}
+			if mode == dpu.ModeShared {
+				wantPaths = []string{"/dev/infiniband/rdma_cm", "/dev/infiniband/uverbs2", "/dev/infiniband/uverbs8"}
+			}
+			var gotPaths []string
+			for _, node := range writer.written[claimSpecName("old")].Devices[0].ContainerEdits.DeviceNodes {
+				gotPaths = append(gotPaths, node.HostPath)
+			}
+			if !reflect.DeepEqual(gotPaths, wantPaths) {
+				t.Fatalf("restored CDI must use the current discovery snapshot: got=%v want=%v", gotPaths, wantPaths)
+			}
+			writes := writer.writeCalls
+			if again, err := restarted.Prepare(ctx, oldClaim); err != nil || !reflect.DeepEqual(again, prepared) || writer.writeCalls != writes {
+				t.Fatalf("repeated Prepare must reuse the saved identity without rewriting CDI: %v", err)
+			}
+			if _, err := restarted.Prepare(ctx, newDPUClaim("new", "2")); err != nil {
+				t.Fatal(err)
+			}
+			wantNewPaths := []string{"/dev/infiniband/rdma_cm", "/dev/infiniband/uverbs2"}
+			if mode == dpu.ModeShared {
+				wantNewPaths = wantPaths
+			}
+			gotPaths = nil
+			for _, node := range writer.written[claimSpecName("new")].Devices[0].ContainerEdits.DeviceNodes {
+				gotPaths = append(gotPaths, node.HostPath)
+			}
+			if !reflect.DeepEqual(gotPaths, wantNewPaths) {
+				t.Fatalf("new CDI must use the current mode: got=%v want=%v", gotPaths, wantNewPaths)
+			}
+			mixed, err := checkpoint.GlobalStore.Get("new")
+			if err != nil {
+				t.Fatal(err)
+			}
+			mixed.Devices[0].DeviceData[deviceDataMode] = []byte(`"` + otherMode + `"`)
+			if err := checkpoint.GlobalStore.Put(mixed); err != nil {
+				t.Fatal(err)
+			}
+			mixedWriter := &fakeWriter{}
+			if manager, err := createTestDeviceMgr(t, discovery, checkpoint.GlobalStore, mixedWriter, mode); manager != nil || err == nil ||
+				!strings.Contains(err.Error(), "mode mismatch") || mixedWriter.writeCalls != 0 || len(mixedWriter.deleteCalls) != 0 {
+				t.Fatalf("mixed checkpoint modes must fail before any CDI changes: %v", err)
+			}
+		})
 	}
 }

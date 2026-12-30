@@ -19,14 +19,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-
+	"math/rand"
 	"sort"
 	"sync"
 	"time"
 
 	"ascend-common/common-utils/hwlog"
 	"k8s.io/api/resource/v1"
-
+	"k8s.io/apimachinery/pkg/api/equality"
 	"k8s.io/apimachinery/pkg/types"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	"k8s.io/client-go/kubernetes"
@@ -109,12 +109,91 @@ func newDriverBase(
 	}
 }
 
+// Start registers with kubelet and publishes initial resources. Periodic refresh
+// starts only after the initial publication succeeds.
+func (d *DriverBase) Start(ctx context.Context) error {
+	hwlog.RunLog.Infof("registering kubelet DRA plugin: driver=%s, node=%s", d.config.DriverName, d.config.NodeName)
+	helper, err := startKubeletHelper(ctx, d, d.config, d.kubeClient)
+	if err != nil {
+		return err
+	}
+	d.helper = helper
+	if err := d.publishResourcesWithRetry(ctx, helper); err != nil {
+		hwlog.RunLog.Errorf("initial ResourceSlice publish failed: %v", err)
+		d.Stop()
+		return err
+	}
+	hwlog.RunLog.Infof("initial ResourceSlice publication accepted: driver=%s", d.config.DriverName)
+	if d.manager.NeedRefresh() {
+		d.startPeriodicRefresh(ctx, defaultResourceRefreshPeriod)
+		hwlog.RunLog.Infof("periodic resource discovery started: driver=%s, interval=%s",
+			d.config.DriverName, defaultResourceRefreshPeriod)
+	}
+	return nil
+}
+
+func (d *DriverBase) publishResourcesWithRetry(
+	ctx context.Context, helper *kubeletplugin.Helper) error {
+	resources, err := d.getresources(ctx)
+	if err != nil {
+		return fmt.Errorf("get resources: %w", err)
+	}
+	if d.lastPublishedResources != nil &&
+		time.Since(d.lastPublishedAt) < unchangedResourceRepublishPeriod &&
+		equality.Semantic.DeepEqual(d.lastPublishedResources, &resources) {
+		return nil
+	}
+	var lastErr error
+	attempt := 0
+	for attempt < d.publishAttempts {
+		if err := ctx.Err(); err != nil {
+			return fmt.Errorf("publish ResourceSlice after %d attempts: %w", attempt, errors.Join(lastErr, err))
+		}
+		jitter := time.Duration(rand.Int63n(int64(d.publishJitter) + 1))
+		timer := time.NewTimer(jitter)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return fmt.Errorf("publish ResourceSlice after %d attempts: %w", attempt, errors.Join(lastErr, ctx.Err()))
+		case <-timer.C:
+		}
+		attempt++
+		err := helper.PublishResources(ctx, resources)
+		if err == nil {
+			d.lastPublishedResources = resources.DeepCopy()
+			d.lastPublishedAt = time.Now()
+			return nil
+		}
+		lastErr = err
+	}
+	return fmt.Errorf("publish ResourceSlice after %d attempts: %w", attempt, lastErr)
+}
+
 func (d *DriverBase) getresources(ctx context.Context) (resourceslice.DriverResources, error) {
 	devices, err := d.manager.Discovery(ctx)
 	if err != nil {
 		return resourceslice.DriverResources{}, err
 	}
 	return BuildResourceSlice(d.config.NodeName, devices), nil
+}
+
+func startKubeletHelper(
+	ctx context.Context,
+	plugin kubeletplugin.DRAPlugin,
+	config *flags.PluginConfig,
+	kubeClient kubernetes.Interface) (*kubeletplugin.Helper, error) {
+	options := []kubeletplugin.Option{
+		kubeletplugin.KubeClient(kubeClient),
+		kubeletplugin.NodeName(config.NodeName),
+		kubeletplugin.DriverName(config.DriverName),
+		kubeletplugin.RegistrarDirectoryPath(config.KubeletRegistrarDirectoryPath),
+		kubeletplugin.PluginDataDirectoryPath(config.DriverPluginPath()),
+	}
+	helper, err := kubeletplugin.Start(ctx, plugin, options...)
+	if err != nil {
+		return nil, fmt.Errorf("register kubelet DRA plugin: %w", err)
+	}
+	return helper, nil
 }
 
 // Stop unregisters the kubelet DRA plugin.
@@ -128,6 +207,29 @@ func (d *DriverBase) Stop() {
 		d.helper.Stop()
 		d.helper = nil
 	}
+}
+
+func (d *DriverBase) startPeriodicRefresh(
+	parent context.Context, interval time.Duration) {
+	ctx, cancel := context.WithCancel(parent)
+	d.refreshCancel = cancel
+	d.refreshWG.Add(1)
+	go func() {
+		defer d.refreshWG.Done()
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				err := d.publishResourcesWithRetry(ctx, d.helper)
+				if err != nil {
+					hwlog.RunLog.Errorf("periodic resource refresh failed: %v", err)
+				}
+			}
+		}
+	}()
 }
 
 // PrepareResourceClaims prepares this driver's allocations using its device manager.
