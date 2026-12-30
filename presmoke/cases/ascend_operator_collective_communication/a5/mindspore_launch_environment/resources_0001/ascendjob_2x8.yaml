@@ -1,0 +1,60 @@
+apiVersion: mindxdl.gitee.com/v1
+kind: AscendJob
+metadata:
+  name: presmoke-a5-mindspore-launch-2x8
+  namespace: default
+  labels:
+    framework: mindspore
+spec:
+  schedulerName: volcano
+  runPolicy:
+    schedulingPolicy:
+      minAvailable: 3
+      queue: default
+  successPolicy: AllWorkers
+  replicaSpecs:
+    Scheduler:
+      replicas: 1
+      restartPolicy: Never
+      template:
+        metadata: {}
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: type
+                        operator: NotIn
+                        values:
+                          - kwok
+          containers:
+            - name: ascend
+              image: ubuntu:22.04
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/bash", "-c", "sleep 3600"]
+    Worker:
+      replicas: 2
+      restartPolicy: Never
+      template:
+        metadata: {}
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: type
+                        operator: NotIn
+                        values:
+                          - kwok
+          containers:
+            - name: ascend
+              image: ubuntu:22.04
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/bash", "-c", "sleep 3600"]
+              resources:
+                requests:
+                  huawei.com/npu: "8"
+                limits:
+                  huawei.com/npu: "8"
