@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rings-config-presmoke-a3-ranktable-1x16
+  namespace: default
+  labels:
+    ring-controller.atlas: ascend-910b
+data:
+  hccl.json: |
+    {"status": "initializing"}
