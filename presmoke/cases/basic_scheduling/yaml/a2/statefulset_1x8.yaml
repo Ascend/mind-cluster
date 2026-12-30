@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${NAME}
+spec:
+  clusterIP: None
+  selector:
+    deploy-name: ${NAME}
+  ports:
+    - port: 2222
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ${NAME}
+spec:
+  serviceName: ${NAME}
+  replicas: 1
+  selector:
+    matchLabels:
+      deploy-name: ${NAME}
+  template:
+    metadata:
+      labels:
+        deploy-name: ${NAME}
+        ring-controller.atlas: ascend-910b
+    spec:
+      schedulerName: volcano
+      nodeSelector:
+        workerselector: dls-worker-node
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: ascend
+          image: ubuntu:22.04
+          imagePullPolicy: Never
+          command: ["sleep", "120"]
+          env:
+            - name: ASCEND_VISIBLE_DEVICES
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['huawei.com/Ascend910']
+          resources:
+            requests:
+              huawei.com/Ascend910: 8
+            limits:
+              huawei.com/Ascend910: 8

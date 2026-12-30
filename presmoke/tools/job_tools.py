@@ -16,9 +16,67 @@
 # ==============================================================================
 import json
 import logging
+import tempfile
+import time
+from pathlib import Path
 from typing import Dict
+from uuid import uuid4
 
 logger = logging.getLogger(__name__)
+
+
+def create_resource(client, namespace, yaml_path, name=None) -> str:
+    """Replace ${NAME} with a shared or generated name and return the created resource's name."""
+    template = Path(yaml_path)
+    name = name or f'presmoke-{uuid4().hex[:8]}'
+    content = template.read_text(encoding='utf-8').replace('${NAME}', name)
+    with tempfile.TemporaryDirectory() as directory:
+        manifest = Path(directory) / template.name
+        manifest.write_text(content, encoding='utf-8')
+        return client.run_checked(
+            ['kubectl', 'create', '-n', namespace, '-f', manifest, '-o', 'jsonpath={.metadata.name}'], timeout=15
+        )
+
+
+def delete_resource(client, namespace, resource_type, name):
+    """Delete a resource and wait for its dependents to be removed."""
+    options = ['--cascade=foreground', '--ignore-not-found', '--timeout=30s']
+    client.run_checked(['kubectl', 'delete', resource_type, name, '-n', namespace, *options], timeout=35)
+
+
+def get_npu_devices(pod) -> set[str]:
+    """Return the distinct NPU names recorded for this Pod."""
+    allocated = pod['metadata'].get('annotations', {}).get('huawei.com/AscendReal', '')
+    return {name.strip() for name in allocated.split(',') if name.strip()}
+
+
+def _npu_pod_ready(pod):
+    if pod['metadata'].get('deletionTimestamp') or not get_npu_devices(pod):
+        return False
+    conditions = pod.get('status', {}).get('conditions') or []
+    return any(c['type'] == 'Ready' and c['status'] == 'True' for c in conditions)
+
+
+def wait_for_npu_pods(client, namespace, selector, count=1, timeout=60) -> list[dict]:
+    """Wait for all selected Pods to be Ready with NPU allocations in the same query."""
+    query = ['kubectl', 'get', 'pods', '-n', namespace, '-l', selector]
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        pods = json.loads(client.run_checked([*query, '-o', 'json'], timeout=5))['items']
+        if len(pods) == count and all(_npu_pod_ready(pod) for pod in pods):
+            return pods
+        time.sleep(2)
+
+    status = client.run_checked(query, timeout=5) or 'No Pods found'
+    raise AssertionError(
+        f'{namespace}/{selector}: expected {count} Ready Pod(s) with assigned NPUs within {timeout}s\n{status}'
+    )
+
+
+def wait_for_ascend_job_pod(client, namespace, job_name, timeout=60) -> dict:
+    """Wait for one AscendJob Pod to be Ready with assigned NPUs."""
+    selector = f'training.kubeflow.org/job-name={job_name}'
+    return wait_for_npu_pods(client, namespace, selector, timeout=timeout)[0]
 
 
 class JobHelper:
