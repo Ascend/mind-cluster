@@ -20,6 +20,8 @@ from pathlib import Path
 DEFAULT_WAIT_TIME = "3"
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
+# Absolute path to presmoke/cases, the root directory for test cases and their YAML templates.
+CASES_DIR = _PACKAGE_DIR / "cases"
 # Existing scenarios append relative resource names directly to BASE_DIR.
 BASE_DIR = os.path.join(os.getenv("BASE_DIR") or _PACKAGE_DIR / "cases" / "testcases", "")
 SPEC_DIR = os.getenv("SPEC_DIR") or str(_PACKAGE_DIR / "tools" / "kwok" / "node_templates")

@@ -1,0 +1,40 @@
+apiVersion: mindxdl.gitee.com/v1
+kind: AscendJob
+metadata:
+  name: ${NAME}
+  labels:
+    framework: pytorch
+    ring-controller.atlas: ascend-910b
+spec:
+  schedulerName: volcano
+  runPolicy:
+    schedulingPolicy:
+      minAvailable: 1
+      queue: default
+  replicaSpecs:
+    Master:
+      replicas: 1
+      restartPolicy: Never
+      template:
+        metadata:
+          labels:
+            ring-controller.atlas: ascend-910b
+        spec:
+          nodeSelector:
+            workerselector: dls-worker-node
+          terminationGracePeriodSeconds: 1
+          containers:
+            - name: ascend
+              image: ubuntu:22.04
+              imagePullPolicy: Never
+              command: ["sleep", "120"]
+              env:
+                - name: ASCEND_VISIBLE_DEVICES
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.annotations['huawei.com/Ascend910']
+              resources:
+                requests:
+                  huawei.com/Ascend910: 8
+                limits:
+                  huawei.com/Ascend910: 8
