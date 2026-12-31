@@ -209,7 +209,7 @@
   - TaskD Manager通过ConfigMap获取当前训练容器所使用的设备状况和训练任务状态等信息。
   - TaskD Manager对接K8s集群控制中心，根据集群控制中心完成训练管理。
 
-  **图 9** 组件上下游依赖\_业务流**一**<a name="fig113811033154417"></a>
+  **图 8** 组件上下游依赖\_业务流**一**<a name="fig113811033154417"></a>
 
   ![TaskD业务流一场景上下游依赖架构图，展示TaskD Manager经ConfigMap获取设备状况与训练状态并对接集群控制中心的关系](../../figures/scheduling/组件上下游依赖_业务流一.png "组件上下游依赖_业务流一")
 
@@ -218,7 +218,7 @@
   - TaskD Worker通过ConfigMap获取当前任务的训练检测功能开启指令。
   - TaskD Manager通过gRPC获取当前任务的训练检测功能开启指令。
 
-  **图 10** 组件上下游依赖\_业务流二<a name="fig1894945324911"></a>
+  **图 9** 组件上下游依赖\_业务流二<a name="fig1894945324911"></a>
 
   ![TaskD业务流二场景上下游依赖架构图，展示TaskD Worker与Manager分别经ConfigMap和gRPC获取训练检测功能开启指令](../../figures/scheduling/组件上下游依赖_业务流二.png "组件上下游依赖_业务流二")
 
@@ -234,7 +234,7 @@ Checkpoint是模型中断训练后恢复的关键点，其密集程度以及保�
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 11** MindIO ACP<a name="fig117818118587"></a>
+**图 10** MindIO ACP<a name="fig117818118587"></a>
 
 ![MindIO ACP组件上下游依赖架构图，展示以训练服务器内存作为缓存加速Checkpoint保存与加载的数据通路](../../figures/scheduling/MindIO-ACP.png "MindIO-ACP")
 
@@ -254,7 +254,7 @@ MindIO TFT包括临终Checkpoint保存、进程级在线恢复和进程级重调
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 12** MindIO TFT<a name="fig117818118588"></a>
+**图 11** MindIO TFT<a name="fig117818118588"></a>
 
 ![MindIO TFT组件上下游依赖架构图，展示临终Checkpoint保存、进程级在线恢复能力的协作关系](../../figures/scheduling/MindIO-TFT.png "MindIO-TFT")
 <!-- end id3 -->
@@ -275,7 +275,7 @@ MindIO TFT包括临终Checkpoint保存、进程级在线恢复和进程级重调
 
 **组件上下游依赖<a name="section16318132318112"></a>**
 
-**图 13** 组件上下游依赖<a name="fig107831859288"></a>
+**图 12** 组件上下游依赖<a name="fig107831859288"></a>
 
 ![Container Manager上下游依赖架构图，展示从DCMI获取芯片信息并向Docker或Containerd下发容器启停与复位命令的关系](../../figures/scheduling/组件上下游依赖-7.png "组件上下游依赖-7")
 
@@ -303,7 +303,7 @@ MindCluster提供Infer Operator组件，根据推理服务的实例配置，批�
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 14** 组件上下游依赖<a name="fig107831859289"></a>
+**图 13** 组件上下游依赖<a name="fig107831859289"></a>
 
 ![Infer Operator上下游依赖架构图，展示由任务YAML创建推理Workload、Volcano选定资源与设备插件挂载NPU的关系](../../figures/scheduling/introduction_infer-operator.PNG "introduction_infer-operator")
 
@@ -317,7 +317,7 @@ MindCluster提供Infer Operator组件，根据推理服务的实例配置，批�
 
 **术语说明**
 
-DPU（Data Processing Unit）指能够独立处理数据包的智能网卡。UB网卡是灵衢总线（UnifiedBus，简称UB）上的DPU。后续统一使用 UB网卡；涉及英文时使用 UB DPU。
+DPU（Data Processing Unit）指能够独立处理数据包的智能网卡。UB网卡是灵衢总线（Unified Bus，简称UB）上的DPU。后续统一使用UB网卡；涉及英文时使用UB DPU。
 
 **应用场景<a name="section15761025111720"></a>**
 
@@ -346,7 +346,7 @@ Kubernetes需要感知RDMA网络设备资源信息来实现资源调度。为了
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 15** 组件上下游依赖<a name="fig18917163118164"></a>
+**图 14** 组件上下游依赖<a name="fig18917163118164"></a>
 
 ![K8s RDMA Shared Dev Plugin上下游依赖架构图，展示读取设备信息上报kubelet、hinicadm5故障检测与ClusterD故障汇总的关系](../../figures/scheduling/01_introduction/01_component_description/k8s-rdma-shared-dev-plugin.png "组件上下游依赖-8")
 
@@ -371,7 +371,7 @@ Kubernetes通过设备组件（如K8s RDMA Shared Dev Plugin）感知并上报UB
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 16** 组件上下游依赖<a name="fig18917163118167"></a>
+**图 15** 组件上下游依赖<a name="fig18917163118167"></a>
 
 ![UB Host Device CNI上下游依赖架构图，展示从Multus获取设备ID查询网卡并经IPAM插件分配IP的挂载流程](../../figures/scheduling/01_introduction/01_component_description/ub-host-device-cni.png "组件上下游依赖-9")
 
@@ -396,7 +396,7 @@ Kubernetes通过设备组件（如K8s RDMA Shared Dev Plugin）感知并上报UB
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 17** 组件上下游依赖<a name="fig129782047111819"></a>
+**图 16** 组件上下游依赖<a name="fig129782047111819"></a>
 
 ![DPU Exporter上下游依赖架构图，展示从网卡管理工具、sysfs文件系统与RDMA子系统采集指标并经Prometheus上报的路径](../../figures/scheduling/组件上下游依赖-9.png "组件上下游依赖-9")
 
@@ -426,7 +426,7 @@ Ascend Dynamic Resource Allocation是昇腾NPU的Kubernetes动态资源分配DRA
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 18** 组件上下游依赖<a name="fig18917163118166"></a>
+**图 17** 组件上下游依赖<a name="fig18917163118166"></a>
 
 ![Ascend Dynamic Resource Allocation上下游依赖架构图，展示从DCMI发现芯片、上报ResourceSlice并完成分配与CDI注入](../../figures/scheduling/组件上下游依赖-10.png "组件上下游依赖-10")
 
@@ -446,7 +446,7 @@ Ascend Dynamic Resource Allocation是昇腾NPU的Kubernetes动态资源分配DRA
 **组件功能<a name="section1112014512117"></a>**
 
 - 维护任务Pod的中心关系缓存（relcache）：全量监听Pod，记录任务（Job）与Pod、节点、Pod UID、Rank的映射关系，快照按Pod UID分片同步到ConfigMap（agent-core-relcache、agent-core-relcache-1…N），内存容量与分片快照容量一致，超出后按最老优先淘汰。
-- 维护Pod挂载关系表（pathmap）：监听任务Pod的hostPath挂载对、字面env值和pod IP，快照分片同步到ConfigMap（clusterops-pathmap、clusterops-pathmap-1…N）。
+- 维护Pod挂载关系表（pathmap）：监听任务Pod的hostPath挂载对、字面env值和Pod IP，快照分片同步到ConfigMap（clusterops-pathmap、clusterops-pathmap-1…N）。
 - 接收诊断请求，按任务名和命名空间查询中心关系表，向各计算节点的Node Collector下发采集指令，并聚合各节点上报的采集结果。
 - 将各节点采集并清洗后的日志组装为诊断输入目录，调用ascend-fd diag命令执行集中诊断，生成诊断报告。
 - 支持诊断结果缓存：每次诊断之后缓存诊断结果，重复诊断直接返回缓存，可通过--refresh强制刷新。
@@ -454,7 +454,7 @@ Ascend Dynamic Resource Allocation是昇腾NPU的Kubernetes动态资源分配DRA
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 19** Agent Core组件上下游依赖<a name="fig117818118589"></a>
+**图 18** Agent Core组件上下游依赖<a name="fig117818118589"></a>
 
 ![Agent Core上下游依赖架构图，展示从K8s API Server接收任务请求并向Node Collector下发采集指令、回收采集结果的关系](../../figures/scheduling/组件上下游依赖-11.png "组件上下游依赖-11")
 
@@ -472,17 +472,17 @@ Ascend Dynamic Resource Allocation是昇腾NPU的Kubernetes动态资源分配DRA
 
 **组件功能<a name="section1112014512117"></a>**
 
-- 接收Agent Core下发的采集指令（含本节点任务Pod的挂载对、env和pod IP），立即返回受理结果，并在后台异步执行采集。
+- 接收Agent Core下发的采集指令（含本节点任务Pod的挂载对、env和Pod IP），立即返回受理结果，并在后台异步执行采集。
 - 按采集契约（collect_manifest.yaml）执行采集，支持env、paths、commands、mount_keywords等多种实体类型：
   - env：读取任务Pod的env值（容器内路径），经挂载对反查宿主机路径后采集。
   - paths：按容器路径前缀匹配任务Pod的挂载对，反查宿主机路径后采集。
   - commands：执行采集命令。
-  - mount_keywords：使用关键词在静态挂载的共享盘（/mnt/shared-storage，协议不限）下用pod IP与MINDX_TASK_ID过滤出本Pod的日志目录后采集；无命中时按关键词匹配挂载对或扫描宿主机路径子目录定位日志目录。
+  - mount_keywords：使用关键词在静态挂载的共享盘（/mnt/shared-storage，协议不限）下用Pod IP与MINDX_TASK_ID过滤出本Pod的日志目录后采集；无命中时按关键词匹配挂载对或扫描宿主机路径子目录定位日志目录。
 - 本地调用ascend-fd parse对采集的日志进行清洗，并将清洗结果打包为tar.gz，通过gRPC接口主动上报给Agent Core。
 
 **组件上下游依赖<a name="section4941922192110"></a>**
 
-**图 20** Node Collector组件上下游依赖<a name="fig117818118590"></a>
+**图 19** Node Collector组件上下游依赖<a name="fig117818118590"></a>
 
 ![Node Collector上下游依赖架构图，展示从Agent Core接收采集清洗指令、在宿主机采集数据并上报清洗结果的关系](../../figures/scheduling/组件上下游依赖-12.png "组件上下游依赖-12")
 

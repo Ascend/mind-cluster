@@ -1,6 +1,6 @@
 # 在Docker客户端使用<a name="ZH-CN_TOPIC_0000002479387248"></a>
 
-本章节介绍在Docker客户端使用Ascend Docker Runtime挂载芯片的方法。
+本章节介绍在Docker客户端使用Ascend Docker Runtime挂载物理芯片和虚拟芯片的方法，涵盖容器启动示例、UB网卡与RDMA设备挂载、运行参数说明等内容。
 
 ## 使用说明<a name="section0966931165317"></a>
 

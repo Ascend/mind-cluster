@@ -307,9 +307,9 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
    ```
 
 > [!NOTE]
-> Ascend DRA的故障检测及按健康状态筛选物理整卡当前为概念验证（POC）特性。
+> Ascend Dynamic Resource Allocation（Ascend DRA）的故障检测及按健康状态筛选物理整卡当前为概念验证（POC）特性。
 
-启用Ascend Dynamic Resource Allocation后，Helm会创建用于健康筛选的两个DeviceClass。`npu-chip-healthy.huawei.com`用于筛选芯片健康的物理整卡，`npu-all-healthy.huawei.com`用于筛选芯片和网络均健康的物理整卡。安装Ascend DRA后，请参见[组件状态确认](../03_confirming_status.md#ZH-CN_TOPIC_0000002511426342)，检查两个DeviceClass是否已创建以及ResourceSlice是否已上报。
+启用Ascend DRA后，Helm会创建用于健康筛选的两个DeviceClass。`npu-chip-healthy.huawei.com`用于筛选芯片健康的物理整卡，`npu-all-healthy.huawei.com`用于筛选芯片和网络均健康的物理整卡。安装Ascend DRA后，请参见[组件状态确认](../03_confirming_status.md#ZH-CN_TOPIC_0000002511426342)，检查两个DeviceClass是否已创建以及ResourceSlice是否已上报。
 
 通过Helm安装时，Ascend DRA默认使用镜像内置的`/usr/local/faultCode.json`。如需自定义故障码表，请参见[使用faultCode.json配置Ascend DRA故障级别](../../04_usage/04_fault_detection_and_diagnosis/03_configuration/03_chip_faults.md#section_dra_chip_faults)。Ascend DRA不支持配置热更新或配置升级，修改已挂载的ConfigMap后需重启DRA Pod。
 
@@ -545,7 +545,7 @@ Helm是一个用于管理Kubernetes应用程序的工具，它可以帮助用户
   </tr>
   <tr>
     <td class="cellrowborder" valign="center" headers="mcps1.2.5.1.1 "><p>helm_tool.sh</p></td>
-    <td class="cellrowborder" valign="center" headers="mcps1.2.5.1.2 "><p>作用包括：<ul><li><p>给各组件资源添加Helm元数据的脚本。</p></li><li>删除Ascend Device Plugin组件26.1.0版本前的DaemonSet资源</li></ul></p><p>仅在升级时使用。</p></td>
+    <td class="cellrowborder" valign="center" headers="mcps1.2.5.1.2 "><p>作用包括：<ul><li><p>给各组件资源添加Helm元数据的脚本。</p></li><li>删除Ascend Device Plugin组件26.1.0版本前的DaemonSet资源。</li></ul></p><p>仅在升级时使用。</p></td>
     <td class="cellrowborder" valign="center" headers="mcps1.2.5.1.2 ">脚本会为以下资源打上Helm元数据，包括：<ul><li>Ascend Operator组件相关资源</li><li>Ascend Device Plugin组件相关资源</li><li>Volcano组件相关资源</li><li>ClusterD组件相关资源</li><li>NodeD组件相关资源</li><li>NPU Exporter组件相关资源</li><li>DPU Exporter组件相关资源</li><li>Infer Operator组件相关资源</li><li>K8s RDMA Shared Dev Plugin组件相关资源</li><li>Ascend Dynamic Resource Allocation组件相关资源</li><li>命名空间，包括"mindx-dl"和"cluster-system"</li></ul></td>
   </tr>
 </tbody>

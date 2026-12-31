@@ -19,7 +19,7 @@ Infer Operator会根据推理实例的弹性扩缩容配置，为对应实例创
 Autoscaler）），由扩缩容控制器根据实例的负载情况，自动调整实例的期望数量。
 
 基于Prometheus Adapter的弹性扩缩容，由业务实例将负载指标上报到Prometheus，Prometheus
-Adapter通过promQL将指标转换为HPA可识别的指标，HPA基于该指标计算期望副本数并作用到业务实例的副本数。根据指标来源不同，对应的HPA指标类型也不同：Prefill或Decode实例上报的指标对应Object指标类型，如[图1](#fig1)所示；Coordinator上报的指标对应External指标类型，如[图2](#fig2)所示。
+Adapter通过PromQL将指标转换为HPA可识别的指标，HPA基于该指标计算期望副本数并作用到业务实例的副本数。根据指标来源不同，对应的HPA指标类型也不同：Prefill或Decode实例上报的指标对应Object指标类型，如[图1](#fig1)所示；Coordinator上报的指标对应External指标类型，如[图2](#fig2)所示。
 
 <a id="fig1"></a>
 
