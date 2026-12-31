@@ -1043,37 +1043,31 @@ func GetUBPortInfo(logicID, udieID, portID int32) (map[string]string, error) {
 	return portInfoMap, nil
 }
 
-// IsUBPortEnabled checks whether the UB port is enabled (wired) via port_info.
+// IsUBPortEnabled checks whether the UB port is enabled (wired) via port_info with process-level caching.
 // A port is enabled when port_enable is on, which means the port is wired. dev_info reports
 // unwired ports as DOWN as well, so port_enable is used to exclude them from the real linkdown count.
-func IsUBPortEnabled(logicID, udieID, portID int32) (bool, error) {
-	portInfo, err := GetUBPortInfo(logicID, udieID, portID)
-	if err != nil {
-		return false, err
-	}
-	return portInfo[portEnableKey] == portEnableOn, nil
-}
-
-func isUBPortEnabled(phyID, udieID, portID int32) bool {
+// A failed query is treated as enabled by default and is not cached.
+func IsUBPortEnabled(logicID, udieID, portID int32) bool {
 	portKey := strconv.Itoa(int(udieID)) + ":" + strconv.Itoa(int(portID))
-	if cached, ok := ubPortEnabledCache[phyID]; ok {
+	if cached, ok := ubPortEnabledCache[logicID]; ok {
 		if enabled, exist := cached[portKey]; exist {
 			return enabled
 		}
 	}
-	enabled, err := IsUBPortEnabled(phyID, udieID, portID)
+	portInfo, err := GetUBPortInfo(logicID, udieID, portID)
 	if err != nil {
 		hwlog.RunLog.Errorf("get device %d port(u:%d,p:%d) enable status failed, err: %v, "+
-			"treat it as enabled by default", phyID, udieID, portID, err)
+			"treat it as enabled by default", logicID, udieID, portID, err)
 		return true
 	}
-	if ubPortEnabledCache[phyID] == nil {
-		ubPortEnabledCache[phyID] = make(map[string]bool)
+	enabled := portInfo[portEnableKey] == portEnableOn
+	if ubPortEnabledCache[logicID] == nil {
+		ubPortEnabledCache[logicID] = make(map[string]bool)
 	}
-	ubPortEnabledCache[phyID][portKey] = enabled
+	ubPortEnabledCache[logicID][portKey] = enabled
 	if !enabled {
 		hwlog.RunLog.Debugf("device %d port(u:%d,p:%d) is not enabled (unwired), "+
-			"exclude it from UB port down count", phyID, udieID, portID)
+			"exclude it from UB port down count", logicID, udieID, portID)
 	}
 	return enabled
 }
@@ -1096,7 +1090,7 @@ func GetUBPortsDownSnapshot(phyID int32) (common.UBPortsDownSnapshot, error) {
 		case BondingPortName:
 			snapshot.BondingDownCnt++
 		case UBPortName:
-			if !isUBPortEnabled(phyID, int32(port.UDieId), int32(port.PortID)) {
+			if !IsUBPortEnabled(phyID, int32(port.UDieId), int32(port.PortID)) {
 				continue
 			}
 			snapshot.UBDownCnt++

@@ -16,11 +16,15 @@
 // Package common a series of common function
 package common
 
+import "ascend-common/api"
+
 const (
 	// DefaultRackID default rack id -1
 	DefaultRackID = -1
 	// Ascend910A5 ascend 910A5 chip
 	Ascend910A5 = "Ascend910A5"
+	// Ascend960 is the Ascend 960 device type
+	Ascend960 = api.Ascend960
 	// RackIdAbnormal represents rack id abnormal value
 	RackIdAbnormal = -2
 	// SuperPodTypeAbnormal represents super pod type abnormal value for A5

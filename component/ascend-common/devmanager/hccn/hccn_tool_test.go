@@ -208,7 +208,8 @@ func TestGetUBPortsDownSnapshot(t *testing.T) {
 				{UDieId: 1, PortID: 10, PortType: UBPortName, LinkStatus: LinkUp},
 			}, nil)
 			defer mockGetAllUBPorts.Reset()
-			mockIsEnabled := gomonkey.ApplyFuncReturn(IsUBPortEnabled, true, nil)
+			mockIsEnabled := gomonkey.ApplyFuncReturn(GetUBPortInfo,
+				map[string]string{portEnableKey: portEnableOn}, nil)
 			defer mockIsEnabled.Reset()
 			snapshot, err := GetUBPortsDownSnapshot(0)
 			if err != nil {
@@ -285,8 +286,13 @@ func TestGetUBPortsDownSnapshot(t *testing.T) {
 				{UDieId: 1, PortID: 9, PortType: UBPortName, LinkStatus: LinkDown},
 			}, nil)
 			defer mockGetAllUBPorts.Reset()
-			mockIsEnabled := gomonkey.ApplyFunc(IsUBPortEnabled,
-				func(_, udieId, portId int32) (bool, error) { return udieId == 1 && portId == 8, nil })
+			mockIsEnabled := gomonkey.ApplyFunc(GetUBPortInfo,
+				func(_, udieId, portId int32) (map[string]string, error) {
+					if udieId == 1 && portId == 8 {
+						return map[string]string{portEnableKey: portEnableOn}, nil
+					}
+					return map[string]string{portEnableKey: "off"}, nil
+				})
 			defer mockIsEnabled.Reset()
 			snapshot, err := GetUBPortsDownSnapshot(0)
 			if err != nil {
@@ -307,7 +313,7 @@ func TestGetUBPortsDownSnapshot(t *testing.T) {
 				{UDieId: 1, PortID: 8, PortType: UBPortName, LinkStatus: LinkDown},
 			}, nil)
 			defer mockGetAllUBPorts.Reset()
-			mockIsEnabled := gomonkey.ApplyFuncReturn(IsUBPortEnabled, false,
+			mockIsEnabled := gomonkey.ApplyFuncReturn(GetUBPortInfo, nil,
 				errors.New("port_info exec failed"))
 			defer mockIsEnabled.Reset()
 			snapshot, err := GetUBPortsDownSnapshot(0)
