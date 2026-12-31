@@ -30,7 +30,7 @@
 
 >[!NOTE]
 >
-> 参数见[配置项](#sectionhttpsconfig)；非法值回退默认并告警。
+> 参数见[配置项](#sectionhttpsconfig)；非法值回退默认值并告警。
 
 ## 凭据存储（Kubernetes Secret）<a name="sectionhttpssecrets"></a>
 

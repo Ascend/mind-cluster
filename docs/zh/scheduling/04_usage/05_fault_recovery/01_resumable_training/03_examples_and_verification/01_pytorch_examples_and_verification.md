@@ -1,18 +1,20 @@
 # PyTorch场景示例
 
+本章节介绍PyTorch场景下断点续训的端到端示例，涵盖制作镜像、脚本适配、准备任务YAML、下发任务、查看任务进程与训练结果、构造故障并验证故障处理。
+
 ## 制作镜像<a name="ZH-CN_TOPIC_0000002511426469"></a>
 
 [MindSpeed LLM](https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.3.0)作为昇腾大模型训练框架，旨在为昇腾芯片提供端到端的大语言模型训练方案，包含分布式预训练、分布式指令微调、分布式偏好对齐以及对应的开发工具链。[MindSpeed LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/user_guide.md)包括了仓库拉取、环境搭建与大模型训练等章节，制作MindSpeed LLM训练框架镜像可以结合本章节和[MindSpeed LLM使用指南](https://gitcode.com/Ascend/MindSpeed-LLM/blob/26.3.0/docs/zh/pytorch/training/user_guide.md)。
 
 断点续训可以基于基础训练镜像制作，基础训练镜像的制作可参考[使用Dockerfile构建容器镜像（PyTorch）](../../../../07_references/02_common_operations.md#使用dockerfile构建容器镜像pytorch)章节进行操作。
 
-本章节结合基础训练镜像的制作步骤，展示分别以`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`为基础镜像构建训练镜像。
+本章节结合基础训练镜像的制作步骤，分别以`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`为基础镜像构建训练镜像。
 
 >[!NOTE]
 >
 >- 以下示例使用MindSpeed LLM 26.3.0分支。
 >- Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
->   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
+>   - 从[华为云镜像仓地址](https://mirrors.huaweicloud.com/ascend/)的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
 >     - RPM格式软件包（如openEuler）：[archive/rpm/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/rpm/unifiedbus/common/)
 >     - DEB格式软件包（如Ubuntu）：[archive/deb/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/deb/unifiedbus/common/)
 >     - 安装方法请参见[容器基础镜像集成UMDK安装指导](../../../../07_references/02_common_operations.md#容器基础镜像集成umdk安装指导)，软件包版本需与宿主机驱动版本配套。
@@ -20,11 +22,11 @@
 >     - 宿主机：openEuler 24.03（Glibc 2.38）
 >     - 容器内：openEuler 24.03（Glibc 2.38）、Ubuntu24.04（Glibc 2.39）
 
-**准备软件包<a name="zh-cn_topic_0000002039339945_section18254161612586"></a>**
+### 准备软件包<a name="zh-cn_topic_0000002039339945_section18254161612586"></a>
 
 请按照[表1](#zh-cn_topic_0000002039339945_table1172542119019)所示，获取对应操作系统的软件包，并准备镜像所需的Dockerfile文件与脚本文件。软件包名称中{version}表示版本号、{arch}表示架构、{chip_type}表示芯片类型。
 
-**表 1**  准备软件包
+**表1** 准备软件包
 
 <a name="zh-cn_topic_0000002039339945_table1172542119019"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000002039339945_row157251121508"><th class="cellrowborder" valign="top" width="24.55%" id="mcps1.2.5.1.1"><p id="zh-cn_topic_0000002039339945_p1441653254"><a name="zh-cn_topic_0000002039339945_p1441653254"></a>软件包</p>
@@ -46,7 +48,7 @@
 </div></div>
 </td>
 <td class="cellrowborder" valign="top" width="25%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_0000002039339945_p19595310517"><a name="zh-cn_topic_0000002039339945_p19595310517"></a><a href="https://www.hiascend.com/zh/developer/download/community/result?module=dl%2Bcann" target="_blank" rel="noopener noreferrer">获取链接</a></p>
-<div class="note" id="zh-cn_topic_0000002039339945_note1386820525510"><a name="zh-cn_topic_0000002039339945_note1386820525510"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="zh-cn_topic_0000002039339945_p12512532515"><a name="zh-cn_topic_0000002039339945_p12512532515"></a>用户通过获取链接得到的是<span id="ph480901420289"><a name="ph480901420289"></a>TaskD</span>压缩包Ascend-mindxdl-taskd_<em id="i112838253389"><a name="i112838253389"></a>{version}</em>_linux-<em id="i1328312515383"><a name="i1328312515383"></a>{arch}</em>.zip，需要通过解压后，获得相应的whl软件包。</p>
+<div class="note" id="zh-cn_topic_0000002039339945_note1386820525510"><a name="zh-cn_topic_0000002039339945_note1386820525510"></a><span class="notetitle">[!NOTE] 说明</span><div class="notebody"><p id="zh-cn_topic_0000002039339945_p12512532515"><a name="zh-cn_topic_0000002039339945_p12512532515"></a>用户通过获取链接得到的是<span id="ph480901420289"><a name="ph480901420289"></a>TaskD</span>压缩包Ascend-mindxdl-taskd_<em id="i112838253389"><a name="i112838253389"></a>{version}</em>_linux-<em id="i1328312515383"><a name="i1328312515383"></a>{arch}</em>.zip，需要解压后，获得相应的whl软件包。</p>
 </div></div>
 </td>
 </tr>
@@ -151,18 +153,18 @@
 >[!NOTE]
 >本章节以<term>Atlas A3系列产品</term>、<term>Ascend 950PR&950DT系列产品</term>中的服务器机型、配套Python 3.12为例介绍训练镜像的制作，<term>Atlas A2系列产品</term>、<term>Ascend 950PR&950DT系列产品</term>中的其他机型的构建方式相同。软件包配套26.2.0版本，其中TaskD和MindIO TTP配套26.3.0版本，MindSpeed LLM使用26.3.0分支。验证时分别选用`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`作为基础镜像，基础镜像信息通过`BASE_IMAGE`参数指定，可按实际环境替换，使用过程中需根据实际服务器型号和软件包配套修改相关步骤。
 
-**操作步骤<a name="zh-cn_topic_0000002039339945_section20489630477"></a>**
+### 操作步骤<a name="zh-cn_topic_0000002039339945_section20489630477"></a>
 
-1. 参照[表1](#zh-cn_topic_0000002039339945_table1172542119019)，在宿主机上完成软件包的准备工作，并按下述目录结构放置到Dockerfile所在目录（即`docker build`的构建上下文，本示例为`samples/docker/pytorch`）。
+1. <a name="step01"></a>参照[表1](#zh-cn_topic_0000002039339945_table1172542119019)，在宿主机上完成软件包的准备工作，并按下述目录结构放置到Dockerfile所在目录（即`docker build`的构建上下文，本示例为`samples/docker/pytorch`）。
 
     ```text
-    samples/docker/pytorch/                          # docker build 的构建上下文
-    ├── Dockerfile                                   # ubuntu:22.04 基础镜像
-    ├── Dockerfile.openeuler                         # openeuler/openeuler:24.03-lts 基础镜像
+    samples/docker/pytorch/                          # docker build的构建上下文
+    ├── Dockerfile                                   # ubuntu:22.04基础镜像
+    ├── Dockerfile.openeuler                         # openeuler/openeuler:24.03-lts基础镜像
     ├── Ascend-cann-toolkit_9.2.0_linux-aarch64.run  # CANN Toolkit，见表1
-    ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run   # CANN算子包，950机型替换为Ascend-cann-950-ops_9.2.0_linux-aarch64.run
-    ├── version.info                                 # 从宿主机 /usr/local/Ascend/driver/version.info 拷贝
-    ├── ascend_install.info                          # 从宿主机 /etc/ascend_install.info 拷贝
+    ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run   # CANN算子包，Ascend 950PR&950DT系列产品替换为Ascend-cann-950-ops_9.2.0_linux-aarch64.run
+    ├── version.info                                 # 从宿主机/usr/local/Ascend/driver/version.info拷贝
+    ├── ascend_install.info                          # 从宿主机/etc/ascend_install.info拷贝
     ├── whl/
         ├── torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
         ├── torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_aarch64.whl
@@ -177,7 +179,7 @@
     >- Dockerfile中的`COPY . .`会复制整个构建上下文，请勿在该目录放置与构建无关的文件。
     >- MindSpeed在构建过程中通过`git clone`获取，无需提前准备。
 
-2. 编写Dockerfile。仓库提供两个Dockerfile：[Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)以`ubuntu:22.04`为基础镜像，[Dockerfile.openeuler](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile.openeuler)以`openeuler/openeuler:24.03-lts`为基础镜像，两者仅包管理器和CANN算子包不同。基础镜像通过`BASE_IMAGE`参数指定，可按实际环境替换。镜像只提供CANN、PyTorch、torch_npu、MindSpeed、TaskD和MindIO TTP等运行依赖，不包含MindSpeed LLM、Megatron-LM源码和模型依赖。下面以`ubuntu:22.04`的Dockerfile为例。
+2. 编写Dockerfile。仓库提供两个Dockerfile：[Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)（以`ubuntu:22.04`为基础镜像），[Dockerfile.openeuler](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile.openeuler)（以`openeuler/openeuler:24.03-lts`为基础镜像），两者仅包管理器和CANN算子包不同。基础镜像通过`BASE_IMAGE`参数指定，可按实际环境替换。镜像只提供CANN、PyTorch、torch_npu、MindSpeed、TaskD和MindIO TTP等运行依赖，不包含MindSpeed-LLM、Megatron-LM源码和模型依赖。下面以`ubuntu:22.04`的Dockerfile为例。
 
     ```text
     # MindCluster 断点续训 PyTorch 示例依赖镜像（基础镜像 ubuntu:22.04）
@@ -319,7 +321,7 @@
         -t torch-npu-sample-dl:v26.3.0-cann9.2.0-torch_npu2.10.0-950-openeuler24.03-py3.12-aarch64 .
     ```
 
-    构建上下文目录需包含`Dockerfile`或`Dockerfile.openeuler`、CANN run包（`Ascend-cann-toolkit_9.2.0_linux-aarch64.run`、`Ascend-cann-A3-ops_9.2.0_linux-aarch64.run`或`Ascend-cann-950-ops_9.2.0_linux-aarch64.run`）、`version.info`、`ascend_install.info`和`whl/`（含torch、torch_npu、taskd、mindio_ttp的whl包），目录结构见步骤1。
+    构建上下文目录需包含`Dockerfile`或`Dockerfile.openeuler`、CANN run包（`Ascend-cann-toolkit_9.2.0_linux-aarch64.run`、`Ascend-cann-A3-ops_9.2.0_linux-aarch64.run`或`Ascend-cann-950-ops_9.2.0_linux-aarch64.run`）、`version.info`、`ascend_install.info`和`whl/`（含torch、torch_npu、taskd、mindio_ttp的whl包），目录结构请参见[步骤1](#step01)。
 
 ## 脚本适配<a name="ZH-CN_TOPIC_0000002511426481"></a>
 
@@ -327,9 +329,9 @@
 
 模型脚本需要适配CKPT之后才可以使用断点续训功能，脚本适配大致流程和逻辑如[图1](#fig88341718121515)所示。
 
-**图 1**  脚本适配流程<a name="fig88341718121515"></a>
+**图1** 脚本适配流程<a name="fig88341718121515"></a>
 
-![](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
+![断点续训模型脚本适配的流程示意图：先准备训练环境与数据，再按步骤完成CKPT适配并验证续训](../../../../../figures/scheduling/脚本适配流程.png "脚本适配流程")
 
 ### 适配示例<a name="ZH-CN_TOPIC_0000002511346445"></a>
 
@@ -406,6 +408,7 @@
         git checkout d868520af56b2239eede324402f21fb7aea1d942
         export PYTHONPATH=/tmp/MindSpeed:$PYTHONPATH
         cd /data/atlas_dls/public/code/DeepSeek_V4_Flash_for_PyTorch_2.10_code
+        ```
 
     3. 处理数据集。
 
@@ -541,7 +544,7 @@
 
 集群调度组件为用户提供YAML示例，用户需要根据使用的功能、模型类型和任务类型等，并根据使用的故障处理模式，选择相应的YAML示例并根据需求进行相应修改后才可使用。
 
-**表 2**  训练任务YAML示例
+**表2** 训练任务YAML示例
 
 <a name="table350244433714"></a>
 <table><thead align="left"><tr id="row135031644183710"><th class="cellrowborder" valign="top" width="15.393078615723146%" id="mcps1.2.8.1.1"><p id="p8503244173715"><a name="p8503244173715"></a>任务类型</p>
@@ -579,7 +582,7 @@
 </table>
 
 >[!NOTE]
->当前部分训练框架未提供Atlas 900 A3 SuperPoD超节点的断点续训示例YAML，用户可以在示例YAML中的labels下新增annotations字段即可。示例如下：
+>当前部分训练框架未提供Atlas 900 A3 SuperPoD超节点的断点续训示例YAML，用户在示例YAML中的labels下新增annotations字段即可。示例如下：
 >
 >```yaml
 >...
@@ -593,7 +596,7 @@
 
 ## 下发任务<a name="ZH-CN_TOPIC_0000002479226548"></a>
 
-示例YAML中，任务部署在default命名空间下。本章节以Pytorch框架为例，下发训练任务。
+示例YAML中，任务部署在default命名空间下。本章节以PyTorch框架为例，下发训练任务。
 
 1. 登录管理节点，进入YAML文件所在路径。
 2. 在管理节点执行以下命令，使用YAML下发训练任务。
@@ -610,7 +613,7 @@
 
     回显如下：
 
-    ```ColdFusion
+    ```output
     configmap/reset-config-default-test-pytorch created
     ascendjob.mindxdl.gitee.com/default-test-pytorch created
     ```
@@ -632,7 +635,7 @@
 
     回显示例如下。
 
-    ```ColdFusion
+    ```output
     NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE   IP                NODE           NOMINATED NODE   READINESS GATES
     default          default-test-pytorch-master-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node1          <none>           <none>
     default          default-test-pytorch-worker-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node2          <none>           <none>
@@ -651,7 +654,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
 回显示例如下，出现loss即表示任务正常运行。
 
-![](../../../../../figures/scheduling/unnaming-71.png)
+![kubectl logs查看worker-0训练日志的回显，日志持续输出loss表示任务正常运行](../../../../../figures/scheduling/unnaming-71.png)
 
 **查看是否存在CKPT文件<a name="section979416428371"></a>**
 
@@ -673,7 +676,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，说明存在周期性CKPT文件。
 
-    ```ColdFusion
+    ```output
     total 8
     drwxr-xr-x  18 root root   8192 Jun 22 18:39 iter_0000020
     -rw-r--r--  1 root root    2    Jun 22 18:39 latest_checkpointed_iteration.txt
@@ -687,7 +690,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，说明存在临终CKPT文件。
 
-    ```ColdFusion
+    ```output
     total 8
     drwxr-xr-x  18 root root   8192 Jun 22 15:39 iter_0000009
     -rw-r--r--  1 root root    2    Jun 22 15:39 latest_checkpointed_iteration.txt
@@ -729,7 +732,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，表示发生故障时，使用最近保存的第9步的Checkpoint文件恢复，实现训练任务第10个iteration开始继续训练。
 
-    ```ColdFusion
+    ```output
     [2025-06-22 14:47:00] iteration       21/      60 | consumed samples:          336 | elapsed time per iteration (ms): 1932.5 | learning rate: 2.500000E-07 | global batch size:    16 | lm loss: 1.053084E+01 | loss scale: 1.0 | g      rad norm: 56.739 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     [2025-06-22 14:47:02] iteration       22/      60 | consumed samples:          352 | elapsed time per iteration (ms): 1981.0 | learning rate: 2.750000E-07 | global batch size:    16 | lm loss: 1.044677E+01 | loss scale: 1.0 | g      rad norm: 57.590 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     ......
@@ -757,7 +760,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，表示NPU网络链路故障构造成功。
 
-    ```ColdFusion
+    ```output
     net health status: Fault
     ```
 
@@ -777,7 +780,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，表示发生故障时，使用最近保存的第9步的Checkpoint文件恢复，实现训练任务第10个iteration开始继续训练。
 
-    ```ColdFusion
+    ```output
     [2025-06-22 14:47:00] iteration       21/      60 | consumed samples:          336 | elapsed time per iteration (ms): 1932.5 | learning rate: 2.500000E-07 | global batch size:    16 | lm loss: 1.053084E+01 | loss scale: 1.0 | g      rad norm: 56.739 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     [2025-06-22 14:47:02] iteration       22/      60 | consumed samples:          352 | elapsed time per iteration (ms): 1981.0 | learning rate: 2.750000E-07 | global batch size:    16 | lm loss: 1.044677E+01 | loss scale: 1.0 | g      rad norm: 57.590 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     ......
@@ -797,7 +800,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，表示NPU网络链路故障已经恢复。
 
-    ```ColdFusion
+    ```output
     net health status: Success
     ```
 
@@ -834,7 +837,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
     回显示例如下，表示发生故障时，使用最近保存的第9步的Checkpoint文件恢复，实现训练任务第10个iteration开始继续训练。
 
-    ```ColdFusion
+    ```output
     [2025-06-22 14:47:00] iteration       21/      60 | consumed samples:          336 | elapsed time per iteration (ms): 1932.5 | learning rate: 2.500000E-07 | global batch size:    16 | lm loss: 1.053084E+01 | loss scale: 1.0 | g      rad norm: 56.739 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     [2025-06-22 14:47:02] iteration       22/      60 | consumed samples:          352 | elapsed time per iteration (ms): 1981.0 | learning rate: 2.750000E-07 | global batch size:    16 | lm loss: 1.044677E+01 | loss scale: 1.0 | g      rad norm: 57.590 | num zeros: 0 | number of skipped iterations:   0 | number of nan iterations:   0 |
     ......
@@ -855,7 +858,7 @@ kubectl get pods -A -o wide
 
 故障前，若训练任务调度到了node1和node2上面，当node1节点上发生故障，此时Volcano组件会将node1和node2上训练任务重调度到node2和node3节点上，重调度后回显示例如下。
 
-```ColdFusion
+```output
 NAMESPACE        NAME                                       READY   STATUS    RESTARTS   AGE   IP                NODE           NOMINATED NODE   READINESS GATES
 default          default-test-pytorch-master-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node2          <none>           <none>
 default          default-test-pytorch-worker-0              1/1     Running   0          5s    xxx.xxx.xxx.xxx   node3          <none>           <none>
@@ -872,7 +875,7 @@ kubectl logs default-test-pytorch-worker-0 -n default -f
 
 回显如下表示发生故障时，使用最近保存的第9步的Checkpoint文件恢复，实现训练任务第10个iteration开始继续训练。
 
-```ColdFusion
+```output
 2025-09-08 11:34:00.400331 warn 1900637 [77840][PYH tft_replica_optimizer.py:659] Replica optimizer increase Memory On Chip Usage by:0.6572 GB!
 2025-09-08 11:34:00.401841 warn 1900631 [28432][PYH tft_replica_optimizer.py:659] Replica optimizer increase Memory On Chip Usage by:0.6572 GB!
 2025-09-08 11:34:00.402489 warn 1900639 [10928][PYH tft_replica_optimizer.py:659] Replica optimizer increase Memory On Chip Usage by:0.6572 GB!
@@ -909,7 +912,7 @@ kubectl describe cm -n mindx-dl job-reschedule-reason
 
 回显示例如下。
 
-```ColdFusion
+```output
 Name:         job-reschedule-reason
 Namespace:    mindx-dl
 Labels:       <none>
@@ -977,7 +980,7 @@ Events:  <none>
 
       回显示例如下：
 
-      ```bash
+      ```output
       7286faf8-f029-450a-b302-5e6e94d4346c
       997add9e-6115-456c-9e8e-e05e4b70bb12
       ```
@@ -992,7 +995,7 @@ Events:  <none>
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       2398104
       2398105
       2398107
@@ -1067,7 +1070,7 @@ Events:  <none>
 
       回显示例如下，该Job的2个Pod的UID均发生变化，说明2个Pod都经历了重调度，即触发Job级别重调度：
 
-      ```ColdFusion
+      ```output
       2a24eee8-88f1-4107-bc9d-dabcfb09dea9
       074f9f9c-35f1-4b9e-9298-5b2bcf3759e7
       ```
@@ -1114,7 +1117,7 @@ Events:  <none>
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       de1f8848-ed88-4e18-abda-7abc8dbede87
       47291595-85b0-47ff-8393-c922d0e2dfb2
       ```
@@ -1129,7 +1132,7 @@ Events:  <none>
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       2398132
       2398144
       2398158
@@ -1192,7 +1195,7 @@ Events:  <none>
 
       回显示例如下，taskmgr-npu-020-default-test-0 Pod的UID未发生变化，taskmgr-npu-020-default-test-1 Pod的UID发生变化，说明只有发生故障的Pod（taskmgr-npu-020-default-test-1）经历了重调度，即触发Pod级别重调度：
 
-      ```ColdFusion
+      ```output
       de1f8848-ed88-4e18-abda-7abc8dbede87
       6eb3c217-3b63-457a-9010-9d236d281634
       ```
@@ -1235,7 +1238,7 @@ Events:  <none>
 
    回显示例如下：
 
-   ```bash
+   ```output
    50
    ```
 
@@ -1249,7 +1252,7 @@ Events:  <none>
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       635755
       635756
       635760
@@ -1276,7 +1279,7 @@ Events:  <none>
 
    回显示例如下：
 
-   ```ColdFusion
+   ```output
    # 出现以下信息说明开始触发ARF流程
    Mindx calling notify do ARF repair
 
@@ -1292,7 +1295,7 @@ Events:  <none>
 
    回显示例如下，其中包含重调度的时间，触发重调度的pod、node、rank，本任务当前重调度次数等信息：
 
-   ```ColdFusion
+   ```output
    {"trjob/process-reschedule-function-ebfbc149-5312-4232-a021-453db0d4ce07":{"JobID":"trjob/process-reschedule-function-ebfbc149-5312-4232-a021-453db0d4ce07","TotalRescheduleTimes":1,"RescheduleRecords":[{"LogFileFormatTime":"I0603 05:16:52","RescheduleTimeStamp":1780435012,"ReasonOfTask":[{"RescheduleReason":"pod-failed","PodName":"process-reschedule-function-worker-0","NodeName":"work-69-115","NodeRankIndex":"1"}]}]}}
    ```
 
@@ -1371,7 +1374,7 @@ Events:  <none>
 
    回显示例如下：
 
-   ```bash
+   ```output
    -r-x------. 1 root root 45891128 Aug 13 10:52 clusterd
    -r--------. 1 root root     4021 Aug 13 10:52 clusterd-v26.2.0.yaml
    -r--------. 1 root root      946 Aug 13 10:52 Dockerfile
@@ -1403,8 +1406,6 @@ Events:  <none>
    ```
 
 #### 脚本适配<a name="ZH-CN_TOPIC_0000002479226412"></a>
-
-##### PyTorch场景适配示例（基于MindSpeed LLM）<a name="ZH-CN_TOPIC_0000002511426361"></a>
 
 1. 搭建训练环境，拉起训练，详细请参见[PyTorch场景适配示例（基于MindSpeed LLM）](#ZH-CN_TOPIC_0000002511346445)。
 2. 开启进程级在线恢复，详细请参见[配置进程级在线恢复](../02_configuration/01_configuring_fault_handling_policies.md#配置进程级在线恢复)。
@@ -1476,7 +1477,7 @@ Events:  <none>
 
    回显示例如下，出现Running表示任务正常运行。
 
-   ```ColdFusion
+   ```output
    trjob            process-online-recovery-master-0                   1/1     Running   0                 14s     xx.xx.xx.xx     master-x   <none>           <none>
    trjob            process-online-recovery-worker-0                   1/1     Running   0                 14s     xx.xx.xx.xx     worker-x   <none>           <none>
    ```
@@ -1493,7 +1494,7 @@ Events:  <none>
 
       回显示例如下，触发UCE故障。
 
-      ```ColdFusion
+      ```output
       2026-06-04 09:24:31.767278 warn 3062106 [TTP controller.cpp:2510] status error, rank:8 step: 3 npu_status: 2 run_status: 0 data_aval: 0 data_status: 0 diff_time : 0
       2026-06-04 09:24:33.767422 warn 3062106 [TTP controller.cpp:2510] status error, rank:8 step: 3 npu_status: 2 run_status: 0 data_aval: 0 data_status: 0 diff_time : 1417
       ```
@@ -1519,13 +1520,13 @@ Events:  <none>
 
       回显示例如下：
 
-      ```ColdFusion
+      ```output
       trjob            process-online-recovery-master-0                   1/1     Running   0                 110s    xx.xx.xx.xx     master-x   <none>           <none>
       trjob            process-online-recovery-worker-0                   1/1     Running   0                 110s    xx.xx.xx.xx     worker-x   <none>           <none>
       ```
 
       >[!NOTE]
-      > 此时请检查RESTARTS列，该数值必须保持为0。证明在整个UCE故障及修复过程中，Pod容器从未发生过重启。
+      > 此时请检查RESTARTS列，该数值必须保持为0。这说明在整个UCE故障及修复过程中，Pod容器从未发生过重启。
 
    3. 查看训练迭代步数。
 
@@ -1559,7 +1560,7 @@ kubectl delete -f pytorch_multinodes_acjob_deepseek4.yaml
 
 回显示例如下：
 
-```ColdFusion
+```output
 configmap "reset-config-default-test-pytorch" deleted
 ascendjob.mindxdl.gitee.com "default-test-pytorch" deleted
 ```
@@ -1568,7 +1569,7 @@ ascendjob.mindxdl.gitee.com "default-test-pytorch" deleted
 
 **前提条件<a name="section18751194535314"></a>**
 
-此功能只适用于特定场景下，用户需要使用重调度功能，且Ascend Device Plugin的启动YAML中已设置autoStowing参数（该字段已日落）为false。
+此功能只适用于特定场景，用户需要使用重调度功能，且Ascend Device Plugin的启动YAML中已设置autoStowing参数（该字段已日落）为false。
 
 **操作方法<a name="section8557331115714"></a>**
 

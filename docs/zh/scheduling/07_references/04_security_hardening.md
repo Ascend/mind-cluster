@@ -47,7 +47,7 @@
 
 ### 合理配置sudo选项<a name="ZH-CN_TOPIC_0000002511346403"></a>
 
-- 将**sudo命令**中targetpw选项设置为默认要求输入目标用户的密码，防止增加sudo规则后，所有用户不需要输入root密码，就可以提权root账号执行系统命令，导致普通用户越权执行命令。该选项默认不添加，建议添加该选项。
+- 将**sudo命令**中targetpw选项设置为默认要求输入目标用户的密码，防止增加sudo规则后，所有用户不需要输入root密码，就可以提权到root账号执行系统命令，导致普通用户越权执行命令。该选项默认不添加，建议添加该选项。
 
     执行<b>cat /etc/sudoers | grep -E "^\[^\#\]\*Defaults\[\[:space:\]\]+targetpw"</b>命令检查是否存在“Defaults targetpw”或“Defaults rootpw”配置项。如果不存在，请在“/etc/sudoers”文件的“\#Defaults specification”下添加“Defaults targetpw”或者“Defaults rootpw”配置项。
 
@@ -183,7 +183,7 @@
 
 ### 控制Docker容器的运行用户<a name="ZH-CN_TOPIC_0000002511426373"></a>
 
-使用Docker时，建议客户在运行容器时使用非root用户或root用户非特权容器的方式。
+使用Docker时，建议用户在运行容器时使用非root用户或root用户非特权容器的方式。
 
 ### 关闭容器中不安全的协议<a name="ZH-CN_TOPIC_0000002511426313"></a>
 

@@ -17,7 +17,7 @@
     3. 用户调用kube-apiserver创建使用NPU的业务容器，如vcjob。
     4. Volcano组件通过节点信息、Pod信息和ConfigMap信息计算当前可用的昇腾AI处理器。
     5. Volcano组件根据亲和性调度策略，将昇腾AI处理器分配的情况写入Pod的Annotations字段中，同时写入分配时的时间戳。Volcano组件写入资源信息后向Kubernetes提交绑定Pod申请。
-    6. kubelet监测到有Pod调度到自己所在节点，调用Ascend Device Plugin的Allocate函数挂载NPU设备。同时也支持使用Ascend Docker Runtime挂载NPU设备。
+    6. kubelet监测到有Pod调度到自己所在节点，调用Ascend Device Plugin的Allocate函数挂载NPU设备，同时也支持使用Ascend Docker Runtime挂载NPU设备。
     7. Ascend Device Plugin查询当前所在的Node中处于Pending状态的Pod列表，得到亲和性调度后时间戳最小的Pod，获取挂载的device ID，反馈给kubelet进行设备挂载。
     8. 在每个信息上报周期，Ascend Device Plugin从Pod的Annotations中读取芯片的挂载信息。如需修正，则通过kube-apiserver更新回Pod的Annotations中。修正的Annotation包括：huawei.com/资源名、huawei.com/AscendReal、ascend.kubectl.kubernetes.io/ascend-910-configuration。
 
@@ -35,7 +35,7 @@
     4. 用户调用kube-apiserver创建使用NPU的业务容器，如vcjob。
     5. Volcano组件通过“DeviceInfo”获取当前可用的昇腾AI处理器。
     6. Volcano组件根据亲和性调度策略，将昇腾AI处理器分配的情况写入Pod的“Annotations”字段中，同时写入分配时的时间戳。Volcano组件写入资源信息后向Kubernetes提交绑定Pod申请。
-    7. kubelet监测到有Pod调度到自己所在节点，调用Ascend Device Plugin的Allocate函数挂载NPU设备。同时也支持使用Ascend Docker Runtime挂载NPU设备。
+    7. kubelet监测到有Pod调度到自己所在节点，调用Ascend Device Plugin的Allocate函数挂载NPU设备，同时也支持使用Ascend Docker Runtime挂载NPU设备。
     8. Ascend Device Plugin查询当前所在的Node中处于Pending状态的Pod列表，得到亲和性调度后时间戳最小的Pod，获取挂载的device ID，反馈给kubelet进行设备挂载。
     9. Ascend Device Plugin更新“DeviceInfo”字段中的可分配昇腾AI处理器。
 

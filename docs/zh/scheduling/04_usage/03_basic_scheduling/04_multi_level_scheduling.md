@@ -167,7 +167,7 @@ Ascend Device Plugin组件会通过昇腾硬件驱动自动获取有效的节点
 
 - 环境已经安装Python。
 - 存在KubeConfig文件和kubectl二进制工具，kubectl工具可以与K8s集群正常通信。
-- csv格式配置文件已经准备完成。
+- CSV格式配置文件已经准备完成。
 
 **操作步骤**
 
@@ -193,7 +193,7 @@ Ascend Device Plugin组件会通过昇腾硬件驱动自动获取有效的节点
 
 4. 准备网络配置文件。
 
-   配置文件的格式为csv，第一行表头依次为nodeName、节点标签key。后续每一行的数据为集群中的节点名称、节点标签value。样例如下：
+   配置文件的格式为CSV，第一行表头依次为nodeName、节点标签key。后续每一行的数据为集群中的节点名称、节点标签value。样例如下：
 
     ```csv
     nodeName,huawei.com/topotree,huawei.com/topotree.groupid
@@ -205,24 +205,24 @@ Ascend Device Plugin组件会通过昇腾硬件驱动自动获取有效的节点
     ...
     ```
 
-    Atlas 9000 A3 SuperPoD集群算力系统可以通过脚本配合xlsx格式的LLD文档生成网络配置csv文件，命令如下：
+    Atlas 9000 A3 SuperPoD集群算力系统可以通过脚本配合xlsx格式的LLD文档生成网络配置CSV文件，命令如下：
 
     ```shell
-    python3 lld_parser.py --input {LLD文档路径}  --output {生成的csv配置文件路径} --topotree-name default
+    python3 lld_parser.py --input {LLD文档路径}  --output {生成的CSV配置文件路径} --topotree-name default
     ```
 
     若显示如下信息，说明配置文件生成成功。
 
     ```output
     ...
-    CSV file successfully generated: {生成的csv配置文件名称}
+    CSV file successfully generated: {生成的CSV配置文件名称}
     ...
     ```
 
 5. 执行脚本添加节点标签。
 
     ```shell
-    python3 label-tool.py apply --config-path {csv配置文件路径}
+    python3 label-tool.py apply --config-path {CSV配置文件路径}
     ```
 
     若显示如下信息，说明节点标签添加成功。

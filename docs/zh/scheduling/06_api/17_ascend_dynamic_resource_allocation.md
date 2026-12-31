@@ -67,7 +67,7 @@ Ascend DRA启动时枚举本节点全部NPU设备，按K8s资源API（resource.k
 
 首次上报的芯片和网络健康属性均为`Healthy`。对于部署<term>Ascend 950PR&950DT系列产品</term>的节点，DRA启动故障检测时立即执行首轮检测。后续检测由故障事件订阅通知提前触发，或在上一轮检测结束5秒后触发。DRA按检测结果更新这两项属性。设备故障时仍保留在设备列表中，健康筛选由DeviceClass执行。
 
-表4说明ResourceSlice对象的通用字段。每个ResourceSlice本身是一个Slice对象，设备及其属性直接位于`spec.devices`下。健康筛选使用的`chipHealth`和`networkHealth`见[表5](#table_dra_device_attributes)。
+[表4](#table_dra_resourceslice)说明ResourceSlice对象的通用字段。每个ResourceSlice本身是一个Slice对象，设备及其属性直接位于`spec.devices`下。健康筛选使用的`chipHealth`和`networkHealth`请参见[表5](#table_dra_device_attributes)。
 
 **表4** ResourceSlice对象字段说明
 
