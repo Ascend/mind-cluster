@@ -22,10 +22,6 @@ import (
 	"strconv"
 	"strings"
 
-	resourceapi "k8s.io/api/resource/v1"
-	"k8s.io/dynamic-resource-allocation/resourceslice"
-	"k8s.io/utils/ptr"
-
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/devmanager"
 	faultaccess "ascend-common/faultdetection/access"
@@ -250,61 +246,30 @@ func (s *npuFaultPublishSource) wasPreSeparateHealthy(id string) bool {
 func (m *faultModule) publish(ctx context.Context, view *FaultView) error {
 	hwlog.RunLog.Infof("publishing ResourceSlice for fault epoch=%d version=%d",
 		view.Epoch, view.Version)
-	if err := m.publisherTransport.PublishSlice(ctx,
-		m.buildAnnotatedResources(view)); err != nil {
+	resources, deviceNames := buildPublishedDevices(m.nodeName, m.devices, m.generation,
+		!m.presetVirtualDevice, view.getChipAndNetworkHealthByLogicID)
+	if err := m.publisherTransport.PublishSlice(ctx, resources); err != nil {
 		return err
 	}
-	unhealthyNames, detailEntries := m.buildFaultAnnotations(view)
+	unhealthyNames, detailEntries := m.buildFaultAnnotations(view, deviceNames)
 	m.publisherTransport.PublishNodeFaults(unhealthyNames,
 		buildFaultDetailJSON(detailEntries))
 	return nil
 }
 
-// buildAnnotatedResources looks up health by logic ID and publishes device names
-// and attributes from the discovered inventory. Unhealthy devices remain in the slice.
-func (m *faultModule) buildAnnotatedResources(
-	view *FaultView) resourceslice.DriverResources {
-	devices := make([]resourceapi.Device, 0, len(m.devices))
-	for _, dev := range m.devices {
-		logicID := strconv.FormatInt(int64(dev.LogicID), 10)
-		published := resourceapi.Device{
-			Name:       strings.ToLower(dev.DeviceName),
-			Attributes: m.generation.DeviceAttributes(*dev),
-		}
-		published.Attributes[resourceapi.QualifiedName(consts.AttrChipHealth)] =
-			resourceapi.DeviceAttribute{StringValue: ptr.To(view.Health(logicID, consts.HealthDimensionChip))}
-		published.Attributes[resourceapi.QualifiedName(consts.AttrNetworkHealth)] =
-			resourceapi.DeviceAttribute{StringValue: ptr.To(view.Health(logicID, consts.HealthDimensionNetwork))}
-		if !m.presetVirtualDevice {
-			published.Capacity = m.generation.DeviceCapacity(*dev)
-		}
-		if len(published.Capacity) > 0 {
-			published.AllowMultipleAllocations = ptr.To(true)
-			published.Attributes["deviceKind"] = resourceapi.DeviceAttribute{
-				StringValue: ptr.To(consts.DynamicVNPUDeviceKind),
-			}
-		}
-		devices = append(devices, published)
-	}
-	return resourceslice.DriverResources{
-		Pools: map[string]resourceslice.Pool{
-			m.nodeName: {
-				Slices: []resourceslice.Slice{
-					{Devices: devices},
-				},
-			},
-		},
-	}
-}
-
 // buildFaultAnnotations publishes chip-unhealthy device names and fault groups
-// from the same view used to build the ResourceSlice.
-func (m *faultModule) buildFaultAnnotations(view *FaultView) ([]string, []DeviceFault) {
+// from the same view used to build the ResourceSlice. deviceNames are the names
+// published in the slice, in inventory order.
+func (m *faultModule) buildFaultAnnotations(
+	view *FaultView, deviceNames []string) ([]string, []DeviceFault) {
 	unhealthyNames := make([]string, 0, len(view.Reports))
 	var entries []DeviceFault
-	for _, dev := range m.devices {
+	for i, dev := range m.devices {
+		if i >= len(deviceNames) {
+			break
+		}
 		logicID := strconv.FormatInt(int64(dev.LogicID), 10)
-		name := strings.ToLower(dev.DeviceName)
+		name := deviceNames[i]
 		if view.Unhealthy(logicID) {
 			unhealthyNames = append(unhealthyNames, name)
 		}

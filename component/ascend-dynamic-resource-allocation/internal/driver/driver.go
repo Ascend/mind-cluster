@@ -23,7 +23,6 @@ import (
 
 	resourceapi "k8s.io/api/resource/v1"
 	"k8s.io/dynamic-resource-allocation/resourceslice"
-	"k8s.io/utils/ptr"
 
 	"ascend-common/api"
 	"ascend-common/common-utils/hwlog"
@@ -34,7 +33,6 @@ import (
 	draFlags "ascend-dynamic-resource-allocation/internal/flags"
 	"ascend-dynamic-resource-allocation/internal/kubeclient"
 	"ascend-dynamic-resource-allocation/internal/plugin"
-	"ascend-dynamic-resource-allocation/pkg/consts"
 )
 
 // DraGenerationInterface provides device discovery, ResourceSlice attributes and mount IDs.
@@ -111,58 +109,25 @@ func (d *AscendDraDriver) startService(ctx context.Context) error {
 	return d.ascendDraPlugin.RegisterService(ctx, d.draConfig)
 }
 
-func (d *AscendDraDriver) publishResources(ctx context.Context) error {
+func (d *AscendDraDriver) publishResources(ctx context.Context,
+	resources resourceslice.DriverResources) error {
 	hwlog.RunLog.Info("publishing ResourceSlice")
-	resources := d.buildDriverResources()
 	if err := d.publisher.PublishSlice(ctx, resources); err != nil {
 		return err
 	}
+	deviceCount := 0
+	for _, pool := range resources.Pools {
+		for _, slice := range pool.Slices {
+			deviceCount += len(slice.Devices)
+		}
+	}
 	hwlog.RunLog.Infof("ResourceSlice publication requested, pool=%s, deviceCount=%d",
-		d.draConfig.DraOption.NodeName, len(d.allInfo.AllDevs))
+		d.draConfig.DraOption.NodeName, deviceCount)
 	return nil
 }
 
-// buildDriverResources builds the startup ResourceSlice with both health dimensions set to Healthy.
-func (d *AscendDraDriver) buildDriverResources() resourceslice.DriverResources {
-	devices := make([]resourceapi.Device, 0, len(d.allInfo.AllDevs))
-	for _, dev := range d.allInfo.AllDevs {
-		var capacity map[resourceapi.QualifiedName]resourceapi.DeviceCapacity
-		if !d.draConfig.DraOption.PresetVirtualDevice {
-			capacity = d.generation.DeviceCapacity(*dev)
-		}
-		published := resourceapi.Device{
-			Name:       strings.ToLower(dev.DeviceName),
-			Attributes: d.generation.DeviceAttributes(*dev),
-			Capacity:   capacity,
-		}
-		published.Attributes[resourceapi.QualifiedName(consts.AttrChipHealth)] =
-			resourceapi.DeviceAttribute{StringValue: ptr.To(common.HealthHealthy)}
-		published.Attributes[resourceapi.QualifiedName(consts.AttrNetworkHealth)] =
-			resourceapi.DeviceAttribute{StringValue: ptr.To(common.HealthHealthy)}
-		if len(capacity) > 0 {
-			published.AllowMultipleAllocations = ptr.To(true)
-			if published.Attributes == nil {
-				published.Attributes = make(map[resourceapi.QualifiedName]resourceapi.DeviceAttribute)
-			}
-			published.Attributes["deviceKind"] = resourceapi.DeviceAttribute{
-				StringValue: ptr.To(consts.DynamicVNPUDeviceKind),
-			}
-		}
-		devices = append(devices, published)
-	}
-	return resourceslice.DriverResources{
-		Pools: map[string]resourceslice.Pool{
-			d.draConfig.DraOption.NodeName: {
-				Slices: []resourceslice.Slice{
-					{Devices: devices},
-				},
-			},
-		},
-	}
-}
-
-// Start discovers devices, registers the kubelet plugin and publishes the initial
-// ResourceSlice before starting fault detection.
+// Start discovers devices, builds the ResourceSlice, then registers the kubelet
+// plugin and publishes the already built snapshot before starting fault detection.
 func (d *AscendDraDriver) Start(ctx context.Context) error {
 	hwlog.RunLog.Info("starting ascend dra driver")
 	// The plugin constructor loaded durable ownership before startup.
@@ -180,12 +145,17 @@ func (d *AscendDraDriver) Start(ctx context.Context) error {
 	if err := d.ascendDraPlugin.ReconcileStartup(currentDevices); err != nil {
 		return fmt.Errorf("reconcile DRA checkpoint at startup: %w", err)
 	}
+	// Build the snapshot before serving: as soon as the plugin is registered,
+	// kubelet can schedule against this node, so the slice must be complete.
+	resources, _ := buildPublishedDevices(d.draConfig.DraOption.NodeName, d.allInfo.AllDevs,
+		d.generation, !d.draConfig.DraOption.PresetVirtualDevice,
+		func(int32) (string, string) { return common.HealthHealthy, common.HealthHealthy })
 	// Start serving only after checkpoint and hardware reconciliation.
 	if err := d.startService(ctx); err != nil {
 		return err
 	}
-	// Publish the reconciled resourceslice.
-	if err := d.publishResources(ctx); err != nil {
+	// Publish the snapshot built above.
+	if err := d.publishResources(ctx, resources); err != nil {
 		return err
 	}
 	// Start consuming fault frames after the initial ResourceSlice is published.

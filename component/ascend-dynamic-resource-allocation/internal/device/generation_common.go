@@ -19,6 +19,7 @@ package device
 import (
 	"ascend-common/common-utils/hwlog"
 	"ascend-common/devmanager"
+	"ascend-dynamic-resource-allocation/pkg/consts"
 )
 
 const (
@@ -31,7 +32,9 @@ const (
 	// reported by dmgr.GetChipInfo.
 	attrKeyChipName = "chipName"
 	// attrKeyDeviceKind distinguishes physical NPUs from pre-created static vNPUs.
-	attrKeyDeviceKind = "deviceKind"
+	// It aliases consts.AttrDeviceKind so the enumeration and publish paths can
+	// never drift to different keys.
+	attrKeyDeviceKind = consts.AttrDeviceKind
 	// attrKeyVDevID is the DCMI virtual-device ID.
 	attrKeyVDevID = "vdevId"
 	// attrKeyTemplate is the original DCMI template name.
@@ -64,14 +67,17 @@ func (c *AscendCommonGeneration) GetProductTypes() []string {
 	return c.dmgr.GetProductTypeArray()
 }
 
-// getChipName returns the chip name reported by dmgr.GetChipInfo for the given
-// logic ID. On error or nil info it returns the empty string so DeviceAttributes
-// always publishes a stable chipName attribute.
-func (c *AscendCommonGeneration) getChipName(logicID int32) string {
-	info, err := c.dmgr.GetChipInfo(logicID)
+// fillChipName reads the chip name once during enumeration and stores it on the
+// device, so the publish path never calls DCMI. A failed read only logs and
+// leaves the name empty: the card is still published, because hiding a whole
+// card over one optional metadata read would take its capacity away from the
+// scheduler.
+func (c *AscendCommonGeneration) fillChipName(dev *NpuDevice) {
+	info, err := c.dmgr.GetChipInfo(dev.LogicID)
 	if err != nil || info == nil {
-		hwlog.RunLog.Warnf("get chip info failed, logicID=%d, err=%v, infoNil=%v", logicID, err, info == nil)
-		return ""
+		hwlog.RunLog.Warnf("chip name of logic device %d is unreadable (err=%v, infoNil=%v), "+
+			"publishing the device with an empty chipName", dev.LogicID, err, info == nil)
+		return
 	}
-	return info.Name
+	dev.ChipName = info.Name
 }

@@ -67,23 +67,27 @@ func (g *AscendNPUGeneration) buildNpuDevice(logicID int32) (NpuDevice, error) {
 	if err != nil {
 		return NpuDevice{}, err
 	}
-	return NpuDevice{
+	dev := NpuDevice{
 		DevType:    g.dmgr.GetDevType(),
 		DeviceName: fmt.Sprintf("%s-%d", consts.NPUNamePrefix, phyID),
 		LogicID:    logicID,
 		PhyID:      phyID,
 		Kind:       PhysicalDevice,
-	}, nil
+	}
+	g.fillChipName(&dev)
+	return dev, nil
 }
 
-// DeviceAttributes returns the ResourceSlice attributes for a physical NPU.
+// DeviceAttributes publishes the type, physicId and chipName for 950 devices.
+// chipName comes from the enumeration snapshot, so publishing never calls DCMI.
 func (g *AscendNPUGeneration) DeviceAttributes(dev NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceAttribute {
-	return map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
+	attributes := map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
 		attrKeyType:       {StringValue: ptr.To(consts.NPUNamePrefix)},
 		attrKeyPhysicID:   {IntValue: ptr.To(int64(dev.PhyID))},
-		attrKeyChipName:   {StringValue: ptr.To(g.getChipName(dev.LogicID))},
+		attrKeyChipName:   {StringValue: ptr.To(dev.ChipName)},
 		attrKeyDeviceKind: {StringValue: ptr.To(string(dev.Kind))},
 	}
+	return attributes
 }
 
 // DeviceCapacity returns nil because whole devices are allocated exclusively.

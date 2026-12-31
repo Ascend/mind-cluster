@@ -260,7 +260,7 @@ func (g *Ascend910Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
 		hwlog.RunLog.Warnf("get device ip failed on physical device %d (logic device %d): %v", phyID, logicID, err)
 		ip = ""
 	}
-	return NpuDevice{
+	dev := NpuDevice{
 		DevType: g.dmgr.GetDevType(),
 		// DeviceName follows the unified "<NPUNamePrefix>-<phyID>" convention across all generations.
 		DeviceName: fmt.Sprintf("%s-%d", consts.NPUNamePrefix, phyID),
@@ -270,15 +270,20 @@ func (g *Ascend910Generation) buildNpuDevice(logicID int32) (NpuDevice, error) {
 		CardID:     cardID,
 		DeviceID:   deviceID,
 		Kind:       PhysicalDevice,
-	}, nil
+	}
+	// The chip name is part of the enumeration snapshot: the publish path must
+	// not touch DCMI. Static vNPUs copy the field from this physical device.
+	g.fillChipName(&dev)
+	return dev, nil
 }
 
 // DeviceAttributes publishes physical identity and static-vNPU metadata.
+// chipName comes from the enumeration snapshot, so publishing never calls DCMI.
 func (g *Ascend910Generation) DeviceAttributes(dev NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceAttribute {
 	attributes := map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
 		attrKeyType:       {StringValue: ptr.To(consts.NPUNamePrefix)},
 		attrKeyPhysicID:   {IntValue: ptr.To(int64(dev.PhyID))},
-		attrKeyChipName:   {StringValue: ptr.To(g.getChipName(dev.LogicID))},
+		attrKeyChipName:   {StringValue: ptr.To(dev.ChipName)},
 		attrKeyDeviceKind: {StringValue: ptr.To(string(dev.Kind))},
 	}
 	if g.publishesCardResources(dev) {

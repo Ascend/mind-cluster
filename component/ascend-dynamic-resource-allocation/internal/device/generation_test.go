@@ -159,6 +159,18 @@ func patchGetChipInfoErr(p *gomonkey.Patches) {
 		})
 }
 
+// countChipInfoReads stubs GetChipInfo and counts how often it is called.
+func countChipInfoReads(p *gomonkey.Patches,
+	reply func(logicID int32) (*common.ChipInfo, error)) *int {
+	reads := 0
+	p.ApplyMethod(dmmType, "GetChipInfo",
+		func(_ *devmanager.DeviceManagerMock, logicID int32) (*common.ChipInfo, error) {
+			reads++
+			return reply(logicID)
+		})
+	return &reads
+}
+
 // deviceAttrCase covers DeviceAttributes for both generations.
 type deviceAttrCase struct {
 	name string
@@ -166,7 +178,8 @@ type deviceAttrCase struct {
 }
 
 var deviceAttrCases = []deviceAttrCase{
-	{name: "populated device", dev: NpuDevice{DevType: "Ascend910", PhyID: 7, LogicID: 3, AICore: 20, AICpu: 6}},
+	{name: "populated device", dev: NpuDevice{DevType: "Ascend910", PhyID: 7, LogicID: 3,
+		AICore: 20, AICpu: 6, ChipName: common.Chip910}},
 	{name: "zero-value device", dev: NpuDevice{}},
 }
 
@@ -445,18 +458,21 @@ func TestAscend910Generation_DeviceAttributes(t *testing.T) {
 				So(attrs[attrKeyPhysicID], ShouldResemble,
 					resourceapi.DeviceAttribute{IntValue: ptr.To(int64(tc.dev.PhyID))})
 				So(attrs[attrKeyChipName], ShouldResemble,
-					resourceapi.DeviceAttribute{StringValue: ptr.To(common.Chip910)})
+					resourceapi.DeviceAttribute{StringValue: ptr.To(tc.dev.ChipName)})
 				So(attrs[attrKeyDeviceKind], ShouldResemble,
 					resourceapi.DeviceAttribute{StringValue: ptr.To(string(tc.dev.Kind))})
 			})
 		}
-		Convey("GetChipInfo error yields empty chipName", func() {
+		Convey("DeviceAttributes reads the snapshot and never DCMI", func() {
 			p := gomonkey.NewPatches()
 			defer p.Reset()
-			patchGetChipInfoErr(p)
-			attrs := g.DeviceAttributes(NpuDevice{LogicID: 1})
+			reads := countChipInfoReads(p, func(int32) (*common.ChipInfo, error) {
+				return &common.ChipInfo{Name: common.Chip910}, nil
+			})
+			attrs := g.DeviceAttributes(NpuDevice{LogicID: 1, ChipName: "910B"})
+			So(*reads, ShouldEqual, 0)
 			So(attrs[attrKeyChipName], ShouldResemble,
-				resourceapi.DeviceAttribute{StringValue: ptr.To("")})
+				resourceapi.DeviceAttribute{StringValue: ptr.To("910B")})
 		})
 	})
 }
@@ -536,17 +552,79 @@ func TestAscend950Generation_DeviceAttributes(t *testing.T) {
 				So(attrs[attrKeyPhysicID], ShouldResemble,
 					resourceapi.DeviceAttribute{IntValue: ptr.To(int64(tc.dev.PhyID))})
 				So(attrs[attrKeyChipName], ShouldResemble,
-					resourceapi.DeviceAttribute{StringValue: ptr.To(common.Chip910)})
+					resourceapi.DeviceAttribute{StringValue: ptr.To(tc.dev.ChipName)})
 				So(attrs[attrKeyDeviceKind], ShouldResemble,
 					resourceapi.DeviceAttribute{StringValue: ptr.To(string(tc.dev.Kind))})
 			})
 		}
-		Convey("GetChipInfo error yields empty chipName", func() {
+		Convey("DeviceAttributes reads the snapshot and never DCMI", func() {
 			p := gomonkey.NewPatches()
 			defer p.Reset()
-			patchGetChipInfoErr(p)
-			attrs := g.DeviceAttributes(NpuDevice{LogicID: 1})
+			reads := countChipInfoReads(p, func(int32) (*common.ChipInfo, error) {
+				return &common.ChipInfo{Name: common.Chip910}, nil
+			})
+			attrs := g.DeviceAttributes(NpuDevice{LogicID: 1, ChipName: "910B"})
+			So(*reads, ShouldEqual, 0)
 			So(attrs[attrKeyChipName], ShouldResemble,
+				resourceapi.DeviceAttribute{StringValue: ptr.To("910B")})
+		})
+	})
+}
+
+func TestAscend910Generation_ChipNameSnapshot(t *testing.T) {
+	Convey("Ascend910 reads chipName once during enumeration", t, func() {
+		g, _ := new910WithMock()
+		Convey("buildNpuDevice stores the chip name in the snapshot", func() {
+			p := gomonkey.NewPatches()
+			defer p.Reset()
+			setup910BuildScenario(p, "ipv4Ok")
+			dev, err := g.buildNpuDevice(3)
+			So(err, ShouldBeNil)
+			So(dev.ChipName, ShouldEqual, common.Chip910)
+		})
+		Convey("an unreadable chip name keeps the card and publishes an empty chipName", func() {
+			p := gomonkey.NewPatches()
+			defer p.Reset()
+			setup910BuildScenario(p, "ipv4Ok")
+			patchGetChipInfoErr(p)
+			dev, err := g.buildNpuDevice(3)
+			So(err, ShouldBeNil)
+			So(dev.ChipName, ShouldBeEmpty)
+			So(g.DeviceAttributes(dev)[attrKeyChipName], ShouldResemble,
+				resourceapi.DeviceAttribute{StringValue: ptr.To("")})
+		})
+		Convey("a static vNPU inherits the physical chip name", func() {
+			physical := NpuDevice{DevType: api.Ascend910B, PhyID: 1, LogicID: 1, ChipName: "910B-HBM"}
+			devs := g.buildStaticVNPUDevices(physical,
+				newStaticVNPUInfo(common.MinVDevID, common.Vir05C1G16, 5))
+			So(len(devs), ShouldEqual, 1)
+			So(devs[0].ChipName, ShouldEqual, "910B-HBM")
+		})
+	})
+}
+
+func TestAscend950Generation_ChipNameSnapshot(t *testing.T) {
+	Convey("Ascend950 reads chipName once during enumeration", t, func() {
+		g, _ := new950WithMock()
+		Convey("buildNpuDevice stores the chip name in the snapshot", func() {
+			p := gomonkey.NewPatches()
+			defer p.Reset()
+			p.ApplyMethod(dmmType, "GetPhysicIDFromLogicID",
+				func(_ *devmanager.DeviceManagerMock, _ int32) (int32, error) { return 3, nil })
+			dev, err := g.buildNpuDevice(3)
+			So(err, ShouldBeNil)
+			So(dev.ChipName, ShouldEqual, common.Chip910)
+		})
+		Convey("an unreadable chip name keeps the card and publishes an empty chipName", func() {
+			p := gomonkey.NewPatches()
+			defer p.Reset()
+			p.ApplyMethod(dmmType, "GetPhysicIDFromLogicID",
+				func(_ *devmanager.DeviceManagerMock, _ int32) (int32, error) { return 3, nil })
+			patchGetChipInfoErr(p)
+			dev, err := g.buildNpuDevice(3)
+			So(err, ShouldBeNil)
+			So(dev.ChipName, ShouldBeEmpty)
+			So(g.DeviceAttributes(dev)[attrKeyChipName], ShouldResemble,
 				resourceapi.DeviceAttribute{StringValue: ptr.To("")})
 		})
 	})
@@ -558,13 +636,12 @@ func TestAscend960GenerationDiscovery(t *testing.T) {
 	if err != nil || len(devices) != 2 {
 		t.Fatalf("discovery: devices=%+v error=%v", devices, err)
 	}
-	if len(m.chipCalls) != 0 {
-		t.Fatalf("unexpected chip queries during discovery: %v", m.chipCalls)
-	}
 	wantChipNames := []string{"Ascend960ModelA", "Ascend960ModelB"}
 	for i, want := range []NpuDevice{
-		{DevType: api.Ascend960, DeviceName: "npu-42", LogicID: 3, PhyID: 42, Kind: PhysicalDevice},
-		{DevType: api.Ascend960, DeviceName: "npu-45", LogicID: 7, PhyID: 45, Kind: PhysicalDevice},
+		{DevType: api.Ascend960, DeviceName: "npu-42", LogicID: 3, PhyID: 42, Kind: PhysicalDevice,
+			ChipName: wantChipNames[0]},
+		{DevType: api.Ascend960, DeviceName: "npu-45", LogicID: 7, PhyID: 45, Kind: PhysicalDevice,
+			ChipName: wantChipNames[1]},
 	} {
 		if devices[i] != want {
 			t.Fatalf("device %d: got %+v, want %+v", i, devices[i], want)
@@ -600,9 +677,12 @@ func TestAscend960GenerationAttributesChipQueryFailure(t *testing.T) {
 			if err != nil || len(devices) != 2 {
 				t.Fatalf("discovery: devices=%+v error=%v", devices, err)
 			}
+			if devices[0].ChipName != "" {
+				t.Fatalf("failed chip query must leave the chip name empty: %+v", devices[0])
+			}
 			attrs := g.DeviceAttributes(devices[0])
-			if len(attrs) != 4 || attrs[attrKeyChipName].StringValue == nil ||
-				*attrs[attrKeyChipName].StringValue != "" {
+			attr, ok := attrs[attrKeyChipName]
+			if !ok || attr.StringValue == nil || *attr.StringValue != "" || len(attrs) != 4 {
 				t.Fatalf("failed chip query must publish an empty chipName attribute: %+v", attrs)
 			}
 		})
