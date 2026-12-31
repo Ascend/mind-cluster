@@ -58,7 +58,7 @@ python3 setup.py --version {version} bdist_wheel
 
 >[!NOTE]
 >
-> - `{version}` 为版本号，需替换为实际版本，例：`1.0.0`。`setuptools`会尝试解析这个字符串，如果它检测到非标准的格式（如前缀v），它通常会自动剥离这个前缀，将其规范化为标准的版本号格式。
+> - `{version}` 为版本号，需替换为实际版本，例：`1.0.0`。`setuptools`会尝试解析这个字符串，如果检测到非标准的格式（如前缀v），通常会自动剥离这个前缀，将其规范化为标准的版本号格式。
 > - 根据Wheel标准生成Whl包名称：`ascend_faultdiag_toolkit-{version}-py3-none-any.whl`，例：`ascend_faultdiag_toolkit-1.0.0-py3-none-any.whl`。
 
 生成的Whl包位于 `dist/` 目录下：

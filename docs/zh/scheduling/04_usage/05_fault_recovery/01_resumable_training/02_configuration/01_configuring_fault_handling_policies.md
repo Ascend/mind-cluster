@@ -2,7 +2,7 @@
 
 >[!NOTE]
 >
->26.3.0版本资料中，MindSpore场景仅提供动态图（PyNative）Job级和Pod级重调度的配置步骤。如需使用MindSpore静态图的Job级和Pod级重调度，请参见26.2.0版本的[配置故障处理](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/02_configuration/01_configuring_fault_handling_policies.md)；如需使用除Job级和Pod级重调度外的其它故障处理，请参见26.1.0版本的[配置故障处理](https://gitcode.com/Ascend/mind-cluster/blob/branch_v26.1.0/docs/zh/scheduling/04_usage/04_resumable_training/03_configuration/02_configuring_fault_handling_policies.md)。
+>26.3.0版本资料中，MindSpore场景仅提供动态图（PyNative）Job级和Pod级重调度的配置步骤。如需使用MindSpore静态图的Job级和Pod级重调度，请参见26.2.0版本的[配置故障处理](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/02_configuration/01_configuring_fault_handling_policies.md)；如需使用除Job级和Pod级重调度外的其他故障处理，请参见26.1.0版本的[配置故障处理](https://gitcode.com/Ascend/mind-cluster/blob/branch_v26.1.0/docs/zh/scheduling/04_usage/04_resumable_training/03_configuration/02_configuring_fault_handling_policies.md)。
 
 ## 故障处理行为说明
 
@@ -168,7 +168,7 @@ metadata:
 
     - MindSpore场景：创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
 
-        ```Python
+        ```python
         from taskd.api import init_taskd_manager, start_taskd_manager
         import os
 
@@ -328,6 +328,7 @@ metadata:
 export HCCL_OP_RETRY_ENABLE="L0:0, L1:1, L2:1"     # 是否开启HCCL算子的重执行特性
 export HCCL_OP_RETRY_PARAMS="MaxCnt:3, HoldTime:5000, IntervalTime:1000"    # 配置HCCL算子重执行的具体参数，包括最大重执行次数、第一次重执行的等待时间以及两次重执行的间隔时间
 ```
+
 <!-- end id4 -->
 
 ### 配置进程级在线恢复<a name="ZH-CN_TOPIC_0000002479386492"></a>
@@ -407,7 +408,7 @@ spec:
 1. 在分布式环境初始化完成，能够获取到全局rank之后，修改训练脚本，在训练脚本中拉起TaskD Manager。
     1. 创建manager.py文件，放在训练代码目录下（可根据实际情况自行调整，但需注意修改训练脚本），manager.py文件内容如下所示。
 
-        ```Python
+        ```python
         from taskd.api import init_taskd_manager, start_taskd_manager
         import os
 
@@ -854,13 +855,13 @@ spec:
 
 |参数名称|参数位置| 参数说明                                                                                                                                                                                                                                                                                 |
 |--|--|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|hotReset|Ascend Device Plugin组件的启动YAML| <ul><li>取值为2：使用进程级恢复时，请将hotReset参数值设置为2，开启离线恢复模式。</li></ul>                            |
+|hotReset|Ascend Device Plugin组件的启动YAML|取值为2：使用进程级恢复时，请将hotReset参数值设置为2，开启离线恢复模式。                            |
 |pod-rescheduling|训练任务YAML的metadata.labels| <ul><li>on：开启Pod级别重调度。</li><li>其他值或不使用该字段：关闭Pod级别重调度。</li></ul>                                                                                                                                                                                                                      |
 |fault-scheduling|训练任务YAML的metadata.labels| 重调度开关。                                                                                                                                                                                                                                                                               |
 |process-recover-enable|训练任务YAML的metadata.labels| <ul><li>on：开启进程级别重调度及进程级在线恢复。</li><li>pause：暂时关闭进程级别重调度及进程级在线恢复。</li><li>off或不使用该字段：关闭进程级别重调度及进程级在线恢复。</li></ul>                                                                                                                         |
 |recover-strategy|训练任务YAML的metadata.annotations| 任务可用恢复策略。<ul><li>retry：进程级在线恢复。</li><li>recover：进程级别重调度。</li><li>recover-in-place：进程级原地恢复。</li><li>elastic-training：弹性训练。</li><li>dump：保存临终遗言。</li><li>exit：退出训练。</li></ul>                                                                                                          |
 |PROCESS_RECOVER|训练任务YAML的spec.replicaSpecs.{ Master \|Scheduler\| Worker}.template.spec.containers.env| 进程级别重调度及进程级在线恢复TaskD侧总开关。<ul><li>on：开启。</li><li>off：关闭。</li></ul>                                                                                                                                                                                                      |
-|ENABLE_RESTART_FAULT_PROCESS|启动训练YAML的spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args| TaskD组件开启故障进程原地恢复功能的开关。<ul><li>on：开启本功能；</li><li>其他值：关闭本功能</li></ul> |
+|ENABLE_RESTART_FAULT_PROCESS|启动训练YAML的spec.replicaSpecs.{ Master\|Scheduler\| Worker}. template.spec.containers.args| TaskD组件开启故障进程原地恢复功能的开关。<ul><li>on：开启本功能。</li><li>其他值：关闭本功能。</li></ul> |
 |max_restarts|启动训练的shell脚本（例如train_start.sh）中| 配置容器内最大允许触发的故障次数，取值为整数。超出次数后PyTorch训练进程会直接退出训练，不配置该参数时默认为32767次。                                                                                                                                                                                                                     |
 |monitor_interval|启动训练的shell脚本（例如train_start.sh）中| 配置监测训练进程状态的时间间隔，单位为秒，取值为整数。不配置该参数时默认为5秒。                                                                                                                                                                                                                                             |
 |HIGH_AVAILABILITY|Ascend Operator注入容器的环境变量中| Ascend Operator根据任务类型自动注入该环境变量，使用2.3.0版本MindSpeed LLM会自动读取该环境变量，无需在train_start.sh中手动添加--enable-high-availability、--enable-hbmfault-repair、--enable-worker-reboot和--enable-elastic-training参数开启对应功能。                                                                                  |

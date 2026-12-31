@@ -401,7 +401,7 @@ train-a-worker-1   running
 
 第一行是任务行，`ns=default`表示任务位于`default`命名空间；下面的`pod`和`status`两列是当前任务实例的Pod清单，不是其他任务的Pod。
 
-同名同namespace同时命中ACJob和VCJob时，按任务逐项输出，任务块之间以空行分隔。示例：
+同名同namespace同时命中acjob和vcjob时，按任务逐项输出，任务块之间以空行分隔。示例：
 
 ```output
 job: train-a ns=default type=acjob status=running
@@ -496,12 +496,12 @@ JSON输出示例如下（数据仅供参考）：
 响应体解读：
 
 - `status=ok`表示本次范围内读取完整且解析无误；`status`取值说明见[理解返回结果](#理解返回结果)。
-- `data.jobs[]`按名称列出全部命中的任务项，每项包含`namespace`、`job_name`、`job_type`、`status`、`pods`；单任务命中时列表长度为1，同名ACJob和VCJob同时命中时包含2项，按ACJob、VCJob顺序排列。`data.jobs[]`中的`namespace`和`job_name`分别对应任务行的`ns`和`job`；`job_type`和`status`分别对应`type`和`status`。`data.jobs[].pods[]`中每条记录对应Pod清单的一行，其`pod_name`和`status`分别对应`pod`与`status`列。这里的任务`status`来自对应任务对象自身，Pod的`status`只表示该Pod的状态，不表示任务状态。
+- `data.jobs[]`按名称列出全部命中的任务项，每项包含`namespace`、`job_name`、`job_type`、`status`、`pods`；单任务命中时列表长度为1，同名acjob和vcjob同时命中时包含2项，按acjob、vcjob顺序排列。`data.jobs[]`中的`namespace`和`job_name`分别对应任务行的`ns`和`job`；`job_type`和`status`分别对应`type`和`status`。`data.jobs[].pods[]`中每条记录对应Pod清单的一行，其`pod_name`和`status`分别对应`pod`与`status`列。这里的任务`status`来自对应任务对象自身，Pod的`status`只表示该Pod的状态，不表示任务状态。
 - `errors`为空数组表示本次查询没有上报执行错误。
 
 > [!NOTE]
 >
-> 任务状态取自ACJob/VCJob对象自身的`status`字段，不根据Pod状态推断。同名ACJob和VCJob同时存在时不构成类型冲突：`data.jobs[]`分别列出每个任务及其状态。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`。任务不存在时返回`status=error`（`errors[0].code=TARGET_NOT_FOUND`）；任务对象读取失败（无权限、超时等）时返回`status=partial`。
+> 任务状态取自acjob/vcjob对象自身的`status`字段，不根据Pod状态推断。同名acjob和vcjob同时存在时不构成类型冲突：`data.jobs[]`分别列出每个任务及其状态。单个任务项状态无法判定时该项`status=unknown`、返回体`status=partial`。任务不存在时返回`status=error`（`errors[0].code=TARGET_NOT_FOUND`）；任务对象读取失败（无权限、超时等）时返回`status=partial`。
 
 ## 使用故障诊断工具<a name="sectionclusteropsquerydiagnose"></a>
 
@@ -518,7 +518,6 @@ kubectl clusterops tool diagnose --param job=train-a
 输出示例如下（数据仅供参考）：
 
 ```output
-$ kubectl clusterops tool diagnose --param job=train-a
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
 +--------------------------------------------------------------------------------------------------------------------------------------------+
 |                                                        Ascend-fd Fault-Diag Report                                                         |
@@ -560,7 +559,6 @@ kubectl clusterops tool diagnose --param job=train-a --param namespace=training
 输出示例如下（数据仅供参考）：
 
 ```output
-$ kubectl clusterops tool diagnose --param job=train-a --param namespace=training
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
 +--------------------------------------------------------------------------------------------------------------------------------------------+
 |                                                        Ascend-fd Fault-Diag Report                                                         |
@@ -602,7 +600,6 @@ kubectl clusterops tool diagnose --param job=train-a --param refresh=true
 输出示例如下（数据仅供参考）：
 
 ```output
-$ kubectl clusterops tool diagnose --param job=train-a --param refresh=true
 The diag job starts. Please wait. Job id: [20260918163512389528_b1b293d4-1c70-4e11-916e-a9023da3660a], run log file is [ascend_faultdiag_36.log].
 +--------------------------------------------------------------------------------------------------------------------------------------------+
 |                                                        Ascend-fd Fault-Diag Report                                                         |
@@ -767,9 +764,9 @@ JSON输出示例如下（数据仅供参考）：
 }
 ```
 
-所有查询返回统一结构，包含`request_id`，`tool`，`status`，`elapsed_ms`，`data`，`errors`。
+所有查询返回统一结构，包含`request_id`、`tool`、`status`、`elapsed_ms`、`data`、`errors`。
 
-`faulty_device`的`data.node.<节点名>`下包含`devices`，`switch`，`dpu`，`public_faults`四个列表字段，分别对应表格`SOURCE`列的四种取值；`node_health`是节点健康对象。其他工具的字段见[查询工具接口](../../06_api/21_clusterops_agent_tools.md#sectionclusteropstoolsdata)。
+`faulty_device`的`data.node.<节点名>`下包含`devices`、`switch`、`dpu`、`public_faults`四个列表字段，分别对应表格`SOURCE`列的四种取值；`node_health`是节点健康对象。其他工具的字段见[查询工具接口](../../06_api/21_clusterops_agent_tools.md#sectionclusteropstoolsdata)。
 
 - `status=ok`：本次范围内读取完整且解析无误；`data`中的空数组、空节点对象表示“范围内确实没有记录”。
 - `status=partial`：查询已执行，但结果不完整。可能缺少部分节点、节点健康或资源字段，此时已读取的部分数据仍会返回。指定的`node`节点中有节点不属于当前集群时，`errors[]`会合并给出`node <name1>,<name2> not found`（单节点为`node <name> not found`）；Node列表未能完整读取（如分页中断，只读到部分节点）时，`faulty_device`、`isolated_device`因无法确定节点范围而不返回节点数据（`data.node={}`），`cluster_resource`仍按已读到的Node/Pod数据返回，因为其容量数据直接来自已读到的Node和Pod对象。`task_status`的任务对象读取失败、无法确认是否存在时也返回`status=partial`、`data.jobs=[]`。未在`errors[]`中说明的原因需查看agent-core日志。

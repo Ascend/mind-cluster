@@ -209,7 +209,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置任务故障重调度的优雅删除超时时长，单位为秒。任务进入故障重调度流程后，超过该时长仍未完成重调度时触发强制删除。该注解可配置在PodGroup或Pod上；未配置时使用volcano-scheduler-configmap中的grace-over-time。</p>
 </td>
-<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>取值范围为[2, 3600]。</li></ul><p>优先读取PodGroup注解，PodGroup未配置时读取Pod注解（与其他作业级注解的合并规则一致）；均未配置时使用volcano-scheduler-configmap中的grace-over-time，默认值为900。注解取值非法或超出范围时按未配置处理，继续回退。</p>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 ">取值范围为[2, 3600]。<p>优先读取PodGroup注解，PodGroup未配置时读取Pod注解（与其他作业级注解的合并规则一致）；均未配置时使用volcano-scheduler-configmap中的grace-over-time，默认值为900。注解取值非法或超出范围时按未配置处理，继续回退。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>
@@ -506,7 +506,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.169999999999998%" headers="mcps1.2.5.1.2 "><p>配置任务故障重调度的优雅删除超时时长，单位为秒。任务进入故障重调度流程后，超过该时长仍未完成重调度时触发强制删除。该注解可配置在PodGroup或Pod上；未配置时使用volcano-scheduler-configmap中的grace-over-time。</p>
 </td>
-<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 "><ul><li>取值范围为[2, 3600]。</li></ul><p>优先读取PodGroup注解，PodGroup未配置时读取Pod注解（与其他作业级注解的合并规则一致）；均未配置时使用volcano-scheduler-configmap中的grace-over-time，默认值为900。注解取值非法或超出范围时按未配置处理，继续回退。</p>
+<td class="cellrowborder" valign="top" width="27.450000000000003%" headers="mcps1.2.5.1.3 ">取值范围为[2, 3600]。<p>优先读取PodGroup注解，PodGroup未配置时读取Pod注解（与其他作业级注解的合并规则一致）；均未配置时使用volcano-scheduler-configmap中的grace-over-time，默认值为900。注解取值非法或超出范围时按未配置处理，继续回退。</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.380000000000003%" headers="mcps1.2.5.1.4 "><p><span>Volcano</span></p>
 </td>

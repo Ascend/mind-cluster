@@ -4,7 +4,7 @@
 
 ## 管理节点
 
-支持多种类型服务器，如TaiShan 200服务器（型号2280）、FusionServer Pro 2288H V5等。
+支持多种类型服务器，如TaiShan 200服务器（型号：2280）、FusionServer Pro 2288H V5等。
 管理节点的MindCluster组件对于OS无强依赖，建议使用K8s支持的OS版本。
 
 ## 计算节点

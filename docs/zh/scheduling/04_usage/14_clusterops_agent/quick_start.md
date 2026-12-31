@@ -160,9 +160,7 @@ kubectl get nodes -o wide
 
 **图1** WebUI登录页面
 
-[![WebUI登录页面，包含共享令牌输入框和登录按钮][webui-login]][webui-login]
-
-[webui-login]: https://raw.gitcode.com/Ascend/mind-cluster/raw/5b756359a071a4ea27b55bfb2b92d7269f37a86f/docs/zh/figures/scheduling/clusterops_webui_login.png
+![WebUI登录页面，包含共享令牌输入框和登录按钮](../../../figures/scheduling/clusterops_webui_login.png "WebUI登录页面")
 
 **登录并查看模型状态**
 
@@ -183,25 +181,21 @@ kubectl get nodes -o wide
 
 **图2** WebUI查询集群资源
 
-[![WebUI资源查询结果，ascend-142节点的Ascend910空闲8张，同时上报故障8张、隔离1张][webui-cluster-resource]][webui-cluster-resource]
-
-[webui-cluster-resource]: https://raw.gitcode.com/Ascend/mind-cluster/raw/5b756359a071a4ea27b55bfb2b92d7269f37a86f/docs/zh/figures/scheduling/clusterops_webui_cluster_resource.png
+![WebUI资源查询结果，ascend-142节点的Ascend910空闲8张，同时上报故障8张、隔离1张](../../../figures/scheduling/clusterops_webui_cluster_resource.png "WebUI查询集群资源")
 
 #### 示例2 通过WebUI查询任务和Pod状态
 
 请将问题中的`training`和`train-a`分别替换为实际的命名空间和任务名称。
 
-> 请查询training命名空间中train-a任务和各个Pod的状态。
+请查询training命名空间中train-a任务和各个Pod的状态。
 
 `task_status`工具卡显示“成功”，表示查询已完成。回答显示，任务`train-a`和Pod`train-a-master-0`的状态均为`failed`。
 
-图3根据实测对话还原，已隐藏节点IP。
+下图根据实测对话还原，已隐藏节点IP。
 
 **图3** 任务和Pod状态查询结果
 
-[![WebUI任务查询结果，任务train-a和Pod train-a-master-0的状态均为failed][webui-task-status]][webui-task-status]
-
-[webui-task-status]: https://raw.gitcode.com/Ascend/mind-cluster/raw/5b756359a071a4ea27b55bfb2b92d7269f37a86f/docs/zh/figures/scheduling/clusterops_webui_task_status.png
+![WebUI任务查询结果，任务train-a和Pod train-a-master-0的状态均为failed](../../../figures/scheduling/clusterops_webui_task_status.png "任务和Pod状态查询结果")
 
 ## 模式二 使用kubectl命令行
 
@@ -282,18 +276,3 @@ kubectl ascend-diag --job train-a -n training
 | 故障设备 | `kubectl clusterops tool faulty_device` | 查看设备名称（`DEVICE`）和故障码（`CODES`） |
 | 隔离设备 | `kubectl clusterops tool isolated_device` | 查看隔离状态（`FAULT_LEVEL`）和故障码（`FAULT_CODE`） |
 | 任务和 Pod 状态 | `kubectl clusterops tool task_status --param namespace=training --param job=train-a` | 首行的 `status` 表示任务状态，后续各行列出关联 Pod 的名称和状态 |
-
-<div>
-  <a href="#ascend-clusterops-agent快速入门" title="返回顶部" aria-label="返回顶部"
-     style="position: fixed; right: 12px; bottom: 16px; z-index: 20;
-            display: grid; place-items: center; width: 40px; height: 40px;
-            border-radius: 50%; text-decoration: none;
-            color: #0c4268;
-            background: skyblue;
-            box-shadow: inset 0 1px 0 #ffffff40, 0 2px 4px #0002, 0 5px 14px #0002;">
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
-         style="pointer-events: none"><path d="M5 4h14M6 14l6-6 6 6M12 8v12"/></svg>
-    <span style="display: none">↑ 返回顶部</span>
-  </a>
-</div>

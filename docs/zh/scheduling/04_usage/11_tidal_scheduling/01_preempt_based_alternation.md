@@ -237,4 +237,4 @@ sequenceDiagram
       addPreferPreviousNodeScore: task=train-job-test-0 rank=0 boosted selfNode=node-gpu-05 score=100000100
       ```
 
-   训练Pod重建后所在节点应与驱逐前相同或高度一致。还可以继续对推理任务重新进行扩容，查看扩容的Pod是否回到原节点执行。
+   训练Pod重建后所在节点应与驱逐前相同或高度一致。还可以对推理任务重新进行扩容，查看扩容的Pod是否回到原节点执行。

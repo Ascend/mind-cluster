@@ -146,9 +146,9 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 **获取镜像<a name="zh-cn_topic_0000001609314597_section971616541059"></a>**
 
 - 可选择以下方式中的一种来获取镜像：
-  - （推荐）从[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub)下载：根据系统架构（ARM/x86\_64）下载配套驱动版本的基础镜像。基础镜像中不包含训练脚本、推理模型、代码等文件，用户需要根据自己的需求进行定制化修改（如加入脚本代码、模型等）后才能使用。
-  - 基于下载基础镜像做个性化配置：再[使用Dockerfile对其进行修改](../../07_references/02_common_operations.md#使用dockerfile构建容器镜像pytorch)。
-  - 从头开始定制用户自己的镜像：制作过程请参考[制作镜像](../../07_references/02_common_operations.md#制作镜像)中制作容器相关章节。
+  - （推荐）从[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub)下载，根据系统架构（ARM/x86\_64）下载配套驱动版本的基础镜像。基础镜像中不包含训练脚本、推理模型、代码等文件，用户需要根据自己的需求进行定制化修改（如加入脚本代码、模型等）后才能使用。
+  - 基于下载基础镜像做个性化配置，再[使用Dockerfile对其进行修改](../../07_references/02_common_operations.md#使用dockerfile构建容器镜像pytorch)。
+  - 从头开始定制用户自己的镜像，制作过程请参考[制作镜像](../../07_references/02_common_operations.md#制作镜像)中制作容器相关章节。
 
   >[!NOTE]
   >完成定制化修改后，用户可以给镜像重命名，以便管理和使用。
@@ -269,7 +269,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
 7. 进入“/data/atlas\_dls/public/code/ResNet50\_for\_MindSpore\_2.0\_code/train.py”目录下，修改train.py对应部分，如下所示。
 
-    ```Python
+    ```python
      ...
          if config.run_distribute:
              if target == "Ascend":
@@ -397,13 +397,13 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 <!-- npu="910b" id1 -->
 - 若当前环境使用的是<term>Atlas A2训练系列产品</term>，选择[表1](#table529015783811)获取相应的YAML示例。
 
-    根据[表1](#table529015783811)获取示例YAML后，Atlas 800T A2训练服务器、Atlas 200T A2 Box16异构子框和A200T A3 Box8超节点服务器可基于[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)给出的参数说明进行修改适配。
+    根据[表1](#table529015783811)获取示例YAML后，Atlas 800T A2训练服务器、Atlas 200T A2 Box16异构子框和A200T A3 Box8超节点服务器可基于[acjob任务YAML参数说明](../../06_api/15_yaml_configuration.md#acjob)给出的参数说明进行修改适配。
 <!-- end id1 -->
 
 <!-- npu="910" id2 -->
 - 若当前环境使用的是<term>Atlas训练系列产品</term>，选择[表2](#table18698184918261)获取相应的YAML示例。
 
-    根据[表2](#table18698184918261)获取示例YAML后，服务器（插Atlas 300T训练卡）可基于Atlas 800训练服务器的YAML，以及参考[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)给出的参数说明进行修改适配。
+    根据[表2](#table18698184918261)获取示例YAML后，服务器（插Atlas 300T训练卡）可基于Atlas 800训练服务器的YAML，以及参考[acjob任务YAML参数说明](../../06_api/15_yaml_configuration.md#acjob)给出的参数说明进行修改适配。
 <!-- end id2 -->
 
 <!-- npu="A3" id3 -->
@@ -1164,7 +1164,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
     kubectl create namespace vcjob
     ```
 
-2. 在管理节点示例YAML所在路径下，执行以下命令，使用YAML下发任务。
+2. 在管理节点的示例YAML所在路径下，执行以下命令，使用YAML下发任务。
 
     ```shell
     kubectl apply -f XXX.yaml
@@ -1180,7 +1180,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
 
 >[!NOTE]
 >
->- 如果下发任务成功后，又修改了任务YAML，需要先执行kubectl delete -f <i>XXX.yaml</i>命令删除原任务，再重新下发任务。
+>- 如果下发任务成功后，又修改了任务YAML，需要先执行kubectl delete -f <i>XXX.yaml</i>命令删除原任务，重新下发任务。
 >- 若下发任务后，任务一直处于Pending状态，可以参见[任务处于Pending状态，原因：nodes are unavailable](https://gitcode.com/Ascend/mind-cluster/issues/352)或者[资源不足时，任务处于Pending状态](https://gitcode.com/Ascend/mind-cluster/issues/355)章节进行处理。
 >- 通过文件配置资源信息场景，若成功启动任务后，发现任务容器内部hccl.json文件处于initializing状态，可以参见[hccl.json文件没有生成](https://gitcode.com/Ascend/mind-cluster/issues/323)章节进行处理。
 
@@ -1206,38 +1206,38 @@ deploy任务原理图如[图4](#fig06571541566)所示。
         ```
 
 2. 查看计算节点的NPU分配情况。
-    - 在管理节点执行以下命令，查看NPU分配情况。
+    在管理节点执行以下命令，查看NPU分配情况。
 
-      ```shell
-      kubectl describe nodes <node-name>
-      ```
+    ```shell
+    kubectl describe nodes <node-name>
+    ```
 
-    - 回显示例如下：
+    回显示例如下：
 
-        ```output
-        Name:               ubuntu
-        Roles:              master,worker
-        Labels:             accelerator=huawei-Ascend910
-                            beta.kubernetes.io/arch=arm64
-        ...
-        Allocated resources:
-          (Total limits may be over 100 percent, i.e., overcommitted.)
-          Resource              Requests        Limits
-          --------              --------        ------
-          cpu                   37250m (19%)    37500m (19%)
-          memory                117536Mi (15%)  119236Mi (15%)
-          ephemeral-storage     0 (0%)          0 (0%)
-          huawei.com/Ascend910  8               8
-        Events:                 <none>
-        ```
+    ```output
+    Name:               ubuntu
+    Roles:              master,worker
+    Labels:             accelerator=huawei-Ascend910
+                        beta.kubernetes.io/arch=arm64
+    ...
+    Allocated resources:
+      (Total limits may be over 100 percent, i.e., overcommitted.)
+      Resource              Requests        Limits
+      --------              --------        ------
+      cpu                   37250m (19%)    37500m (19%)
+      memory                117536Mi (15%)  119236Mi (15%)
+      ephemeral-storage     0 (0%)          0 (0%)
+      huawei.com/Ascend910  8               8
+    Events:                 <none>
+    ```
 
-        >[!NOTE]
-        > - **Allocated resources** 重点关注 `huawei.com/XXX` 字段：
-        >   - `huawei.com/Ascend910` 代表服务器的类型为<term>Atlas训练系列产品</term>、<term>Atlas A2系列产品</term>、<term>Atlas A3系列产品</term>。如果是<term>Ascend 950PR&950DT系列产品</term>，则该字段为 `huawei.com/npu`。
-        >   - `huawei.com/Ascend910` 对应的值是8，该值表示该节点上当前已被K8s容器挂载的芯片数量。下发任务成功后，该值会增大，增加数量为任务使用的NPU芯片个数。
-        > - 针对推理场景：
-        >   - 如果使用的是<term>Atlas推理系列产品</term>非混插模式，则上述字段显示为**Ascend310P**。
-        >   - 如果使用的是<term>Atlas推理系列产品</term>混插模式，则上述字段显示为**Ascend310P-V、Ascend310P-VPro、Ascend310P-IPro之一**。
+    >[!NOTE]
+    > - **Allocated resources** 重点关注 `huawei.com/XXX` 字段：
+    >   - `huawei.com/Ascend910` 代表服务器的类型为<term>Atlas训练系列产品</term>、<term>Atlas A2系列产品</term>、<term>Atlas A3系列产品</term>。如果是<term>Ascend 950PR&950DT系列产品</term>，则该字段为 `huawei.com/npu`。
+    >   - `huawei.com/Ascend910` 对应的值是8，该值表示该节点上当前已被K8s容器挂载的芯片数量。下发任务成功后，该值会增大，增加数量为任务使用的NPU芯片个数。
+    > - 针对推理场景：
+    >   - 如果使用的是<term>Atlas推理系列产品</term>非混插模式，则上述字段显示为**Ascend310P**。
+    >   - 如果使用的是<term>Atlas推理系列产品</term>混插模式，则上述字段显示为**Ascend310P-V、Ascend310P-VPro、Ascend310P-IPro之一**。
 
 3. 查看Pod的NPU使用情况。
     - 执行以下命令，查看NPU使用情况。
@@ -1316,7 +1316,7 @@ deploy任务原理图如[图4](#fig06571541566)所示。
       ...
       ```
 
-      可以参考ModelZoo上，PyTorch框架的[ResNet-50](https://gitcode.com/Ascend/ModelZoo-PyTorch/tree/master/PyTorch/built-in/cv/classification/ResNet50_for_PyTorch#%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86)模型中的“模型推理”章节，对生成的模型文件进行模型转换处理。
+      可以参考ModelZoo上，PyTorch框架的[ResNet50](https://gitcode.com/Ascend/ModelZoo-PyTorch/tree/master/PyTorch/built-in/cv/classification/ResNet50_for_PyTorch#%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86)模型中的“模型推理”章节，对生成的模型文件进行模型转换处理。
 
 ### 删除任务<a name="ZH-CN_TOPIC_0000002479227168"></a>
 
@@ -1381,7 +1381,7 @@ xx "xxx" deleted
 集成操作中会涉及很多接口，请用户根据实际情况去相关官网了解接口的详细信息，本文档不再进行二次说明。
 
 - K8s相关接口请根据编程语言查找对应的K8s的[官方API库](https://github.com/kubernetes-client)了解相关内容。
-- Ascend Job可参考[acjob任务yaml参数说明](../../06_api/15_yaml_configuration.md#acjob)中的参数说明，了解相关内容。
+- Ascend Job可参考[acjob任务YAML参数说明](../../06_api/15_yaml_configuration.md#acjob)中的参数说明，了解相关内容。
 - Volcano Job相关接口可参见《云容器实例 API参考》中“[创建Volcano Job](https://support.huaweicloud.com/api-cci/createBatchVolcanoShV1alpha1NamespacedJob.html)”章节了解相关内容。
 - 下文的\{_xxx_\}即取“910”字符作为芯片型号数值。
 
@@ -1688,4 +1688,4 @@ xx "xxx" deleted
 1. 制作相应的镜像，可参考[制作镜像](../../07_references/02_common_operations.md#制作镜像)章节进行操作。
 2. 完成相应的脚本适配，可参考[脚本适配](#脚本适配)章节进行操作。
 3. 创建任务。
-4. 运行任务。可通过平台配置并创建任务，下发任务后查看结果。
+4. 运行任务，可通过平台配置并创建任务，下发任务后查看结果。

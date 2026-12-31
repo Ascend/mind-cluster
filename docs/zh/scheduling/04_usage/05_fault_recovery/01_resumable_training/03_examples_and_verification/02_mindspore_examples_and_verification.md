@@ -1,12 +1,12 @@
 # MindSpore场景示例
 
-本章节介绍MindSpore场景下断点续训的端到端示例。
+本章节介绍MindSpore场景下断点续训的端到端示例，涵盖制作镜像、脚本适配、准备任务YAML、下发任务、查看任务进程与训练结果、构造故障并验证故障处理。
 
 >[!NOTE]
 >
 >- 本章节以在Atlas 950 SuperPoD液冷超节点上训练DeepSeek-V4-Flash模型为例，说明MindSpore **动态图（PyNative）**场景下**Job级别重调度**与**Pod级别重调度**的使用方法。
 >- 示例中的模型、数据集与并行配置仅用于演示操作流程，实际使用时请根据业务替换。
->- 如需使用MindSpore **静态图**的Job级和Pod级重调度，请参见26.2.0版本的[MindSpore场景示例](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)；如需使用除Job级和Pod级重调度外的其它故障处理，请参见26.1.0版本的[验证故障处理](https://gitcode.com/Ascend/mind-cluster/blob/branch_v26.1.0/docs/zh/scheduling/04_usage/04_resumable_training/05_verifying_fault_handling_policies.md)。本章节不再提供该部分内容。
+>- 如需使用MindSpore **静态图**的Job级别和Pod级别重调度，请参见26.2.0版本的[MindSpore场景示例](https://gitcode.com/Ascend/mind-cluster/blob/release_v26.2.0/docs/zh/scheduling/04_usage/05_fault_recovery/01_resumable_training/03_examples_and_verification/02_mindspore_examples_and_verification.md)；如需使用除Job级和Pod级重调度外的其它故障处理，请参见26.1.0版本的[验证故障处理](https://gitcode.com/Ascend/mind-cluster/blob/branch_v26.1.0/docs/zh/scheduling/04_usage/04_resumable_training/05_verifying_fault_handling_policies.md)。本章节不再提供该部分内容。
 
 ## 制作镜像<a name="ZH-CN_TOPIC_0000002511426469-mindspore"></a>
 
@@ -60,7 +60,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.2 "><p id="zh-cn_topic_mindspore_a5_pkg_r3c2"><a name="zh-cn_topic_mindspore_a5_pkg_r3c2"></a>否</p>
 </td>
-<td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_mindspore_a5_pkg_r3c3"><a name="zh-cn_topic_mindspore_a5_pkg_r3c3"></a>UMDK（UB驱动用户态文件）。使用Ascend Docker Runtime时无需安装：runtime会将宿主机上的UMDK/UB用户态驱动文件挂载进训练容器；仅在需要镜像自带UMDK时安装，且版本需与宿主机保持一致。</p>
+<td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_mindspore_a5_pkg_r3c3"><a name="zh-cn_topic_mindspore_a5_pkg_r3c3"></a>UMDK（UB用户态驱动文件）。使用Ascend Docker Runtime时无需安装：Runtime会将宿主机上的UMDK/UB用户态驱动文件挂载进训练容器；仅在需要镜像自带UMDK时安装，且版本需与宿主机保持一致。</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r3c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r3c4p1"></a>从<a href="https://mirrors.huaweicloud.com/ascend/" target="_blank" rel="noopener noreferrer">华为云镜像仓</a>的archive目录下载。</p>
 </td>
@@ -136,7 +136,7 @@
 </td>
 <td class="cellrowborder" valign="top" width="24.55%" headers="mcps1.2.5.1.3 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c3"><a name="zh-cn_topic_mindspore_a5_pkg_r10c3"></a>MindSpore训练框架。</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p1"></a>从<a href="https://www.mindspore.cn/versions" target="_blank" rel="noopener noreferrer">MindSpore下载页</a>获取与Atlas 950 SuperPoD液冷超节点配套的whl包放到"v26.3.0/pkgs/wheels/"目录下。</p>
+<td class="cellrowborder" valign="top" width="25.45%" headers="mcps1.2.5.1.4 "><p id="zh-cn_topic_mindspore_a5_pkg_r10c4p1"><a name="zh-cn_topic_mindspore_a5_pkg_r10c4p1"></a>从<a href="https://www.mindspore.cn/versions" target="_blank" rel="noopener noreferrer">MindSpore下载页</a>获取与Atlas 950 SuperPoD液冷超节点配套的whl包放到“v26.3.0/pkgs/wheels/”目录下。</p>
 </td>
 </tr>
 <tr id="zh-cn_topic_mindspore_a5_pkg_row11">
@@ -825,34 +825,33 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
 **预期结果**
 
-1. 查看任务状态和UID。
-    1. 查看任务状态。
+1. 查看任务状态。
 
-        ```bash
-        kubectl get pod -A -o wide
-        ```
+    ```bash
+    kubectl get pod -A -o wide
+    ```
 
-        回显示例如下，STATUS字段为Running表示任务正常运行。
+    回显示例如下，STATUS字段为Running表示任务正常运行。
 
-        ```output
-        NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
-        default     default-test-mindspore-scheduler-0   1/1     Running   0          66s   xx.xx.xx.xxx   node1
-        default     default-test-mindspore-worker-0      1/1     Running   0          31s   xx.xx.xx.xxx   node2
-        ```
+    ```output
+    NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
+    default     default-test-mindspore-scheduler-0   1/1     Running   0          66s   xx.xx.xx.xxx   node1
+    default     default-test-mindspore-worker-0      1/1     Running   0          31s   xx.xx.xx.xxx   node2
+    ```
 
-    2. 再次查看2个Pod的UID。
+2. 再次查看2个Pod的UID。
 
-        ```bash
-        kubectl get pod default-test-mindspore-scheduler-0 -n default -o jsonpath='{.metadata.uid}'
-        kubectl get pod default-test-mindspore-worker-0 -n default -o jsonpath='{.metadata.uid}'
-        ```
+    ```bash
+    kubectl get pod default-test-mindspore-scheduler-0 -n default -o jsonpath='{.metadata.uid}'
+    kubectl get pod default-test-mindspore-worker-0 -n default -o jsonpath='{.metadata.uid}'
+    ```
 
-        回显示例如下，该Job的2个Pod的UID均发生变化，说明2个Pod都经历了重调度，即触发Job级别重调度：
+    回显示例如下，该Job的2个Pod的UID均发生变化，说明2个Pod都经历了重调度，即触发Job级别重调度：
 
-        ```output
-        2a24eee8-88f1-4107-bc9d-dabcfb09dea9
-        074f9f9c-35f1-4b9e-9298-5b2bcf3759e7
-        ```
+    ```output
+    2a24eee8-88f1-4107-bc9d-dabcfb09dea9
+    074f9f9c-35f1-4b9e-9298-5b2bcf3759e7
+    ```
 
 ### 验证Pod级别重调度<a name="验证pod级别重调度-mindspore"></a>
 
@@ -933,34 +932,33 @@ kubectl logs default-test-mindspore-worker-0 -n default -f
 
 **预期结果**
 
-1. 查看任务状态和UID。
-    1. 查看任务状态。
+1. 查看任务状态。
 
-        ```bash
-        kubectl get pod -A -o wide
-        ```
+    ```bash
+    kubectl get pod -A -o wide
+    ```
 
-        回显示例如下，STATUS字段为Running表示任务正常运行。
+    回显示例如下，STATUS字段为Running表示任务正常运行。
 
-        ```output
-        NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
-        default     default-test-mindspore-scheduler-0   1/1     Running   0          66s   xx.xx.xx.xxx   node1
-        default     default-test-mindspore-worker-0      1/1     Running   0          31s   xx.xx.xx.xxx   node2
-        ```
+    ```output
+    NAMESPACE   NAME                                 READY   STATUS    RESTARTS   AGE   IP             NODE
+    default     default-test-mindspore-scheduler-0   1/1     Running   0          66s   xx.xx.xx.xxx   node1
+    default     default-test-mindspore-worker-0      1/1     Running   0          31s   xx.xx.xx.xxx   node2
+    ```
 
-    2. 再次查看2个Pod的UID。
+2. 再次查看2个Pod的UID。
 
-        ```bash
-        kubectl get pod default-test-mindspore-scheduler-0 -n default -o jsonpath='{.metadata.uid}'
-        kubectl get pod default-test-mindspore-worker-0 -n default -o jsonpath='{.metadata.uid}'
-        ```
+    ```bash
+    kubectl get pod default-test-mindspore-scheduler-0 -n default -o jsonpath='{.metadata.uid}'
+    kubectl get pod default-test-mindspore-worker-0 -n default -o jsonpath='{.metadata.uid}'
+    ```
 
-        回显示例如下，default-test-mindspore-scheduler-0 Pod的UID未发生变化，default-test-mindspore-worker-0 Pod的UID发生变化，说明只有发生故障的Pod（default-test-mindspore-worker-0）经历了重调度，即触发Pod级别重调度：
+    回显示例如下，default-test-mindspore-scheduler-0 Pod的UID未发生变化，default-test-mindspore-worker-0 Pod的UID发生变化，说明只有发生故障的Pod（default-test-mindspore-worker-0）经历了重调度，即触发Pod级别重调度：
 
-        ```output
-        de1f8848-ed88-4e18-abda-7abc8dbede87
-        6eb3c217-3b63-457a-9010-9d236d281634
-        ```
+    ```output
+    de1f8848-ed88-4e18-abda-7abc8dbede87
+    6eb3c217-3b63-457a-9010-9d236d281634
+    ```
 
 ## 删除任务<a name="ZH-CN_TOPIC_0000002479386566-mindspore"></a>
 
@@ -983,7 +981,7 @@ ascendjob.mindxdl.gitee.com "default-test-mindspore" deleted
 
 **前提条件<a name="section_mindspore_a5_maintain_pre"></a>**
 
-此功能只适用于特定场景下，用户需要使用重调度功能，且Ascend Device Plugin的启动YAML中已设置autoStowing参数（该字段已日落）为false。
+此功能只适用于特定场景，用户需要使用重调度功能，且Ascend Device Plugin的启动YAML中已设置autoStowing参数（该字段已日落）为false。
 
 **操作方法<a name="section_mindspore_a5_maintain_op"></a>**
 

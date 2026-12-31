@@ -100,7 +100,7 @@ spec:
 
 使用Dockerfile构建容器镜像，新增启动命令。
 
-```shell
+```dockerfile
 ...
 # MindCluster无损失断点续训适配脚本
 RUN pip3 install $TASKD_WHL

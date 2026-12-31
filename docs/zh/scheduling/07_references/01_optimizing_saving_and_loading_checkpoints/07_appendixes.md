@@ -52,7 +52,7 @@ chage [-m mindays] [-M maxdays] [-d lastday] [-I inactive] [-E expiredate] [-W w
 |-m<br>--mindays|口令可更改的最小天数。设置为“0”表示任何时候都可以更改口令。|
 |-M<br>--maxdays|口令保持有效的最大天数。设置为“-1”表示可删除这项口令的检测。设置为“99999”，表示无限期。|
 |-R<br>--root|将命令执行的根目录设置为指定目录。|
-|-W<br>--warndays|用户口令到期前，提前收到警告信息的天数。|
+|-W<br>--warndays|用户口令到期前，收到警告信息的天数。|
 
 > [!NOTE]
 >
