@@ -21,11 +21,64 @@ import (
 	"encoding/json"
 	"strings"
 
+	resourceapi "k8s.io/api/resource/v1"
 	"k8s.io/dynamic-resource-allocation/resourceslice"
+	"k8s.io/utils/ptr"
 
 	"ascend-common/common-utils/hwlog"
+	"ascend-dynamic-resource-allocation/internal/device"
 	"ascend-dynamic-resource-allocation/pkg/consts"
 )
+
+// buildPublishedDevices assembles the ResourceSlice pool for both publish
+// paths: the startup publish passes the default Healthy health, the fault
+// republish passes the health of the published view. Sharing it keeps the two
+// slices field-for-field identical except for the health conclusions, and the
+// returned names are the published device names in inventory order. In dynamic
+// hard partition mode each device also publishes its per-device capacity.
+func buildPublishedDevices(nodeName string, devs []*device.NpuDevice, gen DraGenerationInterface,
+	isDynamicHardPartitionMode bool, health func(logicID int32) (chip, network string)) (resourceslice.DriverResources, []string) {
+	devices := make([]resourceapi.Device, 0, len(devs))
+	names := make([]string, 0, len(devs))
+	for _, dev := range devs {
+		name := strings.ToLower(dev.DeviceName)
+		var capacity map[resourceapi.QualifiedName]resourceapi.DeviceCapacity
+		if isDynamicHardPartitionMode {
+			capacity = gen.DeviceCapacity(*dev)
+		}
+		published := resourceapi.Device{
+			Name:       name,
+			Attributes: gen.DeviceAttributes(*dev),
+			Capacity:   capacity,
+		}
+		if published.Attributes == nil {
+			published.Attributes = make(map[resourceapi.QualifiedName]resourceapi.DeviceAttribute)
+		}
+		chipHealth, networkHealth := health(dev.LogicID)
+		published.Attributes[resourceapi.QualifiedName(consts.AttrChipHealth)] =
+			resourceapi.DeviceAttribute{StringValue: ptr.To(chipHealth)}
+		published.Attributes[resourceapi.QualifiedName(consts.AttrNetworkHealth)] =
+			resourceapi.DeviceAttribute{StringValue: ptr.To(networkHealth)}
+		if len(capacity) > 0 {
+			published.AllowMultipleAllocations = ptr.To(true)
+			published.Attributes[consts.AttrDeviceKind] = resourceapi.DeviceAttribute{
+				StringValue: ptr.To(consts.DynamicVNPUDeviceKind),
+			}
+		}
+		devices = append(devices, published)
+		names = append(names, name)
+	}
+	resources := resourceslice.DriverResources{
+		Pools: map[string]resourceslice.Pool{
+			nodeName: {
+				Slices: []resourceslice.Slice{
+					{Devices: devices},
+				},
+			},
+		},
+	}
+	return resources, names
+}
 
 // maxFaultAnnotationBytes limits the fault-detail payload. An oversized payload
 // leaves the existing fault-detail annotation in place.

@@ -20,14 +20,20 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/agiledragon/gomonkey/v2"
 	. "github.com/smartystreets/goconvey/convey"
 	"k8s.io/utils/ptr"
 
+	resourceapi "k8s.io/api/resource/v1"
+	"k8s.io/apimachinery/pkg/api/resource"
+	"k8s.io/dynamic-resource-allocation/resourceslice"
+
 	"ascend-common/api"
 	"ascend-common/cdi"
+	"ascend-common/common-utils/hwlog"
 	ver "ascend-common/common-utils/version"
 	"ascend-common/devmanager"
 	"ascend-common/devmanager/common"
@@ -57,6 +63,13 @@ type startCase struct {
 	registerErr error
 	publishErr  error
 	expectErr   bool
+	// expectEvents is the exact observable sequence of a case. Empty means the
+	// driver must not serve at all (the snapshot is only built on success).
+	expectEvents []string
+	// expectSawSnapshot pins that RegisterService ran after the slice build.
+	expectSawSnapshot bool
+	// expectPublished is the device count carried by the published snapshot.
+	expectPublished int
 }
 
 var startCases = []startCase{
@@ -67,21 +80,29 @@ var startCases = []startCase{
 		modeErr: errSentinel, expectErr: true,
 	},
 	{
-		name:        "startService fails",
-		devices:     []device.NpuDevice{{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0}},
-		registerErr: errSentinel,
-		expectErr:   true,
+		name:              "startService fails",
+		devices:           []device.NpuDevice{{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0}},
+		registerErr:       errSentinel,
+		expectErr:         true,
+		expectEvents:      []string{"build", "register"},
+		expectSawSnapshot: true,
 	},
 	{
-		name:       "publishResources fails",
-		devices:    []device.NpuDevice{{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0}},
-		publishErr: errSentinel,
-		expectErr:  true,
+		name:              "publishResources fails",
+		devices:           []device.NpuDevice{{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0}},
+		publishErr:        errSentinel,
+		expectErr:         true,
+		expectEvents:      []string{"build", "register", "publish"},
+		expectSawSnapshot: true,
+		expectPublished:   1,
 	},
 	{
-		name:      "happy path",
-		devices:   []device.NpuDevice{{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0}},
-		expectErr: false,
+		name:              "happy path",
+		devices:           []device.NpuDevice{{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0}},
+		expectErr:         false,
+		expectEvents:      []string{"build", "register", "publish"},
+		expectSawSnapshot: true,
+		expectPublished:   1,
 	},
 }
 
@@ -127,24 +148,43 @@ var pullNPUInfoCases = []pullNPUInfoCase{
 	},
 }
 
-// buildDriverResourcesCase drives AscendDraDriver.buildDriverResources.
-type buildDriverResourcesCase struct {
-	name        string
-	allDevs     []*device.NpuDevice
-	expectPools int
-	expectDevs  int
+// buildPublishedDevicesCase drives the startup shape produced by buildPublishedDevices.
+type buildPublishedDevicesCase struct {
+	name                       string
+	allDevs                    []*device.NpuDevice
+	isDynamicHardPartitionMode bool
+	capacity                   map[resourceapi.QualifiedName]resourceapi.DeviceCapacity
+	expectPools                int
+	expectDevs                 int
+	// expectCapacity pins that a dynamic card publishes capacity, the
+	// multi-allocation flag and the deviceKind attribute.
+	expectCapacity bool
 }
 
-var buildDriverResourcesCases = []buildDriverResourcesCase{
-	{name: "no devices", allDevs: nil, expectPools: 1, expectDevs: 0},
+var buildPublishedDevicesCases = []buildPublishedDevicesCase{
+	{name: "no devices", allDevs: nil, isDynamicHardPartitionMode: false, expectPools: 1, expectDevs: 0},
 	{
 		name: "two devices",
 		allDevs: []*device.NpuDevice{
 			{DevType: "Ascend910", DeviceName: "npu-0", PhyID: 0},
 			{DevType: "Ascend910", DeviceName: "npu-1", PhyID: 1},
 		},
-		expectPools: 1,
-		expectDevs:  2,
+		isDynamicHardPartitionMode: false,
+		expectPools:                1,
+		expectDevs:                 2,
+	},
+	{
+		name: "dynamic card publishes capacity and deviceKind",
+		allDevs: []*device.NpuDevice{
+			{DevType: "Ascend910B", DeviceName: "npu-0", PhyID: 0},
+		},
+		isDynamicHardPartitionMode: true,
+		capacity: map[resourceapi.QualifiedName]resourceapi.DeviceCapacity{
+			consts.AICoreNum: {Value: *resource.NewQuantity(20, resource.DecimalSI)},
+		},
+		expectPools:    1,
+		expectDevs:     1,
+		expectCapacity: true,
 	},
 }
 
@@ -258,14 +298,27 @@ func TestAscendDraDriver_Start(t *testing.T) {
 				}
 				d, _ := newDriverWithFake(gen)
 				stopCalled := false
+				obs := &startObservation{}
+				// Reading a device's attributes is what builds the snapshot.
+				gen.onAttributes = func() {
+					obs.snapshotBuilt = true
+					obs.record("build")
+				}
 				patches := &pluginMethodPatches{}
-				patchPluginMethods(patches, tc.modeErr, tc.registerErr, tc.publishErr, &stopCalled)
+				patchPluginMethods(patches, tc.modeErr, tc.registerErr, tc.publishErr,
+					&stopCalled, obs)
 				defer patches.Reset()
 				err := d.Start(context.Background())
 				if tc.expectErr {
 					So(err, ShouldNotBeNil)
 				} else {
 					So(err, ShouldBeNil)
+				}
+				So(obs.events, ShouldResemble, tc.expectEvents)
+				So(obs.registerSawSnapshot, ShouldEqual, tc.expectSawSnapshot)
+				if tc.expectPublished > 0 {
+					slice := obs.published.Pools["test-node"].Slices[0]
+					So(len(slice.Devices), ShouldEqual, tc.expectPublished)
 				}
 			})
 		}
@@ -296,22 +349,61 @@ func TestAscendDraDriver_pullNPUInfo(t *testing.T) {
 	})
 }
 
-// TestAscendDraDriver_buildDriverResources verifies the ResourceSlice shape
-// produced from the driver's allInfo.
-func TestAscendDraDriver_buildDriverResources(t *testing.T) {
-	Convey("AscendDraDriver.buildDriverResources", t, func() {
-		for idx, tc := range buildDriverResourcesCases {
+// TestBuildPublishedDevices verifies the ResourceSlice shape
+// produced from the driver's allInfo: every discovered device is published once
+// with the default health, and a dynamic card also carries capacity.
+func TestBuildPublishedDevices(t *testing.T) {
+	Convey("buildPublishedDevices startup shape", t, func() {
+		for idx, tc := range buildPublishedDevicesCases {
 			Convey(fmt.Sprintf("case#%d %s", idx, tc.name), func() {
-				gen := &fakeGeneration{}
-				d, _ := newDriverWithFake(gen)
-				d.allInfo.AllDevs = tc.allDevs
-				res := d.buildDriverResources()
+				gen := &fakeGeneration{capacity: tc.capacity}
+				res, _ := buildPublishedDevices("test-node", tc.allDevs, gen, tc.isDynamicHardPartitionMode,
+					func(int32) (string, string) { return faultcommon.HealthHealthy, faultcommon.HealthHealthy })
 				So(len(res.Pools), ShouldEqual, tc.expectPools)
 				pool := res.Pools["test-node"]
 				So(len(pool.Slices), ShouldEqual, 1)
-				So(len(pool.Slices[0].Devices), ShouldEqual, tc.expectDevs)
+				So(len(pool.Slices[0].Devices), ShouldEqual, len(tc.allDevs))
+				for _, dev := range pool.Slices[0].Devices {
+					So(*dev.Attributes[consts.AttrChipHealth].StringValue,
+						ShouldEqual, faultcommon.HealthHealthy)
+					So(*dev.Attributes[consts.AttrNetworkHealth].StringValue,
+						ShouldEqual, faultcommon.HealthHealthy)
+					if tc.expectCapacity {
+						So(dev.AllowMultipleAllocations, ShouldNotBeNil)
+						So(*dev.Attributes[consts.AttrDeviceKind].StringValue,
+							ShouldEqual, consts.DynamicVNPUDeviceKind)
+					}
+				}
 			})
 		}
+	})
+}
+
+// TestAscendDraDriver_publishResources pins that the publish step sends exactly
+// the snapshot it was handed and logs the device count carried by that snapshot.
+func TestAscendDraDriver_publishResources(t *testing.T) {
+	Convey("publishResources sends the built snapshot verbatim", t, func() {
+		gen := &fakeGeneration{}
+		d, _ := newDriverWithFake(gen)
+		obs := &startObservation{}
+		patches := &pluginMethodPatches{}
+		patchPluginMethods(patches, nil, nil, nil, nil, obs)
+		defer patches.Reset()
+		logs := make([]string, 0)
+		logPatch := gomonkey.ApplyMethodFunc(hwlog.RunLog, "Infof",
+			func(format string, args ...interface{}) {
+				logs = append(logs, fmt.Sprintf(format, args...))
+			})
+		defer logPatch.Reset()
+		resources := resourceslice.DriverResources{Pools: map[string]resourceslice.Pool{
+			"test-node": {Slices: []resourceslice.Slice{{Devices: []resourceapi.Device{
+				{Name: "npu-0"}, {Name: "npu-1"},
+			}}}},
+		}}
+		So(d.publishResources(context.Background(), resources), ShouldBeNil)
+		So(obs.events, ShouldResemble, []string{"publish"})
+		So(len(obs.published.Pools["test-node"].Slices[0].Devices), ShouldEqual, 2)
+		So(strings.Join(logs, "\n"), ShouldContainSubstring, "deviceCount=2")
 	})
 }
 
@@ -322,7 +414,7 @@ func TestAscendDraDriver_Stop(t *testing.T) {
 		d, _ := newDriverWithFake(gen)
 		stopCalled := false
 		patches := &pluginMethodPatches{}
-		patchPluginMethods(patches, nil, nil, nil, &stopCalled)
+		patchPluginMethods(patches, nil, nil, nil, &stopCalled, nil)
 		defer patches.Reset()
 		d.Stop()
 		So(stopCalled, ShouldBeTrue)
@@ -412,7 +504,7 @@ func TestAscendDraManager_Stop(t *testing.T) {
 		d, _ := newDriverWithFake(gen)
 		stopCalled := false
 		patches := &pluginMethodPatches{}
-		patchPluginMethods(patches, nil, nil, nil, &stopCalled)
+		patchPluginMethods(patches, nil, nil, nil, &stopCalled, nil)
 		defer patches.Reset()
 		mgr := &AscendDraManager{draDriver: d}
 		mgr.Stop()
@@ -447,10 +539,12 @@ func TestAscend960PublishesExclusiveWholeDevices(t *testing.T) {
 	adp := &plugin.AscendDraPlugin{ResourcePublisher: &plugin.ResourcePublisher{}}
 	driver := NewAscendDraDriver(cfg, generation, adp, nil, nil)
 	driver.allInfo.AllDevs = []*device.NpuDevice{
-		{DeviceName: "npu-42", PhyID: 42, LogicID: 3, Kind: device.PhysicalDevice},
-		{DeviceName: "npu-45", PhyID: 45, LogicID: 7, Kind: device.PhysicalDevice},
+		{DeviceName: "npu-42", PhyID: 42, LogicID: 3, Kind: device.PhysicalDevice, ChipName: chipNames[3]},
+		{DeviceName: "npu-45", PhyID: 45, LogicID: 7, Kind: device.PhysicalDevice, ChipName: chipNames[7]},
 	}
-	resources := driver.buildDriverResources()
+	resources, _ := buildPublishedDevices(cfg.DraOption.NodeName, driver.allInfo.AllDevs, driver.generation,
+		!cfg.DraOption.PresetVirtualDevice,
+		func(int32) (string, string) { return faultcommon.HealthHealthy, faultcommon.HealthHealthy })
 	pool, exists := resources.Pools["ascend960-node"]
 	if !exists || len(resources.Pools) != 1 || len(pool.Slices) != 1 || len(pool.Slices[0].Devices) != 2 {
 		t.Fatalf("unexpected resource pool: %+v", resources)

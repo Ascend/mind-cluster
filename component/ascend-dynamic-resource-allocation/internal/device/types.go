@@ -44,6 +44,7 @@ type NpuDevice struct {
 	PhyID        int32
 	CardID       int32
 	DeviceID     int32
+	ChipName     string
 	Kind         NpuDeviceKind
 	VDevID       uint32
 	TemplateName string

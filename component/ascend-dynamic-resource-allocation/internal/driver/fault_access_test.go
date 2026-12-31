@@ -421,7 +421,9 @@ func TestFaultModuleAnnotatesResources(t *testing.T) {
 	waitUntil(t, func() bool { return access.Latest() != nil })
 
 	convey.Convey("devices stay in the slice, annotated with per-dimension health", t, func() {
-		resources := d.fault.buildAnnotatedResources(access.Latest())
+		view := access.Latest()
+		resources, _ := buildPublishedDevices(d.fault.nodeName, d.fault.devices, d.fault.generation,
+			!d.fault.presetVirtualDevice, view.getChipAndNetworkHealthByLogicID)
 		slice := resources.Pools["test-node"].Slices[0]
 		convey.So(len(slice.Devices), convey.ShouldEqual, 2)
 		// Both devices stay: annotation, not eviction.
@@ -441,7 +443,9 @@ func TestFaultModuleAnnotatesResources(t *testing.T) {
 		convey.So(annotated7["faultInfo"].StringValue, convey.ShouldBeNil)
 	})
 	convey.Convey("startup publish annotates default Healthy on both dimensions", t, func() {
-		resources := d.buildDriverResources()
+		resources, _ := buildPublishedDevices(d.draConfig.DraOption.NodeName, d.allInfo.AllDevs, d.generation,
+			!d.draConfig.DraOption.PresetVirtualDevice,
+			func(int32) (string, string) { return common.HealthHealthy, common.HealthHealthy })
 		slice := resources.Pools["test-node"].Slices[0]
 		convey.So(len(slice.Devices), convey.ShouldEqual, 2)
 		for _, dev := range slice.Devices {
@@ -733,7 +737,7 @@ func TestFaultModuleBuildFaultAnnotations(t *testing.T) {
 	}}
 
 	convey.Convey("groups faults by device name and plane using frame levels", t, func() {
-		names, entries := m.buildFaultAnnotations(view)
+		names, entries := m.buildFaultAnnotations(view, []string{"npu-3", "npu-8"})
 		convey.So(names, convey.ShouldResemble, []string{"npu-3"})
 		convey.So(entries, convey.ShouldResemble, []DeviceFault{
 			{FaultType: consts.FaultTypeNetwork, DeviceName: "npu-3", FaultLevel: npu.LevelPreSeparateNPU,

@@ -51,7 +51,7 @@ var errSentinel = errors.New("test sentinel error")
 
 // fakeGeneration is a DraGenerationInterface stub whose behaviour is fully
 // controlled by the test case fields. It lets the driver exercise every
-// branch of pullNPUInfo, buildDriverResources and Start without touching
+// branch of pullNPUInfo, buildPublishedDevices and Start without touching
 // hardware or the device package internals.
 type fakeGeneration struct {
 	devices      []device.NpuDevice
@@ -59,6 +59,10 @@ type fakeGeneration struct {
 	devType      string
 	productTypes []string
 	capacity     map[resourceapi.QualifiedName]resourceapi.DeviceCapacity
+	// onAttributes, when set, runs every time the driver reads a device's
+	// attributes, i.e. while the ResourceSlice snapshot is being built. Tests
+	// use it to timestamp the build step of the Start sequence.
+	onAttributes func()
 }
 
 func (f *fakeGeneration) SetDmgr(devmanager.DeviceInterface) {}
@@ -68,6 +72,9 @@ func (f *fakeGeneration) ListNpuDevices() ([]device.NpuDevice, error) {
 }
 
 func (f *fakeGeneration) DeviceAttributes(dev device.NpuDevice) map[resourceapi.QualifiedName]resourceapi.DeviceAttribute {
+	if f.onAttributes != nil {
+		f.onAttributes()
+	}
 	return map[resourceapi.QualifiedName]resourceapi.DeviceAttribute{
 		"type":     {StringValue: ptr.To(consts.NPUNamePrefix)},
 		"physicId": {IntValue: ptr.To(int64(dev.PhyID))},
@@ -128,17 +135,40 @@ func (p *pluginMethodPatches) Reset() {
 	}
 }
 
-func patchPluginMethods(p *pluginMethodPatches, modeErr, registerErr, publishErr error, stopCalled *bool) {
+// startObservation records the observable Start steps so a test can prove both
+// the order they happened in and that the ResourceSlice snapshot already existed
+// when the plugin started serving.
+type startObservation struct {
+	events              []string
+	snapshotBuilt       bool
+	registerSawSnapshot bool
+	published           resourceslice.DriverResources
+}
+
+func (o *startObservation) record(event string) { o.events = append(o.events, event) }
+
+func patchPluginMethods(p *pluginMethodPatches, modeErr, registerErr, publishErr error,
+	stopCalled *bool, obs *startObservation) {
 	p.mode = gomonkey.ApplyMethod(reflect.TypeOf(&plugin.AscendDraPlugin{}), "ValidateMode",
 		func(_ *plugin.AscendDraPlugin, _ bool) error { return modeErr })
 	p.registerService = gomonkey.ApplyMethod(
 		reflect.TypeOf(&plugin.AscendDraPlugin{}), "RegisterService",
 		func(_ *plugin.AscendDraPlugin, _ context.Context, _ *draFlags.DRAConfig) error {
+			if obs != nil {
+				obs.record("register")
+				// Registration exposes the driver to kubelet, so the snapshot
+				// must already be built at this point.
+				obs.registerSawSnapshot = obs.snapshotBuilt
+			}
 			return registerErr
 		})
 	p.publishResources = gomonkey.ApplyMethod(
 		reflect.TypeOf(&plugin.ResourcePublisher{}), "PublishResources",
-		func(_ *plugin.ResourcePublisher, _ context.Context, _ resourceslice.DriverResources) error {
+		func(_ *plugin.ResourcePublisher, _ context.Context, resources resourceslice.DriverResources) error {
+			if obs != nil {
+				obs.record("publish")
+				obs.published = resources
+			}
 			return publishErr
 		})
 	p.reconcileStartup = gomonkey.ApplyMethod(

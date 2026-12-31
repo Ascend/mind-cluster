@@ -37,6 +37,10 @@ const (
 	StaticVNPUDeviceKind = "static-vnpu"
 	// DynamicVNPUDeviceKind identifies a claim-scoped vNPU created by DRA.
 	DynamicVNPUDeviceKind = "dynamic-vnpu"
+	// AttrDeviceKind is the ResourceSlice attribute key carrying the device
+	// kind. The startup publish and the fault republish must write the same
+	// key, so both take it from here instead of repeating the literal.
+	AttrDeviceKind = "deviceKind"
 	// Hardware resource attributes; memory is measured in MB.
 	AICoreNum  = "aiCoreNum"
 	AICpuNum   = "aiCpuNum"

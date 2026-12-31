@@ -18,6 +18,7 @@ package driver
 
 import (
 	"context"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -78,6 +79,11 @@ func (v *FaultView) Health(logicID, dimension string) string {
 		return common.HealthHealthy
 	}
 	return health
+}
+
+func (v *FaultView) getChipAndNetworkHealthByLogicID(logicID int32) (chip, network string) {
+	key := strconv.FormatInt(int64(logicID), 10)
+	return v.Health(key, consts.HealthDimensionChip), v.Health(key, consts.HealthDimensionNetwork)
 }
 
 // FaultAccess consumes full frames, replaces the latest view and queues views in order.
