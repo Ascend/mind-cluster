@@ -9,7 +9,7 @@
 
 安装MindIO ACP SDK之后，为了使用MindIO ACP的缓存加速能力，将训练模型中使用到的Python文件中的Torch的load/save函数，替换为MindIO ACP SDK的load/save函数。
 
-- 支持将同一份数据保存到多个路径，将训练模型中循环保存同一份数据的torch.save函数，替换为MindIO ACP SDK的mindio\_acp.multi\_save函数。
+- 如需将同一份数据保存到多个文件，可将训练模型中循环保存同一份数据的torch.save循环整体替换为MindIO ACP SDK的mindio\_acp.multi\_save(obj, path_list)函数，其中path_list为各目标文件的路径列表。
 - MindIO ACP SDK提供 `register_checker(callback, check_dict, user_context, timeout_sec)` 接口，支持将需要观察的文件夹和文件夹下的普通文件个数作为 `check_dict` 的元素注册到MindIO ACP。MindIO ACP会在 `timeout_sec` 时间内检查这些文件夹下的文件个数，并检查其与 `check_dict` 元素指定的文件个数是否相同，通过注册的callback函数回调应用程序，`user_context` 为callback函数的第二个参数，支持用户设置callback函数中需要调用的参数；`timeout_sec` 为注册超时时间，当超过超时时间仍然检查到不符合要求，则会在回调函数中报告错误。用户可以根据检查结果处理后续业务逻辑。
 
 ## Torch对接DeepSpeed框架
@@ -234,7 +234,7 @@
         vim pretrain_gpt.py
         ```
 
-    2. 按“i”进入编辑模式，在文件头部找到`from mindspeed_llm import megatron_adaptor`，换行增加 `import mindio_acp`。
+    2. 按“i”进入编辑模式，在文件头部定位到`from mindspeed_llm import megatron_adaptor`，换行增加 `import mindio_acp`。
 
         ```python
         from mindspeed_llm import megatron_adaptor
@@ -420,7 +420,7 @@
 
     3. 按“Esc”键，输入 **:wq!**，按“Enter”保存并退出编辑。
 
-2. 使用修改后的yaml文件，创建Pod。
+2. 使用修改后的YAML文件，创建Pod。
 
     ```bash
     kubectl apply -f mygpt.yaml

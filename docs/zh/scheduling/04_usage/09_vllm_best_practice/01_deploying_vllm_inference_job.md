@@ -48,11 +48,11 @@
 
 **前提条件<a name="section3759720141513"></a>**
 
-已完成镜像的准备工作。vLLM推理镜像可参考[vllm-ascend官方文档](https://docs.vllm.ai/projects/ascend/en/latest/)获取。
+已完成镜像的准备工作。vLLM推理镜像可参考[vLLM Ascend官方文档](https://docs.vllm.ai/projects/ascend/en/latest/)获取。
 
 **选择YAML示例<a name="section1419519264165"></a>**
 
-当前，基于AIBrix框架的vllm-ascend推理任务由StormService自定义CRD部署，StormService的使用和部署请参见[AIBrix StormService文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。StormService的YAML示例请参见[YAML](https://github.com/vllm-project/aibrix/blob/v0.5.0/samples/disaggregation/vllm/1p1d.yaml)。
+当前，基于AIBrix框架的vLLM推理任务由StormService自定义CRD部署，StormService的使用和部署请参见[AIBrix StormService文档](https://aibrix.readthedocs.io/latest/designs/aibrix-stormservice.html)。StormService的YAML示例请参见[YAML](https://github.com/vllm-project/aibrix/blob/v0.5.0/samples/disaggregation/vllm/1p1d.yaml)。
 
 AIBrix官方提供的示例均基于GPU，使用NPU时需要适配，以下是一个适配示例，用户可根据实际需求进行修改。
 

@@ -542,15 +542,15 @@ Ascend 950PR&950DT系列产品中超节点名称统一修改为风冷超节点/�
 - 26.3.0版本正式发布昇腾DRA特性，DRA相关组件命名与26.2.0版本存在差异，请使用正式发布版本。
 - 26.3.0版本Ascend Docker Runtime会自动挂载`/usr/local/Ascend/driver/version.info`和`/etc/ascend_install.info`文件，文件不存在时自动跳过挂载。
 - 26.3.0版本Infer Operator在触发实例缩容时，不再按实例编号进行缩容，优先缩容故障、未调度成功的实例。
-- 26.3.0版本Ascend for Volcano自动开启退避调度，资源不足的场景下，会使用网络带宽较低资源拉起任务。若不想降低任务的网络带宽要求，请在任务上配置不允许退避调度。
+- 26.3.0版本Ascend for Volcano自动开启退避调度，资源不足的场景下，会使用网络带宽较低的资源拉起任务。若不想降低任务的网络带宽要求，请在任务上配置不允许退避调度。
 - Ascend DRA上报的ResourceSlice内容变更。
 - Elastic Agent、优雅容错功能正式日落。
 
 ### 业务接口变更
 
 - ClusterD新增静默故障配置接口，默认开启，基于业务故障首报错节点，识别并上报静默故障。
-- Ascend for Volcano支持网络亲和的退避调度，在Ascend for Volcano的启动参数上，新增全局的退避调度开启按钮，退避周期配置。
-- Ascend for Volcano支持网络亲和的退避调度，在任务的配置上，新增任务级别的退避调度开启按钮，退避周期配置。
+- Ascend for Volcano支持网络亲和的退避调度，在Ascend for Volcano的启动参数上，新增全局的退避调度开启按钮、退避周期配置。
+- Ascend for Volcano支持网络亲和的退避调度，在任务的配置上，新增任务级别的退避调度开启按钮、退避周期配置。
 - Ascend for Volcano支持亚健康故障的退避调度，在任务的配置上，新增任务级别的亚健康故障退避周期配置。
 - Ascend Docker Runtime默认挂载配置文件，新增`/usr/local/Ascend/driver/version.info`和`/etc/ascend_install.info`两个默认挂载文件。
 - Ascend Docker Runtime默认挂载配置文件，支持配置默认挂载文件，映射到容器中的路径，不再强制要求默认挂载文件在宿主机和容器内的路径一致。

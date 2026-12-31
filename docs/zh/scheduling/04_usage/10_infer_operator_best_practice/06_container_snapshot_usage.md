@@ -164,7 +164,7 @@ tail -f runtime-run.log
 进入容器终止推理服务进程：
 
 ```shell
-kill -9 xxx
+kill -9 <推理服务进程PID>
 ```
 
 回显示例如下，表示Pod重启成功：

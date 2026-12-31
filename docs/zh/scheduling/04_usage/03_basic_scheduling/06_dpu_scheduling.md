@@ -17,7 +17,7 @@ K8s RDMA Shared Dev Plugin将节点上的UB网卡的RDMA设备上报为`<resourc
 
 业务容器使用UB网卡时，需具备RDMA字符设备、网卡驱动配置文件、动态库及`rdma-core`等用户态组件。字符设备、驱动配置文件及动态库的路径示例请参见[表1](#table_dpu_container_resources)。
 
-**表 1**  容器内使用UB网卡所需的资源
+**表1** 容器内使用UB网卡所需的资源
 <a name="table_dpu_container_resources"></a>
 
 | 资源路径 | 类型 |

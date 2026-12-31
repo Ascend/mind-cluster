@@ -489,7 +489,7 @@ npu-smi set -t device-share-cfg-recover -d ${value}
 
 <!-- npu="A3" id1 -->
 >[!NOTE]
-><term>Atlas A3系列产品</term>下发软切分虚拟化任务时，在任务容器中，/dev下实际只会挂载1个die（即1个davinci设备），但是执行<b>npu-smi info</b>命令查询会显示挂载了2个die，此为正常现象。回显示例如下：
+><term>Atlas A3系列产品</term>下发软切分虚拟化任务时，在任务容器中，/dev下实际只会挂载1个Die（即1个davinci设备），但是执行<b>npu-smi info</b>命令查询会显示挂载了2个die，此为正常现象。回显示例如下：
 >
 > ```output
 > +-----------------------------------------------------------------------------------------------+

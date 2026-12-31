@@ -1,10 +1,12 @@
 # （可选）配置自定义挂载内容<a name="ZH-CN_TOPIC_0000002511427171"></a>
 
-本章节介绍配置自定义挂载内容的方法。
+本章节介绍在Ascend Docker Runtime中配置自定义挂载内容的方法，涵盖默认挂载内容说明、自定义配置文件的创建步骤与使用约束。
 
 Ascend Docker Runtime会为用户默认挂载驱动以及基础配置文件“/etc/ascend-docker-runtime.d/base.list”和“/etc/ascend-docker-runtime.d/ub_driver.list”中的全部内容，并且Ascend Docker Runtime默认会检查路径“/usr/local/Ascend/driver/lib64/common”、“/usr/local/Ascend/driver/lib64/driver”和“/usr/lib64”，如果存在，则会自动添加到LD_LIBRARY_PATH环境变量中，以便npu-smi info命令自动可用。base.list和ub_driver.list中的内容需正常挂载至容器，否则影响容器内相关功能使用，文件中已有的默认挂载路径配置项无需修改。
 
 在legacy模式下，通过`ASCEND_RDMA_DEVICES`指定UB网卡RDMA设备时，Ascend Docker Runtime根据设备信息选择驱动挂载配置文件，默认配置文件为“/etc/ascend-docker-runtime.d/rdma_driver.list”，并将配置的驱动文件以只读方式挂载至容器。用户可根据实际环境修改该配置文件，具体挂载内容和校验规则请参见[使用前必读](./00_before_you_start.md#使用说明)。
+
+## 操作步骤
 
 若用户需要新增挂载其他文件或目录，可创建自定义配置文件，操作如下：
 
@@ -32,7 +34,7 @@ Ascend Docker Runtime会为用户默认挂载驱动以及基础配置文件“/e
     | 通配符命中项挂载到容器内指定目录 | 含通配符的主机路径:容器内路径 | /usr/lib64/libummu*:/usr/lib64 | 各命中项以原文件名挂载到该目录下，如“/usr/lib64/libummu.so” |
 
     >[!NOTE]
-    >- 使用“主机路径:容器内路径”方式时，容器内路径须写全目标路径：源路径为文件时，容器内路径须包含目标文件名（如/a/b.txt:/c/dir/b.txt）；源路径为目录时，容器内路径为目标目录路径（如/a/logdir:/c/logdir）。
+    >使用“主机路径:容器内路径”方式时，容器内路径须写全目标路径：源路径为文件时，容器内路径须包含目标文件名（如/a/b.txt:/c/dir/b.txt）；源路径为目录时，容器内路径为目标目录路径（如/a/logdir:/c/logdir）。
 4. 执行命令，使自定义配置文件hostlog.list生效。示例如下：
 
     ```shell
@@ -40,9 +42,10 @@ Ascend Docker Runtime会为用户默认挂载驱动以及基础配置文件“/e
     ```
 
     >[!NOTE]
+    >
     >- ub_driver.list属于UB驱动的挂载配置文件，仅当UB总线场景下，才会默认挂载ub_driver.list中的内容。若用户不需要挂载ub_driver.list中的内容，可以指定ASCEND_UB_DRV_MOUNT参数为“False”，不建议通过ASCEND_RUNTIME_MOUNTS参数挂载ub_driver.list中的内容。
     >- 示例中的\{image-name:tag\}为镜像名称与标签，其他参数说明请参见[表1](./02_usage_on_the_docker_client.md#参数说明)。
-    >- 挂载条目的配置方式与约束请参见下方“使用约束”。
+    >- 挂载条目的配置方式与约束请参见下方[使用约束](#使用约束)。
 
 ## 使用约束<a name="section178269291000015"></a>
 

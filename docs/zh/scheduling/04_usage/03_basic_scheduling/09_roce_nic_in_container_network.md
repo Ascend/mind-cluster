@@ -4,11 +4,11 @@
 
 ## 实现原理
 
-**表 1**  组件分工
+**表1** 组件分工
 
 | 组件或配置 | 作用 |
 |-----------|------|
-| K8s RDMA Shared Dev Plugin | 发现并上报RDMA资源；为业务Pod挂载RDMA字符设备。使用Ascend Docker Runtime场景下将需要挂载的设备名称写入 `ASCEND_RDMA_DEVICES`环境变量，由Ascend Docker Runtime完成挂载 |
+| K8s RDMA Shared Dev Plugin | 发现并上报RDMA资源；为业务Pod挂载RDMA字符设备。使用Ascend Docker Runtime场景下将需要挂载的设备名称写入 `ASCEND_RDMA_DEVICES`环境变量，由Ascend Docker Runtime完成挂载。 |
 | Ascend Docker Runtime | 读取`ASCEND_RDMA_DEVICES`环境变量，为业务Pod挂载RDMA字符设备及驱动文件。 |
 | Multus CNI | 读取Pod的`k8s.v1.cni.cncf.io/networks`注解及对应NAD，调用UB Host Device CNI进行网络设备挂载。 |
 | UB Host Device CNI | 将申请的宿主机网卡移入Pod网络命名空间。开启`inheritHostIP`时，支持继承宿主机网卡的IP地址及关联的策略路由。 |
@@ -23,43 +23,47 @@
 
 ## 环境准备
 
-1. 确保各计算节点RoCE网卡处于可用状态。可以通过`rdma link show`查看RoCE网卡网络设备的名称，例如：
+1. 确保各计算节点RoCE网卡处于可用状态。可以执行以下命令查看RoCE网卡网络设备的名称。
 
     ```shell
+    rdma link show
+    ```
+
+    回显示例如下。
+
+    ```output
     link hrn5_0/1 state ACTIVE physical_state LINK_UP netdev ens0f0
     ```
 
     其中，`ens0f0`为网络接口名称，用于NAD和任务网络注解。`LINK_UP`表示物理链路通，`state ACTIVE`表示可用状态。
 
-    > [!NOTE]
-    >
-    > 当NAD中的`inheritHostIP`设置为`true`时，UB Host Device CNI支持继承宿主机网卡的IP地址及关联的策略路由。建议在创建业务Pod前，根据实际组网需求在各计算节点上配置好RoCE网卡的策略路由。配置方法请参见[策略路由配置指导](https://support.huawei.com/carrier/productNewOffering?col=product&path=PBI1-262732867/PBI1-262735886/PBI1-22892969/PBI1-23710427/PBI1-258915853)。
+    当NAD中的`inheritHostIP`设置为`true`时，UB Host Device CNI支持继承宿主机网卡的IP地址及关联的策略路由。建议在创建业务Pod前，根据实际组网需求在各计算节点上配置好RoCE网卡的策略路由。配置方法请参见[策略路由配置指导](https://support.huawei.com/carrier/productNewOffering?col=product&path=PBI1-262732867/PBI1-262735886/PBI1-22892969/PBI1-23710427/PBI1-258915853)。
 
 2. （可选）安装Ascend Docker Runtime。K8s RDMA Shared Dev Plugin可与Ascend Docker Runtime协作进行字符设备的挂载，需先安装Ascend Docker Runtime，再部署K8s RDMA Shared Dev Plugin。安装流程请参见[Ascend Docker Runtime](../../05_developer_guide/00_installation_deployment/00_manual_installation/02_ascend_docker_runtime.md)。
 
-    > [!NOTE]
-    >
-    > 不同场景下RDMA字符设备、网卡驱动配置文件、动态库及`rdma-core`的配置方法请参见[容器内RDMA设备及驱动配置](./06_dpu_scheduling.md#ZH-CN_TOPIC_dpu_rdma_container_config)。
+    不同场景下RDMA字符设备、网卡驱动配置文件、动态库及`rdma-core`的配置方法请参见[容器内RDMA设备及驱动配置](./06_dpu_scheduling.md#ZH-CN_TOPIC_dpu_rdma_container_config)。
 
-3. 部署Multus CNI插件，可参考官方仓库`https://github.com/k8snetworkplumbingwg/multus-cni`，执行以下命令以DaemonSet方式部署。
+3. 部署Multus CNI插件，可参考[官方仓库](https://github.com/k8snetworkplumbingwg/multus-cni)。
 
-    ```shell
-    kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/master/deployments/multus-daemonset.yml
-    ```
+   1. 执行以下命令，以DaemonSet方式部署。
 
-    执行以下命令，确认Multus CNI是否部署成功。
+      ```shell
+      kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/master/deployments/multus-daemonset.yml
+      ```
 
-    ```shell
-    kubectl get pod -n kube-system -l app=multus
-    ```
+   2. 执行以下命令，确认Multus CNI是否部署成功。
 
-    回显示例如下，所有Multus Pod为**Running**表示部署成功，此时各节点的`/opt/cni/bin`目录下已生成`multus`二进制文件。
+      ```shell
+      kubectl get pod -n kube-system -l app=multus
+      ```
 
-    ```
-    NAME                READY   STATUS    RESTARTS   AGE
-    kube-multus-ds-8xkl2   1/1   Running   0        74s
-    kube-multus-ds-pq6vz   1/1   Running   0        68s
-    ```
+      回显示例如下，所有Multus Pod为**Running**表示部署成功，此时各节点的`/opt/cni/bin`目录下已生成`multus`二进制文件。
+
+      ```output
+      NAME                   READY   STATUS    RESTARTS   AGE
+      kube-multus-ds-8xkl2   1/1     Running   0          74s
+      kube-multus-ds-pq6vz   1/1     Running   0          68s
+      ```
 
 4. 部署UB Host Device CNI，部署流程请参见[UB Host Device CNI](../../05_developer_guide/00_installation_deployment/00_manual_installation/17_ub_host_device_cni.md)。
 5. 部署K8s RDMA Shared Dev Plugin，部署流程请参见[K8s RDMA Shared Dev Plugin](../../05_developer_guide/00_installation_deployment/00_manual_installation/11_k8s_rdma_shared_dev_plugin.md)。
@@ -75,28 +79,27 @@
     kubectl get network-attachment-definitions -n default
     ```
 
-    > [!NOTE]
-    > 每个网络端口对应一个NAD，共16个。以`ens0f0`为例，NAD内容示例如下。
-    >
-    > ```yaml
-    > apiVersion: "k8s.cni.cncf.io/v1"
-    > kind: NetworkAttachmentDefinition
-    > metadata:
-    >   name: ens0f0
-    >   namespace: default
-    > spec:
-    >   config: |
-    >     {
-    >       "cniVersion": "0.3.1",
-    >       "name": "ens0f0",
-    >       "type": "ub-host-device",
-    >       "ubMode": true,
-    >       "inheritHostIP": true,
-    >       "device": "ens0f0"
-    >     }
-    > ```
-    >
-    > NAD字段约束及调整方法请参见[NAD配置示例](../../06_api/19_ub_host_device_cni.md#ZH-CN_TOPIC_nad_config_example)。
+    每个网络端口对应一个NAD，共16个。以`ens0f0`为例，NAD内容示例如下。
+
+    ```yaml
+     apiVersion: "k8s.cni.cncf.io/v1"
+     kind: NetworkAttachmentDefinition
+     metadata:
+       name: ens0f0
+       namespace: default
+     spec:
+       config: |
+         {
+           "cniVersion": "0.3.1",
+           "name": "ens0f0",
+           "type": "ub-host-device",
+           "ubMode": true,
+           "inheritHostIP": true,
+           "device": "ens0f0"
+         }
+     ```
+
+    NAD字段约束及调整方法请参见[NAD配置示例](../../06_api/19_ub_host_device_cni.md#ZH-CN_TOPIC_nad_config_example)。
 
 ## 配置任务YAML
 
@@ -113,7 +116,7 @@ metadata:
 ```
 
 - 网络注解格式为`<NAD名称>@<容器内接口名称>`，多个网络使用英文逗号分隔，如`ens0f0@ens0f0`。
-- 每个接口仅引用一次，不能重复引用同一个NAD来申请多张网卡。
+- 每个接口仅引用一次，不能重复引用同一个NAD申请多张网卡。
 
 ### 申请字符设备
 
@@ -154,7 +157,7 @@ spec:
 
 业务Pod创建成功后，进入业务容器，检查各RoCE网卡的策略路由配置。以下以IPv4为例，网卡信息及路由表规划请参见[表2](#table_roce_policy_routing_plan)。请根据实际组网情况替换示例中的参数。
 
-**表 2**  网卡及策略路由规划示例<a name="table_roce_policy_routing_plan"></a>
+**表2** 网卡及策略路由规划示例<a name="table_roce_policy_routing_plan"></a>
 
 | 网卡名称 | IP地址 | 网关地址 | 路由表编号 | 规则优先级 |
 |---------|--------|---------|----------|-----------|
@@ -169,7 +172,7 @@ spec:
 
     回显示例如下。
 
-    ```text
+    ```output
     0:      from all lookup local
     100:    from 192.0.2.10 lookup 100
     101:    from 198.51.100.10 lookup 101
@@ -188,7 +191,7 @@ spec:
 
     回显示例如下。
 
-    ```text
+    ```output
     default via 192.0.2.1 dev ens0f0 onlink
     default via 198.51.100.1 dev ens0f1 onlink
     ```
@@ -212,7 +215,7 @@ ip rule add from <NET_IP>/32 table <TABLE_ID> pref <PRIORITY>
 ip route add default via <GW_IP> dev <IF_NAME> table <TABLE_ID> onlink
 ```
 
-**表 3**  策略路由命令参数说明<a name="table_roce_policy_routing_parameters"></a>
+**表3** 策略路由命令参数说明<a name="table_roce_policy_routing_parameters"></a>
 
 | 参数 | 说明 |
 |------|------|

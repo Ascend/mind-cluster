@@ -6,13 +6,13 @@
 
 断点续训可以基于基础训练镜像制作，基础训练镜像的制作可参考[使用Dockerfile构建容器镜像（PyTorch）](../../../../07_references/02_common_operations.md#使用dockerfile构建容器镜像pytorch)章节进行操作。
 
-本章节结合基础训练镜像的制作步骤，展示分别以`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`为基础镜像构建训练镜像。
+本章节结合基础训练镜像的制作步骤，分别以`ubuntu:22.04`和`openeuler/openeuler:24.03-lts`为基础镜像构建训练镜像。
 
 >[!NOTE]
 >
 >- 以下示例使用MindSpeed LLM 26.3.0分支。
 >- Atlas 850E风冷超节点、Atlas 850风冷超节点、Atlas 650E服务器、Atlas 650服务器、Atlas 950 SuperPoD液冷超节点等存在UB总线的产品形态下，训练镜像内需要增加UB驱动相关文件。支持如下两种方式：
->   - 从<a href="https://mirrors.huaweicloud.com/ascend/">华为云镜像仓地址</a>的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
+>   - 从[华为云镜像仓地址](https://mirrors.huaweicloud.com/ascend/)的archive目录下载，然后安装到训练镜像中。UB驱动用户态软件包（UMDK，如`umdk-urma-{version}.{arch}.rpm.tar.gz`）位于archive目录下的unifiedbus（统一总线）仓库，请按基础镜像的包管理格式选择：
 >     - RPM格式软件包（如openEuler）：[archive/rpm/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/rpm/unifiedbus/common/)
 >     - DEB格式软件包（如Ubuntu）：[archive/deb/unifiedbus/common](https://mirrors.huaweicloud.com/ascend/archive/deb/unifiedbus/common/)
 >     - 安装方法请参见[容器基础镜像集成UMDK安装指导](../../../../07_references/02_common_operations.md#容器基础镜像集成umdk安装指导)，软件包版本需与宿主机驱动版本配套。
@@ -156,13 +156,13 @@
 1. 参照[表1](#zh-cn_topic_0000002039339945_table1172542119019)，在宿主机上完成软件包的准备工作，并按下述目录结构放置到Dockerfile所在目录（即`docker build`的构建上下文，本示例为`samples/docker/pytorch`）。
 
     ```text
-    samples/docker/pytorch/                          # docker build 的构建上下文
-    ├── Dockerfile                                   # ubuntu:22.04 基础镜像
-    ├── Dockerfile.openeuler                         # openeuler/openeuler:24.03-lts 基础镜像
+    samples/docker/pytorch/                          # docker build的构建上下文
+    ├── Dockerfile                                   # ubuntu:22.04基础镜像
+    ├── Dockerfile.openeuler                         # openeuler/openeuler:24.03-lts基础镜像
     ├── Ascend-cann-toolkit_9.2.0_linux-aarch64.run  # CANN Toolkit，见表1
-    ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run   # CANN算子包，950机型替换为Ascend-cann-950-ops_9.2.0_linux-aarch64.run
-    ├── version.info                                 # 从宿主机 /usr/local/Ascend/driver/version.info 拷贝
-    ├── ascend_install.info                          # 从宿主机 /etc/ascend_install.info 拷贝
+    ├── Ascend-cann-A3-ops_9.2.0_linux-aarch64.run   # CANN算子包，Ascend 950PR&950DT系列产品替换为Ascend-cann-950-ops_9.2.0_linux-aarch64.run
+    ├── version.info                                 # 从宿主机/usr/local/Ascend/driver/version.info拷贝
+    ├── ascend_install.info                          # 从宿主机/etc/ascend_install.info拷贝
     ├── whl/
         ├── torch-2.10.0+cpu-cp312-cp312-manylinux_2_28_aarch64.whl
         ├── torch_npu-2.10.0.post7-cp312-cp312-manylinux_2_28_aarch64.whl
@@ -177,7 +177,7 @@
     >- Dockerfile中的`COPY . .`会复制整个构建上下文，请勿在该目录放置与构建无关的文件。
     >- MindSpeed在构建过程中通过`git clone`获取，无需提前准备。
 
-2. 编写Dockerfile。仓库提供两个Dockerfile：[Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)以`ubuntu:22.04`为基础镜像，[Dockerfile.openeuler](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile.openeuler)以`openeuler/openeuler:24.03-lts`为基础镜像，两者仅包管理器和CANN算子包不同。基础镜像通过`BASE_IMAGE`参数指定，可按实际环境替换。镜像只提供CANN、PyTorch、torch_npu、MindSpeed、TaskD和MindIO TTP等运行依赖，不包含MindSpeed-LLM、Megatron-LM源码和模型依赖。下面以`ubuntu:22.04`的Dockerfile为例。
+2. 编写Dockerfile。仓库提供两个Dockerfile：[Dockerfile](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile)（以`ubuntu:22.04`为基础镜像），[Dockerfile.openeuler](https://gitcode.com/Ascend/mindcluster-deploy/blob/master/samples/docker/pytorch/Dockerfile.openeuler)（以`openeuler/openeuler:24.03-lts`为基础镜像），两者仅包管理器和CANN算子包不同。基础镜像通过`BASE_IMAGE`参数指定，可按实际环境替换。镜像只提供CANN、PyTorch、torch_npu、MindSpeed、TaskD和MindIO TTP等运行依赖，不包含MindSpeed-LLM、Megatron-LM源码和模型依赖。下面以`ubuntu:22.04`的Dockerfile为例。
 
     ```text
     # MindCluster 断点续训 PyTorch 示例依赖镜像（基础镜像 ubuntu:22.04）

@@ -18,7 +18,7 @@
 
 2. ClusterD读取device-info-cm和node-info-cm中的信息，以及公共故障中的信息后，将信息写入cluster-info-cm。
 3. 用户通过kubectl或者其他深度学习平台下发不使用NPU卡的MS Controller、MS Coordinator以及数个使用NPU卡的MindIE Server任务。
-4. Ascend Operator为任务创建相应的podGroup。关于podGroup的详细说明，可以参考[开源Volcano官方文档](https://volcano.sh/docs/v1.9.0/Concepts/podgroup)。
+4. Ascend Operator为任务创建相应的PodGroup。关于PodGroup的详细说明，可以参考[开源Volcano官方文档](https://volcano.sh/docs/v1.9.0/Concepts/podgroup)。
 5. Ascend Operator为任务创建相应的Pod，并注入MindIE Server服务启动所需的环境变量。关于环境变量的详细说明请参见[Ascend Operator注入的训练环境变量](../../06_api/13_environment_variable_description.md#ascend-operator环境变量说明)。
 6. 对于MS Controller、MS Coordinator任务，volcano-scheduler根据节点内存、CPU及标签、亲和性选择合适节点。对于MindIE Server任务volcano-scheduler还会参考芯片拓扑信息为其选择合适节点，并在Pod的annotation上写入选择的芯片信息以及节点硬件信息。
 7. kubelet创建容器时，对于MindIE Server任务，调用Ascend Device Plugin挂载芯片，Ascend Device Plugin或volcano-scheduler在Pod的annotation上写入芯片和节点硬件信息。Ascend Docker Runtime协助挂载相应资源。
@@ -90,7 +90,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
       namespace: mindie
       labels:
         framework: pytorch
-        <strong>app: mindie-ms-controller   # 表示MindIE CMotor在AscendJob任务中的角色,不可修改</strong>
+        <strong>app: mindie-ms-controller   # 表示MindIE CMotor在AscendJob任务中的角色，不可修改</strong>
         <strong>jobID: mindie-ms-test       # 当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据实际情况进行配置</strong>
         ring-controller.atlas: ascend-910b
     spec:
@@ -140,7 +140,7 @@ MindCluster集群调度组件支持MS Controller、MS Coordinator和MindIE Serve
       namespace: mindie
       labels:
         framework: pytorch
-        <strong>app: mindie-ms-server        # 表示当前MindIE CMotor在AscendJob任务中的角色,不可修改</strong>
+        <strong>app: mindie-ms-server        # 表示当前MindIE CMotor在AscendJob任务中的角色，不可修改</strong>
         <strong>jobID: mindie-ms-test        # 当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据实际情况进行配置</strong>
         ring-controller.atlas: ascend-910b
       annotations:
@@ -213,7 +213,7 @@ Atlas 800I A3超节点服务器场景下，MindCluster集群调度组件支持Mi
 
 在已完成镜像的准备工作后，用户在进行[准备任务YAML](#准备任务yaml)时，如需为MindIE CMotor推理任务配置实例级亲和性调度策略，可同时进行如下配置。
 
-- 任务YAML中指定sp-block字段，sp-block的值必须和job芯片数量一致，保证整个Job调度到一个物理超节点中。
+- 任务YAML中指定sp-block字段，sp-block的值必须和Job芯片数量一致，保证整个Job调度到一个物理超节点中。
 
 - MindIE Server实例调度优先保证物理超节点内有预留节点。
 
@@ -230,7 +230,7 @@ metadata:
   namespace: mindie
   labels:
     framework: pytorch
-    app: mindie-ms-server        # 表示MindIE CMotor在AscendJob任务中的角色,不可修改
+    app: mindie-ms-server        # 表示MindIE CMotor在AscendJob任务中的角色，不可修改
     jobID: mindie-ms-test        # 当前MindIE CMotor任务在集群中的唯一识别ID，用户可根据实际情况进行配置
     ring-controller.atlas: ascend-910b
     fault-scheduling: force
@@ -275,7 +275,7 @@ AscendJob任务下，任务YAML中各参数的说明如下表所示。
 
 |参数|取值|说明|
 |---| ---| ---|
-|framework|<ul><li>mindspore</li><li>pytorch</li></ul>|-|
+|framework|<ul><li>mindspore</li><li>pytorch</li></ul>|框架类型。|
 |jobID|当前MindIE CMotor推理任务在集群中的唯一识别ID，用户可根据实际情况进行配置。|该参数仅支持在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用。|
 |app|表示当前MindIE CMotor推理任务在AscendJob任务中的角色，取值包括mindie-ms-controller、mindie-ms-coordinator、mindie-ms-server。|<ul><li>AscendJob的任务YAML同时包含jobID和app这2个字段时，Ascend Operator组件会自动传入环境变量MINDX\_TASK\_ID、APP\_TYPE、MINDX\_SERVER\_IP及MINDX\_SERVER\_DOMAIN，并将其标识为MindIE推理任务。</li><li>关于以上环境变量的详细说明请参见[Ascend Operator注入的训练环境变量](../../06_api/13_environment_variable_description.md#ascend-operator环境变量说明)。</li><li>该参数仅支持在Atlas 800I A2推理服务器、Atlas 800I A3超节点服务器上使用。</li></ul>|
 |mx-consumer-cim|标记该ConfigMap是否会被ClusterD侦听。<p>true：是</p>|-|

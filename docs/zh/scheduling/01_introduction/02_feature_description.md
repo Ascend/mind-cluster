@@ -343,7 +343,7 @@ Container Manager
 - Agent Core
 - Node Collector
 - Kubectl Plugin（kubectl-ascend_diag、kubectl-clusterops）
-- ascend-faultdiag
+- Ascend FaultDiag
 - LLM服务（可选）
 
 **使用说明<a name="section1245612501584"></a>**
