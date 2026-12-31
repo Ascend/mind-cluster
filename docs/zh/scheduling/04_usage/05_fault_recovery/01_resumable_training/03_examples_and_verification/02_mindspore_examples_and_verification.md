@@ -312,8 +312,6 @@
     docker build -t mindformers-dl:v1 .
     ```
 
-4. 除按上述流程手动构建镜像外，用户也可直接使用开箱即用的示例镜像`mindspore-sample-dl:v26.2.0-cann8.5.0-mindspore2.7.2-910b-py3.10-aarch64`。示例镜像可通过[AscendHub](https://www.hiascend.com/developer/ascendhub)获取，用于快速验证。
-
 ## 脚本适配<a name="ZH-CN_TOPIC_0000002511426481-mindspore"></a>
 
 ### 流程说明<a name="ZH-CN_TOPIC_0000002511346469-mindspore"></a>
@@ -343,7 +341,7 @@
 >
 >- 若使用TaskD组件且训练容器使用Host网络，则先通过`sysctl net.ipv4.ip_local_reserved_ports`查询当前预留端口配置后，通过`sysctl -w net.ipv4.ip_local_reserved_ports="xxx,9601,9602"`新增预留端口9601、9602（其中xxx指的是前面查出来已配置的端口，若无则省略）。
 
-训练代码与数据集准备，可以参考[MindFormers文档](https://gitcode.com/mindspore/mindformers/tree/master/configs/qwen3)。下面以两台Atlas 900 A3 SuperPoD超节点为例，说明具体操作步骤。
+训练代码与数据集准备，可以参考[MindFormers文档](https://gitcode.com/mindspore/mindformers/tree/v2.1.0/configs/qwen3)。下面以两台Atlas 900 A3 SuperPoD超节点为例，说明具体操作步骤。
 
 1. 准备代码。
 
