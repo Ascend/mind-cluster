@@ -177,6 +177,9 @@ type Option struct {
 	SoftShareDevConfigDir string   // soft share device config dir
 	UseSingleDieMode      bool     // use single die mode
 	GetPodFromKubelet     bool     // get pod information from kubelet instead of apiserver
+	// SuperPodInterconType is the super pod interconnect type (super_pod_intercon_type),
+	// 4 means UBG networking
+	SuperPodInterconType uint32
 }
 
 // GetAllDeviceInfoTypeList Get All Device Info Type List

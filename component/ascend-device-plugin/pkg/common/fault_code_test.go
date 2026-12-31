@@ -551,6 +551,21 @@ func TestSetHyperPlaneNewFaultAndCacheOnceRecoverFault(t *testing.T) {
 // TestA950HyperPlaneNewOverallFaultModify for test a950HyperPlaneNewOverallFaultModify
 func TestA950HyperPlaneNewOverallFaultModify(t *testing.T) {
 	convey.Convey("test a950HyperPlaneNewOverallFaultModify", t, func() {
+		convey.Convey("A950 checks the original fault code without querying ports", func() {
+			previous := ParamOption.RealCardType
+			defer func() { ParamOption.RealCardType = previous }()
+			ParamOption.RealCardType = Ascend910A5
+			queried := false
+			patch := gomonkey.ApplyFunc(hccn.GetAllUBports, func(int32) ([]common.UBPort, error) {
+				queried = true
+				return nil, nil
+			})
+			defer patch.Reset()
+			devices := []*NpuDevice{{FaultCodes: []int64{UBPortDownCode}}}
+			convey.So(isHyperPlaneOverallFault(devices), convey.ShouldBeTrue)
+			convey.So(queried, convey.ShouldBeFalse)
+		})
+
 		convey.Convey("first cycle with partial devices having the fault, should keep pending "+
 			"and not report separate fault", func() {
 			ParamOption.RealCardType = Ascend910A5
@@ -3144,6 +3159,8 @@ func TestGetTimeoutFaultCodes(t *testing.T) {
 		linkDownFaultCodeStr := FormatFaultCodeHex(LinkDownFaultCode)
 		CardDropFaultCodeStr := FormatFaultCodeHex(CardDropFaultCode)
 		ResetFinishFaultCodeStr := FormatFaultCodeHex(ResetFinishFaultCode)
+		origNetworkFaultCodes := NetworkFaultCodes
+		defer func() { NetworkFaultCodes = origNetworkFaultCodes }()
 		NetworkFaultCodes = sets.NewInt64(LinkDownFaultCode)
 		faultDurationMap = map[string]*FaultDurationCache{
 			CardDropFaultCodeStr: {
@@ -3186,6 +3203,8 @@ func TestGetFrequencyFaultCodes(t *testing.T) {
 		faultCode2 := "80C98008"
 		faultCode3 := "80E18005"
 		firstTime, secondTime, thirdTime := int64(10), int64(8), int64(2)
+		origNetworkFaultCodes := NetworkFaultCodes
+		defer func() { NetworkFaultCodes = origNetworkFaultCodes }()
 		NetworkFaultCodes = sets.NewInt64(LinkDownFaultCode)
 		faultFrequencyMap = map[string]*FaultFrequencyCache{
 			strings.ToLower(faultCode1): {
@@ -3841,4 +3860,394 @@ func TestNetworkFaultTypeConcurrentMappedReload(t *testing.T) {
 	}()
 	close(start)
 	wg.Wait()
+}
+
+// TestIsA960CardType tests the A6 card type judgement
+func TestIsA960CardType(t *testing.T) {
+	convey.Convey("test isA960CardType", t, func() {
+		defer func() { ParamOption = Option{} }()
+		convey.Convey("returns true for the A6 card type", func() {
+			ParamOption.RealCardType = Ascend960
+			convey.So(isA960CardType(), convey.ShouldBeTrue)
+		})
+		convey.Convey("returns false for the A5 card type so it never enters the A960 branch", func() {
+			ParamOption.RealCardType = Ascend910A5
+			convey.So(isA960CardType(), convey.ShouldBeFalse)
+		})
+		convey.Convey("returns false for other card types", func() {
+			ParamOption.RealCardType = "Ascend910"
+			convey.So(isA960CardType(), convey.ShouldBeFalse)
+		})
+	})
+}
+
+// TestA960OverallDowngrade tests that all cards having the UB port down code downgrades the
+// separate code to the sub healthy code, and the two planes are judged independently
+func TestA960OverallDowngrade(t *testing.T) {
+	convey.Convey("test a960HyperPlaneNewOverallFaultModify downgrade", t, func() {
+		defer func() {
+			ParamOption = Option{}
+			ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+			a960LastPortDownCounts = make(map[int32]a960PortDownCounts, GeneralMapSize)
+			ubFaultRecoverTime = 0
+		}()
+		ParamOption.RealCardType = Ascend960
+		// the UBG judgement only runs when the node reports UBG networking
+		ParamOption.SuperPodInterconType = ubgInterconType
+		// the overall judgement queries the port list, never call the real hccn_tool in UT
+		patchAllPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+			func(logicID int32) ([]common.UBPort, error) { return buildA960Ports(1), nil })
+		defer patchAllPorts.Reset()
+		// the port status helper queries the enable state, keep it wired in UT
+		patchAllEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+			func(logicID, udieID, portID int32) bool { return true })
+		defer patchAllEnable.Reset()
+		devices := []*NpuDevice{
+			{LogicID: 0, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			{LogicID: 1, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+		}
+		a960HyperPlaneNewOverallFaultModify(devices)
+		for _, device := range devices {
+			convey.So(device.FaultCodes, convey.ShouldNotContain, UBSeparateFaultCode)
+			convey.So(device.FaultCodes, convey.ShouldContain, UBSubHealFaultCode)
+		}
+
+		// the switch fault downgrade only handles the hyper plane codes, the UBG precise code is
+		// reported independently on the occur event and is not touched by the periodic judgement
+		convey.Convey("the switch fault downgrade does not touch the UBG codes", func() {
+			ubgDevices := []*NpuDevice{
+				{LogicID: 5, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode},
+					NetworkFaultCodes: []int64{UBPortDownCode}},
+				{LogicID: 6, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			ubPortDownConfirmedMap[5] = true
+			ubPortDownConfirmedMap[6] = true
+			defer func() {
+				ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+				ubFaultRecoverTime = 0
+			}()
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) {
+					if logicID == 5 {
+						return buildA960Ports(1, 16, 17, 18, 19), nil
+					}
+					return buildA960Ports(1), nil
+				})
+			defer patchPorts.Reset()
+			a960HyperPlaneNewOverallFaultModify(ubgDevices)
+			for _, device := range ubgDevices {
+				convey.So(device.FaultCodes, convey.ShouldContain, UBSubHealFaultCode)
+				convey.So(device.FaultCodes, convey.ShouldNotContain, UBSeparateFaultCode)
+			}
+			// the periodic judgement does not produce the UBG precise code
+			convey.So(ubgDevices[0].NetworkFaultCodes, convey.ShouldResemble, []int64{UBPortDownCode})
+			convey.So(ubgDevices[1].NetworkFaultCodes, convey.ShouldBeEmpty)
+		})
+
+		convey.Convey("a port query failure keeps the previous judgement", func() {
+			queryFailDevices := []*NpuDevice{
+				{LogicID: 50, FaultCodes: []int64{UBPortDownCode}},
+			}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) { return nil, errors.New("mock error") })
+			defer patchPorts.Reset()
+			a960HyperPlaneNewOverallFaultModify(queryFailDevices)
+			// neither downgraded nor isolated, the codes stay untouched
+			convey.So(queryFailDevices[0].FaultCodes, convey.ShouldResemble, []int64{UBPortDownCode})
+			convey.So(queryFailDevices[0].NetworkFaultCodes, convey.ShouldBeEmpty)
+		})
+
+		// the switch fault must be detected even inside the recover window
+		convey.Convey("switch fault is still detected inside the recover window", func() {
+			ubFaultRecoverTime = time.Now().Unix()
+			defer func() { ubFaultRecoverTime = 0 }()
+			windowDevices := []*NpuDevice{
+				{LogicID: 40, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+				{LogicID: 41, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) { return buildA960Ports(1), nil })
+			defer patchPorts.Reset()
+			a960HyperPlaneNewOverallFaultModify(windowDevices)
+			for _, device := range windowDevices {
+				convey.So(device.FaultCodes, convey.ShouldContain, UBSubHealFaultCode)
+				convey.So(device.FaultCodes, convey.ShouldNotContain, UBSeparateFaultCode)
+			}
+		})
+
+		// a card whose only failure is a UBG port must not downgrade the others
+		convey.Convey("a UBG only card does not downgrade the other cards", func() {
+			mixedDevices := []*NpuDevice{
+				// card 0: one UBG port down, the original code is in the network field
+				{LogicID: 30, NetworkFaultCodes: []int64{UBPortDownCode}},
+				// card 1 and 2: one non-UBG port down, already isolated
+				{LogicID: 31, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+				{LogicID: 32, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			ubPortDownConfirmedMap[31] = true
+			ubPortDownConfirmedMap[32] = true
+			defer func() {
+				ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+				ubFaultRecoverTime = 0
+			}()
+			patchEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+				func(logicID, udieID, portID int32) bool { return true })
+			defer patchEnable.Reset()
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) {
+					if logicID == 30 {
+						return buildA960Ports(16), nil
+					}
+					return buildA960Ports(1), nil
+				})
+			defer patchPorts.Reset()
+			a960HyperPlaneNewOverallFaultModify(mixedDevices)
+			// card 0 only has a UBG fault, the periodic judgement does not touch it
+			convey.So(mixedDevices[0].FaultCodes, convey.ShouldNotContain, UBSubHealFaultCode)
+			convey.So(mixedDevices[0].NetworkFaultCodes, convey.ShouldResemble, []int64{UBPortDownCode})
+			// card 1 and 2 keep the separate code, they are really broken
+			for _, device := range mixedDevices[1:] {
+				convey.So(device.FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+				convey.So(device.FaultCodes, convey.ShouldNotContain, UBSubHealFaultCode)
+			}
+		})
+
+		// the downgraded code must not be produced again on the following cycles
+		convey.Convey("downgraded code is not produced again", func() {
+			devices2 := []*NpuDevice{
+				{LogicID: 7, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+				{LogicID: 8, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			ubPortDownConfirmedMap[7] = true
+			ubPortDownConfirmedMap[8] = true
+			defer func() {
+				ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+				ubFaultRecoverTime = 0
+			}()
+			// both cards still have a non-UBG port down
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) { return buildA960Ports(1), nil })
+			defer patchPorts.Reset()
+			// first cycle: downgrade, second cycle: must stay downgraded
+			a960HyperPlaneNewOverallFaultModify(devices2)
+			a960HyperPlaneNewOverallFaultModify(devices2)
+			for _, device := range devices2 {
+				convey.So(device.FaultCodes, convey.ShouldNotContain, UBSeparateFaultCode)
+				convey.So(device.FaultCodes, convey.ShouldContain, UBSubHealFaultCode)
+			}
+		})
+	})
+}
+
+// TestGetA960HyperPlaneNewOverallFaultSteps tests the overall step list of the A960 series
+func TestGetA960HyperPlaneNewOverallFaultSteps(t *testing.T) {
+	convey.Convey("test getA960HyperPlaneNewOverallFaultSteps", t, func() {
+		steps := getA960HyperPlaneNewOverallFaultSteps([]*NpuDevice{{LogicID: 0}})
+		convey.So(len(steps), convey.ShouldEqual, 1)
+		convey.So(steps[0].Name, convey.ShouldEqual, "a960HyperPlaneNewOverallFaultModify")
+	})
+}
+
+// TestA960HyperPlaneDelayUsesA5Logic tests that the A6 hyper plane overall judgement reuses
+// the A5 delay logic, including the one cycle confirmation, the separate code promotion and the
+// independence from the UBG parameter plane codes
+func TestA960HyperPlaneDelayUsesA5Logic(t *testing.T) {
+	convey.Convey("test A960 hyper plane delay reuses A5 logic", t, func() {
+		defer func() {
+			ParamOption = Option{}
+			ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+			ubFaultRecoverTime = 0
+			a960LastPortDownCounts = make(map[int32]a960PortDownCounts, GeneralMapSize)
+		}()
+		ParamOption.RealCardType = Ascend960
+		ParamOption.SuperPodInterconType = ubgInterconType
+		curTime := time.Now().UnixMilli()
+		devices := []*NpuDevice{
+			{LogicID: 0, FaultCodes: []int64{UBPortDownCode},
+				NetworkFaultCodes: []int64{UBGSubHealFaultCode, UBPortDownCode},
+				FaultTimeMap:      map[int64]int64{UBPortDownCode: curTime}},
+			{LogicID: 1},
+		}
+		// the first cycle only records the confirmation
+		a960HyperPlaneNewOverallFaultModify(devices)
+		convey.So(devices[0].FaultCodes, convey.ShouldNotContain, UBSeparateFaultCode)
+		convey.So(ubPortDownConfirmedMap[0], convey.ShouldBeTrue)
+		// the second cycle promotes the separate code, the UBG codes are not touched
+		a960HyperPlaneNewOverallFaultModify(devices)
+		convey.So(devices[0].FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+		convey.So(devices[0].NetworkFaultCodes, convey.ShouldResemble,
+			[]int64{UBGSubHealFaultCode, UBPortDownCode})
+	})
+}
+
+// TestA960SwitchFaultWithCardDrop tests that a dropped device is excluded from the A960 switch
+// fault judgement and follows the shared A5 delay logic
+func TestA960SwitchFaultWithCardDrop(t *testing.T) {
+	convey.Convey("test A960 switch fault with card drop", t, func() {
+		defer func() {
+			ParamOption = Option{}
+			ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+			a960LastPortDownCounts = make(map[int32]a960PortDownCounts, GeneralMapSize)
+			ubFaultRecoverTime = 0
+		}()
+		ParamOption.RealCardType = Ascend960
+		ParamOption.SuperPodInterconType = ubgInterconType
+		// the port status helper queries the enable state, keep it wired in UT
+		patchEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+			func(logicID, udieID, portID int32) bool { return true })
+		defer patchEnable.Reset()
+
+		convey.Convey("a dropped device does not deny the switch fault and gets no sub heal code", func() {
+			devices := []*NpuDevice{
+				// the dropped device can not report its UB port status
+				{LogicID: 0, CardDrop: true},
+				{LogicID: 1, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+				{LogicID: 2, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			queried := make(map[int32]bool)
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) {
+					queried[logicID] = true
+					return buildA960Ports(1), nil
+				})
+			defer patchPorts.Reset()
+			patchSnapshot := gomonkey.ApplyFunc(hccn.GetUBPortsDownSnapshot,
+				func(phyID int32) (common.UBPortsDownSnapshot, error) {
+					return common.UBPortsDownSnapshot{UBDownCnt: 1}, nil
+				})
+			defer patchSnapshot.Reset()
+			a960HyperPlaneNewOverallFaultModify(devices)
+			// the other devices are downgraded
+			for _, device := range devices[1:] {
+				convey.So(device.FaultCodes, convey.ShouldContain, UBSubHealFaultCode)
+				convey.So(device.FaultCodes, convey.ShouldNotContain, UBSeparateFaultCode)
+			}
+			// the dropped device is left untouched and its ports are never queried
+			convey.So(devices[0].FaultCodes, convey.ShouldBeEmpty)
+			convey.So(queried[0], convey.ShouldBeFalse)
+			convey.So(queried[1], convey.ShouldBeTrue)
+		})
+
+		convey.Convey("no device can report its port status means no switch fault", func() {
+			devices := []*NpuDevice{
+				{LogicID: 3, CardDrop: true},
+				{LogicID: 4, FaultCodes: []int64{CardDropFaultCode}},
+			}
+			convey.So(isHyperPlaneOverallFault(devices), convey.ShouldBeFalse)
+		})
+
+		convey.Convey("a dropped device follows the shared A5 delay logic", func() {
+			device := &NpuDevice{LogicID: 5, CardDrop: true, FaultCodes: []int64{UBPortDownCode}}
+			ubPortDownConfirmedMap[5] = true
+			a960HyperPlaneNewOverallFaultModify([]*NpuDevice{device})
+			convey.So(device.FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+			convey.So(device.NetworkFaultCodes, convey.ShouldBeEmpty)
+		})
+	})
+}
+
+// TestA960SwitchFaultWithQueryFailure tests that a device whose port state can not be queried
+// makes the switch fault unknowable: no downgrade is performed, while the per card judgement of
+// the other devices still runs
+func TestA960SwitchFaultWithQueryFailure(t *testing.T) {
+	convey.Convey("test A960 switch fault with query failure", t, func() {
+		defer func() {
+			ParamOption = Option{}
+			ubPortDownConfirmedMap = make(map[int32]bool, GeneralMapSize)
+			a960LastPortDownCounts = make(map[int32]a960PortDownCounts, GeneralMapSize)
+			ubFaultRecoverTime = 0
+		}()
+		ParamOption.RealCardType = Ascend960
+		ParamOption.SuperPodInterconType = ubgInterconType
+		// the port status helper queries the enable state, keep it wired in UT
+		patchEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+			func(logicID, udieID, portID int32) bool { return true })
+		defer patchEnable.Reset()
+
+		convey.Convey("a device whose query fails blocks the switch fault downgrade", func() {
+			devices := []*NpuDevice{
+				// the port state of this device can not be queried
+				{LogicID: 10, FaultCodes: []int64{UBPortDownCode}},
+				{LogicID: 11, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+				{LogicID: 12, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) {
+					if logicID == 10 {
+						return nil, errors.New("mock error")
+					}
+					return buildA960Ports(1), nil
+				})
+			defer patchPorts.Reset()
+			// the switch fault can not be confirmed while one device can not be queried
+			convey.So(isHyperPlaneOverallFault(devices), convey.ShouldBeFalse)
+			a960HyperPlaneNewOverallFaultModify(devices)
+			for _, device := range devices {
+				convey.So(device.FaultCodes, convey.ShouldNotContain, UBSubHealFaultCode)
+			}
+			// the separate codes of the queryable devices are kept
+			convey.So(devices[1].FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+			convey.So(devices[2].FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+		})
+
+		convey.Convey("the per card judgement still runs when a device query fails", func() {
+			devices := []*NpuDevice{
+				{LogicID: 13, FaultCodes: []int64{UBPortDownCode}},
+				{LogicID: 14, FaultCodes: []int64{UBPortDownCode}},
+			}
+			ubPortDownConfirmedMap[14] = true
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) {
+					if logicID == 13 {
+						return nil, errors.New("mock error")
+					}
+					return buildA960Ports(1), nil
+				})
+			defer patchPorts.Reset()
+			a960HyperPlaneNewOverallFaultModify(devices)
+			// no downgrade, but the fault of the queryable device is still reported
+			convey.So(devices[0].FaultCodes, convey.ShouldResemble, []int64{UBPortDownCode})
+			convey.So(devices[1].FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+			convey.So(devices[1].FaultCodes, convey.ShouldNotContain, UBSubHealFaultCode)
+		})
+
+		convey.Convey("a device with only UBG ports down prevents the downgrade", func() {
+			devices := []*NpuDevice{
+				{LogicID: 20, FaultCodes: []int64{UBPortDownCode}},
+				// only a UBG port is down on this device
+				{LogicID: 21, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) {
+					if logicID == 20 {
+						return buildA960Ports(1), nil
+					}
+					return buildA960Ports(16), nil
+				})
+			defer patchPorts.Reset()
+			patchSnapshot := gomonkey.ApplyFunc(hccn.GetUBPortsDownSnapshot,
+				func(phyID int32) (common.UBPortsDownSnapshot, error) {
+					return common.UBPortsDownSnapshot{UBDownCnt: 1}, nil
+				})
+			defer patchSnapshot.Reset()
+			convey.So(isHyperPlaneOverallFault(devices), convey.ShouldBeFalse)
+			a960HyperPlaneNewOverallFaultModify(devices)
+			// no downgrade, the separate code of the queryable device is kept
+			convey.So(devices[1].FaultCodes, convey.ShouldContain, UBSeparateFaultCode)
+			convey.So(devices[1].FaultCodes, convey.ShouldNotContain, UBSubHealFaultCode)
+		})
+
+		convey.Convey("no queryable device keeps the previous judgement", func() {
+			devices := []*NpuDevice{
+				{LogicID: 30, FaultCodes: []int64{UBPortDownCode, UBSeparateFaultCode}},
+			}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]common.UBPort, error) { return nil, errors.New("mock error") })
+			defer patchPorts.Reset()
+			convey.So(isHyperPlaneOverallFault(devices), convey.ShouldBeFalse)
+			a960HyperPlaneNewOverallFaultModify(devices)
+			// neither downgraded nor given a new code
+			convey.So(devices[0].FaultCodes, convey.ShouldResemble, []int64{UBPortDownCode, UBSeparateFaultCode})
+		})
+	})
 }

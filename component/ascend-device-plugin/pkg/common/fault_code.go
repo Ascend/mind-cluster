@@ -73,6 +73,13 @@ const (
 	UBOEPreSeparateFaultCode int64 = 0x110001024
 	// UBOESubHealFaultCode UBOE sub heal fault code
 	UBOESubHealFaultCode int64 = 0x110000002
+	// UBGPreSeparateFaultCode is the precise fault code of the A960 series when every wired UBG port is
+	// down. It has the same value as the UBOE code, and the value is also used by the fault code
+	// configuration and the network fault code set, so it can only be changed together with them.
+	UBGPreSeparateFaultCode int64 = 0x110001024
+	// UBGSubHealFaultCode is the precise fault code of the A960 series when only some wired UBG ports
+	// are down. It has the same value as the UBOE code, see UBGPreSeparateFaultCode.
+	UBGSubHealFaultCode int64 = 0x110000002
 	// ResetFinishFaultCode reset finish fault code
 	ResetFinishFaultCode int64 = 0x8C2FA009
 	// CardDropFaultCode card drop fault code
@@ -213,6 +220,9 @@ var (
 	// after UBSeparateFaultReportWindow counted from this time. The window covers the recovery
 	// of all cards and all ports on the node
 	ubFaultRecoverTime int64 = 0
+	// a960LastPortDownCounts records the last queried port down count of each plane of a device,
+	// the event split uses it to decide which plane a recover event belongs to
+	a960LastPortDownCounts = make(map[int32]a960PortDownCounts, GeneralMapSize)
 )
 
 // FormatFaultCodeHex formats fault code as hex string with correct leading zeros based on config
@@ -376,6 +386,23 @@ func isA950CardType() bool {
 	return ParamOption.RealCardType == Ascend910A5
 }
 
+// isA960CardType checks if the current card type is a960 series (Ascend960).
+func isA960CardType() bool {
+	return ParamOption.RealCardType == Ascend960
+}
+
+// IsA960UBGScenario reports whether the A960 card runs UBG networking, where the parameter plane
+// ports report the UB port down fault code the same as the hyper plane ports.
+func IsA960UBGScenario() bool {
+	return isA960CardType() && isUBGScenario()
+}
+
+// a960PortDownCounts holds the down port count of each plane of a device in UBG networking.
+type a960PortDownCounts struct {
+	ubDownCnt  int
+	ubgDownCnt int
+}
+
 // FaultHandlingStep is a named no-argument function executed as part of a fault handling chain.
 type FaultHandlingStep struct {
 	Name string
@@ -511,6 +538,15 @@ func getA950HyperPlaneNewOverallFaultSteps(devices []*NpuDevice) []FaultHandling
 	return []FaultHandlingStep{
 		{Name: "a950HyperPlaneNewOverallFaultModify", Do: func() {
 			a950HyperPlaneNewOverallFaultModify(devices)
+		}},
+	}
+}
+
+// getA960HyperPlaneNewOverallFaultSteps returns hyper plane overall fault handling steps for a960 series cards.
+func getA960HyperPlaneNewOverallFaultSteps(devices []*NpuDevice) []FaultHandlingStep {
+	return []FaultHandlingStep{
+		{Name: "a960HyperPlaneNewOverallFaultModify", Do: func() {
+			a960HyperPlaneNewOverallFaultModify(devices)
 		}},
 	}
 }
@@ -1824,14 +1860,22 @@ func isCardDrop(device *NpuDevice) bool {
 	return device.CardDrop || Int64Tool.Contains(device.FaultCodes, CardDropFaultCode)
 }
 
-// isHyperPlaneOverallFault reports whether the UB port down fault should be handled as an overall
-// fault of the hyper plane, which means every device that can report its UB port status has the UB
-// port down fault code. A device in card drop state can not report its UB port status, so its
-// missing fault code must not deny the overall judgment, otherwise a single device reset would
-// separate all the other devices of the node. It returns false when no device can report its UB
-// port status.
+// hyperPlaneFaultChecks provides additional checks for card types that need port confirmation.
+var hyperPlaneFaultChecks = map[string]func(*NpuDevice) bool{
+	Ascend960: hasHyperPlanePortDown,
+}
+
+// hasHyperPlanePortDown confirms a hyper plane port is down because UBG ports share the fault code.
+func hasHyperPlanePortDown(device *NpuDevice) bool {
+	ubDownCnt, _, err := getUBPortDownCounts(device.LogicID)
+	return err == nil && ubDownCnt != common.PortNoDownCount
+}
+
+// isHyperPlaneOverallFault requires at least one reportable device and the UB port down code
+// on every reportable device. Dropped devices cannot report their port status.
 func isHyperPlaneOverallFault(devices []*NpuDevice) bool {
 	reportable := false
+	check := hyperPlaneFaultChecks[ParamOption.RealCardType]
 	for _, device := range devices {
 		if device == nil {
 			continue
@@ -1844,51 +1888,60 @@ func isHyperPlaneOverallFault(devices []*NpuDevice) bool {
 		if !Int64Tool.Contains(device.FaultCodes, UBPortDownCode) {
 			return false
 		}
+		if check != nil && !check(device) {
+			return false
+		}
 		reportable = true
 	}
 	return reportable
+}
+
+// downgradeUBSeparateFaultToSubHealth downgrades the UB separate fault of all devices to the sub
+// heal fault when the switch side is broken. It is shared by the A5 and A960 overall judgements.
+func downgradeUBSeparateFaultToSubHealth(devices []*NpuDevice) {
+	// all ports down on all devices means a switch fault, which starts a new fault episode,
+	// reset the recover window here
+	ubFaultRecoverTime = 0
+	hwlog.RunLog.Debug("all devices have UB ports down, reset recover window")
+	curTime := time.Now().Unix()
+	for _, device := range devices {
+		if Int64Tool.Contains(device.FaultCodes, UBSeparateFaultCode) {
+			device.FaultCodes = Int64Tool.Remove(device.FaultCodes, UBSeparateFaultCode)
+			tmpFaultInfo := common.DevFaultInfo{
+				EventID:         UBSeparateFaultCode,
+				LogicID:         device.LogicID,
+				Assertion:       common.FaultRecover,
+				AlarmRaisedTime: curTime,
+			}
+			updateDeviceFaultTimeMap(device, tmpFaultInfo, false)
+		}
+		// the sub heal fault code is written only to the devices that are in the UB port down
+		// state: its only recovery path is the recover event of the UB port down fault code, so
+		// a device without it would keep the sub heal fault code forever and could never be
+		// promoted to the separate fault later
+		if !Int64Tool.Contains(device.FaultCodes, UBPortDownCode) {
+			continue
+		}
+		if !Int64Tool.Contains(device.FaultCodes, UBSubHealFaultCode) {
+			tmpFaultInfo := common.DevFaultInfo{
+				EventID:         UBSubHealFaultCode,
+				LogicID:         device.LogicID,
+				Assertion:       common.FaultOccur,
+				AlarmRaisedTime: curTime,
+			}
+			updateDeviceFaultTimeMap(device, tmpFaultInfo, true)
+			hwlog.RunLog.Infof("generate UB sub heal fault, devFaultInfo: %#v, hex code: %v",
+				tmpFaultInfo, FormatFaultCodeHex(tmpFaultInfo.EventID))
+			device.FaultCodes = append(device.FaultCodes, UBSubHealFaultCode)
+		}
+	}
 }
 
 func a950HyperPlaneNewOverallFaultModify(devices []*NpuDevice) {
 	// a device in card drop state can not report its UB port status, it must not deny the overall
 	// judgment, otherwise the other devices would be separated on a single device reset
 	if isHyperPlaneOverallFault(devices) {
-		// all ports down on all devices means a switch fault, which starts a new fault episode,
-		// reset the recover window here
-		ubFaultRecoverTime = 0
-		hwlog.RunLog.Debug("all devices have UB ports down, reset recover window")
-		curTime := time.Now().Unix()
-		for _, device := range devices {
-			if Int64Tool.Contains(device.FaultCodes, UBSeparateFaultCode) {
-				device.FaultCodes = Int64Tool.Remove(device.FaultCodes, UBSeparateFaultCode)
-				tmpFaultInfo := common.DevFaultInfo{
-					EventID:         UBSeparateFaultCode,
-					LogicID:         device.LogicID,
-					Assertion:       common.FaultRecover,
-					AlarmRaisedTime: curTime,
-				}
-				updateDeviceFaultTimeMap(device, tmpFaultInfo, false)
-			}
-			// the sub heal fault code is written only to the devices that are in the UB port down
-			// state: its only recovery path is the recover event of the UB port down fault code, so
-			// a device without it would keep the sub heal fault code forever and could never be
-			// promoted to the separate fault later
-			if !Int64Tool.Contains(device.FaultCodes, UBPortDownCode) {
-				continue
-			}
-			if !Int64Tool.Contains(device.FaultCodes, UBSubHealFaultCode) {
-				tmpFaultInfo := common.DevFaultInfo{
-					EventID:         UBSubHealFaultCode,
-					LogicID:         device.LogicID,
-					Assertion:       common.FaultOccur,
-					AlarmRaisedTime: curTime,
-				}
-				updateDeviceFaultTimeMap(device, tmpFaultInfo, true)
-				hwlog.RunLog.Infof("generate UB sub heal fault, devFaultInfo: %#v, hex code: %v",
-					tmpFaultInfo, FormatFaultCodeHex(tmpFaultInfo.EventID))
-				device.FaultCodes = append(device.FaultCodes, UBSubHealFaultCode)
-			}
-		}
+		downgradeUBSeparateFaultToSubHealth(devices)
 		return
 	}
 	delayReportUBSeparateFault(devices)
@@ -1957,6 +2010,16 @@ func inUBSeparateFaultReportWindow() bool {
 		return true
 	}
 	return false
+}
+
+// a960HyperPlaneNewOverallFaultModify handles the whole node re-judgement of A960 series.
+func a960HyperPlaneNewOverallFaultModify(devices []*NpuDevice) {
+	if isHyperPlaneOverallFault(devices) {
+		downgradeUBSeparateFaultToSubHealth(devices)
+	}
+	// the hyper plane delay is shared with the A5 series: the UBG parameter plane reports its
+	// precise code on occur and is corrected by the mending, independently of this judgement
+	delayReportUBSeparateFault(devices)
 }
 
 // DelOnceRecoverFault delete func 'cacheAfterDelFaultCode' record fault code and network fault code in the end of cycle
