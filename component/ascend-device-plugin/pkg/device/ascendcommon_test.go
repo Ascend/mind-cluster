@@ -2403,6 +2403,20 @@ func TestWithoutParameterPlane(t *testing.T) {
 			tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend910}}
 			convey.So(tool.WithoutParameterPlane(), convey.ShouldBeFalse)
 		})
+		convey.Convey("07-A960 in UBOE networking reports the parameter plane through the UBOE ports", func() {
+			defer func() { common.ParamOption = common.Option{} }()
+			common.ParamOption.SuperPodInterconType = 2
+			tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+			convey.So(tool.WithoutParameterPlane(), convey.ShouldBeFalse)
+		})
+		convey.Convey("08-A960 in any other networking has no parameter plane to query", func() {
+			defer func() { common.ParamOption = common.Option{} }()
+			tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+			common.ParamOption.SuperPodInterconType = 4
+			convey.So(tool.WithoutParameterPlane(), convey.ShouldBeTrue)
+			common.ParamOption.SuperPodInterconType = 0
+			convey.So(tool.WithoutParameterPlane(), convey.ShouldBeTrue)
+		})
 	})
 }
 
@@ -2879,6 +2893,478 @@ func TestUpdateNodeDeviceInfoSwitchFaultWhenSubscribeFailed(t *testing.T) {
 			convey.So(common.GetSwitchFaultCode()[0].AssembledFaultCode, convey.ShouldEqual, newSwitchFaultCode)
 			convey.So(len(writtenSwitchFaultInfo.FaultCode), convey.ShouldEqual, 1)
 			convey.So(writtenSwitchFaultInfo.FaultLevel, convey.ShouldEqual, common.SeparateFaultLevelStr)
+		})
+	})
+}
+
+// TestUsesUBOEPorts tests which devices report the parameter plane status through the UBOE ports
+func TestUsesUBOEPorts(t *testing.T) {
+	convey.Convey("test usesUBOEPorts", t, func() {
+		defer func() { common.ParamOption = common.Option{} }()
+		convey.Convey("the A5 series always uses the UBOE ports", func() {
+			tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend910A5}}
+			convey.So(tool.usesUBOEPorts(), convey.ShouldBeTrue)
+		})
+		convey.Convey("the A960 series uses the UBOE ports only in UBOE networking", func() {
+			tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+			common.ParamOption.SuperPodInterconType = 2
+			convey.So(tool.usesUBOEPorts(), convey.ShouldBeTrue)
+			common.ParamOption.SuperPodInterconType = 4
+			convey.So(tool.usesUBOEPorts(), convey.ShouldBeFalse)
+			common.ParamOption.SuperPodInterconType = 0
+			convey.So(tool.usesUBOEPorts(), convey.ShouldBeFalse)
+		})
+		convey.Convey("any other device does not use the UBOE ports", func() {
+			tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend910B}}
+			common.ParamOption.SuperPodInterconType = 2
+			convey.So(tool.usesUBOEPorts(), convey.ShouldBeFalse)
+		})
+	})
+}
+
+// TestWithoutHyperPlane tests which devices are treated as having no hyper plane
+func TestWithoutHyperPlane(t *testing.T) {
+	convey.Convey("test WithoutHyperPlane", t, func() {
+		a5 := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend910A5}}
+		a6 := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		other := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend910B}}
+		convey.So(a5.WithoutHyperPlane(), convey.ShouldBeFalse)
+		// the A960 series has UB ports, its UBG ports are found by the same query
+		convey.So(a6.WithoutHyperPlane(), convey.ShouldBeFalse)
+		convey.So(other.WithoutHyperPlane(), convey.ShouldBeTrue)
+	})
+}
+
+// TestGenerateOriginalFaultCodeFromParameterPlaneStatusForA960 tests the fault code generated for a
+// down parameter plane port of the A960 series
+func TestGenerateOriginalFaultCodeFromParameterPlaneStatusForA960(t *testing.T) {
+	convey.Convey("A960 device with a down parameter plane port", t, func() {
+		defer func() { common.ParamOption = common.Option{} }()
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		downStatus := networkPlaneStatus{status: npuCommon.NPUNetworkLinkDownStatus, downPortsNum: 1}
+		convey.Convey("UBOE networking reports the UBOE port down fault code", func() {
+			common.ParamOption.SuperPodInterconType = 2
+			faultCode, hasFault := tool.generateOriginalFaultCodeFromParameterPlaneStatus(downStatus)
+			convey.So(hasFault, convey.ShouldBeTrue)
+			convey.So(faultCode, convey.ShouldEqual, common.UBOEPortDownCode)
+		})
+		convey.Convey("any other networking keeps reporting the link down fault code", func() {
+			common.ParamOption.SuperPodInterconType = 4
+			faultCode, hasFault := tool.generateOriginalFaultCodeFromParameterPlaneStatus(downStatus)
+			convey.So(hasFault, convey.ShouldBeTrue)
+			convey.So(faultCode, convey.ShouldEqual, common.LinkDownFaultCode)
+		})
+	})
+}
+
+// TestAllowParameterPlaneStatusQueryForA960UBOE tests that a known down UBOE link of the A960 series
+// keeps the five-minute rate limit instead of the short recover interval
+func TestAllowParameterPlaneStatusQueryForA960UBOE(t *testing.T) {
+	convey.Convey("A960 device in UBOE networking", t, func() {
+		defer func() {
+			common.ParamOption = common.Option{}
+			resetNetWorkLimiter()
+		}()
+		common.ParamOption.SuperPodInterconType = 2
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		resetNetWorkLimiter()
+		downCache := networkPlaneStatus{status: npuCommon.NPUNetworkLinkDownStatus}
+		convey.So(tool.allowParameterPlaneStatusQuery(1, downCache, true), convey.ShouldBeTrue)
+		convey.So(tool.allowParameterPlaneStatusQuery(1, downCache, true), convey.ShouldBeFalse)
+		// the short recover interval is not used
+		convey.So(len(parameterPlaneDownQueryBackoff), convey.ShouldEqual, 0)
+		convey.So(parameterPlaneLimiterMap[1] != nil, convey.ShouldBeTrue)
+	})
+}
+
+// TestGetParameterPlaneStatusCacheForA960UBOE tests that the A960 series reads the UBOE port status
+// in UBOE networking
+func TestGetParameterPlaneStatusCacheForA960UBOE(t *testing.T) {
+	convey.Convey("A960 device in UBOE networking", t, func() {
+		defer func() {
+			common.ParamOption = common.Option{}
+			resetNetWorkLimiter()
+		}()
+		common.ParamOption.SuperPodInterconType = 2
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		resetNetWorkLimiter()
+		mockSnapshot := gomonkey.ApplyFunc(hccn.GetUBPortsDownSnapshot,
+			func(phyID int32) (npuCommon.UBPortsDownSnapshot, error) {
+				return npuCommon.UBPortsDownSnapshot{BondingDownCnt: 2}, nil
+			})
+		defer mockSnapshot.Reset()
+		status := tool.getParameterPlaneStatusCache(1)
+		convey.So(status.status, convey.ShouldEqual, npuCommon.NPUNetworkLinkDownStatus)
+		convey.So(status.downPortsNum, convey.ShouldEqual, 2)
+	})
+}
+
+// TestHandleLostHyperPlaneFaultEventsForA960 tests that UB ports which are already down are
+// reported for the A960 series. The UBG ports have the same port type, so they are found as well.
+func TestHandleLostHyperPlaneFaultEventsForA960(t *testing.T) {
+	convey.Convey("A960 device with UB ports down", t, func() {
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		device := &common.NpuDevice{FaultCodes: []int64{}, LogicID: 1}
+		mockGlobalVar := gomonkey.ApplyGlobalVar(&isFirstFlushFault, true)
+		defer mockGlobalVar.Reset()
+		mockGetDeviceAllErrorCode := gomonkey.ApplyMethod(reflect.TypeOf(new(devmanager.DeviceManagerMock)),
+			"GetDeviceAllErrorCode", func(_ *devmanager.DeviceManagerMock, _ int32) (int32, []int64, error) {
+				return 0, []int64{}, nil
+			})
+		defer mockGetDeviceAllErrorCode.Reset()
+		patchSnapshot := func(snapshot npuCommon.UBPortsDownSnapshot, err error) *gomonkey.Patches {
+			return gomonkey.ApplyFunc(hccn.GetUBPortsDownSnapshot,
+				func(phyID int32) (npuCommon.UBPortsDownSnapshot, error) { return snapshot, err })
+		}
+
+		convey.Convey("a down port generates the original fault code", func() {
+			// every case uses its own physical id, the status of one case does not affect the others
+			device.PhyID = 0
+			patch := patchSnapshot(npuCommon.UBPortsDownSnapshot{UBDownCnt: 1}, nil)
+			defer patch.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			faultInfoMap := common.GetAndCleanFaultInfo()
+			convey.So(len(faultInfoMap), convey.ShouldEqual, 1)
+			faultInfo := faultInfoMap[1]
+			convey.So(len(faultInfo), convey.ShouldEqual, 1)
+			convey.So(faultInfo[0].EventID, convey.ShouldEqual, common.UBPortDownCode)
+			convey.So(faultInfo[0].Assertion, convey.ShouldEqual, npuCommon.FaultOccur)
+		})
+
+		convey.Convey("every port up generates no event", func() {
+			device.PhyID = 1
+			patch := patchSnapshot(npuCommon.UBPortsDownSnapshot{}, nil)
+			defer patch.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+		})
+
+		convey.Convey("a failed port query generates no event", func() {
+			device.PhyID = 2
+			patch := patchSnapshot(npuCommon.UBPortsDownSnapshot{}, errors.New("mock error"))
+			defer patch.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+		})
+
+		convey.Convey("a recorded fault whose ports are up generates a recover event", func() {
+			device.PhyID = 3
+			device.FaultCodes = []int64{common.UBPortDownCode}
+			patch := patchSnapshot(npuCommon.UBPortsDownSnapshot{}, nil)
+			defer patch.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			faultInfoMap := common.GetAndCleanFaultInfo()
+			convey.So(len(faultInfoMap), convey.ShouldEqual, 1)
+			faultInfo := faultInfoMap[1]
+			convey.So(len(faultInfo), convey.ShouldEqual, 1)
+			convey.So(faultInfo[0].EventID, convey.ShouldEqual, common.UBPortDownCode)
+			convey.So(faultInfo[0].Assertion, convey.ShouldEqual, npuCommon.FaultRecover)
+		})
+	})
+}
+
+// TestHandleLostNetworkFaultEventsForA960 tests that a UBOE port which is already down is reported
+// with the UBOE port down fault code when the A960 series runs UBOE networking
+func TestHandleLostNetworkFaultEventsForA960(t *testing.T) {
+	convey.Convey("A960 device in UBOE networking", t, func() {
+		defer func() {
+			common.ParamOption = common.Option{}
+			resetNetWorkLimiter()
+		}()
+		common.ParamOption.SuperPodInterconType = 2
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		device := &common.NpuDevice{FaultCodes: []int64{}, NetworkFaultCodes: []int64{}, LogicID: 1, PhyID: 20}
+		mockGlobalVar := gomonkey.ApplyGlobalVar(&isFirstFlushFault, true)
+		defer mockGlobalVar.Reset()
+		mockGetDeviceAllErrorCode := gomonkey.ApplyMethod(reflect.TypeOf(new(devmanager.DeviceManagerMock)),
+			"GetDeviceAllErrorCode", func(_ *devmanager.DeviceManagerMock, _ int32) (int32, []int64, error) {
+				return 0, []int64{}, nil
+			})
+		defer mockGetDeviceAllErrorCode.Reset()
+
+		convey.Convey("a down UBOE port reports the UBOE port down fault code", func() {
+			resetNetWorkLimiter()
+			mockSnapshot := gomonkey.ApplyFunc(hccn.GetUBPortsDownSnapshot,
+				func(phyID int32) (npuCommon.UBPortsDownSnapshot, error) {
+					return npuCommon.UBPortsDownSnapshot{BondingDownCnt: 1}, nil
+				})
+			defer mockSnapshot.Reset()
+			tool.HandleLostNetworkFaultEvents(device, nil)
+			faultInfoMap := common.GetAndCleanFaultInfo()
+			convey.So(len(faultInfoMap), convey.ShouldEqual, 1)
+			faultInfo := faultInfoMap[1]
+			convey.So(len(faultInfo), convey.ShouldEqual, 1)
+			convey.So(faultInfo[0].EventID, convey.ShouldEqual, common.UBOEPortDownCode)
+			convey.So(faultInfo[0].Assertion, convey.ShouldEqual, npuCommon.FaultOccur)
+		})
+	})
+}
+
+// TestHandleLostNetworkFaultEventsForA960UBG tests that the RoCE link status is not queried for the
+// A960 series in UBG networking, the UBG ports are found by the hyper plane query instead
+func TestHandleLostNetworkFaultEventsForA960UBG(t *testing.T) {
+	convey.Convey("A960 device in UBG networking", t, func() {
+		defer func() { common.ParamOption = common.Option{} }()
+		common.ParamOption.SuperPodInterconType = 4
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		device := &common.NpuDevice{FaultCodes: []int64{}, NetworkFaultCodes: []int64{}, LogicID: 1, PhyID: 30}
+		mockGlobalVar := gomonkey.ApplyGlobalVar(&isFirstFlushFault, true)
+		defer mockGlobalVar.Reset()
+		mockGetDeviceAllErrorCode := gomonkey.ApplyMethod(reflect.TypeOf(new(devmanager.DeviceManagerMock)),
+			"GetDeviceAllErrorCode", func(_ *devmanager.DeviceManagerMock, _ int32) (int32, []int64, error) {
+				return 0, []int64{}, nil
+			})
+		defer mockGetDeviceAllErrorCode.Reset()
+		linkQueried := false
+		mockLink := gomonkey.ApplyFunc(hccn.GetNPULinkStatus,
+			func(phyID int32) (string, error) {
+				linkQueried = true
+				return "", nil
+			})
+		defer mockLink.Reset()
+
+		tool.HandleLostNetworkFaultEvents(device, nil)
+		convey.So(linkQueried, convey.ShouldBeFalse)
+		// no RoCE link down fault is reported
+		convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+	})
+}
+
+// TestHandleLostNetworkFaultEventsForA960UBGNetworkRaw tests that the UBG original code stored in
+// the network field is not compared by the RoCE network diff and that a consistent UBG port state
+// generates no event
+func TestHandleLostNetworkFaultEventsForA960UBGNetworkRaw(t *testing.T) {
+	convey.Convey("A960 device in UBG networking with the original code in the network field", t, func() {
+		defer func() { common.ParamOption = common.Option{} }()
+		common.ParamOption.RealCardType = api.Ascend960
+		common.ParamOption.SuperPodInterconType = 4
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		device := &common.NpuDevice{
+			FaultCodes:             []int64{},
+			NetworkFaultCodes:      []int64{common.UBPortDownCode, common.UBGSubHealFaultCode},
+			LogicID:                1,
+			PhyID:                  30,
+			NetworkHealth:          v1beta1.Unhealthy,
+			NetworkAlarmRaisedTime: time.Now().UnixMilli() - subscribeToPollingTime - time.Second.Milliseconds(),
+		}
+		mockGlobalVar := gomonkey.ApplyGlobalVar(&isFirstFlushFault, false)
+		defer mockGlobalVar.Reset()
+		mockGetDeviceAllErrorCode := gomonkey.ApplyMethod(reflect.TypeOf(new(devmanager.DeviceManagerMock)),
+			"GetDeviceAllErrorCode", func(_ *devmanager.DeviceManagerMock, _ int32) (int32, []int64, error) {
+				return 0, []int64{}, nil
+			})
+		defer mockGetDeviceAllErrorCode.Reset()
+		patchEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+			func(logicID, udieID, portID int32) bool { return true })
+		defer patchEnable.Reset()
+		patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+			func(logicID int32) ([]npuCommon.UBPort, error) {
+				return []npuCommon.UBPort{{UDieId: 1, PortID: 16, PortType: hccn.UBPortName,
+					LinkStatus: hccn.LinkDown}}, nil
+			})
+		defer patchPorts.Reset()
+
+		tool.HandleLostNetworkFaultEvents(device, nil)
+		// the RoCE diff excludes 8603 and the UBG port state matches the stored code, so no event
+		convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+	})
+}
+
+// TestHandleLostHyperPlaneFaultEventsForA960UBG tests the hyper plane mending of the A960 series in
+// UBG networking: only the hyper plane original code is mended, judged by the non-UBG ports, and a
+// network fault does not trigger the hyper plane mending
+func TestHandleLostHyperPlaneFaultEventsForA960UBG(t *testing.T) {
+	convey.Convey("A960 device in UBG networking", t, func() {
+		defer func() { common.ParamOption = common.Option{} }()
+		common.ParamOption.RealCardType = api.Ascend960
+		common.ParamOption.SuperPodInterconType = 4
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		device := &common.NpuDevice{
+			FaultCodes:             []int64{},
+			NetworkFaultCodes:      []int64{common.UBPortDownCode, common.UBGSubHealFaultCode},
+			LogicID:                1,
+			PhyID:                  30,
+			Health:                 v1beta1.Healthy,
+			AlarmRaisedTime:        time.Now().UnixMilli(),
+			NetworkHealth:          v1beta1.Unhealthy,
+			NetworkAlarmRaisedTime: time.Now().UnixMilli() - subscribeToPollingTime - time.Second.Milliseconds(),
+		}
+		mockGlobalVar := gomonkey.ApplyGlobalVar(&isFirstFlushFault, false)
+		defer mockGlobalVar.Reset()
+		patchEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+			func(logicID, udieID, portID int32) bool { return true })
+		defer patchEnable.Reset()
+		buildPorts := func(downPorts ...int) []npuCommon.UBPort {
+			downSet := make(map[int]struct{}, len(downPorts))
+			for _, id := range downPorts {
+				downSet[id] = struct{}{}
+			}
+			ports := make([]npuCommon.UBPort, 0, 6)
+			for _, portID := range []int{16, 17, 18, 19} {
+				status := hccn.LinkUp
+				if _, ok := downSet[portID]; ok {
+					status = hccn.LinkDown
+				}
+				ports = append(ports, npuCommon.UBPort{UDieId: 1, PortID: portID,
+					PortType: hccn.UBPortName, LinkStatus: status})
+			}
+			for _, portID := range []int{1, 2} {
+				status := hccn.LinkUp
+				if _, ok := downSet[portID]; ok {
+					status = hccn.LinkDown
+				}
+				ports = append(ports, npuCommon.UBPort{UDieId: 0, PortID: portID,
+					PortType: hccn.UBPortName, LinkStatus: status})
+			}
+			return ports
+		}
+
+		convey.Convey("a network fault does not trigger the hyper plane mending", func() {
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(1), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+		})
+
+		convey.Convey("a hyper plane fault triggers the mending and generates the missing code", func() {
+			device.Health = v1beta1.Unhealthy
+			device.AlarmRaisedTime = time.Now().UnixMilli() - subscribeToPollingTime - time.Second.Milliseconds()
+			device.NetworkFaultCodes = []int64{}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(1), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			faultInfo := common.GetAndCleanFaultInfo()[1]
+			convey.So(len(faultInfo), convey.ShouldEqual, 1)
+			convey.So(faultInfo[0].EventID, convey.ShouldEqual, common.UBPortDownCode)
+			convey.So(faultInfo[0].Assertion, convey.ShouldEqual, npuCommon.FaultOccur)
+		})
+
+		convey.Convey("a UBG port fault generates no hyper plane event", func() {
+			device.Health = v1beta1.Unhealthy
+			device.AlarmRaisedTime = time.Now().UnixMilli() - subscribeToPollingTime - time.Second.Milliseconds()
+			device.FaultCodes = []int64{}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(16), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostHyperPlaneFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+		})
+	})
+}
+
+// TestHandleLostNetworkFaultEventsForA960UBGMend tests the UBG parameter plane mending of the
+// A960 series: a long lasting network fault triggers the mending, and the UBG original code is
+// judged by the UBG port state and stored in the network field
+func TestHandleLostNetworkFaultEventsForA960UBGMend(t *testing.T) {
+	convey.Convey("A960 device in UBG networking", t, func() {
+		defer func() { common.ParamOption = common.Option{} }()
+		common.ParamOption.RealCardType = api.Ascend960
+		common.ParamOption.SuperPodInterconType = 4
+		tool := AscendTools{dmgr: &devmanager.DeviceManagerMock{DevType: api.Ascend960}}
+		device := &common.NpuDevice{
+			FaultCodes:             []int64{},
+			NetworkFaultCodes:      []int64{common.UBGSubHealFaultCode},
+			LogicID:                1,
+			PhyID:                  30,
+			NetworkHealth:          v1beta1.Unhealthy,
+			NetworkAlarmRaisedTime: time.Now().UnixMilli() - subscribeToPollingTime - time.Second.Milliseconds(),
+		}
+		mockGlobalVar := gomonkey.ApplyGlobalVar(&isFirstFlushFault, false)
+		defer mockGlobalVar.Reset()
+		mockGetDeviceAllErrorCode := gomonkey.ApplyMethod(reflect.TypeOf(new(devmanager.DeviceManagerMock)),
+			"GetDeviceAllErrorCode", func(_ *devmanager.DeviceManagerMock, _ int32) (int32, []int64, error) {
+				return 0, []int64{}, nil
+			})
+		defer mockGetDeviceAllErrorCode.Reset()
+		patchEnable := gomonkey.ApplyFunc(hccn.IsUBPortEnabled,
+			func(logicID, udieID, portID int32) bool { return true })
+		defer patchEnable.Reset()
+		buildPorts := func(downPorts ...int) []npuCommon.UBPort {
+			downSet := make(map[int]struct{}, len(downPorts))
+			for _, id := range downPorts {
+				downSet[id] = struct{}{}
+			}
+			ports := make([]npuCommon.UBPort, 0, 6)
+			for _, portID := range []int{16, 17, 18, 19} {
+				status := hccn.LinkUp
+				if _, ok := downSet[portID]; ok {
+					status = hccn.LinkDown
+				}
+				ports = append(ports, npuCommon.UBPort{UDieId: 1, PortID: portID,
+					PortType: hccn.UBPortName, LinkStatus: status})
+			}
+			for _, portID := range []int{1, 2} {
+				status := hccn.LinkUp
+				if _, ok := downSet[portID]; ok {
+					status = hccn.LinkDown
+				}
+				ports = append(ports, npuCommon.UBPort{UDieId: 0, PortID: portID,
+					PortType: hccn.UBPortName, LinkStatus: status})
+			}
+			return ports
+		}
+
+		convey.Convey("non-UBG networking skips UBG parameter plane mending", func() {
+			common.ParamOption.SuperPodInterconType = 0
+			called := false
+			patch := gomonkey.ApplyFunc(common.MendA960UBGParamPlaneFaultEvents,
+				func(*common.NpuDevice) { called = true })
+			defer patch.Reset()
+			tool.generateNetworkFaultEventsBasedOnFaultCacheChange(device)
+			convey.So(called, convey.ShouldBeFalse)
+		})
+
+		convey.Convey("a missing UBG original code generates an occur event", func() {
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(16), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostNetworkFaultEvents(device, nil)
+			faultInfo := common.GetAndCleanFaultInfo()[1]
+			convey.So(len(faultInfo), convey.ShouldEqual, 1)
+			convey.So(faultInfo[0].EventID, convey.ShouldEqual, common.UBPortDownCode)
+			convey.So(faultInfo[0].Assertion, convey.ShouldEqual, npuCommon.FaultOccur)
+		})
+
+		convey.Convey("the UBG original code matching the port state generates no event", func() {
+			device.NetworkFaultCodes = []int64{common.UBPortDownCode, common.UBGSubHealFaultCode}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(16), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostNetworkFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+		})
+
+		convey.Convey("a stale UBG original code generates a recover event", func() {
+			device.NetworkFaultCodes = []int64{common.UBPortDownCode, common.UBGSubHealFaultCode}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostNetworkFaultEvents(device, nil)
+			faultInfo := common.GetAndCleanFaultInfo()[1]
+			convey.So(len(faultInfo), convey.ShouldEqual, 1)
+			convey.So(faultInfo[0].EventID, convey.ShouldEqual, common.UBPortDownCode)
+			convey.So(faultInfo[0].Assertion, convey.ShouldEqual, npuCommon.FaultRecover)
+		})
+
+		convey.Convey("a hyper plane port fault generates no UBG event", func() {
+			device.NetworkFaultCodes = []int64{common.UBGSubHealFaultCode}
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(1), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostNetworkFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
+		})
+
+		convey.Convey("a network fault without five minutes does not trigger the mending", func() {
+			device.NetworkFaultCodes = []int64{common.UBGSubHealFaultCode}
+			device.NetworkAlarmRaisedTime = time.Now().UnixMilli()
+			patchPorts := gomonkey.ApplyFunc(hccn.GetAllUBports,
+				func(logicID int32) ([]npuCommon.UBPort, error) { return buildPorts(16), nil })
+			defer patchPorts.Reset()
+			tool.HandleLostNetworkFaultEvents(device, nil)
+			convey.So(len(common.GetAndCleanFaultInfo()), convey.ShouldEqual, 0)
 		})
 	})
 }
