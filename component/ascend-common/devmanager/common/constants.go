@@ -57,6 +57,12 @@ var (
 			NumberOne: UBOESubHealFaultCode,
 			NumberTwo: UBOEPreSeparateFaultCode,
 		},
+		// the A960 series reports the UBOE port down fault code in UBOE networking, the mapping
+		// from the down port count to the precise fault code is the same as A5
+		api.Ascend960: {
+			NumberOne: UBOESubHealFaultCode,
+			NumberTwo: UBOEPreSeparateFaultCode,
+		},
 		api.Ascend910: {
 			NumberOne: LinkDownFaultCode,
 		},

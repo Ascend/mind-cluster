@@ -411,6 +411,12 @@ func (hdm *HwDevManager) setSuperPodInfo() {
 		hwlog.RunLog.Infof("get super pod size: %d", superPodInfo.ScaleType)
 		hdm.manager.SetSuperPodSize(superPodInfo.ScaleType)
 	}
+
+	// cache the interconnect type for the A960 fault judgement
+	if common.ParamOption.RealCardType == api.Ascend960 {
+		common.ParamOption.SuperPodInterconType = uint32(superPodInfo.InterconType)
+		hwlog.RunLog.Infof("get super pod intercon type: %d", common.ParamOption.SuperPodInterconType)
+	}
 }
 
 func (hdm *HwDevManager) initPluginServer() error {
