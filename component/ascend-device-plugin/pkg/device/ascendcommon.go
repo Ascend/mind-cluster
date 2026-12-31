@@ -1355,7 +1355,10 @@ func (tool *AscendTools) flushFaultCodesWithInitForSingleDevice(device *common.N
 			}
 		}
 	}
-	classified := common.ClassifyFaultInfos(devFaultInfoMap[logicID])
+	// the UB port down fault events of the A960 series in UBG networking are split by the port
+	// position and delivered to the entry of each plane, the other events keep the normal flow
+	faultInfos := common.HandleA960UBPortFaultEvents(logicID, devFaultInfoMap[logicID], device)
+	classified := common.ClassifyFaultInfos(faultInfos)
 	common.SetNewFaultAndCacheOnceRecoverFault(device.LogicID, classified[common.ChipFaultKey], device,
 		tool.getCurDeviceFaultCode)
 	common.SetNetworkNewFaultAndCacheOnceRecoverFault(device.LogicID, classified[common.ParameterPlaneFaultKey], device)
@@ -1840,9 +1843,15 @@ func (tool *AscendTools) HandleLostNetworkFaultEvents(device *common.NpuDevice, 
 	tool.generateNetworkFaultEventsBasedOnFaultCacheChange(device)
 }
 
-// generateNetworkFaultEventsBasedOnFaultCacheChange only handles the parameter plane (RoCE/UBoE) fault,
-// the hyper plane (UB ports) fault is handled independently by generateHyperPlaneFaultEventsBasedOnFaultCacheChange
+// generateNetworkFaultEventsBasedOnFaultCacheChange only handles the parameter plane fault (the
+// RoCE/UBoE codes and the UBG port down code), the hyper plane (UB ports) fault is handled
+// independently by generateHyperPlaneFaultEventsBasedOnFaultCacheChange
 func (tool *AscendTools) generateNetworkFaultEventsBasedOnFaultCacheChange(device *common.NpuDevice) {
+	// in UBG networking the UBG ports report the UB port down fault code and store the original
+	// code in the network field, the parameter plane mending judges them by the UBG port state
+	if common.IsA960UBGScenario() {
+		common.MendA960UBGParamPlaneFaultEvents(device)
+	}
 	_, errCodes, err := tool.dmgr.GetDeviceAllErrorCode(device.LogicID)
 	if err != nil {
 		hwlog.RunLog.Errorf("get device fault failed logic: %d, err: %v", device.LogicID, err)
@@ -1902,6 +1911,12 @@ func (tool *AscendTools) HandleLostHyperPlaneFaultEvents(device *common.NpuDevic
 // generateHyperPlaneFaultEventsBasedOnFaultCacheChange queries the UB (hyper plane) network port status and
 // generates hyper plane fault events based on the fault cache change, which is independent of the parameter plane
 func (tool *AscendTools) generateHyperPlaneFaultEventsBasedOnFaultCacheChange(device *common.NpuDevice) {
+	// in UBG networking the hyper plane only owns the non-UBG ports, the UBG ports belong to the
+	// parameter plane and are mended by the network mending
+	if common.IsA960UBGScenario() {
+		common.MendA960HyperPlaneFaultEvents(device)
+		return
+	}
 	_, errCodes, err := tool.dmgr.GetDeviceAllErrorCode(device.LogicID)
 	if err != nil {
 		hwlog.RunLog.Errorf("get device fault failed logic: %d, err: %v", device.LogicID, err)
@@ -1930,7 +1945,12 @@ func (tool *AscendTools) generateHyperPlaneFaultEventsBasedOnFaultCacheChange(de
 func getOriginalNetworkFaultCodes(networkFaultCodes []int64) []int64 {
 	originalNetworkFaultCodes := make([]int64, 0, len(networkFaultCodes))
 	for _, faultCode := range networkFaultCodes {
-		if npuCommon.DetailCustomParameterPlaneFaultCodesSet.Has(faultCode) {
+		// the UB port down fault code of the A960 series in UBG networking is stored in the network
+		// field as the original code of the UBG ports. The RoCE network diff does not probe the UBG
+		// ports, so the code must not take part in the comparison, otherwise a recover event would be
+		// generated for every cycle while the UBG fault is still there
+		if npuCommon.DetailCustomParameterPlaneFaultCodesSet.Has(faultCode) ||
+			faultCode == common.UBPortDownCode {
 			continue
 		}
 		originalNetworkFaultCodes = append(originalNetworkFaultCodes, faultCode)
@@ -1981,8 +2001,7 @@ func (tool *AscendTools) generateOriginalFaultCodeFromParameterPlaneStatus(netwo
 	if networkStatus.downPortsNum == 0 {
 		return 0, false
 	}
-	devType := tool.dmgr.GetDevType()
-	if devType == api.Ascend910A5 {
+	if tool.usesUBOEPorts() {
 		return common.UBOEPortDownCode, true
 	}
 	return common.LinkDownFaultCode, true
@@ -1999,7 +2018,7 @@ func (tool *AscendTools) getParameterPlaneStatusCache(phyID int32) networkPlaneS
 		return linkStatusCache
 	}
 	var status networkPlaneStatus
-	if tool.dmgr.GetDevType() == api.Ascend910A5 {
+	if tool.usesUBOEPorts() {
 		status = getUboeParameterPlaneStatus(phyID)
 	} else {
 		status = getRoceParameterPlaneStatus(phyID)
@@ -2016,12 +2035,12 @@ func (tool *AscendTools) getParameterPlaneStatusCache(phyID int32) networkPlaneS
 }
 
 // allowParameterPlaneStatusQuery decides whether to actively query the parameter plane link status. A
-// known-down RoCE parameter plane link (non-A5) is queried at most once per short recover interval so
-// that recovery is detected promptly; for A5/UBOE devices and all other cases the five-minute rate
-// limit applies, keeping the short recover interval scoped to the RoCE parameter plane only.
+// known-down RoCE parameter plane link is queried at most once per short recover interval so
+// that recovery is detected promptly; for the devices that report the parameter plane status through
+// the UBOE ports and all other cases the five-minute rate limit applies, keeping the short recover
+// interval scoped to the RoCE parameter plane only.
 func (tool *AscendTools) allowParameterPlaneStatusQuery(phyID int32, cache networkPlaneStatus, cached bool) bool {
-	if cached && cache.status == npuCommon.NPUNetworkLinkDownStatus &&
-		tool.dmgr.GetDevType() != api.Ascend910A5 {
+	if cached && cache.status == npuCommon.NPUNetworkLinkDownStatus && !tool.usesUBOEPorts() {
 		return parameterPlaneDownQueryAllowed(phyID)
 	}
 	networkLimiter, ok := parameterPlaneLimiterMap[phyID]
@@ -2081,9 +2100,16 @@ func (tool *AscendTools) withUBOEDevice() bool {
 	return withUBOEDevicesMainBoardID.Has(int(tool.dmgr.GetMainBoardId()))
 }
 
-// WithoutParameterPlane indicate device has no parameter plane
+// WithoutParameterPlane indicate device has no parameter plane that can be queried actively.
+// The parameter plane ports of the A960 series are reported through the UBOE ports in UBOE
+// networking only. In UBG networking they are found by the hyper plane status query, so the
+// parameter plane query, which reads the RoCE link status, is skipped in UBG networking and in any
+// other networking.
 func (tool *AscendTools) WithoutParameterPlane() bool {
 	devType := tool.dmgr.GetDevType()
+	if devType == api.Ascend960 {
+		return !common.IsUBOENetworking()
+	}
 	return devType == api.Ascend310B ||
 		devType == api.Ascend310P ||
 		devType == api.Ascend310 ||
@@ -2150,7 +2176,19 @@ func getUBHyperPlaneStatus(phyID int32) networkPlaneStatus {
 	return status
 }
 
-// WithoutHyperPlane indicate device has no hyper plane (UB ports)
+// WithoutHyperPlane indicate device has no hyper plane (UB ports).
+// The A960 series has UB ports as well. In UBG networking the UBG ports report the same port type
+// and the same fault code as the hyper plane ports, they are split by the port position and handled
+// by the parameter plane, and the hyper plane mending only counts the non-UBG ports.
 func (tool *AscendTools) WithoutHyperPlane() bool {
-	return tool.dmgr.GetDevType() != api.Ascend910A5
+	devType := tool.dmgr.GetDevType()
+	return devType != api.Ascend910A5 && devType != api.Ascend960
+}
+
+// usesUBOEPorts reports whether the parameter plane status is reported through the UBOE ports. It is
+// true for the A5 series, and for the A960 series in UBOE networking. Any other device reports the
+// parameter plane status through the RoCE link.
+func (tool *AscendTools) usesUBOEPorts() bool {
+	devType := tool.dmgr.GetDevType()
+	return devType == api.Ascend910A5 || (devType == api.Ascend960 && common.IsUBOENetworking())
 }

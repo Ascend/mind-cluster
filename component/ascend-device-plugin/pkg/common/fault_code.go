@@ -491,15 +491,15 @@ func getBaseParameterPlaneFaultSteps(logicID int32, networkFaultInfos []common.D
 	}
 }
 
-// getA950ParameterPlaneFaultSteps returns parameter plane fault handling steps for a950 series cards.
-func getA950ParameterPlaneFaultSteps(logicID int32, networkFaultInfos []common.DevFaultInfo,
+// getUBOEParameterPlaneFaultSteps builds the UBOE steps shared by A5 and A960.
+func getUBOEParameterPlaneFaultSteps(logicID int32, networkFaultInfos []common.DevFaultInfo,
 	device *NpuDevice) []FaultHandlingStep {
 	return []FaultHandlingStep{
-		{Name: "a950ParameterPlaneFaultRecover", Do: func() {
-			a950ParameterPlaneFaultRecover(logicID, networkFaultInfos, device)
+		{Name: "uboeParameterPlaneFaultRecover", Do: func() {
+			uboeParameterPlaneFaultRecover(logicID, networkFaultInfos, device)
 		}},
-		{Name: "a950ParameterPlaneFaultOccur", Do: func() {
-			a950ParameterPlaneFaultOccur(logicID, networkFaultInfos, device)
+		{Name: "uboeParameterPlaneFaultOccur", Do: func() {
+			uboeParameterPlaneFaultOccur(logicID, networkFaultInfos, device)
 		}},
 	}
 }
@@ -538,6 +538,39 @@ func getA950HyperPlaneNewOverallFaultSteps(devices []*NpuDevice) []FaultHandling
 	return []FaultHandlingStep{
 		{Name: "a950HyperPlaneNewOverallFaultModify", Do: func() {
 			a950HyperPlaneNewOverallFaultModify(devices)
+		}},
+	}
+}
+
+// getA960ParameterPlaneFaultSteps selects the parameter plane steps by networking type.
+func getA960ParameterPlaneFaultSteps(logicID int32, parameterPlaneFaultInfos []common.DevFaultInfo,
+	device *NpuDevice) []FaultHandlingStep {
+	if IsUBOENetworking() {
+		return getUBOEParameterPlaneFaultSteps(logicID, parameterPlaneFaultInfos, device)
+	}
+	return []FaultHandlingStep{
+		{Name: "a960UBGParameterPlaneFaultRecover", Do: func() {
+			a960UBGParameterPlaneFaultRecover(logicID, parameterPlaneFaultInfos, device)
+		}},
+		{Name: "a960UBGParameterPlaneFaultOccur", Do: func() {
+			a960UBGParameterPlaneFaultOccur(logicID, parameterPlaneFaultInfos, device)
+		}},
+	}
+}
+
+// getA960HyperPlaneFaultSteps selects the hyper plane steps by networking type.
+func getA960HyperPlaneFaultSteps(logicID int32, hyperPlaneFaultInfos []common.DevFaultInfo,
+	device *NpuDevice) []FaultHandlingStep {
+	if !isUBGScenario() {
+		return getA950HyperPlaneFaultSteps(logicID, hyperPlaneFaultInfos, device)
+	}
+	// In UBG networking, only non-UBG ports belong to the hyper plane.
+	return []FaultHandlingStep{
+		{Name: "a960HyperPlaneFaultRecover", Do: func() {
+			a960HyperPlaneFaultRecover(logicID, hyperPlaneFaultInfos, device)
+		}},
+		{Name: "a960HyperPlaneFaultOccur", Do: func() {
+			a960HyperPlaneFaultOccur(hyperPlaneFaultInfos, device)
 		}},
 	}
 }
@@ -1551,7 +1584,9 @@ func SetNetworkNewFaultAndCacheOnceRecoverFault(logicID int32, networkFaultInfos
 	}
 	steps := getParameterPlaneFaultPreSteps(logicID, networkFaultInfos)
 	if isA950CardType() {
-		steps = append(steps, getA950ParameterPlaneFaultSteps(logicID, networkFaultInfos, device)...)
+		steps = append(steps, getUBOEParameterPlaneFaultSteps(logicID, networkFaultInfos, device)...)
+	} else if isA960CardType() {
+		steps = append(steps, getA960ParameterPlaneFaultSteps(logicID, networkFaultInfos, device)...)
 	} else {
 		steps = append(steps, getBaseParameterPlaneFaultSteps(logicID, networkFaultInfos, device)...)
 	}
@@ -1570,6 +1605,8 @@ func SetHyperPlaneNewFaultAndCacheOnceRecoverFault(logicID int32, hyperPlaneFaul
 	steps := getHyperPlaneFaultPreSteps(logicID, hyperPlaneFaultInfos)
 	if isA950CardType() {
 		steps = append(steps, getA950HyperPlaneFaultSteps(logicID, hyperPlaneFaultInfos, device)...)
+	} else if isA960CardType() {
+		steps = append(steps, getA960HyperPlaneFaultSteps(logicID, hyperPlaneFaultInfos, device)...)
 	}
 	for _, step := range steps {
 		step.Do()
@@ -1587,6 +1624,8 @@ func SetHyperPlaneNewOverallFault(devices []*NpuDevice) {
 	steps := getHyperPlaneOverallFaultPreSteps(devices)
 	if isA950CardType() {
 		steps = append(steps, getA950HyperPlaneNewOverallFaultSteps(devices)...)
+	} else if isA960CardType() {
+		steps = append(steps, getA960HyperPlaneNewOverallFaultSteps(devices)...)
 	}
 	for _, step := range steps {
 		step.Do()
@@ -1706,7 +1745,7 @@ func handleNetworkFaultRecover(device *NpuDevice, faultInfo common.DevFaultInfo)
 	insertFrequencyFaultRecover(device.LogicID, faultInfo.EventID, faultInfo.AlarmRaisedTime, ModeIndependent)
 }
 
-func a950ParameterPlaneFaultRecover(logicID int32, faultInfos []common.DevFaultInfo, device *NpuDevice) {
+func uboeParameterPlaneFaultRecover(logicID int32, faultInfos []common.DevFaultInfo, device *NpuDevice) {
 	for _, faultInfo := range faultInfos {
 		if faultInfo.Assertion == common.FaultRecover {
 			snapshot, err := hccn.GetUBPortsDownSnapshot(logicID)
@@ -1714,11 +1753,11 @@ func a950ParameterPlaneFaultRecover(logicID int32, faultInfos []common.DevFaultI
 				hwlog.RunLog.Errorf("logicID(%d) GetUBPortsDownSnapshot failed, err: %v", logicID, err)
 				continue
 			}
-			handleA950NetworkFaultRecover(logicID, device, faultInfo)
+			handleUBOENetworkFaultRecover(logicID, device, faultInfo)
 			if snapshot.BondingDownCnt != common.PortNoDownCount {
 				tmpFaultInfo := faultInfo
 				tmpFaultInfo.Assertion = common.FaultOccur
-				a950ParameterPlaneFaultOccur(logicID, []common.DevFaultInfo{tmpFaultInfo}, device)
+				uboeParameterPlaneFaultOccur(logicID, []common.DevFaultInfo{tmpFaultInfo}, device)
 			}
 		}
 		if faultInfo.Assertion == common.FaultOnce {
@@ -1727,7 +1766,7 @@ func a950ParameterPlaneFaultRecover(logicID int32, faultInfos []common.DevFaultI
 	}
 }
 
-func handleA950NetworkFaultRecover(logicID int32, device *NpuDevice, faultInfo common.DevFaultInfo) {
+func handleUBOENetworkFaultRecover(logicID int32, device *NpuDevice, faultInfo common.DevFaultInfo) {
 	if Int64Tool.Index(device.NetworkFaultCodes, faultInfo.EventID) == -1 {
 		recoverNetworkFaultMap[logicID] = append(recoverNetworkFaultMap[logicID], faultInfo.EventID)
 	} else {
@@ -1761,7 +1800,7 @@ func baseParameterPlaneFaultOccur(faultInfos []common.DevFaultInfo, device *NpuD
 	}
 }
 
-func a950ParameterPlaneFaultOccur(logicID int32, faultInfos []common.DevFaultInfo, device *NpuDevice) {
+func uboeParameterPlaneFaultOccur(logicID int32, faultInfos []common.DevFaultInfo, device *NpuDevice) {
 	for _, faultInfo := range faultInfos {
 		if faultInfo.Assertion == common.FaultOccur || faultInfo.Assertion == common.FaultOnce {
 			snapshot, err := hccn.GetUBPortsDownSnapshot(logicID)
@@ -1796,34 +1835,52 @@ func a950ParameterPlaneFaultOccur(logicID int32, faultInfos []common.DevFaultInf
 }
 
 func a950HyperPlaneFaultRecover(logicID int32, hyperPlaneFaultInfos []common.DevFaultInfo, device *NpuDevice) {
-	for _, faultInfo := range hyperPlaneFaultInfos {
-		if faultInfo.Assertion == common.FaultRecover {
-			snapshot, err := hccn.GetUBPortsDownSnapshot(logicID)
-			if err != nil {
-				hwlog.RunLog.Errorf("logicID(%d) GetUBPortsDownSnapshot failed, err: %v", logicID, err)
-				continue
-			}
-			handleA950HyperPlaneFaultRecover(logicID, device, faultInfo)
-			if snapshot.UBDownCnt != common.PortNoDownCount {
-				// During fault recovery the UB ports may come up at different times. Anchor the
-				// report window at the first recovery and only re-occur the original fault code
-				// here, the UB separate fault is reported after UBSeparateFaultReportWindow expires
-				if ubFaultRecoverTime == 0 {
-					ubFaultRecoverTime = time.Now().Unix()
-					hwlog.RunLog.Infof("UB ports still down after hyper plane fault recover, device: %d, "+
-						"UB separate fault report is delayed for %d seconds", logicID, UBSeparateFaultReportWindow)
-				}
-				updateDeviceFaultTimeMap(device, faultInfo, true)
-				device.FaultCodes = append(device.FaultCodes, faultInfo.EventID)
-			}
+	hyperPlaneFaultRecover(logicID, hyperPlaneFaultInfos, device, func(id int32) (int, error) {
+		snapshot, err := hccn.GetUBPortsDownSnapshot(id)
+		if err != nil {
+			hwlog.RunLog.Errorf("logicID(%d) GetUBPortsDownSnapshot failed, err: %v", id, err)
+			return 0, err
 		}
+		return snapshot.UBDownCnt, nil
+	})
+}
+
+// hyperPlaneFaultRecover handles the hyper plane fault recover and once events using the given
+// device-specific down-port counter. A5 and A6 share the same logic, only the port counter differs.
+func hyperPlaneFaultRecover(logicID int32, hyperPlaneFaultInfos []common.DevFaultInfo,
+	device *NpuDevice, getDownPortCnt func(int32) (int, error)) {
+	for _, faultInfo := range hyperPlaneFaultInfos {
 		if faultInfo.Assertion == common.FaultOnce {
 			recoverFaultMap[logicID] = append(recoverFaultMap[logicID], faultInfo.EventID)
+			continue
+		}
+		if faultInfo.Assertion != common.FaultRecover {
+			continue
+		}
+		downCnt, err := getDownPortCnt(logicID)
+		if err != nil {
+			continue
+		}
+		handleHyperPlaneFaultRecover(logicID, device, faultInfo)
+		if downCnt != common.PortNoDownCount {
+			// During fault recovery the UB ports may come up at different times. Anchor the
+			// report window at the first recovery and only re-occur the original fault code
+			// here, the UB separate fault is reported after UBSeparateFaultReportWindow expires.
+			if ubFaultRecoverTime == 0 {
+				ubFaultRecoverTime = time.Now().Unix()
+				hwlog.RunLog.Infof("UB ports still down after hyper plane fault recover, device: %d, "+
+					"UB separate fault report is delayed for %d seconds", logicID,
+					UBSeparateFaultReportWindow)
+			}
+			updateDeviceFaultTimeMap(device, faultInfo, true)
+			device.FaultCodes = append(device.FaultCodes, faultInfo.EventID)
 		}
 	}
 }
 
-func handleA950HyperPlaneFaultRecover(logicID int32, device *NpuDevice, faultInfo common.DevFaultInfo) {
+// handleHyperPlaneFaultRecover caches a recover event when the original fault code has not yet been
+// recorded, or clears the corresponding precise fault codes for the A950 and A960 hyper plane.
+func handleHyperPlaneFaultRecover(logicID int32, device *NpuDevice, faultInfo common.DevFaultInfo) {
 	if Int64Tool.Index(device.FaultCodes, faultInfo.EventID) == -1 {
 		recoverFaultMap[logicID] = append(recoverFaultMap[logicID], faultInfo.EventID)
 	} else {
@@ -2012,6 +2069,299 @@ func inUBSeparateFaultReportWindow() bool {
 	return false
 }
 
+// appendNetworkPreciseFaultCode adds a precise fault code into NetworkFaultCodes and records its occur time.
+//
+// UBG faults belong to the parameter plane, the same plane as the A5 UBOE faults, so both card
+// types report them through NetworkFaultCodes. Keeping the write position identical to A5
+// makes the level mapping and the CM output consistent.
+func appendNetworkPreciseFaultCode(device *NpuDevice, faultInfo common.DevFaultInfo, faultCode int64) {
+	tmpFaultInfo := faultInfo
+	tmpFaultInfo.EventID = faultCode
+	updateDeviceFaultTimeMap(device, tmpFaultInfo, true)
+	device.NetworkFaultCodes = append(device.NetworkFaultCodes, faultCode)
+}
+
+// clearA960ParameterPlanePreciseFaultCodes removes the UBG precise codes from NetworkFaultCodes,
+// the original code stays in place.
+func clearA960ParameterPlanePreciseFaultCodes(device *NpuDevice) {
+	for _, code := range []int64{UBGPreSeparateFaultCode, UBGSubHealFaultCode} {
+		if !Int64Tool.Contains(device.NetworkFaultCodes, code) {
+			continue
+		}
+		device.NetworkFaultCodes = Int64Tool.Remove(device.NetworkFaultCodes, code)
+		tmpFaultInfo := common.DevFaultInfo{EventID: code, LogicID: device.LogicID}
+		updateDeviceFaultTimeMap(device, tmpFaultInfo, false)
+	}
+}
+
+// clearA960ParameterPlaneFaultCodes removes the UBG precise codes and the original code from
+// NetworkFaultCodes.
+func clearA960ParameterPlaneFaultCodes(device *NpuDevice, eventID int64) {
+	for _, code := range []int64{UBGPreSeparateFaultCode, UBGSubHealFaultCode, eventID} {
+		if !Int64Tool.Contains(device.NetworkFaultCodes, code) {
+			continue
+		}
+		device.NetworkFaultCodes = Int64Tool.Remove(device.NetworkFaultCodes, code)
+		tmpFaultInfo := common.DevFaultInfo{EventID: code, LogicID: device.LogicID}
+		updateDeviceFaultTimeMap(device, tmpFaultInfo, false)
+	}
+}
+
+// a960HyperPlaneFaultOccur records the UB port down fault code in the chip field for the hyper plane.
+// The UBG ports report the same code, but they are split away before the event reaches here.
+func a960HyperPlaneFaultOccur(hyperPlaneFaultInfos []common.DevFaultInfo, device *NpuDevice) {
+	for _, faultInfo := range hyperPlaneFaultInfos {
+		if faultInfo.Assertion != common.FaultOccur && faultInfo.Assertion != common.FaultOnce {
+			continue
+		}
+		updateDeviceFaultTimeMap(device, faultInfo, true)
+		if !Int64Tool.Contains(device.FaultCodes, faultInfo.EventID) {
+			device.FaultCodes = append(device.FaultCodes, faultInfo.EventID)
+		}
+	}
+}
+
+// a960HyperPlaneFaultRecover handles the recover event of the hyper plane ports of the A960 series
+// in UBG networking. Only the non-UBG ports are counted, so the UBG ports do not keep the hyper
+// plane fault or open the recover window.
+func a960HyperPlaneFaultRecover(logicID int32, hyperPlaneFaultInfos []common.DevFaultInfo,
+	device *NpuDevice) {
+	hyperPlaneFaultRecover(logicID, hyperPlaneFaultInfos, device, func(id int32) (int, error) {
+		ubDownCnt, _, err := getUBPortDownCounts(id)
+		if err != nil {
+			SetDeviceInit(id)
+		}
+		return ubDownCnt, err
+	})
+}
+
+// a960UBGParameterPlaneFaultOccur handles the UB port down fault of the UBG parameter plane. The
+// precise code is reported immediately on occur, the same as the UBOE parameter plane of the A5
+// and A960 series, and the original code is stored in the network field. The level follows the
+// UBG ports that are down: the pre separate code when every configured UBG port is down, or the
+// sub healthy code when only some of them are down. A failed port query skips the reporting and
+// marks the device for re-synchronisation, so that the mending generates the event again later.
+func a960UBGParameterPlaneFaultOccur(logicID int32, parameterPlaneFaultInfos []common.DevFaultInfo,
+	device *NpuDevice) {
+	for _, faultInfo := range parameterPlaneFaultInfos {
+		if faultInfo.Assertion != common.FaultOccur && faultInfo.Assertion != common.FaultOnce {
+			continue
+		}
+		if faultInfo.EventID != UBPortDownCode {
+			continue
+		}
+		_, ubgDownCnt, err := getUBPortDownCounts(logicID)
+		if err != nil {
+			SetDeviceInit(logicID)
+			continue
+		}
+		if ubgDownCnt == common.PortNoDownCount {
+			continue
+		}
+		updateDeviceFaultTimeMap(device, faultInfo, true)
+		if !Int64Tool.Contains(device.NetworkFaultCodes, faultInfo.EventID) {
+			device.NetworkFaultCodes = append(device.NetworkFaultCodes, faultInfo.EventID)
+		}
+		reportA960ParameterPlanePreciseFault(device, faultInfo, ubgDownCnt)
+	}
+}
+
+// a960UBGParameterPlaneFaultRecover handles the recover event of the UBG ports. The ports may come up
+// at different times, so the ports are queried first: the UBG codes are cleared only when every UBG
+// port is up, otherwise the level follows the ports that are still down. A failed query keeps the
+// codes and schedules a retry. There is no recover window for UBG ports. The last down counts of both
+// planes have already been recorded by the event split before dispatch, so only the UBG count is
+// needed here.
+func a960UBGParameterPlaneFaultRecover(logicID int32, parameterPlaneFaultInfos []common.DevFaultInfo,
+	device *NpuDevice) {
+	for _, faultInfo := range parameterPlaneFaultInfos {
+		if faultInfo.Assertion == common.FaultOnce && faultInfo.EventID == UBPortDownCode {
+			recoverNetworkFaultMap[logicID] = append(recoverNetworkFaultMap[logicID], faultInfo.EventID)
+			continue
+		}
+		// the UBG ports report the UB port down fault code, the other codes delivered to the
+		// parameter plane entry are not related to them
+		if faultInfo.Assertion != common.FaultRecover || faultInfo.EventID != UBPortDownCode {
+			continue
+		}
+		_, ubgDownCnt, err := getUBPortDownCounts(logicID)
+		if err != nil {
+			SetDeviceInit(logicID)
+			continue
+		}
+		reportA960ParameterPlanePreciseFault(device, faultInfo, ubgDownCnt)
+	}
+}
+
+// hasA960HyperPlaneFault reports whether the device holds a hyper plane fault state.
+func hasA960HyperPlaneFault(device *NpuDevice) bool {
+	return Int64Tool.Contains(device.FaultCodes, UBPortDownCode) ||
+		Int64Tool.Contains(device.FaultCodes, UBSeparateFaultCode) ||
+		Int64Tool.Contains(device.FaultCodes, UBSubHealFaultCode)
+}
+
+// hasA960ParameterPlaneFault reports whether the device holds a UBG fault state.
+func hasA960ParameterPlaneFault(device *NpuDevice) bool {
+	return Int64Tool.Contains(device.NetworkFaultCodes, UBPortDownCode) ||
+		hasUBGParameterPlaneCode(device)
+}
+
+// hasUBGParameterPlaneCode reports whether the device holds a UBG precise code.
+func hasUBGParameterPlaneCode(device *NpuDevice) bool {
+	return Int64Tool.Contains(device.NetworkFaultCodes, UBGPreSeparateFaultCode) ||
+		Int64Tool.Contains(device.NetworkFaultCodes, UBGSubHealFaultCode)
+}
+
+// HandleA960UBPortFaultEvents splits the UB port down fault events of the A960 series in UBG
+// networking by the port position: the events of the non-UBG ports are delivered to the hyper plane
+// entry and the events of the UBG ports are delivered to the parameter plane entry, so each plane
+// maintains its own original code and state. The other fault events are returned unchanged for the
+// normal classification.
+func HandleA960UBPortFaultEvents(logicID int32, faultInfos []common.DevFaultInfo,
+	device *NpuDevice) []common.DevFaultInfo {
+	if device == nil || !IsA960UBGScenario() {
+		return faultInfos
+	}
+	remaining := make([]common.DevFaultInfo, 0, len(faultInfos))
+	ubPortEvents := make([]common.DevFaultInfo, 0, len(faultInfos))
+	for _, faultInfo := range faultInfos {
+		if faultInfo.EventID == UBPortDownCode {
+			ubPortEvents = append(ubPortEvents, faultInfo)
+			continue
+		}
+		remaining = append(remaining, faultInfo)
+	}
+	if len(ubPortEvents) == 0 {
+		return faultInfos
+	}
+	ubEvents, ubgEvents := classifyA960UBPortFaultEvents(logicID, ubPortEvents, device)
+	if len(ubEvents) > 0 {
+		SetHyperPlaneNewFaultAndCacheOnceRecoverFault(logicID, ubEvents, device)
+	}
+	if len(ubgEvents) > 0 {
+		SetNetworkNewFaultAndCacheOnceRecoverFault(logicID, ubgEvents, device)
+	}
+	return remaining
+}
+
+func classifyA960UBPortFaultEvents(logicID int32, ubPortEvents []common.DevFaultInfo,
+	device *NpuDevice) ([]common.DevFaultInfo, []common.DevFaultInfo) {
+	ubDownCnt, ubgDownCnt, err := getUBPortDownCounts(logicID)
+	if err != nil {
+		// Retry through fault reconciliation when the ports cannot be classified.
+		SetDeviceInit(logicID)
+		return nil, nil
+	}
+	current := a960PortDownCounts{
+		ubDownCnt:  ubDownCnt,
+		ubgDownCnt: ubgDownCnt,
+	}
+	ubRecover, ubgRecover := getA960PortRecoverFlags(logicID, device, current)
+	ubEvents := make([]common.DevFaultInfo, 0, len(ubPortEvents))
+	ubgEvents := make([]common.DevFaultInfo, 0, len(ubPortEvents))
+	for _, faultInfo := range ubPortEvents {
+		switch faultInfo.Assertion {
+		case common.FaultOccur, common.FaultOnce:
+			if ubDownCnt != common.PortNoDownCount {
+				ubEvents = append(ubEvents, faultInfo)
+			}
+			if ubgDownCnt != common.PortNoDownCount {
+				ubgEvents = append(ubgEvents, faultInfo)
+			}
+		case common.FaultRecover:
+			if ubRecover {
+				ubEvents = append(ubEvents, faultInfo)
+			}
+			if ubgRecover {
+				ubgEvents = append(ubgEvents, faultInfo)
+			}
+		}
+	}
+	a960LastPortDownCounts[logicID] = current
+	return ubEvents, ubgEvents
+}
+
+// getA960PortRecoverFlags determines which planes should receive recovery events in this batch.
+func getA960PortRecoverFlags(logicID int32, device *NpuDevice, current a960PortDownCounts) (bool, bool) {
+	last, hasLast := a960LastPortDownCounts[logicID]
+	// Clear a remaining fault even if an earlier event already recorded zero down ports.
+	ubRecover := current.ubDownCnt == common.PortNoDownCount && hasA960HyperPlaneFault(device)
+	ubgRecover := current.ubgDownCnt == common.PortNoDownCount && hasA960ParameterPlaneFault(device)
+	if hasLast {
+		ubRecover = ubRecover || current.ubDownCnt < last.ubDownCnt
+		ubgRecover = ubgRecover || current.ubgDownCnt < last.ubgDownCnt
+	}
+	return ubRecover, ubgRecover
+}
+
+// MendA960HyperPlaneFaultEvents generates the UB port down fault events of the hyper plane by
+// comparing the original code stored in the chip field with the hyper plane port state. In UBG
+// networking the UBG ports report the same fault code as the hyper plane ports, so only the non-UBG
+// ports are counted here. The UBG plane is mended by MendA960UBGParamPlaneFaultEvents.
+func MendA960HyperPlaneFaultEvents(device *NpuDevice) {
+	if device == nil || !IsA960UBGScenario() || isCardDrop(device) {
+		return
+	}
+	ubDownCnt, _, err := getUBPortDownCounts(device.LogicID)
+	if err != nil {
+		return
+	}
+	raw := Int64Tool.Contains(device.FaultCodes, UBPortDownCode)
+	saveChangedUBPortDownEvent(device, ubDownCnt, raw, "hyper plane")
+}
+
+// MendA960UBGParamPlaneFaultEvents mends the UBG parameter plane by comparing the original code stored
+// in the network field and the precise code with the UBG port state. In UBG networking the UBG
+// ports report the same fault code as the hyper plane ports, so only the UBG ports are counted
+// here. The hyper plane is mended by MendA960HyperPlaneFaultEvents.
+func MendA960UBGParamPlaneFaultEvents(device *NpuDevice) {
+	if device == nil || isCardDrop(device) {
+		return
+	}
+	_, ubgDownCnt, err := getUBPortDownCounts(device.LogicID)
+	if err != nil {
+		return
+	}
+	raw := Int64Tool.Contains(device.NetworkFaultCodes, UBPortDownCode)
+	hasDownPort := ubgDownCnt != common.PortNoDownCount
+	if raw != hasDownPort {
+		saveChangedUBPortDownEvent(device, ubgDownCnt, raw, "UBG parameter plane")
+		return
+	}
+	if !hasDownPort {
+		// A FaultOnce event may leave a precise code after its original code is removed.
+		if hasUBGParameterPlaneCode(device) {
+			clearA960ParameterPlaneFaultCodes(device, UBPortDownCode)
+		}
+		return
+	}
+	// Correct the precise fault level if a recover event was lost.
+	faultInfo := common.DevFaultInfo{
+		EventID: UBPortDownCode,
+		LogicID: device.LogicID,
+	}
+	reportA960ParameterPlanePreciseFault(device, faultInfo, ubgDownCnt)
+}
+
+// saveChangedUBPortDownEvent generates the UB port down fault occur or recover event of one plane when
+// the stored original code does not match the current port state.
+func saveChangedUBPortDownEvent(device *NpuDevice, downCnt int, raw bool, plane string) {
+	oldCodes := make([]int64, 0, 1)
+	newCodes := make([]int64, 0, 1)
+	if raw {
+		oldCodes = append(oldCodes, UBPortDownCode)
+	}
+	if downCnt != common.PortNoDownCount {
+		newCodes = append(newCodes, UBPortDownCode)
+	}
+	events := GetChangedDevFaultInfo(device, oldCodes, newCodes)
+	for _, event := range events {
+		hwlog.RunLog.Infof("device %d generate UB port down fault event %v based on the %s port state",
+			device.PhyID, event, plane)
+		DoSaveDevFaultInfo(event, false)
+	}
+}
+
 // a960HyperPlaneNewOverallFaultModify handles the whole node re-judgement of A960 series.
 func a960HyperPlaneNewOverallFaultModify(devices []*NpuDevice) {
 	if isHyperPlaneOverallFault(devices) {
@@ -2020,6 +2370,36 @@ func a960HyperPlaneNewOverallFaultModify(devices []*NpuDevice) {
 	// the hyper plane delay is shared with the A5 series: the UBG parameter plane reports its
 	// precise code on occur and is corrected by the mending, independently of this judgement
 	delayReportUBSeparateFault(devices)
+}
+
+// reportA960ParameterPlanePreciseFault makes the UBG precise code of the device match the number
+// of the UBG ports that are down: the pre separate code when every configured UBG port is down, or
+// the sub healthy code when only some of them are down. The level follows the ports that are still
+// down, so the outdated code is replaced when the level changed, and nothing is written when the
+// code already matches. The judgement does not depend on the switch fault.
+func reportA960ParameterPlanePreciseFault(device *NpuDevice, faultInfo common.DevFaultInfo,
+	ubgDownCnt int) {
+	if ubgDownCnt == common.PortNoDownCount {
+		// the UBG ports are all up, the codes and the original code are dropped here as well in
+		// case the recover event was lost or the recover step failed to query the ports
+		clearA960ParameterPlaneFaultCodes(device, UBPortDownCode)
+		return
+	}
+	// the precise code keeps the occur time of the original fault
+	faultInfo.AlarmRaisedTime = device.FaultTimeMap[UBPortDownCode]
+	preciseFaultCode := UBGSubHealFaultCode
+	if ubgDownCnt == getTotalUBGPortCount() {
+		preciseFaultCode = UBGPreSeparateFaultCode
+	}
+	if Int64Tool.Contains(device.NetworkFaultCodes, preciseFaultCode) {
+		return
+	}
+	// the level changed, the outdated precise code is dropped before the new one is written, the
+	// original code stays in place
+	clearA960ParameterPlanePreciseFaultCodes(device)
+	appendNetworkPreciseFaultCode(device, faultInfo, preciseFaultCode)
+	hwlog.RunLog.Infof("generate UBG precise fault, device: %d, hex code: %v", device.LogicID,
+		FormatFaultCodeHex(preciseFaultCode))
 }
 
 // DelOnceRecoverFault delete func 'cacheAfterDelFaultCode' record fault code and network fault code in the end of cycle
